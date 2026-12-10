@@ -12,14 +12,15 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 | --- | --- | --- |
 | 28 | A count of the places the program **decides** something by TEKS, STAAR, CCMR or TSIA, pinned per file so it may only go down: 169 places in 66 files on 2026-12-10. No code changed. | `tests/platform/texasLogicGuard.test.mjs`, `tests/platform/helpers/texasLogicScan.mjs` |
 | 27 | AI assistance is a district switch, `aiAssist` (needs no slot), ON for the current district. Off: `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` and `authorHonorsAssignmentWithGemini` refuse with `failed-precondition` after checking who is calling and before anything is read, reserved or sent; the five controls that call them are not drawn. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtProfileData.mjs`; `functions/authoringFunctions.js` (one line in the shared runner), `functions/entry.js` (one line); `src/platform/district/districtLaterScreens.js` (new), `src/services/assignmentAiService.js`, `src/AssignmentIntakeBase.jsx`, `src/AssignmentQuestionEditorBase.jsx`, `src/components/teacher/LessonPreflightModal.jsx`; tests `districtLaterScreens.test.mjs` (new), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs`, `newTeacherViewDistrict.test.mjs` |
+| 14 | The discipline tracker's Google Form (id, entry ids, checkboxes, period answers, which checkbox each violation is) is the setting `disciplineForm` of the district's profile. The platform default is no form: the tracker then records and messages families and posts nowhere (a run reads and writes nothing; a new tap gets form state `none`; the screen offers no Send now and the principal's report does not mention a form). The current district's form is in its profile data, pinned by a test to the values the program held; what it posts is unchanged. | `functions/shared/districtProfile.mjs` (`disciplineFormProblems`), `districtProfileData.mjs`, `disciplineTracker.mjs` (no form constant, no `formOption`; `formOptionsFor`), `functions/lib/disciplineFormBatch.js`, `functions/disciplineFunctions.js`; `src/components/teacher/DisciplineTracker.jsx`, `src/platform/teacher/disciplineTrackerModel.js`; tests `disciplineTracker`, `disciplineFormBatch`, `disciplineCallables`, `disciplineTrackerScreen`, `districtProfile`, `districtRecord` |
 
 ## In progress
 
-Item 14: the discipline tracker's Google Form into the district profile.
+Item 19: the student's Grades screen without the district gradebook card.
 
 ## Next
 
-19 (student Grades screen without the gradebook card), 18 (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
+18 (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
 
 ## How to verify
 
@@ -44,7 +45,14 @@ What this lane does about it: it adds **no bytes** to any first-load file, and s
 
 How item 27 stays out: the switch is not in `src/platform/district/districtProfile.js` (first load). It is in `districtLaterScreens.js`, which imports nothing and is imported only by the AI service module, a file that is already fetched later. Imported by the three screens directly it became a file of its own and a teacher's first load grew by about 15 bytes (the list of later files it carries); that version was not kept.
 
+## Left as it is, on purpose
+
+- **The Discipline Tracker's opening sentence still says "Campus Violation Tracker form"** for a district that has a form (`src/components/teacher/DisciplineTracker.jsx`). The screen learns whether there is a form, and its name, from the server when it loads; drawing the name from that answer would change the sentence for a moment on every load for the current district. It becomes the profile's `title` when the browser carries its district (item 10). The principal's report already uses the profile's title.
+- `listDisciplineIncidents` now also answers `hasDistrictForm` and `districtFormTitle`. A browser newer than the functions (a release cut off between the two) treats a missing answer as "has a form" and words the report "the district form".
+- Item 14 writes nothing new for the current district. For a district with no form a new tap is stored with `form.state: "none"` instead of `"pending"`; no such district exists.
+
 ## Needs the owner
 
 - **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
+- **What a teacher in a district with no conduct form sees on the Discipline Tracker.** Chosen: the opening line is "Tap a violation as it happens. MathMaster saves the time.", the day's line is the count of violations alone, there is no "Send now", and a tap shows no status pill. Recommendation: keep; reword with the first such district. Nothing changes for the current district.
 - **Which outside AI services a district's privacy agreement must list.** Today: OpenAI (lesson build and question repair) and Google Gemini (Honors-depth repair). Recommendation: name both in the agreement template; the switch turns both off together.

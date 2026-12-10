@@ -50,9 +50,11 @@ test('the record is the platform\'s part and the settings are the district\'s; o
   assert.deepEqual(Object.keys(record).sort(), ['aliases', 'connectors', 'features', 'id', 'name', 'retention', 'shortName', 'staffAccess', 'state', 'status', 'version']);
   assert.deepEqual([record.version, record.id, record.status], [DISTRICT_RECORD_VERSION, current.id, 'active']);
   assert.deepEqual(Object.keys(record.connectors), DISTRICT_SLOT_IDS);
-  // The current district overrides no identity, rostering or lockdown default, and no setting.
+  // The current district overrides no identity, rostering or lockdown default, and one setting:
+  // its own conduct form (priorities item 14), stored whole.
   assert.deepEqual([record.connectors.identity, record.connectors.rostering, record.connectors.lockdown], [{}, {}, {}]);
-  assert.deepEqual(settings, { version: DISTRICT_RECORD_VERSION, values: {} });
+  assert.deepEqual(settings, { version: DISTRICT_RECORD_VERSION, values: { disciplineForm: current.settings.disciplineForm } });
+  assert.equal(current.settings.disciplineForm.title, 'Campus Violation Tracker');
   // Its gradebook connector's facts and safety capabilities are in the record, whole.
   assert.equal(record.connectors.gradebook.adapter, current.gradebook.adapter);
   assert.deepEqual(record.connectors.gradebook.capabilities, current.gradebook.capabilities);

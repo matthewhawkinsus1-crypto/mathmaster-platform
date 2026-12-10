@@ -115,8 +115,37 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
     // session, which is core): the platform default.
     lockdown: {},
 
-    // Every setting is the platform default today.
-    settings: {},
+    // Every other setting is the platform default today.
+    settings: {
+      /*
+       * The district's "Campus Violation Tracker" Google Form (read
+       * 2026-11-27). Anyone with the link can respond: no sign-in, so
+       * MathMaster's backend submits it itself. Before every batch the
+       * backend reads the live form again and checks it against this
+       * (disciplineTracker.mjs checkDistrictForm), so an edited form stops
+       * the batch rather than recording the wrong thing.
+       */
+      disciplineForm: {
+        formId: '1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw',
+        title: 'Campus Violation Tracker',
+        fields: {
+          studentId: { title: 'Student ID', entry: '53561676' },
+          firstName: { title: 'First Name', entry: '1778257346' },
+          lastName: { title: 'Last Name', entry: '516660125' },
+          classPeriod: { title: 'Class Period', entry: '601474741' },
+          violations: { title: 'Violation Assigned', entry: '420745546' },
+        },
+        options: ['Dress Code', 'Tardy', 'ID Violation', 'Electronic Device Collected'],
+        periodOptions: ['1st period', '2nd period', '3rd period', '4th period', '5th period', '6th period', '7th period', '8th period'],
+        // Which of the form's checkboxes each violation the tracker records is.
+        optionByViolation: {
+          tardy: 'Tardy',
+          dressCode: 'Dress Code',
+          idViolation: 'ID Violation',
+          deviceCollected: 'Electronic Device Collected',
+        },
+      },
+    },
 
     // Everything this district has today is on, so nothing it sees changes.
     features: {

@@ -53,7 +53,21 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.termName, 'marking period');
   assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
   assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
-  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district overrides no setting');
+  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district keeps the platform\'s time zone');
+  // A district's own conduct form: none by default (the tracker then posts
+  // nowhere). The current district has one, and it is the only setting it
+  // overrides (disciplineTracker.test.mjs pins it to what the program held).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.disciplineForm, null);
+  assert.equal(buildDistrictProfile('plain-district', {}).settings.disciplineForm, null);
+  assert.deepEqual(Object.keys(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings), ['disciplineForm']);
+  assert.equal(districtSetting('disciplineForm').title, 'Campus Violation Tracker');
+  assert.ok(Object.isFrozen(districtSetting('disciplineForm').fields.studentId), 'a setting that is an object cannot be changed by its reader');
+  // The form is a setting of the tracker: without the tracker it is refused; with it, accepted whole.
+  const form = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings.disciplineForm;
+  assert.match(problemsOf({ settings: { disciplineForm: form } }).join(' '), /disciplineForm is given but features\.disciplineTracker is off/);
+  assert.deepEqual(problemsOf({ settings: { disciplineForm: form }, features: { disciplineTracker: true } }), []);
+  assert.deepEqual(problemsOf({ features: { disciplineTracker: true } }), [], 'the tracker needs no form');
+  assert.match(problemsOf({ settings: { disciplineForm: { ...form, formId: '' } }, features: { disciplineTracker: true } }).join(' '), /settings\.disciplineForm: formId must be/);
   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
 });
 

@@ -31,7 +31,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
-const { submitDisciplineForms } = require("./lib/disciplineFormBatch");
+const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState } = require("./lib/disciplineFormBatch");
 const { districtStampFor } = require("./lib/districtStamp");
 const familyOutbox = require("./lib/familyMessageOutbox");
 const {
@@ -147,7 +147,8 @@ exports.recordDisciplineIncident = onCall(async (request) => {
     recordedByEmail: authority.email,
     recordedByUid: request.auth.uid,
     source,
-    form: { state: "pending", attempts: 0 },
+    // Waiting for the district's form; `none` for a district that has no form.
+    form: newIncidentFormState(await districtDisciplineForm()),
   };
   const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
@@ -233,7 +234,10 @@ exports.listDisciplineIncidents = onCall(async (request) => {
   const incidents = snapshot.docs
     .map((entry) => disciplineIncidentView(entry.id, entry.data()))
     .filter((incident) => !authority || incident.classId === authority.classId);
-  const formStatus = (await db.collection("disciplineStatus").doc("form").get()).data() || null;
+  // The last check of the district's live form. A district with no form has none to check.
+  const districtForm = await districtDisciplineForm();
+  const hasDistrictForm = Boolean(districtForm);
+  const formStatus = hasDistrictForm ? (await db.collection("disciplineStatus").doc("form").get()).data() || null : null;
   const nowMs = Date.now();
   const [familyMessages, familyMessaging] = await Promise.all([
     familyOutbox.listFamilyMessages({ db, teacherEmail: teacher, fromDateKey, toDateKey, classId: authority ? authority.classId : "", nowMs }),
@@ -245,6 +249,10 @@ exports.listDisciplineIncidents = onCall(async (request) => {
   ]);
   return {
     incidents,
+    // Whether the district has a form of its own that violations are also sent to.
+    hasDistrictForm,
+    // What the district calls it, for the wording of the principal's report.
+    districtFormTitle: districtForm ? districtForm.title : "",
     formStatus: formStatus ? { ok: formStatus.ok !== false, problems: formStatus.problems || [], checkedAtMs: formStatus.checkedAtMs || null } : null,
     familyMessages,
     familyMessaging,
