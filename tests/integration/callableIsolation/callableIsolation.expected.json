@@ -6,6 +6,59 @@
     "administrator"
   ],
   "callables": {
+    "adjustTestCycleGrade": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "advanceLiveChallenge": {
       "module": "liveChallengeFunctions.js",
       "takes": [
@@ -151,6 +204,110 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "assignTestCycleSessions": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "attachTestCycleContract": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -847,6 +1004,58 @@
       },
       "class": "refusedToAll"
     },
+    "createSecureExamSession": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "crossDistrictByNonAdmin"
+    },
     "createStudentAccount": {
       "module": "accountsFunctions.js",
       "takes": [
@@ -1103,6 +1312,58 @@
         "readA": false,
         "dependsOnA": false,
         "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "finalizeSecureExam": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -1735,6 +1996,163 @@
       },
       "class": "onlyAdministrator"
     },
+    "getStudentSecureExamReview": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "getStudentTestCycle": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "getTeacherTestCyclePlans": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "getTeacherWeeklyPathCompletions": {
       "module": "mathPathFunctions.js",
       "takes": [
@@ -1770,6 +2188,59 @@
       "ownerTeacher": {
         "outcome": "accepted",
         "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "getTestCycleOperation": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "operationId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
         "dependsOnA": true,
         "wroteA": false,
         "namedA": false,
@@ -1838,6 +2309,58 @@
         "outside": 0
       },
       "class": "onlyAdministrator"
+    },
+    "gradeTestCyclePreviewItem": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "previewItemId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
     },
     "inspectClassroomPublication": {
       "module": "classroomFunctions.js",
@@ -1947,6 +2470,111 @@
       "module": "mathPathFunctions.js",
       "takes": [
         "sessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "issueSecureExamQuestion": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": true,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "issueTestCycleCorrectionQuestion": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "correctionId"
       ],
       "teacher": {
         "outcome": "refused: permission-denied",
@@ -2355,6 +2983,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "listTeacherTestCycleRecords": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "listTeamsNotices": {
       "module": "parentNoticeFunctions.js",
       "takes": [
@@ -2548,6 +3228,58 @@
         "outcome": "refused: permission-denied",
         "readA": false,
         "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "preflightTestCycleAssignment": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
         "wroteA": false,
         "namedA": false,
         "wroteOther": false,
@@ -2758,6 +3490,110 @@
         "readA": false,
         "dependsOnA": true,
         "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "previewTestCycleSecureItems": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "proctorExamAction": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -3246,6 +4082,58 @@
       },
       "class": "acceptedNothingOfA"
     },
+    "recordSecureExamIntegrityEvent": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "redeemPracticePass": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -3297,6 +4185,110 @@
         "outside": 0
       },
       "class": "refusedToAll"
+    },
+    "releaseTestCycleAnswers": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "releaseTestCycleResults": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
     },
     "removeAssignmentClassroomPackage": {
       "module": "classroomFunctions.js",
@@ -3872,6 +4864,59 @@
       },
       "class": "onlyAdministrator"
     },
+    "runTestCycleBulkAction": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "runWeeklyPathClassroomSyncNow": {
       "module": "mathPathFunctions.js",
       "takes": [
@@ -4080,6 +5125,59 @@
         "outside": 0
       },
       "class": "onlyAdministrator"
+    },
+    "saveSecureExamDraft": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId",
+        "questionInstanceId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": true,
+        "outside": 0
+      },
+      "class": "refusedToAll"
     },
     "setAssignmentRepairerAccess": {
       "module": "accountsFunctions.js",
@@ -4661,6 +5759,59 @@
       },
       "class": "onlyAdministrator"
     },
+    "setTestCycleReducedItems": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "studentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "setWeeklyPathClassroomSync": {
       "module": "mathPathFunctions.js",
       "takes": [
@@ -4764,6 +5915,58 @@
         "outside": 0
       },
       "class": "onlyAdministrator"
+    },
+    "startSecureExamSession": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
     },
     "studentSignIn": {
       "module": "accountsFunctions.js",
@@ -5080,10 +6283,170 @@
       },
       "class": "refusedToAll"
     },
+    "submitSecureExamResponse": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "examSessionId",
+        "questionInstanceId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
+    "submitTestCycleCorrectionResponse": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "correctionId",
+        "questionInstanceId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: not-found",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "swapChallengeDryRunRound": {
       "module": "liveChallengeFunctions.js",
       "takes": [
         "dryRunId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "teacherTestCycleAction": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "studentId"
       ],
       "teacher": {
         "outcome": "refused: permission-denied",
@@ -5444,6 +6807,164 @@
       },
       "class": "onlyAdministrator"
     },
+    "updateTestCycleAudience": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "addClassIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "updateTestCycleAvailability": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
+    "updateTestCyclePolicy": {
+      "module": "testCycleFunctions.js",
+      "takes": [
+        "assignmentId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "useLatePass": {
       "module": "rewardsFunctions.js",
       "takes": [
@@ -5573,13 +7094,16 @@
     "listClassroomRosterLinks": "The caller's own roster links (by the caller's uid); the Google course id only filters them.",
     "listClassroomStudents": "Takes a Google course id, not a MathMaster record's: it asks Google, through the caller's own Google token, for that course's students. No MathMaster record is checked; Google's own access is the only check.",
     "listGoogleCourses": "The caller's own Google courses, through the caller's own Google token; takes nothing.",
+    "listProctorExamSessions": "The sessions of the caller's own classes, or that the caller set; takes an exam type only.",
     "listPublishedAssignments": "The caller's own publications (by the caller's uid); takes nothing.",
+    "listStudentSecureExamSessions": "The caller's own secure exam sessions; takes nothing.",
     "lockPreproductionResetForProduction": "Locks that reset for good (the root administrator); takes no record id.",
     "managePlatformHealthReporting": "The platform's crash-reporting switch (status, set, purge); takes no record id.",
     "migrateAssignmentPrivacy": "A platform migration over every assignment (the root administrator); takes no record id.",
     "migrateClassesFromPeriods": "A platform migration over every roster row (the root administrator); takes no record id.",
     "migrateStudentAssignmentOverrides": "A platform migration of every assignment's overrides (the root administrator); takes no record id.",
     "platformBuildInfo": "Says which build is deployed; reads and names no district record.",
+    "preflightTestCycleCandidate": "Checks an assignment OBJECT the caller is editing, not an id (one that names a secure test reference is owner-checked).",
     "previewGraphFeatureRush": "Generates sample rounds from a preset; reads and writes no record.",
     "previewInequalityRush": "Generates sample rounds from a preset; reads and writes no record.",
     "previewLineGraph": "Generates sample rounds from a preset; reads and writes no record.",

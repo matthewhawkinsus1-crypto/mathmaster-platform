@@ -29,7 +29,7 @@
 // callable is in none of them, or in two. Pure: no Firebase here.
 
 import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
-import { A_PUBLICATION } from './callableIsolationWorld.mjs';
+import { A_PUBLICATION, TEST_CYCLE_CONTRACT } from './callableIsolationWorld.mjs';
 
 export const drive = ({ takes, data, prepare = null, note = null, control = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note, control });
 // A platform administrator's tool (requireRootAdmin): no district person owns it, so the administrator is the control.
@@ -85,6 +85,46 @@ const thisMonday = () => {
 const pathSession = async ({ callAsStudent }) => {
   const started = await callAsStudent('startMyMathPathSession', { targetAlignmentKey: 'A.2A', requiredQuestions: 2 });
   return { sessionId: started?.session?.sessionId ?? started?.sessionId };
+};
+
+// A's teacher sets A's student a practice TSIA2 test (one untimed question), and A's student takes it up to `stage`.
+const EXAM_STAGES = ['created', 'started', 'issued', 'submitted'];
+const practiceTest = (stage) => async ({ call, callAsStudent, A }) => {
+  const upTo = (s) => EXAM_STAGES.indexOf(stage) >= EXAM_STAGES.indexOf(s);
+  const created = await call('createSecureExamSession', { studentId: A.student, examType: 'tsia2', questionCount: 1 });
+  const e = { examSessionId: created?.session?.examSessionId ?? created?.examSessionId };
+  if (upTo('started')) await callAsStudent('startSecureExamSession', { examSessionId: e.examSessionId });
+  if (upTo('issued')) e.questionInstanceId = (await callAsStudent('issueSecureExamQuestion', { examSessionId: e.examSessionId, position: 0 }))?.questionInstance?.questionInstanceId;
+  if (upTo('submitted')) {
+    await callAsStudent('submitSecureExamResponse', {
+      examSessionId: e.examSessionId, questionInstanceId: e.questionInstanceId, submissionId: 'iso-prepare-submission', responsePayload: { responses: { answer: '0' } },
+    });
+  }
+  return e;
+};
+// A's Test Cycle, as far as `stage`: A's teacher assigns it, A's student takes the Test (one wrong answer), A's teacher
+// releases the results (below 70, so Corrections are planned), and A's student opens a Correction.
+const COURSE_STAGES = ['assigned', 'submitted', 'corrections', 'correctionIssued'];
+const courseTest = (stage) => async ({ call, callAsStudent, A }) => {
+  const upTo = (s) => COURSE_STAGES.indexOf(stage) >= COURSE_STAGES.indexOf(s);
+  const assigned = await call('assignTestCycleSessions', { assignmentId: A.testCycle });
+  const examSessionId = assigned?.students?.[0]?.examSessionId;
+  const c = { examSessionId };
+  if (upTo('submitted')) {
+    await callAsStudent('startSecureExamSession', { examSessionId });
+    const issued = await callAsStudent('issueSecureExamQuestion', { examSessionId, position: 0 });
+    await callAsStudent('submitSecureExamResponse', {
+      examSessionId, questionInstanceId: issued?.questionInstance?.questionInstanceId, submissionId: 'iso-prepare-test', responsePayload: { responses: { answer: '0' } },
+    });
+  }
+  if (upTo('corrections')) {
+    await call('releaseTestCycleResults', { assignmentId: A.testCycle, stage: 'test' });
+    c.correctionId = (await callAsStudent('getStudentTestCycle', { assignmentId: A.testCycle }))?.corrections?.targets?.[0]?.correctionId;
+  }
+  if (upTo('correctionIssued')) {
+    c.questionInstanceId = (await callAsStudent('issueTestCycleCorrectionQuestion', { assignmentId: A.testCycle, correctionId: c.correctionId }))?.questionInstance?.questionInstanceId;
+  }
+  return c;
 };
 
 /** Callable -> its module and what is done with it. */
@@ -388,21 +428,68 @@ export const CALLABLES = Object.freeze({
   setAssignmentOverrideStorage: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for where overrides are stored (the root administrator); takes no record id.') },
   resetPreproductionTestData: { module: 'accountsFunctions.js', ...noRecordId('Resets the whole pre-production project (the root administrator); takes no record id.') },
   lockPreproductionResetForProduction: { module: 'accountsFunctions.js', ...noRecordId('Locks that reset for good (the root administrator); takes no record id.') },
+
+  // ---- testCycleFunctions.js: secure practice tests, and the Test Cycle (Test, release, Corrections) ----
+  createSecureExamSession: { module: 'testCycleFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, examType: 'tsia2', questionCount: 1 }) }) },
+  startSecureExamSession: { module: 'testCycleFunctions.js', ...drive({ takes: ['examSessionId'], prepare: practiceTest('created'), data: (A, e) => ({ examSessionId: e?.examSessionId }) }) },
+  issueSecureExamQuestion: { module: 'testCycleFunctions.js', ...drive({ takes: ['examSessionId'], prepare: practiceTest('started'), data: (A, e) => ({ examSessionId: e?.examSessionId, position: 0 }) }) },
+  saveSecureExamDraft: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['examSessionId', 'questionInstanceId'], prepare: practiceTest('issued'),
+    data: (A, e) => ({ examSessionId: e?.examSessionId, questionInstanceId: e?.questionInstanceId, responsePayload: { responses: { answer: '1' } } }),
+  }) },
+  submitSecureExamResponse: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['examSessionId', 'questionInstanceId'], prepare: practiceTest('issued'),
+    data: (A, e) => ({ examSessionId: e?.examSessionId, questionInstanceId: e?.questionInstanceId, submissionId: 'iso-exam-submission-1', responsePayload: { responses: { answer: '0' } } }),
+  }) },
+  recordSecureExamIntegrityEvent: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['examSessionId'], prepare: practiceTest('created'), data: (A, e) => ({ examSessionId: e?.examSessionId, eventId: 'iso-event-0001', type: 'tab_switch' }),
+  }) },
+  finalizeSecureExam: { module: 'testCycleFunctions.js', ...drive({ takes: ['examSessionId'], prepare: practiceTest('started'), data: (A, e) => ({ examSessionId: e?.examSessionId }) }) },
+  getStudentSecureExamReview: { module: 'testCycleFunctions.js', ...drive({ takes: ['examSessionId'], prepare: practiceTest('submitted'), data: (A, e) => ({ examSessionId: e?.examSessionId }) }) },
+  proctorExamAction: { module: 'testCycleFunctions.js', ...drive({ takes: ['examSessionId'], prepare: practiceTest('started'), data: (A, e) => ({ examSessionId: e?.examSessionId, action: 'lock' }) }) },
+  attachTestCycleContract: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.assignment, ...TEST_CYCLE_CONTRACT }) }) },
+  preflightTestCycleAssignment: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle }) }) },
+  previewTestCycleSecureItems: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle }) }) },
+  gradeTestCyclePreviewItem: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['previewItemId'],
+    prepare: ({ call, A }) => call('previewTestCycleSecureItems', { assignmentId: A.testCycle }),
+    data: (A, preview) => ({ previewItemId: preview?.items?.[0]?.previewItemId, responsePayload: { responses: { answer: '0' } } }),
+    note: 'A preview item names the teacher who previewed it: only that teacher may check it.',
+  }) },
+  assignTestCycleSessions: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle }) }) },
+  releaseTestCycleAnswers: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle, stage: 'test', confirmed: [`${A.student}#1.1`] }) }) },
+  teacherTestCycleAction: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'studentId'], data: (A) => ({ assignmentId: A.testCycle, studentId: A.student, action: 'waiveReview' }) }) },
+  listTeacherTestCycleRecords: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle }) }) },
+  getTeacherTestCyclePlans: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'studentId'], data: (A) => ({ assignmentId: A.testCycle, studentId: A.student }) }) },
+  releaseTestCycleResults: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], prepare: courseTest('submitted'), data: (A) => ({ assignmentId: A.testCycle, stage: 'test' }) }) },
+  updateTestCyclePolicy: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle, policy: { passingScore: 75 } }) }) },
+  updateTestCycleAudience: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'addClassIds'], data: (A) => ({ assignmentId: A.testCycle, addClassIds: [A.noticeClass] }) }) },
+  updateTestCycleAvailability: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.testCycle, action: 'clearClassWindows', classId: A.class }) }) },
+  adjustTestCycleGrade: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'studentId'], data: (A) => ({ assignmentId: A.testCycle, studentId: A.student, source: 'manual', grade: 80, note: 'isolation check' }) }) },
+  setTestCycleReducedItems: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId', 'studentId'], data: (A) => ({ assignmentId: A.testCycle, studentId: A.student, excusedSlotIds: [] }) }) },
+  runTestCycleBulkAction: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0001', scope: { kind: 'class', classId: A.class } }),
+  }) },
+  getTestCycleOperation: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['assignmentId', 'operationId'],
+    prepare: ({ call, A }) => call('runTestCycleBulkAction', { assignmentId: A.testCycle, action: 'waiveReview', operationId: 'iso-a-op-0002', scope: { kind: 'class', classId: A.class } }),
+    data: (A) => ({ assignmentId: A.testCycle, operationId: 'iso-a-op-0002' }),
+  }) },
+  getStudentTestCycle: { module: 'testCycleFunctions.js', ...drive({ takes: ['assignmentId'], data: (A) => ({ assignmentId: A.testCycle }) }) },
+  issueTestCycleCorrectionQuestion: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['assignmentId', 'correctionId'], prepare: courseTest('corrections'), data: (A, c) => ({ assignmentId: A.testCycle, correctionId: c?.correctionId }),
+  }) },
+  submitTestCycleCorrectionResponse: { module: 'testCycleFunctions.js', ...drive({
+    takes: ['assignmentId', 'correctionId', 'questionInstanceId'], prepare: courseTest('correctionIssued'),
+    data: (A, c) => ({ assignmentId: A.testCycle, correctionId: c?.correctionId, questionInstanceId: c?.questionInstanceId, responsePayload: { responses: { answer: '0' } } }),
+  }) },
+  listStudentSecureExamSessions: { module: 'testCycleFunctions.js', ...noRecordId('The caller\'s own secure exam sessions; takes nothing.') },
+  listProctorExamSessions: { module: 'testCycleFunctions.js', ...noRecordId('The sessions of the caller\'s own classes, or that the caller set; takes an exam type only.') },
+  preflightTestCycleCandidate: { module: 'testCycleFunctions.js', ...noRecordId('Checks an assignment OBJECT the caller is editing, not an id (one that names a secure test reference is owner-checked).') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'testCycleFunctions.js': [
-    'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession',
-    'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans',
-    'getTestCycleOperation', 'gradeTestCyclePreviewItem', 'issueSecureExamQuestion',
-    'issueTestCycleCorrectionQuestion', 'listProctorExamSessions', 'listStudentSecureExamSessions',
-    'listTeacherTestCycleRecords', 'preflightTestCycleAssignment', 'preflightTestCycleCandidate',
-    'previewTestCycleSecureItems', 'proctorExamAction', 'recordSecureExamIntegrityEvent', 'releaseTestCycleAnswers',
-    'releaseTestCycleResults', 'runTestCycleBulkAction', 'saveSecureExamDraft', 'setTestCycleReducedItems',
-    'startSecureExamSession', 'submitSecureExamResponse', 'submitTestCycleCorrectionResponse',
-    'teacherTestCycleAction', 'updateTestCycleAudience', 'updateTestCycleAvailability', 'updateTestCyclePolicy',
-  ],
   'gradingFunctions.js': [
     'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery',
     'confirmGradeTransferUploaded', 'familyOutreach', 'getClassTeamsOutlook', 'getMyTeamsGrades',

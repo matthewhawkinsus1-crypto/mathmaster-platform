@@ -63,6 +63,8 @@ export const A = Object.freeze({
   doomedStudent: 'iso-a-doomed',
   duplicateStudent: 'iso-a-duplicate',
   joinCode: 'ISOA23',
+  // A Test Cycle of A's class: the lesson, with an assessment policy and a blueprint on the platform's A.2A bank.
+  testCycle: 'iso-a-test-cycle',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
   // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
@@ -100,6 +102,15 @@ const PATH_SKILL_BANK = requireFunctions('../../../functions/seeds/pathQuestionB
     const { id, ...fields } = compiled.document;
     return [`pathQuestionBank/${id}`, fields];
   });
+
+/** What makes a lesson a Test Cycle (shared/testCyclePolicy.mjs): a policy, and a blueprint of one A.2A question. */
+export const TEST_CYCLE_CONTRACT = Object.freeze({
+  assessmentPolicy: { mode: 'testCycle', review: { required: false } },
+  testBlueprint: {
+    blueprintId: 'iso-a-blueprint', title: 'District A Test',
+    targets: [{ targetId: 'a2a', alignmentKey: 'texas:A.2A', questionCount: 1, familyIds: ['mm_A_2A_v2_bounded-range', 'mm_A_2A_v2_decreasing-range-error'] }],
+  },
+});
 
 const stampA = (data) => ({ ...data, district: DISTRICT_A });
 
@@ -239,6 +250,18 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     classId: A.noticeClass, classPeriod: '2', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
   })],
   [`classJoinCodes/${A.joinCode}`, stampA({ code: A.joinCode, classId: A.class, className: 'District A Algebra', classPeriod: '1', active: true, createdBy: A.teacherEmail })],
+  [`assignments/${A.testCycle}`, stampA({
+    schemaVersion: 5, title: 'District A Fractions Test', assignment: { title: 'District A Fractions Test', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    sections: [
+      { id: 'warmup', role: 'warmup', title: 'Warm-up', questions: [{ questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4', answer: '3/4', acceptedAnswers: ['3/4'] }] },
+      { id: 'practice', role: 'practice', title: 'Practice', questions: [
+        { questionId: 'p1', type: 'multiAnswer', prompt: 'Find the slope through (0, 1) and (3, 3).', answerFields: [{ id: 'm', label: 'Slope', answer: '2/3', answerFormat: 'fraction' }] },
+      ] },
+    ],
+    ...TEST_CYCLE_CONTRACT,
+    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
+  })],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   ...PATH_SKILL_BANK,
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
