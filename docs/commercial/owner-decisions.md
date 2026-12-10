@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC. At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 40 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 40 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -31,7 +31,7 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 40 are still open; 35, 37, 38 and 39 were answered at about 22:31 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 40 are still open; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -265,6 +265,13 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - If yes: nothing changes now; it applies when the district checks are switched on. If no: the administrator keeps a view across all districts, and the rules need an exception for it.
 - Needs: yes or no, before the district checks are switched on. Source: `docs/plans/2026-12-10-browser-carries-district-design.md`, question 2; the lead's report of 2026-12-10.
 - **Still open.** The lead told you this one is yours to confirm later, and "I accept all of your recommendations" was not taken to decide it.
+
+
+**41. May the sign-in page grow by 33 bytes for two pieces of the district module?**
+- The two pieces: (1) the district carried on the sign-in session itself, 4 bytes on the sign-in page; (2) the browser's 17 references to the shared settings moved onto the district module, 29 bytes on the sign-in page and about 0.8 KB on each Home page, inside the limit. The sign-in page is about 136,800 bytes. Question 37 covered only the Home pages, so this needed its own answer.
+- The lead recommended: yes to both, with the baseline not raised.
+- Source: the lead's question to the owner at about 23:01 UTC on 2026-12-10, in the lead's session.
+- **Answer (accepted by the owner, 2026-12-10, about 23:10 UTC (23:09:44), "I approve your recommendations", typed in the lead's session after this question):** yes to both. The sign-in page may grow by about 33 bytes (the lead set a stop at 40); the Home pages stay within the limit already set; the baseline is not raised. This answer approves no deploy and no write to production.
 
 ---
 
