@@ -126,7 +126,7 @@ test('a proctor pause and an assessment pause both hold the clock on the server;
   const proctor = region(functionsIndex, 'exports.proctorExamAction = onCall(', '\n});', 'proctor');
   assert.match(proctor, /if \(action === "lock"\) updated = \{ \.\.\.updated, status: "locked_proctor", lockReason: "Locked by proctor\.", lockedAt: now, \.\.\.secureExam\.withPauseHold\(session, "proctor", now\) \};/);
   assert.match(proctor, /if \(action === "unlock"\) updated = \{ \.\.\.updated, status: "in_progress", lockReason: null, unlockedAt: now, \.\.\.secureExam\.withoutPauseHold\(session, "proctor", now\) \};/);
-  const lifecycle = region(functionsIndex, 'exports.manageAssignmentLifecycle = onCall(', '\n}));', 'lifecycle');
+  const lifecycle = region(functionsIndex, 'exports.manageAssignmentLifecycle = onCall(', '\n});', 'lifecycle');
   assert.equal(lifecycle.match(/await holdCourseTestClocks\(db, ref\.id\);/g)?.length, 2, 'archive/unarchive and unpublish/publish both settle the holds');
   // Each hold follows the assignment as its own transaction reads it, not a
   // snapshot from before the update (an archive racing an unarchive).

@@ -29,8 +29,6 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
-// The callable runs through the district request wrapper, as deployed (functions/lib/districtRequest.js).
-const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const recapLib = require('../../functions/lib/pathSessionRecap.js');
 const mathPath = require('../../functions/lib/mathPath.js');
 
@@ -304,11 +302,10 @@ test('the server loader returns the owner\'s missed questions from the finalizin
 // The callable, cut out of functions/index.js and run with its real
 // authorization and diagnostics helpers.
 const runRecapCallable = async ({ db, request }) => {
-  const source = region(SERVER, 'exports.getMyPathSessionRecap = onCall(', '\n})));\n', 'getMyPathSessionRecap');
+  const source = region(SERVER, 'exports.getMyPathSessionRecap = onCall(', '\n}));\n', 'getMyPathSessionRecap');
   const helpers = ['requireStudent', 'isHttpsCallableError', 'pathDiagnosticId', 'withPathCallableDiagnostics'].map(topLevelFunction);
   const collaborators = {
     onCall: (handler) => handler,
-    withCallerDistrict,
     HttpsError,
     getFirestore: () => db,
     logger: { info() {}, warn() {}, error() {} },
@@ -317,7 +314,7 @@ const runRecapCallable = async ({ db, request }) => {
   };
   const factory = new Function(
     ...Object.keys(collaborators),
-    `"use strict";\n${helpers.join('\n')}\nconst exports = {};\n${source}\n})));\nreturn exports.getMyPathSessionRecap;`,
+    `"use strict";\n${helpers.join('\n')}\nconst exports = {};\n${source}\n}));\nreturn exports.getMyPathSessionRecap;`,
   );
   return factory(...Object.values(collaborators))(request);
 };

@@ -65,7 +65,6 @@ const require = createRequire(import.meta.url);
 const authLib = require('../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../functions/lib/districtStamp.js');
-const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 // ---------------------------------------------------------------------------
@@ -212,11 +211,9 @@ const topLevelFunction = (name) => {
 };
 
 const runServerCallable = async (name, { db, request }) => {
-  // The callables it runs are under the district request wrapper (functions/lib/districtRequest.js): they close with "}));" and run through it here.
-  const statement = `${region(SERVER, `exports.${name} = onCall(`, '\n}));\n', name)}\n}));`;
+  const statement = `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
   const collaborators = {
     onCall: (handler) => handler,
-    withCallerDistrict,
     HttpsError,
     authLib,
     districtStampFor,

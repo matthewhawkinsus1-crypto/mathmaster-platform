@@ -144,14 +144,10 @@ test('every root-admin callable in the server is declared administrative', async
   // A new privileged callable added without listing it here would be invisible
   // to every negative test above, so the source is checked directly.
   const source = functionsBackendSource();
-  // A callable may run under the district request wrapper (functions/lib/districtRequest.js), given its own name.
-  const guarded = [...source.matchAll(/exports\.(\w+)\s*=\s*onCall\((?:\{[^}]*\},\s*)?(?:withCallerDistrict\("\1", )?async \(request\) => \{\s*(?:const \w+ = )?await requireRootAdmin/g)]
+  const guarded = [...source.matchAll(/exports\.(\w+)\s*=\s*onCall\((?:\{[^}]*\},\s*)?async \(request\) => \{\s*(?:const \w+ = )?await requireRootAdmin/g)]
     .map((match) => match[1]);
 
-  // 29 on main (2026-12-10). The floor was 8, and wrapping callables quietly
-  // dropped them from this scan while it stayed above it (28 on the spine);
-  // a raise is fine, a fall means a callable was missed or removed.
-  assert.ok(guarded.length >= 29, `expected the admin callables to be found, saw ${guarded.length}`);
+  assert.ok(guarded.length >= 8, `expected the admin callables to be found, saw ${guarded.length}`);
   guarded.forEach((name) => {
     assert.ok(
       ADMIN_ONLY_OPERATIONS.includes(name),

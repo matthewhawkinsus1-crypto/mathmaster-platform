@@ -33,14 +33,14 @@ test('every reward action is a callable that delegates to the one transactional 
     assert.doesNotMatch(body, /transaction\.set\(/, `${callable} writes nothing outside the store`);
   }
   // The student identity is the verified token, never the request.
-  assert.match(region(index, 'exports.redeemPracticePass = onCall(', '\n}));', 'redeem'), /const \{ studentId \} = requireStudent\(request\);[\s\S]*studentId,/);
+  assert.match(region(index, 'exports.redeemPracticePass = onCall(', '\n});', 'redeem'), /const \{ studentId \} = requireStudent\(request\);[\s\S]*studentId,/);
   // Teacher actions require a verified teacher before anything else.
   const teacherGate = region(index, 'async function rewardTeacher(', '\n}', 'rewardTeacher');
   assert.match(teacherGate, /await requireTeacher\(request\)/);
 });
 
 test('the teacher read authorizes before it reads anything about the student', () => {
-  const callable = executableSource(region(index, 'exports.getStudentRewards = onCall(', '\n}));', 'getStudentRewards'));
+  const callable = executableSource(region(index, 'exports.getStudentRewards = onCall(', '\n});', 'getStudentRewards'));
   assert.match(callable, /await rewardTeacher\(request\)[\s\S]*store\.loadStudentRewardsForTeacher\(/);
   const body = executableSource(region(read('functions/shared/rewardActionStore.mjs'), 'export async function loadStudentRewardsForTeacher(', '\n}\n', 'teacher read'));
   const authorize = body.indexOf('rosterAuthorization(');

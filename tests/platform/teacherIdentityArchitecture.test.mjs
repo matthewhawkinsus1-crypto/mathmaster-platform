@@ -138,7 +138,7 @@ const HISTORY_FIELDS = Object.freeze([
 ]);
 
 test('Test F: listSignInAccess selects exactly the shared roster fields — every name source, no history', () => {
-  const callable = region(SERVER, 'exports.listSignInAccess = onCall(', '\n}));\n', 'listSignInAccess');
+  const callable = region(SERVER, 'exports.listSignInAccess = onCall(', '\n});\n', 'listSignInAccess');
   const gradesReads = callable.match(/collection\("grades"\)/g) || [];
   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
   const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);

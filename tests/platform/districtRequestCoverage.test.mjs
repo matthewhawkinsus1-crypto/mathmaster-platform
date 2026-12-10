@@ -19,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
-import { functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsDeclarationAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -81,7 +81,7 @@ const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecord
 const OTHER_DECLARING_FILES = ['functions/entry.js', 'functions/classroomSectionEntry.js'];
 const declarationOf = (name) => {
   try {
-    return functionsDeclaration(name);
+    return functionsDeclarationAsWritten(name);
   } catch (error) {
     for (const file of OTHER_DECLARING_FILES) {
       const source = executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'));

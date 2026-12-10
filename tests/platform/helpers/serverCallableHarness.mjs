@@ -17,10 +17,9 @@
 // tests/platform/studentIdentityContract.test.mjs keeps its own, smaller copy.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { functionsBackendSourceAsWritten, withoutDistrictStamp } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictStamp, withoutDistrictWiring } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
@@ -338,24 +337,21 @@ const topLevelFunctionAsWritten = (name) => {
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
-// A callable under the district request wrapper (functions/lib/districtRequest.js)
-// closes with "}));" rather than "});": its statement ends at whichever comes first.
+// A callable as written: its whole top-level statement (under the district
+// request wrapper it closes "}));" rather than "});"), cut where the statement
+// itself ends, not at a closing marker.
 const callableSourceAsWritten = (name) => {
-  const start = SERVER.indexOf(`exports.${name} = onCall(`);
-  assert.notEqual(start, -1, `could not find ${name}`);
-  const ends = ['\n});\n', '\n}));\n'].map((end) => [SERVER.indexOf(end, start), end]).filter(([at]) => at !== -1).sort(([a], [b]) => a - b);
-  assert.ok(ends.length, `could not find the end of ${name}`);
-  const [at, end] = ends[0];
-  return SERVER.slice(start, at + end.length - 1);
+  assert.notEqual(SERVER.indexOf(`exports.${name} = onCall(`), -1, `could not find ${name}`);
+  return topLevelDeclaration(SERVER, `exports.${name}`);
 };
 
 /**
  * One top-level function declaration, and the source of `exports.<name> = onCall(...)`, for a test that
- * reads or evaluates them itself: WITHOUT the district stamp, like everything functionsBackendSource()
+ * reads or evaluates them itself: WITHOUT the district stamp or the request wrapper, like everything functionsBackendSource()
  * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
  */
 export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
-export const callableSource = (name) => withoutDistrictStamp(callableSourceAsWritten(name));
+export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
