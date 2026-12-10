@@ -29,6 +29,7 @@ function driveApi() {
 }
 
 const { getFirestore } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./districtStamp");
 const { CLASSROOM_ERROR_STEPS, classroomStep } = require("./classroomPushErrors");
 const {
   readGoogleClientId,
@@ -118,15 +119,16 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
   if (!merged.refresh_token && existingTokens.refresh_token) {
     merged.refresh_token = existingTokens.refresh_token;
   }
+  const stamp = await districtStampFor();
 
   await ref.set(
-    {
+    stamp(ref, {
       googleTokens: merged,
       connectionState: "connected",
       lastError: null,
       ...(googleAccountEmail !== undefined ? { googleAccountEmail: googleAccountEmail || null } : {}),
       updatedAt: new Date().toISOString(),
-    },
+    }),
     { merge: true }
   );
 }
@@ -134,6 +136,7 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
 async function migrateLegacyTokensToTeacher(db, teacherUid) {
   if (!teacherUid) return null;
   const legacyRef = db.doc(LEGACY_TEACHER_INTEGRATION_DOC);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const legacy = await transaction.get(legacyRef);
     if (!legacy.exists) return null;
@@ -149,20 +152,20 @@ async function migrateLegacyTokensToTeacher(db, teacherUid) {
     const teacherRef = db.doc(integrationDoc(teacherUid));
     transaction.set(
       teacherRef,
-      {
+      stamp(teacherRef, {
         googleTokens: tokens,
         connectionState: "connected",
         migratedFromLegacy: true,
         migratedAt: new Date().toISOString(),
-      },
+      }),
       { merge: true }
     );
     transaction.set(
       legacyRef,
-      {
+      stamp(legacyRef, {
         migratedToUid: teacherUid,
         migratedAt: new Date().toISOString(),
-      },
+      }),
       { merge: true }
     );
     return tokens;
@@ -179,8 +182,9 @@ async function getStoredTokens(teacherUid) {
 
 async function markConnectionProblem(teacherUid, error) {
   if (!teacherUid) return;
+  const stamp = await districtStampFor();
   await getFirestore().doc(integrationDoc(teacherUid)).set(
-    {
+    stamp(getFirestore().doc(integrationDoc(teacherUid)), {
       connectionState: "reconnect_required",
       lastError: String(
         error?.response?.data?.error_description ||
@@ -190,7 +194,7 @@ async function markConnectionProblem(teacherUid, error) {
         ""
       ),
       updatedAt: new Date().toISOString(),
-    },
+    }),
     { merge: true }
   );
 }

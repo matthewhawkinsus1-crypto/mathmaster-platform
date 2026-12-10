@@ -20,6 +20,7 @@ import {
 import { buildMatchResult, standingFromPlayer } from './liveChallengeResults.mjs';
 import { REWARD_GRANTS_COLLECTION, buildRewardGrant } from './rewardGrants.mjs';
 import { STUDENT_DELETION_MARK, rosterRowAcceptsEffects } from './studentDeletionMark.mjs';
+import { districtStamper } from './districtTenancy.mjs';
 
 /*
  * LIVE CHALLENGE REWARD DELIVERY (server only).
@@ -282,6 +283,7 @@ export async function stageLiveChallengeRewards(db, { matchResult, policy, perso
 
   const planned = planLiveChallengeAwards({ matchResult, policy, personalBestStudentIds });
   const jobRef = db.collection(JOBS_COLLECTION).doc(roomId);
+  const stamp = districtStamper();
   const awards = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(jobRef);
     // A student deleted while the match finished is not staged at all (SI07):
@@ -294,7 +296,7 @@ export async function stageLiveChallengeRewards(db, { matchResult, policy, perso
     const recipients = new Set(rows.filter((row) => rosterRowAcceptsEffects(row)).map((row) => row.id));
     const existing = snapshot.exists ? (snapshot.data()?.awards || []) : [];
     const merged = mergeStagedAwards(existing, planned.filter((award) => recipients.has(String(award.studentId || '').trim())));
-    transaction.set(jobRef, {
+    transaction.set(jobRef, stamp(jobRef, {
       roomId,
       classId: matchResult.classId,
       scheduledRoundCount: matchResult.scheduledRoundCount || 0,
@@ -304,7 +306,7 @@ export async function stageLiveChallengeRewards(db, { matchResult, policy, perso
       status: jobStatusFor(merged),
       ...(snapshot.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
     return merged;
   });
   return { status: 'staged', awards };
@@ -330,6 +332,7 @@ async function deliverClassPointsAward(db, award) {
   const studentId = award.studentId;
   const ledgerTxRef = db.collection('classPointTransactions').doc(award.id);
   const accountRef = db.collection('classPointAccounts').doc(accountId(studentId, classId));
+  const stamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const existingTx = await transaction.get(ledgerTxRef);
@@ -366,20 +369,20 @@ async function deliverClassPointsAward(db, award) {
       createdAt: FieldValue.serverTimestamp(),
     };
     const nextAccount = applyTransaction(baseAccount, transactionData);
-    transaction.set(accountRef, {
+    transaction.set(accountRef, stamp(accountRef, {
       ...nextAccount,
       originTeacherEmail: authContext.originTeacherEmail || nextAccount.originTeacherEmail || '',
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }, { merge: true });
-    transaction.set(ledgerTxRef, {
+    }), { merge: true });
+    transaction.set(ledgerTxRef, stamp(ledgerTxRef, {
       ...transactionData,
       id: award.id,
       awardedBy: 'system',
       awardedByType: 'server',
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { outcome: AWARD_OUTCOME.AWARDED };
   });
 }
@@ -389,6 +392,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
   const classId = award.classId;
   const studentId = award.studentId;
   const grantRef = db.collection(REWARD_GRANTS_COLLECTION).doc(award.id);
+  const stamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const existing = await transaction.get(grantRef);
@@ -401,7 +405,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
     const awardedAt = new Date(nowMs).toISOString();
     const days = Number(award.expiresInDays);
     const expiresAt = Number.isInteger(days) && days > 0 ? new Date(nowMs + days * 86400000).toISOString() : null;
-    transaction.set(grantRef, {
+    transaction.set(grantRef, stamp(grantRef, {
       ...buildRewardGrant({
         grantId: award.id,
         rewardCode: award.rewardCode,
@@ -424,7 +428,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
       reasonLabel: award.reasonLabel,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { outcome: AWARD_OUTCOME.AWARDED };
   });
 }
@@ -468,6 +472,7 @@ export async function executeLiveChallengeAchievementAwards(db, roomId, { maxAtt
         : { attempts, lastError: String(error?.message || error).slice(0, 300) });
     }
   }
+  const stamp = districtStamper();
 
   const finalAwards = await db.runTransaction(async (transaction) => {
     const latest = await transaction.get(jobRef);
@@ -484,11 +489,11 @@ export async function executeLiveChallengeAchievementAwards(db, roomId, { maxAtt
       if (award.processed === true) return award;
       return { ...award, ...update };
     });
-    transaction.set(jobRef, {
+    transaction.set(jobRef, stamp(jobRef, {
       awards: merged,
       status: jobStatusFor(merged),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
     return merged;
   });
   // Like a job that was never there: nothing is left to deliver.

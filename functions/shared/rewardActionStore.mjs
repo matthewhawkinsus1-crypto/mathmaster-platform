@@ -44,6 +44,7 @@ import { assignmentInCurrentMarkingPeriod, currentMarkingPeriodId } from './curr
 import { hasConfirmedIntegrityVerdict, hasTeacherQuestionGrade, hasTeacherSetAssignmentGrade } from './integrityOverridePrivacy.mjs';
 import { practicePassLimit, practicePassTeamsEffect } from './teamsPracticePass.mjs';
 import { LATE_PASS_USES_COLLECTION, describeLatePassUseForTeacher, latePassUseId, latePassWindowOpen, loadLatePassSolutionLocks } from './latePassStore.mjs';
+import { districtStamper } from './districtTenancy.mjs';
 
 /*
  * EVERY REWARD ACTION A PERSON TAKES, APPLIED ATOMICALLY (server only).
@@ -217,6 +218,7 @@ export async function redeemPracticePass(db, {
     }
     return outsideReads.get(classId);
   };
+  const stamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap, overrideSnap] = await Promise.all([
@@ -424,9 +426,9 @@ export async function redeemPracticePass(db, {
         previousRedemptions,
         markingPeriodId: currentPeriodId || '',
       });
-      transaction.set(db.collection(COLLECTIONS.GRANTS).doc(chosen.grantId), { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
-      transaction.set(redemptionRef, redemption);
-      transaction.set(useLockRef, nextUseLock);
+      transaction.set(db.collection(COLLECTIONS.GRANTS).doc(chosen.grantId), stamp(COLLECTIONS.GRANTS, { ...plan.next, updatedAt: FieldValue.serverTimestamp() }));
+      transaction.set(redemptionRef, stamp(redemptionRef, redemption));
+      transaction.set(useLockRef, stamp(useLockRef, nextUseLock));
       // LAZY EXPIRY (LC23): any other pass this student holds that is past its
       // end date is recorded as expired in this same commit. It already read as
       // expired everywhere; this makes the stored status say so. A use refused
@@ -434,7 +436,7 @@ export async function redeemPracticePass(db, {
       grantsDueToExpire(held, nowMs).forEach((stale) => {
         const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
         if (expiry.outcome === GRANT_OUTCOME.APPLY) {
-          transaction.set(db.collection(COLLECTIONS.GRANTS).doc(stale.grantId), { ...expiry.next, updatedAt: FieldValue.serverTimestamp() });
+          transaction.set(db.collection(COLLECTIONS.GRANTS).doc(stale.grantId), stamp(COLLECTIONS.GRANTS, { ...expiry.next, updatedAt: FieldValue.serverTimestamp() }));
         }
       });
       return {
@@ -475,10 +477,10 @@ export async function redeemPracticePass(db, {
       previousRedemptions,
       markingPeriodId: currentPeriodId || '',
     });
-    transaction.set(transactionRef, ledgerTransaction);
-    transaction.set(accountRef, nextAccount);
-    transaction.set(redemptionRef, redemption);
-    transaction.set(useLockRef, nextUseLock);
+    transaction.set(transactionRef, stamp(transactionRef, ledgerTransaction));
+    transaction.set(accountRef, stamp(accountRef, nextAccount));
+    transaction.set(redemptionRef, stamp(redemptionRef, redemption));
+    transaction.set(useLockRef, stamp(useLockRef, nextUseLock));
     return {
       outcome: 'redeemed', replay: false, redemptionId, redemption, account: nextAccount, transaction: ledgerTransaction, teams,
     };
@@ -509,6 +511,7 @@ export async function undoPracticePassRedemption(db, {
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
 
   const redemptionRef = db.collection(COLLECTIONS.REDEMPTIONS).doc(id);
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const redemptionSnap = await transaction.get(redemptionRef);
     if (!redemptionSnap.exists) fail('not-found', 'That Practice Pass use was not found.');
@@ -551,7 +554,7 @@ export async function undoPracticePassRedemption(db, {
         : null;
       if (!restoredSnap.exists) {
         const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: original });
-        transaction.set(db.collection(COLLECTIONS.GRANTS).doc(restoredId), {
+        transaction.set(db.collection(COLLECTIONS.GRANTS).doc(restoredId), stamp(COLLECTIONS.GRANTS, {
           ...buildRewardGrant({
             grantId: restoredId,
             rewardCode: PRACTICE_PASS_REWARD_CODE,
@@ -568,7 +571,7 @@ export async function undoPracticePassRedemption(db, {
           }),
           createdAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
-        });
+        }));
       }
       refund = { kind: PRACTICE_PASS_PAYMENT.PASS, grantId: restoredId };
     } else {
@@ -589,8 +592,8 @@ export async function undoPracticePassRedemption(db, {
           at,
         });
         const nextAccount = { ...applyTransaction(account, refundTransaction), ...authorization };
-        transaction.set(refundRef, refundTransaction);
-        transaction.set(accountRef, nextAccount);
+        transaction.set(refundRef, stamp(refundRef, refundTransaction));
+        transaction.set(accountRef, stamp(accountRef, nextAccount));
       }
       refund = { kind: PRACTICE_PASS_PAYMENT.CLASS_POINTS, transactionId: refundId, amount: Math.abs(Number(redemption.cost) || 0) };
     }
@@ -602,9 +605,9 @@ export async function undoPracticePassRedemption(db, {
       reversal: { actorEmail: teacherEmail, reason: cleanReason },
       refund,
     };
-    transaction.set(redemptionRef, next);
+    transaction.set(redemptionRef, stamp(redemptionRef, next));
     if (teamsClassSnap.exists && undoneAssignment && studentId) {
-      transaction.set(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }, { merge: true });
+      transaction.set(teamsClassRef, stamp(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }), { merge: true });
     }
     return { outcome: 'undone', redemptionId: id, redemption: next };
   });
@@ -650,6 +653,7 @@ export async function awardRewardGrant(db, {
 
   const grantId = teacherGrantId({ classId: cls, studentId: student, requestId: request });
   const grantRef = db.collection(COLLECTIONS.GRANTS).doc(grantId);
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const { classRecord, studentRecord } = await readClassAndStudent(transaction, db, { classId: cls, studentId: student });
     const grantSnap = await transaction.get(grantRef);
@@ -683,7 +687,7 @@ export async function awardRewardGrant(db, {
       }),
       requestId: request,
     };
-    transaction.set(grantRef, { ...grant, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    transaction.set(grantRef, stamp(grantRef, { ...grant, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'awarded', replay: false, grantId, grant };
   });
 }
@@ -711,6 +715,7 @@ export async function revokeRewardGrant(db, {
   if (!teacherEmail) fail('permission-denied', 'A verified teacher email is required.');
 
   const grantRef = db.collection(COLLECTIONS.GRANTS).doc(id);
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const grantSnap = await transaction.get(grantRef);
     if (!grantSnap.exists) fail('not-found', 'That reward was not found.');
@@ -732,7 +737,7 @@ export async function revokeRewardGrant(db, {
       fail('failed-precondition', message, { reason: plan.code });
     }
     if (plan.outcome === GRANT_OUTCOME.ALREADY_APPLIED) return { outcome: 'alreadyApplied', grantId: id, grant };
-    transaction.set(grantRef, { ...plan.next, updatedAt: FieldValue.serverTimestamp() });
+    transaction.set(grantRef, stamp(grantRef, { ...plan.next, updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'revoked', grantId: id, grant: plan.next };
   });
 }
