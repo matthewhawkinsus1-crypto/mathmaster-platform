@@ -85,7 +85,7 @@ Each line is something that was measured and found sound, with the WCAG criterio
 | No keyboard trap | 2.1.2 | Tab walk | None. (A secure test holds focus inside itself on purpose, as a dialog does.) |
 | A way to skip the navigation | 2.4.1 | Key presses, student and both teacher views | "Skip to main content" is the first stop and works: 3 of 3. Present on all 99 signed-in pages. |
 | Pages are titled | 2.4.2 | Read on every whole page | 101 of 101 name their screen ("Grades – MathMaster"). |
-| Focus goes where it should in dialogs | 2.4.3 | Key presses on 6 dialogs | All 6: focus moves in, stays in, Escape closes, focus returns. |
+| Focus goes where it should in dialogs | 2.4.3 | Key presses on 6 dialogs; the teacher sweep on 3 more | All 6: focus moves in, stays in, Escape closes, focus returns. Since 2026-12-10 also the Response Inspector, the Library's folder dialog and the lesson review (Escape asks first when something has been typed). |
 | Focus can be seen | 2.4.7 | Tab walk | Every stop changes visibly on focus. |
 | The page states its language | 3.1.1 | Read on every whole page | 101 of 101. |
 | Sign-in works by keyboard and announces a failure | 2.1.1, 3.3.1 | Key presses | Tab reaches all nine controls in order; Enter submits; the error is announced. |
@@ -103,7 +103,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 
 | WCAG | What was wrong | Severity | Count | One example | Fix | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Not fixed: changes a colour.** Needs the owner (item 1). |
+| 1.4.3 Contrast | Coloured text too faint in the dark theme | Hinders | 1 place (2 readouts) | Complex Plane Lab: "z = 3 + 1i" in fixed blue is 3.7:1 on the dark background; 4.5:1 is required | Use a lighter blue and purple in the dark theme | **Fixed with the owner's yes** (7.9:1 and 6.7:1; the light theme unchanged). The same lab's red and green, in two modes not swept, compute to 3.5:1 and 2.8:1: Needs the owner (item 9). |
 | 1.3.1, 3.3.2 Labels | A text field's only name is its grey hint text, which disappears when you type | Hinders | 24 on the screens read; 15 in the code | Students screen: the search box is announced by its hint "Search student or class" only until a letter is typed. Attendance History: eight "Reason (optional)" boxes with nothing saying which student each is for | Give each field a name a screen reader always has | **Fixed.** Each attendance box is now "Reason for [student] (optional)". |
 | 1.3.1, 2.5.3 Labels | The sign-in PIN box is announced as "PIN Show" | Hinders | 1 | The label around the box also wraps the Show button, so its word joined the name | Name the box "PIN" | **Fixed.** |
 | 1.3.1 Tables | A column of buttons has an empty header | Cosmetic | 8 tables | Gradebook: the "Details" column is announced as a blank column | Give the header hidden words ("Actions") | **Fixed.** |
@@ -127,7 +127,7 @@ affected all the same, so it was fixed.
 | --- | --- | --- |
 | Sign-in | PIN box named "PIN Show"; no main heading on a phone | Both fixed. |
 | Student Home, Assignments, Grades, Rewards, Tests, My Math Path | Nothing found | Nothing found |
-| A lesson: all 47 question types | 1 contrast item (Complex Plane Lab, dark theme) | The same 1 item (needs the owner) |
+| A lesson: all 47 question types | 1 contrast item (Complex Plane Lab, dark theme) | Fixed (the owner's yes); nothing found in either theme |
 | Math keypad | Nothing found | Nothing found |
 | Secure test | Nothing found (it holds focus inside itself by design) | Nothing found |
 | Live Challenge (student) | Nothing found | Nothing found |
@@ -164,7 +164,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | # | What | Who it helps | Size | Why it is not done |
 | --- | --- | --- | --- | --- |
 | 1 | A screen-reader review by a person, then fix what it finds | Blind and low-vision students and teachers | Days, plus fixes | Cannot be scripted. |
-| 2 | Dark-theme colours in the Complex Plane Lab | Low-vision students using dark mode | An hour | Changes a colour: the owner's decision. |
+| 2 | ~~Dark-theme colours in the Complex Plane Lab~~ (blue and purple) | Low-vision students using dark mode | Done | Fixed with the owner's yes on 2026-12-10. Its red and green: item 9 under Needs the owner. |
 | 3 | Mathematics that a screen reader can move around in (MathML) | Blind students doing algebra | Weeks | A design decision; today a formula is read once as a sentence. |
 | 4 | A check that an imported lesson's graph-reading questions have descriptions, enforced and not just warned | Blind students on tests | Days | Belongs with the authoring work. |
 | 5 | The new teacher view at 200% text and for target size (measured 2026-12-10: see Needs the owner, item 8) | Low-vision teachers; anyone on a phone | A day | Each fix changes the layout: the owner's decision. At 320 pixels it already passes. Not yet in their list. |
@@ -177,14 +177,12 @@ The full list, with every element, is the sweep's own report (see [How to run it
 
 Each is a decision an engineer should not make alone. A recommendation is given for each.
 
-1. **Dark-theme colours in the Complex Plane Lab.** *Before:* the readouts "z = 3 + 1i" and its rotation are written
-   in the same blue (#1a73e8) and purple (#8a3ffc) as their arrows, in both themes; on the dark background they are
-   3.7:1 and 3.3:1. *After:* in the dark theme only, a lighter blue and purple that reach 4.5:1; the arrows would
-   change to match, so the pairing by colour is kept. The light theme would not change.
-   **Recommendation: approve.** It is the only automated WCAG failure left in the product.
-2. **Three teacher dialogs do not close on Escape** (the Response Inspector, the Library's folder dialog, the lesson
-   review). This was deliberate, so a typed note is not lost. *After, if approved:* Escape closes them when nothing
-   has been typed, and asks first when something has. **Recommendation: approve.** Keyboard users expect Escape.
+1. ~~**Dark-theme colours in the Complex Plane Lab.**~~ **Decided yes and done (2026-12-10):** in the dark theme the
+   blue and purple readouts, with their arrows and points, are the theme's own lighter blue and purple (7.9:1 and
+   6.7:1); the light theme is unchanged. The sweep now finds no WCAG failure on any question type in either theme.
+2. ~~**Three teacher dialogs do not close on Escape.**~~ **Decided yes and done (2026-12-10):** the Response Inspector,
+   the Library's folder dialog and the lesson review close on Escape when nothing has been typed, and ask first ("Close
+   without keeping what you typed?", Close or Keep editing) when something has.
 3. **The mastery wheel on a student's My Math Path** has segments smaller than 24 pixels with no room around them.
    The skills are also listed beside the wheel. **Recommendation:** accept the list as the equivalent (WCAG allows
    this) and say so in the report; no change on screen.
@@ -209,6 +207,11 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    Failure notices' two boxes and a Library course button on a phone). *After:* a rail that grows with the text, and
    those controls at least 24 pixels tall. **Recommendation: approve,** as one small layout change each, after the
    mastery table (item 6), which overlaps.
+9. **The Complex Plane Lab's red and green in the dark theme.** Two of its modes draw a third and fourth value in red
+   (#d93025) and green (#137333): on the dark background 3.5:1 and 2.8:1, under the 4.5:1 text needs. They were not
+   part of question 1 (blue and purple), and the sweep does not stage those modes; found by calculation. *After:* the
+   dark theme's own lighter red and green, as for the blue and purple; the light theme unchanged. **Recommendation:
+   approve,** the same small change.
 
 ## A blocker that is not about accessibility
 

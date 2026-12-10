@@ -154,8 +154,29 @@ Nothing half done at the moment.
    with a comment each; new tests hold its job and the edge (12 deliberate breaks across both forms, all red). No test
    loosened.
 9. Merge the lead branch whenever the watchdog says it moved; re-run the gates.
-10. (Owner's decision 1) The Complex Plane Lab's dark-theme readouts, its own commit.
-11. (Owner's decision 6) Escape on the three teacher dialogs, its own commit.
+10. ~~(Owner's decision 1) The Complex Plane Lab's dark-theme readouts.~~ **Done** (`2d338a27`, `56bd9858`):
+    `src/tools/complexPlane/ComplexPlaneLab.jsx` draws #1a73e8 as #8ab4f8 and #8a3ffc as #c58af9 in the dark theme
+    only (the theme's primary and accent; 7.9:1 and 6.7:1 on the dark surface), readout, point and arrow alike; it
+    follows `data-theme` on `<html>` (a MutationObserver), and plain colours because the plane sets SVG attributes.
+    Screenshots, laptop and phone: light identical before and after; dark differs only in the readout and the plane.
+    Sweep of all 47 question types after: WCAG 0 in 188 readings. First load: the first version imported
+    `readMathMasterTheme`, which kept that function in the first-load bundle (about 50 bytes); `56bd9858` reads the
+    attribute itself. Test: 1 new (contrast against every dark surface in `tokens.css`), 5 breaks red. Not changed:
+    the lab's red and green (3.5:1, 2.8:1 in the dark theme, two modes the sweep does not stage): **Needs the owner,
+    item 9.**
+11. ~~(Owner's decision 6) Escape on the three teacher dialogs.~~ **Done** (`d162575a`): `src/ui/escapeAsksFirst.js`
+    (`useEscapeThatAsks(typed, close)`, the app's own confirm "Close without keeping what you typed?", Close / Keep
+    editing), wired into `StudentResponseInspector.jsx` (a note or score typed; held while busy),
+    `AssignmentLibraryBase.jsx` (a new folder name, or a rename that differs; delete holds nothing) and
+    `LessonPreflightModal.jsx` (the draft, a repair applied, or a repair instruction; held while busy). Close buttons
+    unchanged. `accessibleDialog.test.mjs` moved the three from "Escape off" to a test of their own (the other three
+    dialogs keep the old rule); 8 breaks red. The CI teacher sweep (`teacherScreensA11ySweep.mjs`) lost its three
+    owner-decision entries and checks the review's dialog in two parts (focus and Tab on its first step, Escape after
+    the last step's other checks), since Escape now closes it: run on those three screens, 168 checks pass, 0 findings.
+    By hand in the folder dialog: nothing typed, Escape closes; "Unit 4" typed, Escape asks; Keep editing keeps
+    "Unit 4"; Escape then Close closes. First load (commit id pinned, items 10 and 11 together): signIn -5,
+    studentHome +7, teacherHome +10 bytes; the only first-load change, hashes masked, is one entry naming the new shared
+    lazy chunk in the loader's map; no code runs at first load that did not before. The budget passes.
 
 ### For the lead: ready to merge
 
@@ -207,10 +228,10 @@ The lead asked for 1 and 6 after the ratchet work (item 8).
 
 ## Needs the owner
 
-1. **Dark-theme colours in the Complex Plane Lab** (the only automated WCAG failure left). Before: readouts in fixed
+1. ~~**Dark-theme colours in the Complex Plane Lab**~~ (decided yes; done, item 10). Before: readouts in fixed
    blue #1a73e8 and purple #8a3ffc, 3.7:1 and 3.3:1 on the dark background. After: lighter shades reaching 4.5:1 in
    the dark theme only, arrows to match. Recommendation: approve.
-2. **Three teacher dialogs do not close on Escape** (Response Inspector, Library folder dialog, lesson review), on
+2. ~~**Three teacher dialogs do not close on Escape**~~ (decided yes; done, item 11) (Response Inspector, Library folder dialog, lesson review), on
    purpose, to protect typed text. Recommendation: Escape closes when nothing is typed, asks when something is.
 3. **The mastery wheel's small targets** on My Math Path. Recommendation: accept the list beside it as the
    equivalent; no change on screen.
@@ -226,6 +247,8 @@ The lead asked for 1 and 6 after the ratchet work (item 8).
    `4e17a2e4` (item 8).
 8. **The new teacher view at 200% text and for target size** (item 6 above): a rail that grows with the text, and the
    five small controls at least 24 px. Recommendation: approve, one small change each, after item 6.
+9. **The Complex Plane Lab's red and green in the dark theme** (3.5:1 and 2.8:1; two modes). After: the theme's lighter
+   red and green, as for blue and purple. Recommendation: approve.
 
 ## For the lead: the first-load budget already fails on the base branch
 
