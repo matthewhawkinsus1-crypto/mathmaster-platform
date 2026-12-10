@@ -1,0 +1,189 @@
+From a21bb12591de7ba73c5334424d4e2ff141926e6e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 20:53:51 +0000
+Subject: [PATCH 3/3] PREPARED, NOT APPROVED: the new teacher view at 200%
+ text, and small controls at least 24px (owner review item 8)
+
+Waiting on the owner's yes (docs/accessibility/owner-review-2026-12-10).
+Before: the new view's side rail was 76px at any text size, so at 200%
+text on a laptop "Grading", "TEAMS", "Families" and "Students" were cut
+off on every screen; and five screens had pointer targets under 24px with
+no room around them. After: the rail is 76px at the default size and
+grows with the text (calc(76 * var(--mm-px))); at 100% text, screenshots
+of Home and Grading on a laptop and a phone are identical. Live
+Challenge's mix sliders, the Library folder tree's buttons, Attendance's
+"Show history", the TEKS views' buttons, the class selector, a student's
+name in the mastery matrix and the TEAMS notice's subject box are at
+least 24px tall (the classic view draws the same components and gains the
+same). Two tests; seven deliberate breaks red.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
+---
+ src/AssignmentLibraryBase.jsx                 |  3 +-
+ src/TexasStandardsDashboard.jsx               |  6 ++--
+ .../liveChallenge/LiveChallengeTeacher.jsx    |  2 +-
+ .../teacher/AttendanceHistoryPanel.jsx        |  2 +-
+ src/components/teacher/next/teacherNext.css   |  4 ++-
+ .../teacher/teamsFailureNotices.css           |  6 ++--
+ .../accessibilityNamedControls.test.mjs       | 30 +++++++++++++++++++
+ 7 files changed, 43 insertions(+), 10 deletions(-)
+
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 90f7142a..483d4fc1 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -79,7 +79,7 @@ function FolderRow({
+           type="button"
+           onClick={() => children.length && onToggleExpanded(path)}
+           aria-label={children.length ? `${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}` : undefined}
+-          style={{ width: 22, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
++          style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
+         >
+           {children.length ? (expanded ? '⌄' : '›') : '·'}
+         </button>
+@@ -88,6 +88,7 @@ function FolderRow({
+           onClick={() => onSelect(path)}
+           style={{
+             flex: 1,
++            minHeight: 24,
+             textAlign: 'left',
+             border: 'none',
+             background: 'transparent',
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 05191d84..3302ed91 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -319,9 +319,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
+         ))}
+-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto' }}>
++        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+           <option value="All">All classes</option>
+           {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+         </select>
+@@ -367,7 +367,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                           is the row's press, so it stops here and the row does not choose twice. A button does not
+                           inherit the page's letter spacing or text rendering, so they are named: the name reads
+                           exactly as it did before it was a button. */}
+-                      <td style={{ padding: '10px', fontWeight: 800 }}><button type="button" aria-current={selectedStudent?.id === student.id ? 'true' : undefined} onClick={(event) => { event.stopPropagation(); setSelectedStudentId(student.id); }} style={{ padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}>{formatStudentName(student)}</button><div style={{ color: 'var(--mm-text-muted)', fontWeight: 400 }}>{studentIdLabel(student)} · {student.classPeriod || 'Unassigned'}</div></td>
++                      <td style={{ padding: '10px', fontWeight: 800 }}><button type="button" aria-current={selectedStudent?.id === student.id ? 'true' : undefined} onClick={(event) => { event.stopPropagation(); setSelectedStudentId(student.id); }} style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}>{formatStudentName(student)}</button><div style={{ color: 'var(--mm-text-muted)', fontWeight: 400 }}>{studentIdLabel(student)} · {student.classPeriod || 'Unassigned'}</div></td>
+                       <td style={{ padding: '10px', textAlign: 'center' }}><PerformanceBadge performance={courseProfile?.overall?.performance} /></td>
+                       <td style={{ padding: '10px', textAlign: 'center' }}>{courseProfile?.overall?.confidence || 'Low'}</td>
+                       <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{courseProfile?.overall?.recommendedGeneratorBand || 3}</td>
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 8befcb2a..3a6b51f7 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -319,7 +319,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
+ function AudioMixer({ mix, onMixChange, onEnable, audioReady }) {
+   const slider = (key, label) => (
+     <label style={{ minWidth: 150, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{label} {Math.round((mix?.[key] ?? 0) * 100)}%
+-      <input type="range" min="0" max="1" step="0.01" value={mix?.[key] ?? 0} onChange={(event) => onMixChange({ [key]: Number(event.target.value) })} style={{ display: 'block', width: '100%' }} />
++      <input type="range" min="0" max="1" step="0.01" value={mix?.[key] ?? 0} onChange={(event) => onMixChange({ [key]: Number(event.target.value) })} style={{ display: 'block', width: '100%', minHeight: 24 }} />
+     </label>
+   );
+   return (
+diff --git a/src/components/teacher/AttendanceHistoryPanel.jsx b/src/components/teacher/AttendanceHistoryPanel.jsx
+index daf7d5df..1ee18ef0 100644
+--- a/src/components/teacher/AttendanceHistoryPanel.jsx
++++ b/src/components/teacher/AttendanceHistoryPanel.jsx
+@@ -288,7 +288,7 @@ export default function AttendanceHistoryPanel({
+                       {effective && !effective.classified ? ' (unclassified)' : ''}
+                       {effective?.event?.source === 'teams' ? ' · from TEAMS' : ''}
+                     </span>
+-                    <button type="button" onClick={() => setExpandedStudentId(expanded ? null : id)} style={{ ...smallButtonStyle, border: 'none', background: 'none', color: 'var(--mm-primary)', textDecoration: 'underline' }}>
++                    <button type="button" onClick={() => setExpandedStudentId(expanded ? null : id)} style={{ ...smallButtonStyle, minHeight: 24, border: 'none', background: 'none', color: 'var(--mm-primary)', textDecoration: 'underline' }}>
+                       {expanded ? 'Hide history' : 'Show history'}
+                     </button>
+                   </div>
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index b9dd4b45..d05cd107 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -40,7 +40,9 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ /* ------------------------------------------------------------ Rail */
+ .tn-rail {
+   position: sticky; top: 0; align-self: flex-start; z-index: 30;
+-  flex: 0 0 76px; width: 76px; height: 100vh; box-sizing: border-box;
++  /* 76px at the default text size, and wider as the text grows (--mm-px), so a label such as "Families" is not cut
++     off at 200% (owner review 2026-12-10, item 8). */
++  flex: 0 0 calc(76 * var(--mm-px)); width: calc(76 * var(--mm-px)); height: 100vh; box-sizing: border-box;
+   display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 6px;
+   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
+ }
+diff --git a/src/components/teacher/teamsFailureNotices.css b/src/components/teacher/teamsFailureNotices.css
+index 95bea693..2e1a8fd9 100644
+--- a/src/components/teacher/teamsFailureNotices.css
++++ b/src/components/teacher/teamsFailureNotices.css
+@@ -1,12 +1,12 @@
+ /* Parent Contact → Failure notices (TeamsFailureNotices.jsx). Theme tokens only. */
+-.mm-notices { display: grid; gap: 16px; color: var(--mm-text); text-align: left; }
++.mm-notices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--mm-text); text-align: left; }
+ .mm-notices h3, .mm-notices h4 { margin: 0; }
+ .mm-notices__lede { margin: 4px 0 0; color: var(--mm-text-muted); }
+ .mm-notices__controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+ .mm-notices__controls label { display: grid; gap: 4px; font-weight: 700; min-width: min(100%, 240px); }
+ .mm-notices__controls select { font-weight: 400; }
+ .mm-notices__controls select { padding: 8px; }
+-.mm-notices__kinds { display: inline-flex; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
++.mm-notices__kinds { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
+ .mm-notices__kinds button { padding: 9px 12px; border: 0; background: var(--mm-surface); color: var(--mm-text); font-weight: 700; cursor: pointer; }
+ .mm-notices__kinds button[aria-pressed='true'] { background: var(--mm-primary); color: var(--mm-on-primary); }
+ .mm-notices__banner { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
+@@ -26,7 +26,7 @@
+ .mm-notices__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+ .mm-notices__message { display: grid; gap: 10px; }
+ .mm-notices__message label { display: grid; gap: 4px; font-weight: 700; }
+-.mm-notices__message input, .mm-notices__message textarea { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; font-weight: 400; }
++.mm-notices__message input, .mm-notices__message textarea { width: 100%; min-height: 24px; box-sizing: border-box; padding: 8px; font: inherit; font-weight: 400; }
+ .mm-notices__message textarea { min-height: 220px; line-height: 1.45; }
+ .mm-notices__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ .mm-notices__button { padding: 9px 12px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font-weight: 800; cursor: pointer; }
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index bc6e6544..a1b3756d 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -404,6 +404,36 @@ test('the mastery matrix is never squeezed out of sight beside the student card'
+   assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
+ });
+ 
++// The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
++// "Students" on every screen of a laptop. It is 76 CSS px at the default size (--mm-px), and grows with the text.
++test('the new view\'s rail grows with the text, and is 76px at the default size', () => {
++  const rules = parseCss(read('src/components/teacher/next/teacherNext.css'));
++  assert.equal(declared(rules, '.tn-rail', 'width', { media: null })?.value, 'calc(76 * var(--mm-px))');
++  assert.equal(declared(rules, '.tn-rail', 'flex', { media: null })?.value, '0 0 calc(76 * var(--mm-px))');
++  assert.match(read('src/index.css'), /--mm-px: calc\(1rem \/ 18\);/, '--mm-px is one CSS pixel at the default text size, and grows with it');
++});
++
++// Pointer targets under 24px with no room around them (WCAG 2.2 2.5.8), on five screens of the new view, measured
++// 2026-12-10: each is at least 24px tall now. The classic view draws the same components and gains the same.
++test('the small controls the target-size run found are at least 24px tall', () => {
++  const live = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
++  assert.match(live, /<input type="range" min="0" max="1" step="0\.01"[\s\S]{0,240}?style=\{\{ display: 'block', width: '100%', minHeight: 24 \}\} \/>/, 'Live Challenge\'s mix sliders');
++  const library = read('src/AssignmentLibraryBase.jsx');
++  assert.match(library, /style=\{\{ width: 22, minHeight: 24, border: 0,/, 'the folder tree\'s expand button');
++  assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
++  assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
++  const teks = read('src/TexasStandardsDashboard.jsx');
++  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
++  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
++  assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
++  const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
++  assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
++  // And at 200% text on a phone Failure notices ran past the screen's edge: its two kind buttons did not wrap, and the
++  // grid's one column grew to hold them. The column may shrink and the buttons wrap; at 100% nothing moves.
++  assert.equal(declared(notices, '.mm-notices', 'grid-template-columns')?.value, 'minmax(0, 1fr)');
++  assert.equal(declared(notices, '.mm-notices__kinds', 'flex-wrap')?.value, 'wrap');
++});
++
+ // ------------------------------------------------------------- 5. the new teacher view
+ const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
+ const PHONE = '(max-width: 760px)';
+-- 
+2.43.0
+

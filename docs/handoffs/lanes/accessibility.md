@@ -228,6 +228,27 @@ Relayed by the lead and checked by this session in the previous lead session's t
 
 The lead asked for 1 and 6 after the ratchet work (item 8).
 
+## Prepared for the owner, not applied (2026-12-10, the lead's request)
+
+Items 6, 8 and 9 below are built, tested and NOT in the product. `docs/accessibility/owner-review-2026-12-10/index.md`
+shows each before and after (test data only) in plain words; `prepared-fixes/` holds the three commits as patches
+(they were made on a local branch, `local/owner-prepared`, at `a21bb125`, which is not pushed and lives only in that
+session's container). They apply in order on `d05e4443` and give exactly the gated tree (checked).
+
+- **Gates on the three together** (`a21bb125`): lint 0; build 0; build:firebase 0; first-load budget 0 (signIn
+  136,839, studentHome 705,773, teacherHome 820,599); shards 20,552 tests, 20,549 pass, 0 fail, 3 skipped. First load,
+  commit id pinned: +2 / +27 / +37 bytes, all of it file names (content identical with hashes masked).
+- **Item 9:** the lab's red and green in the dark theme → #f28b82, #5bb974 (7.0:1, 6.9:1); light identical. 3 breaks red.
+- **Item 6:** the matrix and the card in a wrapping row (matrix basis 200px): identical on laptops in both views; on a
+  phone the matrix takes the width. Certification of Grading after: nothing found; the baseline's key comes out. 3
+  breaks red.
+- **Item 8:** the rail `calc(76 * var(--mm-px))` (76px at 100%); Failure notices' grid column may shrink and its kind
+  buttons wrap; 24px minimum on Live Challenge's sliders, the Library tree's buttons, "Show history", the TEKS views'
+  buttons, the class selector, a matrix name, the notice subject box. Measured after: 200% text passes on all 33
+  screens (laptop and phone), and target size on all but one: **Failure notices' three tick boxes on a phone still
+  measure 260 × 23 px in the large-text runner, though the stylesheet sets 20 × 20; not understood yet, not fixed.**
+  At 100% text, screenshots identical. 9 breaks red.
+
 ## Needs the owner
 
 1. ~~**Dark-theme colours in the Complex Plane Lab**~~ (decided yes; done, item 10). Before: readouts in fixed

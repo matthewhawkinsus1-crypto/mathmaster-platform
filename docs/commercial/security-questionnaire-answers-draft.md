@@ -50,13 +50,13 @@
 
 | ID | Question | Answer | Evidence / note |
 | --- | --- | --- | --- |
-| HLAP-01 | Supports permission levels (role-based access) for end users? | **Yes.** Student, teacher, administrator, set only by the server. | `docs/authentication.md`; `firestore.rules:9-27` |
+| HLAP-01 | Supports permission levels (role-based access) for end users? | **Yes.** Student, teacher, administrator, set only by the server. | `docs/authentication.md`; `firestore.rules:9-48` |
 | HLAP-02 | Additional controls for privileged users? | **Partially.** The administrator is checked by claim and by a server-side identity pin, and its actions are audited. There is no enforced multi-factor or hardware key yet. | `functions/functionsCommon.js:547-559`; decision Q1 |
 | HLAP-03 | Can employees access protected data remotely? | **Yes.** The administrator account can reach all data from any signed-in browser; there is no office network. | Q4 plans time-limited, logged access. |
 | HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:649` |
 | HLAP-05 | Willing to share system and data-flow diagrams? | **Yes.** | `docs/commercial/subprocessors-and-data-flows.md`; a drawn diagram is not made yet. |
 | HLAP-06 | Tested for input validation, with appropriate error messages? | **Yes.** Rules validate the shape of what a browser may write; server functions validate their inputs; errors shown to users carry no internal detail. | `firestore.rules`; `tests/rules/` |
-| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed in three layers (a label on every record and sign-in, a server guard, a database-rules check behind a switch); the record and sign-in labels are built and switched off; the counting server guard is built and attached to nothing (`functions/lib/districtGuard.js`); refusing and the rules check are designed. It is not enforced. What today's rules allow across districts is measured by an emulator test (`tests/rules/districtIsolationMatrix.test.mjs`). | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
+| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed in three layers (a label on every record and sign-in, a server guard, a database-rules check behind a switch); the record and sign-in labels are built and switched off; the counting server guard is built and installed nowhere (`functions/lib/districtGuard.js`), and the wrapper that records whose request is running runs 14 functions without refusing anyone (`functions/lib/districtRequest.js`); refusing and the rules check are designed. It is not enforced. What today's rules allow across districts is measured by an emulator test (`tests/rules/districtIsolationMatrix.test.mjs`). | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
 | HLAP-08 | A quality multi-tenant environment with good reporting? | **Planned.** | as above |
 
 ### Authentication, authorization and accounting
@@ -158,7 +158,7 @@
 | HLVU-01 | A third-party security assessment in the last year? | **No.** |
 | HLVU-02 | Applications scanned for vulnerabilities? | **No** security scanner. The automated suite tests access rules and behaviour, not vulnerabilities. |
 | HLVU-03 | Systems scanned? | Google's, by Google. Nothing of the company's own. |
-| (gap) | Dependency and secret scanning; App Check? | **No, all three today.** A nightly dependency check is built (`.github/workflows/dependency-advisories-nightly.yml`) and runs once it reaches the main branch; the server patches it calls for are accepted and being prepared (owner's question 34); GitHub secret scanning is a repository setting awaiting the owner (`owner-decisions.md` question 32); Firebase App Check is planned with its own design. Cloud Functions run in the provider's default region, `us-central1` (not set in code). |
+| (gap) | Dependency and secret scanning; App Check? | **No, all three today.** A nightly dependency check is built (`.github/workflows/dependency-advisories-nightly.yml`) and runs once it reaches the main branch; the server patches it called for are made in the lock files (no high or critical advisory left in either server codebase; the web app's remain until a major Firebase upgrade; not yet released) (owner's question 34); GitHub secret scanning is a repository setting awaiting the owner (`owner-decisions.md` question 32); Firebase App Check is planned with its own design. Cloud Functions run in the provider's default region, `us-central1` (not set in code). |
 
 ---
 

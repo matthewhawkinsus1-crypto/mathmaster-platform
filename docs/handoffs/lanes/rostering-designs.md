@@ -25,11 +25,15 @@
 
 | 9 | **The lead's decisions on the identity design** (I1 to I7, recorded in it), and **its smallest first step, on the lead's authority: one pure module**, `functions/shared/studentSignInKey.mjs` (imports `studentIdKey`, imported by nothing), with 9 tests, 20 mutations each red | `functions/shared/studentSignInKey.mjs`, `tests/platform/studentSignInKey.test.mjs` |
 
+| 10 | **A sixth design, asked by the lead on 2026-12-10: roles and how platform staff enter a district** (priorities item 17). The administrator recognised in code, counted two ways (`ROOT_ADMIN_EMAIL` 20 uses in 8 files; `requireRootAdmin` 31 calls in 6; `isRootAdminEmail` 56 in 18; the browser flag 121 in 32 files; `rootAdmin()` 97 times in the rules); the 31 administrator-only callables sorted 8 platform, 23 district; `platformAdmin` and `districtAdmin` claims through `signInClaims` and an allow-list; `enterDistrict` with a short-lived per-entry sign-in whose expiry the rules and the server read, so the 25 administrator-only district checks fall away; what a district admin does on day one; the order, nothing visible until the company account exists | `docs/plans/2026-12-10-roles-and-staff-access-design.md` |
+
+| 11 | **The lead's decisions on the roles design** (R1 to R6, recorded in it), and **a one-page index of every design of 2026-12-10** on the spine: what each decides, what is built, what it waits for, in reading order | `docs/plans/2026-12-10-roles-and-staff-access-design.md`, `docs/plans/2026-12-10-designs-index.md` |
+
 **Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
 
 ## Next
 
-Nothing; the lead merges the lane. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
+Nothing queued: six designs, three guards (single-class, settings, and the sign-in key's tests) and the index are done. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 
