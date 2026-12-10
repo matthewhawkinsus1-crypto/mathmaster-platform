@@ -6,7 +6,7 @@
 
 1. A district's data belongs to the district. The platform keeps it only to provide the service to that district.
 2. A district can have all of its data **exported on request**, at any time during the contract.
-3. When a contract ends, the district's data is **deleted within 60 days**, and the deletion is **confirmed in writing**.
+3. When a contract ends, the district's data is **deleted from live systems 30 days after the contract ends and from backups within 60**, and the deletion is **confirmed in writing**. (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is still 60 days until changed, `functions/shared/districtRecord.mjs:59`; *the wording is for counsel*)
 4. A district can ask for one student's records to be deleted at any time; that is done within 60 days.
 5. Nothing is kept "just in case". No data is sold, and none is used for advertising.
 

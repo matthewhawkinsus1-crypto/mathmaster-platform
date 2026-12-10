@@ -49,7 +49,7 @@ Other students cannot see your child's grades or work. In class games a student 
 
 **Read-aloud and translation.** Read-aloud uses the voice built into your child's device or browser. Translations are written in advance; MathMaster does not send your child's questions to a translation service.
 
-**How long we keep it.** For as long as the school district uses MathMaster. The district can ask us to delete a student's records. *Owner: the 60-day promises (decision Q11) go here once the agreement is signed and the tools exist. Do not publish them before.*
+**How long we keep it.** For as long as the school district uses MathMaster. The district can ask us to delete a student's records. *Owner: the deletion promise (30 days after the contract ends, backups gone by day 60; accepted 2026-12-10) goes here once the agreement is signed, counsel has worded it and the tools have been used for real. Do not publish it before.*
 
 **Your rights.** Your child's records in MathMaster are school records. To see them, to ask for a correction, or to ask for deletion, contact your child's school; the school can do all three, and we help the school do it.
 

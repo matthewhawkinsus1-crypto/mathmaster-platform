@@ -9,19 +9,19 @@
 - **The three things that stop a second district, in order:** (1) district separation is not enforced, (2) the administrator account belongs to the first district, (3) there is no signed privacy agreement, and two of its promises (export, deletion) have tools that are built but have never been used for real, with the sign-in and file step still missing.
 - **The cheap gaps that make a first impression:** no privacy notice, no security contact, no stated backups, no price. None is engineering.
 - **Do not answer "yes" to anything marked No or Planned below.** A district that finds one overstated answer stops believing the rest.
-- **Every "OWNER" or "the owner's decision" below is a numbered question in `owner-decisions.md`** (shown here as "decision 1" to "decision 33", and the later engineering go-aheads as "G1" to "G8").
+- **The owner answered questions 1 to 31 of `owner-decisions.md` on 2026-12-10.** Every "OWNER" or decision number below refers to that page (shown here as "decision 1" to "decision 33", and the later engineering go-aheads as "G1" to "G8").
 
 ## Privacy
 
 | They will ask | Today's honest answer | Backed by | Still missing |
 | --- | --- | --- | --- |
-| Will you sign our data privacy agreement (the Texas standard one)? | **Planned: yes**, subject to the owner's decision and counsel's review. | Decision Q11; `texas-privacy-agreement-checklist.md` | The owner's decision (decision 21); counsel (decision 20); Exhibits A and B filled in; export and purge tools. |
+| Will you sign our data privacy agreement (the Texas standard one)? | **Planned: yes** (accepted by the owner 2026-12-10, decision 21), subject to counsel's review. | Decision Q11; `texas-privacy-agreement-checklist.md` | Counsel (decisions 20 and 21); Exhibits A and B filled in; export and purge tools. |
 | Do you sell student data or advertise to students? | **No.** There is no advertising or tracking code. | `subprocessors-and-data-flows.md`, conclusions 2; `generated/outbound-services.md` | A published privacy notice saying so. |
 | Who are your subprocessors? Where is our data? | Google (Firebase), United States, for storage. Nothing else stores student records. | `subprocessors-and-data-flows.md` | The database region confirmed by the owner (decision 18); Google's terms on file (decision 23). |
 | What data do you collect? | Listed, by category. | `subprocessors-and-data-flows.md`, section 1; `privacy-at-a-glance-draft.md` | A field-by-field schedule in the agreement's Exhibit B format. |
 | Do you use AI? Does student data go to it? | **Yes, for teachers writing assignments. The program sends lesson content, not student records.** A teacher's free text is not screened. **A district can turn AI off** (a switch, off for a new district). | `subprocessors-and-data-flows.md`, section 3 | The providers' terms confirmed (decision 25); both providers named in the agreement (decision 22). |
-| Can we get our data out? Is it deleted when we leave? | **One student can be deleted today. Whole-district export and deletion tools are built and tested, and have never been used on the live system. Deleting sign-in accounts and stored files is not built.** | `../security/policies/data-retention-and-deletion-DRAFT.md`; decision Q11 | The sign-in and file step (decision 10); a first real run; backups with a stated lifetime (decision 17); a waiting period that fits the promise: the tool's default 60-day wait cannot finish a deletion "within 60 days" (decision 9); how an export is delivered and who may run a deletion (decisions 4 and 5). |
-| Who at your company can see our students? | **Today: one administrator account, which can see everything.** Planned: no standing access, one district at a time, logged where you can see it. | `../security/policies/staff-access-DRAFT.md`; decisions Q1 and Q4 | The owner's decisions (decisions 13 and 15); the build. |
+| Can we get our data out? Is it deleted when we leave? | **One student can be deleted today. Whole-district export and deletion tools are built and tested, and have never been used on the live system. Deleting sign-in accounts and stored files is not built.** | `../security/policies/data-retention-and-deletion-DRAFT.md`; decision Q11 | The sign-in and file step (decision 10); a first real run; backups with a stated lifetime (decision 17); the tool's default wait changed from 60 to the accepted 30 days (decision 9); how an export is delivered and who may run a deletion (decisions 4 and 5). |
+| Who at your company can see our students? | **Today: one administrator account, which can see everything.** Planned (accepted by the owner 2026-12-10): no standing access, one district at a time, logged where you can see it. | `../security/policies/staff-access-DRAFT.md`; decisions Q1 and Q4 | The company account (decision 13, with the owner); the build. |
 | What happens if there is a breach? | **A draft plan:** notice to the district within 72 hours of confirmation. | `../security/policies/incident-response-DRAFT.md` | Adoption; a named contact (decision 16); insurance (decision 24). |
 | Parental consent, students under 13? | Handled through the district, as its agreement provides. | `privacy-at-a-glance-draft.md`, counsel's note | **Counsel.** |
 
@@ -33,7 +33,7 @@
 | Can you fill in our security questionnaire? | **Yes, honestly, with many No answers on company-level items.** | `security-questionnaire-answers-draft.md` | The owner's items; counsel. |
 | SOC 2? | **No.** A readiness map exists; Google's own report covers the hosting layer. | `../security/soc2-readiness.md` | Year-3 purchase, or when a district makes it a condition. |
 | A penetration test? | **No.** | | Buy one before the second district. |
-| Cyber insurance? | **OWNER** (decision 24). None on record. | | A policy. *For counsel: the Texas agreement's Exhibit G makes the provider pay the district's breach costs.* |
+| Cyber insurance? | **None yet.** A quote is to be got before a second district (decision 24, accepted 2026-12-10). | | A policy. *For counsel: the Texas agreement's Exhibit G makes the provider pay the district's breach costs.* |
 | How do people sign in? MFA? | Google sign-in (with whatever the district's Google enforces), or student ID and PIN with lockout. No MFA of the platform's own. | `../security/security-overview.md`, section 2 | Hardware key on a company-owned administrator account (decision 13). |
 | Encryption? | In transit: yes. At rest: Google's default. PINs hashed. Teachers' Classroom permissions: sealing in the application is planned. | same, section 1 | The sealing, and its key (G8). |
 | Backups and disaster recovery? | **Not stated. No rehearsed restore.** | same, section 8 | Switch on, record, rehearse once (decision 17). |
@@ -63,16 +63,16 @@
 
 | They will ask | Today's honest answer | Backed by | Still missing |
 | --- | --- | --- | --- |
-| Price per student? A pilot? | **OWNER** (decision 29). Not set. | Strategy, area 11; decision Q9 (which features are included or paid) | Cost per district; the product and paid split (decision 19); the owner's decision. |
+| Price per student? A pilot? | **Not set.** No price until the cost of running a district is measured (decision 29, accepted 2026-12-10). | Strategy, area 11; decision Q9 (which features are included or paid) | Cost per district measured; then a price. The included and paid split is accepted (decision 19). |
 | Uptime, support hours, a status page? | **None stated.** Health is recorded internally; nothing is public. | `docs/architecture/platform-health-crash-reporting.md` | A support address (decision 16) and hours; a status page; an uptime target only once it has been measured. |
 | References? | One district. | | |
 | Who are you? How long in business? Are you registered as a Texas vendor? | **OWNER.** | | Company facts; W-9; any purchasing cooperative or vendor registration the district uses. *For counsel:* Texas government contracts carry required vendor certifications; purchasing will send them. |
-| Do your staff have background checks? | **OWNER** (decision 24). | `../security/policies/staff-access-DRAFT.md` | *For counsel.* |
+| Do your staff have background checks? | **Not yet.** Accepted 2026-12-10: anyone who can enter a district's data will be background-checked (decision 24). | `../security/policies/staff-access-DRAFT.md` | *For counsel.* |
 | Training for our teachers? | Teacher guides exist in the repository for some features; no training programme. | `docs/RECOVERY_V2_TEACHER_GUIDE.md` | An onboarding guide. |
 
 ## Before the first sales conversation (a short list)
 
-1. The owner answers `owner-decisions.md`, the five quickest and the "Yes or no today" group first (they include Q1, Q2, Q4 and Q9 of the decision log).
+1. ~~The owner answers `owner-decisions.md`~~ Done 2026-12-10 for questions 1 to 31. What remains is the page's "Still with you" list and questions 32 and 33.
 2. A contact address for privacy, security and accessibility (decision 16).
 3. Counsel reads this folder, including Q11 (decisions 20 and 21).
 4. The database region, the backup setting and the AI providers' terms are written down (decisions 17, 18 and 25).
