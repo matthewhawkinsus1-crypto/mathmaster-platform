@@ -377,11 +377,24 @@ export const atomTiesOwner = (atom, variables) => {
   return recordSide(atom.replace(IDENTITY, ''));
 };
 
+/**
+ * The district checks (docs/plans/2026-12-10-district-rules-enforcement-design.md):
+ * a conjunct that narrows who gets in to one district, never a way in. They
+ * are left unexpanded, as atoms that say nothing about who: expanded, their
+ * own branches ("the switch is off", "a record not written yet passes") would
+ * be read as further ways in and change a permission's kind.
+ */
+export const DISTRICT_CHECK_HELPERS = Object.freeze([
+  'callerDistrict', 'districtEnforced', 'isCallerDistrict', 'districtUnchanged', 'districtKeyIsCallers',
+  'recordInCallerDistrict', 'rosterInCallerDistrict', 'classInCallerDistrict', 'roomInCallerDistrict',
+]);
+
 /** Sort one parsed `allow`. */
 export const classifyAllow = (allow, functions) => {
   const variables = pathVariables(allow.path);
   if (!allow.granted) return { kind: KINDS.NOBODY, parts: [ALTERNATIVE_KINDS.NOBODY], borderline: [] };
-  const expanded = expandCondition(allow.condition, functions, allow.path);
+  const sortable = functions.filter(({ name }) => !DISTRICT_CHECK_HELPERS.includes(name));
+  const expanded = expandCondition(allow.condition, sortable, allow.path);
   const parts = [...alternativeFlags(expanded, variables)].map(kindOfFlags);
   const live = parts.filter((p) => p !== ALTERNATIVE_KINDS.NOBODY);
   const kinds = new Set(live);
