@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, TEACHER, UNKNOWN, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
@@ -224,5 +224,46 @@ test('accountsFunctions: the shared-controls trigger on assignments, wrapped, be
     ['nothing that counts changed', CURRENT, 'nothing changed', 0],
     ['the backfill stamps it (another district)', 'north-district', 'nothing changed', 0],
     ['the backfill stamps it (this district)', CURRENT, 'nothing changed', 0],
+  ]);
+});
+
+// EVERY WRITER DRIVEN TO A WRITE (the lead, 2026-12-10): the dry runs and the
+// confirmations above stop short of writing; here each writer is given what it
+// asks for (a confirmation, a reviewed plan's digest, the change itself) and
+// proven, wrapped and as it was, on a database it can change.
+test('accountsFunctions: every writer, driven to a write, wrapped, behaves exactly as before', async () => {
+  const WRITERS = {
+    ...BASE,
+    [`grades/${STUDENT_ID}`]: { ...BASE[`grades/${STUDENT_ID}`] },
+    'grades/1500102': { classId: 'c1', classPeriod: '1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, sisStudentId: STUDENT_ID },
+    'grades/legacy1': { classPeriod: '3', firstName: 'Cy', lastName: 'Old', assignedTeacherEmail: TEACHER },
+    'assignments/a1': { ...BASE['assignments/a1'], assignedClassPeriods: ['1'], studentOverrides: { [STUDENT_ID]: { lateDueAt: '2026-12-11' } } },
+  };
+  const SPEC = { ...ACCOUNTS, users: { ...USERS, 'student:1500102': {} } };
+  const ROOT = CALLERS['root administrator'];
+  const prove = async (name, auth, data, from = WRITERS) => {
+    const ran = await compareCase(SPEC, name, { data, auth, rawRequest: { headers: {} } }, () => documentDb(from), callerRequest(name, auth), `${name}, its success path`);
+    assert.ok(ran.outcome.answered && ran.wrote, `${name} reaches a write: ${JSON.stringify(ran.outcome.failed ?? null)}`);
+    return ran.outcome.answered;
+  };
+  await prove('backfillRecordAuthorization', ROOT, { dryRun: false });
+  await prove('migrateAssignmentPrivacy', ROOT, { dryRun: false });
+  await prove('migrateClassesFromPeriods', ROOT, { dryRun: false });
+  await prove('setAssignmentOverrideStorage', ROOT, { sharedRetired: false });
+  await prove('setStudentAssignmentControls', CALLERS.teacher, { assignmentId: 'a1', classId: 'c1', studentIds: [STUDENT_ID], change: { kind: 'excused', value: true } });
+  await prove('lockPreproductionResetForProduction', ROOT, { confirmation: 'LOCK FOR PRODUCTION' });
+  await prove('resetPreproductionTestData', ROOT, { confirmation: 'RESET TEST DATA' });
+  await prove('permanentlyDeleteStudent', ROOT, { studentId: '1500102', confirmation: 'DELETE 1500102' });
+  // Combining two accounts: the dry run's plan, reviewed, then combined with its digest.
+  const plan = await stateAfter(SPEC, 'combineStudentAccounts', { data: { dryRun: true, districtId: STUDENT_ID, keepStudentId: STUDENT_ID, retireStudentId: '1500102' }, auth: ROOT }, WRITERS);
+  await prove('combineStudentAccounts', ROOT, { dryRun: false, districtId: STUDENT_ID, keepStudentId: STUDENT_ID, retireStudentId: '1500102', planDigest: plan.outcome.answered.planDigest });
+});
+
+test('accountsFunctions: which functions reached a write in this proof, and why the others do not write', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  // saveClass calls its stamp before declaring it on this tree (a defect on the
+  // spine, fixed there by the lead): it reaches no write until that fix is merged.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
+    'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess', 'saveClass',
   ]);
 });

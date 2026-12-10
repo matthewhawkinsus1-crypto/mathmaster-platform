@@ -12,10 +12,12 @@ import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CURRENT, TEACHER, UNKNOWN, compareCase, proveIdentical, stateAfter, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { normalizeLabDefinition } from '../../src/platform/labs/labDefinitionSchema.js';
 
 const require = createRequire(import.meta.url);
 const algebra1 = require('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json');
+const { Timestamp } = require('../../functions/node_modules/firebase-admin/lib/firestore/index.js');
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const WEEK = '2026-11-30';
@@ -152,4 +154,79 @@ test('mathPathFunctions: the two scheduled jobs and the evidence trigger, wrappe
     ['updateMyMathPathMasteryFromEvidence', 'an event of another district', 'done', 'ran as its district'],
     ['updateMyMathPathMasteryFromEvidence', 'another student\'s event', 'done', 'touched nothing'],
   ]);
+});
+
+// EVERY WRITER DRIVEN TO A WRITE (the lead, 2026-12-10): a function that only
+// ever refuses in its proof could hide a defect its success path reaches.
+// Each writer is proven, wrapped and as it was, from the state it needs; the
+// states that are the platform's own are built by its own functions.
+const ADA = STUDENTS['student of the class'];
+const ROOT = CALLERS['root administrator'];
+const LAB = {
+  labId: 'lab-1', title: 'Constraint optimizer', labType: 'optimization', teksAlignments: ['A.5A'], dokLevel: 4,
+  guidingQuestion: 'Which parameter choice best meets the target?',
+  parameters: [{ id: 'x', label: 'x', min: 0, max: 10, step: 1, defaultValue: 2 }],
+  constraints: [{ id: 'limit', expression: 'x <= 8', penaltyMessage: 'Stay within the limit.' }],
+  rubric: { minimumTrials: 3, minimumHypothesisWords: 2, minimumJustificationWords: 2 },
+  evaluation: { objectiveExpression: '2*x+1', targetValue: 9, targetTolerance: 1, targetParameters: { x: 4 } },
+};
+
+test('mathPathFunctions: every writer, driven to a write, wrapped, behaves exactly as before', async () => {
+  const prove = async (name, auth, data, from) => {
+    const ran = await compareCase(MATH_PATH, name, { data, auth, rawRequest: { headers: {} } }, () => documentDb(from), callerRequest(name, auth), `${name}, its success path`);
+    assert.ok(ran.outcome.answered, `${name} reaches its success path: ${JSON.stringify(ran.outcome.failed)}`);
+    assert.ok(WROTE.has(name), `${name} wrote`);
+    return ran;
+  };
+  // The week's goal frozen from the week's sessions, as the student's browser proposes them.
+  const sessions = ['A.2A', 'A.2B', 'A.2C', 'A.3A'].map((teksCode) => ({ teksCode, purpose: 'practice' }));
+  await prove('resolveWeeklyPathGoalSnapshot', ADA, { goal: { weekKey: WEEK, dueAt: Date.parse('2026-12-05T05:59:00.000Z'), courseId: 'algebra1', sessions } }, BASE);
+  await prove('setMyCcmrPlan', ADA, { goals: ['tsia2'] }, BASE);
+  // A modeling lab attached to an open assignment of the class, three distinct trials.
+  const withLab = {
+    ...BASE,
+    'assignments/a1': { schemaVersion: 5, title: 'Lab', assignedClassIds: ['c1'], revision: 1, dueAt: new Date(NOW + 86_400_000).toISOString(), sections: [] },
+    'modelingLabDefinitions/lab-1': { ...normalizeLabDefinition(LAB, { includeEvaluation: true }), assignmentId: 'a1' },
+  };
+  await prove('submitModelingLab', ADA, {
+    assignmentId: 'a1', labId: 'lab-1', submissionId: 'submission-1',
+    submission: { studentHypothesis: 'My hypothesis works', trialHistory: [{ parameters: { x: 1 } }, { parameters: { x: 3 } }, { parameters: { x: 4 } }], finalParameterValues: { x: 4 }, studentJustification: 'The target matches' },
+  }, withLab);
+  await prove('seedPathQuestionBank', ROOT, { dryRun: false, items: [algebra1.documents[0]] }, {});
+  await prove('hydrateAssignmentCcmr', CALLERS.teacher, { assignment: { schemaVersion: 5, title: 'Lines', courseId: 'algebra1', sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{ questionId: 'q1', type: 'numeric', prompt: '2+2', answer: '4' }] }] } }, BASE);
+  // The starter bank, into an empty bank.
+  await prove('initializeStarterPathQuestionBank', ROOT, {}, { 'classes/c1': BASE['classes/c1'], 'grades/u-ada': BASE['grades/u-ada'] });
+  // A question to the teacher left unanswered forty days: the job expires it.
+  const expired = await compareCase(MATH_PATH, 'expireAskTeacherQuestions', { scheduleTime: '2026-12-04T15:00:00.000Z' },
+    () => documentDb({ ...BASE, 'askTeacherQuestions/q1': { studentId: 'u-ada', status: 'open', updatedAt: Timestamp.fromMillis(NOW - 40 * 86_400_000) } }),
+    { district: CURRENT, name: 'expireAskTeacherQuestions', unknownDistrict: false }, 'expireAskTeacherQuestions, a question left forty days');
+  assert.equal(expired.outcome.failed, undefined);
+  assert.ok(WROTE.has('expireAskTeacherQuestions'));
+
+  // The weekly Classroom sync, turned on by the teacher for a class linked to
+  // a Google Classroom course. Pressing "sync now", and the scheduled publish,
+  // both stop before Google on a defect of main's own (reported to the lead,
+  // 2026-12-10): mathPathFunctions.js calls classroomLib.getClassroomClient,
+  // but classroomLib is functionsCommon's lazy loader, classroomLib(). Pinned
+  // here as it is today, the same on both sides, so the fix shows.
+  const synced = await stateAfter(MATH_PATH, 'setWeeklyPathClassroomSync', { data: { classId: 'c1', enabled: true, maxPoints: 100 }, auth: CALLERS.teacher }, BASE);
+  assert.ok(synced.outcome.answered);
+  const linked = { ...synced.seed, 'classroomCourseMappings/m1': { classId: 'c1', courseId: 'course-1', teacherUid: uidOf('teacher') } };
+  await prove('setWeeklyPathClassroomSync', CALLERS.teacher, { classId: 'c1', enabled: false, maxPoints: 100 }, linked);
+  const now = await compareCase(MATH_PATH, 'runWeeklyPathClassroomSyncNow', { data: { classId: 'c1', weekKey: WEEK }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, () => documentDb(linked), callerRequest('runWeeklyPathClassroomSyncNow', CALLERS.teacher), 'runWeeklyPathClassroomSyncNow, a linked class');
+  const job = await compareCase(MATH_PATH, 'publishWeeklyPathGrades', { scheduleTime: '2026-12-04T15:00:00.000Z' }, () => documentDb(linked), { district: CURRENT, name: 'publishWeeklyPathGrades', unknownDistrict: false }, 'publishWeeklyPathGrades, a linked class');
+  assert.deepEqual([now, job].map((ran) => JSON.stringify(ran.outcome).includes('classroomLib.getClassroomClient is not a function') || JSON.stringify(ran.logged).includes('classroomLib.getClassroomClient is not a function')), [true, true]);
+});
+
+test('mathPathFunctions: which functions reached a write in this proof, and why the others do not write', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  const READS = [
+    'diagnosePathSkill', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions', 'getMyWeeklyPathHistory',
+    'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+  ];
+  // Writers that cannot write today: promoteQuestionToPathBank is retired (it
+  // refuses every caller); the weekly Classroom sync pair stops on main's
+  // classroomLib defect above, before any write.
+  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow'];
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
 });

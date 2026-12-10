@@ -98,8 +98,18 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   // The wrapper really ran: whatever the function did, it did as this request.
   wrapped.requests.forEach((seen) => assert.deepEqual(seen, expected, `${where}: as a request of ${name}`));
   unwrapped.requests.forEach((seen) => assert.equal(seen, null, `${where}: unwrapped, no request`));
+  if (wrapped.wrote) WROTE.add(name);
+  RAN.add(name);
   return { ...wrapped, extra: wrappedExtra };
 };
+
+/**
+ * Every function a proof ran, and those whose run (in some case) wrote: changed
+ * the database or a sign-in account. A function that only ever refuses could
+ * hide a defect that only its success path reaches (the lead, 2026-12-10).
+ */
+export const RAN = new Set();
+export const WROTE = new Set();
 
 /** Whose request a callable's run is, for a caller. */
 export const callerRequest = (name, auth) => {
@@ -150,3 +160,11 @@ export const stateAfter = async (spec, name, request, seed) => {
   });
   return { outcome: ran.outcome, seed: Object.fromEntries(ran.after) };
 };
+
+// MATHMASTER_WRITE_SWEEP=1: say, at the end of a proof file, which functions it
+// ran and which reached a write (the sweep the lead asked for, 2026-12-10).
+if (process.env.MATHMASTER_WRITE_SWEEP === '1') {
+  process.on('exit', () => {
+    process.stdout.write(`\nWRITE-SWEEP ${JSON.stringify({ ran: [...RAN].sort(), wrote: [...WROTE].sort() })}\n`);
+  });
+}

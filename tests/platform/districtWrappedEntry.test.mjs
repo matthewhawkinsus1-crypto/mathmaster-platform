@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CURRENT, TEACHER, compareCase, proveIdentical, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CURRENT, RAN, TEACHER, WROTE, compareCase, proveIdentical, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 import { fakeGoogle, passbackFirestore, requireFromFunctions } from './helpers/sectionPassbackHarness.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
@@ -243,4 +243,9 @@ test('classroomSectionEntry.js: the two scheduled jobs, wrapped, behave exactly 
     ['drainClassroomPushQueue', 'nothing due', 'done', 0],
     ['drainClassroomPushQueue', 'the database down', 'the database\'s own error', 0],
   ]);
+});
+
+test('which functions reached a write in this proof, and why the others do not write (the lead, 2026-12-10)', () => {
+  // A read by design: reading a room's experience settings answers, which its table shows.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['getLiveChallengeExperience']);
 });

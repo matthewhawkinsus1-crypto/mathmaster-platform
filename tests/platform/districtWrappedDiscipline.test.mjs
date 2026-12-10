@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CURRENT, TEACHER, compareCase, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const TODAY = '2026-12-04';
@@ -103,5 +103,46 @@ test('disciplineFunctions: the scheduled form submission, wrapped, behaves exact
     ['a violation waiting', 'done', 0, 1],
     ['nothing waiting', 'done', 0, 1],
     ['the database down', 'the database\'s own error', 0, 0],
+  ]);
+});
+
+// EVERY WRITER DRIVEN TO A WRITE (the lead, 2026-12-10). The states are built
+// by the platform's own functions; each writer is then proven, wrapped and as
+// it was, from the state it needs.
+test('disciplineFunctions: every writer that can write, driven to a write, wrapped, behaves exactly as before', async () => {
+  let seed = {
+    'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
+    'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101' },
+    [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins' },
+    'disciplineStatus/familyMessaging': { mode: 'live' },
+  };
+  const step = async (name, data) => {
+    const ran = await stateAfter(DISCIPLINE, name, { data, auth: CALLERS.teacher }, seed);
+    assert.ok(ran.outcome.answered, `${name} answered while building the state: ${JSON.stringify(ran.outcome.failed)}`);
+    const added = Object.keys(ran.seed).filter((path) => !(path in seed));
+    seed = ran.seed;
+    return { answered: ran.outcome.answered, added };
+  };
+  const prove = async (name, data) => {
+    const ran = await compareCase(DISCIPLINE, name, { data, auth: CALLERS.teacher, rawRequest: { headers: {} } }, () => documentDb(seed), callerRequest(name, CALLERS.teacher), `${name}, its success path`);
+    assert.ok(ran.outcome.answered && ran.wrote, `${name} reaches a write: ${JSON.stringify(ran.outcome.failed ?? null)}`);
+  };
+  // The teacher taps a tardy (the platform records it); the day's message to the family is queued.
+  await step('recordDisciplineIncident', { classId: 'c1', studentId: 'u-ada', tapId: 'tap-000001', type: 'tardy' });
+  await prove('queueFamilyMessages', { classId: 'c1', dateKey: TODAY });
+  const { added } = await step('queueFamilyMessages', { classId: 'c1', dateKey: TODAY });
+  const messageId = added.find((path) => path.startsWith('familyMessages/')).split('/')[1];
+  // The extension claims it (a lease), and the teacher can cancel it.
+  await prove('familyMessageOutbox', { action: 'claim', runnerId: 'ext-runner-a' });
+  await prove('resolveFamilyMessage', { action: 'cancel', messageId });
+});
+
+test('disciplineFunctions: which functions reached a write in this proof, and why the others do not write', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  // The form submission (now and on schedule) writes only when the district has
+  // a discipline form to post to; the current district has none configured, so
+  // it answers with nothing posted and nothing written.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
+    'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'submitDisciplineFormsNow', 'submitDisciplineFormsOnSchedule',
   ]);
 });

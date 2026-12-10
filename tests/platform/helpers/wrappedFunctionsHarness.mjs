@@ -205,6 +205,8 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
+    // The database as the function finds it, to tell whether it wrote anything.
+    const before = JSON.stringify(dump(state.db));
     // An input may be made from this run's own database (an event whose snapshot has a reference into it).
     const given = typeof input === 'function' ? input(state.db) : input;
     const restore = installStandIns(loadedWith.get(exportsOf) ?? { wrapped: true });
@@ -214,7 +216,9 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     } finally {
       restore();
     }
-    return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
+    const after = dump(state.db);
+    const authWrites = state.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).length;
+    return { outcome, after, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
     Object.assign(console, real.console);
@@ -247,11 +251,19 @@ const setAt = (data, segments, value) => {
  */
 export function documentDb(seed = {}, { failing = false } = {}) {
   const store = new Map(Object.entries(seed).map(([docPath, data]) => [docPath, copyOf(data)]));
-  let autoId = 0;
+  // New ids continue after any already in the seed (a state built by an earlier run), so nothing is overwritten.
+  let autoId = Math.max(0, ...[...store.keys()].map((docPath) => Number(docPath.split('/').at(-1).match(/^auto-(\d+)$/)?.[1] ?? 0)));
   const fail = () => { if (failing) throw SHARED_FAILURE; };
   const snapshotOf = (docPath) => {
     const data = store.get(docPath);
-    return { id: docPath.split('/').at(-1), ref: ref(docPath), exists: data !== undefined, data: () => (data === undefined ? undefined : copyOf(data)) };
+    return {
+      id: docPath.split('/').at(-1),
+      ref: ref(docPath),
+      exists: data !== undefined,
+      data: () => (data === undefined ? undefined : copyOf(data)),
+      // A field by name or dotted path, as DocumentSnapshot.get reads one.
+      get: (field) => segmentsOf(field).reduce((value, key) => (value == null ? undefined : value[key]), data === undefined ? undefined : copyOf(data)),
+    };
   };
   const OPS = {
     '==': (left, right) => left === right,
@@ -342,6 +354,12 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   return {
     collection,
     collectionGroup: (name) => query(`group:${name}`),
+    // A document (or collection) and everything under it.
+    recursiveDelete: async (target) => {
+      fail();
+      const prefix = target.path;
+      [...store.keys()].filter((docPath) => docPath === prefix || docPath.startsWith(`${prefix}/`)).forEach((docPath) => store.delete(docPath));
+    },
     doc: (docPath) => ref(docPath),
     getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
     batch: () => {

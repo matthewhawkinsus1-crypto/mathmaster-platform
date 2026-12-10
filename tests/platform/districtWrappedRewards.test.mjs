@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { TEACHER, UNKNOWN, proveIdentical, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const REWARDS = { file: 'rewardsFunctions.js', nowMs: NOW, fresh: true };
@@ -84,4 +84,76 @@ test('rewardsFunctions: the eighteen callables, wrapped, behave exactly as befor
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(REWARDS, name, inputs, rewardsDb, { extraCallers: STUDENTS }), STUDENTS), expected[name], name);
   }
+});
+
+// EVERY WRITER DRIVEN TO A WRITE (the lead, 2026-12-10): a function that only
+// ever refuses in its proof could hide a defect its success path reaches. The
+// states are built by the platform's own functions, one after another, and
+// each writer is then proven, wrapped and as it was, from the state it needs.
+const SYNCED = Object.freeze({
+  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER },
+  // The roster agrees with the class: the student's stored teacher is its teacher of record.
+  'grades/u-ada': { classId: 'c1', classPeriod: '1', assignedTeacherEmail: TEACHER, firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
+  'assignments/a1': assignment({
+    sections: [
+      { id: 'classwork', role: 'classwork', title: 'Classwork', questions: [{ id: 'q1', type: 'numeric', prompt: '2 + 2', answer: '4' }] },
+      { id: 'practice', role: 'practice', title: 'Practice', questions: [{ id: 'p1', type: 'numeric', prompt: '3 + 3', answer: '6' }] },
+    ],
+  }),
+});
+const ADA = STUDENTS['student of the class'];
+
+test('rewardsFunctions: every writer, driven to a write, wrapped, behaves exactly as before', async () => {
+  let seed = SYNCED;
+  const step = async (name, auth, data) => {
+    const ran = await stateAfter(REWARDS, name, { data, auth }, seed);
+    assert.ok(ran.outcome.answered, `${name} answered while building the state: ${JSON.stringify(ran.outcome.failed)}`);
+    seed = ran.seed;
+    return ran.outcome.answered;
+  };
+  const prove = async (name, auth, data, from) => {
+    const ran = await compareCase(REWARDS, name, { data, auth, rawRequest: { headers: {} } }, () => documentDb(from), callerRequest(name, auth), `${name}, its success path`);
+    assert.ok(ran.outcome.answered, `${name} reaches its success path: ${JSON.stringify(ran.outcome.failed)}`);
+    return ran;
+  };
+  // Class Points: five awards (one award is at most 20), then one reversed.
+  let award = null;
+  for (let index = 1; index <= 5; index += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    award = await step('awardClassPoints', CALLERS.teacher, { classId: 'c1', studentId: 'u-ada', amount: 20, reasonCode: 'participation', requestId: `award-${index}` });
+  }
+  const withPoints = seed;
+  await prove('reverseClassPointAward', CALLERS.teacher, { transactionId: award.transactionId, requestId: 'reverse-1' }, withPoints);
+  // A Practice Pass: awarded, then revoked; awarded again, redeemed, and the redemption undone.
+  const grant = await step('awardRewardGrant', CALLERS.teacher, { classId: 'c1', studentId: 'u-ada', rewardCode: 'practicePass', requestId: 'grant-1' });
+  await prove('revokeRewardGrant', CALLERS.teacher, { grantId: grant.grantId, reason: 'Given by mistake' }, seed);
+  const redeemed = await prove('redeemPracticePass', ADA, { assignmentId: 'a1', sectionId: 'practice' }, seed);
+  await step('redeemPracticePass', ADA, { assignmentId: 'a1', sectionId: 'practice' });
+  await prove('undoPracticePassRedemption', CALLERS.teacher, { redemptionId: redeemed.outcome.answered.redemptionId, reason: 'Wrong assignment' }, seed);
+  // A Late Pass: awarded with an end, the class's policy on, used, and the use undone.
+  seed = withPoints;
+  await step('awardRewardGrant', CALLERS.teacher, { classId: 'c1', studentId: 'u-ada', rewardCode: 'latePass', expiresInDays: 14, requestId: 'grant-2' });
+  await step('setLatePassClassPolicy', CALLERS.teacher, { classId: 'c1', enabled: true, openAtOnce: 1, perWeek: 2 });
+  const used = await prove('useLatePass', ADA, { assignmentId: 'a1' }, seed);
+  await step('useLatePass', ADA, { assignmentId: 'a1' });
+  await prove('undoLatePassUse', CALLERS.teacher, { useId: used.outcome.answered.useId, reason: 'Used by mistake' }, seed);
+  // Solutions seen locked the Late Pass; the teacher allows it anyway.
+  await prove('allowLatePassAfterSolutions', CALLERS.teacher, { classId: 'c1', studentId: 'u-ada', assignmentId: 'a1' }, { ...SYNCED, 'grades/u-ada/reviewMyWorkOpens/a1': { assignmentId: 'a1', openedAtMs: NOW - 60_000 } });
+  // A class reward: the catalog saved, a reward requested with points, the request fulfilled.
+  seed = withPoints;
+  await step('saveClassRewardCatalog', CALLERS.teacher, { classId: 'c1', items: [{ itemId: 'seat', label: 'Choose your seat for a day', description: 'Sit anywhere for one class period.', cost: 10, active: true, weeklyLimitPerStudent: 1 }], baseRevision: null });
+  const requested = await prove('redeemClassReward', ADA, { classId: 'c1', itemId: 'seat', requestId: 'reward-1' }, seed);
+  await step('redeemClassReward', ADA, { classId: 'c1', itemId: 'seat', requestId: 'reward-1' });
+  await prove('resolveClassRewardRequest', CALLERS.teacher, { requestDocId: requested.outcome.answered.requestDocId, resolution: 'fulfilled' }, seed);
+});
+
+test('rewardsFunctions: which functions reached a write in this proof, and why the others do not write', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  const READS = ['checkLatePassUse', 'checkPracticePassUse', 'getLatePassClassSummary', 'getStudentRewards'];
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), READS);
+  assert.deepEqual([...WROTE].sort(), [
+    'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest',
+    'reverseClassPointAward', 'revokeRewardGrant', 'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse',
+    'undoPracticePassRedemption', 'useLatePass',
+  ]);
 });

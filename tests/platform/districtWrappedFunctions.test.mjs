@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, compareCase, dumpStore, modulesOf, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { CALLERS, CURRENT, RAN, WROTE, compareCase, dumpStore, modulesOf, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
 import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
 
@@ -184,4 +184,9 @@ test('platformFunctions: the three scheduled jobs and the presence trigger, wrap
     ['no session to archive', 'nothing archived'],
     ['the database down', 'the database\'s own error'],
   ]);
+});
+
+test('which functions reached a write in this proof, and why the others do not write (the lead, 2026-12-10)', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['listTeamsNotices', 'platformBuildInfo', 'prepareTeamsNotices']);
 });

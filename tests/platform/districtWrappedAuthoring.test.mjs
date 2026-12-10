@@ -9,7 +9,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { TEACHER, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
+import { readFileSync } from 'node:fs';
+
+import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
+import { ALGEBRA1_TRANSFORMATIONS_RECOVERY_V2 as RECOVERY_MIGRATION } from '../../functions/shared/recoveryMigrations.mjs';
+import { CALLERS, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const providerCalls = [];
@@ -99,4 +103,68 @@ test('authoringFunctions: the thirteen callables, wrapped, behave exactly as bef
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(AUTHORING, name, inputs, authoringDb, { extra: () => providerCalls.splice(0) })), expected[name], name);
   }
+});
+
+// EVERY WRITER DRIVEN TO A WRITE (the lead, 2026-12-10). Each commit is proven
+// from the state, and with the plan hash, that the platform's own preview or
+// content release gives it.
+const rental = (questionId, prompt) => ({
+  questionId, type: 'relationshipModel', prompt, scenario: 'A car rental company charges a flat fee plus a per-mile rate.',
+  quantities: [{ id: 'x', label: 'Miles driven' }, { id: 'y', label: 'Total cost' }], correctIndependentId: 'x', correctDependentId: 'y',
+});
+const RENTALS = Object.freeze({
+  'classes/c1': { name: 'Period 1', teacherOfRecord: TEACHER, period: '1' },
+  'assignments/a2': { schemaVersion: 5, title: 'Rentals', assignmentRevision: 1, assignedClassIds: ['c1'], dueAt: '2026-12-11T23:59:00.000Z', sections: [{ id: 'classwork', role: 'classwork', title: 'Classwork', questions: [rental('q4', 'Old prompt wording.')] }] },
+});
+const clarified = [{ questionId: 'q4', question: rental('q4', 'Clarified prompt wording only.') }];
+// A reviewed Full Assignment Audit (version 2) that finds q4 an assignment issue and repairs it.
+const audit = (assignmentId) => ({
+  assignmentId, repairPacketVersion: 2, repairScope: 'fullAssignmentAudit', baseRevision: 1,
+  auditResults: [{ questionId: 'q4', classification: 'assignmentIssue' }], selectedQuestionIds: ['q4'], replacements: clarified,
+});
+
+test('authoringFunctions: every writer, driven to a write, wrapped, behaves exactly as before', async () => {
+  const ROOT = CALLERS['root administrator'];
+  const prove = async (name, auth, data, from) => {
+    const ran = await compareCase(AUTHORING, name, { data, auth, rawRequest: { headers: {} } }, () => documentDb(from), callerRequest(name, auth), `${name}, its success path`);
+    assert.ok(ran.outcome.answered && ran.wrote, `${name} reaches a write: ${JSON.stringify(ran.outcome.failed ?? null)}`);
+    return ran.outcome.answered;
+  };
+  const built = async (name, auth, data, from) => {
+    const ran = await stateAfter(AUTHORING, name, { data, auth }, from);
+    assert.ok(ran.outcome.answered, `${name} answered while building the state: ${JSON.stringify(ran.outcome.failed)}`);
+    return ran;
+  };
+  // A teacher's question repair: previewed, then committed with the plan hash the preview gave.
+  const preview = await built('previewTeacherQuestionRepair', CALLERS.teacher, { assignmentId: 'a2', baseRevision: 1, replacements: clarified }, RENTALS);
+  await prove('commitTeacherQuestionRepair', CALLERS.teacher, { assignmentId: 'a2', baseRevision: 1, replacements: clarified, expectedPlanHash: preview.outcome.answered.planHash }, RENTALS);
+  // A Full Assignment Audit's repair, in place; and the same audit made a new content release.
+  await prove('commitFullAssignmentRepair', ROOT, audit('a2'), RENTALS);
+  await prove('createAssignmentContentVersion', ROOT, audit('a2'), RENTALS);
+  // The class's copy upgraded to that release: previewed, then committed.
+  const release = await built('createAssignmentContentVersion', ROOT, audit('a2'), RENTALS);
+  const target = release.outcome.answered.assignmentId;
+  const upgrade = await built('previewAssignmentContentUpgrade', CALLERS.teacher, { assignmentId: 'a2', targetAssignmentId: target }, release.seed);
+  const plan = upgrade.outcome.answered;
+  await prove('commitAssignmentContentUpgrade', CALLERS.teacher, {
+    assignmentId: 'a2', targetAssignmentId: target, expectedPlanHash: plan.planHash, expectedAssignmentRevision: plan.liveAssignmentRevision, expectedTargetRevision: plan.targetAssignmentRevision,
+  }, release.seed);
+  // Recovery: the one prepared migration, on a live copy of its real lesson.
+  const lesson = compileTeacherImport(readFileSync(new URL(`../../${RECOVERY_MIGRATION.lessonFile}`, import.meta.url), 'utf8')).model;
+  const liveCopy = {
+    ...structuredClone(lesson.assignmentV5), id: 'l2', title: RECOVERY_MIGRATION.match.titles[0], courseProfile: { course: 'algebra1', courseLevel: 'standard' },
+    rigorVariant: 'standard', assignedClassIds: ['c1'], dueAt: '2026-12-11T23:59:00.000Z', assignmentRevision: 1,
+  };
+  const withLesson = { ...RENTALS, 'assignments/l2': liveCopy };
+  const recovery = await built('previewRecoveryContentUpgrade', CALLERS.teacher, { assignmentId: 'l2' }, withLesson);
+  assert.equal(recovery.outcome.answered.changed, true);
+  await prove('commitRecoveryContentUpgrade', CALLERS.teacher, { assignmentId: 'l2', expectedPlanHash: recovery.outcome.answered.planHash }, withLesson);
+});
+
+test('authoringFunctions: which functions reached a write in this proof, and why the others do not write', () => {
+  // Reads by design: their success path is an answer (the previews, the
+  // evidence summary, the provider's self-test), which their tables show.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [
+    'assignmentAiSelfTest', 'getAssignmentEvidenceSummary', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
+  ]);
 });
