@@ -1020,7 +1020,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
   }));
 
   const rootBatch = db.batch();
-  rootBatch.set(roomRef, {
+  rootBatch.set(roomRef, districtStamp(roomRef, {
     schemaVersion: 2,
     title,
     teacherEmail,
@@ -1082,8 +1082,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     extendedTimeInPlay: false,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
-  rootBatch.set(privateRef, {
+  }));
+  rootBatch.set(privateRef, districtStamp(privateRef, {
     schemaVersion: 2,
     roomId: roomRef.id,
     teacherEmail,
@@ -1125,7 +1125,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueForLobbyMs({ nowMs: Date.now() })),
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  }));
   await rootBatch.commit();
   const districtStamp = await districtStampFor(request.auth);
 
@@ -1329,7 +1329,8 @@ exports.createChallengeDryRun = onCall(async (request) => {
   const questionIds = selected.map((entry) => entry.question.id);
 
   const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS).doc();
-  await ref.set({
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, {
     schemaVersion: 1,
     teacherEmail,
     courseId,
@@ -1345,7 +1346,7 @@ exports.createChallengeDryRun = onCall(async (request) => {
     questionIds,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  }));
 
   const rounds = await Promise.all(questionIds.map(async (questionId, roundIndex) => ({
     roundIndex,
@@ -1376,7 +1377,8 @@ exports.swapChallengeDryRunRound = onCall(async (request) => {
     roundQuestions[roundIndex] = swapped.authoredQuestion;
     patch.roundQuestions = roundQuestions;
   }
-  await ref.set(patch, { merge: true });
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, patch), { merge: true });
 
   return {
     roundIndex,
@@ -4964,15 +4966,16 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     .where("classPointsRecoveryPending", "==", true)
     .limit(20)
     .get();
+  const districtStamp = await districtStampFor();
 
   for (const roomDoc of recoveryRooms.docs) {
     const room = roomDoc.data() || {};
     if (room.status !== challengeRules.LIVE_CHALLENGE_STATUS.FINISHED) {
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       continue;
     }
 
@@ -4982,10 +4985,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     if (!privateSnapshot.exists) {
       logger.error("liveChallenge.classPoints.recoveryMissingPrivateState", { roomId: roomDoc.id });
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       continue;
     }
 
@@ -5004,10 +5007,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       // eslint-disable-next-line no-await-in-loop
       await deletePrivateChallengeState(db, privateRef, players);
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
     } catch (error) {
       logger.error("liveChallenge.classPoints.recoveryRoom.failed", {
         roomId: roomDoc.id,

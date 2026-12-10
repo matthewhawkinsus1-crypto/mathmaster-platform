@@ -54,7 +54,7 @@ const read = (repoPath) => readFileSync(new URL(`../../../${repoPath}`, import.m
 
 const STAMP_CALL = /\b(?:stamp|districtStamp)\(/g;
 /** The index of the bracket that closes the one opened at `open` (strings and templates are stepped over). */
-const closingOf = (text, open) => {
+export const closingOf = (text, open) => {
   let depth = 0;
   for (let at = open; at < text.length; at += 1) {
     const char = text[at];
@@ -80,7 +80,9 @@ const closingOf = (text, open) => {
 export const withoutDistrictStamp = (text) => {
   let source = String(text ?? '')
     .replace(/^const \{ districtStampFor \} = require\("\.\/(?:lib\/)?districtStamp"\);\n/gm, '')
-    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = await districtStampFor\([^)\n]*\);\n/gm, '');
+    // (A shared module is not asynchronous to load: it imports the stamp and reads it directly.)
+    .replace(/^import \{ districtStamper \} from '\.\/districtTenancy\.mjs';\n/gm, '')
+    .replace(/^[ \t]*(?:\/\/[^\n]*\n[ \t]*)?const (?:stamp|districtStamp) = (?:await districtStampFor|districtStamper)\([^)\n]*\);\n/gm, '');
   for (;;) {
     STAMP_CALL.lastIndex = 0;
     const match = STAMP_CALL.exec(source);
