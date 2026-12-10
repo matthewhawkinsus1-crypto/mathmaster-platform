@@ -65,8 +65,8 @@ test('the district\'s profile validates: a file export for a gradebook, no messa
   for (const [feature, { requires }] of Object.entries(DISTRICT_FEATURES)) {
     if (!requires) continue;
     const asked = () => districtConnectors.validateDistrict(buildDistrictProfile('made-up-district', { gradebook: { adapter: 'csv-export' }, features: { [feature]: true } }));
-    // Family messaging has no connector at all here, so the profile itself is refused; the rest by the file export.
-    assert.throws(asked, /does not fit the registered connectors|needs a family messaging connector/, feature);
+    // Family messaging and the LMS have no connector at all here, so the profile itself is refused; the rest by the file export.
+    assert.throws(asked, /does not fit the registered connectors|needs a family messaging connector|needs a learning management system connector/, feature);
   }
 });
 
@@ -78,9 +78,13 @@ test('its places: every core place, grade files where a sync would be, Conduct b
   // Everything the current district has beyond this is a screen of a system this district does not have.
   const here = new Set(PLACES.flatMap((entry) => entry.tabs.map((tab) => tab.key)));
   const lost = ALL_TEACHER_PLACES.flatMap((entry) => entry.tabs).filter((tab) => !here.has(tab.key));
-  assert.deepEqual(lost.map((tab) => tab.key).sort(), ['gradeTransfer:differences', 'gradeTransfer:files', 'gradeTransfer:gradebook', 'gradeTransfer:outlook', 'gradeTransfer:routes', 'parentContacts:failureNotices']);
-  // Places it shares with the current district are the same places, tab for tab.
-  for (const id of ['home', 'grading', 'students', 'plan', 'setup']) assert.deepEqual(place(id), ALL_TEACHER_PLACES.find((entry) => entry.id === id), id);
+  // (Google Classroom among them since the LMS switch: this district has no LMS, so it has no Classroom tab.)
+  assert.deepEqual(lost.map((tab) => tab.key).sort(), ['classroom', 'gradeTransfer:differences', 'gradeTransfer:files', 'gradeTransfer:gradebook', 'gradeTransfer:outlook', 'gradeTransfer:routes', 'parentContacts:failureNotices']);
+  // Places it shares with the current district are the same places, tab for tab (less the Classroom tab, which it has no LMS for).
+  for (const id of ['home', 'grading', 'students', 'plan', 'setup']) {
+    const whole = ALL_TEACHER_PLACES.find((entry) => entry.id === id);
+    assert.deepEqual(place(id), { ...whole, tabs: whole.tabs.filter((tab) => tab.key !== 'classroom') }, id);
+  }
 });
 
 test('every place opens on a screen it has, the phone\'s bar has its four, and a link to a screen it lacks is not offered', () => {
