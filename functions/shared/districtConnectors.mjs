@@ -212,6 +212,10 @@ export const CONNECTOR_SLOTS = Object.freeze({
       /** Where a student's launch comes from: { launchParam } or null. */
       launch: Object.freeze({ none: () => null }),
     }),
+    // Publishing to and syncing with the district's LMS rides on being able
+    // to publish an assignment into it: an LMS that cannot is not one a
+    // district can turn the switch on for.
+    needs: Object.freeze({ lmsSync: 'assignmentPublish' }),
   }),
   lockdown: Object.freeze({
     version: 1,

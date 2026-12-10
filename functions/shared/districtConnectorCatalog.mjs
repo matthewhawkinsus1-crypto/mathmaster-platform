@@ -252,6 +252,7 @@ const GOOGLE_CLASSROOM_LMS = {
   id: 'google-classroom',
   label: 'Google Classroom',
   capabilities: { assignmentPublish: true, gradePassback: true, rosterLink: true, perTeacherAuthorization: true },
+  supports: frozenList('lmsSync'),
   entryPoints: {
     callables: frozenList(
       'getGoogleAuthUrl', 'oauthCallback', 'getClassroomConnectionStatus', 'listGoogleCourses', 'saveClassroomCourseMapping',

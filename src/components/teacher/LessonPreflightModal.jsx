@@ -248,6 +248,9 @@ const StepBlockers = ({ blockers }) => {
 
 export const LessonPreflightModal = ({
   assignmentV5,
+  // Whether the district has an LMS to publish to. Without one, Preflight
+  // does not preview posts for it.
+  hasLms = true,
   initialDraft = {},
   classPeriods = [],
   classes = [],
@@ -1911,6 +1914,7 @@ export const LessonPreflightModal = ({
         )}
       </fieldset>
 
+      {hasLms && (
       <fieldset style={fieldsetStyle}>
         <legend style={legendStyle}>Google Classroom posts</legend>
         <p style={{ margin: '0 0 12px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -1919,6 +1923,7 @@ export const LessonPreflightModal = ({
         <label style={labelStyle}>Separate Practice due date (optional)<input type="datetime-local" value={draft.homeworkDueAt || ''} onChange={(event) => setField('homeworkDueAt', event.target.value)} style={inputStyle} /></label>
         <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{publicationPlan.summary}</div>
       </fieldset>
+      )}
 
       <details style={{ ...fieldsetStyle, padding: 0 }}>
         <summary style={{ ...legendStyle, padding: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}>

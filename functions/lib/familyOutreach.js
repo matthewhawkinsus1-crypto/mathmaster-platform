@@ -48,7 +48,7 @@ const { districtStampFor } = require("./districtStamp");
 let sharedModules = null;
 const loadShared = async () => {
   if (!sharedModules) {
-    const [outreach, district, identity, tracker, messages, card, gate] = await Promise.all([
+    const [outreach, district, identity, tracker, messages, card, gate, connectors, districtProfiles, tenancy] = await Promise.all([
       import("../shared/familyOutreach.mjs"),
       import("../shared/familyOutreachDistrict.mjs"),
       import("../shared/studentIdentity.mjs"),
@@ -56,8 +56,13 @@ const loadShared = async () => {
       import("../shared/familyMessages.mjs"),
       import("../shared/myTeamsGrades.mjs"),
       import("../shared/districtFeatureGate.mjs"),
+      // The district's own profile, and what its messaging system is called.
+      import("../shared/districtConnectorCatalog.mjs"),
+      import("../shared/districtProfile.mjs"),
+      // Whose district a caller is.
+      import("../shared/districtTenancy.mjs"),
     ]);
-    sharedModules = { outreach, district, identity, tracker, messages, card, gate };
+    sharedModules = { outreach, district, identity, tracker, messages, card, gate, connectors, districtProfiles, tenancy };
   }
   return sharedModules;
 };
@@ -69,16 +74,33 @@ const lower = (value) => text(value).toLowerCase();
 const validStudentId = (id) => Boolean(id) && id.length <= 180 && !id.includes("/") && id !== "." && id !== ".." && !/^__.*__$/.test(id);
 
 /**
- * The district's profile. One today; a district's own choices would be read
- * here. A text rides the district's family messaging system, so a district
+ * The district's outreach profile, from its district profile: its time zone,
+ * its passing grade, what a family is told the gradebook is, and its family
+ * messaging system (shared/familyOutreachDistrict.mjs
+ * outreachChoicesFromDistrict). A text rides that system, so a district
  * without it (the familyMessaging switch off) has no text channel: the screen
  * is not offered it, a draft has no text, and a send is refused. Email, which
  * leaves from the teacher's own mail, needs no district system and stays.
  * `auth` is the caller's sign-in: the switch asked is their district's.
  */
+let districtForTest = null;
+/**
+ * TESTS ONLY: answer as this district (a resolved district profile) would,
+ * until the returned function is called. There is one district today; when
+ * the district comes from the caller this goes away.
+ */
+const standInDistrictProfileForTest = (profile) => {
+  districtForTest = profile || null;
+  return () => { districtForTest = null; };
+};
+
 async function districtProfile(auth = null) {
-  const { district, gate } = await loadShared();
-  return district.districtOutreachProfile(gate.districtFeatureEnabled("familyMessaging", auth) ? {} : { channels: { text: { enabled: false } } });
+  const { district, gate, connectors, districtProfiles, tenancy } = await loadShared();
+  const profile = districtForTest || districtProfiles.resolveDistrictProfile({ districtId: tenancy.callerDistrictId(auth) });
+  return district.districtOutreachProfile(district.outreachChoicesFromDistrict(profile, {
+    textChannel: gate.districtFeatureEnabled("familyMessaging", auth),
+    messagingLabel: connectors.districtConnector("messaging", profile).label,
+  }));
 }
 
 async function readSettings(db, teacherEmail, fallbackName = "") {
@@ -332,4 +354,4 @@ async function logOutreachEmail({ auth = null, db, teacherEmail, classId, classD
   };
 }
 
-module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts };
+module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts, standInDistrictProfileForTest };
