@@ -223,7 +223,7 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - The lead recommends: yes for the server patches, in this order: the gRPC library first, then the web-request libraries (body-parser, proxy-addr), then the rest. Not the web app's major upgrade for now.
 - If yes: a tested change is prepared; it reaches the live system only through an ordinary release. If no: the advisories stay open, and the security questionnaire says so.
 - Needs: yes or no. Source: `docs/security/dependency-advisories-2026-12-10.md`.
-- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. Being prepared by the switches lane; nothing deployed.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. **Done on the lead branch on 2026-12-10, in the lock files only** (for example `proxy-addr` 2.0.8, `@grpc/grpc-js` 1.14.7, `node-forge` 1.4.4 in `functions/package-lock.json` and `functions-path-admin/package-lock.json`): the server code now has no high or critical advisory. **Not yet live**: it reaches the live system only through an ordinary release. The web app's advisories remain, on purpose (they need a major Firebase upgrade).
 
 **35. On a phone, may the "Student mastery" table move to its own row?**
 - Why: on a phone the table is squeezed to nothing (2 pixels wide), so a teacher sees only one student's card, and a keyboard user's focus goes off the screen. It is not fixed yet because the fix changes what teachers see. Laptops are not affected.

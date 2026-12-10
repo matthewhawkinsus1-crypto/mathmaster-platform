@@ -26,7 +26,7 @@
 4. **No independent security test** (penetration test) and no SOC 2 report.
 5. **Backups:** whether they are switched on, and for how long they are kept, is not recorded anywhere in the repository.
 6. **No written incident response plan in force**, no named security contact, no cyber insurance on record. Drafts are in `docs/security/policies/`.
-7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check of published advisories is built (`.github/workflows/dependency-advisories-nightly.yml`, `scripts/check-dependency-advisories.mjs`); it runs once it reaches the main branch, since scheduled jobs run only from there. Its findings are in `docs/security/dependency-advisories-2026-12-10.md`; the server patches were accepted by the owner (question 34) and are being prepared as a tested change; GitHub's secret scanning is a repository setting and is the owner's yes or no (`owner-decisions.md` question 32).
+7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check of published advisories is built (`.github/workflows/dependency-advisories-nightly.yml`, `scripts/check-dependency-advisories.mjs`); it runs once it reaches the main branch, since scheduled jobs run only from there. Its findings are in `docs/security/dependency-advisories-2026-12-10.md`; the server patches were accepted by the owner (question 34) and are made, in the lock files only: `npm audit` now finds no high or critical advisory in either server codebase (`docs/security/dependency-advisories-2026-12-10.md`, "What was done"); the web app's six remain, all in code a browser never receives, until a major Firebase upgrade; the fixes reach the live system only through a release; GitHub's secret scanning is a repository setting and is the owner's yes or no (`owner-decisions.md` question 32).
 8. **Platform staff access:** today the administrator can read every record. "One district at a time, logged where the district can see it" is the decided direction (Q4) and is planned, not built.
 
 ---
@@ -130,7 +130,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
 | 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
 | 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Sealing built, switched off; the key and the switch are go-ahead G8. |
-| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: built, runs nightly once on main; the server patches are accepted (question 34). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
+| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: built, runs nightly once on main. Server patches made (lock files; no high or critical left on the server), not yet released; the web app's remain (question 34). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
 
 ## 11. Legal notes (for counsel; sources read 2026-12-10)
 
