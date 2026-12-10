@@ -88,12 +88,12 @@ All under `docs/commercial/` unless shown. Every one is a DRAFT for the owner an
 
 ### Mechanical: any model can do this
 
-1. After other lanes merge: `node scripts/list-outbound-services.mjs --check > docs/commercial/generated/outbound-services.md`, and fix any line reference in `subprocessors-and-data-flows.md` that has drifted (search it for "functions/" and compare with the code).
-2. When a planned item is built (AI switch, per-district export, purge, staff-access entry, district separation), change "Planned" to what is true in every document: search `docs/commercial/` and `docs/security/` for "planned".
-3. Fill Exhibit B of the privacy agreement as a table, field by field, from `tests/platform/tenancy/tenancyInventory.mjs` and the data-flows document, once the district's version of the agreement is known.
-4. A drawn data-flow diagram to go with `subprocessors-and-data-flows.md`.
-5. A one-page published privacy notice from `privacy-at-a-glance-draft.md`, once the owner supplies the contact and the facts marked OWNER.
-6. Re-check the two unconfirmed research points (Texas version-2 agreement; the accessibility rule's status after June 2026) and update `docs/commercial/sources/`.
+1. **Done 2026-12-10 after merge 8c758df6; repeat after each later merge.** After other lanes merge: `node scripts/list-outbound-services.mjs --check > docs/commercial/generated/outbound-services.md`, and fix any line reference in `subprocessors-and-data-flows.md` that has drifted (search it for "functions/" and compare with the code).
+2. **Waiting:** nothing planned is built on this branch yet; the AI switch is on the switches lane. When a planned item is built (AI switch, per-district export, purge, staff-access entry, district separation), change "Planned" to what is true in every document: search `docs/commercial/` and `docs/security/` for "planned".
+3. **Waiting** for the district's version of the agreement (v1r6 or v2.0). Fill Exhibit B of the privacy agreement as a table, field by field, from `tests/platform/tenancy/tenancyInventory.mjs` and the data-flows document, once the district's version of the agreement is known.
+4. **Done 2026-12-10.** A drawn data-flow diagram to go with `subprocessors-and-data-flows.md`.
+5. **Waiting** for the owner's contact address (owner-decisions question 16). A one-page published privacy notice from `privacy-at-a-glance-draft.md`, once the owner supplies the contact and the facts marked OWNER.
+6. **Done 2026-12-10.** Re-check the two unconfirmed research points (Texas version-2 agreement; the accessibility rule's status after June 2026) and update `docs/commercial/sources/`.
 
 ### Needs the lead
 
