@@ -37,14 +37,16 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 | `npm run build:firebase` | passes | head |
 | First-load budget (after `npm run build`) | passes. signIn 133.6 KB, studentHome 689.2 KB, teacherHome 809.3 KB. **teacherHome is exactly at its limit** (baseline 801.3 KB + 8.0 KB allowance). This lane adds nothing to `src/`; the 8 KB was already used on the branch it was cut from. See "For the lead". | head |
 | `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions at origin/main, 267 here, every definition identical | head |
-| `npm run test:platform` shard 1/4 | 5085 tests, 5085 pass, 0 fail | `7f0a0853` (export + purge) |
-| `npm run test:platform` shard 2/4 | 5109 tests, 5108 pass, 0 fail, 1 skipped (already skipped before this lane) | `7f0a0853` |
-| `npm run test:platform` shards 3/4 and 4/4 | still running at handover; 0 failures so far (1474 and 1803 tests passed) | `7f0a0853` |
+| `npm run test:platform` shard 1/4 | 4964 tests, 4962 pass, 0 fail, 2 skipped (real-callable tests, skipped before this lane) | `1fdcabd6` |
+| `npm run test:platform` shard 2/4 | 5106 tests, 5106 pass, 0 fail | `1fdcabd6` |
+| `npm run test:platform` shard 3/4 | 4964 tests, 4964 pass, 0 fail | `696820ce` (the only later change is one test file that runs in shard 1) |
+| `npm run test:platform` shard 4/4 | 5143 tests, 5142 pass, 0 fail, 1 skipped (needs a commit not in this clone; skipped before this lane) | `696820ce` (same) |
+| Shard 1/4 at `6dd3adea` (the merge of the lead's branch) | 1 failure: `classRewardNoAcademicReach` named the data map notes, from `94ba9624`. Fixed at `1fdcabd6` (see "Existing files this lane edited") | |
 | The 222 platform and tools test files that read `package.json`, `scripts/lib`, `tests/integration`, `docs/commercial` or `docs/handoffs` | 2569 pass, 2 fail at `94ba9624`; both failures were the CI wiring of the new emulator suite and are fixed at head (the four guard files re-run: 57 pass, 0 fail) | head |
 | `npm run test:district-export-purge:emulator` | 3 pass, 0 fail | head |
 | `npm run test:rules` | not run: no rules file or rules test changed | |
 
-**The full four shards have NOT been run at the head commit.** That is the first mechanical item below.
+**The successor ran all four shards (above), lint (exit 0, warnings only), both builds, the first-load budget (exit 0; teacherHome still exactly 809.3 KB at its limit), the functions manifest (267 = 267, identical) and the emulator suite (3 pass) at `1fdcabd6`.**
 
 ### Existing files this lane edited
 
@@ -59,8 +61,8 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
 
 ### Mechanical: any model can do this
 
-1. **Run the four full shards at the head commit** (`npm run test:platform -- --test-shard=N/4`, N=1..4, two at a time, in a second git worktree) and record the numbers in the table above. Each shard takes 30 to 45 minutes here. If one fails, read AGENTS.md first: do not loosen a test.
-2. **Merge the lead's branch when it moves** (`git fetch origin claude/district-platform-phase2 main && git merge --no-edit origin/claude/district-platform-phase2`), then:
+1. ~~Run the four full shards~~ **Done by the successor; numbers in the table.** Was: **Run the four full shards at the head commit** (`npm run test:platform -- --test-shard=N/4`, N=1..4, two at a time, in a second git worktree) and record the numbers in the table above. Each shard takes 30 to 45 minutes here. If one fails, read AGENTS.md first: do not loosen a test.
+2. **Merge the lead's branch when it moves** (merged at `6dd3adea` up to the lead's `2ea8ec78`: the inventory and the district record did not change, the data map check passed) (`git fetch origin claude/district-platform-phase2 main && git merge --no-edit origin/claude/district-platform-phase2`), then:
    - if the tenancy inventory gained or renamed a collection, `tests/platform/districtDataMap.test.mjs` fails until `scripts/lib/districtDataMapNotes.mjs` has an entry for it (read the code that writes it; when unsure, say student data IS present) and `node scripts/generate-district-data-map.mjs` has been run;
    - if the lead moved `ccmrProgress` and `reviewMyWorkOpens` under `grades/` or listed `adminControl`, rename or add the same keys in the notes, regenerate, and update the counts quoted in `docs/commercial/data-export-and-deletion.md` (section 2: "140 of the platform's 152 collections", "the 12 collections that belong to the platform").
 3. ~~The 43 data map entries marked `confirmed: false`~~ **Done by the successor (2026-12-10).** 41 are now read from the code that writes them and marked `confirmed: true`. The other 2, `examQuestionBank` and `secureTestManifests`, have no writer anywhere in `functions/`, `functions-path-admin/` or `src/` (a legacy teacher-written collection, and documents seeded by hand), so they stay "to confirm" with the reason in `readFrom`. Entries that under-reported and were corrected (the map now says more, never less):
@@ -72,7 +74,7 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
    - `teamsSyncClasses`: grades raised per student. Now `ids, grades`.
    - `assignments`, `assignmentOverrideArchives`, `grades/accommodationAdjustments`: teacher-typed reasons about a student. `messages` added. `grades/latePassSolutionUnlocks`: when the student opened the solutions; `work` added.
    - `assignmentRepairHistory` wrongly listed an actor identity; it has none.
-4. **When the lead adds `endedAt` to the district record's shape**, nothing here changes if the field is called `endedAt` and is an ISO date or a database timestamp. If it gets another name, change the one read in `purgeAllowedByRecord` and its tests.
+4. (Not yet: at `2ea8ec78` the lead's `districtRecord.mjs` still has no `endedAt`.) **When the lead adds `endedAt` to the district record's shape**, nothing here changes if the field is called `endedAt` and is an ISO date or a database timestamp. If it gets another name, change the one read in `purgeAllowedByRecord` and its tests.
 
 ### Needs the lead: a design or safety decision
 
