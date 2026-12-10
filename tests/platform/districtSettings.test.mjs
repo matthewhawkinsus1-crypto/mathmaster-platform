@@ -25,7 +25,7 @@ import { getFirestore } from 'firebase/firestore';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
 import { PLATFORM_DEFAULT_PROFILE, districtSetting as profileSetting, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { SHARED_SETTINGS_DOCS, SHARED_SETTINGS_NAMES, SharedSettingsError } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { CURRENT_DISTRICT_SETTINGS, districtSetting, sharedSettingRef } from '../../src/platform/district/districtSettings.js';
+import { CURRENT_DISTRICT_SETTINGS, callerDistrict, districtSetting, sharedSettingRef } from '../../src/platform/district/districtSettings.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -133,6 +133,49 @@ test('a read is getDoc of the same document; a listener onSnapshot of it with th
     assert.deepEqual(calls[1].slice(2), [next, error]);
     assert.equal(module.sharedSettingRef(db, name).path, where);
   }
+});
+
+// ---------------------------------------------------------------------------
+// The caller's district: the token's claim, or null.
+
+/** A Firebase user whose token read answers `result` (or fails with it), recording how it was asked. */
+const userWith = (result, { fails = false, throws = false } = {}) => {
+  const asked = [];
+  return {
+    asked,
+    getIdTokenResult: (...args) => {
+      asked.push(args);
+      if (throws) throw result;
+      return fails ? Promise.reject(result) : Promise.resolve(result);
+    },
+  };
+};
+
+test('the caller\'s district is the claim on the token the browser already holds, never a forced refresh', async () => {
+  const user = userWith({ claims: { role: 'teacher', district: 'district-a' } });
+  assert.equal(await callerDistrict(user), 'district-a');
+  assert.deepEqual(user.asked, [[]], 'asked once, with no forced refresh');
+});
+
+test('a missing, empty or malformed claim answers no district: today\'s callers, who ask and write as before', async () => {
+  for (const claims of [{ role: 'teacher' }, { role: 'student', district: '' }, { district: null }, { district: 7 }, { district: ['district-a'] }, {}]) {
+    assert.equal(await callerDistrict(userWith({ claims })), null, JSON.stringify(claims));
+  }
+  assert.equal(await callerDistrict(userWith({})), null, 'a token result with no claims');
+});
+
+test('a token that cannot be read, or no user at all, answers no district and never throws', async () => {
+  assert.equal(await callerDistrict(userWith(new Error('network'), { fails: true })), null);
+  assert.equal(await callerDistrict(userWith(new Error('broken'), { throws: true })), null);
+  assert.equal(await callerDistrict(null), null);
+  assert.equal(await callerDistrict(undefined), null);
+});
+
+test('nothing else in the module reads the claims', () => {
+  const source = read(MODULE);
+  assert.equal(source.match(/getIdTokenResult/g)?.length, 1);
+  assert.equal(source.match(/\bclaims\b/g)?.length, 4, 'only callerDistrict names the claims');
+  assert.match(source, /export const callerDistrict = async \(user\) => \{\s*try \{\s*const \{ claims \} = await user\.getIdTokenResult\(\);/);
 });
 
 test('it imports only Firestore\'s document helpers and the import-free path map', () => {

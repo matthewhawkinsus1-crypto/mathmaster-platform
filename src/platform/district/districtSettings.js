@@ -20,6 +20,8 @@
 //     disciplineStatus/{name}. The per-district path, its fallback and the
 //     dual write go in sharedSettingsPath, the one place marked LATER STEPS.
 //
+//   - the caller's district, callerDistrict(user): the one place it is read.
+//
 // It imports only Firestore's document helpers (on every first load already)
 // and the import-free path map, and nothing from the profile. Not in it: the
 // student-ID format (no first-load reader, decision B5), and the sign-in
@@ -41,6 +43,26 @@ export const CURRENT_DISTRICT_SETTINGS = Object.freeze({
 export const districtSetting = (name) => {
   if (!Object.hasOwn(CURRENT_DISTRICT_SETTINGS, name)) throw new Error(`Unknown district setting "${name}".`);
   return CURRENT_DISTRICT_SETTINGS[name];
+};
+
+/**
+ * The signed-in caller's district: the `district` claim on their sign-in token,
+ * or null. THE ONE PLACE the browser learns its district (decided by the lead,
+ * 2026-12-10): nothing else reads the claims for it. It reads the token the
+ * browser already holds, never forcing a refresh; a missing, empty or
+ * unreadable claim, or no user, answers null, which today, with no claim
+ * issued (issueDistrictClaim: false), is every caller, and asks and writes as
+ * before. Should the session carry the district itself (toSession, on the
+ * sign-in path; an owner's question), this becomes
+ * `(session) => session?.district ?? null`, and nothing else changes.
+ */
+export const callerDistrict = async (user) => {
+  try {
+    const { claims } = await user.getIdTokenResult();
+    return typeof claims?.district === 'string' && claims.district !== '' ? claims.district : null;
+  } catch {
+    return null;
+  }
 };
 
 /** A shared settings document's reference, by name (sharedSettingsDocs.mjs). An unknown name throws. */
