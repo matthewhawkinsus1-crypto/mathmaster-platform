@@ -52,6 +52,61 @@ const SCOPES = [
   "https://www.googleapis.com/auth/drive.file",
 ];
 
+/*
+ * SEALING A TEACHER'S GOOGLE TOKENS (decided by the district-platform lead,
+ * 2026-12-10): encrypted in the application, AES-256-GCM, with a key from the
+ * secret store (functions/shared/tokenSealing.mjs). Built with its switch OFF.
+ *
+ *   off (as shipped)  every write stores the tokens exactly as before, and no
+ *                     key is asked for.
+ *   on                every write stores them sealed.
+ *   either way        a read accepts both forms: plain tokens are used as they
+ *                     are (no key asked), sealed ones are opened with the key.
+ *
+ * The key is not bound at deploy time: binding a secret that does not exist
+ * fails every deploy. It reaches this file through a key provider handed in
+ * with configureTokenSealing, () => Promise<{ keyId, key, keysById }>, which
+ * is asked only for a sealed record or a sealing write. Turning it on is two
+ * steps for the owner and one code change, in
+ * docs/handoffs/lanes/connectors-rostering.md.
+ */
+const SEAL_TEACHER_TOKENS = false;
+
+let tokenSealingModule = null;
+async function tokenSealing() {
+  if (!tokenSealingModule) tokenSealingModule = await import("../shared/tokenSealing.mjs");
+  return tokenSealingModule;
+}
+
+let tokenSealingConfig = { enabled: SEAL_TEACHER_TOKENS, keyProvider: null };
+/** For the day the switch goes on, and for tests: whether writes seal, and where the key comes from. */
+function configureTokenSealing({ enabled = SEAL_TEACHER_TOKENS, keyProvider = null } = {}) {
+  tokenSealingConfig = { enabled: enabled === true, keyProvider };
+}
+
+async function sealingKeys() {
+  if (typeof tokenSealingConfig.keyProvider !== "function") {
+    throw new Error("A teacher's Google connection is sealed, but no sealing key is available to this function.");
+  }
+  return tokenSealingConfig.keyProvider();
+}
+
+/** The form tokens are stored in: sealed with the switch on; the tokens themselves, as always, with it off. */
+async function storedTokenForm(tokens) {
+  if (!tokenSealingConfig.enabled) return tokens;
+  const { seal } = await tokenSealing();
+  const { keyId, key } = await sealingKeys();
+  return seal(tokens, key, keyId);
+}
+
+/** Stored tokens in either form, as tokens. Plain ones are returned as they are, without asking for a key. */
+async function readStoredTokens(value) {
+  if (!value || typeof value !== "object" || typeof value.sealed !== "string") return value;
+  const { open } = await tokenSealing();
+  const { keysById } = await sealingKeys();
+  return open(value, keysById);
+}
+
 function integrationDoc(teacherUid) {
   return teacherUid
     ? `teacherIntegrations/${String(teacherUid)}`
@@ -111,7 +166,7 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
   const db = getFirestore();
   const ref = db.doc(integrationDoc(teacherUid));
   const existing = await ref.get();
-  const existingTokens = existing.exists ? existing.data().googleTokens || {} : {};
+  const existingTokens = existing.exists ? (await readStoredTokens(existing.data().googleTokens)) || {} : {};
   const merged = { ...existingTokens, ...tokens };
 
   // Google commonly returns refresh_token only on the first consent. Keep the
@@ -120,10 +175,11 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
     merged.refresh_token = existingTokens.refresh_token;
   }
   const stamp = await districtStampFor();
+  const storedTokens = await storedTokenForm(merged);
 
   await ref.set(
     stamp(ref, {
-      googleTokens: merged,
+      googleTokens: storedTokens,
       connectionState: "connected",
       lastError: null,
       ...(googleAccountEmail !== undefined ? { googleAccountEmail: googleAccountEmail || null } : {}),
@@ -141,7 +197,7 @@ async function migrateLegacyTokensToTeacher(db, teacherUid) {
     const legacy = await transaction.get(legacyRef);
     if (!legacy.exists) return null;
     const data = legacy.data() || {};
-    const tokens = data.googleTokens || null;
+    const tokens = (await readStoredTokens(data.googleTokens)) || null;
     if (!tokens?.refresh_token) return null;
 
     // Never copy one teacher's Classroom credentials into multiple MathMaster
@@ -150,10 +206,11 @@ async function migrateLegacyTokensToTeacher(db, teacherUid) {
     if (data.migratedToUid && data.migratedToUid !== teacherUid) return null;
 
     const teacherRef = db.doc(integrationDoc(teacherUid));
+    const storedTokens = await storedTokenForm(tokens);
     transaction.set(
       teacherRef,
       stamp(teacherRef, {
-        googleTokens: tokens,
+        googleTokens: storedTokens,
         connectionState: "connected",
         migratedFromLegacy: true,
         migratedAt: new Date().toISOString(),
@@ -176,7 +233,7 @@ async function getStoredTokens(teacherUid) {
   const db = getFirestore();
   const ref = db.doc(integrationDoc(teacherUid));
   const snap = await ref.get();
-  if (snap.exists && snap.data().googleTokens) return snap.data().googleTokens;
+  if (snap.exists && snap.data().googleTokens) return readStoredTokens(snap.data().googleTokens);
   return migrateLegacyTokensToTeacher(db, teacherUid);
 }
 
@@ -636,6 +693,8 @@ module.exports = {
   fetchGoogleAccountEmail,
   saveTeacherTokens,
   getStoredTokens,
+  SEAL_TEACHER_TOKENS,
+  configureTokenSealing,
   isConnected,
   getConnectionHealth,
   getClassroomClient,
