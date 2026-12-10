@@ -228,16 +228,24 @@ Relayed by the lead and checked by this session in the previous lead session's t
 
 The lead asked for 1 and 6 after the ratchet work (item 8).
 
-## Prepared for the owner, not applied (2026-12-10, the lead's request)
+## Owner items 6, 8 and 9: applied (2026-12-10, after the owner's yes)
 
-Items 6, 8 and 9 below are built, tested and NOT in the product. `docs/accessibility/owner-review-2026-12-10/index.md`
-shows each before and after (test data only) in plain words; `prepared-fixes/` holds the three commits as patches
-(they were made on a local branch, `local/owner-prepared`, at `a21bb125`, which is not pushed and lives only in that
-session's container). They apply in order on `d05e4443` and give exactly the gated tree (checked).
+The owner accepted all of the lead's recommendations (the lead's session, 2026-12-10, 22:31 UTC: "I accept all of
+your recommendations"). The three prepared commits are applied on this branch, one commit each, after merging the
+spine at `491931bb` (a fast-forward): `650496a5` (item 9), `9884a778` (item 6), `d79bcbc6` (item 8). The change is
+exactly what the owner was shown: `git diff 491931bb d79bcbc6` equals `git diff d05e4443 a21bb125` (index lines
+aside), the patches in `docs/accessibility/owner-review-2026-12-10/prepared-fixes/`. The ratchet goes down in the
+item 6 commit: `scripts/accessibility-baseline.json` loses its only key
+(`teacher-new-grading/mastery|phone|mm-focus-obscured: 1`), so its counts are now empty.
 
-- **Gates on the three together** (`a21bb125`): lint 0; build 0; build:firebase 0; first-load budget 0 (signIn
-  136,839, studentHome 705,773, teacherHome 820,599); shards 20,552 tests, 20,549 pass, 0 fail, 3 skipped. First load,
-  commit id pinned: +2 / +27 / +37 bytes, all of it file names (content identical with hashes masked).
+Gates at `d79bcbc6` (separate worktree): lint 0; build 0; build:firebase 0; first-load budget 0 (signIn 136,843,
+studentHome 705,767, teacherHome 820,593; ceilings 142,995 / 709,627 / 828,676, the baseline not raised); shards
+20,589 tests, 20,586 pass, 0 fail, 3 skipped (5,188 / 5,064 / 5,265 / 5,072). The ratchet on the new teacher view (the
+CI job's `ONLY=` list, 33 screens × laptop and phone): passed, every screen 0 rules and 0 nodes, the mastery screen
+on a phone included, against the empty baseline.
+
+What the prepared versions measured (before they were applied, at `a21bb125`):
+
 - **Item 9:** the lab's red and green in the dark theme → #f28b82, #5bb974 (7.0:1, 6.9:1); light identical. 3 breaks red.
 - **Item 6:** the matrix and the card in a wrapping row (matrix basis 200px): identical on laptops in both views; on a
   phone the matrix takes the width. Certification of Grading after: nothing found; the baseline's key comes out. 3
@@ -262,15 +270,16 @@ session's container). They apply in order on `d05e4443` and give exactly the gat
    screen-reader review; the October one stays as its evidence file.
 5. **A screen-reader review by a person, a reviewer's sign-off, and a contact address.** No script can supply these,
    and the draft must not be distributed without them.
-6. **The mastery table on a phone is squeezed out of sight** (new view, Grading → Mastery; the same component draws the
+6. ~~**The mastery table on a phone is squeezed out of sight**~~ (decided yes; applied, `9884a778`) (new view, Grading → Mastery; the same component draws the
    classic TEKS & Mastery screen, not measured there on a phone). Before: a 2 px table beside the student's card, ~28
    invisible keyboard stops. After: on a narrow screen the table gets its own full row above the card; laptops
    unchanged. Recommendation: approve.
 7. ~~A contrast-theme edge on the new view's "More".~~ **Decided: yes** (the owner, 2026-12-10, 17:38 UTC). Built in
    `4e17a2e4` (item 8).
-8. **The new teacher view at 200% text and for target size** (item 6 above): a rail that grows with the text, and the
+8. ~~**The new teacher view at 200% text and for target size**~~ (decided yes; applied, `d79bcbc6`; one tick-box
+   reading still open, above): a rail that grows with the text, and the
    five small controls at least 24 px. Recommendation: approve, one small change each, after item 6.
-9. **The Complex Plane Lab's red and green in the dark theme** (3.5:1 and 2.8:1; two modes). After: the theme's lighter
+9. ~~**The Complex Plane Lab's red and green in the dark theme**~~ (decided yes; applied, `650496a5`) (3.5:1 and 2.8:1; two modes). After: the theme's lighter
    red and green, as for blue and purple. Recommendation: approve.
 
 ## For the lead: the first-load budget already fails on the base branch

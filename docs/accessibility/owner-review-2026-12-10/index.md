@@ -1,7 +1,13 @@
 # Three accessibility changes waiting for your yes (10 December 2026)
 
-**Nothing on this page has changed in MathMaster.** Each change below is built, tested and ready, but it is not in the
-product and will not be until you say yes. A yes to one does not bring in the others.
+**Update, later on 10 December 2026: you said yes** ("I accept all of your recommendations", 22:31 UTC). All three
+changes are now made on the accessibility work branch, exactly as shown below and no wider, one change each. They
+reach teachers and students only when that branch is released, as with any other change. The rest of this page is
+kept as it was when you decided, so it stays a record of what you were shown.
+
+*As written before your decision:* **Nothing on this page has changed in MathMaster.** Each change below is built,
+tested and ready, but it is not in the product and will not be until you say yes. A yes to one does not bring in the
+others.
 
 The pictures come from the test copy of MathMaster with an invented school ("Adler, Parker", "Example, Avery" and so
 on). No real student or teacher appears in them.
@@ -80,3 +86,8 @@ They apply in that order on `claude/lane-accessibility` at `d05e4443` (`git am`)
 separate patch. Checks run on all three together: lint, both builds, the first-load budget (the first-load content
 is the same before and after, file names apart), and the four platform shards (results in the lane's status file).
 Each fix has its own test, and each test was shown to fail when its fix was undone.
+
+**Applied (2026-12-10, after the owner's yes):** on `claude/lane-accessibility`, after merging the lead branch at
+`491931bb`: item 9 `650496a5`, item 6 `9884a778`, item 8 `d79bcbc6`. The three commits make exactly the change in
+these patches (`git diff 491931bb d79bcbc6` equals `git diff d05e4443 a21bb125`, index lines aside). Gate results are
+in the lane's status file.
