@@ -136,46 +136,45 @@ test('a read is getDoc of the same document; a listener onSnapshot of it with th
 });
 
 // ---------------------------------------------------------------------------
-// The caller's district: the token's claim, or null.
+// The caller's district: the session's, which carries the sign-in's claim, or null.
 
-/** A Firebase user whose token read answers `result` (or fails with it), recording how it was asked. */
-const userWith = (result, { fails = false, throws = false } = {}) => {
-  const asked = [];
-  return {
-    asked,
-    getIdTokenResult: (...args) => {
-      asked.push(args);
-      if (throws) throw result;
-      return fails ? Promise.reject(result) : Promise.resolve(result);
-    },
-  };
-};
+/** toSession as src/auth/AuthProvider.jsx has it, run on its own (its display name helper stubbed). */
+const toSession = (() => {
+  const source = read('src/auth/AuthProvider.jsx');
+  const start = source.indexOf('function toSession(firebaseUser, claims) {');
+  assert.ok(start >= 0, 'AuthProvider.jsx turns the claims into the session in toSession');
+  const end = source.indexOf('\n}\n', start);
+  return new Function('sessionDisplayName', `${source.slice(start, end + 2)}\nreturn toSession;`)(() => 'A Name');
+})();
+const user = { uid: 'u1', email: 'teacher@example.org', photoURL: null };
 
-test('the caller\'s district is the claim on the token the browser already holds, never a forced refresh', async () => {
-  const user = userWith({ claims: { role: 'teacher', district: 'district-a' } });
-  assert.equal(await callerDistrict(user), 'district-a');
-  assert.deepEqual(user.asked, [[]], 'asked once, with no forced refresh');
+test('the session carries the sign-in\'s district claim, and callerDistrict answers it', () => {
+  const session = toSession(user, { role: 'teacher', district: 'district-a' });
+  assert.equal(session.district, 'district-a');
+  assert.equal(callerDistrict(session), 'district-a');
 });
 
-test('a missing, empty or malformed claim answers no district: today\'s callers, who ask and write as before', async () => {
-  for (const claims of [{ role: 'teacher' }, { role: 'student', district: '' }, { district: null }, { district: 7 }, { district: ['district-a'] }, {}]) {
-    assert.equal(await callerDistrict(userWith({ claims })), null, JSON.stringify(claims));
+test('no claim, today\'s every sign-in, is no district: the session says null and callerDistrict answers null', () => {
+  for (const claims of [{ role: 'teacher' }, { role: 'student', studentId: 's1' }, { role: 'teacher', district: '' }, { role: 'teacher', district: null }]) {
+    const session = toSession(user, claims);
+    assert.equal(session.district, null, JSON.stringify(claims));
+    assert.equal(callerDistrict(session), null, JSON.stringify(claims));
   }
-  assert.equal(await callerDistrict(userWith({})), null, 'a token result with no claims');
+  // Every other field of the session is what it was.
+  assert.deepEqual(Object.keys(toSession(user, { role: 'teacher' })), ['uid', 'role', 'studentId', 'district', 'email', 'displayName', 'photoURL', 'classPeriod', 'accessLevel', 'isRootAdmin', 'assignmentRepairer']);
 });
 
-test('a token that cannot be read, or no user at all, answers no district and never throws', async () => {
-  assert.equal(await callerDistrict(userWith(new Error('network'), { fails: true })), null);
-  assert.equal(await callerDistrict(userWith(new Error('broken'), { throws: true })), null);
-  assert.equal(await callerDistrict(null), null);
-  assert.equal(await callerDistrict(undefined), null);
+test('a malformed claim, or no session at all, answers no district and never throws', () => {
+  for (const district of [7, true, ['district-a'], { id: 'district-a' }]) {
+    assert.equal(callerDistrict(toSession(user, { role: 'teacher', district })), null, JSON.stringify(district));
+  }
+  for (const session of [null, undefined, {}, { district: '' }]) assert.equal(callerDistrict(session), null, JSON.stringify(session));
 });
 
-test('nothing else in the module reads the claims', () => {
-  const source = read(MODULE);
-  assert.equal(source.match(/getIdTokenResult/g)?.length, 1);
-  assert.equal(source.match(/\bclaims\b/g)?.length, 4, 'only callerDistrict names the claims');
-  assert.match(source, /export const callerDistrict = async \(user\) => \{\s*try \{\s*const \{ claims \} = await user\.getIdTokenResult\(\);/);
+test('the claims are read in one place: toSession; the module reads none', () => {
+  assert.doesNotMatch(read(MODULE), /\bclaims\b|getIdTokenResult/);
+  assert.equal(read('src/auth/AuthProvider.jsx').match(/claims\.district/g)?.length, 1);
+  assert.equal(read(MODULE).match(/session\??\.district/g)?.length, 3, 'callerDistrict reads the session\'s district');
 });
 
 test('it imports only Firestore\'s document helpers and the import-free path map', () => {
