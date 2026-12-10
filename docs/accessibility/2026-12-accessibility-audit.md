@@ -109,8 +109,8 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 | 1.3.1 Tables | A column of buttons has an empty header | Cosmetic | 8 tables | Gradebook: the "Details" column is announced as a blank column | Give the header hidden words ("Actions") | **Fixed.** |
 | 1.3.1, 2.4.6 Headings | Headings skip from level 1 to level 3 | Cosmetic | 6 teacher screens (31 headings) | Curriculum Pacing: the page title, then "Curriculum pacing" two levels down | Tell screen readers the sections are level 2 | **Fixed** (the headings look the same). |
 | 2.4.6 Headings | No main heading on a phone | Cosmetic | Every screen of the new teacher view (32 states) | "Grading" is the page's main heading and was removed entirely on a phone | Keep it for screen readers while not drawing it | **Fixed.** |
-| 2.4.6 Headings | A dialog's first heading is level 3 | Cosmetic | 1 dialog | The lesson review's "Review assignment" | Start at level 2 | Not fixed: low value; listed. |
-| 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Make the tool's own heading level 2 | Not fixed: the heading is the student tool's own; listed. |
+| 2.4.6 Headings | A dialog's first heading is level 3 | Cosmetic | 1 dialog | The lesson review's "Review assignment" | Start at level 2 | **Fixed** (the headings look the same). |
+| 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Tell screen readers the bench's title is level 3, under the workspace's "Math Tools Lab" | **Fixed** (it looks the same). |
 | 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Make "Welcome back" the main heading on a phone | Not fixed: it would add to the first load (see the blocker below). |
 | 2.4.11 Focus not hidden (WCAG 2.2) | A control the keyboard reaches is hidden under a bar | Hinders | 74 places, 72 on a phone | New teacher view, Home on a phone: Tab moves to "Close in 5 min" and it is under the navigation rail at the foot of the screen | Make the page scroll a focused control clear of the bars | **Fixed: 73 of 74.** |
 | 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
@@ -139,7 +139,7 @@ affected all the same, so it was fixed.
 | Library, Curriculum Pacing, TEKS & Mastery | Search or filter box named only by hint; Pacing's headings skip | Fixed |
 | Weekly Path, Path Simulator, Administration (coverage) | Headings skip a level | Fixed |
 | Google Classroom (roster) | Empty column header | Fixed |
-| Lesson review dialog | Empty column header; first heading is level 3 | Header fixed. Heading not fixed. |
+| Lesson review dialog | Empty column header; first heading is level 3 | Both fixed. |
 | Assignment hub | Focus dropped after "Show progress" | Fixed |
 | Settings (Class & Bell Schedule, Student Access) | Nothing found | Nothing found |
 | New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. Mastery on a phone: the whole table is squeezed out of sight (needs the owner, item 6). |
@@ -156,6 +156,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 4. In the new teacher view: scroll focused controls clear of the bars; keep the main heading on a phone; close the
    account menu when focus leaves it. In the assignment hub: keep focus when "Show progress" is replaced by the grades.
 5. Correct the heading level on six teacher screens.
+6. Start the lesson review dialog's headings at level 2, and leave the Math Tools Lab one level-1 heading.
 
 **Next, in order of who is helped most:**
 
@@ -169,7 +170,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
 | 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
 | 8 | A main heading on the sign-in screen on a phone | Screen-reader users | An hour | It is in the first load, which has no room (see below). |
-| 9 | Dialog heading levels; landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
+| 9 | Landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
 
 ## Needs the owner
 

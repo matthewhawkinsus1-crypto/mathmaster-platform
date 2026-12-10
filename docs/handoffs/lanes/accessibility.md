@@ -94,8 +94,17 @@ Nothing half done at the moment.
    page to a control with no visible area, so focus goes off screen. Desktop is fine (page follows focus). The fix is a
    layout change (the table on its own row on a narrow screen): **Needs the owner, item 6**. Probe and screenshot were
    taken with synthetic data only. Audit, ACR (2.4.7 Teacher now Partially Supports; 1.4.10 and 2.4.11 remarks) updated.
-4. The lesson review dialog's first heading is an `h3` (`LessonPreflightModal.jsx` about line 2624, then `h4`s):
-   `aria-level` on each, one level up. The Math Tools Lab screen has two level-1 headings.
+4. ~~Lesson review dialog headings; Math Tools Lab's two level-1 headings.~~ **Done** (`1e6600cb`): the dialog's title
+   `aria-level={2}`, its step headings and the two parts drawn by `RepresentationAudit.jsx` and `AdaptivePreview.jsx`
+   `aria-level={3}`, the two warning panels' `headingLevel` one up (3 on a phone, 4 on a laptop: their own rule, "one
+   below the heading the panel sits under"); the bench's title in `src/dev/MathToolsLab.jsx` `aria-level={3}`.
+   Sweep of both screens after: 0 advice in 20 readings (heading-order 4 places → 0). Screenshots of the dialog in all
+   four steps, laptop and phone (101 images): identical before and after except a 2 px strip where the dialog's
+   scrollbar is, which differs between two runs of the same code too. Tests: 3 new in
+   `accessibilityNamedControls.test.mjs` (16 now), 8 deliberate breaks all red. **First load:** with the commit id
+   pinned, studentHome +13 and teacherHome +14 bytes; with the build's file-name hashes and build time masked, every
+   first-load file is byte-identical before and after. The bytes are the new names of the lazy chunks that changed,
+   not code; the budget passes with about 8 KB of room. Recorded here so the lead can disagree.
 5. Fifteen advice-level landmark items (listed in the sweep's report): an `aside` with a dialog role in two drawers,
    the administration tab strip outside `main`, and similar.
 6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
