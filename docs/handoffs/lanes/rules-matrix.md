@@ -27,6 +27,9 @@ Until 2026-12-10 evening this lane was tests and test helpers only. From the lea
    - **Gates at `6d331cc7`**: all pass; platform shards 5,185 / 5,134 / 5,247 / 4,938 passed, 0 failed; `test:rules` 317 passed in 131 s (92 s at the key-list commit, 59 s before the lane).
    - Nine platform tests that read a rule's wording read it through `tests/platform/helpers/rulesWithoutDistrictChecks.mjs` (the statement-level check unwrapped, nothing else); their assertions are unchanged, and were mutation-checked through it.
 
+9. **The sorter taught the checks** (`e380057b`, cut from `2fd4c0b4`, independent of the draft; cherry-picked here): `scripts/lib/rulesPermissions.mjs` leaves the district checks unexpanded; with the draft every kind is as without it.
+10. **Keeping the draft alive**: "Carrying the draft onto newer rules" in the draft document (the order: merge and wrap by hand, let the tests name what is new, today's table dry, flag false dry, flag true written, the manifest, the sorted table, the gate); `tests/platform/districtRulesDraftManifest.test.mjs` with `tests/platform/districtRulesDraft.manifest.json` (`scripts/district-rules-draft-manifest.mjs`) fails, naming it, on any `allow` the draft does not account for.
+
 ## Headline numbers
 
 3,975 collection-operation-person cases (10,335 requests). 83 paths refused to everyone (server only). Today the district on a sign-in changes nothing: 512 requests allowed to district A's people, the same 512 to the same people signed in to district B. Of those, **446 on a district's records, across 66 paths: what rules enforcement must close**; 17 on the shared `settings` documents; 49 on the platform's own.

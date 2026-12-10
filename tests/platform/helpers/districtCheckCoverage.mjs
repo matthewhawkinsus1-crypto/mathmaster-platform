@@ -148,3 +148,26 @@ export const statementReads = (rulesText) => {
     reads: documentsRead(expandCondition(allow.condition, functions, allow.path)),
   }));
 };
+
+/**
+ * How the rules-enforcement draft accounts for every `allow` in a rules file,
+ * as sorted lines `<path> <operations>: <how>`, where how is
+ *   checked     a district's collection, every way in passing the check;
+ *   UNCHECKED   a district's collection with a way in that skips it;
+ *   reviewed    not a district's collection (the reviewed list);
+ *   nobody      `if false`.
+ * tests/platform/districtRulesDraftManifest.test.mjs holds it equal to the
+ * checked-in manifest, so an `allow` a merge brings in is named.
+ */
+export const draftManifest = (rulesText, districtPaths) => {
+  const { allows } = parseRules(rulesText);
+  const checked = new Map(districtCheckCoverage(rulesText, districtPaths).map((row) => [`${row.line}`, row.guarded]));
+  const keyOf = (path) => path.replace(/^\/databases\/\{database\}\/documents/, '');
+  const inventoryKeyOf = (path) => keyOf(path).split('/').filter(Boolean).filter((s) => !s.startsWith('{')).join('/');
+  return allows.filter(({ path }) => keyOf(path) !== '/{document=**}').map((allow) => {
+    let how = 'reviewed';
+    if (!allow.granted) how = 'nobody';
+    else if (districtPaths.includes(inventoryKeyOf(allow.path))) how = checked.get(`${allow.line}`) ? 'checked' : 'UNCHECKED';
+    return `${keyOf(allow.path)} ${allow.operations.join(',')}: ${how}`;
+  }).sort();
+};
