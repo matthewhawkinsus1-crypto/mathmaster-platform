@@ -50,12 +50,12 @@ These are not vendors the platform chose. They are the district's own systems; t
 
 | Scanner id | Provider | Used for | Who can start it |
 | --- | --- | --- | --- |
-| `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher (`requireTeacher`, `functions/authoringFunctions.js:251`), limited per teacher per day. |
-| `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:206-208`). | Any signed-in teacher (`functions/entry.js:197-201`), same limits. |
+| `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher (`requireTeacher`, `functions/authoringFunctions.js:252`), limited per teacher per day. |
+| `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:206-208`). | Any signed-in teacher (`functions/entry.js:198-202`), same limits. |
 
 ### What is sent
 
-Exactly one piece of text per request, built in the teacher's browser and passed through the server unchanged (`functions/authoringFunctions.js:324` and `:339`; `functions/entry.js:203`). There are five places that build it:
+Exactly one piece of text per request, built in the teacher's browser and passed through the server unchanged (`functions/authoringFunctions.js:324` and `:339`; `functions/entry.js:204`). There are five places that build it:
 
 | Screen | What the text contains | Built by |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Exactly one piece of text per request, built in the teacher's browser and passed
 | Preflight, Honors depth (Gemini) | Title, course and the assignment's sections and questions. | `buildHonorsDepthAiRepairRequest`, `src/platform/contract/honorsDepthAiRepair.js:337-360` |
 | Preflight, missing notes and Classroom wording | The assignment's content and instructions for the notes. | `publishingRepairRequest`, `src/components/teacher/LessonPreflightModal.jsx:1145` |
 
-Nothing else goes with it: no teacher name or email, no user id, no class, no school. The only other thing in the request is the platform's own API key (`functions/lib/assignmentAi.js:119-155`, `:324`; `functions/lib/geminiAssignmentAi.js:33-62`, `:118`).
+Nothing else goes with it: no teacher name or email, no user id, no class, no school. The only other thing in the request is the platform's own API key (`functions/lib/assignmentAi.js:110-164`, `:324`; `functions/lib/geminiAssignmentAi.js:33-62`, `:118`).
 
 ### Can a student's name, work or identifier reach the AI provider?
 
@@ -73,7 +73,7 @@ Nothing else goes with it: no teacher name or email, no user id, no class, no sc
 - None of the five builders reads a roster, a grade, a response or a support profile. They take the plan or the assignment's content.
 - The server functions that call the providers read no student collection at all. A test asserts this for the repair function and asserts that a roster, a student id, an IEP flag and a grade sitting next to an assignment in memory do not appear in the request (`tests/platform/assignmentAiStudentDataBoundary.test.mjs`).
 - Each request tells the model not to produce student ids, accommodations, IEP / 504 / EB information, grades or attempts (`questionRepairRequest.js:50`; `LessonPreflightModal.jsx:1166`).
-- What the platform keeps about each AI call is counts and status only: who asked, when, how long the text was, the provider's status. Not the text (`functions/authoringFunctions.js:174-176`, `:266-281`).
+- What the platform keeps about each AI call is counts and status only: who asked, when, how long the text was, the provider's status. Not the text (`functions/authoringFunctions.js:175-176`, `:277-291`).
 
 **By a person: yes, it is possible, and nothing stops it today.**
 - The teacher's free-text boxes (the plan's directions, the repair note) go to the provider as typed. A teacher who writes "make this easier for [a student's name], who has an IEP" has sent that sentence.
