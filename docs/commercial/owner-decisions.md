@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 35 stay open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC. At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 40 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -19,18 +19,19 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 8 | Book the screen-reader reviewer and the person who signs the accessibility report. | 27 |
 | 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
 | 10 | (Also the browser design's question 6.) Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
+| 11 | Before the weekly Path to Google Classroom fix is released: look up which teachers have automatic publishing turned ON (it can be someone else with console access). Those classes start receiving Classroom grades the Monday after the release. | 38 |
 
-**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1471`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
+**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1473`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
 **Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
 
 **Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
-Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on), 33 (one message to the person coordinating changes) and 35 below.
+Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on), 33 (one message to the person coordinating changes) and 40 below (the platform administrator sees one district at a time once the checks are on; recommendation yes). None of the answers so far approves a deploy or a write to production.
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 35 are still open; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 40 are still open; 35, 37, 38 and 39 were answered at about 22:31 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -230,7 +231,8 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - The lead recommends: decide when the accessibility lane has shown a before and after picture.
 - If yes: the accessibility report can say this is supported. If no: the report keeps it as "partially supported".
 - Needs: a look at two pictures, then yes or no. Source: accessibility lane status, item 3 (`src/TexasStandardsDashboard.jsx`).
-- **Still open.** The recommendation was to decide after a before and after, which does not exist yet, so "take your recommendation" does not answer it.
+- Earlier: still open at 19:11, because the before and after did not exist yet. The accessibility lane's before-and-after folder is now on the branch.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes: the table moves to its own row on a phone, applied exactly as shown in the before-and-after folder.
 
 **36. When one student is in two math sections, which section gets the grade?**
 - Decided provisionally by the lead: the student's main class's section, unless the assignment was given only to the other class. No such student exists today.
@@ -238,6 +240,31 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - If you confirm: nothing changes today; it applies from the first district where it can happen. If not: say which section should get it, before that district starts.
 - Needs: yes or no, before the first district with such a student. Source: `docs/plans/2026-12-10-memberships-as-records-design.md`, M2.
 - **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** the main class's section, unless the assignment was given only to the other class.
+
+**37. May the browser module the district work needs add about 0.75 to 1.15 KB to the two Home screens' first load, once?**
+- Why: your rule is that nothing more is added to the first load. Room was made for exactly one planned addition. This module is it: it lets the browser carry its district and lets each district's settings (time zone, passing score, the period and term words) move to the district's own place. The sign-in screen gains only a few bytes.
+- The lead recommends: **yes.** It is the one planned spend, and the size check still passes with room to spare (about 3.9 KB of room on a student's Home today, about 8 KB on a teacher's). The sizes are estimates; a trial build measures them before anything ships.
+- If yes: the browser work goes ahead in the order of the design. If no: the browser work waits, and the server work continues.
+- Needs: yes or no. Source: `docs/plans/2026-12-10-browser-district-module-design.md`.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, about 1 KB once on each Home page, inside the existing room. The baseline is not raised, and the work stops if the module comes out larger.
+
+
+**38. May the weekly Path to Google Classroom sync be fixed?**
+- Why: it has never worked in production (since its first day, 2026-09-03). A teacher can turn on automatic publishing and it shows ON, but for a class linked to Google Classroom the weekly job fails, writes only to the server log, and nothing reaches Classroom. The cause is not the district work. Fixing it switches the feature on for the first time.
+- The lead recommended: yes, publishing from the coming week only (no missed weeks sent), and before the fix is released someone with console access looks up which teachers have it ON, because those classes start receiving Classroom grades the following Monday.
+- Source: the lead's report to the owner, 2026-12-10; the export lane prepares the fix with a test.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, from the coming week only, with the look-up first (see "Still with you", item 11). The release itself is a separate step: this answer approves no deploy and no write to production.
+
+**39. May the other two prepared accessibility fixes be applied?** (The new teacher view at 200% text size; the red and green colours in the Complex Plane Lab.) The third prepared fix is question 35.
+- The lead recommended: yes, exactly as shown in the accessibility lane's before-and-after folder.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, as shown in the folder.
+
+**40. Once the district checks are switched on, should the platform administrator account see only one district at a time through the browser?**
+- In plain words: today the administrator account sees everything. When each district's records are walled off, the administrator would see only the district named on its own sign-in. Platform staff would reach another district on purpose, through the server, with a record kept of each time.
+- The lead recommends: yes. It fits decision Q4 in the decision log (`docs/plans/2026-12-09-district-platform-decisions.md`): platform staff have no standing access to a district.
+- If yes: nothing changes now; it applies when the district checks are switched on. If no: the administrator keeps a view across all districts, and the rules need an exception for it.
+- Needs: yes or no, before the district checks are switched on. Source: `docs/plans/2026-12-10-browser-carries-district-design.md`, question 2; the lead's report of 2026-12-10.
+- **Still open.** The lead told you this one is yours to confirm later, and "I accept all of your recommendations" was not taken to decide it.
 
 ---
 
