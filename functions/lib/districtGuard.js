@@ -89,6 +89,12 @@ function currentRequestSummary() {
   return context ? JSON.parse(JSON.stringify(context.summary)) : null;
 }
 
+/** The request now running, as { district, name }, or null outside one (functions/lib/districtRequest.js reads it). */
+function currentRequestIdentity() {
+  const context = storage.getStore();
+  return context ? { district: context.summary.district, name: context.summary.name } : null;
+}
+
 /** What was read or written outside any request, process-wide (a copy). */
 function outsideAnyRequest() {
   return { ...outside };
@@ -278,6 +284,7 @@ async function loadDistrictClassify() {
 
 module.exports = {
   DISTRICT_FIELD,
+  currentRequestIdentity,
   currentRequestSummary,
   installDistrictGuard,
   loadDistrictClassify,

@@ -1,0 +1,178 @@
+// THE REQUEST WRAPPER (functions/lib/districtRequest.js; the server
+// enforcement design, step 1, second half). Applied to nothing: these tests
+// wrap made-up handlers only.
+//
+//   - each wrapper settles with the handler's own result, or rejects with the
+//     handler's very error object;
+//   - inside, whose request it is can be asked, across awaits and timers; after,
+//     it is gone; two at once are kept apart; a nested call keeps the outer one;
+//   - a scheduled job runs once per district in turn, and a failure in one
+//     does not skip the next;
+//   - nothing under functions/ requires it yet.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const require = createRequire(import.meta.url);
+const { currentDistrictRequest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+const CURRENT = resolveDistrictProfile().id;
+
+const tick = () => new Promise((resolve) => { setImmediate(resolve); });
+const later = (ms = 1) => new Promise((resolve) => { setTimeout(resolve, ms); });
+const snapshot = (data) => ({ exists: data !== null, data: () => data });
+/** What a handler sees of whose request it is: at once, after an await, and after a timer. */
+const observing = (result = 'done') => async () => {
+  const seen = [currentDistrictRequest()];
+  await tick();
+  seen.push(currentDistrictRequest());
+  await later();
+  seen.push(currentDistrictRequest());
+  return { seen, result };
+};
+
+test('withCallerDistrict: the caller\'s district; none before sign-in; an unknown one refused as the stamp refuses it', async () => {
+  const signedIn = await withCallerDistrict('loadThing', observing())({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: CURRENT } }, data: {} });
+  assert.deepEqual(signedIn.seen, Array(3).fill({ district: CURRENT, name: 'loadThing' }), 'across an await and a timer');
+  // A sign-in with no district claim: the current district (until a claim is required).
+  assert.deepEqual((await withCallerDistrict('x', observing())({ auth: { uid: 't-1', token: {} } })).seen[0], { district: CURRENT, name: 'x' });
+  // No sign-in at all: the district is null, and the handler still runs (its own checks decide).
+  assert.deepEqual((await withCallerDistrict('beforeSignIn', observing())({ data: {} })).seen[0], { district: null, name: 'beforeSignIn' });
+  // A sign-in naming a district the platform does not have: refused before the handler runs.
+  let ran = false;
+  await assert.rejects(withCallerDistrict('x', async () => { ran = true; })({ auth: { uid: 'u', token: { [DISTRICT_FIELD]: 'no-such-district' } } }), (error) => {
+    assert.equal(error.code, 'permission-denied');
+    assert.equal(error.constructor.name, 'HttpsError');
+    return true;
+  });
+  assert.equal(ran, false);
+  assert.equal(currentDistrictRequest(), null, 'gone after');
+});
+
+test('each wrapper gives back the handler\'s own result and its very error, thrown or rejected', async () => {
+  const value = { answer: 42 };
+  const failure = new Error('handler failed');
+  const thrown = () => { throw failure; };
+  const rejected = async () => { await tick(); throw failure; };
+  const wrappers = [
+    (handler) => withCallerDistrict('a', handler)({ auth: null }),
+    (handler) => withRecordDistrict('b', handler)({ data: { before: snapshot(null), after: snapshot({}) } }),
+  ];
+  for (const wrap of wrappers) {
+    assert.equal(await wrap(() => value), value, 'a plain value');
+    assert.equal(await wrap(async () => value), value, 'a promised value');
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(wrap(thrown), (error) => error === failure);
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(wrap(rejected), (error) => error === failure);
+  }
+  // Every argument reaches the handler, `this` included (a streaming callable's second argument, for one).
+  const response = { sendChunk: () => {} };
+  const received = await withCallerDistrict('c', function handler(request, second) { return [request, second, this]; }).call('self', { auth: null }, response);
+  assert.deepEqual(received, [{ auth: null }, response, 'self']);
+  assert.equal(currentDistrictRequest(), null);
+});
+
+test('withRecordDistrict: the district of the record after, else before, else the current district; one snapshot or a change', async () => {
+  const run = (data) => withRecordDistrict('onGrade', observing())({ data, params: {} }).then((result) => result.seen[0].district);
+  assert.equal(await run({ before: snapshot({ [DISTRICT_FIELD]: 'old' }), after: snapshot({ [DISTRICT_FIELD]: 'north-district' }) }), 'north-district');
+  assert.equal(await run({ before: snapshot({ [DISTRICT_FIELD]: 'north-district' }), after: snapshot(null) }), 'north-district', 'deleted: from before');
+  assert.equal(await run({ before: snapshot({ name: 'x' }), after: snapshot({ name: 'y' }) }), CURRENT, 'unstamped: the current district');
+  assert.equal(await run(snapshot({ [DISTRICT_FIELD]: 'north-district' })), 'north-district', 'a created document\'s single snapshot');
+  assert.equal(await run(snapshot({ [DISTRICT_FIELD]: '' })), CURRENT, 'an empty district is none');
+  assert.equal(await run(undefined), CURRENT);
+  assert.equal((await withRecordDistrict('onGrade', observing())({ data: snapshot({}) })).seen[0].name, 'onGrade');
+});
+
+test('withEachDistrict: once per district, in turn, each its own request; a failure in one does not skip the next, and the job fails at the end', async () => {
+  const seen = [];
+  const event = { scheduleTime: '2026-12-10T08:00:00Z' };
+  const job = withEachDistrict('nightly', async () => ['district-a', 'district-b'], async (received) => {
+    assert.equal(received, event);
+    const at = currentDistrictRequest();
+    await later();
+    seen.push([at, currentDistrictRequest()]);
+  });
+  assert.equal(await job(event), undefined);
+  // One after another, not side by side.
+  const steps = [];
+  await withEachDistrict('nightly', () => ['district-a', 'district-b'], async () => {
+    const { district } = currentDistrictRequest();
+    steps.push(`start ${district}`);
+    await later(5);
+    steps.push(`end ${district}`);
+  })(event);
+  assert.deepEqual(steps, ['start district-a', 'end district-a', 'start district-b', 'end district-b']);
+  assert.deepEqual(seen, [
+    [{ district: 'district-a', name: 'nightly' }, { district: 'district-a', name: 'nightly' }],
+    [{ district: 'district-b', name: 'nightly' }, { district: 'district-b', name: 'nightly' }],
+  ]);
+  // The first district fails: the second still runs; the job fails afterwards, naming the first.
+  const ran = [];
+  const failure = new Error('district-a broke');
+  const failing = withEachDistrict('nightly', () => ['district-a', 'district-b'], async () => {
+    const { district } = currentDistrictRequest();
+    ran.push(district);
+    if (district === 'district-a') throw failure;
+  });
+  await assert.rejects(failing(event), (error) => {
+    assert.match(error.message, /nightly failed for 1 of 2 district\(s\): district-a\./);
+    assert.deepEqual(error.failures, [{ district: 'district-a', error: failure }]);
+    return true;
+  });
+  assert.deepEqual(ran, ['district-a', 'district-b']);
+  // Not told which districts: the one current district.
+  const defaulted = [];
+  await withEachDistrict('nightly', undefined, async () => { defaulted.push(currentDistrictRequest().district); })(event);
+  assert.deepEqual(defaulted, [CURRENT]);
+  // A list that is not district ids: refused before any run.
+  await assert.rejects(withEachDistrict('nightly', () => ['ok', ''], async () => { throw new Error('ran'); })(event), /not a list of district ids/);
+  assert.equal(currentDistrictRequest(), null);
+});
+
+test('two requests at once are kept apart; a nested call keeps the outer request', async () => {
+  const handler = async () => {
+    const seen = [];
+    for (let step = 0; step < 4; step += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await (step % 2 ? tick() : later());
+      seen.push(currentDistrictRequest().district);
+    }
+    const inner = await withCallerDistrict('inner', async () => currentDistrictRequest())({ auth: { uid: 'x', token: { [DISTRICT_FIELD]: CURRENT } } });
+    return { seen, inner };
+  };
+  const [one, two] = await Promise.all([
+    withRecordDistrict('one', handler)({ data: snapshot({ [DISTRICT_FIELD]: 'district-a' }) }),
+    withRecordDistrict('two', handler)({ data: snapshot({ [DISTRICT_FIELD]: 'district-b' }) }),
+  ]);
+  assert.deepEqual(one.seen, Array(4).fill('district-a'));
+  assert.deepEqual(two.seen, Array(4).fill('district-b'));
+  assert.deepEqual([one.inner, two.inner], [{ district: 'district-a', name: 'one' }, { district: 'district-b', name: 'two' }], 'the nested call kept the outer request');
+});
+
+test('APPLIED TO NOTHING: no file under functions/ requires the wrapper or calls a wrapper', () => {
+  const found = [];
+  const walk = (directory) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(c?js|mjs)$/.test(entry.name) && full !== path.join(repoRoot, 'functions/lib/districtRequest.js')) {
+        // Code only: a comment may name it.
+        if (/districtRequest|withCallerDistrict|withRecordDistrict|withEachDistrict/.test(executableSource(fs.readFileSync(full, 'utf8')))) found.push(path.relative(repoRoot, full));
+      }
+    }
+  };
+  walk(path.join(repoRoot, 'functions'));
+  assert.deepEqual(found, [], 'wrapping a function is a later step, the lead\'s decision');
+  // And it does not install the guard.
+  assert.doesNotMatch(fs.readFileSync(path.join(repoRoot, 'functions/lib/districtRequest.js'), 'utf8'), /installDistrictGuard/);
+});
