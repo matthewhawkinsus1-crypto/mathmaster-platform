@@ -85,7 +85,7 @@ service cloud.firestore {
     function teachesRow(studentId) {
       // a helper that calls another, with a { brace } and a ; in a comment
       let row = get(/databases/$(database)/documents/grades/$(studentId)).data;
-      return teacher() && row.get('assignedTeacherEmail', null) == request.auth.token.email;
+      return teacher() && row.get('teacherEmail', null) == request.auth.token.email;
     }
     match /closed/{id} { allow read, write: if false; }
     match /grades/{studentId} {

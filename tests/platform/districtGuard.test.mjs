@@ -282,7 +282,8 @@ test('NOTHING LOADS IT YET: no file under functions/ requires the guard', () => 
       if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
       const full = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (/\.(c?js|mjs)$/.test(entry.name) && full !== path.join(repoRoot, 'functions/lib/districtGuard.js')) {
+      // The request wrapper requires it, and is itself required by nothing (tests/platform/districtRequest.test.mjs).
+      else if (/\.(c?js|mjs)$/.test(entry.name) && ![path.join(repoRoot, 'functions/lib/districtGuard.js'), path.join(repoRoot, 'functions/lib/districtRequest.js')].includes(full)) {
         if (/districtGuard/.test(fs.readFileSync(full, 'utf8'))) found.push(path.relative(repoRoot, full));
       }
     }

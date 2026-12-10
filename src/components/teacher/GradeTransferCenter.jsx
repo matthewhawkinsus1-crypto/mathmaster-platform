@@ -25,7 +25,7 @@ import {
 import Dialog from '../../ui/Dialog.jsx';
 import DistrictIdEditor from './DistrictIdEditor.jsx';
 import { buildGradebookZip } from '../../platform/gradeTransfer/gradeTransferPackage.js';
-import { gradeExportDistrict } from '../../platform/gradeTransfer/gradeExportDistrict.js';
+import { gradeExportWords, gradeExportWriter } from '../../platform/gradeTransfer/gradeExportDistrict.js';
 import {
   confirmTransferUploaded,
   loadTeacherGradeTransferState,
@@ -82,11 +82,9 @@ const STATUS_GROUPS = [
 const groupOf = (status) => STATUS_GROUPS.find((group) => group.statuses.includes(status))?.id || 'notReady';
 const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]));
 
-// The district's word for its gradebook (gradeExportDistrict.js), for the manifest and the Files view's
-// sentences. For the current district: "TEAMS", as always. The files themselves are still the TEAMS import
-// file for every district (gradeExportDistrict.js says why).
-const EXPORT_DISTRICT = gradeExportDistrict();
-const EXPORT_WORDS = EXPORT_DISTRICT.words;
+// The district's word for its gradebook, and (fetched when a file is made) its grade file writer
+// (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
+const EXPORT_WORDS = gradeExportWords();
 const download = (bytes, fileName, type) => {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
@@ -588,6 +586,8 @@ export default function GradeTransferCenter({
     if (!plan) return;
     setBusy(true);
     try {
+      // The district's writer first: if it cannot be fetched, nothing is recorded and nothing downloads.
+      const fileText = await gradeExportWriter();
       const packageId = plan.packageId || id('package');
       const toPersist = plan.packageUnits.filter((unit) => unit.rows.length);
       // Every file is saved before anything downloads, and each save is
@@ -610,7 +610,7 @@ export default function GradeTransferCenter({
         });
         return;
       }
-      download(buildGradebookZip(plan.packageUnits, EXPORT_DISTRICT), gradePackageFileName(plan.packageUnits), 'application/zip');
+      download(buildGradebookZip(plan.packageUnits, { fileText, words: EXPORT_WORDS }), gradePackageFileName(plan.packageUnits), 'application/zip');
       await refreshTransferState();
       setSelected(new Set());
       setPlan(null);
@@ -625,10 +625,17 @@ export default function GradeTransferCenter({
     }
   };
 
-  const downloadAgain = (unit) => {
+  const downloadAgain = async (unit) => {
     const copies = buildSnapshotDownloadUnits({ unit, snapshots });
     if (!copies.length) return;
-    download(buildGradebookZip(copies, EXPORT_DISTRICT), gradePackageFileName(copies).replace(/\.zip$/, '_COPY.zip'), 'application/zip');
+    let fileText;
+    try {
+      fileText = await gradeExportWriter();
+    } catch (error) {
+      setMessage({ tone: 'danger', text: `The copy could not be made: ${error.message}` });
+      return;
+    }
+    download(buildGradebookZip(copies, { fileText, words: EXPORT_WORDS }), gradePackageFileName(copies).replace(/\.zip$/, '_COPY.zip'), 'application/zip');
     // An exact copy keeps the district IDs it was made with. If one has been
     // corrected since, say so: uploading the copy would send the old number.
     const outdated = lastFileRowsWithOutdatedDistrictId({ unit, snapshots });
