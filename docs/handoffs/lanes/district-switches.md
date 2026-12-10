@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead, who chose (b) and (c); item 4 (what each advisory means) is written; item 5 (the scheduled jobs design) is in progress.
 
 ## How to verify
 
@@ -186,6 +186,10 @@ Options:
 - (c) **Scheduled jobs:** decide the per-district schedule (one per zone, or hourly with a local-time check) before any of them reads the profile.
 
 **Recommendation: (b), with item 10, and (c) decided before the second district; not (a).** (a) touches 76 lines and still leaves the zone inside the shared functions, which (b) would then redo. No district outside Texas's zone exists, so nothing is wrong today. Nothing was changed for this item.
+
+### 4. What each advisory means (written)
+
+`docs/security/dependency-advisories-2026-12-10.md`: each critical and high advisory, how it comes in, whether its code runs in production (the browser build searched; the server libraries read for where they load each package, and our code searched for the calls that reach it), the fixing version (each checked as published) and the kind of change. In short: nothing flagged reaches a browser. On the server, `@grpc/grpc-js` runs and the request layer (`body-parser`, `proxy-addr`) probably does; every server fix is a patch inside the parent's range, a change to the lock file only. The web app's only route to zero is a major `firebase` 13 upgrade, which the document advises against doing for the questionnaire. Nothing was upgraded.
 
 ## Needs the owner
 
