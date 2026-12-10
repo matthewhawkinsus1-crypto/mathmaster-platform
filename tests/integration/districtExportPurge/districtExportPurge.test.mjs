@@ -26,7 +26,8 @@ import { resolveDistrictProfile } from '../../../functions/shared/districtProfil
 import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
 import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE } from '../../../scripts/lib/districtPurge.mjs';
 import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
-import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
+import { UNLISTED_SUBCOLLECTION, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
+import { TENANCY_COLLECTIONS } from '../../platform/tenancy/tenancyInventory.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-export-purge';
@@ -108,9 +109,12 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.match(klass.createTime, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/);
   // A record under a parent that is gone is found (the real database lists the place, not only documents).
   assert.ok(records['studentAccountMerges/north-test-merge-gone/parts/p-1']);
-  // Subcollections the inventory does not list are taken, and said.
+  // A subcollection the inventory does not list is taken, and said; one it lists is taken without a word.
+  assert.equal(Object.hasOwn(TENANCY_COLLECTIONS, `grades/${UNLISTED_SUBCOLLECTION}`), false);
+  assert.ok(records[`grades/north-test-stu-1/${UNLISTED_SUBCOLLECTION}/u-1`]);
+  assert.match(manifest.warnings.join('\n'), new RegExp(`"grades/${UNLISTED_SUBCOLLECTION}" is a subcollection the tenancy inventory does not list`));
   assert.ok(records['grades/north-test-stu-1/ccmrProgress/tsia2']);
-  assert.match(manifest.warnings.join('\n'), /grades\/ccmrProgress/);
+  assert.doesNotMatch(manifest.warnings.join('\n'), /grades\/ccmrProgress/);
   // The same database gives the same bytes.
   const again = newDirectory('export');
   assert.equal(script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', again]).status, 0);

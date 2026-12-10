@@ -136,6 +136,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-export-purge:emulator
 
+      # The district backfill of ten grades and ten assignments by the real
+      # script against Firestore: each gains `district` and nothing else, every
+      # other document is left exactly as it was, a second run changes nothing,
+      # and no trigger stirs on the real before and after snapshots.
+      - name: Certify the district backfill against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-backfill:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another
