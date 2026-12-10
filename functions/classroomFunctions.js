@@ -94,6 +94,8 @@ const {
   studentRequiredIndices,
   toDate,
   translateAuthError,
+  requireDistrictFeature,
+  districtFeatureEnabled,
 } = require("./functionsCommon");
 
 let driveResourcesModule = null;
@@ -395,6 +397,7 @@ exports.linkGoogleAccount = onCall(async (request) => {
 
 exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const state = crypto.randomBytes(16).toString("hex");
   const stamp = await districtStampFor(request.auth);
@@ -460,6 +463,7 @@ exports.getClassroomConnectionStatus = onCall(
   { secrets: GOOGLE_API_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     return classroomLib().getConnectionHealth(teacherUid);
   }
 );
@@ -468,6 +472,7 @@ exports.getGoogleClassroomDiagnostics = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const problems = [];
     const checks = {};
 
@@ -551,12 +556,14 @@ exports.getGoogleClassroomDiagnostics = onCall(
 
 exports.listGoogleCourses = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   return { courses: await classroomLib().listCourses(classroom) };
 });
 
 exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId } = request.data || {};
   if (!courseId) throw new HttpsError("invalid-argument", "courseId is required.");
   const classroom = await classroomLib().getClassroomClient(teacherUid);
@@ -652,6 +659,7 @@ function classroomMappingResponse(doc) {
 
 exports.listClassroomCourseMappings = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   try {
     const snap = await getFirestore()
       .collection("classroomCourseMappings")
@@ -679,6 +687,7 @@ exports.listClassroomCourseMappings = onCall(async (request) => {
 
 exports.saveClassroomCourseMapping = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const teacherEmail = callerEmail(request);
   const { courseId, courseName, courseSection, classId } = request.data || {};
   if (!courseId || !classId) {
@@ -721,6 +730,7 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
 
 exports.listClassroomRosterLinks = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const courseId = String(request.data?.courseId || "").trim();
   if (!courseId) throw new HttpsError("invalid-argument", "courseId is required.");
 
@@ -782,6 +792,7 @@ function classroomGoogleIdentityFields(
 
 exports.linkStudentToClassroom = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, studentId, googleUserId, email, name, classId } = request.data || {};
   if (!courseId || !studentId || !googleUserId) {
     throw new HttpsError(
@@ -850,6 +861,7 @@ exports.linkStudentToClassroom = onCall(async (request) => {
 
 exports.linkClassroomRosterBatch = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, classId, links } = request.data || {};
   const cleanCourseId = String(courseId || "");
   const cleanClassId = String(classId || "");
@@ -1012,6 +1024,7 @@ exports.ensureClassroomTopics = onCall(
   { secrets: GOOGLE_API_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const courseIds = [...new Set((Array.isArray(request.data?.courseIds) ? request.data.courseIds : []).map(String).filter(Boolean))];
     const topicNames = [...new Set(
       (Array.isArray(request.data?.topicNames) ? request.data.topicNames : []).map((value) => String(value).trim().slice(0, 120)).filter(Boolean)
@@ -1065,6 +1078,10 @@ exports.ensureClassroomTopics = onCall(
 );
 
 exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+  // The notes PDF is kept for publishing to the district's LMS. (Whose
+  // assignment it is, is checked below, once the assignment is read.)
+  await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { assignmentId, fileName, title, pageCount, base64 } = request.data || {};
   const cleanAssignmentId = String(assignmentId || "").trim();
   if (!cleanAssignmentId) throw new HttpsError("invalid-argument", "assignmentId is required.");
@@ -1192,6 +1209,7 @@ exports.publishClassroomMaterial = onCall(
   { secrets: GOOGLE_API_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const { title, description, topicName, materialKey } = request.data || {};
     const courseIds = [...new Set((Array.isArray(request.data?.courseIds) ? request.data.courseIds : []).map(String).filter(Boolean))];
     let materials = cleanMaterials(request.data?.materials);
@@ -1554,6 +1572,7 @@ async function publishOneCourse({
 
 async function publishAssignmentBatch(request) {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const {
     assignmentId,
     materials,
@@ -1702,6 +1721,7 @@ exports.publishAssignmentToClassrooms = onCall(
 
 async function updateAssignmentClassroomPublications(request) {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
 
   const { assignmentId, courseIds } = request.data || {};
   if (!assignmentId) {
@@ -1924,6 +1944,7 @@ exports.repairClassroomAssignmentPublications = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const requestedCourseIds = Array.isArray(request.data?.courseIds)
       ? new Set(request.data.courseIds.map((value) => String(value)).filter(Boolean))
@@ -2557,6 +2578,7 @@ exports.inspectClassroomPublication = onCall(
   { secrets: GOOGLE_API_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const repairAudience = request.data?.repairAudience === true;
     if (!assignmentId) {
@@ -2660,6 +2682,7 @@ exports.removeAssignmentClassroomPackage = onCall(
   { secrets: GOOGLE_API_SECRETS },
   async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     if (!assignmentId) {
       throw new HttpsError("invalid-argument", "assignmentId is required.");
@@ -2806,6 +2829,7 @@ async function readOwnClassroomLinks(db, teacherUid, callable, options = {}) {
 
 exports.listPublishedAssignments = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const links = (await readOwnClassroomLinks(db, teacherUid, "listPublishedAssignments"))
     .map((doc) => ({ id: doc.id, ...doc.data() }))
@@ -2876,6 +2900,7 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
 
 exports.listClassroomGradeSyncs = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   // The caller's own posts, as "Published assignments" reads them: only their
   // ids and assignments are needed.
@@ -2923,6 +2948,7 @@ exports.listClassroomGradeSyncs = onCall(async (request) => {
 
 exports.retryClassroomGradeSync = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { publicationId, studentId, assignmentId } = request.data || {};
   if (!publicationId || !studentId || !assignmentId) {
     throw new HttpsError(
@@ -2981,6 +3007,7 @@ exports.retryClassroomGradeSync = onCall(async (request) => {
 // in 70 seconds against a limit of 600 a minute.
 exports.retryAllClassroomGradeSyncs = onCall(async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const failedSnap = await db.collection("classroomGradeSyncs")
     .where("status", "==", "failed")
@@ -3999,6 +4026,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
   const requestedAt = new Date(now).toISOString();

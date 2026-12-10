@@ -47,7 +47,7 @@ test('the current district has every place and every screen: nothing it sees cha
 
 test('a screen that names a feature names a real one, and every place a district can lose keeps the address', () => {
   const featured = [...ALL_TEACHER_PLACES, ...ALL_TEACHER_PLACES.flatMap((entry) => entry.tabs)].filter((entry) => entry.feature);
-  assert.deepEqual([...new Set(featured.map((entry) => entry.feature))].sort(), ['disciplineTracker', 'failureNotices', 'gradebookSync']);
+  assert.deepEqual([...new Set(featured.map((entry) => entry.feature))].sort(), ['disciplineTracker', 'failureNotices', 'gradebookSync', 'lmsSync']);
   featured.forEach((entry) => assert.ok(DISTRICT_FEATURE_IDS.includes(entry.feature), `${entry.label}: ${entry.feature}`));
   // What stands in for a place whose feature is off is made of the same tabs, so no address is added.
   ALL_TEACHER_PLACES.filter((entry) => entry.without).forEach((entry) => {
@@ -90,13 +90,22 @@ test('a district without the discipline tracker has no Conduct tab; without fail
   // Each switch removes only its own screens.
   assert.deepEqual(keysOf(noConduct), keysOf(ALL_TEACHER_PLACES).filter((key) => key !== 'discipline'));
   assert.deepEqual(keysOf(noNotices), keysOf(ALL_TEACHER_PLACES).filter((key) => key !== 'parentContacts:failureNotices'));
+  // A district with no LMS: Setup has no tab for one, Find does not reach it, and the rest of Setup stays.
+  const noLms = teacherPlacesFor(without('lmsSync'));
+  assert.deepEqual(keysOf(noLms), keysOf(ALL_TEACHER_PLACES).filter((key) => key !== 'classroom'));
+  assert.equal(hasScreen('classroom', null, noLms), false);
+  assert.equal(hasScreen('classroom'), true, 'the current district has it, as it always did');
+  assert.deepEqual(findScreens('google classroom', { places: noLms }), []);
+  assert.ok(findScreens('google classroom').some((entry) => entry.tabId === 'classroom'));
+  assert.deepEqual(place(noLms, 'setup').tabs.map((entry) => entry.id), place(ALL_TEACHER_PLACES, 'setup').tabs.map((entry) => entry.id).filter((id) => id !== 'classroom'));
 });
 
 test('a district with no switch on still has every core screen, and only `true` turns a switch on', () => {
   const core = teacherPlacesFor({});
   assert.deepEqual(core.map((entry) => entry.label), ['Home', 'Class', 'Grading', 'Grade export', 'Families', 'Students', 'Plan', 'Setup']);
   const lost = keysOf(ALL_TEACHER_PLACES).filter((key) => !keysOf(core).includes(key));
-  assert.deepEqual(lost.sort(), ['discipline', 'gradeTransfer:differences', 'gradeTransfer:files', 'gradeTransfer:gradebook', 'gradeTransfer:outlook', 'gradeTransfer:routes', 'parentContacts:failureNotices']);
+  // (Setup's tab for the district's LMS went with lmsSync: priorities item 18.)
+  assert.deepEqual(lost.sort(), ['classroom', 'discipline', 'gradeTransfer:differences', 'gradeTransfer:files', 'gradeTransfer:gradebook', 'gradeTransfer:outlook', 'gradeTransfer:routes', 'parentContacts:failureNotices']);
   assert.deepEqual(teacherPlacesFor({ gradebookSync: 'yes', disciplineTracker: 1, failureNotices: {} }), core);
   assert.deepEqual(teacherPlacesFor(PLATFORM_DEFAULT_PROFILE.features), core, 'a new district\'s profile');
   core.forEach((entry) => entry.tabs.forEach((tab) => assert.equal(tab.key, screenKey(tab.id, tab.view))));
@@ -105,7 +114,12 @@ test('a district with no switch on still has every core screen, and only `true` 
 });
 
 test('districtSwitchOn answers for the district, and a misspelt switch is a programming error', () => {
-  DISTRICT_FEATURE_IDS.forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+  // The new view reads the first-load copy of the switches. A switch that only
+  // a later-loaded screen asks about is not in the copy (it is read through
+  // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+  const laterOnly = ['aiAssist'];
+  DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+  laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
   assert.equal(districtSwitchOn('gradebookSync', { gradebookSync: 'yes' }), false);
   assert.throws(() => districtSwitchOn('gradbookSync'), /Unknown feature switch/);

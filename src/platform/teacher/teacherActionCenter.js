@@ -3,6 +3,14 @@ import { TRANSFER_STATE } from '../gradeTransfer/gradeTransferModel.js';
 import { localDateKeyOf } from '../attendance/classMeetings.js';
 import { resolveRosterStudentName, studentIdentityIndexFor } from '../studentName.js';
 
+// THE GRADE-EXPORT PROJECTION RIDES WITH THIS MODEL. Only the Action Center
+// asks for the list of grade exports outside Grade Export itself, and this
+// model loads when the Action Center first opens
+// (app/teacher/useTeacherActionCenterData.js), so the projection is handed on
+// from here and is not in a teacher's first load
+// (scripts/check-first-load-budget.mjs).
+export { projectGradeTransferUnits } from '../gradeTransfer/gradeTransferProjection.js';
+
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => String(value ?? '').trim();
 const instant = (value) => {

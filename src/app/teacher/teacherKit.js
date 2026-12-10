@@ -2,7 +2,7 @@
  * THE TEACHER-ONLY LOGIC APP.JSX RUNS ITSELF (student pass 3, first load 2).
  *
  * App builds the needs-attention queue and the Action Center's
- * grade-transfer units, return check-ins and Test Cycle retest actions,
+ * return check-ins and Test Cycle retest actions,
  * opens Assignment Review, offers a teacher's worksheets, publishes
  * to Google Classroom, reconciles extensions after an attendance correction,
  * opens, grants, closes, extends and moves a DOL and writes its attempts,
@@ -15,12 +15,13 @@
  *
  * Only re-exports: the logic stays in its own module, where its tests are.
  *
- * Not here: the Action Center's own model (platform/teacher/teacherActionCenter.js).
- * It is used only while the Action Center is open, so it loads then
- * (useTeacherActionCenterData), not before a teacher's Home draws.
+ * Not here: the Action Center's own model (platform/teacher/teacherActionCenter.js),
+ * and with it the grade-export projection (platform/gradeTransfer/
+ * gradeTransferProjection.js), which only the Action Center asks the kit's
+ * callers for. They are used only while the Action Center is open, so they
+ * load then (useTeacherActionCenterData), not before a teacher's Home draws.
  */
 export { buildNeedsAttentionQueue } from '../../platform/teacher/needsAttention.js';
-export { projectGradeTransferUnits } from '../../platform/gradeTransfer/gradeTransferProjection.js';
 export { projectTestCycleTeacherActions } from '../../platform/teacher/testCycleActionProjection.js';
 export {
   classDolFieldPatch,

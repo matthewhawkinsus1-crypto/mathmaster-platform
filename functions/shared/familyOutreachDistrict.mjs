@@ -7,8 +7,16 @@
 // teacher picks from, how many steps of the plan a message carries, wording a
 // district requires in every message, and what the contact log keeps.
 //
-// Today there is ONE profile, the default below. A district's own profile is
-// the default with some parts replaced (`districtOutreachProfile(overrides)`).
+// A DISTRICT IS DESCRIBED ONCE, IN ITS DISTRICT PROFILE
+// (functions/shared/districtProfile.mjs). What that profile already says is
+// not said again here: its time zone, its passing grade, what a family is
+// told the gradebook is, and whether it has a family messaging system (and
+// what that system is called) are read from it by
+// `outreachChoicesFromDistrict`. The default below is the platform's own
+// choice for everything, and for those four it is what a district with an
+// empty profile gets (tests/platform/familyOutreach.test.mjs holds the two
+// equal). A district's outreach profile is the default with its choices laid
+// over it (`districtOutreachProfile(overrides)`).
 // Nothing in here names a district, a school or a person, and nothing about a
 // teacher (their name, their tutoring times) belongs here: that is the
 // teacher's own setting (familyOutreach.mjs normalizeOutreachSettings).
@@ -42,7 +50,9 @@ export const DEFAULT_DISTRICT_OUTREACH = Object.freeze({
       // The queue the MathMaster extension sends from the teacher's own
       // SchoolStatus (functions/lib/familyMessageOutbox.js).
       via: 'schoolStatus',
-      label: 'Text (SchoolStatus)',
+      // The district's own messaging system is named beside it, from its
+      // connector (outreachChoicesFromDistrict): "Text (<its name>)".
+      label: 'Text',
       // One text to each parent or guardian (owner 2026-11-27).
       maxLength: FAMILY_TEXT_MAX,
     }),
@@ -138,6 +148,33 @@ export const districtOutreachProfile = (overrides = {}) => {
     logging: Object.freeze({ keepBody: typeof given.logging?.keepBody === 'boolean' ? given.logging.keepBody : base.logging.keepBody }),
     batchMax: whole(given.batchMax, base.batchMax, { min: 1, max: 100 }),
   });
+};
+
+/**
+ * A district's choices for family messages, read from its resolved district
+ * profile: the overrides to hand `districtOutreachProfile`.
+ *
+ * The profile is a PARAMETER, not an import: this module is also in the
+ * browser, which must not carry the district's whole profile for it. The
+ * server passes `resolveDistrictProfile()` (functions/lib/familyOutreach.js).
+ *
+ *   textChannel     whether a text can go out: the district has a family
+ *                   messaging system and its switch is on. Left out, the
+ *                   profile's own `familyMessaging` switch.
+ *   messagingLabel  what that system is called (its connector's label), for
+ *                   the channel's name on the screen.
+ */
+export const outreachChoicesFromDistrict = (district, { textChannel = undefined, messagingLabel = '' } = {}) => {
+  const settings = isObject(district?.settings) ? district.settings : {};
+  const texts = typeof textChannel === 'boolean' ? textChannel : district?.features?.familyMessaging === true;
+  const label = typeof messagingLabel === 'string' ? messagingLabel.trim() : '';
+  return {
+    timeZone: settings.timeZone,
+    gradebook: { familyName: settings.familyGradebookName, passing: settings.passingScore },
+    channels: {
+      [OUTREACH_CHANNELS.TEXT]: { enabled: texts, ...(texts && label ? { label: `Text (${label})` } : {}) },
+    },
+  };
 };
 
 /** What the screen needs of a profile: no more than it draws. */

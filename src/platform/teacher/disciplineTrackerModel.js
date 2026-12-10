@@ -18,10 +18,15 @@ import { effectiveDistrictStudentId } from '../../../functions/shared/studentDis
 
 const text = (value) => String(value ?? '').trim();
 
-/** Where one tap is with the district form, in a teacher's words. */
+/**
+ * Where one tap is with the district form, in a teacher's words. Null for a
+ * saved tap in a district that has no form (state `none`): it is recorded,
+ * and there is nowhere for it to go and nothing to say about that.
+ */
 export const formStateWords = (incident = {}) => {
   if (incident.saving) return { label: 'Saving…', tone: 'neutral' };
   const state = incident.form?.state || 'pending';
+  if (state === 'none') return null;
   if (state === 'submitted') return { label: 'Sent to district form', tone: 'success' };
   if (state === 'sending') return { label: 'Sending…', tone: 'primary' };
   if (state === 'unknown') return { label: 'Check: may not have reached the form', tone: 'warning' };

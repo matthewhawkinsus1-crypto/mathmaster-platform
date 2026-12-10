@@ -96,6 +96,14 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     periodsPerDay: 8,
     // What the district calls a grading term.
     termName: 'marking period',
+    // What a FAMILY is told the gradebook is, in a message to them. Never the
+    // name staff use for the system (that is gradebook.name).
+    familyGradebookName: 'the gradebook',
+    // The district's own form for conduct violations, which the discipline
+    // tracker also fills in for the teacher. Optional: with none (the
+    // default) the tracker records and messages, and posts nowhere
+    // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
+    disciplineForm: null,
   }),
   features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
 });
@@ -147,6 +155,54 @@ export const mergeDistrictProfile = (overrides = {}, defaults = PLATFORM_DEFAULT
     } else merged[key] = clone(value);
   });
   return merged;
+};
+
+/** The answers the tracker gives a district's conduct form: one question each. */
+export const DISCIPLINE_FORM_FIELDS = Object.freeze(['studentId', 'firstName', 'lastName', 'classPeriod', 'violations']);
+const FORM_ID = /^[A-Za-z0-9_-]{20,120}$/;
+const shortText = (value, max = 120) => typeof value === 'string' && value.trim() !== '' && value.length <= max;
+const textList = (value, max = 40) => Array.isArray(value) && value.length <= max && value.every((entry) => shortText(entry)) && new Set(value).size === value.length;
+
+/**
+ * Everything wrong with a district's conduct form (settings.disciplineForm),
+ * as sentences; [] when it is valid. null is valid: the district has no form.
+ *
+ *   formId            the Google Form's public id (the part of its address after /forms/d/e/)
+ *   title             what the district calls it
+ *   fields            for each of DISCIPLINE_FORM_FIELDS: { title, entry }, the question's title and its entry id
+ *   options           the violation checkboxes the form offers, in the form's order
+ *   periodOptions     the form's class-period answers, first period first
+ *   optionByViolation which checkbox each kind of violation the tracker records is (violation id -> option)
+ *
+ * A wrong value here would post the wrong thing to a district's record, so
+ * every part is required and nothing is defaulted.
+ */
+export const disciplineFormProblems = (form) => {
+  if (form === null) return [];
+  if (!isRecord(form)) return ['settings.disciplineForm must be an object, or null for a district with no form.'];
+  const problems = [];
+  const say = (message) => problems.push(`settings.disciplineForm: ${message}`);
+  const known = new Set(['formId', 'title', 'fields', 'options', 'periodOptions', 'optionByViolation']);
+  Object.keys(form).filter((key) => !known.has(key)).forEach((key) => say(`unknown key "${key}".`));
+  if (typeof form.formId !== 'string' || !FORM_ID.test(form.formId)) say('formId must be the form\'s public id (letters, digits, - and _).');
+  if (!shortText(form.title)) say('title must be text.');
+  if (!isRecord(form.fields)) say('fields must be an object.');
+  else {
+    Object.keys(form.fields).filter((key) => !DISCIPLINE_FORM_FIELDS.includes(key)).forEach((key) => say(`unknown field "${key}".`));
+    DISCIPLINE_FORM_FIELDS.forEach((key) => {
+      const field = form.fields[key];
+      if (!isRecord(field) || !shortText(field.title) || typeof field.entry !== 'string' || !/^\d{1,20}$/.test(field.entry)) say(`fields.${key} must be { title, entry } with the question's title and its entry id (digits).`);
+    });
+  }
+  if (!textList(form.options) || !form.options.length) say('options must be a list of the form\'s violation checkboxes, each once.');
+  if (!textList(form.periodOptions) || !form.periodOptions.length) say('periodOptions must be a list of the form\'s class-period answers, first period first.');
+  if (!isRecord(form.optionByViolation) || !Object.keys(form.optionByViolation).length) say('optionByViolation must say which checkbox each kind of violation is.');
+  else if (textList(form.options)) {
+    Object.entries(form.optionByViolation).forEach(([violation, option]) => {
+      if (!form.options.includes(option)) say(`optionByViolation.${violation} is "${option}", which is not one of the form's options.`);
+    });
+  }
+  return problems;
 };
 
 /**
@@ -217,6 +273,9 @@ export const districtProfileProblems = (profile) => {
   if (!Number.isInteger(settings.periodsPerDay) || settings.periodsPerDay < 1 || settings.periodsPerDay > 20) say('settings.periodsPerDay must be a whole number from 1 to 20.');
 
   if (typeof settings.termName !== 'string' || !settings.termName.trim() || settings.termName.length > 40) say('settings.termName must be text of 1 to 40 characters.');
+  if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
+  disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
+  if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
 
   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
   DISTRICT_FEATURE_IDS.forEach((id) => {
@@ -226,6 +285,8 @@ export const districtProfileProblems = (profile) => {
       say(`features.${id} is on but ${slot}.${DISTRICT_SLOTS[slot].key} is "${NO_CONNECTOR}": the feature needs a ${DISTRICT_SLOTS[slot].label.toLowerCase()} connector.`);
     }
   });
+  // The form is a setting OF the tracker: a form with no tracker would never be filled in.
+  if (settings.disciplineForm && features.disciplineTracker !== true) say('settings.disciplineForm is given but features.disciplineTracker is off: the form is filled in by the discipline tracker.');
   return problems;
 };
 

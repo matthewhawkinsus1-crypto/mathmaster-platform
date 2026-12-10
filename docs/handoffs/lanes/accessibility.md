@@ -1,0 +1,167 @@
+# Lane: accessibility
+
+Branch `claude/lane-accessibility`, cut from `claude/district-platform-phase2`. The brief is
+`accessibility-brief.md` beside this file. This file is the state of the work, for a successor who has not seen the
+first session's conversation.
+
+## What was found on arrival (read this first)
+
+The brief said nothing was written and nothing was measured. That was out of date. Already in the repository:
+
+- a CI ratchet, `npm run certify:accessibility`, holding about 85 student and teacher scenes at an axe-core baseline
+  of zero (`tests/browser/accessibilityCertification.mjs`, `scripts/accessibility-baseline.json`);
+- a keyboard sweep of 54 question types, a contrast review in light and dark, forced-colours, 200% text, reflow and
+  target-size runs (`.github/workflows/accessibility-certification.yml`, `docs/accessibility/KEYBOARD_SWEEP.md`);
+- a long engineering draft report, `docs/accessibility/VPAT_2.5_WCAG_MathMaster.md` (2026-10-25, student screens).
+
+So this lane measured what that work had not (sign-in, the new teacher view, both themes under axe, every question
+type under axe) and wrote the two documents a buyer can read.
+
+## Done (all five backlog steps, and the contract test)
+
+1. **The sweep.** `tests/browser/accessibility/` (`sweep.mjs`, `scenes.mjs`, `checks.mjs`, `rules.mjs`, `report.mjs`,
+   `servers.mjs`, `README.md`). 172 screen states × 2 sizes × 2 themes = 688 readings; axe-core, the certification's
+   Tab walk, and a structure read. Hand-run; not in CI.
+2. **Keyboard and screen-reader checks.** `tests/browser/accessibility/keyboardAndReaderChecks.mjs`: nine tasks
+   (K1 to K9), 28 checks, real key presses.
+3. **The audit.** `docs/accessibility/2026-12-accessibility-audit.md`, with the two runs compared in
+   `docs/accessibility/2026-12-sweep-before-and-after.md`.
+4. **The draft ACR.** `docs/accessibility/accessibility-conformance-report-draft.md` (DRAFT, not for distribution).
+5. **Invisible fixes**, each with a mutation-checked test in `tests/platform/accessibilityNamedControls.test.mjs`
+   (13 tests, 20 deliberate breaks all caught):
+   - sign-in PIN box named "PIN" (was "PIN Show"): `src/LoginScreen.jsx`;
+   - 15 text fields that had only a placeholder for a name: `StudentsRoster`, `AssignmentLibraryBase`,
+     `PacingControls`, `AttendanceHistoryPanel`, `TexasStandardsDashboard`, `AssignmentQuestionEditor`,
+     `RelationshipModel`, `teacherDialogViews`, `PathSimulator`, `StudentSupportDashboard`, `WorkflowRunner`,
+     `ClassroomSync` (3), `PointMeaningBuilder`;
+   - 8 empty table headers given visually hidden words: `gradebookTabView`, `ClassroomManagerV2` (2),
+     `StudentsRoster`, `AdaptivePreview`, `ClassroomSync` (2), `DemoExperience`;
+   - headings that skipped from level 1 to 3 given `aria-level={2}` (31 headings, six files: `AssignmentIntakeBase`,
+     `PathSimulator`, `WeeklyPathControls`, `WeeklyPathExplainer`, `PacingControls`, `PathCoverageAudit`);
+   - new teacher view (`teacherNext.css`, `TeacherTopBar.jsx`): focused controls scroll clear of the bars
+     (scroll-padding), the level-1 heading is kept for screen readers on a phone, the account menu closes when focus
+     leaves it;
+   - assignment hub (`AssignmentHub.jsx`): focus goes to the progress heading when "Show progress" is replaced.
+
+## The numbers
+
+| | Before | After |
+| --- | --- | --- |
+| WCAG 2.1 A/AA rule failures (places / sightings) | 1 / 2 | 1 / 2 (dark-theme colour, needs the owner) |
+| Keyboard problems, Tab walk (places / sightings) | 74 / 174 | 1 / 1 |
+| Placeholder-only fields on the screens read | 24 | 0 |
+| Advice items, not WCAG failures (places / sightings) | 75 / 216 | 25 / 90 |
+| Keyboard task checks | 25 of 27 pass, 1 fail, 1 note | 27 of 28 pass, 0 fail, 1 note |
+
+## Gate results for the `src/` change
+
+GATE_RESULTS_PLACEHOLDER
+
+## Half done, or not done, and exactly where
+
+- **A final full sweep was not re-run after the last two edits** (the assignment hub's focus fix, and excluding three
+  advice items that belong to the keyboard-sweep test page). The hub fix was verified alone
+  (`--only=teacher-assignment-hub`: 4 of 4 readings hold focus). Expected on a fresh run: keyboard 1 place, advice
+  22 places.
+- **Branch not merged with the lead branch since it was cut** (`57734fe4`). Do the merge-only refresh first.
+
+## Next, in order
+
+### Mechanical: any model can do this
+
+1. `git fetch origin claude/district-platform-phase2 main && git merge --no-edit origin/claude/district-platform-phase2`,
+   then `npm ci` in the root, `functions/` and `functions-path-admin/`.
+2. Re-run the full sweep and the keyboard checks; replace the "After" numbers in the audit and in
+   `2026-12-sweep-before-and-after.md`; delete the audit's last section ("A note on the After column").
+3. The one remaining hidden control: new view, Grading → Mastery on a phone, a student's name button inside the
+   "Student mastery matrix" scrolling region sits under the rail. The region scrolls by itself, so the page's
+   scroll-padding does not reach it.
+4. The lesson review dialog's first heading is an `h3` (`LessonPreflightModal.jsx` about line 2624, then `h4`s):
+   `aria-level` on each, one level up. The Math Tools Lab screen has two level-1 headings.
+5. Fifteen advice-level landmark items (listed in the sweep's report): an `aside` with a dialog role in two drawers,
+   the administration tab strip outside `main`, and similar.
+6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
+   (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
+   `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
+
+### Needs the lead
+
+1. **The first-load budget fails on the base branch itself** (below). Until room is made, no fix can touch a
+   first-load file with confidence. One fix waits on it: a level-1 heading on the sign-in screen on a phone.
+2. **Putting the new teacher view into the CI ratchet** (`accessibilityCertification.mjs` `TEACHER_SCREENS`): it
+   changes a required check, which this lane was told not to do.
+3. **The stale line in the strategy document** (area 12: "Accessibility statement: not written").
+
+## Needs the owner
+
+1. **Dark-theme colours in the Complex Plane Lab** (the only automated WCAG failure left). Before: readouts in fixed
+   blue #1a73e8 and purple #8a3ffc, 3.7:1 and 3.3:1 on the dark background. After: lighter shades reaching 4.5:1 in
+   the dark theme only, arrows to match. Recommendation: approve.
+2. **Three teacher dialogs do not close on Escape** (Response Inspector, Library folder dialog, lesson review), on
+   purpose, to protect typed text. Recommendation: Escape closes when nothing is typed, asks when something is.
+3. **The mastery wheel's small targets** on My Math Path. Recommendation: accept the list beside it as the
+   equivalent; no change on screen.
+4. **Two conformance documents exist.** Recommendation: the new draft becomes the buyer's document after a
+   screen-reader review; the October one stays as its evidence file.
+5. **A screen-reader review by a person, a reviewer's sign-off, and a contact address.** No script can supply these,
+   and the draft must not be distributed without them.
+
+## For the lead: the first-load budget already fails on the base branch
+
+Measured after `npm run build` with no change to `src/`:
+
+| Path | Bytes at `57734fe4` | Ceiling (baseline + 8192) | Room |
+| --- | --- | --- | --- |
+| signIn | 136,823 | 142,995 | 6,172 |
+| studentHome | 705,740 | 709,627 | 3,887 |
+| teacherHome | 828,730 | 828,676 | **-54 (over)** |
+
+`node scripts/check-first-load-budget.mjs` exits 1 on `claude/district-platform-phase2` at `57734fe4`. The build
+writes the commit id into several first-load files, so the total also moves by a few bytes from commit to commit
+with no source change. The baseline was not raised. This lane's fixes, measured with the commit id pinned
+(`VITE_MATHMASTER_GIT_SHA=57734fe4525f npm run build`): signIn -3, studentHome -44, teacherHome -33 bytes against
+the same build without them, so they add nothing; teacherHome is still 21 bytes over, as it was 54 over before.
+
+## How to run and verify
+
+```
+npm ci && (cd functions && npm ci) && (cd functions-path-admin && npm ci)
+node tests/browser/accessibility/sweep.mjs                    # everything, 25 to 40 minutes
+node tests/browser/accessibility/sweep.mjs --core             # the main screens
+node tests/browser/accessibility/sweep.mjs --only=sign-in,teacher-new-home --themes=light
+node tests/browser/accessibility/keyboardAndReaderChecks.mjs  # K1..K9 (--only=K4)
+node tests/browser/accessibility/report.mjs --compare before/findings.json after/findings.json
+node --test tests/platform/accessibilityNamedControls.test.mjs
+npm run lint
+```
+
+The scripts start and stop their own local servers, refuse every non-local request, and write to
+`tests/browser/artifacts/accessibility-sweep/` (git-ignored). They exit 0 whatever they find.
+
+**Screens reached (172 states):** sign-in (student and teacher tabs); student Home, Assignments, an open lesson,
+Grades, Rewards, Tests & Exams, the More menu, My Math Path; all 27 registry tools and 20 legacy question types;
+the math keypad; a secure test's start screen and one question; a Live Challenge lobby and round; all 30 classic
+teacher screens of the certification (73 states, Home, Live Class, Gradebook, Assignments, settings among them);
+the new teacher view's Home and every tab of its 8 places, its account menu and Find (33 states).
+
+**Not reached, and why:** Google's own sign-in pages (not the product); a secure test past one question, a Live
+Challenge game past one round, a My Math Path session in progress (the harness stages only the start); screens that
+need a real Google Classroom or TEAMS account (stand-ins used; synthetic data only); error and offline states (not
+staged); what each new-view screen opens next; emails and downloads; any browser but Chromium; any screen reader.
+
+## Decisions made, so a successor keeps them
+
+- **Severity:** *blocks* = a keyboard or screen-reader user cannot do it at all; *hinders* = can, with effort or
+  something missing; *cosmetic* = a rule is bent and nobody is slowed. The rule-to-severity table is
+  `tests/browser/accessibility/rules.mjs`.
+- **Places and sightings:** a place is one element on one screen; a sighting is each size and theme it was seen in.
+- **An invisible fix** is an attribute a sighted user never sees (`aria-label`, `aria-level`, visually hidden text,
+  `tabIndex={-1}`), or where focus goes or the page scrolls when focus moves. Anything that changes a pixel at rest
+  (colour, size, spacing, wording) is the owner's.
+- **Advice is not failure:** axe's "best-practice" rules are reported apart and never counted as WCAG failures.
+- **By design:** a secure test holds Tab inside itself; the Tab walk reports that as a loop and the sweep lists it
+  apart with its reason (`BY_DESIGN` in `scenes.mjs`).
+- **Harness artefacts are excluded by name, with the reason beside them** (`ignoreRules` in `scenes.mjs`), and
+  page-level rules are not asked of a standalone test page.
+- **Two columns in the ACR** (Student, Teacher), and "Not Evaluated" used at A and AA wherever nobody tested.
+- **First load:** measured with the commit id pinned; a fix that grows any path is not made.
