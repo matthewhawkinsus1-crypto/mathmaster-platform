@@ -36,12 +36,21 @@
 // EVERY RUN THAT WRITES ends with a report (B12): JSON and a short text.
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
+
+// The answer-key shadow copy's own module (functions/lib/assignmentKeyShadow.js). Its one-read short cut on a
+// write covers only a version-5 assignment with sections; --count tallies the others for `assignments`
+// (finding 8, accepted by the lead). The test is the module's own: planAssignmentKeys, given no copy, answers
+// NOT_V5 exactly when the short cut would not apply. It is imported, never copied.
+const assignmentKeyShadow = createRequire(import.meta.url)('../../functions/lib/assignmentKeyShadow.js');
+/** Whether the answer-key shadow's short cut does NOT cover this assignment (a legacy, not version-5, record). */
+export const isLegacyAssignment = async (assignment) => (await assignmentKeyShadow.planAssignmentKeys({ assignment, existing: null })).outcome === assignmentKeyShadow.SHADOW_OUTCOME.NOT_V5;
 export const BACKFILL_JOURNAL_FILE = 'backfill-journal.json';
 export const BACKFILL_REPORT_FILE = 'backfill-report.json';
 export const BACKFILL_REPORT_TEXT_FILE = 'backfill-report.md';
@@ -114,9 +123,10 @@ export const backfillPlan = ({ inventory = TENANCY_COLLECTIONS } = {}) => {
   const notes = {
     0: '',
     1: 'Has triggers that run on every write: run it outside class hours, after every other collection.',
+    3: 'Has triggers that run on every write: run it outside class hours, after every other collection. A legacy (not version-5) assignment costs the answer-key shadow a transaction, and a stale copy is rewritten: --count tallies them first.',
     2: 'Written whole by the browser: only with --browser-carries-district, once the browser carries the district on its saves.',
   };
-  return ordered.map((collection) => ({ collection, ...pacingFor(collection), note: notes[rank(collection)] }));
+  return ordered.map((collection) => ({ collection, ...pacingFor(collection), note: notes[collection === 'assignments' ? 3 : rank(collection)] }));
 };
 
 /** The listing the tool reads: one page of top-level documents in id order, after `cursor` (B10). */
@@ -130,7 +140,7 @@ const pageOf = async (db, collection, { cursor, limit, documentId }) => {
 export const countCollection = async ({ db, collection, district, browserCarriesDistrict = true, documentId = '__name__', pageSize = 500 } = {}) => {
   const problem = collectionProblem(collection, { browserCarriesDistrict });
   if (problem) throw new DistrictBackfillRefused([problem]);
-  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0 };
+  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0, ...(collection === 'assignments' ? { legacyAssignments: 0 } : {}) };
   let cursor = null;
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
@@ -141,6 +151,8 @@ export const countCollection = async ({ db, collection, district, browserCarries
       if (value === undefined) counts.none += 1;
       else if (value === district) counts.alreadyThisDistrict += 1;
       else counts.anotherDistrict += 1;
+      // eslint-disable-next-line no-await-in-loop
+      if (collection === 'assignments' && await isLegacyAssignment(doc.data())) counts.legacyAssignments += 1;
     }
     if (docs.length < pageSize) return counts;
     cursor = docs.at(-1).id;

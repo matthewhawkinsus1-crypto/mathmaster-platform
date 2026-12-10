@@ -61,6 +61,21 @@ export const openAdminServices = (project, bucketName) => {
   return { db: getFirestore(app), auth: getAuth(app), bucket: getStorage(app).bucket(bucketName) };
 };
 
+/**
+ * The sign-in accounts and the database of a project that was typed out
+ * (scripts/backfill-district-claims.mjs). With FIREBASE_AUTH_EMULATOR_HOST and
+ * FIRESTORE_EMULATOR_HOST set these are the local emulators, with no credentials.
+ */
+export const openAccountsAndDatabase = (project) => {
+  const functionsRequire = createRequire(path.resolve('functions/index.js'));
+  const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
+  const { getFirestore } = functionsRequire('firebase-admin/firestore');
+  const { getAuth } = functionsRequire('firebase-admin/auth');
+  const emulator = Boolean(process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.FIRESTORE_EMULATOR_HOST);
+  const app = initializeApp(emulator ? { projectId: project } : { credential: applicationDefault(), projectId: project });
+  return { auth: getAuth(app), db: getFirestore(app), emulator };
+};
+
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {
   let gitSha = '';
