@@ -32,7 +32,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
@@ -112,6 +112,7 @@ const LESSON = Object.freeze({
   ],
 });
 const shadowLib = functionsRequire('./lib/assignmentKeyShadow.js');
+const districtStampLib = functionsRequire('./lib/districtStamp.js');
 const assignmentRecord = (index) => ({
   ...structuredClone(LESSON),
   title: `Lesson ${index}`, assignedClassIds: [`${DISTRICT}-class-1`], assignedClassPeriods: ['Period 3'], status: 'published',
@@ -211,6 +212,8 @@ test('ten grades and ten assignments are backfilled: the district added and noth
   await seedEmulator(db, await seeded(), { project: PROJECT });
   const before = await everything();
   TWENTY.forEach((documentPath) => assert.equal(DISTRICT_FIELD in before[documentPath], false, `${documentPath} starts unstamped`));
+  // The answer-key copies are old and unstamped, as production's are today.
+  ASSIGNMENT_IDS.forEach((id) => assert.equal(DISTRICT_FIELD in before[`${ASSIGNMENT_KEYS_COLLECTION}/${id}`], false, `${id}'s key copy starts unstamped`));
   const beforeSnapshots = new Map((await db.getAll(...TWENTY.map((documentPath) => db.doc(documentPath)))).map((snapshot) => [snapshot.ref.path, snapshot]));
 
   // 2. The real script, assignments then grades.
@@ -247,11 +250,25 @@ test('ten grades and ten assignments are backfilled: the district added and noth
       if (name === 'shadowAssignmentKeys') {
         // The shipped trigger is the shadow's own body, which first reaches for its copy...
         assert.deepEqual([result.log, result.error], [['collection(assignmentKeys)'], null], `${name} on ${documentPath}: it reaches first for its own copy`);
-        // ...and that body, given the real database to read, reads its copy once, finds it current, and stops.
-        const reading = readingDb();
-        // eslint-disable-next-line no-await-in-loop
-        const shadow = await shadowLib.shadowAssignmentKeysOnWrite({ db: reading, assignmentId: documentPath.split('/')[1], after: afterSnapshots.get(documentPath), serverTimestamp: () => 'server-time' });
-        assert.deepEqual([shadow.outcome, reading.log.reads, reading.log.refused], [shadowLib.SHADOW_OUTCOME.CURRENT, [`${ASSIGNMENT_KEYS_COLLECTION}/${documentPath.split('/')[1]}`], []], `${name} on ${documentPath}: one read of its own copy, and nothing more`);
+        // ...and that body, given the real database to read, reads its copy once, finds it current, and stops:
+        // with stamping off (as shipped) AND with it on (as during a real backfill), where a copy it would
+        // make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
+        for (const stampNewWrites of [false, true]) {
+          const restore = standInDistrictTenancyForTest({ stampNewWrites });
+          try {
+            // Control: the stamp the shadow writes with does put the district on a copy while the stand-in is on.
+            // eslint-disable-next-line no-await-in-loop
+            const stampCopy = await districtStampLib.districtStampFor();
+            assert.equal(DISTRICT_FIELD in stampCopy(`${ASSIGNMENT_KEYS_COLLECTION}/x`, { a: 1 }), stampNewWrites, 'the stand-in reached the shadow\'s own stamp');
+            const reading = readingDb();
+            // eslint-disable-next-line no-await-in-loop
+            const shadow = await shadowLib.shadowAssignmentKeysOnWrite({ db: reading, assignmentId: documentPath.split('/')[1], after: afterSnapshots.get(documentPath), serverTimestamp: () => 'server-time' });
+            assert.deepEqual([shadow.outcome, reading.log.reads, reading.log.refused], [shadowLib.SHADOW_OUTCOME.CURRENT, [`${ASSIGNMENT_KEYS_COLLECTION}/${documentPath.split('/')[1]}`], []],
+              `${name} on ${documentPath}, stamping ${stampNewWrites ? 'on' : 'off'}: one read of its own unstamped copy, and no rewrite`);
+          } finally {
+            restore();
+          }
+        }
       } else {
         assert.deepEqual([result.touches, result.log, result.error], [0, [], null], `${name} on ${documentPath}: the stamp was taken for a change`);
       }
