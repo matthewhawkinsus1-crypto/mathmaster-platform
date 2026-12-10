@@ -608,9 +608,8 @@ jobs:
 
   # The new teacher view (accessibilityTeacherScreens.mjs NEW_TEACHER_VIEW_SCREENS): its Home, every screen of its eight
   # places and its own chrome (the account menu, Find), 33 scenes at 1366×768 and 390×844, by axe and the Tab walk
-  # against the same baseline. A screen set of its own (ACCESSIBILITY_SCREEN_SET), not one of the certified screens the
-  # other jobs run, so the ratchet's job above takes no longer and the forced-colours walk does not take it yet (its
-  # phone rail's "More" has no edge under a contrast theme; the fix waits on the owner, 2026-12-10).
+  # against the same baseline. In a job of its own, as the Lab's is, so the ratchet's job above takes no longer (a run
+  # that names no screen leaves them out).
   browser-accessibility-new-teacher-view:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -628,7 +627,7 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
           TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
-          ACCESSIBILITY_SCREEN_SET: new-teacher-view
+          ONLY: teacher-new-home,teacher-new-class,teacher-new-grading,teacher-new-teams,teacher-new-families,teacher-new-students,teacher-new-plan,teacher-new-setup,teacher-new-chrome
         run: npm run certify:accessibility
       - name: Keep the report and screenshots
         if: always()

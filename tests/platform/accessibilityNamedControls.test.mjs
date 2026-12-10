@@ -380,6 +380,21 @@ test('the new teacher view scrolls a focused control clear of its top bar, and o
   assert.ok(px(declared(rules, view, 'scroll-padding-top', { media: PHONE })?.value) >= top, 'the phone\'s top bar wraps to two rows: at least the laptop\'s room');
 });
 
+// Under a contrast theme the system's button edge (src/theme/forcedColors.css) reaches every rail item but "More", a
+// <summary>; the forced-colours walk found it with no edge on every phone screen of the view. The owner said yes to the
+// same edge for it (2026-12-10). Only under forced colours: nothing is drawn differently in any other theme.
+test('under a contrast theme the new view\'s rail "More" keeps an edge, as every other rail item does', () => {
+  const rules = parseCss(read(NEW_VIEW_SHEET));
+  const forced = '(forced-colors: active)';
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: forced })?.value, '1px solid ButtonText', 'the system button edge');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline-offset', { media: forced })?.value, '-1px', 'inset by its own width, so nothing moves');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: null }), null, 'and no edge outside a contrast theme');
+  assert.equal(declared(rules, '.tn-rail__more > summary', 'outline', { media: PHONE }), null);
+  // The focus ring still wins when "More" has focus: it is the more specific rule.
+  assert.match(declared(rules, '.tn-rail__item:focus-visible', 'outline')?.value || '', /^3px solid/);
+  assert.match(read('src/components/teacher/next/TeacherRail.jsx'), /<details[^>]*className="tn-rail__more"[^>]*>\s*<summary className="tn-rail__item"/, '"More" is a summary of the rail\'s details');
+});
+
 test('the new teacher view\'s account menu closes when focus leaves it', () => {
   // Escape and a press outside closed it; Tab did not, and the open menu lay over the controls focus moved on to.
   const source = executableSource(read('src/components/teacher/next/TeacherTopBar.jsx'));

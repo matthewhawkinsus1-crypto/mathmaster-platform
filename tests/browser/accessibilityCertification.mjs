@@ -369,27 +369,14 @@ export const EXAM_PRACTICE_CHIP_SCREEN = {
 };
 
 // The Math Tools Lab's other 24 tools are certified too (accessibilityTeacherScreens.mjs MATH_TOOLS_LAB_SCREEN), and the
-// Work Views its tools open (MATH_TOOLS_LAB_WORK_VIEW_SCREEN), in a CI job of their own: see screensToRun.
-export const CERTIFIED_SCREENS = [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN];
-
-/*
- * Screen sets a run may certify instead of CERTIFIED_SCREENS, named by ACCESSIBILITY_SCREEN_SET, against the same
- * baseline. The new teacher view (accessibilityTeacherScreens.mjs NEW_TEACHER_VIEW_SCREENS) is one, in a CI job of its
- * own; it is not in CERTIFIED_SCREENS, which the contrast review and the forced-colours walk read too (see the list's
- * comment). Such a run judges and writes only its own screens' keys (runScope: none of its screens is certified, so it
- * never reads as "every screen").
- */
-export const SCREEN_SETS = Object.freeze({ 'new-teacher-view': NEW_TEACHER_VIEW_SCREENS });
-export const screenPool = (setName = '') => {
-  if (!setName) return CERTIFIED_SCREENS;
-  if (!SCREEN_SETS[setName]) throw new Error(`ACCESSIBILITY_SCREEN_SET names an unknown set: ${setName} (known: ${Object.keys(SCREEN_SETS).join(', ')})`);
-  return SCREEN_SETS[setName];
-};
+// Work Views its tools open (MATH_TOOLS_LAB_WORK_VIEW_SCREEN), in a CI job of their own: see screensToRun. So is the new
+// teacher view (NEW_TEACHER_VIEW_SCREENS), its Home, every screen of its places and its chrome, in a job of its own too.
+export const CERTIFIED_SCREENS = [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS];
 
 /*
  * The screens a run audits. ONLY=<id>[,<id>] names them. A run that names none audits every certified screen but those
- * certified in a CI job of their own (`ownJob`: the Math Tools Lab's other tools and its Work Views, whose job names
- * them), so the jobs that run every screen take no longer for them. The contrast review runs the same screens.
+ * certified in a CI job of their own (`ownJob`: the Math Tools Lab's other tools and its Work Views, and the new teacher
+ * view, whose jobs name them), so the jobs that run every screen take no longer for them. The contrast review runs the same screens.
  */
 export const screensToRun = (only, screens = CERTIFIED_SCREENS) => screens.filter((screen) => (only.size ? only.has(screen.id) : !screen.ownJob));
 
@@ -470,10 +457,9 @@ const readBaseline = () => { try { return JSON.parse(readFileSync(BASELINE_PATH,
 const main = async () => {
   const WRITE = process.argv.includes('--write-baseline');
   const ONLY = new Set(String(process.env.ONLY || '').split(',').map((entry) => entry.trim()).filter(Boolean));
-  const pool = screenPool(process.env.ACCESSIBILITY_SCREEN_SET || '');
-  const unknown = [...ONLY].filter((id) => !pool.some((screen) => screen.id === id));
-  if (unknown.length) throw new Error(`ONLY names unknown screen(s): ${unknown.join(', ')} (known: ${pool.map((screen) => screen.id).join(', ')})`);
-  const screens = screensToRun(ONLY, pool);
+  const unknown = [...ONLY].filter((id) => !CERTIFIED_SCREENS.some((screen) => screen.id === id));
+  if (unknown.length) throw new Error(`ONLY names unknown screen(s): ${unknown.join(', ')} (known: ${CERTIFIED_SCREENS.map((screen) => screen.id).join(', ')})`);
+  const screens = screensToRun(ONLY);
   const origins = {
     app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188',
     audit: process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199',
@@ -593,7 +579,7 @@ const main = async () => {
     axeVersion: AXE_VERSION,
     tags: WCAG_TAGS,
     viewports: VIEWPORTS,
-    screens: pool.map((screen) => ({ id: screen.id, scenes: screen.scenes.map((scene) => sceneLabel(screen, scene)) })),
+    screens: CERTIFIED_SCREENS.map((screen) => ({ id: screen.id, scenes: screen.scenes.map((scene) => sceneLabel(screen, scene)) })),
     unreachable,
     comparison,
     totals: current.counts,

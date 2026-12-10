@@ -406,7 +406,10 @@ test('the theme job walks the Math Tools Lab\'s tools and their Work Views too, 
   // given a job of its own later is walked here as soon as it is named.
   const { CERTIFIED_SCREENS } = await import('../browser/accessibilityCertification.mjs');
   const ownJob = CERTIFIED_SCREENS.filter((screen) => screen.ownJob).map((screen) => screen.id).sort();
-  assert.deepEqual(ownJob, ['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view']);
+  // The Lab's two screens, and since 2026-12-10 the new teacher view's (accessibilityTeacherScreens.mjs
+  // NEW_TEACHER_VIEW_SCREENS: its own certification job, and walked here once its rail's "More" had an edge).
+  const { NEW_TEACHER_VIEW_SCREENS } = await import('../browser/accessibilityTeacherScreens.mjs');
+  assert.deepEqual(ownJob, ['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view', ...NEW_TEACHER_VIEW_SCREENS.map((screen) => screen.id)].sort());
   const steps = stepsOf(jobsOf(readWorkflow('theme-certification.yml'))['browser-readability']);
   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
   const app = at(/npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/);

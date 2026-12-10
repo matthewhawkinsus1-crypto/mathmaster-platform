@@ -108,12 +108,9 @@ const commandOf = (step) => step.match(/^ {8}run: (?!\|)(.+)$/m)?.[1] ?? null;
 const schemeOf = (step) => step.match(/^ {10}COLOR_SCHEME: (\w+)$/m)?.[1] ?? 'light';
 // The screens a step names (ONLY=…): none is every screen but those with a job of their own (screensToRun).
 const onlyOf = (step) => step.match(/^ {10}ONLY: (.+)$/m)?.[1] ?? null;
-// The set of screens a step certifies in place of the certified ones (ACCESSIBILITY_SCREEN_SET=…, the new teacher view's
-// job; accessibilityCertification.mjs screenPool), or null.
-const setOf = (step) => step.match(/^ {10}ACCESSIBILITY_SCREEN_SET: (.+)$/m)?.[1] ?? null;
 // What a step does: its command, in its theme, on its screens. The same command in two themes, or on other screens,
 // is two steps, not one run twice.
-const stepRun = (step) => (commandOf(step) ? `${commandOf(step)} (${schemeOf(step)}${setOf(step) ? `, set ${setOf(step)}` : ''}${onlyOf(step) ? `, ${onlyOf(step)}` : ''})` : null);
+const stepRun = (step) => (commandOf(step) ? `${commandOf(step)} (${schemeOf(step)}${onlyOf(step) ? `, ${onlyOf(step)}` : ''})` : null);
 const DARK_REVIEW = 'browser-accessibility-contrast-dark';
 const SERVERS = {
   'http://127.0.0.1:5199': /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs --host 127\.0\.0\.1 --port 5199 --strictPort/,
@@ -197,8 +194,11 @@ test("the Math Tools Lab's other tools and its Work Views are certified and revi
   // The two reviews write the same file: each into a folder of its own, under the one the job keeps.
   const folders = steps.slice(1).map((step) => step.match(/^ {10}ACCESSIBILITY_ARTIFACTS: (.+)$/m)?.[1]);
   assert.deepEqual(folders, ['tests/browser/artifacts/accessibility/math-tools-lab-light', 'tests/browser/artifacts/accessibility/math-tools-lab-dark']);
-  // Only this job names the Lab's screen; every other step that runs the certification or the review names none.
-  const elsewhere = Object.entries(jobs).filter(([job]) => job !== 'browser-accessibility-math-tools-lab')
+  // Only this job names the Lab's screen; every other step that runs the certification or the review names none, but
+  // the new teacher view's job, which names the view's own screens and no other (accessibilityCertificationContract
+  // .test.mjs, "the new teacher view is certified screen by screen").
+  const OWN_JOBS = new Set(['browser-accessibility-math-tools-lab', 'browser-accessibility-new-teacher-view']);
+  const elsewhere = Object.entries(jobs).filter(([job]) => !OWN_JOBS.has(job))
     .flatMap(([, text]) => stepsOf(text).filter((step) => /^ {8}run: npm run (certify:accessibility|review:contrast)$/m.test(step)));
   assert.ok(elsewhere.length >= 3);
   for (const step of elsewhere) assert.equal(onlyOf(step), null, 'every screen but the Lab\'s other tools');
