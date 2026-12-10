@@ -48,7 +48,6 @@ const PINNED = Object.freeze({
   'functions/lib/disciplineFormBatch.js': 3,
   'functions/lib/familyMessageOutbox.js': 1,
   'functions/lib/teamsNoticeOutbox.js': 1,
-  'functions/lib/teamsSyncScheduledTargets.js': 1,
   'functions/lib/weeklyPathFreezeInputs.js': 1,
   'functions/lib/weeklyPathServerPlan.js': 2,
   'functions/mathPathFunctions.js': 2,
@@ -67,7 +66,7 @@ const PINNED = Object.freeze({
 const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
-const PINNED_TOTAL = 47;
+const PINNED_TOTAL = 46;
 const STARTED_AT = 48;
 
 const found = Object.fromEntries(Object.entries(sharedSettingsReach()).filter(([path]) => !EXEMPT.includes(path)));
