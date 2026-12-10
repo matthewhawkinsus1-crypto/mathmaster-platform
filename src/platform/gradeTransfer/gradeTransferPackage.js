@@ -13,10 +13,14 @@ const u32 = (value) => [...u16(value), ...u16(value >>> 16)];
 // dependency keeps the production transfer path deterministic and auditable.
 // A slash in a ZIP entry name is the folder boundary, so each lesson assignment
 // extracts as one folder containing its section-grade CSVs.
-export const buildGradebookZip = (units) => {
+// `fileText(rows)` writes each file's body: the district gradebook
+// connector's writer (its `gradeFile(rows, section).text`). Left out, it is the
+// TEAMS import file, as it always was. `words` are the district's words for the
+// manifest (packageManifest); left out, the manifest's own.
+export const buildGradebookZip = (units, { fileText = teamsCsv, words } = {}) => {
   const files = [
-    { name: 'MANIFEST.txt', body: packageManifest(units) },
-    ...units.map((unit) => ({ name: transferPackagePath(unit), body: teamsCsv(unit.rows) })),
+    { name: 'MANIFEST.txt', body: packageManifest(units, words) },
+    ...units.map((unit) => ({ name: transferPackagePath(unit), body: fileText(unit.rows) })),
   ].map((file) => ({ name: encoder.encode(file.name), data: encoder.encode(file.body) }));
   const local = []; const central = []; let offset = 0;
   files.forEach((file) => {
