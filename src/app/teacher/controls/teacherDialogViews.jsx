@@ -134,6 +134,7 @@ export function createTeacherDialogViews(
                   value={deleteTitleConfirmation}
                   onChange={(event) => setDeleteTitleConfirmation(event.target.value)}
                   placeholder="Type the assignment title"
+                  aria-label="Type the assignment title to confirm"
                   style={{
                     width: '100%',
                     boxSizing: 'border-box',

@@ -298,6 +298,7 @@ export default function AttendanceHistoryPanel({
                   <input
                     type="text"
                     placeholder="Reason (optional)"
+                    aria-label={`Reason for ${name} (optional)`}
                     value={reasonByStudentId[id] || ''}
                     onChange={(event) => setReasonByStudentId((state) => ({ ...state, [id]: event.target.value }))}
                     style={{ ...controlStyle, width: 150 }}

@@ -348,7 +348,7 @@ export default function ClassroomSync({ assignments = [] }) {
                     <tr style={{ textAlign: 'left', color: 'var(--mm-text-muted)' }}>
                       <th style={{ padding: '8px' }}>Classroom Student</th>
                       <th style={{ padding: '8px' }}>MathMaster Student ID</th>
-                      <th style={{ padding: '8px' }}></th>
+                      <th style={{ padding: '8px' }}><span className="mm-visually-hidden">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -359,6 +359,7 @@ export default function ClassroomSync({ assignments = [] }) {
                           <input
                             style={input}
                             placeholder="e.g. 12345"
+                            aria-label={`MathMaster Student ID for ${student.name}`}
                             value={rosterMap[student.googleUserId] || ''}
                             onChange={(event) => setRosterMap((previous) => ({
                               ...previous,
@@ -427,8 +428,8 @@ export default function ClassroomSync({ assignments = [] }) {
               <label style={label}>Supplemental Materials (optional)</label>
               {materials.map((material, index) => (
                 <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-                  <input style={{ ...input, flex: '1 1 220px' }} placeholder="Title" value={material.title} onChange={(event) => updateMaterial(index, 'title', event.target.value)} />
-                  <input style={{ ...input, flex: '2 1 320px' }} placeholder="https://…" value={material.url} onChange={(event) => updateMaterial(index, 'url', event.target.value)} />
+                  <input style={{ ...input, flex: '1 1 220px' }} placeholder="Title" aria-label="Material title" value={material.title} onChange={(event) => updateMaterial(index, 'title', event.target.value)} />
+                  <input style={{ ...input, flex: '2 1 320px' }} placeholder="https://…" aria-label="Material link" value={material.url} onChange={(event) => updateMaterial(index, 'url', event.target.value)} />
                 </div>
               ))}
               <button style={secondaryButton} onClick={() => setMaterials((previous) => [...previous, { title: '', url: '' }])}>+ Add Link</button>
@@ -527,7 +528,7 @@ export default function ClassroomSync({ assignments = [] }) {
                   <th style={{ padding: '8px' }}>Course</th>
                   <th style={{ padding: '8px' }}>Due</th>
                   <th style={{ padding: '8px' }}>Status</th>
-                  <th style={{ padding: '8px' }}></th>
+                  <th style={{ padding: '8px' }}><span className="mm-visually-hidden">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

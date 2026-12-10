@@ -209,6 +209,7 @@ export default function LoginScreen({ launchAssignment }) {
             <input
               className="mm-login__input mm-login__pin"
               type={revealPasscode ? 'text' : 'password'}
+              aria-label={setupMode ? 'Choose a PIN' : 'PIN'}
               name="passcode"
               value={passcode}
               onChange={(event) => setPasscode(event.target.value.replace(/\D/g, '').slice(0, 8))}
