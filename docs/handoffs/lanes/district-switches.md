@@ -14,14 +14,15 @@ Nothing here is deployed, nothing writes to production data, and nothing the cur
 | 27 | AI assistance is a district switch, `aiAssist` (needs no slot), ON for the current district. Off: `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` and `authorHonorsAssignmentWithGemini` refuse with `failed-precondition` after checking who is calling and before anything is read, reserved or sent; the five controls that call them are not drawn. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtProfileData.mjs`; `functions/authoringFunctions.js` (one line in the shared runner), `functions/entry.js` (one line); `src/platform/district/districtLaterScreens.js` (new), `src/services/assignmentAiService.js`, `src/AssignmentIntakeBase.jsx`, `src/AssignmentQuestionEditorBase.jsx`, `src/components/teacher/LessonPreflightModal.jsx`; tests `districtLaterScreens.test.mjs` (new), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs`, `newTeacherViewDistrict.test.mjs` |
 | 14 | The discipline tracker's Google Form (id, entry ids, checkboxes, period answers, which checkbox each violation is) is the setting `disciplineForm` of the district's profile. The platform default is no form: the tracker then records and messages families and posts nowhere (a run reads and writes nothing; a new tap gets form state `none`; the screen offers no Send now and the principal's report does not mention a form). The current district's form is in its profile data, pinned by a test to the values the program held; what it posts is unchanged. | `functions/shared/districtProfile.mjs` (`disciplineFormProblems`), `districtProfileData.mjs`, `disciplineTracker.mjs` (no form constant, no `formOption`; `formOptionsFor`), `functions/lib/disciplineFormBatch.js`, `functions/disciplineFunctions.js`; `src/components/teacher/DisciplineTracker.jsx`, `src/platform/teacher/disciplineTrackerModel.js`; tests `disciplineTracker`, `disciplineFormBatch`, `disciplineCallables`, `disciplineTrackerScreen`, `districtProfile`, `districtRecord` |
 | 19 | The student's Grades screen in a district with no gradebook read-back (`studentGradebookView` off) is MathMaster's own grades alone: no card, no "did not load" line, no gradebook's name. The server's refusal now says it is the district's switch (`details.districtFeatureOff`), and the student's gradebook service answers that as "nothing to show", the state every student screen already draws as nothing. On for the current district: its students see what they always have. | `functions/functionsCommon.js` (`requireDistrictFeature` adds the details), `src/services/districtFeatureRefusal.js` (new), `src/services/myTeamsGradesService.js`; tests `myTeamsGradesClient`, `districtFeatureGate`, `myTeamsGradeRender` |
+| 18 | Google Classroom is behind the switch `lmsSync` (needs the `lms` slot; ON for the current district; a profile with `lms: none` and the switch on is refused). **Server:** 28 callables refuse after checking who is calling and before the database is touched, and 4 scheduled jobs do nothing (`queueClassroomGradeCheckpoints`, `queueClassroomSectionGradeCheckpoints`, `drainClassroomPushQueue`, `publishWeeklyPathGrades`); 7 functions are excused with the reason (sign-in linking, the OAuth return address, the launch-link readers, the two grade triggers). **Screens:** no Setup tab in either teacher view, the workspace does not mount the Classroom screen, no "Repair / Repost Classroom" or "Force New Classroom Post" on an assignment, nothing is published or updated after a save, Preflight previews no posts, the weekly Path grades have no Classroom footer. | `functions/shared/districtFeatures.mjs`, `districtFeatureGate.mjs`, `districtConnectorCatalog.mjs`, `districtProfileData.mjs`; `functions/classroomFunctions.js`, `classroomSectionEntry.js`, `platformEntry.js`, `mathPathFunctions.js`; `src/platform/district/districtProfile.js`, `src/platform/teacher/nextView/teacherPlaces.js`, `src/app/teacher/TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `gradebookTabView.jsx`, `workspaceAssignmentActions.js`, `src/components/teacher/LessonPreflightModal.jsx`, `WeeklyPathGradePanel.jsx`, `src/TeacherSidebar.jsx` (a comment); tests `districtLmsGate` (new), `districtFeatureGate`, `districtProfile`, `newTeacherViewDistrict` |
 
 ## In progress
 
-Item 18: Google Classroom behind the `lms` connector.
+Item 5d: "Message a family" fed from the district profile.
 
 ## Next
 
-5d (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
+Item 16 (Google Classroom behind the `lms` connector), 5d ("Message a family" fed from the profile), then 16 if it fits the first load.
 
 ## How to verify
 
@@ -36,15 +37,27 @@ node --test tests/platform/texasLogicGuard.test.mjs tests/platform/districtLater
 
 ## For the lead: the first-load budget is at its ceiling before this lane adds anything
 
-Measured on `claude/district-platform-phase2` as this lane was cut from it (commit `57734fe4`), three production builds of the same source:
+Measured on `claude/district-platform-phase2` as this lane was cut from it (commit `57734fe4`), production builds of the same source:
 teacherHome 828,703 / 828,670 / 828,686 bytes against a ceiling of 828,676 (baseline 820,484 + 8,192). `origin/main` at `2b3f604c`: 828,656.
 So `node scripts/check-first-load-budget.mjs` passes or fails by a few bytes from one build to the next, before any lane's change.
 
-Why it moves: a first-load file names the later files by their content hash, so a change to any later file shifts the gzip size of the first load by tens of bytes either way.
+Why it moves: a first-load file names the later files by their content hash, and one small file carries the build's own stamp, so the gzip size of the same first load shifts by tens of bytes from build to build.
 
-What this lane does about it: it adds **no bytes** to any first-load file, and shows that by comparing every first-load file of the build before and after with the hashes blanked (same files, same lengths). It has not raised the baseline. Someone has to take a few hundred bytes out of a teacher's first load (or decide the ceiling) before the check means anything again; that is not this lane's to decide.
+What this lane does about it: it compares every first-load file of the build before and after **with the hashes blanked**, file by file. Across all six items:
 
-How item 27 stays out: the switch is not in `src/platform/district/districtProfile.js` (first load). It is in `districtLaterScreens.js`, which imports nothing and is imported only by the AI service module, a file that is already fetched later. Imported by the three screens directly it became a file of its own and a teacher's first load grew by about 15 bytes (the list of later files it carries); that version was not kept.
+| Path | Files | What changed in length |
+| --- | --- | --- |
+| signIn | same 20 | nothing |
+| studentHome | same 192 | nothing |
+| teacherHome | same 236 | the district gate 680 → 657 bytes (gzip 370 → 352); the workspace 43,724 → 43,764 (gzip +13: it tells two later screens whether there is an LMS); the list of teacher panels +4 bytes (gzip +2). **Net: 3 bytes smaller, gzip.** |
+
+It has not raised the baseline. Someone still has to take a few hundred bytes out of a teacher's first load (or decide the ceiling) before the check means anything again; that is not this lane's to decide.
+
+How the lane stays out of the first load:
+
+- **AI assistance** (item 27): the switch is not in `src/platform/district/districtProfile.js`. It is in `districtLaterScreens.js`, which imports nothing and is imported only by the AI service module, a file that is already fetched later. Imported by the three screens directly it became a file of its own and a first load grew by about 15 bytes (the list of later files it carries); that version was not kept.
+- **The student's Grades screen** (item 19) asks nothing of the browser's copy of the switches: the server's refusal says it is the district's switch.
+- **Google Classroom** (item 18): the three later screens that `src/app/lazyScreens.js` names (a file in every student's first load) are told by the teacher's workspace; importing the gate from them changed that file by 2 to 6 bytes each.
 
 ## Left as it is, on purpose
 
@@ -52,6 +65,8 @@ How item 27 stays out: the switch is not in `src/platform/district/districtProfi
 - `listDisciplineIncidents` now also answers `hasDistrictForm` and `districtFormTitle`. A browser newer than the functions (a release cut off between the two) treats a missing answer as "has a form" and words the report "the district form".
 - Item 14 writes nothing new for the current district. For a district with no form a new tap is stored with `form.state: "none"` instead of `"pending"`; no such district exists.
 - **Item 19 asks the server once per page load** in a district without the student gradebook view (one refused call, before anything is read), because a student's first load carries no copy of the switches and has no room for one. When the browser carries its district (item 10) the question is answered without a call.
+- **Item 18 is the server and the teacher's controls, not every word.** Left for a district with no LMS, each harmless (nothing calls the server) but still naming Classroom: wording on student screens that mentions Google Classroom (`StudentAssignmentResult.jsx`, `assignmentWorkspaceView.jsx`, `StudentDashboardView.jsx`, `MyMathPathApp.jsx`, `WeeklyPathGoalPanel.jsx`, `LoginScreen.jsx`, about 30 lines); the launch-link handling in `App.jsx` (a district with no LMS has no such links); the lesson contract's `classroomIntegration` block and the AI request wording that asks for it; the administrator's `PreproductionReset` and the `ClassroomSyncReview` panel (opened only from a Classroom action); the new view's tab label "Google Classroom" (it should be the connector's label). The `lms` connector's label and these words belong to the work that adds a second LMS.
+- **`teacherTabOn(tab)` now reads `teacher.<tab>` from `DISTRICT_SCREENS`** and the `TEACHER_TAB_SCREENS` table is gone: that is what paid for the LMS tab in a teacher's first load (the gate file went from 680 to 657 bytes).
 
 ## Needs the owner
 

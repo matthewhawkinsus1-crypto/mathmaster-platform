@@ -105,7 +105,7 @@ const TAB_GROUPS = [
 
 // The rail as this district sees it. A tab for an optional feature exists only
 // for a district that has the feature (platform/district/districtProfile.js
-// TEACHER_TAB_SCREENS); a group left with no tab is not drawn.
+// the screen `teacher.<tab>`); a group left with no tab is not drawn.
 const DISTRICT_TAB_GROUPS = TAB_GROUPS
   .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab)) }))
   .filter((group) => group.tabs.length > 0);

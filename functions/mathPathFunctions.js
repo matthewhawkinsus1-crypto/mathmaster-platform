@@ -47,6 +47,8 @@ const {
   pathDiagnosticId,
   requireClassTeacher,
   requireRootAdmin,
+  requireDistrictFeature,
+  districtFeatureEnabled,
   requireStudent,
   requireTeacher,
   safeBuildTemplateIssuePlan,
@@ -1539,6 +1541,9 @@ const WEEKLY_PATH_DEFAULT_MAX_POINTS = 100;
 exports.getWeeklyPathClassroomSync = onCall(async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
+  // A teacher in a district with no LMS is told so before the class is read.
+  await requireTeacher(request);
+  await requireDistrictFeature("lmsSync");
   await requireClassTeacher(request, classId);
   const snapshot = await getFirestore().collection(WEEKLY_PATH_CLASSROOM_CONFIG).doc(classId).get();
   const config = snapshot.exists ? snapshot.data() : null;
@@ -1554,6 +1559,9 @@ exports.getWeeklyPathClassroomSync = onCall(async (request) => {
 exports.setWeeklyPathClassroomSync = onCall(async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
+  // A teacher in a district with no LMS is told so before the class is read.
+  await requireTeacher(request);
+  await requireDistrictFeature("lmsSync");
   await requireClassTeacher(request, classId);
 
   const enabled = request.data?.enabled === true;
@@ -1739,6 +1747,9 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
 }, async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
+  // A teacher in a district with no LMS is told so before the class is read.
+  await requireTeacher(request);
+  await requireDistrictFeature("lmsSync");
   await requireClassTeacher(request, classId);
   const weekKey = String(request.data?.weekKey || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) {
@@ -1798,6 +1809,7 @@ exports.publishWeeklyPathGrades = onSchedule({
   memory: "512MiB",
   invoker: "private",
 }, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const enabledClasses = await db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true).get();
   if (enabledClasses.empty) {

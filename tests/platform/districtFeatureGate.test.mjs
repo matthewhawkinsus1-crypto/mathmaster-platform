@@ -50,20 +50,17 @@ Module._load = function load(request, ...rest) {
   if (request === 'firebase-admin/firestore') return { ...adminFirestore, getFirestore: () => db };
   return loadModule.call(this, request, ...rest);
 };
-const backend = {
-  ...functionsRequire('./gradingFunctions.js'),
-  ...functionsRequire('./parentNoticeFunctions.js'),
-  ...functionsRequire('./disciplineFunctions.js'),
-  ...functionsRequire('./authoringFunctions.js'),
-  // The Honors-depth AI callable lives in the entry file, which loads the whole backend.
-  authorHonorsAssignmentWithGemini: functionsRequire('./entry.js').authorHonorsAssignmentWithGemini,
-};
+// The backend as it is deployed: the entry file the Firebase CLI loads
+// (functions/package.json "main"), which holds every function, the ones the
+// entry files define or replace included.
+const backend = functionsRequire('./platformEntry.js');
 Module._load = loadModule;
 
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
 const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
 const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
+const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
 const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
 const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
 
@@ -127,7 +124,7 @@ test('the table is well formed, and a malformed one is reported', () => {
 });
 
 test('every function in the table is deployed, and is a callable or a scheduled job', () => {
-  assert.ok(callables.length >= 35 && scheduled.length === 2, 'the table and the deployed inventory were both read');
+  assert.ok(callables.length >= 65 && scheduled.length === 6, `the table and the deployed inventory were both read (${callables.length} callables, ${scheduled.length} scheduled jobs)`);
   listed.forEach(({ name }) => {
     assert.ok(['callable', 'schedule'].includes(deployed.get(name)), `${name} is listed behind a switch but is ${deployed.get(name) || 'not deployed'}`);
     assert.equal(typeof backend[name]?.run, 'function', `${name} is exported by the modules this test runs`);
@@ -135,7 +132,7 @@ test('every function in the table is deployed, and is a callable or a scheduled 
 });
 
 test('a deployed function that reads like a district feature is behind a switch, or says why it is not', () => {
-  const looksLikeOne = /teams|discipline|conduct|famil|notice|principalreport|withai|withgemini|assignmentai/i;
+  const looksLikeOne = /teams|discipline|conduct|famil|notice|principalreport|withai|withgemini|assignmentai|classroom|google|launch|oauth/i;
   const unlisted = (names, table, excused) => names.filter((name) => looksLikeOne.test(name) && !Object.values(table).some((list) => list.includes(name)) && !String(excused[name] ?? '').trim());
   assert.deepEqual(unlisted([...deployed.keys()], DISTRICT_FEATURE_FUNCTIONS, NOT_BEHIND_A_FEATURE_SWITCH), [],
     'add the function to DISTRICT_FEATURE_FUNCTIONS (and requireDistrictFeature to it), or to NOT_BEHIND_A_FEATURE_SWITCH with the reason');
@@ -155,6 +152,12 @@ test('a deployed function that reads like a district feature is behind a switch,
 test('with the district\'s own switches, every callable behind one gets past it and reaches the database', async () => {
   for (const { name } of callables) {
     const result = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+    // (One reports what it finds instead of failing: the connection check lists a refusing database among its problems.)
+    if (REPORTS_INSTEAD_OF_FAILING.has(name)) {
+      assert.equal(result.error, null, name);
+      assert.ok(result.touches > 0, `${name} went on to its own work`);
+      continue;
+    }
     assert.ok(result.error, `${name} cannot finish against a database that refuses`);
     assert.notEqual(result.error.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is not refused for the current district`);
     // (Two are for the root administrator alone, and say so to this teacher.)
@@ -203,6 +206,25 @@ test('a scheduled job behind a switch does nothing when it is off, and its work 
     const on = await outcome(() => backend[name].run({ scheduleTime: new Date().toISOString() }));
     assert.ok(on.touches > 0, `${name} does its work for the current district`);
     assert.equal(on.error?.message, REACHED, name);
+  }
+});
+
+test('publishing an assignment: a teacher in a district with no LMS is refused before the assignment is read to choose how to publish it', async () => {
+  // The deployed publish callable first reads the assignment to decide between
+  // one post and a post per section. That read is not for a district with no LMS.
+  const data = { ...DATA, assignmentId: 'a1', courseIds: ['c1'] };
+  for (const name of ['publishAssignmentToClassrooms', 'forceRepublishAssignmentToClassrooms']) {
+    const off = await withSwitches(allOnExcept('lmsSync'), () => outcome(() => backend[name].run({ auth: teacherAuth, data })));
+    assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.equal(off.touches, 0, `${name} read before it asked the switch`);
+    // A split-section request goes to the section handlers, which ask the switch too.
+    const split = await withSwitches(allOnExcept('lmsSync'), () => outcome(() => backend[name].run({ auth: teacherAuth, data: { ...data, sectionKeys: ['practice'] } })));
+    assert.equal(split.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name}, by section`);
+    assert.equal(split.touches, 0, name);
+    // The current district: on to its own work.
+    const on = await outcome(() => backend[name].run({ auth: teacherAuth, data }));
+    assert.notEqual(on.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.ok(on.touches > 0, `${name} went on to its own work`);
   }
 });
 

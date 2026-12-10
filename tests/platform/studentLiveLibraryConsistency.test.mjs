@@ -55,7 +55,10 @@ test('class-scoped assignment list excludes work that is not assigned to that cl
 
 test('editing Dates & Classes publishes newly added Classroom destinations before syncing due dates', () => {
   const app = appAndTeacherWorkspaceSource();
-  const start = app.indexOf('if (shouldAutoPublishClassroomPackage(nextAssignment))');
+  // The branch that asks whether the edited assignment publishes, whatever else
+  // it asks first (a district with no LMS publishes nowhere: districtLmsGate.test.mjs).
+  const start = app.search(/if \([^\n{]*shouldAutoPublishClassroomPackage\(nextAssignment\)\) \{/);
+  assert.ok(start >= 0, 'the save asks whether the edited assignment publishes');
   const end = app.indexOf('setEditingAssignmentId(null)', start);
   const block = app.slice(start, end);
 

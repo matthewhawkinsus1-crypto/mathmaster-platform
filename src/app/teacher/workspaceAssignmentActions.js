@@ -22,6 +22,7 @@ import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform
 import { db } from '../../firebase';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
+import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { emptyQuestionRecord } from '../../attemptPolicy';
 import { hydrateAssignmentCcmr } from '../../services/assignmentCcmrService.js';
 import { auditAlignmentSpecificity, validateAlignments } from '../../platform/contract/alignments';
@@ -43,6 +44,9 @@ import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/auto
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
 
+
+// Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
+const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 
 export function createAssignmentActions(scope) {
   const {
@@ -625,7 +629,8 @@ export function createAssignmentActions(scope) {
       // deletes the MathMaster assignment that was just created.
       if (creationMode !== 'library') {
         for (const createdAssignment of createdAssignments) {
-          if (!shouldAutoPublishClassroomPackage(createdAssignment)) continue;
+          // (A district with no LMS has nowhere to publish to.)
+          if (!DISTRICT_HAS_LMS || !shouldAutoPublishClassroomPackage(createdAssignment)) continue;
           try {
             // eslint-disable-next-line no-await-in-loop
             const classroomResult = await autoPublishAssignmentPackageToClassroom(createdAssignment);
@@ -890,7 +895,7 @@ export function createAssignmentActions(scope) {
       await updateTestCyclePolicy({ assignmentId: existing.id, policy: contractEdit.policyChanges });
     }
 
-    if (!isLibraryAssignment(existing) && shouldAutoPublishClassroomPackage({ ...existing, ...patch })) {
+    if (DISTRICT_HAS_LMS && !isLibraryAssignment(existing) && shouldAutoPublishClassroomPackage({ ...existing, ...patch })) {
       try {
         await updateAssignmentClassroomPublications({ assignmentId: existing.id });
       } catch (classroomError) {
@@ -1496,7 +1501,7 @@ export function createAssignmentActions(scope) {
       dol: patch.dol || assignment?.dol,
     };
 
-    if (shouldAutoPublishClassroomPackage(nextAssignment)) {
+    if (DISTRICT_HAS_LMS && shouldAutoPublishClassroomPackage(nextAssignment)) {
       try {
         // Publishing is idempotent for courses that already have a MathMaster
         // post and creates the missing post for any class just added in Dates &

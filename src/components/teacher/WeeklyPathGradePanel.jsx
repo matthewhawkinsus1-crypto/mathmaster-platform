@@ -40,6 +40,9 @@ export default function WeeklyPathGradePanel({
   weekKey = null,
   classId = null,
   classroomLinked = false,
+  // Whether the district has an LMS to publish to. Without one this panel is
+  // the grades alone: no review, no publishing, no automatic publishing.
+  hasLms = true,
   progressTruncated = false,
   weekComplete = false,
   onOpenStudent = null,
@@ -133,6 +136,7 @@ export default function WeeklyPathGradePanel({
         </table>
       </div>
 
+      {hasLms && (
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: '12px 18px', borderTop: '1px solid var(--mm-border-soft)', background: tone.bg }}>
         <span style={{ padding: '3px 8px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface)', color: tone.fg, border: `1px solid ${tone.border}` }}>
           GOOGLE CLASSROOM
@@ -159,6 +163,7 @@ export default function WeeklyPathGradePanel({
         </button>
       <WeeklyPathAutoPublish classId={classId} weekKey={weekKey} students={students} dueDay={dueDay} />
       </div>
+      )}
     </section>
   );
 }

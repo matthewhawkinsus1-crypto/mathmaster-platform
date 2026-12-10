@@ -53,6 +53,20 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
     'resolveDisciplineFormState', 'saveDisciplineSettings', 'setDisciplineIncidentDetail', 'submitDisciplineFormsNow',
     'submitDisciplineFormsOnSchedule', 'voidDisciplineIncident',
   ]),
+  // The district's learning management system (the `lms` connector): a
+  // teacher's connection to it, course and roster matching, publishing, and
+  // grades returned to it. A district with no LMS cannot have the switch on.
+  lmsSync: Object.freeze([
+    'drainClassroomPushQueue', 'ensureClassroomTopics', 'forceRepublishAssignmentToClassrooms', 'getClassroomConnectionStatus',
+    'getGoogleAuthUrl', 'getGoogleClassroomDiagnostics', 'getWeeklyPathClassroomSync', 'inspectClassroomPublication',
+    'linkClassroomRosterBatch', 'linkStudentToClassroom', 'listClassroomCourseMappings', 'listClassroomGradeSyncs',
+    'listClassroomRosterLinks', 'listClassroomStudents', 'listGoogleCourses', 'listPublishedAssignments',
+    'publishAssignmentToClassroom', 'publishAssignmentToClassrooms', 'publishClassroomMaterial', 'publishWeeklyPathGrades',
+    'queueClassroomGradeCheckpoints', 'queueClassroomSectionGradeCheckpoints', 'reconcileClassroomSectionGrades',
+    'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications', 'retryAllClassroomGradeSyncs',
+    'retryClassroomGradeSync', 'runWeeklyPathClassroomSyncNow', 'saveClassroomCourseMapping', 'setWeeklyPathClassroomSync',
+    'storeLessonNotesPdf', 'updateAssignmentClassroomPublications',
+  ]),
   // Each sends a teacher's request to an outside AI service.
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
 });
@@ -62,6 +76,13 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
  * switch, each with why.
  */
 export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
+  linkGoogleAccount: 'Sign-in, not the LMS: it ties a Google account to a person\'s MathMaster account. Which ways a district signs in is its identity connector\'s.',
+  oauthCallback: 'Where Google sends a teacher back after they allow access. It acts only on a request that getGoogleAuthUrl started, and that callable is behind lmsSync; with no LMS there is none, and it answers that the request is not known.',
+  getAssignmentByLaunchId: 'Opens the assignment a launch link names, for the sign-in screen and a signed-in student. A district with no LMS has no launch links; the assignment it would open is core.',
+  resolveLaunchToken: 'The address a published assignment\'s link opens. It only decodes a link MathMaster made when it published; with no LMS nothing was published.',
+  resolveClassroomSectionLaunchToken: 'The same, for a section\'s link.',
+  syncGradeToClassroom: 'A database trigger on every grade. It returns a grade only for a student matched to a published assignment, and a district with no LMS has neither: it ends at its first check.',
+  syncSectionGradeToClassroom: 'The same, for a section\'s grade.',
   assignmentAiSelfTest: 'The platform administrator\'s check that the AI service\'s credential works. It is the platform\'s, not a district\'s, and it sends no teacher\'s or student\'s words: a fixed probe.',
   loadStudentConductEvidence: 'The case review\'s read of a student\'s conduct record. With the tracker off there is nothing recorded and it answers empty; the case review itself is core.',
   familyOutreach: '"Message a family" is core: an email leaves from the teacher\'s own mail and needs no district system. Only its text channel rides the district\'s messaging system, and that part is behind familyMessaging inside it (the sendTexts action refuses, and the district\'s channels leave texts out: functions/lib/familyOutreach.js).',

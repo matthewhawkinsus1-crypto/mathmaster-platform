@@ -8,6 +8,7 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
+const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
 const classroomLib = require("./lib/classroom");
 const authLib = require("./lib/auth");
@@ -422,6 +423,7 @@ async function queueGradeSignalForAssignmentAudience({
 
 const reconcileClassroomSectionGrades = onCall(async (request) => {
   const teacherUid = requireTeacher(request);
+  await requireDistrictFeature("lmsSync");
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "assignmentId is required.");
 
@@ -1404,6 +1406,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // carries on without CPU and overlaps the next one (Oct 14, 2026).
   timeoutSeconds: 300,
 }, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
   const cutoff = now - SECTION_CHECKPOINT_LOOKBACK_MS;
@@ -1534,6 +1537,7 @@ const drainClassroomPushQueue = onSchedule({
   invoker: "private",
   timeoutSeconds: 120,
 }, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore());
   if (result.due) logger.info("Classroom push queue", result);
 });

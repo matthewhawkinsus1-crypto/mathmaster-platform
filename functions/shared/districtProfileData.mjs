@@ -155,6 +155,7 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
       failureNotices: true,
       familyMessaging: true,
       disciplineTracker: true,
+      lmsSync: true,
       aiAssist: true,
     },
   },
