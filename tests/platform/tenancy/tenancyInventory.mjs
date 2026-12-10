@@ -105,6 +105,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   'grades/engagementMinutes': 'district',
   'grades/evidenceEvents': 'district',
   'grades/gradeOverrideAudits': 'district',
+  // Not in 2.5 (added by the closed-work Late Pass): one student's unlock of one assignment's solutions.
+  'grades/latePassSolutionUnlocks': 'district',
   'grades/misconceptionEvidence': 'district',
   'grades/responseDetail': 'district',
   'grades/responseInspectionEvidence': 'district',
@@ -265,7 +267,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     studentSignIn: 'A student types an ID and PIN: which district is tenancy Q5 and Q8.',
   }),
   district: Object.freeze(`
-    absorbSharedStudentControls adjustTestCycleGrade advanceLiveChallenge advanceSectionRecovery
+    absorbSharedStudentControls adjustTestCycleGrade advanceLiveChallenge advanceSectionRecovery allowLatePassAfterSolutions
     applyStudentAttendanceExtension applyWorkspaceDraftRecovery archiveStudentPresenceSession
     assignStudentToTeacher assignTestCycleSessions assignmentAiSelfTest attachTestCycleContract
     authorAssignmentWithAI authorHonorsAssignmentWithGemini awardClassPoints awardRewardGrant
@@ -307,7 +309,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
-    reconcileClassroomSectionGrades recordDisciplineIncident recordPrincipalReportSent
+    reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
     recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass releaseTestCycleAnswers
     releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
