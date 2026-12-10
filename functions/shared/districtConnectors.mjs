@@ -5,10 +5,12 @@
 // fills each slot; this file holds the slots' contracts, the registry, and
 // the lookup that joins the two.
 //
-//   CONNECTOR_SLOTS            each slot's contract: the capability flags an
-//                              implementation must declare and the operations
-//                              it must provide, with what each operation
-//                              answers when the district has no such system
+//   CONNECTOR_SLOTS            each slot's contract: its version, the
+//                              capability flags an implementation must
+//                              declare, the operations it must provide (with
+//                              what each answers when the district has no
+//                              such system), and which capability each
+//                              optional feature rides on
 //   createConnectorRegistry()  register(connector), get(slot, id),
 //                              forDistrict(slot, profile)
 //   'none'                     registered for every slot by the registry
@@ -39,11 +41,18 @@ export class ConnectorError extends Error {
 const refuse = (message) => { throw new ConnectorError(message); };
 
 const flag = Object.freeze({ type: 'boolean', none: false });
-const word = Object.freeze({ type: 'string', none: 'none' });
+// How MathMaster reaches an outside system. A closed list: a connector that
+// invents a word here is refused, so core code can rely on the four.
+export const CONNECTOR_TRANSPORTS = Object.freeze(['browser-extension', 'api', 'file', 'none']);
+const transport = Object.freeze({ type: 'string', none: 'none', oneOf: CONNECTOR_TRANSPORTS });
 
 /**
  * THE SLOT CONTRACTS.
  *
+ *   version       the contract's version. It goes up when a capability or
+ *                 an operation is added, removed or changes meaning, so a
+ *                 document (or one day a partner) can say which contract a
+ *                 connector was written for.
  *   capabilities  what core code may ask an implementation about itself
  *                 before using it. Every implementation declares every one.
  *   operations    what core code may call. `none` is the operation for a
@@ -51,11 +60,28 @@ const word = Object.freeze({ type: 'string', none: 'none' });
  *                 (nothing to send, no codes, no module), never a throw, so a
  *                 scheduled job that meets a district without the system
  *                 does nothing rather than failing.
+ *   needs         feature switch -> the capability it rides on. A
+ *                 connector may list a feature in `supports` only if it
+ *                 declares that capability true: "students see their
+ *                 gradebook average" cannot be claimed by a connector that
+ *                 reads nothing back. Every feature that depends on a slot
+ *                 is listed in that slot's `needs` (registration refuses a
+ *                 feature the slot has not tied to a capability).
  *   also          further implementations the profile's section turns on
  *                 beside the one it names (identity: student ID + PIN).
+ *   sectionProblems  rules about a district's section of the profile that
+ *                 hold whichever connector fills the slot (rostering: only a
+ *                 connector that can apply changes may be asked to).
+ *
+ * KEEP A CONTRACT TO WHAT EVERY IMPLEMENTATION CAN ANSWER IN THE SAME SHAPE.
+ * The gradebook contract once held "what this district's gradebook accepts",
+ * whose answer was one vendor's own list; the second gradebook connector
+ * showed it was not common, and it went back into that vendor's code
+ * (docs/plans/2026-12-10-rostering-and-gradebook-connectors.md, section 2).
  */
 export const CONNECTOR_SLOTS = Object.freeze({
   identity: Object.freeze({
+    version: 1,
     capabilities: Object.freeze({
       // The person proves who they are to an outside provider, in a browser.
       externalProvider: flag,
@@ -71,20 +97,62 @@ export const CONNECTOR_SLOTS = Object.freeze({
     also: (section) => (section.pinSignInEnabled ? ['id-pin'] : []),
   }),
   rostering: Object.freeze({
+    // 2 (2026-12-10): the contract in the rostering standard's own terms
+    // (OneRoster). readRoster and canApply added. A connector does one job:
+    // read its source and hand back a roster snapshot (rosterContract.mjs).
+    // The comparison with MathMaster's records is core's, the same for every
+    // connector (rosterReport.mjs).
+    version: 2,
     capabilities: Object.freeze({
-      // Classes and enrolments arrive from an outside system on a schedule.
+      // Classes and enrolments arrive from an outside system on a schedule,
+      // with nobody pressing a button.
       automaticSync: flag,
       // Records carry the outside system's own ids (OneRoster sourcedId).
       externalIds: flag,
+      // What it reports can be turned into changes to MathMaster's records.
+      // False: it reports only.
+      canApply: flag,
     }),
     operations: Object.freeze({
-      /** Who keeps the roster: 'manual', 'sync', or 'none'. */
+      /**
+       * Who keeps the roster, (section) -> 'manual' (people, in MathMaster's
+       * own screens), 'sync' (an outside system, whose changes are applied)
+       * or 'none'.
+       */
       rosterAuthority: Object.freeze({ none: () => 'none' }),
+      /**
+       * The roster as the outside source states it: (input, section) ->
+       * { snapshot, problems }, the snapshot in the standard's terms
+       * (rosterContract.mjs buildRosterSnapshot). Null when there is no
+       * outside source to read. May answer with a promise: a connector that
+       * calls a web service does.
+       */
+      readRoster: Object.freeze({ none: () => null }),
     }),
+    /** What is wrong with a district's rostering section whatever connector fills the slot, as sentences. */
+    sectionProblems: (section, connector) => {
+      const problems = [];
+      if (section.mode === 'apply' && connector.capabilities.canApply !== true) {
+        problems.push(`rostering.mode is "apply", but the rostering connector "${connector.id}" can only report what would change.`);
+      }
+      // Our own label for whoever issued the roster's ids (outsideIds.mjs); left out, the connector's id.
+      if ('system' in section && section.system !== '' && !(typeof section.system === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(section.system) && section.system.length <= 40)) {
+        problems.push('rostering.system must be one of our own labels: lowercase letters, digits and hyphens, at most 40 characters.');
+      }
+      return problems;
+    },
   }),
   gradebook: Object.freeze({
+    // 2 (2026-12-10): gradeFiles and gradeFile added; defaultCapabilities
+    // removed (it was one vendor's); features tied to capabilities; transport
+    // a closed list.
+    version: 2,
     capabilities: Object.freeze({
-      // MathMaster's grades are written into the gradebook.
+      // MathMaster makes grade files in the form this gradebook takes, for a
+      // person to carry.
+      gradeFiles: flag,
+      // MathMaster ITSELF writes its grades into the gradebook (not a person
+      // with a file).
       gradePassback: flag,
       // The gradebook's own averages are read back for students and teachers.
       gradeReadback: flag,
@@ -92,31 +160,44 @@ export const CONNECTOR_SLOTS = Object.freeze({
       attendanceRead: flag,
       // It can email a student's family (failing-grade notices).
       familyEmail: flag,
-      // How MathMaster reaches it: 'browser-extension', 'api', 'file', 'none'.
-      transport: word,
+      // How MathMaster reaches it: one of CONNECTOR_TRANSPORTS.
+      transport,
     }),
     operations: Object.freeze({
-      /** What this district's gradebook accepts, from its profile section; null with none. */
-      defaultCapabilities: Object.freeze({ none: () => null }),
+      /**
+       * One file of final grades: (rows, section) -> { text, extension,
+       * mediaType }. A row is { sisStudentId, grade }: the district's student
+       * number and a whole number from 0 to 100. Null with none.
+       */
+      gradeFile: Object.freeze({ none: () => null }),
       /** The district's attendance code table, code -> { kind, label }; {} with none. */
       attendanceCodes: Object.freeze({ none: () => Object.freeze({}) }),
-      /** The implementation's own modules, loaded on demand; null with none. */
+      /** The implementation's own modules, for the code written for that vendor; null with none. */
       load: Object.freeze({ none: async () => null }),
+    }),
+    needs: Object.freeze({
+      gradebookSync: 'gradePassback',
+      studentGradebookView: 'gradeReadback',
+      attendanceMirror: 'attendanceRead',
+      failureNotices: 'familyEmail',
     }),
   }),
   messaging: Object.freeze({
+    version: 1,
     capabilities: Object.freeze({
       // A message to a student's family can be sent through it.
       familyMessages: flag,
       // MathMaster sees whether a message went out.
       deliveryConfirmation: flag,
-      transport: word,
+      transport,
     }),
     operations: Object.freeze({
       load: Object.freeze({ none: async () => null }),
     }),
+    needs: Object.freeze({ familyMessaging: 'familyMessages' }),
   }),
   lms: Object.freeze({
+    version: 1,
     capabilities: Object.freeze({
       // An assignment is published into the LMS as a link back to MathMaster.
       assignmentPublish: flag,
@@ -133,6 +214,7 @@ export const CONNECTOR_SLOTS = Object.freeze({
     }),
   }),
   lockdown: Object.freeze({
+    version: 1,
     capabilities: Object.freeze({
       // An outside tool holds the device (kiosk app, locked browser).
       deviceLock: flag,
@@ -179,6 +261,7 @@ const checkedConnector = (connector) => {
   const capabilities = connector.capabilities && typeof connector.capabilities === 'object' ? connector.capabilities : {};
   Object.entries(contract.capabilities).forEach(([name, spec]) => {
     if (typeof capabilities[name] !== spec.type) refuse(`The ${named} must declare capability "${name}" (${spec.type}).`);
+    if (spec.oneOf && !spec.oneOf.includes(capabilities[name])) refuse(`The ${named} declares capability "${name}" as "${capabilities[name]}"; it must be one of: ${spec.oneOf.join(', ')}.`);
   });
   Object.keys(capabilities).filter((name) => !contract.capabilities[name])
     .forEach((name) => refuse(`The ${named} declares capability "${name}", which the ${slot} slot does not define.`));
@@ -194,6 +277,9 @@ const checkedConnector = (connector) => {
   supports.forEach((feature) => {
     if (!DISTRICT_FEATURES[feature]) refuse(`The ${named} supports "${feature}", which is not a feature switch.`);
     if (DISTRICT_FEATURES[feature].requires !== slot) refuse(`The ${named} cannot support "${feature}": that feature does not depend on the ${slot} slot.`);
+    const needed = contract.needs?.[feature];
+    if (!needed) refuse(`The ${named} cannot support "${feature}": the ${slot} slot does not say which capability that feature rides on (add it to the slot's \`needs\`).`);
+    if (capabilities[needed] !== true) refuse(`The ${named} cannot support "${feature}": that feature needs the capability "${needed}", which the connector does not have.`);
   });
 
   const entryPoints = connector.entryPoints || {};
@@ -268,6 +354,7 @@ export const createConnectorRegistry = () => {
         return;
       }
       problems.push(...list(chosen[0].sectionProblems(profile[slot])));
+      problems.push(...list(CONNECTOR_SLOTS[slot].sectionProblems?.(profile[slot], chosen[0])));
       Object.entries(DISTRICT_FEATURES).forEach(([feature, { requires }]) => {
         if (requires === slot && profile.features[feature] === true && !chosen[0].supports.includes(feature)) {
           problems.push(`features.${feature} is on, but the ${slot} connector "${chosen[0].id}" does not support it.`);
