@@ -82,6 +82,7 @@ export default function PointMeaningBuilder({
           disabled={disabled}
           onChange={(event) => setField('openText', event.target.value)}
           placeholder="Explain what the point means in context."
+          aria-label="Explain what the point means in context"
           style={{ ...inputStyle(borderFor(feedback, `${prefix}-open`)), minHeight: '105px', marginTop: '12px', resize: 'vertical' }}
         />
       </section>
