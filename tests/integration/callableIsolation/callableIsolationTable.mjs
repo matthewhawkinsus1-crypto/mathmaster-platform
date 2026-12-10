@@ -75,9 +75,12 @@ const controlsByModule = (rows) => {
   for (const [name, row] of rows) {
     const entry = modules[row.module] ?? (modules[row.module] = { driven: 0, reached: 0, acceptedNoEffect: [], refused: [] });
     entry.driven += 1;
-    if (CONTROLS.some((p) => reached(row[p]))) entry.reached += 1;
-    else if (CONTROLS.some((p) => row[p].outcome === 'accepted')) entry.acceptedNoEffect.push(name);
-    else entry.refused.push(`${name} (${CONTROLS.map((p) => row[p].outcome).join(' / ')})`);
+    // A platform administrator's tool has no district owner: the administrator is its control.
+    const controls = row.control === 'administrator' ? ['administrator'] : CONTROLS;
+    if (row.control === 'administrator') entry.administratorIsControl = (entry.administratorIsControl ?? 0) + 1;
+    if (controls.some((p) => reached(row[p]))) entry.reached += 1;
+    else if (controls.some((p) => row[p].outcome === 'accepted')) entry.acceptedNoEffect.push(name);
+    else entry.refused.push(`${name} (${controls.map((p) => row[p].outcome).join(' / ')})`);
   }
   return modules;
 };
@@ -99,7 +102,7 @@ export const summarize = (table) => {
     refusedForAll: rows.filter(([, row]) => PERSONS.every((p) => !opened(row[p]))).length,
     acceptedCalls: open.length,
     readCalls: cells.filter((c) => c.readA || c.dependsOnA).length,
-    ownerRefused: rows.filter(([, row]) => CONTROLS.every((p) => !opened(row[p]))).map(([name]) => name),
+    ownerRefused: rows.filter(([, row]) => (row.control === 'administrator' ? ['administrator'] : CONTROLS).every((p) => !opened(row[p]))).map(([name]) => name),
     wroteCalls: cells.filter((c) => c.wroteA).length,
     outside: cells.reduce((n, c) => n + c.outside, 0),
     worst,
@@ -118,7 +121,7 @@ export const summaryLines = (s) => [
   }),
   `Refused even to district A's own teacher and student (the request may test nothing: check it): ${s.ownerRefused.length ? s.ownerRefused.join(', ') : 'none'}.`,
   'The control, per module (district A\'s own teacher or student reaching a real read or write):',
-  ...Object.entries(s.controls).sort(([a], [b]) => a.localeCompare(b)).map(([module, c]) => `  ${module}: ${c.reached} of ${c.driven}${c.acceptedNoEffect.length ? `; accepted with no read or write seen: ${c.acceptedNoEffect.join(', ')}` : ''}${c.refused.length ? `; refused to the owner: ${c.refused.join(', ')}` : ''}`),
+  ...Object.entries(s.controls).sort(([a], [b]) => a.localeCompare(b)).map(([module, c]) => `  ${module}: ${c.reached} of ${c.driven}${c.administratorIsControl ? ` (${c.administratorIsControl} of them the platform administrator's tools: the administrator is the control)` : ''}${c.acceptedNoEffect.length ? `; accepted with no read or write seen: ${c.acceptedNoEffect.join(', ')}` : ''}${c.refused.length ? `; refused to the owner: ${c.refused.join(', ')}` : ''}`),
   `Take no district record id: ${s.noRecordId}. NOT YET DRIVEN: ${s.notYetDriven.length ? s.notYetDriven.map(([n, why]) => `${n} (${why})`).join('; ') : 'none'}.`,
 ];
 
@@ -143,7 +146,8 @@ export const coverageGaps = ({ deployed, cases, pending, table, moduleOf }) => {
   deployed.filter((name) => !seen.has(name)).forEach((name) => gaps.push(`the callable ${name} is in no list of the callable isolation baseline: add it to tests/integration/callableIsolation/callableIsolationCases.mjs (drive, noRecordId or notYetDriven, with why)`));
   [...seen.keys()].filter((name) => !deployed.includes(name)).forEach((name) => gaps.push(`${name} is listed but no longer deployed: remove it`));
   Object.entries(cases).forEach(([name, entry]) => {
-    if (entry.kind === 'drive' && (!Array.isArray(entry.takes) || !entry.takes.length || typeof entry.data !== 'function')) gaps.push(`${name}: a driven callable names the ids it takes and the request it is sent`);
+    if (entry.kind === 'drive' && (!Array.isArray(entry.takes) || typeof entry.data !== 'function')) gaps.push(`${name}: a driven callable names the ids it takes and the request it is sent`);
+    if (entry.kind === 'drive' && Array.isArray(entry.takes) && !entry.takes.length && !String(entry.note ?? '').trim()) gaps.push(`${name}: a driven callable that takes no id (a listing) says why it is driven`);
     if (entry.kind !== 'drive' && !String(entry.why ?? '').trim()) gaps.push(`${name}: says why it is not driven`);
   });
   const driven = Object.keys(cases).filter((name) => cases[name].kind === 'drive').sort();

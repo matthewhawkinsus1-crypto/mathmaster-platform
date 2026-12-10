@@ -156,7 +156,7 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => 
     for (const [name, entry] of Object.entries(cases).sort(([a], [b]) => a.localeCompare(b))) {
       if (entry.kind !== 'drive') continue;
       const started = Date.now();
-      const row = { module: entry.module, takes: entry.takes };
+      const row = { module: entry.module, takes: entry.takes, ...(entry.control ? { control: entry.control } : {}) };
       for (const key of [...PERSONS, ...CONTROLS]) row[key] = await callAs(people[key], name, entry, people);
       callables[name] = row;
       onCallable(name, Date.now() - started);

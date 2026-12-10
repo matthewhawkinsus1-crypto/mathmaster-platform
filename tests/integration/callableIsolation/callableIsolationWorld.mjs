@@ -58,6 +58,11 @@ export const A = Object.freeze({
   // A's student's finished Math Path session, and a modeling lab of A's assignment.
   pathSession: 'iso-a-path-session',
   lab: 'iso-a-lab',
+  // A's second teacher (never signed in: no uid), a student to be deleted, a duplicate of A's student, and a join code.
+  secondTeacherEmail: 'teacher.beta@district-a.test',
+  doomedStudent: 'iso-a-doomed',
+  duplicateStudent: 'iso-a-duplicate',
+  joinCode: 'ISOA23',
   teacherEmail: 'teacher.alpha@district-a.test',
   teacherUid: 'iso-a-teacher-uid',
   // TEAMS notice jobs (functions/lib/teamsNoticeOutbox.js): one queued, one claimed by the extension,
@@ -224,6 +229,16 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
     evaluation: { targetParameters: { m: 2 } }, teksAlignments: ['A.2A'], rubric: {},
   })],
   [`weeklyPathClassroomConfig/${A.class}`, stampA({ classId: A.class, enabled: true, maxPoints: 50 })],
+  [`teacherDirectory/${A.secondTeacherEmail}`, stampA({ email: A.secondTeacherEmail, displayName: 'Mr Alphabeta', status: 'active', active: true, accessLevel: 'teacher' })],
+  [`grades/${A.doomedStudent}`, stampA({
+    firstName: 'Alma', lastName: 'Alphaworth', displayName: 'Alma Alphaworth', status: 'active',
+    classId: A.noticeClass, classPeriod: '2', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
+  })],
+  [`grades/${A.duplicateStudent}`, stampA({
+    firstName: 'Aurelia', lastName: 'Alphaworth', displayName: 'Aurelia Alphaworth', status: 'active',
+    classId: A.noticeClass, classPeriod: '2', assignedTeacherEmail: A.teacherEmail, gradesByAssignment: {}, assignmentActivity: {}, profile: {},
+  })],
+  [`classJoinCodes/${A.joinCode}`, stampA({ code: A.joinCode, classId: A.class, className: 'District A Algebra', classPeriod: '1', active: true, createdBy: A.teacherEmail })],
   // ---- the platform's own (one for the whole deployment, so not stamped) ----
   ...PATH_SKILL_BANK,
   // Emails to families through TEAMS turned on, as the platform's administrator turns them on.
@@ -244,7 +259,8 @@ const A_IDS = Object.values(A);
 export const touchesDistrictA = (path, data, worldPaths) => {
   const aRoots = worldPaths.filter((p) => isolationWorld().find(([at]) => at === p)?.[1]?.district === DISTRICT_A);
   if (aRoots.some((root) => path === root || path.startsWith(`${root}/`))) return true;
-  if (path.split('/').some((segment) => A_IDS.includes(segment))) return true;
+  // A document whose id carries one of A's ids, in any case (studentCredentials/ISO-A-STUDENT, authThrottle/student_ISO-A-STUDENT).
+  if (path.split('/').some((segment) => A_IDS.some((id) => segment.toLowerCase().includes(String(id).toLowerCase())))) return true;
   const text = JSON.stringify(data ?? null);
   return [...A_IDS, ...A_MARKERS].some((word) => text.includes(word));
 };

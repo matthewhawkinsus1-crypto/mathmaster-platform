@@ -7,6 +7,12 @@
 //                           names the fields of request.data that carry one;
 //                           `data(A)` is the request a district B person
 //                           sends with district A's ids (callableIsolationWorld.mjs).
+//                           A listing that takes no id is driven too when it
+//                           could hand back another district's records
+//                           (`takes: []`, with a note saying so). A platform
+//                           administrator's tool (`control: 'administrator'`)
+//                           has no district owner: the administrator is its
+//                           control.
 //                           `prepare({ call, A })`, when the request needs
 //                           what another call returns (a preview's plan
 //                           hash), makes that call as district A's own
@@ -25,7 +31,9 @@
 import { disciplineDateKey } from '../../../functions/shared/disciplineTracker.mjs';
 import { A_PUBLICATION } from './callableIsolationWorld.mjs';
 
-export const drive = ({ takes, data, prepare = null, note = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note });
+export const drive = ({ takes, data, prepare = null, note = null, control = null }) => Object.freeze({ kind: 'drive', takes, data, prepare, note, control });
+// A platform administrator's tool (requireRootAdmin): no district person owns it, so the administrator is the control.
+const ADMIN_TOOL = Object.freeze({ control: 'administrator', note: 'The platform administrator\'s tool: no district person may call it, so the administrator is the control.' });
 export const noRecordId = (why) => Object.freeze({ kind: 'noRecordId', why });
 export const notYetDriven = (why) => Object.freeze({ kind: 'notYetDriven', why });
 
@@ -334,20 +342,56 @@ export const CALLABLES = Object.freeze({
   withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; any teacher may call it (no ownership check).') },
   hydrateAssignmentCcmr: { module: 'mathPathFunctions.js', ...noRecordId('Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.') },
   promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
+
+  // ---- accountsFunctions.js: classes, students, sign-in and teacher access ----
+  // The destructive calls aim only at district A records made for them (a student to delete, a second teacher who
+  // never signed in): none reaches the harness's own sign-in accounts.
+  listClasses: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists classes: driven because a listing can hand back another district\'s records.' }) },
+  listClassJoinCodes: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists join codes: driven because a listing can hand back another district\'s records.' }) },
+  listSignInAccess: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists students\' and classes\' sign-in access: driven because a listing can hand back another district\'s records.' }) },
+  resetStudentPasscode: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student }) }) },
+  unlinkStudentAccount: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student }) }) },
+  issueClassJoinCode: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+  setStudentAssignmentControls: { module: 'accountsFunctions.js', ...drive({
+    takes: ['assignmentId', 'classId', 'studentIds'],
+    data: (A) => ({ assignmentId: A.assignment, classId: A.class, studentIds: [A.student], change: { kind: 'excused', value: true } }),
+  }) },
+  setStudentSisId: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, sisStudentId: '7654321' }) }) },
+  setStudentName: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, firstName: 'Aurora', lastName: 'Alphaworth' }) }) },
+  studentSignIn: { module: 'accountsFunctions.js', ...drive({
+    takes: ['studentId', 'classCode'],
+    prepare: ({ call, A }) => call('issueClassJoinCode', { classId: A.class }),
+    data: (A, issued) => ({ studentId: A.student, classCode: issued?.code, passcode: '4826' }),
+    note: 'Open to anyone signed in or not: the class\'s join code is the secret. Every caller is handed district A\'s code (issued first by A\'s teacher), so this measures what the code alone allows.',
+  }) },
+  createStudentAccount: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ studentId: '7000001', firstName: 'Nova', lastName: 'Newcomb', classId: A.class }), ...ADMIN_TOOL }) },
+  assignStudentToTeacher: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'teacherEmail'], data: (A) => ({ studentId: A.student, teacherEmail: A.teacherEmail, classPeriod: '1' }), ...ADMIN_TOOL }) },
+  saveClass: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, name: 'District A Algebra, renamed' }), ...ADMIN_TOOL }) },
+  setClassStatus: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, action: 'archive' }), ...ADMIN_TOOL }) },
+  setStudentClass: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.noticeClass }), ...ADMIN_TOOL }) },
+  setStudentAccountStatus: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, active: false }), ...ADMIN_TOOL }) },
+  setTeacherAccess: { module: 'accountsFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, active: false }), ...ADMIN_TOOL }) },
+  setAssignmentRepairerAccess: { module: 'accountsFunctions.js', ...drive({ takes: ['email'], data: (A) => ({ email: A.secondTeacherEmail, enabled: true }), ...ADMIN_TOOL }) },
+  permanentlyDeleteStudent: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.doomedStudent, confirmation: `DELETE ${A.doomedStudent}` }), ...ADMIN_TOOL }) },
+  combineStudentAccounts: { module: 'accountsFunctions.js', ...drive({
+    takes: ['keepStudentId', 'retireStudentId'],
+    data: (A) => ({ keepStudentId: A.student, retireStudentId: A.duplicateStudent, districtId: '1234567' }),
+    ...ADMIN_TOOL, note: 'The platform administrator\'s tool (the administrator is the control). A dry run (the default): it plans the merge and writes nothing.',
+  }) },
+  resolveSignedInRole: { module: 'accountsFunctions.js', ...noRecordId('Resolves the caller\'s own role from their own records; takes nothing.') },
+  listAdminAuditLog: { module: 'accountsFunctions.js', ...noRecordId('The platform\'s audit log (the root administrator); takes a limit only.') },
+  migrateClassesFromPeriods: { module: 'accountsFunctions.js', ...noRecordId('A platform migration over every roster row (the root administrator); takes no record id.') },
+  backfillRecordAuthorization: { module: 'accountsFunctions.js', ...noRecordId('A platform backfill over every roster row (the root administrator); takes no record id.') },
+  migrateAssignmentPrivacy: { module: 'accountsFunctions.js', ...noRecordId('A platform migration over every assignment (the root administrator); takes no record id.') },
+  setAssignmentReadScope: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for how students read assignments (the root administrator); takes no record id.') },
+  migrateStudentAssignmentOverrides: { module: 'accountsFunctions.js', ...noRecordId('A platform migration of every assignment\'s overrides (the root administrator); takes no record id.') },
+  setAssignmentOverrideStorage: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for where overrides are stored (the root administrator); takes no record id.') },
+  resetPreproductionTestData: { module: 'accountsFunctions.js', ...noRecordId('Resets the whole pre-production project (the root administrator); takes no record id.') },
+  lockPreproductionResetForProduction: { module: 'accountsFunctions.js', ...noRecordId('Locks that reset for good (the root administrator); takes no record id.') },
 });
 
 /** Domain modules not reached yet, smallest first, each callable by name. */
 export const PENDING_MODULES = Object.freeze({
-  'accountsFunctions.js': [
-    'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
-    'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
-    'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods',
-    'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent', 'resetPreproductionTestData',
-    'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
-    'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus',
-    'setStudentAssignmentControls', 'setStudentClass', 'setStudentName', 'setStudentSisId', 'setTeacherAccess',
-    'studentSignIn', 'unlinkStudentAccount',
-  ],
   'testCycleFunctions.js': [
     'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession',
     'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans',
