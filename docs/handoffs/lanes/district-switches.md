@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-Nothing this lane can build without the lead. Item 16 is under "Needs the lead" below.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead, who chose (b) and (c); item 4 (what each advisory means) is written; item 5 (the scheduled jobs design) is written.
 
 ## How to verify
 
@@ -34,6 +34,36 @@ npm run build:firebase
 npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
 ```
+
+## Gate results at `21643018` (the dependency check, merged with the spine at `b3a0b1ce`), 2026-12-10
+
+Run in a separate worktree, nothing edited underneath it.
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,822 bytes (ceiling 142,995), studentHome 705,714 (709,627), teacherHome 820,538 (828,676). The dependency check adds nothing to any page. |
+| `npm run test:platform`, four shards | 5,164 + 5,138 + 5,265 + 4,918 = **20,485 tests, 20,482 pass, 0 fail, 3 skipped** (the 9 new tests included) |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 2,000 pass, 0 fail, 1 skipped |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+
+Earlier the same gates passed at `4b1ce9d0` (spine `0bb8e2cf`): 20,388 tests, 0 fail, 3 skipped.
+
+This lane adds no code after `55cc9f70`; everything since is merges of the spine and this status file.
+
+## Earlier: gate results at `f6ae2342` (the spine with all five lanes merged; this lane fast-forwarded to it), 2026-12-10
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `node scripts/check-first-load-budget.mjs` | **passes.** signIn 136,811 bytes (ceiling 142,995), studentHome 705,695 (709,627), teacherHome 820,509 (828,676): the lead's change moved the grade-export projection out of a teacher's first load |
+| `npm run test:platform`, four shards | 5,128 + 5,126 + 4,898 + 5,174 = **20,326 tests, 20,323 pass, 0 fail, 3 skipped** |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 2,000 pass, 0 fail, 1 skipped |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+
+Before that merge, at `54839adc` (the lane merged with the spine at `5a916e03`): the same gates passed with 20,174 tests, 20,171 pass, 0 fail, 3 skipped, and the budget check failed by 2 bytes on teacherHome (828,678 against 828,676), the build-to-build drift described below.
 
 ## Gate results at `ebd8fff1` (all six items, merged with `claude/district-platform-phase2` at `2ea8ec78`), 2026-12-10
 
@@ -96,14 +126,87 @@ What it would take, in two parts that should ship together (a screen that offers
 
 - **Item 16: build it, and how.** The successor session (2026-12-10) found the brief's list otherwise finished and did not build item 16, as the brief requires when an item cannot fit the first load. What was found: part 2 (the sign-in screen offering what the district has) adds about 0.2 KB gzip to the `signIn` path, and the first load has no slack (the measurement is in the gate results below); part 1 (the server refusing a PIN sign-in where it is off) costs no first-load bytes, but on its own it would let the screen offer a sign-in the server refuses. Part 1 also reads the district being signed in to, which after identity keys (item 15) is the sign-in address's district, so it touches the sign-in path the lead owns. Options: (a) build both parts together once someone frees about 0.2 KB on `signIn` or decides to spend it (`signIn` itself is 136.8 KB against 143.0 KB, so only the ratchet's decision is missing); (b) build part 1 alone now, which changes nothing for the current district (PIN is on); (c) wait for item 10 (the browser carries its district) and item 15, and build part 2 from what the browser already holds. **Recommendation: (c), with part 1 built in the same change.** No district without PIN sign-in exists, so nothing is gained by building it earlier, and (c) adds no copy of the switches to the sign-in path.
 
+  **Decided by the lead (2026-12-10): option (c).** Both parts are built together later, with item 10 (the browser carries its district) and item 15 (identity keys). Nothing is spent on the sign-in path now and no part is built alone. Not built in this lane.
+
+## Extended list (the owner's yes, 2026-12-10)
+
+The owner typed "yes to both switches lane items" into the lead's session (session_01L3q7PSFDwqr47go616HEWT) at 16:42 UTC on 2026-12-10; this session read it in that session's transcript before starting. The lead added a third item under the owner's "anything else … send out". Order: (1) the wording left under item 18, (2) the dependency count and nightly check, (3) priorities item 13, server half (the time zone from the district profile).
+
+### 1. The wording left under item 18: needs the lead (written approach does not fit)
+
+Found by reading every student screen that names Google Classroom:
+
+- **Lines that draw only when there is something from Classroom** (a grade receipt, a launch link) need no change: a district with no LMS never has one. `StudentAssignmentResult.jsx` (the "Google Classroom shows …%" receipt), `StudentDashboardView.jsx` (the same, on Home), `assignmentWorkspaceView.jsx` (the same, on the assignment), `LoginScreen.jsx` "From Google Classroom: …" (a launch link).
+- **Lines that draw for every student**, whatever the district: `StudentAssignmentResult.jsx` (two sentences ending "… or your Google Classroom score", on a closed assignment), `MyMathPathProgress.jsx` ("Sent to Google Classroom" is the exact grade …), `MyMathPathApp.jsx` (the teacher's preview note "Past weekly grades go to Google Classroom when publishing is on"), and `LoginScreen.jsx` (the teacher line "… Google Classroom sync in one place" and "Use the same Google account you connect to Google Classroom", on the sign-in path).
+- **The new view's tab label** `tab('classroom', 'Google Classroom', …)` in `src/platform/teacher/nextView/teacherPlaces.js`.
+
+Why the written approach does not fit:
+
+- The student screens' parent is `App.jsx`, which is in every student's first load and does not know the district's switches. The gate (`src/platform/district/districtProfile.js`) is in a teacher's first load only: its chunk is **4,305 bytes gzip**, and studentHome has **3,890 bytes** of room (705,737 against 709,627). So "told by its parent" means App importing the gate, which does not fit and breaks "no path grows". Any smaller copy imported by App still grows studentHome. A screen importing a copy itself changes `lazyScreens.js`'s list (the rule this lane already holds). `LoginScreen.jsx` is the sign-in path, item 16's problem.
+- The connector's label is in `functions/shared/districtConnectorCatalog.mjs`, which statically imports the TEAMS sync engine, server, attendance, grade export and roster code (about 66 KB gzip of source). Reading `districtConnector('lms').label` from the new view (through `districtWords.js`, which is not in a first load) would fetch all of that with the new view.
+
+Options:
+- (a) Student screens: wait for item 10 (the browser carries its district), then App hands each screen whether the district has an LMS, from what it already holds. Nothing is spent now. (b) A copy of one switch, imported by App: tens of bytes on studentHome; breaks "no path grows". (c) Drop the unconditional sentences for every district: changes the current district's words; not allowed.
+- Tab label: (d) move each connector's `label` into an import-free module (`districtConnectorLabels.mjs`) that the catalog and `districtWords.js` both import, and read `lmsName` from it; a small catalog change, no first-load cost (`teacherPlaces.js` and `districtWords.js` are fetched with the new view). (e) Leave it: the tab exists only with `lmsSync`, which today only Google Classroom can carry, so the label is always right until a second LMS connector exists.
+
+**Recommendation: (a) for the student screens, with item 10; (e) for the tab label now, and (d) in the change that adds a second LMS connector.** No district without an LMS exists, so nothing is shown wrongly today. Nothing was changed for this item.
+
+### 2. Dependency advisories: measured, and a nightly check that may only go down (built)
+
+Measured on 2026-12-10 with `npm audit --omit=dev --json` (it reads each lockfile; nothing was installed, upgraded or changed):
+
+| Root | Critical | High | Moderate | Low | Total |
+| --- | --- | --- | --- | --- | --- |
+| `.` (the web app) | 1 | 5 | 1 | 0 | 7 |
+| `functions/` | 2 | 4 | 14 | 0 | 20 |
+| `functions-path-admin/` | 2 | 3 | 11 | 0 | 16 |
+
+The high and critical ones, by package: root: `websocket-driver` (critical), `firebase`, `@firebase/firestore`, `@firebase/firestore-compat`, `@grpc/grpc-js` (npm's fix is `firebase@13.5.0`, a major version), `re2js`; `functions/`: `proxy-addr`, `websocket-driver` (critical), `@fastify/busboy`, `@grpc/grpc-js`, `body-parser`, `node-forge`; `functions-path-admin/`: the same without `@fastify/busboy`. Every one except the root's `firebase` group has a fix within its range. Nothing was fixed: that is a separate decision (the `firebase` one is a major upgrade of the browser's database library).
+
+The check: `scripts/dependency-advisories-baseline.json` holds the six numbers; `scripts/check-dependency-advisories.mjs` runs the audit in the three roots and fails when a root has more high or critical than recorded (a lower count passes and says the record can come down; a night when npm cannot reach the registry fails too). `.github/workflows/dependency-advisories-nightly.yml` runs it at 09:41 UTC and by hand, read-only, with the shared setup, not called by `ci.yml`; `nightly-failure-issue.yml` lists it, so a failed night opens an issue. The first night is green (checked here: the same numbers). Tests: `tests/platform/dependencyAdvisories.test.mjs` (9 tests; each of nine behaviours broken in turn and seen to fail one).
+
+For the questionnaire: "Production dependencies are audited every night against the public advisory database; a new high or critical advisory opens an issue." The wording in the questionnaire documents is the privacy lane's.
+
+### 3. Priorities item 13, server half (the time zone from the profile): needs the lead (the places are not where the count puts them)
+
+Found with two methods, at the spine `2f46d89d`:
+
+- **Method 1, the text:** `'America/Chicago'` in the backend (`functions/**/*.js|mjs`, not `node_modules`): 21 places outside the profile itself. Ten module constants in shared modules (`sectionDeadline.mjs` `SCHOOL_TIME_ZONE`, `weeklyPathGrade.mjs` `WEEK_TIME_ZONE`, `latePass.mjs` `LATE_PASS_TIME_ZONE`, `supportDeadline.mjs`, `supportProfileModel.mjs`, `reducedWorkload.mjs`, `ccmrPlan.mjs`, `classRewardCatalog.mjs`, `overrideRetirementGate.mjs`, `disciplineTracker.mjs` `DISCIPLINE_TIME_ZONE`); four defaults in shared functions (`teamsSyncEngine.mjs` `teamsDay`, `myTeamsGrades.mjs` `planMyTeamsGrades`, `classTeamsOutlook.mjs` `planClassTeamsOutlook`, `teamsNotices.mjs` `shortTime`); six scheduled functions' `timeZone` (`gradingFunctions.js` 411 and 4119, `platformFunctions.js` 67, `disciplineFunctions.js` 443, `mathPathFunctions.js` 1774 and 1807); one comment (`latePassBonus.mjs`).
+- **Method 2, what runs:** every shared module loaded, every export whose value is the zone (the ten constants above) and every exported function with a `timeZone` parameter (62), then every backend file searched for them. The backend reads a constant itself in **7** places (`gradingFunctions.js` 2081, 2088, 2363/2421; `lib/latePassSteps.js` 225; `lib/reviewMyWork.js` 172; `lib/testCycle.js` 50) and, on 68 further lines, makes 74 calls to a function that falls back to a module's zone: `testCycleFunctions.js` (41 lines, 42 calls: 1501, 1514, 1552, 2805, 3543 to 3767, 5137 to 5314), `gradingFunctions.js` (245, 305, 674, 822, 1242, 1243, 2393, 3213, 3562), `lib/reviewMyWork.js` (177, 495, 514, 594, 674, 713), `accountsFunctions.js` (1739, 1795, 1813), `mathPathFunctions.js` (1407, 1826, 3324), `lib/growthRewards.js` (272, 273), `lib/latePassSteps.js` 243, `lib/classRewardStore.js` 158, `lib/classTeamsOutlook.js` 64, `functionsCommon.js` 1332. Method 1 also found `lib/myTeamsGrades.js` 184 (`planMyTeamsGrades`), which method 2's parameter reading missed: the two lists were reconciled by hand.
+
+Why the written approach does not work:
+
+- **All fourteen shared modules that hold a zone are imported by the browser** (between 1 and 19 browser files each; `sectionDeadline.mjs`, `reducedWorkload.mjs` and `supportProfileModel.mjs` among them). A constant that reads the district profile pulls the profile into those bundles, some of them first loads. The item says not to touch the browser; these are the browser's code as much as the server's.
+- **The six scheduled functions' zones are fixed when the functions deploy**, read at module load, and no backend file loads a shared `.mjs` synchronously. A per-district zone there is a design (the inventory, section 3.1: one schedule per zone, or an hourly job that checks each district's local time).
+- **What is left is the backend's own 76 lines (7 reads, 69 lines of calls),** each of which would have to be handed the caller's zone (`districtTimeZone(request.auth)`). That is roughly twice the count, nothing in the item describes it, and most of the zone still lives inside shared functions that call each other with their own default (for example `submissionIngestion.mjs` → `sectionDeadline.mjs`), so threading it from the backend reaches only the outer call.
+
+Options:
+- (a) **Thread it from the backend:** one helper `districtTimeZone(auth)` beside `requireDistrictFeature` in `functionsCommon.js`; every one of the 76 backend lines passes it; the shared modules keep their constants as the browser's and the fallback. Shared-to-shared calls still use the module's zone. Behaviour identical for the current district; a large mechanical change across five domain modules.
+- (b) **A request context:** the backend sets the caller's district once per request (Node's `AsyncLocalStorage`), and the shared modules ask one zone function that reads it on the server and the browser's own district in the browser. Reaches the shared-to-shared calls too; needs a light settings module the browser can afford (priorities item 13's own note: "do it with #10").
+- (c) **Scheduled jobs:** decide the per-district schedule (one per zone, or hourly with a local-time check) before any of them reads the profile.
+
+**Recommendation: (b), with item 10, and (c) decided before the second district; not (a).** (a) touches 76 lines and still leaves the zone inside the shared functions, which (b) would then redo. No district outside Texas's zone exists, so nothing is wrong today. Nothing was changed for this item.
+
+### 4. What each advisory means (written)
+
+`docs/security/dependency-advisories-2026-12-10.md`: each critical and high advisory, how it comes in, whether its code runs in production (the browser build searched; the server libraries read for where they load each package, and our code searched for the calls that reach it), the fixing version (each checked as published) and the kind of change. In short: nothing flagged reaches a browser. On the server, `@grpc/grpc-js` runs and the request layer (`body-parser`, `proxy-addr`) probably does; every server fix is a patch inside the parent's range, a change to the lock file only. The web app's only route to zero is a major `firebase` 13 upgrade, which the document advises against doing for the questionnaire. Nothing was upgraded.
+
+### 5. The scheduled jobs with more than one district (written)
+
+`docs/plans/2026-12-10-scheduled-jobs-per-district-design.md`: the fourteen jobs, each with its schedule, zone, what it does, what it walks and the switch it checks. With a second district in another zone, ten are right in time as they are (they act on stored moments in time); six ask a feature switch with no caller, which answers only for the current district; four depend on the district's clock (Weekly Path week keys, the discipline form's period windows, the TEAMS window, the checkpoint finalizer's period ends). Recommendation: a per-district pass inside the request context for every job (A), and for the four local-time jobs an interval in UTC with a "due in this district's local time" check (C); never a job per district (B). About 182,000 runs a month against 179,000 today (the TEAMS window stays as it is, decided by the lead), whatever the number of districts. Includes what must not change for the current district, a whole-year schedule proof, questions for the lead and what stays the owner's.
+
 ## Needs the owner
 
-- **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
-- **What a teacher in a district with no conduct form sees on the Discipline Tracker.** Chosen: the opening line is "Tap a violation as it happens. MathMaster saves the time.", the day's line is the count of violations alone, there is no "Send now", and a tap shows no status pill. Recommendation: keep; reword with the first such district. Nothing changes for the current district.
-- **Which outside AI services a district's privacy agreement must list.** Today: OpenAI (lesson build and question repair) and Google Gemini (Honors-depth repair). Recommendation: name both in the agreement template; the switch turns both off together.
+Answered on 2026-12-10: the owner accepted every recommendation on `docs/commercial/owner-decisions.md` (recorded in `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). For this lane's three questions:
+
+- **Wording for a district that declines AI assistance** (page item 28): **decided, keep the copy-only buttons** for now; revisit with the first district that declines AI. No code change.
+- **Which outside AI services a district's agreement must list** (page item 22): **decided, name both** OpenAI and Google Gemini. Still needs the lawyer to place it in the agreement. No code change.
+- **What a teacher in a district with no conduct form sees on the Discipline Tracker:** the choice stands as built (the opening line "Tap a violation as it happens. MathMaster saves the time.", the count alone, no "Send now", no status pill); the owner gives the final nod when the first such district arrives. Nothing changes for the current district.
+
+The owner said yes to the two items the lead passed up (see "Extended list").
 
 ## For a successor
 
-The lane's list is finished and pushed. Nothing is half done. What could be picked up next, in order: (1) item 16 as written up above, once someone decides on the sign-in bytes: needs the lead; (2) the wording left under item 18 (student screens that name Google Classroom, the new view's tab label from the connector): mechanical, any model can do it, but each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate; (3) the Discipline Tracker's opening sentence from the profile's form title, with item 10. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
+The lane's list is finished and pushed. Nothing is half done. What could be picked up next: the items under "Extended list", and the Discipline Tracker's opening sentence from the profile's form title, with item 10. Item 16 is decided: not now. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
 
 Continued by a successor session (2026-12-10).
