@@ -111,7 +111,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 | 2.4.6 Headings | No main heading on a phone | Cosmetic | Every screen of the new teacher view (32 states) | "Grading" is the page's main heading and was removed entirely on a phone | Keep it for screen readers while not drawing it | **Fixed.** |
 | 2.4.6 Headings | A dialog's first heading is level 3 | Cosmetic | 1 dialog | The lesson review's "Review assignment" | Start at level 2 | **Fixed** (the headings look the same). |
 | 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Tell screen readers the bench's title is level 3, under the workspace's "Math Tools Lab" | **Fixed** (it looks the same). |
-| 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Make "Welcome back" the main heading on a phone | Not fixed: it would add to the first load (see the blocker below). |
+| 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Keep the side panel's heading for screen readers on a phone, not drawn | **Fixed** (it looks the same; 30 bytes in the first load, within its budget). |
 | 2.4.11 Focus not hidden (WCAG 2.2) | A control the keyboard reaches is hidden under a bar | Hinders | 74 places, 72 on a phone | New teacher view, Home on a phone: Tab moves to "Close in 5 min" and it is under the navigation rail at the foot of the screen | Make the page scroll a focused control clear of the bars | **Fixed: 73 of 74.** |
 | 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
 | 2.4.3 Focus order | The account menu stays open after Tab leaves it, covering what focus moved to | Hinders | 1 | New teacher view's account menu | Close it when focus leaves | **Fixed.** |
@@ -125,7 +125,7 @@ affected all the same, so it was fixed.
 
 | Screen | Before | After |
 | --- | --- | --- |
-| Sign-in | PIN box named "PIN Show"; no main heading on a phone | PIN fixed. Heading not fixed. |
+| Sign-in | PIN box named "PIN Show"; no main heading on a phone | Both fixed. |
 | Student Home, Assignments, Grades, Rewards, Tests, My Math Path | Nothing found | Nothing found |
 | A lesson: all 47 question types | 1 contrast item (Complex Plane Lab, dark theme) | The same 1 item (needs the owner) |
 | Math keypad | Nothing found | Nothing found |
@@ -170,7 +170,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | 5 | The new teacher view at 200% text, at 320 pixels and for target size, as the classic view already is | Low-vision teachers | A day | The measuring scripts exist; the new view is not yet in their list. |
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
 | 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
-| 8 | A main heading on the sign-in screen on a phone | Screen-reader users | An hour | It is in the first load, which has no room (see below). |
+| 8 | ~~A main heading on the sign-in screen on a phone~~ | Screen-reader users | Done | Fixed on 2026-12-10, once the first load had room. |
 | 9 | Landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
 
 ## Needs the owner

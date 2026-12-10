@@ -120,7 +120,13 @@ Nothing half done at the moment.
 6. Add the new teacher view's scenes to the large-text / 320 px / target-size runs
    (`tests/browser/studentShellLargeText.mjs --teacher` takes `TEACHER_SCREENS`; the new view's scenes are in
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
-7. (Lead's decision 1) A level-1 heading on the sign-in screen on a phone, invisible, budget measured before and after.
+7. ~~(Lead's decision 1) A level-1 heading on the sign-in screen on a phone.~~ **Done** (`d8944895`): at 900 px
+   and below the brand panel, which holds the page's only `h1`, is clipped to nothing (`src/LoginScreen.css`) instead
+   of `display: none`; it holds no control. Screenshots at 390, 768, 900, 901 and 1366 px, light and dark, student
+   and teacher (20): identical before and after. Sweep of sign-in after: 0 advice in 8 readings
+   (`page-has-heading-one` 2 places → 0), keyboard 0. **First load**, commit id pinned: signIn +30, studentHome +11,
+   teacherHome +17 bytes (the rule is in the shared stylesheet); the budget passes (signIn 136,848 of 142,995). The
+   lead allowed this one fix to add bytes if it fits. Test: 1 new, 4 breaks red.
 8. ~~(Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.~~ **Done**
    (`15f8a360`, `3e6b3589`). `NEW_TEACHER_VIEW_SCREENS` in `tests/browser/accessibilityTeacherScreens.mjs` (Home, every
    screen of the 8 places, the chrome: 33 scenes) joins `CERTIFIED_SCREENS` with `ownJob`, run by a new CI job
