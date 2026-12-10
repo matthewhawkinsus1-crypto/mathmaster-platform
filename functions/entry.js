@@ -10,6 +10,7 @@ Object.assign(exports, base);
 
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { withCallerDistrict, withRecordDistrict } = require('./lib/districtRequest');
 
 const LIVE_CHALLENGE_EXPERIENCE = 'liveChallengeExperience';
 const LIVE_CHALLENGE_ROOMS = 'liveChallengeRooms';
@@ -64,19 +65,19 @@ const readExperience = async (db, roomId) => {
   };
 };
 
-exports.getLiveChallengeExperience = onCall(async (request) => {
+exports.getLiveChallengeExperience = onCall(withCallerDistrict('getLiveChallengeExperience', async (request) => {
   const db = getFirestore();
   const roomId = String(request.data?.roomId || '').trim();
   await ownedRoom({ db, request, roomId });
   return { roomId, ...(await readExperience(db, roomId)) };
-});
+}));
 
 /**
  * Apply public-name and speed settings to one teacher-owned room.
  * Generated code names are preserved as `codeAlias`, and no public player row
  * is created before a student actually joins.
  */
-exports.configureLiveChallengeExperience = onCall(async (request) => {
+exports.configureLiveChallengeExperience = onCall(withCallerDistrict('configureLiveChallengeExperience', async (request) => {
   const db = getFirestore();
   const roomId = String(request.data?.roomId || '').trim();
   const { teacherEmail, room } = await ownedRoom({ db, request, roomId });
@@ -138,7 +139,7 @@ exports.configureLiveChallengeExperience = onCall(async (request) => {
   }
 
   return { roomId, speedInfluencePercent, playerDisplayMode, playersConfigured: records.length };
-});
+}));
 
 /*
  * submitLiveChallengeResponse is exported from index.js unwrapped: it scores
@@ -187,7 +188,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
   timeoutSeconds: 300,
   memory: '1GiB',
-}, async (request) => {
+}, withCallerDistrict('authorHonorsAssignmentWithGemini', async (request) => {
   const ASSIGNMENT_AI_USAGE_COLLECTION = 'assignmentAiUsage';
   const ASSIGNMENT_AI_MIN_INTERVAL_MS = 12 * 1000;
   const ASSIGNMENT_AI_DAILY_LIMIT = 50;
@@ -331,7 +332,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     }
     throw translated;
   }
-});
+}));
 
 // --- Answer keys in shadow (D10 Phase 1, P1-4; SI02) -------------------------
 // Whenever an assignment is written, its answer keys, accepted answers and
@@ -356,7 +357,7 @@ const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const logger = require('firebase-functions/logger');
 const assignmentKeyShadow = require('./lib/assignmentKeyShadow');
 
-exports.shadowAssignmentKeys = onDocumentWritten('assignments/{assignmentId}', async (event) => {
+exports.shadowAssignmentKeys = onDocumentWritten('assignments/{assignmentId}', withRecordDistrict('shadowAssignmentKeys', async (event) => {
   const assignmentId = String(event.params?.assignmentId || '');
   if (!assignmentId) return;
   try {
@@ -377,4 +378,4 @@ exports.shadowAssignmentKeys = onDocumentWritten('assignments/{assignmentId}', a
       message: String(error?.message || error).slice(0, 300),
     });
   }
-});
+}));

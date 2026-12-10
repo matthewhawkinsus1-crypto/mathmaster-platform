@@ -36,6 +36,15 @@ export const WRAPPED = Object.freeze([
   'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes',
   'archiveStudentPresenceSession',
   'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth',
+  // functions/entry.js: three callables and the answer-key shadow trigger.
+  'authorHonorsAssignmentWithGemini', 'configureLiveChallengeExperience', 'getLiveChallengeExperience',
+  'shadowAssignmentKeys',
+  // functions/classroomSectionEntry.js: the reconcile callable, the section grade
+  // trigger, two scheduled jobs. resolveClassroomSectionLaunchToken is an http
+  // function (onRequest): there is no wrapper for it, and it stays as it is.
+  'reconcileClassroomSectionGrades',
+  'syncSectionGradeToClassroom',
+  'drainClassroomPushQueue', 'queueClassroomSectionGradeCheckpoints',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -86,9 +95,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 10 },
-    event: { functions: 8, wrapped: 1 },
-    schedule: { functions: 14, wrapped: 3 },
+    callable: { functions: 242, wrapped: 14 },
+    event: { functions: 8, wrapped: 3 },
+    schedule: { functions: 14, wrapped: 5 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

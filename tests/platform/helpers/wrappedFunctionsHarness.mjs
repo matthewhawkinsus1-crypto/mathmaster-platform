@@ -28,6 +28,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const functionsRoot = path.join(repoRoot, 'functions');
 const functionsRequire = createRequire(path.join(functionsRoot, 'index.js'));
 const realFirestore = functionsRequire('firebase-admin/firestore');
+const realApp = functionsRequire('firebase-admin/app');
+// functions/index.js initialises the app as it loads; each side loads it again.
+const APP = { ...realApp, initializeApp: (...args) => (realApp.getApps().length ? realApp.getApp() : realApp.initializeApp(...args)) };
 
 export const SERVER_TIME = 'SERVER_TIME';
 const FIELD_VALUE = Object.freeze({
@@ -61,13 +64,23 @@ const LOGGER = Object.freeze(Object.fromEntries(['debug', 'info', 'log', 'warn',
 const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js'].map((file) => path.join(functionsRoot, file)));
 const ownModule = (file) => file.startsWith(functionsRoot + path.sep) && !file.includes(`${path.sep}node_modules${path.sep}`) && !SHARED.has(file);
 
-/** Requires `file` with the database and the logger stood in for (and, unwrapped, the wrapper). */
-const requireWithStandIns = (file, { wrapped }) => {
+/**
+ * Requires `file` with the database and the logger stood in for (and,
+ * unwrapped, the wrapper). `realFieldValue`: keep firebase-admin's FieldValue
+ * (for a test database that reads its sentinels). `standIns`: modules of
+ * functions/ replaced, by the path they are required as (e.g.
+ * "./lib/classroom"), each a function given the real module.
+ */
+const requireWithStandIns = (file, { wrapped, realFieldValue = false, standIns = {} }) => {
   const originalLoad = Module._load;
+  const standInFor = (request) => Object.keys(standIns).find((key) => request === key || request === `${key}.js`);
   Module._load = function load(request, parent, isMain) {
-    if (request === 'firebase-admin/firestore') return { ...realFirestore, getFirestore: () => { note(); return state.db; }, FieldValue: FIELD_VALUE };
+    if (request === 'firebase-admin/firestore') return { ...realFirestore, getFirestore: () => { note(); return state.db; }, ...(!realFieldValue && { FieldValue: FIELD_VALUE }) };
     if (request === 'firebase-functions/logger') return LOGGER;
+    if (request === 'firebase-admin/app') return APP;
     if (!wrapped && parent && ownModule(parent.filename) && /(^|\/)districtRequest(\.js)?$/.test(request)) return IDENTITY_WRAPPERS;
+    const standIn = parent && ownModule(parent.filename) ? standInFor(request) : undefined;
+    if (standIn) return standIns[standIn](originalLoad.call(this, request, parent, isMain));
     return originalLoad.call(this, request, parent, isMain);
   };
   try {
@@ -82,10 +95,10 @@ const requireWithStandIns = (file, { wrapped }) => {
 for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
 
-/** Loads functions/<file> as written, wrapped or not. Returns its exports. */
-export function loadFunctionsModule(file, { wrapped }) {
+/** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
+export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
   for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
-  return requireWithStandIns(path.join(functionsRoot, file), { wrapped });
+  return requireWithStandIns(path.join(functionsRoot, file), { wrapped, realFieldValue, standIns });
 }
 
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
@@ -136,7 +149,9 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
     state.db = await makeDb();
     state.logs = [];
     seen.length = 0;
-    const outcome = await settle(() => exportsOf[name].run(input));
+    // An input may be made from this run's own database (an event whose snapshot has a reference into it).
+    const given = typeof input === 'function' ? input(state.db) : input;
+    const outcome = await settle(() => exportsOf[name].run(given));
     return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice() };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
@@ -145,21 +160,35 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
   }
 }
 
+/** A deep copy of plain objects and arrays; anything else (a Timestamp, a Date, a sentinel) kept as it is. */
+const copyOf = (value) => {
+  if (Array.isArray(value)) return value.map(copyOf);
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, copyOf(entry)]));
+  return value;
+};
+const segmentsOf = (field) => (Array.isArray(field?.segments) ? [...field.segments] : String(field).split('.'));
+const setAt = (data, segments, value) => {
+  const out = { ...data };
+  if (segments.length === 1) out[segments[0]] = copyOf(value);
+  else out[segments[0]] = setAt(out[segments[0]], segments.slice(1), value);
+  return out;
+};
+
 /**
  * A small document database for the functions under proof: documents by path,
- * collection queries (==, <, <=, >, >=, in), limit, add, batches and
- * transactions (writes applied when the function returns), getAll. Strict:
- * anything else is a TypeError, never a silent answer. `dump()` is the
- * database after, sorted by path. With `failing: true`, every read fails with
- * SHARED_FAILURE.
+ * collection queries (==, <, <=, >, >=, in; orderBy a field; select; limit),
+ * add, batches and transactions (writes applied when the function returns),
+ * update by field path, getAll (with or without options). Strict: anything
+ * else is a TypeError, never a silent answer. `dump()` is the database after,
+ * sorted by path. With `failing: true`, every read fails with SHARED_FAILURE.
  */
 export function documentDb(seed = {}, { failing = false } = {}) {
-  const store = new Map(Object.entries(seed).map(([docPath, data]) => [docPath, structuredClone(data)]));
+  const store = new Map(Object.entries(seed).map(([docPath, data]) => [docPath, copyOf(data)]));
   let autoId = 0;
   const fail = () => { if (failing) throw SHARED_FAILURE; };
   const snapshotOf = (docPath) => {
     const data = store.get(docPath);
-    return { id: docPath.split('/').at(-1), ref: ref(docPath), exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
+    return { id: docPath.split('/').at(-1), ref: ref(docPath), exists: data !== undefined, data: () => (data === undefined ? undefined : copyOf(data)) };
   };
   const OPS = {
     '==': (left, right) => left === right,
@@ -169,37 +198,45 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     '>=': (left, right) => left >= right,
     in: (left, right) => right.includes(left),
   };
-  const query = (name, filters = [], max = Infinity) => ({
+  const query = (name, filters = [], max = Infinity, order = null) => ({
     isQuery: true,
     where: (field, op, value) => {
       if (!OPS[op]) throw new TypeError(`where('${field}', '${op}') is not modelled`);
-      return query(name, [...filters, { field, op, value }], max);
+      return query(name, [...filters, { field, op, value }], max, order);
     },
-    limit: (n) => query(name, filters, n),
+    orderBy: (field) => query(name, filters, max, String(field)),
+    // The whole document is returned: both sides alike, which is all the proof needs.
+    select: () => query(name, filters, max, order),
+    limit: (n) => query(name, filters, n, order),
     run: () => {
       fail();
-      const docs = [...store.keys()].sort()
+      const paths = [...store.keys()].sort()
         .filter((docPath) => docPath.startsWith(`${name}/`) && !docPath.slice(name.length + 1).includes('/'))
-        .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)))
-        .slice(0, max)
-        .map(snapshotOf);
+        .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
+      if (order && order !== '__name__') paths.sort((left, right) => (store.get(left)[order] < store.get(right)[order] ? -1 : store.get(left)[order] > store.get(right)[order] ? 1 : 0));
+      const docs = paths.slice(0, max).map(snapshotOf);
       return { docs, size: docs.length, empty: docs.length === 0 };
     },
-    get: async () => query(name, filters, max).run(),
+    get: async () => query(name, filters, max, order).run(),
   });
   const write = (docPath, data, options) => {
-    store.set(docPath, options?.merge ? { ...store.get(docPath), ...structuredClone(data) } : structuredClone(data));
+    store.set(docPath, options?.merge ? { ...store.get(docPath), ...copyOf(data) } : copyOf(data));
   };
+  const updateWith = (docPath, args) => {
+    if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
+    if (args.length === 1) { write(docPath, args[0], { merge: true }); return; }
+    let data = store.get(docPath);
+    for (let index = 0; index < args.length; index += 2) data = setAt(data, segmentsOf(args[index]), args[index + 1]);
+    store.set(docPath, data);
+  };
+  const refsOf = (args) => args.filter((entry) => entry && typeof entry.path === 'string');
   function ref(docPath) {
     return {
       path: docPath,
       id: docPath.split('/').at(-1),
       get: async () => { fail(); return snapshotOf(docPath); },
       set: async (data, options) => write(docPath, data, options),
-      update: async (data) => {
-        if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
-        write(docPath, data, { merge: true });
-      },
+      update: async (...args) => updateWith(docPath, args),
       delete: async () => { store.delete(docPath); },
       collection: (name) => collection(`${docPath}/${name}`),
     };
@@ -218,9 +255,9 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   }
   const writer = (writes) => ({
     set: (entry, data, options) => { writes.push(() => write(entry.path, data, options)); return undefined; },
-    update: (entry, data) => {
+    update: (entry, ...args) => {
       if (!store.has(entry.path)) throw new Error(`NOT_FOUND ${entry.path}`);
-      writes.push(() => write(entry.path, data, { merge: true }));
+      writes.push(() => updateWith(entry.path, args));
     },
     create: (entry, data) => {
       if (store.has(entry.path)) throw new Error(`ALREADY_EXISTS ${entry.path}`);
@@ -231,7 +268,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   return {
     collection,
     doc: (docPath) => ref(docPath),
-    getAll: async (...refs) => { fail(); return refs.map((entry) => snapshotOf(entry.path)); },
+    getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
     batch: () => {
       const writes = [];
       const batch = writer(writes);
@@ -247,7 +284,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       const writes = [];
       const result = await fn({
         get: async (target) => (target.isQuery ? target.run() : (fail(), snapshotOf(target.path))),
-        getAll: async (...refs) => { fail(); return refs.map((entry) => snapshotOf(entry.path)); },
+        getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
         ...writer(writes),
       });
       writes.forEach((apply) => apply());

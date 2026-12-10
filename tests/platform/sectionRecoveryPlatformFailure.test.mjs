@@ -755,7 +755,8 @@ test('19. a held Recovery holds Classroom passback — and waking on it is what 
   // only — a Warm-Up column never reads "held" because the DOL is.
   assert.match(holdBlock, /if \(recoveryHold\.held\) \{\s*for \(const publicationDoc of publications\) \{\s*const publication = publicationDoc\.data\(\) \|\| \{\};\s*if \(publication\.gradePassbackEnabled === false \|\| !String\(publication\.courseId \|\| ""\)\) continue;/);
   const section = executableSource(readFileSync(new URL('../../functions/classroomSectionEntry.js', import.meta.url), 'utf8'));
-  const sectionSync = region(section, 'const syncSectionGradeToClassroom = onDocumentWritten(', '\n);\n', 'section passback');
+  // The trigger's handler runs under the district request wrapper (functions/lib/districtRequest.js), so its statement closes with "));".
+  const sectionSync = region(section, 'const syncSectionGradeToClassroom = onDocumentWritten(', '\n));\n', 'section passback');
   const sectionHoldAt = sectionSync.search(/recoveryPassbackHold\(\{/);
   assert.ok(sectionHoldAt > 0, 'the section trigger asks too');
   assert.match(sectionSync.slice(sectionHoldAt), /^recoveryPassbackHold\(\{[^;]*\}\);\s*if \(recoveryHold\.held\) \{[\s\S]*?status: "recovery-held"[\s\S]*?\n\s*continue;/);

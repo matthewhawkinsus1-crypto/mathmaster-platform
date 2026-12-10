@@ -1,0 +1,114 @@
+// THE PROOF THAT A WRAPPED MODULE BEHAVES EXACTLY AS BEFORE, shared by the
+// tests of each module put under functions/lib/districtRequest.js (the
+// lead's standard, 2026-12-10). How a module is run both ways:
+// tests/platform/helpers/wrappedFunctionsHarness.mjs.
+//
+// A module is described by a spec:
+//   file      the file under functions/
+//   fresh     load it afresh, both sides, for every case (a module that keeps
+//             state between calls)
+//   nowMs     the clock both sides see
+//   load      { realFieldValue, standIns } for the harness
+//   pick      which object holds the functions (default: the exports)
+
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+
+const require = createRequire(import.meta.url);
+const { ROOT_ADMIN_EMAIL } = require('../../../functions/shared/rolePolicyIdentity.cjs');
+
+export const CURRENT = resolveDistrictProfile().id;
+export const UNKNOWN = 'no-such-district';
+export const TEACHER = 'teacher@desotoisd.org';
+export const OTHER_TEACHER = 'other@desotoisd.org';
+
+const account = (role, email, extra = {}) => ({ uid: `${role}-${email}`, token: { role, email, email_verified: true, ...extra } });
+/** The nine callers every callable is run for, in this order. */
+export const CALLERS = Object.freeze({
+  'no sign-in': null,
+  student: account('student', 'student@desotoisd.org'),
+  'student, unknown district': account('student', 'student@desotoisd.org', { [DISTRICT_FIELD]: UNKNOWN }),
+  teacher: account('teacher', TEACHER),
+  'teacher, unknown district': account('teacher', TEACHER, { [DISTRICT_FIELD]: UNKNOWN }),
+  'teacher, this district': account('teacher', TEACHER, { [DISTRICT_FIELD]: CURRENT }),
+  'another teacher': account('teacher', OTHER_TEACHER),
+  'root administrator': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true }),
+  'root administrator, unknown district': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true, [DISTRICT_FIELD]: UNKNOWN }),
+});
+/** The uid a caller signs in with (a seed that names the teacher's uid uses it). */
+export const uidOf = (caller) => CALLERS[caller].uid;
+
+/** The database after a run: its own dump, or its store sorted by path. */
+export const dumpStore = (db) => (db.dump ? db.dump() : [...db.store].sort(([left], [right]) => left.localeCompare(right)));
+
+const load = (spec, wrapped) => {
+  const loaded = loadFunctionsModule(spec.file, { wrapped, ...spec.load });
+  return spec.pick ? spec.pick(loaded) : loaded;
+};
+/** The module, wrapped and as it was: loaded once, or afresh for every case. */
+export const modulesOf = (spec) => {
+  if (spec.fresh) return { wrapped: load(spec, true), unwrapped: load(spec, false) };
+  spec.modules ??= { wrapped: load(spec, true), unwrapped: load(spec, false) };
+  return spec.modules;
+};
+const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? outcome.failed.message}` : 'answered');
+
+/**
+ * One case, both sides; asserts they are identical and that the wrapped side
+ * ran as the request `expected` (the unwrapped side as none). Returns what the
+ * wrapped side did. `options.dump` replaces dumpStore; `options.extra` is read
+ * after each side's run (e.g. the calls a stand-in recorded) and compared too.
+ */
+export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
+  const modules = modulesOf(spec);
+  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z') };
+  const wrapped = await runOnce(modules.wrapped, name, input, options);
+  const wrappedExtra = extra ? extra() : null;
+  const unwrapped = await runOnce(modules.unwrapped, name, input, options);
+  const unwrappedExtra = extra ? extra() : null;
+  assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
+  if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
+  assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
+  assert.deepEqual(wrapped.logged, unwrapped.logged, `${where}: the same log lines`);
+  assert.deepEqual(wrappedExtra, unwrappedExtra, `${where}: the same calls outside the database`);
+  // The wrapper really ran: whatever the function did, it did as this request.
+  wrapped.requests.forEach((seen) => assert.deepEqual(seen, expected, `${where}: as a request of ${name}`));
+  unwrapped.requests.forEach((seen) => assert.equal(seen, null, `${where}: unwrapped, no request`));
+  return { ...wrapped, extra: wrappedExtra };
+};
+
+/** Whose request a callable's run is, for a caller. */
+export const callerRequest = (name, auth) => {
+  if (!auth) return { district: null, name, unknownDistrict: false };
+  return auth.token[DISTRICT_FIELD] === UNKNOWN ? { district: null, name, unknownDistrict: true } : { district: CURRENT, name, unknownDistrict: false };
+};
+
+/** Every input for every caller of a callable. Returns each case's outcome, for the test to pin. */
+export const proveIdentical = async (spec, name, inputs, setup, options = {}) => {
+  const outcomes = {};
+  for (const [label, data] of Object.entries(inputs)) {
+    for (const [caller, auth] of Object.entries(CALLERS)) {
+      const request = { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } };
+      // eslint-disable-next-line no-await-in-loop
+      outcomes[`${label}, ${caller}`] = outcomeOf(await compareCase(spec, name, request, setup, callerRequest(name, auth), `${name} ${label}, ${caller}`, options));
+    }
+  }
+  return outcomes;
+};
+
+export const LETTER = Object.freeze({
+  answered: 'A',
+  unauthenticated: 'U',
+  'permission-denied': 'P',
+  'invalid-argument': 'I',
+  'failed-precondition': 'F',
+  'not-found': 'N',
+  'resource-exhausted': 'R',
+  internal: 'X',
+});
+/** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS ('?' for anything else). */
+export const tableOf = (inputs, outcomes) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys(CALLERS).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));
