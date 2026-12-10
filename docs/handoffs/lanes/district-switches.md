@@ -133,9 +133,13 @@ On 2026-12-10 a message from the lead's session (session_01L3q7PSFDwqr47go616HEW
 
 ## Needs the owner
 
-- **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
-- **What a teacher in a district with no conduct form sees on the Discipline Tracker.** Chosen: the opening line is "Tap a violation as it happens. MathMaster saves the time.", the day's line is the count of violations alone, there is no "Send now", and a tap shows no status pill. Recommendation: keep; reword with the first such district. Nothing changes for the current district.
-- **Which outside AI services a district's privacy agreement must list.** Today: OpenAI (lesson build and question repair) and Google Gemini (Honors-depth repair). Recommendation: name both in the agreement template; the switch turns both off together.
+Answered on 2026-12-10: the owner accepted every recommendation on `docs/commercial/owner-decisions.md` (recorded in `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). For this lane's three questions:
+
+- **Wording for a district that declines AI assistance** (page item 28): **decided, keep the copy-only buttons** for now; revisit with the first district that declines AI. No code change.
+- **Which outside AI services a district's agreement must list** (page item 22): **decided, name both** OpenAI and Google Gemini. Still needs the lawyer to place it in the agreement. No code change.
+- **What a teacher in a district with no conduct form sees on the Discipline Tracker:** the choice stands as built (the opening line "Tap a violation as it happens. MathMaster saves the time.", the count alone, no "Send now", no status pill); the owner gives the final nod when the first such district arrives. Nothing changes for the current district.
+
+Still open for the owner: whether this lane takes on the two items under "Received, not started".
 
 ## For a successor
 
