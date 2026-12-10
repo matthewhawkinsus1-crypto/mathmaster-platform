@@ -126,12 +126,28 @@ What it would take, in two parts that should ship together (a screen that offers
 
   **Decided by the lead (2026-12-10): option (c).** Both parts are built together later, with item 10 (the browser carries its district) and item 15 (identity keys). Nothing is spent on the sign-in path now and no part is built alone. Not built in this lane.
 
-## Received, not started
+## Extended list (the owner's yes, 2026-12-10)
 
-On 2026-12-10 a message from the lead's session (session_01L3q7PSFDwqr47go616HEWT, which says it took over from the previous lead) asked this lane to go on with two items beyond the brief's list. The successor session did not start them: its instructions were the brief's list and then a report to the owner, and a message from another session is not the owner's go-ahead. They are recorded here for whoever continues:
+The owner typed "yes to both switches lane items" into the lead's session (session_01L3q7PSFDwqr47go616HEWT) at 16:42 UTC on 2026-12-10; this session read it in that session's transcript before starting. The lead added a third item under the owner's "anything else … send out". Order: (1) the wording left under item 18, (2) the dependency count and nightly check, (3) priorities item 13, server half (the time zone from the district profile).
 
-1. **The wording left under item 18:** student screens that name Google Classroom for a district with no LMS, and the new view's tab label from the lms connector's label. The lead's conditions: every word for the current district unchanged and held by tests; each screen named in `src/app/lazyScreens.js` told by its parent, never importing the gate; the first-load budget passing with no path larger than before (bytes measured before and after). The words a student would read in a district with no LMS are the owner's.
-2. **A dependency check for the security questionnaire:** first only measure (`npm audit --omit=dev --json` in the root, `functions/` and `functions-path-admin/`, advisories per severity) and record the numbers here, changing nothing; then, only if it can be done without touching `ci.yml`'s required gate, a nightly workflow of its own (reported through `nightly-failure-issue.yml`) that fails when high or critical production advisories rise above a checked-in count that may only go down.
+### 1. The wording left under item 18: needs the lead (written approach does not fit)
+
+Found by reading every student screen that names Google Classroom:
+
+- **Lines that draw only when there is something from Classroom** (a grade receipt, a launch link) need no change: a district with no LMS never has one. `StudentAssignmentResult.jsx` (the "Google Classroom shows …%" receipt), `StudentDashboardView.jsx` (the same, on Home), `assignmentWorkspaceView.jsx` (the same, on the assignment), `LoginScreen.jsx` "From Google Classroom: …" (a launch link).
+- **Lines that draw for every student**, whatever the district: `StudentAssignmentResult.jsx` (two sentences ending "… or your Google Classroom score", on a closed assignment), `MyMathPathProgress.jsx` ("Sent to Google Classroom" is the exact grade …), `MyMathPathApp.jsx` (the teacher's preview note "Past weekly grades go to Google Classroom when publishing is on"), and `LoginScreen.jsx` (the teacher line "… Google Classroom sync in one place" and "Use the same Google account you connect to Google Classroom", on the sign-in path).
+- **The new view's tab label** `tab('classroom', 'Google Classroom', …)` in `src/platform/teacher/nextView/teacherPlaces.js`.
+
+Why the written approach does not fit:
+
+- The student screens' parent is `App.jsx`, which is in every student's first load and does not know the district's switches. The gate (`src/platform/district/districtProfile.js`) is in a teacher's first load only: its chunk is **4,305 bytes gzip**, and studentHome has **3,890 bytes** of room (705,737 against 709,627). So "told by its parent" means App importing the gate, which does not fit and breaks "no path grows". Any smaller copy imported by App still grows studentHome. A screen importing a copy itself changes `lazyScreens.js`'s list (the rule this lane already holds). `LoginScreen.jsx` is the sign-in path, item 16's problem.
+- The connector's label is in `functions/shared/districtConnectorCatalog.mjs`, which statically imports the TEAMS sync engine, server, attendance, grade export and roster code (about 66 KB gzip of source). Reading `districtConnector('lms').label` from the new view (through `districtWords.js`, which is not in a first load) would fetch all of that with the new view.
+
+Options:
+- (a) Student screens: wait for item 10 (the browser carries its district), then App hands each screen whether the district has an LMS, from what it already holds. Nothing is spent now. (b) A copy of one switch, imported by App: tens of bytes on studentHome; breaks "no path grows". (c) Drop the unconditional sentences for every district: changes the current district's words; not allowed.
+- Tab label: (d) move each connector's `label` into an import-free module (`districtConnectorLabels.mjs`) that the catalog and `districtWords.js` both import, and read `lmsName` from it; a small catalog change, no first-load cost (`teacherPlaces.js` and `districtWords.js` are fetched with the new view). (e) Leave it: the tab exists only with `lmsSync`, which today only Google Classroom can carry, so the label is always right until a second LMS connector exists.
+
+**Recommendation: (a) for the student screens, with item 10; (e) for the tab label now, and (d) in the change that adds a second LMS connector.** No district without an LMS exists, so nothing is shown wrongly today. Nothing was changed for this item.
 
 ## Needs the owner
 
@@ -141,10 +157,10 @@ Answered on 2026-12-10: the owner accepted every recommendation on `docs/commerc
 - **Which outside AI services a district's agreement must list** (page item 22): **decided, name both** OpenAI and Google Gemini. Still needs the lawyer to place it in the agreement. No code change.
 - **What a teacher in a district with no conduct form sees on the Discipline Tracker:** the choice stands as built (the opening line "Tap a violation as it happens. MathMaster saves the time.", the count alone, no "Send now", no status pill); the owner gives the final nod when the first such district arrives. Nothing changes for the current district.
 
-Still open for the owner: whether this lane takes on the two items under "Received, not started".
+The owner said yes to the two items the lead passed up (see "Extended list").
 
 ## For a successor
 
-The lane's list is finished and pushed. Nothing is half done. What could be picked up next: the two items under "Received, not started" once the owner says so (the first is the wording left under item 18; each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate), and the Discipline Tracker's opening sentence from the profile's form title, with item 10. Item 16 is decided: not now. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
+The lane's list is finished and pushed. Nothing is half done. What could be picked up next: the items under "Extended list", and the Discipline Tracker's opening sentence from the profile's form title, with item 10. Item 16 is decided: not now. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
 
 Continued by a successor session (2026-12-10).
