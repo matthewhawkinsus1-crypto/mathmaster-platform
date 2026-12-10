@@ -106,6 +106,10 @@ test('the stamp decides from where a record is written: a district\'s top-level 
   assert.deepEqual(singletons, ['disciplineStatus', 'settings']);
   assert.equal(tenancyScopeOf('settings'), 'districtSettings');
   assert.equal(tenancyScopeOf('disciplineStatus'), 'district');
+  // A district's own record: its id is the district, so it carries no second copy of it.
+  assert.deepEqual(listed.filter((name) => COLLECTIONS_NOT_STAMPED[name] === 'record'), topLevel.filter((name) => tenancyScopeOf(name) === 'districtRecord').sort());
+  assert.deepEqual(listed.filter((name) => COLLECTIONS_NOT_STAMPED[name] === 'record'), ['districts']);
+  assert.deepEqual([...new Set(Object.values(COLLECTIONS_NOT_STAMPED))].sort(), ['platform', 'record', 'singleton']);
   notADistricts.forEach((name) => assert.ok(listed.includes(name), `${name} is not a district's and is not on the server's list`));
   listed.forEach((name) => assert.ok(topLevel.includes(name), `${name} is on the server's list and not in the inventory`));
 

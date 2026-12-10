@@ -288,6 +288,10 @@ test('a path that is not the district\'s is never deleted, whatever an export sa
     if (TENANCY_COLLECTIONS[name] === 'platform') {
       assert.match(problem, /platform collection/, name);
       assert.match(deep, /platform collection/, name);
+    } else if (TENANCY_COLLECTIONS[name] === 'districtRecord') {
+      // The districts' own records: a record that is not this district's is never deleted (this district's is below).
+      assert.match(problem, /another district's record/, name);
+      assert.match(deep, /another district's record/, name);
     } else {
       assert.deepEqual([problem, deep], [null, null], name);
     }

@@ -19,7 +19,7 @@ Related: [data-map.md](data-map.md) lists every kind of record the platform stor
 
 ## 2. What an export contains
 
-**Every record in every collection that belongs to a district.** Today that is 143 of the platform's 157 collections. They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
+**Every record in every collection that belongs to a district.** Today that is 145 of the platform's 159 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
 
 It also contains the district's own account record (its name, settings and feature switches).
 
