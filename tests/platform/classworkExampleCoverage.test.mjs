@@ -438,7 +438,9 @@ test('Pre-Flight\'s Check step draws the panel, a warning only for a new assignm
   const memo = region(modal, 'const classworkExamples = useMemo(', ');', 'the coverage memo');
   assert.match(memo, /classworkExampleCoverage\(\{ sections: preflightModel\.sections, lessonSupports: effectiveAssignmentV5\?\.lessonSupports \}\)/, 'judged on the runtime view students are given');
   const check = region(modal, 'const renderCheck = () => (', '\n  );\n', 'the Check step');
-  assert.match(check, /<ClassworkExampleCoveragePanel coverage=\{classworkExamples\} isNew=\{!isUpdateMode\} headingLevel=\{isNarrow \? 4 : 5\} \/>/);
+  // Its heading level belongs to the dialog's outline, and is held by accessibilityNamedControls.test.mjs ("the lesson
+  // review dialog starts at level 2 ..."); here, that it is drawn, with the coverage, as new only for a new assignment.
+  assert.match(check, /<ClassworkExampleCoveragePanel coverage=\{classworkExamples\} isNew=\{!isUpdateMode\} headingLevel=\{[^{}]+\} \/>/);
   assert.match(modal, /const isUpdateMode = reviewMode === 'update';/, 'an existing assignment is reviewed in update mode');
   // Never a readiness finding: neither the model, the blockers nor the
   // publish path reads it.
