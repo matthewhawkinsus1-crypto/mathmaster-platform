@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead, who chose (b) and (c); item 4 (what each advisory means) is written; item 5 (the scheduled jobs design) is in progress.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is written up for the lead, who chose (b) and (c); item 4 (what each advisory means) is written; item 5 (the scheduled jobs design) is written.
 
 ## How to verify
 
@@ -190,6 +190,10 @@ Options:
 ### 4. What each advisory means (written)
 
 `docs/security/dependency-advisories-2026-12-10.md`: each critical and high advisory, how it comes in, whether its code runs in production (the browser build searched; the server libraries read for where they load each package, and our code searched for the calls that reach it), the fixing version (each checked as published) and the kind of change. In short: nothing flagged reaches a browser. On the server, `@grpc/grpc-js` runs and the request layer (`body-parser`, `proxy-addr`) probably does; every server fix is a patch inside the parent's range, a change to the lock file only. The web app's only route to zero is a major `firebase` 13 upgrade, which the document advises against doing for the questionnaire. Nothing was upgraded.
+
+### 5. The scheduled jobs with more than one district (written)
+
+`docs/plans/2026-12-10-scheduled-jobs-per-district-design.md`: the fourteen jobs, each with its schedule, zone, what it does, what it walks and the switch it checks. With a second district in another zone, nine are right as they are (they act on stored moments in time); six ask a feature switch with no caller, which answers only for the current district; four depend on the district's clock (Weekly Path week keys, the discipline form's period windows, the TEAMS window, the checkpoint finalizer's period ends). Recommendation: a per-district pass inside the request context for every job (A), and for the four local-time jobs an interval in UTC with a "due in this district's local time" check (C); never a job per district (B). About 182,500 runs a month against 179,000 today, whatever the number of districts. Includes what must not change for the current district, a whole-year schedule proof, questions for the lead and what stays the owner's.
 
 ## Needs the owner
 
