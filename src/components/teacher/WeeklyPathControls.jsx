@@ -108,7 +108,7 @@ export default function WeeklyPathControls({
   if (!activeClass) {
     return (
       <section style={panel}>
-        <h3 style={heading}>Weekly Path</h3>
+        <h3 aria-level={2} style={heading}>Weekly Path</h3>
         <p style={note}>Create a class first. Weekly goals are set per class, because one section&apos;s week is not another&apos;s.</p>
       </section>
     );
@@ -117,7 +117,7 @@ export default function WeeklyPathControls({
   return (
     <div style={{ textAlign: 'left' }}>
       <section style={panel}>
-        <h3 style={heading}>Weekly Path goal</h3>
+        <h3 aria-level={2} style={heading}>Weekly Path goal</h3>
         <p style={note}>
           Students have a weekly Path without this screen. Change something here only when this
           section needs it — the defaults are {WEEKLY_GOAL.REGULAR_DEFAULT} sessions a week for a
@@ -240,7 +240,7 @@ export default function WeeklyPathControls({
       </section>
 
       <section style={panel}>
-        <h3 style={heading}>This week</h3>
+        <h3 aria-level={2} style={heading}>This week</h3>
         <p style={note}>
           Completion and academic profile are separate columns on purpose. A student can be
           above level and still not doing the work, and a student can be doing every session

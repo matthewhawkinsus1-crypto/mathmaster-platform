@@ -325,7 +325,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       <section style={{ ...card, background: runtimeError || (runtimeStatus?.release && runtimeStatus.release !== PATH_WEB_RELEASE) ? 'var(--mm-warning-bg)' : 'var(--mm-surface-tint)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
-            <h3 style={{ margin: 0 }}>Path deployment status</h3>
+            <h3 aria-level={2} style={{ margin: 0 }}>Path deployment status</h3>
             <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
               Web release: <strong>{PATH_WEB_RELEASE}</strong> · Server release: <strong>{runtimeStatus?.release || 'not verified'}</strong>
             </p>
@@ -354,7 +354,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       </section>
 
       <section style={card}>
-        <h3 style={{ margin: 0 }}>Accommodation delivery by tool</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Accommodation delivery by tool</h3>
         <p style={{ margin: '6px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
           Which authorized supports each Path interaction can actually deliver. This is worked out from the tool
           contracts and the solution-review builder, not from a per-tool setting — a support a tool cannot honour
@@ -424,7 +424,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       </section>
 
       <section style={{ ...card, background: 'var(--mm-surface-tint)' }}>
-        <h3 style={{ margin: 0 }}>What coverage means now</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>What coverage means now</h3>
         <p style={{ margin: '7px 0 0', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6, maxWidth: 820 }}>
           <strong>Teacher assignments do not create, remove, or map My Math Path coverage.</strong> The source of truth is:
           the canonical Texas standards registry → the secure <code>pathQuestionBank</code> → the same server issuer/grader that prepares a student question.
@@ -438,7 +438,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
 
 
       <section style={{ ...card, background: !assessmentCoverageAudit.known ? 'var(--mm-warning-bg)' : assessmentCoverageAudit.rows.length ? 'var(--mm-warning-subtle)' : assessmentCoverageAudit.gaps?.length ? 'var(--mm-warning-bg)' : 'var(--mm-success-bg)' }}>
-        <h3 style={{ margin: 0 }}>Assessment publication coverage</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Assessment publication coverage</h3>
         <p style={{ margin: '6px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 820 }}>
           Crosswalk relevance and published practice are checked separately. A student only gets an assessment launch when both agree.
           A hard mismatch means authored bank content disagrees with publication or mapping. Crosswalk-only relationships are tracked separately and do not fail the release.
@@ -489,7 +489,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       <section style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div>
-            <h3 style={{ margin: 0 }}>My Math Path content coverage</h3>
+            <h3 aria-level={2} style={{ margin: 0 }}>My Math Path content coverage</h3>
             <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
               A standard counts as covered only when the secure question bank holds a question the server can both issue
               and grade. Matching the TEKS is not enough — a question whose tool has no server grader cannot teach anyone,
@@ -537,7 +537,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       <PathReleaseV2Panel />
 
       <section style={card}>
-        <h3 style={{ margin: 0 }}>Activate built-in Path content</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Activate built-in Path content</h3>
         <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
           Assessment frameworks keep their own release-safe refreshes. ASVAB and the coordinated Digital SAT / ACT /
           TSIA2 release are intentionally independent so one refresh cannot overwrite another framework. Every package
@@ -703,7 +703,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       </section>
 
       <section style={card}>
-        <h3 style={{ margin: 0 }}>Why won’t this skill start?</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Why won’t this skill start?</h3>
         <p style={{ margin: '6px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 820 }}>
           Diagnose one standard against the live secure bank. This shows how many documents match, how many the production
           issuer can grade, which question types/tools are being rejected, and whether the stored coverage report is stale.
@@ -763,7 +763,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
 
       {!loading && !index && (
         <section style={{ ...card, background: 'var(--mm-warning-bg)', borderColor: '#f9ab00' }}>
-          <h3 style={{ margin: 0, color: 'var(--mm-warning-text)' }}>Coverage has never been computed for this course</h3>
+          <h3 aria-level={2} style={{ margin: 0, color: 'var(--mm-warning-text)' }}>Coverage has never been computed for this course</h3>
           <p style={{ margin: '8px 0 0', color: 'var(--mm-warning-text)', lineHeight: 1.55 }}>
             Until it is, My Math Path treats every standard as unavailable rather than guessing. Press
             <strong> Recompute from bank</strong> above.
@@ -818,7 +818,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       {index && (
         <section style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-            <h3 style={{ margin: 0 }}>By standard</h3>
+            <h3 aria-level={2} style={{ margin: 0 }}>By standard</h3>
             <label style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)', display: 'flex', gap: 6, alignItems: 'center' }}>
               <input type="checkbox" checked={onlyGaps} onChange={(event) => setOnlyGaps(event.target.checked)} />
               Show only unfinished standards

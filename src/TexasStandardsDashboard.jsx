@@ -337,7 +337,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
           </label>
         )}
         {(view === 'registry' || view === 'pathway') && (
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search TEKS…" style={{ minWidth: '220px', padding: '7px 9px', borderRadius: '7px', border: '1px solid var(--mm-border)' }} />
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search TEKS…" aria-label="Search TEKS" style={{ minWidth: '220px', padding: '7px 9px', borderRadius: '7px', border: '1px solid var(--mm-border)' }} />
         )}
       </div>
 
