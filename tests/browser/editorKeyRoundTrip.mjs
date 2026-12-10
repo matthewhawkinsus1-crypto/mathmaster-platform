@@ -4,6 +4,10 @@
 //   node_modules/.bin/vite --host 127.0.0.1 --port 5199 --strictPort &
 //   node tests/browser/editorKeyRoundTrip.mjs              # AUDIT_ORIGIN to point elsewhere
 //   node tests/browser/editorKeyRoundTrip.mjs --write      # record the result
+//   node tests/browser/editorKeyRoundTrip.mjs --match '^log|log_' --write
+//                                       # type and re-record only the keys matching
+//                                       # the pattern; every other entry, and the
+//                                       # probes, stay as recorded
 //
 // WHY (TS05). A secure Test kept expression and equation answers in a plain
 // text box: the editor submits MathLive's LaTeX, not the typed characters, and
@@ -61,6 +65,8 @@ const PROFILES = new Set(['expression', 'equation']);
 const write = process.argv.includes('--write');
 const limitIndex = process.argv.indexOf('--limit');
 const limit = limitIndex >= 0 ? Number(process.argv[limitIndex + 1]) || 0 : 0;
+const matchIndex = process.argv.indexOf('--match');
+const match = matchIndex >= 0 ? new RegExp(process.argv[matchIndex + 1]) : null;
 
 // --- the keys --------------------------------------------------------------------
 
@@ -104,7 +110,8 @@ for (const file of seedFiles()) {
     }
   }
 }
-const selected = limit ? keys.slice(0, limit) : keys;
+const matching = match ? keys.filter((entry) => match.test(entry.key)) : keys;
+const selected = limit ? matching.slice(0, limit) : matching;
 console.log(`Typing ${selected.length} expression and equation keys into a real math editor, two ways each\n`);
 
 /*
@@ -367,9 +374,10 @@ for (const [index, entry] of selected.entries()) {
 }
 
 // The probes, typed straight through, character by character.
+// A run of matching keys only (--match) leaves them out.
 const probes = [];
 await page.evaluate((profile) => window.__mmSetProfile(profile), 'expression');
-for (const typed of PROBES) {
+for (const typed of match ? [] : PROBES) {
   let serialized = '';
   for (let attempt = 0; attempt < 3 && !serialized; attempt += 1) serialized = await typeKey([{ type: 'raw', text: typed }]);
   probes.push({ typed, serialized });
@@ -406,7 +414,25 @@ if (write) {
     .filter((result) => result.serialized !== result.key.replace(/\s+/g, ''))
     .map((result) => ({ key: result.key, profile: result.profile, variant: result.variant, serialized: result.serialized, grading: ownGrading(result) }));
   const mathliveVersion = JSON.parse(readFileSync(path.join(repo, 'node_modules/mathlive/package.json'), 'utf8')).version;
-  const header = {
+  // --match: only the matching keys were typed. Their entries are replaced
+  // where they stood; every other entry and the probes stay as recorded, and
+  // the header says which keys were typed again, when.
+  const recorded = match ? JSON.parse(readFileSync(RESULT, 'utf8')) : null;
+  if (recorded) {
+    const fresh = new Map(entries.map((entry) => [JSON.stringify([entry.key, entry.profile, entry.variant]), entry]));
+    const merged = recorded.entries.flatMap((entry) => {
+      if (!match.test(entry.key)) return [entry];
+      const id = JSON.stringify([entry.key, entry.profile, entry.variant]);
+      const replacement = fresh.get(id);
+      fresh.delete(id);
+      return replacement ? [replacement] : [];
+    });
+    entries.splice(0, entries.length, ...merged, ...fresh.values());
+  }
+  const header = recorded ? {
+    ...Object.fromEntries(Object.entries(recorded).filter(([name]) => name !== 'entries')),
+    rerecorded: [...(recorded.rerecorded || []), { match: match.source, at: new Date().toISOString(), mathlive: mathliveVersion, keysTyped: selected.length, spellingsTyped: results.length }],
+  } : {
     note: 'What the real math editor held for each expression and equation key a secure Test can issue (tests/browser/editorKeyRoundTrip.mjs --write). Keys whose editor spelling is their own text are left out.',
     generatedAt: new Date().toISOString(),
     mathlive: mathliveVersion,

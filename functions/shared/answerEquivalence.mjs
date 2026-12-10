@@ -100,10 +100,16 @@ export const typedAsEditorSpelling = (value) => (typeof value === 'string' && TY
  *                   only content is a subscript with no base is that
  *                   subscript, shown as log₂ all the same.
  *
+ *   \sqrt[]{x}      the ⁿ√ key's root with its index box left empty, or
+ *   \sqrt[2]{x}     given the index 2 (secure Tests offer ⁿ√ where an item's
+ *                   math has a root, #756): the square root √x, which was
+ *                   refused against sqrt(x).
+ *
  * All go before the shorthand is expanded, so `\log_{2}` is unbraced like
  * every one-character subscript.
  */
 const withoutEditorBookkeeping = (value) => value
+  .replace(/\\sqrt\s*\[\s*(?:\\placeholder\s*\{\s*\}|\{\s*(?:2\s*)?\}|2)?\s*\]/g, '\\sqrt')
   .replace(/\\middle\s*(?:\{([^{}]*)\}|(?=\S))/g, (match, delimiter = '') => delimiter)
   .replace(/_\{\s*\}/g, '')
   .replace(/_\{\s*_(?:\{([^{}]*)\}|([^{}\s\\]))\s*\}/g, (match, braced = '', single = '') => `_{${braced || single}}`);
@@ -195,6 +201,11 @@ export const normalizeStructuralMathLive = (value) => expandLatexShorthand(witho
   // its logₐ key writes too. Unbraced, LaTeX would read base 1 then a 0, a
   // reading nobody means, and the two never met (TS05).
   .replace(/(?<![A-Za-z\\])log_(\d{2,})(?=\s*\()/g, 'log_{$1}')
+  // ...and log base 10 is the common log: log_10(100) = 2 is the log(100) = 2
+  // a key is written with, and the other way round (Algebra II's log families,
+  // where a student may name the base the key leaves out). Only before its
+  // argument's bracket, as above.
+  .replace(/(?<![A-Za-z\\])log_\{\s*10\s*\}(?=\s*\()/g, 'log')
   // These commands classify a delimiter; they do not change the delimiter's
   // mathematical endpoint semantics.  Remove only the command (and an
   // optional empty group), never its following delimiter.

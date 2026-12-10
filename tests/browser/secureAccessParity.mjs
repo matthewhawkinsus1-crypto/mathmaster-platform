@@ -187,13 +187,20 @@ const TRIALS = [
   // so the root is left with the arrow, as a student sees they must.
   mixed('orderedPair', [{ type: '(1-' }, '√', { type: '2' }, OUT, { type: ',5-2' }, '√', { type: '2' }, OUT, { type: ')' }], [QUADRATIC_FORMULA_PAIR]),
   mixed('inequality', [{ type: '0' }, '≤', { type: 'h' }, 'and', { type: 'h' }, '≤', { type: '12' }], ['0<=h and h<=12'], null, H_PROMPT),
-  // A typed subscript or denominator keeps what follows until the caret is
-  // moved out, as on practice: the student sees the caret there and presses →.
-  // A typed log base sits in a subscript inside a subscript (\\log_{_{}2}):
-  // the caret leaves it in two presses.
+  // A typed log base or subscript ends where the text says it does
+  // (typedSubscriptEntry.js): typed straight through, log_2(32)=5 is log₂(32)
+  // = 5, log(100)=2 the common log, P_0(1.05)^t is P₀(1.05)ᵗ and a_(n-1)+3
+  // is a₍ₙ₋₁₎ + 3. A student who leaves the base with → as before still
+  // builds the same answer.
+  mixed('equation', [{ type: 'log_2(32)=5' }], ['log_2(32)=5']),
+  mixed('equation', [{ type: 'log(100)=2' }], ['log(100)=2', 'log_10(100)=2']),
+  mixed('equation', [{ type: 'L=10log_10(I/3)' }], ['L=10log_10(I/3)']),
   mixed('equation', [{ type: 'log_2' }, { press: 'ArrowRight' }, { press: 'ArrowRight' }, { type: '(32)=5' }], ['log_2(32)=5']),
+  mixed('equation', [{ type: 'P=P_0(1.05)^t' }], ['P=P_0(1.05)^t'], null, { prompt: 'Write the explicit model $P(t)$.' }),
+  mixed('equation', [{ type: 'a_n=a_(n-1)+3' }], ['a_n=a_(n-1)+3']),
+  // A typed denominator keeps what follows until the caret is moved out, as
+  // on practice: the student sees the caret there and presses →.
   mixed('expression', [{ type: '2A/h' }, { press: 'ArrowRight' }, { type: '-b_2' }], ['2A/h-b_2']),
-  mixed('equation', [{ type: 'P=P_0' }, { press: 'ArrowRight' }, { type: '(1.05)^t' }], ['P=P_0(1.05)^t'], null, { prompt: 'Write the explicit model $P(t)$.' }),
 ];
 
 // Answers whose value, if anything on the page showed it, would be an
