@@ -3,8 +3,9 @@
 // A coverage report, not yet a gate: every deployed function
 // (scripts/lib/functionsInventory.mjs), its kind, and whether its handler is
 // wrapped, found by READING THE CODE (comments are not code) as the stamping
-// test reads it. Today none is: the count is fixed at 0, so the change that
-// starts wrapping functions has to move it on purpose.
+// test reads it. Which are wrapped is fixed, by name (WRAPPED): the change
+// that wraps more has to name them, on purpose. A wrapped function must give
+// the wrapper its own name: its reads are counted under that name.
 //
 // A function of a kind is wrapped only by the wrapper for that kind:
 // callable → withCallerDistrict, document trigger → withRecordDistrict,
@@ -23,8 +24,15 @@ import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** The wrapped count, fixed. Raising it is the deliberate act of wrapping functions. */
-export const WRAPPED_TODAY = 0;
+/**
+ * The functions that run under the wrapper, by name, fixed. Adding to it is
+ * the deliberate act of wrapping functions (the lead's order: smallest module
+ * first, one module per commit).
+ */
+export const WRAPPED = Object.freeze([
+  // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
+  'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
+]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
 // Two files declare functions outside the domain modules the helper reads; read them the same way.
@@ -47,18 +55,25 @@ const declarationOf = (name) => {
   }
 };
 
-/** Whether a declaration's handler runs under the wrapper for its kind; the wrapper's name, or null. */
-export const wrapperIn = (declaration, kind) => {
+/**
+ * Whether a declaration's handler runs under the wrapper for its kind; the
+ * wrapper's name, or null. With `name`, the wrapper must be given that name.
+ */
+export const wrapperIn = (declaration, kind, name = null) => {
   const code = executableSource(declaration);
   const used = Object.values(KINDS).filter(Boolean).filter((wrapper) => new RegExp(`\\b${wrapper}\\s*\\(`).test(code));
   if (!used.length) return null;
   if (used.length > 1 || used[0] !== KINDS[kind]) throw new Error(`a ${kind} function wrapped with ${used.join(', ')}: it takes ${KINDS[kind] ?? 'no wrapper'}`);
+  if (name !== null) {
+    const given = code.match(new RegExp(`\\b${used[0]}\\s*\\(\\s*["'\`]([^"'\`]*)["'\`]`))?.[1];
+    if (given !== name) throw new Error(`${name} is wrapped under the name ${given === undefined ? '(not a plain string)' : `"${given}"`}: give the wrapper its own name`);
+  }
   return used[0];
 };
 
-const coverage = () => listDeployableFunctions().functions.map((entry) => ({ name: entry.name, kind: entry.trigger, wrapper: wrapperIn(declarationOf(entry.name), entry.trigger) }));
+const coverage = () => listDeployableFunctions().functions.map((entry) => ({ name: entry.name, kind: entry.trigger, wrapper: wrapperIn(declarationOf(entry.name), entry.trigger, entry.name) }));
 
-test('every deployed function, its kind, and whether it runs under the request wrapper: today 0 of 267', () => {
+test('every deployed function, its kind, and whether it runs under the request wrapper, by name', () => {
   const report = coverage();
   const byKind = {};
   report.forEach(({ kind, wrapper }) => {
@@ -67,12 +82,12 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 0 },
+    callable: { functions: 242, wrapped: 7 },
     event: { functions: 8, wrapped: 0 },
     schedule: { functions: 14, wrapped: 0 },
     https: { functions: 3, wrapped: 0 },
   });
-  assert.equal(report.filter(({ wrapper }) => wrapper).length, WRAPPED_TODAY, 'the wrapped count moved: change WRAPPED_TODAY on purpose, in the change that wraps');
+  assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
 });
 
 test('the report sees a wrapped function, of each kind, and is not fooled by a comment or the wrong wrapper', () => {
@@ -85,6 +100,10 @@ test('the report sees a wrapped function, of each kind, and is not fooled by a c
   assert.equal(wrapperIn(scheduled, 'schedule'), 'withEachDistrict');
   assert.equal(wrapperIn(commented, 'callable'), null, 'a wrapper named in a comment is not a wrapper');
   assert.throws(() => wrapperIn(callable, 'event'), /a event function wrapped with withCallerDistrict: it takes withRecordDistrict/);
+  // Given its own name, or refused: its reads would be counted under another's.
+  assert.equal(wrapperIn(callable, 'callable', 'madeUp'), 'withCallerDistrict');
+  assert.throws(() => wrapperIn(callable, 'callable', 'somethingElse'), /somethingElse is wrapped under the name "madeUp"/);
+  assert.throws(() => wrapperIn(callable.replace('"madeUp"', 'NAME'), 'callable', 'madeUp'), /not a plain string/);
   // And read through the same path as the real functions: a module declaring one wrapped function.
   const source = executableSource(`const x = 1;\n${callable}\nconst y = 2;\n`);
   assert.equal(wrapperIn(topLevelDeclaration(source, 'exports.madeUp'), 'callable'), 'withCallerDistrict');

@@ -1,6 +1,7 @@
 // THE REQUEST WRAPPER (functions/lib/districtRequest.js; the server
-// enforcement design, step 1, second half). Applied to nothing: these tests
-// wrap made-up handlers only.
+// enforcement design, step 1, second half). These tests wrap made-up
+// handlers; the real functions under it are proven unchanged by
+// tests/platform/districtWrappedFunctions.test.mjs.
 //
 //   - each wrapper settles with the handler's own result, or rejects with the
 //     handler's very error object;
@@ -10,7 +11,7 @@
 //     not have runs the handler, flagged, with district null;
 //   - a scheduled job runs once per district in turn, and a failure in one
 //     does not skip the next; with one district, nothing is caught or logged;
-//   - nothing under functions/ requires it yet.
+//   - only the named modules require it.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -188,7 +189,10 @@ test('two requests at once are kept apart; a nested call keeps the outer request
   assert.deepEqual([one.inner, two.inner], [who('district-a', 'one'), who('district-b', 'two')], 'the nested call kept the outer request');
 });
 
-test('APPLIED TO NOTHING: no file under functions/ requires the wrapper or calls a wrapper', () => {
+/** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
+const WRAPPING_MODULES = ['functions/parentNoticeFunctions.js'];
+
+test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];
   const walk = (directory) => {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -202,7 +206,7 @@ test('APPLIED TO NOTHING: no file under functions/ requires the wrapper or calls
     }
   };
   walk(path.join(repoRoot, 'functions'));
-  assert.deepEqual(found, [], 'wrapping a function is a later step, the lead\'s decision');
+  assert.deepEqual(found.sort(), [...WRAPPING_MODULES].sort(), 'wrapping more is the lead\'s order, one module per commit');
   // And it does not install the guard.
   assert.doesNotMatch(executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/districtRequest.js'), 'utf8')), /installDistrictGuard/);
 });
