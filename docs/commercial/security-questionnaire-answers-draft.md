@@ -51,12 +51,12 @@
 | ID | Question | Answer | Evidence / note |
 | --- | --- | --- | --- |
 | HLAP-01 | Supports permission levels (role-based access) for end users? | **Yes.** Student, teacher, administrator, set only by the server. | `docs/authentication.md`; `firestore.rules:9-27` |
-| HLAP-02 | Additional controls for privileged users? | **Partially.** The administrator is checked by claim and by a server-side identity pin, and its actions are audited. There is no enforced multi-factor or hardware key yet. | `functions/functionsCommon.js:546-558`; decision Q1 |
+| HLAP-02 | Additional controls for privileged users? | **Partially.** The administrator is checked by claim and by a server-side identity pin, and its actions are audited. There is no enforced multi-factor or hardware key yet. | `functions/functionsCommon.js:547-559`; decision Q1 |
 | HLAP-03 | Can employees access protected data remotely? | **Yes.** The administrator account can reach all data from any signed-in browser; there is no office network. | Q4 plans time-limited, logged access. |
-| HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:633` |
+| HLAP-04 | Is an audit log of access maintained? | **Partially.** Administrator actions and several kinds of change are logged. Ordinary reads (a teacher opening a student's record) are not logged by the application. | `writeAdminAudit`, `functions/functionsCommon.js:649` |
 | HLAP-05 | Willing to share system and data-flow diagrams? | **Yes.** | `docs/commercial/subprocessors-and-data-flows.md`; a drawn diagram is not made yet. |
 | HLAP-06 | Tested for input validation, with appropriate error messages? | **Yes.** Rules validate the shape of what a browser may write; server functions validate their inputs; errors shown to users carry no internal detail. | `firestore.rules`; `tests/rules/` |
-| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed in three layers (a label on every record and sign-in, a server guard, a database-rules check behind a switch); only the record label is built, and it is switched off. It is not enforced. | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
+| HLAP-07 | Is district data segmented from other organisations' data, demonstrably? | **No (not yet needed, not yet built).** One district uses the platform. Separation by district is designed in three layers (a label on every record and sign-in, a server guard, a database-rules check behind a switch); the record and sign-in labels are built and switched off; the rest is designed. It is not enforced. | `docs/plans/2026-12-07-district-tenancy-design.md`; decision Q2 |
 | HLAP-08 | A quality multi-tenant environment with good reporting? | **Planned.** | as above |
 
 ### Authentication, authorization and accounting
@@ -195,7 +195,7 @@
 | Do you sell or rent student data, or use it for advertising? | **No.** There is no advertising or tracking code in the product. | script output `docs/commercial/generated/outbound-services.md` |
 | Is data shared with third parties? | Stored only with Google (Firebase). Passed, at a teacher's request, to systems the district already uses (Google Classroom, the district gradebook, the district messaging system, the district's own form). | data-flows document |
 | A published privacy policy? | **No.** | |
-| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion tools are built and tested but have never been used on the live system; deleting sign-in accounts and stored files is not built. | `functions/accountsFunctions.js:2619`; decision Q11 |
+| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion tools are built and tested but have never been used on the live system; deleting sign-in accounts and stored files is not built. | `functions/accountsFunctions.js:2634`; decision Q11 |
 | Can parents see or correct their child's data? | Through the district, which can see and change it. No parent accounts exist. | |
 | A named privacy officer? | **No. OWNER.** | |
 | A breach notification process? | **Draft** (72 hours to the district). | incident response draft |

@@ -31,7 +31,7 @@
 
 **G4. Switch on the district label on every sign-in.**
 - What it does: each new sign-in carries the person's district. Nobody is signed out; nothing visible changes.
-- The lead recommends: yes, when asked. Undo: switch it off; labels already given are then ignored.
+- Built and switched off today. The lead recommends: yes, when asked. Undo: switch it off; labels already given are then ignored.
 - If no: the server and the database rules cannot check a person's district.
 
 **G5. Run the one-time pass that labels existing accounts.**

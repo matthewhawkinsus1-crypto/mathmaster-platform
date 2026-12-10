@@ -20,7 +20,7 @@
 
 **What is not there yet (stated plainly)**
 
-1. **District separation is not enforced.** The platform serves one district. Keeping districts apart is designed in three layers, none switched on: (1) a district label on every record (built, switched off, `functions/shared/districtTenancy.mjs:53`) and on every sign-in (designed); (2) a server guard that first only counts records from the wrong district or with no district, then refuses them (designed); (3) a district check in the database rules behind a switch (designed). The record that describes each district is already locked to server code only (`firestore.rules:2593-2596`). Designs: `docs/plans/2026-12-10-district-*-design.md`. Until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
+1. **District separation is not enforced.** The platform serves one district. Keeping districts apart is designed in three layers, none switched on: (1) a district label on every record (built, switched off, `functions/shared/districtTenancy.mjs:53`) and on every sign-in (built, switched off, `functions/shared/districtTenancy.mjs:60`; every sign-in now goes through one function, `functions/lib/districtClaims.js`); (2) a server guard that first only counts records from the wrong district or with no district, then refuses them (designed); (3) a district check in the database rules behind a switch (designed). The record that describes each district is already locked to server code only (`firestore.rules:2593-2596`). Designs: `docs/plans/2026-12-10-district-*-design.md`. Until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
 2. **The one all-powerful administrator account belongs to a customer district's Google Workspace**, not to the company (decision Q1, with the owner).
 3. **No multi-factor requirement of the platform's own.** Sign-in with Google inherits whatever the district's Google Workspace enforces; the platform does not check it.
 4. **No independent security test** (penetration test) and no SOC 2 report.
@@ -62,7 +62,7 @@ Authorization comes from four claims on the signed-in person's token: `role` (te
 Two layers enforce them:
 
 1. **Database rules** (`firestore.rules`, about 2,600 lines), which Google applies to every read and write from a browser.
-2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:487-583`), and then any narrower condition (for example that the teacher teaches this student).
+2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:488-584`), and then any narrower condition (for example that the teacher teaches this student).
 
 | Data | Student | Teacher | Administrator |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 7. What is logged and audited
 
-- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:633-643`). Server-only; a browser cannot read or alter it.
+- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:649-659`). Server-only; a browser cannot read or alter it.
 - **Other records kept:** each AI authoring call (who, when, size, outcome; never the text), assignment deletions and repairs, merged student accounts, contacts with families, and changes to a student's learning path.
 - **Server logs** go to Google Cloud Logging. The code avoids putting assignment content or AI prompts in logs. Some log lines carry a student id for diagnosis. Log retention is Google's default unless changed in the console (**not recorded in the repository**).
 - **Not there:** a log of every sign-in that a district can view; sign-in events are in Firebase's own records, not in a district-facing report. A district's own view of its audit log is planned with district administration.
@@ -115,14 +115,14 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 9. Deleting and exporting
 
-- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`).
+- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2634`).
 - **A whole district's export and deletion:** Built on 2026-12-10 as tools an operator runs, **never yet used on the live system**: `scripts/export-district-data.mjs` (reads only; one file per collection, with a manifest of counts and checksums) and `scripts/purge-district-data.mjs` (deletes; writes a deletion certificate). Both are dry runs unless told otherwise, and both are tested against a local test database (`npm run test:district-export-purge:emulator`). With one district they treat every record as that district's and say so in the manifest (`scripts/lib/districtExport.mjs:21-26`); a second district needs the district label on every record first. **Deleting sign-in accounts and stored files is not built.** Decision Q11 (export on request, deletion after contract end) is the owner's; the waiting period is `owner-decisions.md` question 9.
 
 ## 10. Known gaps, in order of importance
 
 | # | Gap | Why it matters | Status |
 | --- | --- | --- | --- |
-| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed in three layers (label, server guard counting first, rules behind a switch); the label is built and switched off; the rest is designed, not built. No second district before it is enforced and tested (Q2). |
+| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed in three layers (label, server guard counting first, rules behind a switch); the labels on records and on sign-ins are built and switched off; the rest is designed, not built. No second district before it is enforced and tested (Q2). |
 | 2 | Administrator is one account in a customer's Google Workspace | That district's IT can reset or suspend it; with two districts it is a path between customers. | Owner's decision Q1: a company-owned account with a hardware key. |
 | 3 | Standing staff access | The administrator can read all students. | Q4: one district at a time, logged, time-limited. Planned. |
 | 4 | Backups unstated | Recovery and deletion promises depend on it. | Owner to switch on and record. |
