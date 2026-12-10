@@ -80,7 +80,7 @@ test('TC04: deleting an assignment deletes the class sittings recorded for it, f
   assert.match(cleanup, /return snapshot\.docs\.map\(\(sittingSnapshot\) => sittingSnapshot\.ref\);/);
   // Called from one place: the delete branch of manageAssignmentLifecycle, which only deletes them.
   assert.equal(server.split('classSittingRefsOf(').length - 1, 2, 'its definition and one call');
-  const lifecycle = region(server, 'exports.manageAssignmentLifecycle = onCall(', '\n});\n', 'manageAssignmentLifecycle');
+  const lifecycle = region(server, 'exports.manageAssignmentLifecycle = onCall(', '\n}));\n', 'manageAssignmentLifecycle');
   const deleteBranch = lifecycle.slice(lifecycle.indexOf('const writes = [];'));
   assert.match(deleteBranch, /const sittingRefs = await classSittingRefsOf\(db, ref\.id\);\s*sittingRefs\.forEach\(\(sittingRef\) => writes\.push\(\(batch\) => batch\.delete\(sittingRef\)\)\);/);
   // Before the assignment itself goes, like the rest of the scaffolding: a failed group leaves

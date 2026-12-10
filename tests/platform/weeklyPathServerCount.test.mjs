@@ -172,7 +172,7 @@ test('the server reads the class\'s settings by class id, then period, and the s
 
 test('resolveWeeklyPathGoalSnapshot freezes a new week with the server\'s facts, and returns a frozen one as it is', () => {
   const index = executableSource(functionsBackendSource());
-  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n});', 'the freeze callable');
+  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n}));', 'the freeze callable');
   const existing = callable.indexOf('if (frozen.exists) return { success: true, goal: frozen.data() };');
   // The proposal rides along only so a short one can be checked against the
   // server's own plan (weeklyPathShortWeek.test.mjs).

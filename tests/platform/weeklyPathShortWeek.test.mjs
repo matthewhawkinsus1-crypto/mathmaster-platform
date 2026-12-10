@@ -410,7 +410,7 @@ test('the planner travels with the functions bundle and never forks', async () =
 
 test('resolveWeeklyPathGoalSnapshot hands the proposal to the server\'s facts, and plans only a short one', () => {
   const index = executableSource(functionsBackendSource());
-  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n});', 'the freeze callable');
+  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n}));', 'the freeze callable');
   assert.match(callable, /await loadWeeklyFreezeInputs\(\{[^}]*\bgoal: request\.data\?\.goal \|\| \{\}/);
   const inputs = executableSource(read('functions/lib/weeklyPathFreezeInputs.js'));
   assert.match(inputs, /const plannedSessions = !shortWeekReason && proposedCount > 0 && proposedCount < requestedSessions\s*\? await loadServerPlannedSessions\(/);

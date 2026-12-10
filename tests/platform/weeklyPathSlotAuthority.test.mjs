@@ -380,7 +380,7 @@ test('resolveWeeklyPathGoalSnapshot freezes with the server clock', () => {
   const index = executableSource(functionsBackendSource());
   const wrapper = region(index, 'async function sanitizeWeeklyPathGoalProposal(', '\n}\n', 'the server freeze');
   assert.match(wrapper, /slotAuthority\.freezeWeeklyPathGoalProposal\(goal, \{[^}]*\bnow: Date\.now\(\),/);
-  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n});', 'the freeze callable');
+  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n}));', 'the freeze callable');
   assert.ok(callable.indexOf('await sanitizeWeeklyPathGoalProposal(') < callable.indexOf('db.runTransaction('), 'the week is checked before any snapshot is read or written');
 });
 

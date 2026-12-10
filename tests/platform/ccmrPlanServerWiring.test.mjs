@@ -19,7 +19,7 @@ const admin = require('../../functions/lib/admin.js');
 const index = functionsBackendSource();
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 
-const callable = executableSource(region(index, 'exports.setMyCcmrPlan = onCall(', '\n}));', 'setMyCcmrPlan'));
+const callable = executableSource(region(index, 'exports.setMyCcmrPlan = onCall(', '\n})));', 'setMyCcmrPlan'));
 
 test('setMyCcmrPlan is a student-only callable that validates with the shared rule before reading anything', () => {
   const requireAt = callable.indexOf('requireStudent(request)');
