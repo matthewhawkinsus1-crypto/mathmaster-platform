@@ -364,15 +364,15 @@ test('the contrast reader gives the ratios WCAG gives', () => {
 
 test('in the dark theme the Complex Plane Lab draws its blue and purple values light enough to read', () => {
   const source = read('src/tools/complexPlane/ComplexPlaneLab.jsx');
-  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
-  assert.ok(map, 'the two colours and what the dark theme draws them as');
-  assert.deepEqual([map[1], map[3]], ['#1a73e8', '#8a3ffc'], 'the blue and the purple, and no other');
+  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
+  assert.ok(map, 'the four colours and what the dark theme draws them as');
+  assert.deepEqual([map[1], map[3], map[5], map[7]], ['#1a73e8', '#8a3ffc', '#d93025', '#137333'], 'the blue, the purple, the red and the green: every colour the lab draws a value in');
   // Against every dark surface the readout can sit on (tokens.css, the dark theme's block).
   const tokens = readFileSync(path.join(repo, 'src/theme/tokens.css'), 'utf8');
   const dark = tokens.slice(tokens.indexOf(":root[data-theme='dark']"));
   const surfaces = ['--mm-page-bg', '--mm-surface', '--mm-surface-sunken', '--mm-surface-muted'].map((name) => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(dark)?.[1]);
   assert.ok(surfaces.every(Boolean), 'the dark surfaces are read');
-  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]]]) {
+  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]], [map[5], map[6]], [map[7], map[8]]]) {
     for (const surface of surfaces) {
       assert.ok(contrast(to, surface) >= 4.5, `${to} (for ${from}) on ${surface}: ${contrast(to, surface).toFixed(2)}:1, under 4.5:1`);
     }
