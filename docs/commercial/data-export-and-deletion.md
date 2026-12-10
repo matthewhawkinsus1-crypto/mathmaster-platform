@@ -121,7 +121,11 @@ Every command **does nothing** until `--execute` is added. Run it without first 
    ```
    node scripts/verify-district-export.mjs /secure/exports/DISTRICT-2027-06-30
    ```
-4. Hand the folder to the district's named contact by an agreed secure route (section 8, decision 3). Do not email it.
+4. Hand it to the district's named contact (decided 2026-12-10, section 8, decision 3):
+   - pack the folder as an **encrypted archive** with a strong password;
+   - upload it to a **place the district controls** (their own secure file transfer), never a place of ours they are given a link to;
+   - give the password **by phone**, to the named contact, never in writing alongside the archive;
+   - **never email** the archive or the password.
 5. Delete your own copy once the district confirms receipt, unless this export is the one a deletion will be run against (part B).
 
 (Leave out `--assume-single-district` once records carry their district.)
@@ -132,12 +136,12 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 2. **Export and verify**, as in part A, steps 1 to 3.
 3. **Hand the export to the district** and get their confirmation that they have it and can read it.
 4. **Wait** until the waiting period in the district's record has passed.
-5. **See what the deletion would do.** This reads only the export folder and touches no database.
+5. **See what the deletion would do.** This reads only the export folder and touches no database. A **second person reads this dry run** before step 6 (decided 2026-12-10, section 8, decision 5).
    ```
    node scripts/purge-district-data.mjs --district DISTRICT --assume-single-district \
      --export /secure/exports/DISTRICT-2027-06-30
    ```
-6. **Delete.** There is no undo.
+6. **Delete.** There is no undo. Only **you or the one person you have named** runs this step; `--operator` records who.
    ```
    node scripts/purge-district-data.mjs --district DISTRICT --assume-single-district \
      --export /secure/exports/DISTRICT-2027-06-30 \
@@ -155,7 +159,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 
 - Never run `--execute` on the live database for practice. Use the emulator (`npm run test:district-export-purge:emulator` runs the whole sequence on made-up data).
 - An export folder is a complete copy of student records. Keep it only on an encrypted disk, never in a shared drive, a chat, or the project's code repository.
-- Two people for a deletion: one runs it, one reads the dry run and the certificate.
+- Two people for a deletion: you or your one named person runs it; a second person reads the dry run first and the certificate after.
 
 ---
 
@@ -177,7 +181,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 | --- | --- | --- | --- |
 | 1 | **How long do database backups live?** First find out what is on today: in the Google Cloud console, Firestore, "Disaster recovery" shows whether scheduled backups and point-in-time recovery are enabled and for how long. | A backup still holds a deleted district's data. With no stated lifetime, a deletion promise is quietly broken (strategy document, section 10). | Daily backups kept **14 days**, point-in-time recovery on (it keeps 7 days). State "backups expire within 30 days" in agreements. Also confirm server log retention is 30 days. |
 | 2 | **The waiting period, and what "within 60 days" means.** The decision log proposes "deleted within 60 days of contract end". The district record's default waiting period is also 60 days, and the tool will not delete before the waiting period has passed. Those two cannot both hold: a deletion that may not start before day 60 cannot finish by day 60, and backups add to it. | The promise must be one the tool allows us to keep. | Set the waiting period to **30 days** (time for the district to ask for anything back), delete on day 30, backups gone by day 60. The agreement then says: deleted from live systems within 30 days, from backups within 60. It is one number in the district's record; no rebuild either way. |
-| 3 | **How an export is delivered to a district.** | It is every student's records in one folder. | An encrypted archive, uploaded to a location the district controls (their own secure file transfer), with the password given by phone. Never email. |
+| 3 | **How an export is delivered to a district.** **Decided 2026-12-10:** an encrypted archive to a place the district controls, password by phone, never email (section 6, part A, step 4). | It is every student's records in one folder. | As decided. |
 | 4 | **Use the sign-in account and stored-file deletion step?** Built dry-run and unexecuted, so that yes costs nothing more and no costs nothing. | Without it, section 6 step B8 is done by hand in the Google console, and the certificate cannot vouch for it. Today it can only match an account or a file to a district through the district's export: an account whose record is not in the export is left, and listed. | Yes, before the first contract can end, run by the same person as the record purge. |
-| 5 | **Who may run a deletion.** | It is irreversible. | You, or one named person, with a second person reading the dry run first. The tool records the name. |
+| 5 | **Who may run a deletion.** **Decided 2026-12-10:** you or one named person, with a second person reading the dry run (section 6, part B, steps 5 and 6). | It is irreversible. | As decided. The tool records the name. |
 | 6 | **Counsel's review** of section 7 and the periods (already listed as Q11). | The wording is a legal matter. | Before the first signature. |
