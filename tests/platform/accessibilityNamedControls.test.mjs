@@ -345,6 +345,49 @@ test('on a phone the sign-in screen keeps its level-1 heading for a screen reade
   assert.doesNotMatch(brand, /<(button|a|input|select|textarea)\b|tabIndex/, 'and no control, so a panel nobody sees adds no Tab stop');
 });
 
+// The Complex Plane Lab's readouts were the only WCAG failure the sweep still found: in the dark theme its blue (3.7:1)
+// and purple (3.3:1) value labels were under the 4.5:1 text needs. The owner said yes (2026-12-10) to the theme's own
+// lighter blue and purple in the dark theme only, arrows and points with them.
+const contrast = (a, b) => {
+  const lum = (hex) => {
+    const [r, g, b2] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('the contrast reader gives the ratios WCAG gives', () => {
+  assert.equal(Math.round(contrast('#000000', '#ffffff') * 10) / 10, 21);
+  assert.equal(Math.round(contrast('#1a73e8', '#ffffff') * 100) / 100, 4.51);
+});
+
+test('in the dark theme the Complex Plane Lab draws its blue and purple values light enough to read', () => {
+  const source = read('src/tools/complexPlane/ComplexPlaneLab.jsx');
+  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
+  assert.ok(map, 'the two colours and what the dark theme draws them as');
+  assert.deepEqual([map[1], map[3]], ['#1a73e8', '#8a3ffc'], 'the blue and the purple, and no other');
+  // Against every dark surface the readout can sit on (tokens.css, the dark theme's block).
+  const tokens = readFileSync(path.join(repo, 'src/theme/tokens.css'), 'utf8');
+  const dark = tokens.slice(tokens.indexOf(":root[data-theme='dark']"));
+  const surfaces = ['--mm-page-bg', '--mm-surface', '--mm-surface-sunken', '--mm-surface-muted'].map((name) => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(dark)?.[1]);
+  assert.ok(surfaces.every(Boolean), 'the dark surfaces are read');
+  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]]]) {
+    for (const surface of surfaces) {
+      assert.ok(contrast(to, surface) >= 4.5, `${to} (for ${from}) on ${surface}: ${contrast(to, surface).toFixed(2)}:1, under 4.5:1`);
+    }
+  }
+  // Only the dark theme changes them; the light theme keeps its own.
+  assert.match(source, /export const planeColor = \(color, theme\) => \(theme === 'dark' && DARK_PLANE_COLORS\[color\]\) \|\| color;/);
+  // One colour for a value's readout, its point and its arrow, so they still match.
+  const visual = region(source, 'function ComplexVisual(', '\n}\n', 'the plane and its readouts');
+  assert.match(visual, /color: planeColor\(item\.color \|\| \[[^\]]+\]\[index % 4\], theme\),/);
+  assert.match(visual, /fill: item\.color/, 'the point');
+  assert.match(visual, /stroke=\{item\.color\}/, 'the arrow');
+  assert.match(visual, /style=\{\{ color: item\.color, fontWeight: 800 \}\}/, 'the readout');
+  assert.match(visual, /const theme = usePageTheme\(\);/, 'and the theme followed as it changes');
+});
+
 // ------------------------------------------------------------- 5. the new teacher view
 const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
 const PHONE = '(max-width: 760px)';
