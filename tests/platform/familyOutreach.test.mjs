@@ -16,7 +16,9 @@ import {
 // The names added by the review of #759 are read off the module, so that on
 // code without one a test fails by itself (not the whole file on its import).
 import * as outreach from '../../functions/shared/familyOutreach.mjs';
-import { DEFAULT_DISTRICT_OUTREACH, districtOutreachForScreen, districtOutreachProfile } from '../../functions/shared/familyOutreachDistrict.mjs';
+import { DEFAULT_DISTRICT_OUTREACH, districtOutreachForScreen, districtOutreachProfile, outreachChoicesFromDistrict } from '../../functions/shared/familyOutreachDistrict.mjs';
+import { PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { districtConnector } from '../../functions/shared/districtConnectorCatalog.mjs';
 import { DISCIPLINE_TIME_ZONE } from '../../functions/shared/disciplineTracker.mjs';
 import { NOTHING_TO_SHOW } from '../../functions/shared/myTeamsGrades.mjs';
 import { planTeamsMoves } from '../../functions/shared/myTeamsMoves.mjs';
@@ -487,4 +489,70 @@ test('a district\'s profile changes the wording and the limits, and a SchoolStat
   assert.doesNotMatch(contact(district).notes, /The words that went/);
   assert.deepEqual(contact(district).authorizedTeacherEmails, ['t@example.org']);
   assert.equal(contact(district).method, 'email');
+});
+
+// A DISTRICT IS DESCRIBED ONCE (priorities item 5d): what its district profile
+// already says is read from it, not kept again in the outreach table.
+test('the outreach table\'s own defaults are the platform\'s, and the current district\'s outreach profile is exactly what it was', () => {
+  // The four things both describe: held equal, so the table cannot drift from the profile's defaults.
+  assert.equal(DEFAULT_DISTRICT_OUTREACH.timeZone, PLATFORM_DEFAULT_PROFILE.settings.timeZone);
+  assert.equal(DEFAULT_DISTRICT_OUTREACH.gradebook.passing, PLATFORM_DEFAULT_PROFILE.settings.passingScore);
+  assert.equal(DEFAULT_DISTRICT_OUTREACH.gradebook.familyName, PLATFORM_DEFAULT_PROFILE.settings.familyGradebookName);
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.familyGradebookName, 'the gradebook', 'what a family has always been told');
+  // The current district, read from its district profile as the server reads it: nothing it sees changes.
+  const current = resolveDistrictProfile();
+  const fromProfile = districtOutreachProfile(outreachChoicesFromDistrict(current, { messagingLabel: districtConnector('messaging', current).label }));
+  // (The one thing the table no longer says for itself is the name of the district's messaging system.)
+  const named = { ...DEFAULT_DISTRICT_OUTREACH, channels: { ...DEFAULT_DISTRICT_OUTREACH.channels, text: { ...DEFAULT_DISTRICT_OUTREACH.channels.text, label: 'Text (SchoolStatus)' } } };
+  assert.deepEqual(fromProfile, named);
+  assert.equal(DEFAULT_DISTRICT_OUTREACH.channels.text.label, 'Text', 'the table names no district\'s system');
+  // What the screen is sent for the current district, in full: as it has been since "Message a family" shipped.
+  assert.deepEqual(districtOutreachForScreen(fromProfile), {
+    channels: [
+      { id: 'text', label: 'Text (SchoolStatus)', maxLength: 480 },
+      { id: 'email', label: 'Email (Outlook)', maxLength: 1500, composeUrl: 'https://outlook.office.com/mail/deeplink/compose', subjectMaxLength: 150 },
+    ],
+    purposes: ['plan', 'missingWork', 'goodNews', 'note'],
+    timeZone: 'America/Chicago',
+    passing: 70,
+    batchMax: 40,
+  });
+});
+
+test('another district\'s time zone, passing grade, word for the gradebook and messaging system reach its family messages from its district profile', () => {
+  const north = buildDistrictProfile('north-district', {
+    messaging: { adapter: 'schoolstatus' },
+    settings: { timeZone: 'America/New_York', passingScore: 60, familyGradebookName: 'Family Access' },
+    features: { familyMessaging: true },
+  });
+  const profile = districtOutreachProfile(outreachChoicesFromDistrict(north, { messagingLabel: 'ParentLink' }));
+  assert.equal(profile.timeZone, 'America/New_York');
+  assert.deepEqual(profile.gradebook, { familyName: 'Family Access', passing: 60 });
+  assert.deepEqual([profile.channels.text.enabled, profile.channels.text.label], [true, 'Text (ParentLink)']);
+  assert.equal(districtOutreachForScreen(profile).passing, 60);
+  // Everything the district profile does not describe stays the outreach table's own.
+  const { timeZone: _zone, gradebook: _gradebook, channels, ...rest } = profile;
+  const { timeZone: _z, gradebook: _g, channels: defaultChannels, ...defaultRest } = DEFAULT_DISTRICT_OUTREACH;
+  assert.deepEqual(rest, defaultRest);
+  assert.deepEqual(channels.email, defaultChannels.email);
+  assert.deepEqual({ ...channels.text, label: 'Text' }, defaultChannels.text);
+  // The family is told the district's word, in an email (a text is too short to name it).
+  const body = jordanDraft(planWith(move()), { profile, channel: 'email' }).body;
+  assert.match(body, /grade in Family Access is/);
+  assert.doesNotMatch(body, /the gradebook/);
+  assert.match(jordanDraft(planWith(move()), { channel: 'email' }).body, /grade in the gradebook is/, 'the current district\'s families read what they always have');
+
+  // A district with no family messaging system: email only, and no system's name anywhere.
+  const plain = buildDistrictProfile('plain-district', {});
+  const without = districtOutreachProfile(outreachChoicesFromDistrict(plain, { messagingLabel: 'No family messaging connector' }));
+  assert.equal(without.channels.text.enabled, false);
+  assert.equal(without.channels.text.label, 'Text', 'a channel that does not exist is given no system\'s name');
+  assert.deepEqual(districtOutreachForScreen(without).channels.map((channel) => channel.id), ['email']);
+  assert.deepEqual([without.timeZone, without.gradebook.passing, without.gradebook.familyName], [DEFAULT_DISTRICT_OUTREACH.timeZone, 70, 'the gradebook']);
+  // The switch as the server finds it wins over the profile's own (a test stands in a district that way).
+  assert.equal(districtOutreachProfile(outreachChoicesFromDistrict(north, { textChannel: false })).channels.text.enabled, false);
+  assert.equal(districtOutreachProfile(outreachChoicesFromDistrict(plain, { textChannel: true })).channels.text.enabled, true);
+  // Nothing to read (a malformed profile): the platform's choices, never a throw.
+  assert.deepEqual(districtOutreachProfile(outreachChoicesFromDistrict(null, { textChannel: true })), DEFAULT_DISTRICT_OUTREACH);
+  assert.deepEqual(districtOutreachProfile({}), DEFAULT_DISTRICT_OUTREACH);
 });

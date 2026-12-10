@@ -55,6 +55,10 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
   assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
   assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district keeps the platform\'s time zone');
+  // What a family is told the gradebook is: the words "Message a family" has always used (familyOutreach.test.mjs ties the two).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.familyGradebookName, 'the gradebook');
+  assert.match(problemsOf({ settings: { familyGradebookName: '' } }).join(' '), /familyGradebookName must be text/);
+  assert.deepEqual(problemsOf({ settings: { familyGradebookName: 'Family Access' } }), []);
   // A district's own conduct form: none by default (the tracker then posts
   // nowhere). The current district has one, and it is the only setting it
   // overrides (disciplineTracker.test.mjs pins it to what the program held).

@@ -498,3 +498,33 @@ test('nothing in "Message a family" sends, grades or writes outside its three co
   assert.doesNotMatch(source, /fetch\(|nodemailer|sendMail|https?:\/\//);
   assert.doesNotMatch(source, /collection\("(teamsSync\w*|assignments|gradeTransfer\w*)"\)/);
 });
+
+// A DISTRICT IS DESCRIBED ONCE (priorities item 5d): the server builds the
+// outreach profile from the district's own profile.
+test('open: the district\'s choices come from its district profile', async () => {
+  const { buildDistrictProfile, resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
+  const { DEFAULT_DISTRICT_OUTREACH, districtOutreachForScreen } = await import('../../functions/shared/familyOutreachDistrict.mjs');
+  const db = school();
+  // The current district: what the screen has always been sent.
+  const current = await lib.openOutreach({ db, teacherEmail: TEACHER, nowMs: at('09:10') });
+  assert.deepEqual(current.district, { ...districtOutreachForScreen(DEFAULT_DISTRICT_OUTREACH), channels: current.district.channels });
+  // The text channel carries the name of the district's messaging system, from its connector.
+  assert.deepEqual(current.district.channels.map((channel) => [channel.id, channel.label, channel.maxLength]), [['text', 'Text (SchoolStatus)', 480], ['email', 'Email (Outlook)', 1500]]);
+  assert.deepEqual([current.district.timeZone, current.district.passing], [resolveDistrictProfile().settings.timeZone, resolveDistrictProfile().settings.passingScore]);
+  // Another district, stood in for the one the server serves.
+  const north = buildDistrictProfile('north-district', {
+    messaging: { adapter: 'schoolstatus' },
+    settings: { timeZone: 'America/New_York', passingScore: 60, familyGradebookName: 'Family Access' },
+    features: { familyMessaging: true },
+  });
+  const restore = lib.standInDistrictProfileForTest(north);
+  try {
+    const opened = await lib.openOutreach({ db, teacherEmail: TEACHER, nowMs: at('09:10') });
+    assert.deepEqual([opened.district.timeZone, opened.district.passing], ['America/New_York', 60]);
+    assert.deepEqual(opened.district.channels.map((channel) => [channel.id, channel.label]), [['text', 'Text (SchoolStatus)'], ['email', 'Email (Outlook)']]);
+  } finally {
+    restore();
+  }
+  // The stand-in ends: the current district's again.
+  assert.equal((await lib.openOutreach({ db, teacherEmail: TEACHER, nowMs: at('09:10') })).district.timeZone, DEFAULT_DISTRICT_OUTREACH.timeZone);
+});
