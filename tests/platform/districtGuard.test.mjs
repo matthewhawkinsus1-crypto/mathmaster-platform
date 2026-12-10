@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -275,21 +276,49 @@ test('its classify is the writers\' own rule, and its field is the district fiel
   assert.equal(guard.DISTRICT_FIELD, DISTRICT_FIELD);
 });
 
-test('NOTHING LOADS IT YET: no file under functions/ requires the guard', () => {
-  const found = [];
-  const walk = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) walk(full);
-      // The request wrapper requires it, and is itself required by nothing (tests/platform/districtRequest.test.mjs).
-      else if (/\.(c?js|mjs)$/.test(entry.name) && ![path.join(repoRoot, 'functions/lib/districtGuard.js'), path.join(repoRoot, 'functions/lib/districtRequest.js')].includes(full)) {
-        if (/districtGuard/.test(fs.readFileSync(full, 'utf8'))) found.push(path.relative(repoRoot, full));
-      }
-    }
-  };
-  walk(path.join(repoRoot, 'functions'));
-  assert.deepEqual(found, [], 'the guard is attached by a later step, the lead\'s decision');
+// LOADED, NEVER INSTALLED. Since the first functions were wrapped
+// (functions/lib/districtRequest.js), the guard MODULE is loaded at start by
+// the wrapper, and only by it: that creates its AsyncLocalStorage and patches
+// nothing. Attaching it to the database library is installDistrictGuard, and
+// nothing under functions/ calls it.
+const codeFilesUnder = (directory, found = []) => {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) codeFilesUnder(full, found);
+    else if (/\.(c?js|mjs)$/.test(entry.name)) found.push(full);
+  }
+  return found;
+};
+
+test('LOADED, NEVER INSTALLED: only the request wrapper requires the guard, and nothing under functions/ calls installDistrictGuard', () => {
+  const requiring = [];
+  const installing = [];
+  for (const full of codeFilesUnder(path.join(repoRoot, 'functions'))) {
+    if (full === path.join(repoRoot, 'functions/lib/districtGuard.js')) continue;
+    // Code only: a comment may name either.
+    const code = executableSource(fs.readFileSync(full, 'utf8'));
+    if (/districtGuard/.test(code)) requiring.push(path.relative(repoRoot, full));
+    if (/installDistrictGuard/.test(code)) installing.push(path.relative(repoRoot, full));
+  }
+  assert.deepEqual(requiring, ['functions/lib/districtRequest.js'], 'the wrapper alone loads it');
+  assert.deepEqual(installing, [], 'attaching the guard is a later step, the lead\'s decision');
+});
+
+test('LOADED, NEVER INSTALLED: loading the guard and the wrapper changes nothing in the database library', () => {
+  const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+  const library = functionsRequire('@google-cloud/firestore');
+  const aggregate = new library.Firestore({ projectId: 'demo-not-used' }).collection('x').count().constructor;
+  const classes = { Firestore: library.Firestore, Query: library.Query, Transaction: library.Transaction, WriteBatch: library.WriteBatch, AggregateQuery: aggregate };
+  const methods = () => Object.fromEntries(Object.entries(classes).flatMap(([name, Class]) => Object.getOwnPropertyNames(Class.prototype).map((key) => [`${name}.${key}`, Object.getOwnPropertyDescriptor(Class.prototype, key).value ?? Object.getOwnPropertyDescriptor(Class.prototype, key).get])));
+  const before = methods();
+  for (const file of ['functions/lib/districtGuard.js', 'functions/lib/districtRequest.js']) delete functionsRequire.cache[path.join(repoRoot, file)];
+  functionsRequire('./lib/districtRequest.js');
+  const after = methods();
+  assert.deepEqual(Object.keys(after), Object.keys(before));
+  for (const key of Object.keys(before)) assert.equal(after[key], before[key], `${key} is the library's own`);
+  // The methods the guard WOULD replace are among those compared.
+  for (const key of ['Firestore.getAll', 'Query.get', 'Transaction.get', 'Transaction.getAll', 'WriteBatch.set', 'WriteBatch.update', 'WriteBatch.create', 'WriteBatch.delete', 'AggregateQuery._getResponse']) assert.ok(key in before, key);
 });
 
 test('an aggregate query is counted once per run, by collection, its result never looked at', async () => {

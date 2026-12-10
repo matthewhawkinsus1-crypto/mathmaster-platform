@@ -1,20 +1,20 @@
 # Accessibility sweep: before and after
 
-Before: 2026-12-10 at `03cf4b9f`. After: 2026-12-10 at `7366e4c7` (every fix committed, and the lead branch merged in at `f6ae2342`), a fresh full run.
-An earlier "After" run at `288d78eb` was taken before the last fix; this one replaces it.
+Before: 2026-12-10 at `03cf4b9f`. After: 2026-12-10 at `188ca25f` (every fix committed, the owner-approved ones included; the lead branch merged in at
+`c3d53962`), a fresh full run. Earlier "After" runs at `288d78eb` and `7366e4c7` are replaced by it.
 
 |  | Before: places / sightings | After: places / sightings |
 | --- | --- | --- |
 | Scenes read | 172 of 172 | 172 of 172 |
-| WCAG (axe) | 1 / 2 | 1 / 2 |
+| WCAG (axe) | 1 / 2 | 0 / 0 |
 | Keyboard (Tab walk) | 74 / 174 | 1 / 1 |
-| Advice | 75 / 216 | 22 / 78 |
+| Advice | 75 / 216 | 9 / 34 |
 
 ## WCAG rules
 
 | Rule | Before (places) | After (places) | Change |
 | --- | --- | --- | --- |
-| `color-contrast` | 1 | 1 | same |
+| `color-contrast` | 1 | 0 | -1 (the owner's yes) |
 
 ## Keyboard rules
 
@@ -26,16 +26,16 @@ An earlier "After" run at `288d78eb` was taken before the last fix; this one rep
 
 | Rule | Before (places) | After (places) | Change |
 | --- | --- | --- | --- |
-| `aria-allowed-role` | 3 | 3 | same |
+| `aria-allowed-role` | 3 | 3 | same (needs a tag change a CI check depends on) |
 | `empty-table-header` | 9 | 0 | -9 |
-| `heading-order` | 14 | 4 | -10 |
-| `landmark-complementary-is-top-level` | 2 | 2 | same |
+| `heading-order` | 14 | 0 | -14 |
+| `landmark-complementary-is-top-level` | 2 | 0 | -2 |
 | `landmark-main-is-top-level` | 1 | 0 | -1 (the keyboard-sweep test page's own wrapper, now excluded by name) |
-| `landmark-no-duplicate-banner` | 3 | 3 | same |
+| `landmark-no-duplicate-banner` | 3 | 0 | -3 |
 | `landmark-no-duplicate-main` | 1 | 0 | -1 (the same test page) |
-| `landmark-unique` | 3 | 2 | -1 (the same test page) |
-| `page-has-heading-one` | 34 | 3 | -31 |
-| `region` | 5 | 5 | same |
+| `landmark-unique` | 3 | 0 | -3 (one the test page's; two fixed) |
+| `page-has-heading-one` | 34 | 1 | -33 (left: the student's Assignments, completed section, on a phone) |
+| `region` | 5 | 5 | same (needs a new wrapper element) |
 
 ## New in the second run (WCAG and keyboard)
 
@@ -59,7 +59,7 @@ No screen reader was used. "Given to a screen reader" means Chromium's accessibi
 | K2 | 2.4.1 | teacher, new view: the first Tab stop is a "skip to main content" link, and the next Tab after it is inside the main content | pass | first stop "Skip to main content"; after the link, Tab lands on "Algebra I — Period 1 7:00 AM" (in main) |
 | K3 | 2.1.1 / 2.4.2 / 2.4.3 | a student moves between pages by keyboard; each page has its own title; the current page is marked; focus is not dropped | pass | Assignments: 4 Tab(s), Enter; title "Assignments – MathMaster"; aria-current on "Assignments"; focus on "My Assignments" \|\| Grades: 11 Tab(s), Enter; title "Grades – MathMaster"; aria-current on "Grades"; focus on "My Grades" \|\| My Math Path: 17 Tab(s), Enter; title "My Math Path – MathMaster"; aria-current on "My Math Path"; focus on "My Math Path" |
 | K4 | 2.1.1 / 4.1.2 | the math answer box is reached by Tab and has a name | pass | 23 Tab(s); named "Slope" |
-| K4 | 2.1.1 | type an answer and press Submit with the keyboard | pass | typed -4, 9 Tab(s) to "Submit — uses 1 of 3 tries", Enter |
+| K4 | 2.1.1 | type an answer and press Submit with the keyboard | pass | typed -4, 8 Tab(s) to "Submit — uses 1 of 3 tries", Enter |
 | K4 | 4.1.3 | the result is announced without moving focus (a live region changed) | pass | status: "Not quite. You have 3 tries left.Focus on: Slope.See a similar problem worked" |
 | K4 | 2.4.3 | focus is not lost when the answer is checked | pass | focus on "Submit — uses 1 of 3 tries" (button) |
 | K5 | 2.1.2 / 2.4.3 / 4.1.2 | teacher, classic view: Find: named, takes focus, holds Tab and Shift+Tab, closes on Escape, returns focus | pass | name "Find a student, class, assignment or sta"; aria-modal=true; focus on open: inside; 25 Tabs: stay inside; 25 Shift+Tabs: stay inside; Escape: closes; focus after closing: back on the opener |
