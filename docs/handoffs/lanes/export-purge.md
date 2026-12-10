@@ -154,3 +154,5 @@ Full reasoning in `docs/commercial/data-export-and-deletion.md`, section 8. One 
 4. **Build the sign-in account and stored-file deletion step?** Recommend: yes, before the first contract can end.
 5. **Who may run a deletion.** Recommend: the owner or one named person, with a second person reading the dry run.
 6. **Counsel's review** of the suggested agreement wording (already Q11).
+
+HANDOVER READY
