@@ -49,13 +49,14 @@ export default function TeacherTopBar({
       const menu = menuRef.current;
       if (!menu?.open) return;
       if (event.type === 'keydown' && event.key !== 'Escape') return;
-      if (event.type === 'pointerdown' && menu.contains(event.target)) return;
+      // Tab out of the open menu closes it too: left open, it lay over the controls focus had moved on to.
+      if (event.type !== 'keydown' && menu.contains(event.target)) return;
       menu.open = false;
       if (event.type === 'keydown') menu.querySelector('summary')?.focus();
     };
-    window.addEventListener('keydown', close);
-    window.addEventListener('pointerdown', close);
-    return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', close); };
+    const events = ['keydown', 'pointerdown', 'focusin'];
+    events.forEach((name) => window.addEventListener(name, close));
+    return () => events.forEach((name) => window.removeEventListener(name, close));
   }, []);
 
   return (

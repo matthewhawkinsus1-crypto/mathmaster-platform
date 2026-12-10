@@ -282,6 +282,7 @@ export default function AssignmentLibrary({
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           placeholder="Search title or folder"
+          aria-label="Search title or folder"
           style={{ flex: '1 1 220px', padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: '8px' }}
         />
         <select value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Sort library assignments" style={{ padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}><option value="title">Sort: Title</option><option value="due">Sort: Due date</option><option value="status">Sort: Status</option></select>

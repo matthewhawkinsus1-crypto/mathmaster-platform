@@ -482,6 +482,7 @@ export default function StudentSupportDashboard({
             onChange={(event) => setNoteText(event.target.value)}
             maxLength={1200}
             placeholder="What did you observe or do?"
+            aria-label="Teacher note: what did you observe or do?"
             style={{ width: '100%', minHeight: 72, resize: 'vertical', padding: 9, border: '1px solid var(--mm-border)', borderRadius: 7, boxSizing: 'border-box', font: 'inherit' }}
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

@@ -103,7 +103,7 @@ export default function WeeklyPathExplainer({
   if (!built) {
     return (
       <section style={panel}>
-        <h3 style={heading}>Weekly Path</h3>
+        <h3 aria-level={2} style={heading}>Weekly Path</h3>
         <p style={note}>Start a simulated student to see how a week is put together for them.</p>
       </section>
     );
@@ -116,7 +116,7 @@ export default function WeeklyPathExplainer({
   return (
     <div style={{ textAlign: 'left' }}>
       <section style={panel}>
-        <h3 style={heading}>How this week was built</h3>
+        <h3 aria-level={2} style={heading}>How this week was built</h3>
         <p style={note}>
           Every value below is produced by the same functions the student&apos;s own Path runs.
           Nothing here is a demonstration of the engine — it <em>is</em> the engine, over a
