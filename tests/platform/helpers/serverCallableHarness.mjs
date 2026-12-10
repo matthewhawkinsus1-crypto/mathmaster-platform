@@ -27,6 +27,7 @@ const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
+const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -348,8 +349,8 @@ export const callableSource = (name) => withoutDistrictStamp(callableSourceAsWri
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
-  'isAuthorizedTeacher', 'assignClaims', 'readStudentRosterPresence', 'resolveCanonicalStudentId',
-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster',
+  'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'resolveCanonicalStudentId',
+  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];
 
 /**
@@ -363,6 +364,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     HttpsError,
     authLib,
     districtStampFor,
+    signInClaimsFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
     getAuth: () => auth,
@@ -406,7 +408,8 @@ export const fakeAdminAuth = () => {
     claims,
     async getUser(uid) {
       if (!users.has(uid)) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' });
-      return { uid };
+      // As the real one: the account's claims as last set (absent when never set).
+      return claims.has(uid) ? { uid, customClaims: clone(claims.get(uid)) } : { uid };
     },
     async createUser({ uid }) {
       users.add(uid);
