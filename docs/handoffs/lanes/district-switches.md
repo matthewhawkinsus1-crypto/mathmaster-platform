@@ -191,6 +191,10 @@ Options:
 
 **Recommendation: (b), with item 10, and (c) decided before the second district; not (a).** (a) touches 76 lines and still leaves the zone inside the shared functions, which (b) would then redo. No district outside Texas's zone exists, so nothing is wrong today. Nothing was changed for this item.
 
+### 4b. The server-side advisories, fixed (lock files only)
+
+On the owner's go-ahead (read in the lead's transcript: "Lets take you recommendation on all open questions", 2026-12-10, 19:11 UTC), in the document's order, in `functions/` and `functions-path-admin/` only: `@grpc/grpc-js` 1.14.4 to 1.14.7 (`d7239e95`); `body-parser` to 1.20.9 and `proxy-addr` 2.0.7 to 2.0.8 (in `ebe4c418`); `node-forge` 1.4.4, `@fastify/busboy` 3.2.7, `websocket-driver` 0.8.3 (in `995e06a5`). Every group passed every gate and the four emulator suites (rules 309, district guard 6 then 7, backfill 2, export and purge 3) before it was pushed; `@google-cloud/firestore` 7.11.6 and `firebase-admin` 12.7.0 never moved. Critical/high before and after: `functions/` 2/4 to 0/0, `functions-path-admin/` 2/3 to 0/0, the web app 1/5 unchanged (needs the major `firebase` 13; not touched). The nightly record is lowered to match, and the advisories document says what is closed and what remains.
+
 ### 4. What each advisory means (written)
 
 `docs/security/dependency-advisories-2026-12-10.md`: each critical and high advisory, how it comes in, whether its code runs in production (the browser build searched; the server libraries read for where they load each package, and our code searched for the calls that reach it), the fixing version (each checked as published) and the kind of change. In short: nothing flagged reaches a browser. On the server, `@grpc/grpc-js` runs and the request layer (`body-parser`, `proxy-addr`) probably does; every server fix is a patch inside the parent's range, a change to the lock file only. The web app's only route to zero is a major `firebase` 13 upgrade, which the document advises against doing for the questionnaire. Nothing was upgraded.
