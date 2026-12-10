@@ -257,3 +257,25 @@ test('a guard that fails inside breaks nothing: every read and write still works
     guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: AGGREGATE_QUERY });
   }
 });
+
+test('a handler under the request wrapper is counted under its own name and district (functions/lib/districtRequest.js)', async () => {
+  await seed();
+  const { withCallerDistrict, withRecordDistrict, withEachDistrict } = functionsRequire('./lib/districtRequest.js');
+  const read = async () => {
+    await db.doc('grades/s1').get();
+    await db.collection('grades').where('classId', '==', 'c2').get();
+    return guard.currentRequestSummary();
+  };
+  const called = await withCallerDistrict('loadGrade', read)({ auth: { uid: 't-1', token: { [DISTRICT_FIELD]: D } }, data: {} });
+  assert.deepEqual([called.name, called.district, called.reads.byCollection], ['loadGrade', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+  const [after] = await db.getAll(db.doc('grades/s2'));
+  const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
+  assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+  const nightly = [];
+  await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
+  assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
+    ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+    ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+  ]);
+  assert.equal(guard.currentRequestSummary(), null);
+});
