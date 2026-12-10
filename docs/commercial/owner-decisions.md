@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered; 40 answered at about 23:13 UTC ("yes to question 40 too") ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32 and 33 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered; 40 answered at about 23:13 UTC ("yes to question 40 too"), and 32 and 33 at about 23:13 UTC ("yes to 32 and 33 too") ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **no numbered question is open**; what remains is in "Still with you", and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -20,6 +20,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
 | 10 | (Also the browser design's question 6.) Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
 | 11 | Before the weekly Path to Google Classroom fix is released: look up which teachers have automatic publishing turned ON (it can be someone else with console access). Those classes start receiving Classroom grades the Monday after the release. | 38 |
+| 12 | Turn on GitHub's secret scanning and push protection: in the repository's **Settings → Code security** (older name "Code security and analysis"), enable **Secret scanning** and **Push protection**. Tell the lead when it is on, so the security answers can say so. | 32 |
 
 **What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1473`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
@@ -27,11 +28,11 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
-Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on) and 33 (one message to the person coordinating changes). None of the answers so far approves a deploy or a write to production. Who the platform administrator account is also stays with you (question 40 did not decide it).
+Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 12) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32 and 33 are still open; 40 was answered at about 23:13 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Questions 1 to 31 are answered** (2026-12-10). No numbered question is open; 40, 32 and 33 were answered at about 23:13 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -218,6 +219,7 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - Why: it warns when a password or key is written into the code, and blocks the push. A security questionnaire asks. It is a repository setting, not a program change.
 - The lead recommends: yes.
 - Blocks: one questionnaire answer. Needs: yes or no, and a few minutes in the repository's settings.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC (23:13:11), "yes to 32 and 33 too", sent from the phone app in the lead's session):** yes. It is a repository setting that only you, or someone you ask, can change; no work session changes repository settings. It is now item 12 under "Still with you". Until you say it is on, the security answers keep it as planned, not as switched on.
 
 **34. May the server's dependency patches be prepared as a tested change?**
 - Why: a nightly check of the program's outside software packages found published security advisories. Every fix for the server code is a small patch within the version range already allowed, a change to the lock file only. The fix for the web app would need a major upgrade of its Firebase library.
@@ -344,6 +346,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 - **Answer (accepted by the owner, 2026-12-10):** book a screen-reader reviewer and a qualified signer; the report gets the contact address. **Still with you:** book them.
 
 **33. Tell the person coordinating changes about pull request #766.** When it is merged, one test that checks a district's own words will fail, correctly; the fix belongs in that pull request's new Setup tab. Needs: one message.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC, "yes to 32 and 33 too") and done:** the lead posted the note on pull request #766 at 23:13 UTC (comment 7603697026). It says the pull request's Setup tab will turn `tests/platform/districtWithoutTeamsWalkthrough.test.mjs` red once both are on main, that the fix belongs in that tab, and that the test is not to be loosened.
 
 ---
 

@@ -72,7 +72,7 @@
 
 ## Before the first sales conversation (a short list)
 
-1. ~~The owner answers `owner-decisions.md`~~ Done 2026-12-10 for questions 1 to 31. What remains is the page's "Still with you" list and questions 32 and 33.
+1. ~~The owner answers `owner-decisions.md`~~ Done 2026-12-10 for every numbered question (1 to 41). What remains is the page's "Still with you" list (12 hands-on items, among them turning on secret scanning, question 32) and the go-aheads, each asked when its work is ready.
 2. A contact address for privacy, security and accessibility (decision 16).
 3. Counsel reads this folder, including Q11 (decisions 20 and 21).
 4. The database region, the backup setting and the AI providers' terms are written down (decisions 17, 18 and 25).
