@@ -3,6 +3,8 @@
 Branch `claude/lane-district-export-purge`, stacked on `claude/district-platform-phase2`.
 Priorities items 25 and 26; decision log Q11. The lane's brief, complete, is in `export-purge-brief.md` beside this file.
 
+Continued by a successor session (2026-12-10).
+
 **State at handover (2026-12-10): all six backlog items are built, tested and pushed.** What is left is verification of the last commits by the full suite, and decisions that are not this lane's to make. A successor should not redesign anything below.
 
 ## Done
@@ -154,5 +156,3 @@ Full reasoning in `docs/commercial/data-export-and-deletion.md`, section 8. One 
 4. **Build the sign-in account and stored-file deletion step?** Recommend: yes, before the first contract can end.
 5. **Who may run a deletion.** Recommend: the owner or one named person, with a second person reading the dry run.
 6. **Counsel's review** of the suggested agreement wording (already Q11).
-
-HANDOVER READY
