@@ -40,6 +40,9 @@ export const CALLERS = Object.freeze({
   'root administrator': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true }),
   'root administrator, unknown district': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true, [DISTRICT_FIELD]: UNKNOWN }),
 });
+/** A student's sign-in as the app issues it (the student's id in the token), for a module's own extra callers. */
+export const studentAccount = (studentId, extra = {}) => ({ uid: `student:${studentId}`, token: { role: 'student', studentId, email: `${studentId}@students.desotoisd.org`, email_verified: true, ...extra } });
+
 /** The uid a caller signs in with (a seed that names the teacher's uid uses it). */
 export const uidOf = (caller) => CALLERS[caller].uid;
 
@@ -77,6 +80,7 @@ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? o
  * after each side's run (e.g. the calls a stand-in recorded) and compared too.
  */
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
+  dump ??= dumpStore;
   const modules = modulesOf(spec);
   const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null };
   const wrapped = await runOnce(modules.wrapped, name, input, options);
@@ -100,14 +104,18 @@ export const callerRequest = (name, auth) => {
   return auth.token[DISTRICT_FIELD] === UNKNOWN ? { district: null, name, unknownDistrict: true } : { district: CURRENT, name, unknownDistrict: false };
 };
 
-/** Every input for every caller of a callable. Returns each case's outcome, for the test to pin. */
+/**
+ * Every input for every caller of a callable (the nine, and any `extraCallers`
+ * of the module's own, after them). Returns each case's outcome, for the test
+ * to pin.
+ */
 export const proveIdentical = async (spec, name, inputs, setup, options = {}) => {
   const outcomes = {};
   for (const [label, data] of Object.entries(inputs)) {
-    for (const [caller, auth] of Object.entries(CALLERS)) {
+    for (const [caller, auth] of Object.entries({ ...CALLERS, ...options.extraCallers })) {
       const request = { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } };
       // eslint-disable-next-line no-await-in-loop
-      outcomes[`${label}, ${caller}`] = outcomeOf(await compareCase(spec, name, request, setup, callerRequest(name, auth), `${name} ${label}, ${caller}`, options));
+      outcomes[`${label}, ${caller}`] = outcomeOf(await compareCase(spec, name, request, setup, callerRequest(name, auth), `${name} ${label}, ${caller}`, { dump: options.dump, extra: options.extra }));
     }
   }
   return outcomes;
@@ -124,5 +132,5 @@ export const LETTER = Object.freeze({
   internal: 'X',
   unavailable: 'V',
 });
-/** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS ('?' for anything else). */
-export const tableOf = (inputs, outcomes) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys(CALLERS).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));
+/** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS then any extra callers ('?' for anything else). */
+export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys({ ...CALLERS, ...extraCallers }).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));

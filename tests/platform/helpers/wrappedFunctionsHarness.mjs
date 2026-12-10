@@ -71,7 +71,8 @@ const ownModule = (file) => file.startsWith(functionsRoot + path.sep) && !file.i
  * functions/ replaced, by the path they are required as (e.g.
  * "./lib/classroom"), each a function given the real module.
  */
-const requireWithStandIns = (file, { wrapped, realFieldValue = false, standIns = {} }) => {
+const installStandIns = (options) => {
+  const { wrapped, realFieldValue = false, standIns = {} } = options;
   const originalLoad = Module._load;
   const standInFor = (request) => Object.keys(standIns).find((key) => request === key || request === `${key}.js`);
   Module._load = function load(request, parent, isMain) {
@@ -83,12 +84,20 @@ const requireWithStandIns = (file, { wrapped, realFieldValue = false, standIns =
     if (standIn) return standIns[standIn](originalLoad.call(this, request, parent, isMain));
     return originalLoad.call(this, request, parent, isMain);
   };
+  return () => { Module._load = originalLoad; };
+};
+/** A require with the stand-ins in force while it loads. */
+const requireWithStandIns = (file, options) => {
+  const restore = installStandIns(options);
   try {
     return functionsRequire(file);
   } finally {
-    Module._load = originalLoad;
+    restore();
   }
 };
+// What each loaded module was loaded with, so its runs see the same stand-ins
+// (a handler that requires a library only when it is called gets them too).
+const loadedWith = new WeakMap();
 
 // The shared copy, loaded with the same stand-ins, so the wrapper's own log
 // lines (if it ever wrote one) are seen and compared too.
@@ -98,7 +107,11 @@ const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
   for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
-  return requireWithStandIns(path.join(functionsRoot, file), { wrapped, realFieldValue, standIns });
+  const options = { wrapped, realFieldValue, standIns };
+  const loaded = requireWithStandIns(path.join(functionsRoot, file), options);
+  loadedWith.set(loaded, options);
+  Object.values(loaded).filter((value) => value && typeof value === 'object').forEach((value) => loadedWith.set(value, options));
+  return loaded;
 }
 
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
@@ -153,7 +166,13 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     seen.length = 0;
     // An input may be made from this run's own database (an event whose snapshot has a reference into it).
     const given = typeof input === 'function' ? input(state.db) : input;
-    const outcome = await settle(() => exportsOf[name].run(given));
+    const restore = installStandIns(loadedWith.get(exportsOf) ?? { wrapped: true });
+    let outcome;
+    try {
+      outcome = await settle(() => exportsOf[name].run(given));
+    } finally {
+      restore();
+    }
     return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice() };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
@@ -179,7 +198,7 @@ const setAt = (data, segments, value) => {
 
 /**
  * A small document database for the functions under proof: documents by path,
- * collection queries (==, <, <=, >, >=, in; orderBy a field; select; limit),
+ * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit),
  * add, batches and transactions (writes applied when the function returns),
  * update by field path, getAll (with or without options). Strict: anything
  * else is a TypeError, never a silent answer. `dump()` is the database after,
@@ -200,6 +219,8 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     '>': (left, right) => left > right,
     '>=': (left, right) => left >= right,
     in: (left, right) => right.includes(left),
+    'array-contains': (left, right) => Array.isArray(left) && left.includes(right),
+    'array-contains-any': (left, right) => Array.isArray(left) && right.some((value) => left.includes(value)),
   };
   const query = (name, filters = [], max = Infinity, order = null) => ({
     isQuery: true,
