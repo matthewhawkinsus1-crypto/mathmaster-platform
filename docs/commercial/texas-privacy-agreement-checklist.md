@@ -15,7 +15,7 @@
 | --- | --- |
 | Agreements signed by Texas districts in January and February 2026 use **TX-NDPA v1r6**, built on version 1 of the national agreement, with "Supplemental SDPC State Terms for Texas, Version 1.0" as Exhibit G. | Two signed agreements in the SDPC registry (sdpc.a4l.org) |
 | The national agreement is now at **version 2.2** (version 2.0 was released 2024-04-24). | Access 4 Learning (a4l.org) release notes and the v2.2 web copy |
-| **Not confirmed:** whether Texas has moved, or is moving, to a version-2 template. | Ask the district, or TxDPA@tetl.org |
+| **A Texas version 2.0 exists** ("Data Privacy Agreement (DPA) for Texas K-12 Institutions", "Version 2.0 Agreement Approved: September 2023", drafted by the Texas Student Privacy Alliance), alongside v1r6, which the 2026 agreements above still use. This checklist's clauses were read from v1r6 and national v2.2, **not from the Texas v2.0 text**: before signing, ask the district which version it uses and have counsel read that text. *For counsel; read 2026-12-10.* | A district's published copy of the v2.0 template (`sources/2026-12-10-privacy-law-and-agreements.md`); ask the district, or TxDPA@tetl.org |
 | A vendor need not be a member of the consortium to sign, but at least one signing party must be. No vendor signing fee was found; **not confirmed**. | A4L help article; tetl.org |
 
 **Step 0: ask the district which version it will send, and read that one.** The two differ (below).

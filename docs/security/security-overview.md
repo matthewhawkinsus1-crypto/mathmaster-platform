@@ -49,8 +49,8 @@
 
 Source: `docs/authentication.md`.
 
-- **PINs** are never stored. The server keeps a scrypt hash with a salt for each student (`functions/lib/auth.js:134-148`) and compares in constant time.
-- **Guessing is slowed.** Eight wrong attempts lock that student ID's sign-in for ten minutes (`functions/lib/auth.js:33-34`). A PIN is short, so the lock, not the hash, is the real protection, and the code says so.
+- **PINs** are never stored. The server keeps a scrypt hash with a salt for each student (`functions/lib/auth.js:135-149`) and compares in constant time.
+- **Guessing is slowed.** Eight wrong attempts lock that student ID's sign-in for ten minutes (`functions/lib/auth.js:34-35`). A PIN is short, so the lock, not the hash, is the real protection, and the code says so.
 - **Sessions.** A person who does not tick "remember me" is signed out when the browser closes (`src/auth/authService.js:134`). There is no automatic sign-out after a period of inactivity.
 - **Single sign-on through ClassLink or Clever, and SAML:** planned (strategy, area 4). Not built.
 - **Multi-factor:** none of the platform's own. Google sign-in carries the district's Google Workspace policy.
@@ -62,7 +62,7 @@ Authorization comes from four claims on the signed-in person's token: `role` (te
 Two layers enforce them:
 
 1. **Database rules** (`firestore.rules`, about 2,600 lines), which Google applies to every read and write from a browser.
-2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:486-565`), and then any narrower condition (for example that the teacher teaches this student).
+2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:487-566`), and then any narrower condition (for example that the teacher teaches this student).
 
 | Data | Student | Teacher | Administrator |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 7. What is logged and audited
 
-- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:615-624`). Server-only; a browser cannot read or alter it.
+- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:616-626`). Server-only; a browser cannot read or alter it.
 - **Other records kept:** each AI authoring call (who, when, size, outcome; never the text), assignment deletions and repairs, merged student accounts, contacts with families, and changes to a student's learning path.
 - **Server logs** go to Google Cloud Logging. The code avoids putting assignment content or AI prompts in logs. Some log lines carry a student id for diagnosis. Log retention is Google's default unless changed in the console (**not recorded in the repository**).
 - **Not there:** a log of every sign-in that a district can view; sign-in events are in Firebase's own records, not in a district-facing report. A district's own view of its audit log is planned with district administration.
@@ -115,7 +115,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 9. Deleting and exporting
 
-- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2612`).
+- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`).
 - **A whole district's export and deletion** are planned (priorities, items 25 and 26; decision Q11: export on request, deletion within 60 days of contract end). **Neither exists today.**
 
 ## 10. Known gaps, in order of importance
