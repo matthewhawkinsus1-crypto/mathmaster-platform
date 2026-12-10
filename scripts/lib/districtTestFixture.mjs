@@ -40,6 +40,9 @@ export const PLAIN_VALUES = Object.freeze({
   geopoint: (latitude, longitude) => new PlainGeoPoint(latitude, longitude),
 });
 
+/** A subcollection name no code uses: the fixture's example of one the tenancy inventory does not list. */
+export const UNLISTED_SUBCOLLECTION = 'fixtureUnlistedNotes';
+
 /** The record of a made-up district: the real record shape, for a district that is not in the checked-in file. */
 export const testDistrictRecord = (district, { status = 'active', endedAt = null, purgeAfterEndDays = 60 } = {}) => {
   const profile = buildDistrictProfile(district, { name: `Test District ${district}`, shortName: district, state: 'TX' });
@@ -87,8 +90,10 @@ export const testDistrictFixture = ({ district, students = 3, stamped = true, va
     under(`grades/${studentId}/attemptSignals/sig-1`, { kind: 'pause', ms: 1200 * index });
     under(`grades/${studentId}/responseDetail/${assignmentId}`, { answers: { q1: `${index}/3` }, submittedAt: when });
     under(`grades/${studentId}/scratchpads/${assignmentId}`, { strokes: [{ x: 0, y: 0 }, { x: index, y: index }], image: values.bytes(`ink-${studentId}`) });
-    // Written under the gradebook record, though the inventory lists it at the top (reported to the lead).
     under(`grades/${studentId}/ccmrProgress/tsia2`, { attempted: 4, correct: index });
+    // A subcollection no code writes and the inventory will never list, under the
+    // district's own record: an export takes it and says so (UNLISTED_SUBCOLLECTION).
+    under(`grades/${studentId}/${UNLISTED_SUBCOLLECTION}/u-1`, { note: 'made-up' });
     top(`studentDirectory/${studentId}`, { name, districtId: `90${index}00${index}` });
     top(`studentCredentials/${studentId.toUpperCase()}`, { pinHash: `not-a-real-hash-${index}`, salt: `salt-${index}` });
     top(`studentMasteryProfiles/${studentId}`, { skills: { slope: { level: index } }, updatedAt: when });

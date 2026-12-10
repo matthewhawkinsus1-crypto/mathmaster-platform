@@ -20,13 +20,13 @@
 
 **What is not there yet (stated plainly)**
 
-1. **District separation is not enforced.** The platform serves one district. The design for holding several is written and partly built, but until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
+1. **District separation is not enforced.** The platform serves one district. Keeping districts apart is designed in three layers, none switched on: (1) a district label on every record (built, switched off, `functions/shared/districtTenancy.mjs:53`) and on every sign-in (built, switched off, `functions/shared/districtTenancy.mjs:60`; every sign-in now goes through one function, `functions/lib/districtClaims.js`); (2) a server guard that first only counts records from the wrong district or with no district, then refuses them (designed); (3) a district check in the database rules behind a switch (designed). The record that describes each district is already locked to server code only (`firestore.rules:2593-2596`). Designs: `docs/plans/2026-12-10-district-*-design.md`. Until it is enforced and tested with a made-up second district, a second district must not share this database (decision Q2).
 2. **The one all-powerful administrator account belongs to a customer district's Google Workspace**, not to the company (decision Q1, with the owner).
 3. **No multi-factor requirement of the platform's own.** Sign-in with Google inherits whatever the district's Google Workspace enforces; the platform does not check it.
 4. **No independent security test** (penetration test) and no SOC 2 report.
 5. **Backups:** whether they are switched on, and for how long they are kept, is not recorded anywhere in the repository.
 6. **No written incident response plan in force**, no named security contact, no cyber insurance on record. Drafts are in `docs/security/policies/`.
-7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline.
+7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check is planned (being measured by the district switches lane); GitHub's secret scanning is a repository setting and is the owner's yes or no (`owner-decisions.md` question 32).
 8. **Platform staff access:** today the administrator can read every record. "One district at a time, logged where the district can see it" is the decided direction (Q4) and is planned, not built.
 
 ---
@@ -62,7 +62,7 @@ Authorization comes from four claims on the signed-in person's token: `role` (te
 Two layers enforce them:
 
 1. **Database rules** (`firestore.rules`, about 2,600 lines), which Google applies to every read and write from a browser.
-2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:487-566`), and then any narrower condition (for example that the teacher teaches this student).
+2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:488-584`), and then any narrower condition (for example that the teacher teaches this student).
 
 | Data | Student | Teacher | Administrator |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 - Five secrets exist, all in Google Cloud Secret Manager and bound only to the functions that need them (`functions/lib/config.js:3-7`): the Google sign-in client id and secret for Classroom, the key that encrypts launch links, and one API key for each AI provider.
 - No secret is in the repository. The web app's Firebase configuration is in the code; that is normal for Firebase and is an identifier, not a secret: access is decided by the rules above.
-- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. Listed as a gap.
+- **Teachers' Classroom permissions** (Google OAuth tokens) are stored in the database, readable only by server code. They are protected by Google's at-rest encryption but not separately encrypted by the platform. **Planned:** sealing them in the application with a key from the secret store (decided by the lead 2026-12-10; being built with its switch off; not in the repository yet). Creating the key is the owner's go-ahead G8.
 - Rotation: no schedule is written down. Planned as part of the SOC 2 preparation list.
 
 ## 6. How changes are made and released
@@ -101,7 +101,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 7. What is logged and audited
 
-- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:616-626`). Server-only; a browser cannot read or alter it.
+- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:649-659`). Server-only; a browser cannot read or alter it.
 - **Other records kept:** each AI authoring call (who, when, size, outcome; never the text), assignment deletions and repairs, merged student accounts, contacts with families, and changes to a student's learning path.
 - **Server logs** go to Google Cloud Logging. The code avoids putting assignment content or AI prompts in logs. Some log lines carry a student id for diagnosis. Log retention is Google's default unless changed in the console (**not recorded in the repository**).
 - **Not there:** a log of every sign-in that a district can view; sign-in events are in Firebase's own records, not in a district-facing report. A district's own view of its audit log is planned with district administration.
@@ -115,22 +115,22 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 9. Deleting and exporting
 
-- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2619`).
-- **A whole district's export and deletion** are planned (priorities, items 25 and 26; decision Q11: export on request, deletion within 60 days of contract end). **Neither exists today.**
+- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2634`).
+- **A whole district's export and deletion:** Built on 2026-12-10 as tools an operator runs, **never yet used on the live system**: `scripts/export-district-data.mjs` (reads only; one file per collection, with a manifest of counts and checksums) and `scripts/purge-district-data.mjs` (deletes; writes a deletion certificate). Both are dry runs unless told otherwise, and both are tested against a local test database (`npm run test:district-export-purge:emulator`). With one district they treat every record as that district's and say so in the manifest (`scripts/lib/districtExport.mjs:21-26`); a second district needs the district label on every record first. **Deleting sign-in accounts and stored files is not built.** Decision Q11 (export on request, deletion after contract end) and the waiting period were accepted by the owner on 2026-12-10: deleted from live systems 30 days after the contract ends and from backups within 60 (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is still 60 days until changed, `functions/shared/districtRecord.mjs:59`; *the wording is for counsel*).
 
 ## 10. Known gaps, in order of importance
 
 | # | Gap | Why it matters | Status |
 | --- | --- | --- | --- |
-| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed; data track in the build queue. No second district before it is enforced and tested (Q2). |
+| 1 | District separation not enforced | With two districts in today's database, any teacher could read every district's assignments, answer keys, class list and settings (tenancy design, section 1.3 B). | Designed in three layers (label, server guard counting first, rules behind a switch); the labels on records and on sign-ins are built and switched off; the rest is designed, not built. No second district before it is enforced and tested (Q2). |
 | 2 | Administrator is one account in a customer's Google Workspace | That district's IT can reset or suspend it; with two districts it is a path between customers. | Owner's decision Q1: a company-owned account with a hardware key. |
 | 3 | Standing staff access | The administrator can read all students. | Q4: one district at a time, logged, time-limited. Planned. |
 | 4 | Backups unstated | Recovery and deletion promises depend on it. | Owner to switch on and record. |
 | 5 | No incident plan in force, no security contact | Agreements require notice of a breach within 72 hours. | Draft policy written; owner to adopt. |
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
-| 7 | AI cannot be switched off per district; free text is not screened | See the data-flows document, section 3. | Switch planned. |
-| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | For the lead to decide. |
-| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Cheap to add; listed in the SOC 2 readiness map. |
+| 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
+| 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Decided: seal them with a key from the secret store. Planned, being built switched off; key is go-ahead G8. |
+| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: planned (nightly). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
 
 ## 11. Legal notes (for counsel; sources read 2026-12-10)
 

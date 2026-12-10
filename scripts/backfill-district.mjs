@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+/*
+ * ADD THE DISTRICT to records that already exist and have none, ONE
+ * collection at a time (priorities item 9; scripts/lib/districtBackfill.mjs).
+ *
+ *   node scripts/backfill-district.mjs
+ *       # THE PLAN: every collection that may be backfilled, in order, with
+ *       # its pacing. Opens no database.
+ *
+ *   node scripts/backfill-district.mjs --count --project <project-id> --collection <name> [--district <id>]
+ *       # READS ONLY: how many records, how many already carry the district.
+ *
+ *   node scripts/backfill-district.mjs --execute --project <project-id> --district <id> --collection <name> \
+ *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes \
+ *        [--batch-size <n>] [--pause-ms <ms>] [--browser-carries-district] [--resume]
+ *       # WRITES. Refuses unless stamping of new records is on, the district's
+ *       # record is the only one and says "active", and the collection is one
+ *       # whose records the writers stamp. It never touches a record of
+ *       # another district: it stops there.
+ *
+ * Run `grades` and `assignments` last and outside class hours: each has
+ * triggers that run on every write (the plan says so).
+ */
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import {
+  BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
+} from './lib/districtBackfill.mjs';
+
+const args = readArguments(process.argv.slice(2), {
+  flags: ['--count', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume'],
+  values: ['--project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
+});
+const execute = args.flags.has('--execute');
+const count = args.flags.has('--count');
+const project = args.values['--project'] ?? '';
+const problems = [...args.problems];
+const wholeNumber = (name) => {
+  const text = args.values[name];
+  if (text === undefined) return null;
+  if (!/^\d+$/.test(text)) problems.push(`${name} must be a whole number.`);
+  return Number(text);
+};
+const batchSize = wholeNumber('--batch-size');
+const pauseMs = wholeNumber('--pause-ms');
+if (execute && count) problems.push('--count reads and --execute writes: give one of them.');
+if ((execute || count) && !project) problems.push('--project <project-id> is needed, typed out.');
+if ((execute || count) && !args.values['--collection']) problems.push('--collection <name> is needed: one collection per run. There is no "all".');
+if (execute) {
+  if (!args.values['--district']) problems.push('--execute needs --district <id>, typed out.');
+  if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
+  if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the journal and the report.');
+  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
+} else if (['--i-understand-this-writes', '--resume', '--browser-carries-district'].some((flag) => args.flags.has(flag)) || batchSize !== null || pauseMs !== null) {
+  problems.push('--i-understand-this-writes, --resume, --browser-carries-district, --batch-size and --pause-ms mean nothing without --execute.');
+}
+const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: process.env, project });
+if (stamping.problem) problems.push(stamping.problem);
+if (problems.length) {
+  problems.forEach((problem) => console.error(problem));
+  console.error('\nNothing was read or written. See the top of scripts/backfill-district.mjs for the three forms of this command.');
+  process.exit(2);
+}
+
+if (!execute && !count) {
+  console.log('THE BACKFILL PLAN. One collection per run, in this order. No database was opened.\n');
+  backfillPlan().forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} batches of ${String(entry.batchSize).padStart(3)}, ${entry.pauseMs} ms apart${entry.note ? `\n  ${''.padEnd(36)} ${entry.note}` : ''}`));
+  console.log(`\nStamping of new records is ${DISTRICT_TENANCY.stampNewWrites ? 'ON' : 'OFF: every --execute is refused until it is turned on'}.`);
+  process.exit(0);
+}
+
+if (execute && !stamping.on) {
+  // Before any database is opened: with stamping off this script cannot write anywhere.
+  console.error('REFUSED. Nothing was read or written.');
+  console.error('  - Stamping of new records is off (DISTRICT_TENANCY.stampNewWrites). Backfilling now would leave every record written afterwards without a district: turn stamping on first.');
+  process.exit(1);
+}
+
+try {
+  const { db, emulator } = openDatabase(project);
+  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const functionsRequire = createRequire(path.resolve('functions/index.js'));
+  const documentId = functionsRequire('firebase-admin/firestore').FieldPath.documentId();
+  const collection = args.values['--collection'];
+  if (count) {
+    const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });
+    console.log(`READ ONLY. ${collection}: ${counts.records} records; ${counts.alreadyThisDistrict} already carry the district, ${counts.none} carry none, ${counts.anotherDistrict} carry another district.`);
+    process.exit(counts.anotherDistrict ? 1 : 0);
+  }
+  const problem = collectionProblem(collection, { browserCarriesDistrict: args.flags.has('--browser-carries-district') });
+  if (problem) throw new DistrictBackfillRefused([problem]);
+  const report = await backfillCollection({
+    db, collection, district: args.values['--district'], project, outDir: args.values['--out'],
+    operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
+    confirmWrites: args.flags.has('--i-understand-this-writes'), stampingOn: stamping.on,
+    browserCarriesDistrict: args.flags.has('--browser-carries-district'), resume: args.flags.has('--resume'),
+    batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),
+  });
+  console.log(`${report.outcome.toUpperCase()}: ${collection}. ${COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);
+  if (report.stoppedAt) console.error(`Stopped at ${report.stoppedAt}: a record of another district.`);
+  report.couldNotBeStamped.forEach((entry) => console.error(`  could not be stamped: ${entry.path}: ${entry.reason}`));
+  console.log(`Report: ${path.join(args.values['--out'], BACKFILL_REPORT_TEXT_FILE)} (and .json)`);
+  process.exit(report.outcome === 'complete' ? 0 : 1);
+} catch (error) {
+  if (error instanceof DistrictBackfillRefused) {
+    console.error('REFUSED. Nothing was written.');
+    error.reasons.forEach((reason) => console.error(`  - ${reason}`));
+    process.exit(1);
+  }
+  console.error(`Stopped: ${error.message}`);
+  console.error('If writing had begun, run the same command again with --resume to continue from the journal.');
+  process.exit(1);
+}
