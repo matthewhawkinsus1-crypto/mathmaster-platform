@@ -126,7 +126,7 @@ No cell rests on a screen reader or on a person with a disability using the prod
 | --- | --- | --- | --- |
 | **2.4.11 Focus Not Obscured (Minimum)** | Partially Supports | Partially Supports | Classic teacher view and student screens: no keyboard stop found hidden under a bar in this sweep. New teacher view: 74 controls were found hidden under its bars, 72 of them on a phone; after this report's fix, the controls under the bars are fixed; the mastery table on a phone is not seen at all (see 2.4.7). [sweep] |
 | **2.5.7 Dragging Movements** | Partially Supports | Supports | See 2.5.1. [code] |
-| **2.5.8 Target Size (Minimum)** | Partially Supports | Supports | The certified teacher scenes pass at 24 by 24 pixels. One student wheel has segments smaller than that with no room around them; whether the list beside it is an acceptable equivalent is the owner's call. The new teacher view has not been measured. [CI] |
+| **2.5.8 Target Size (Minimum)** | Partially Supports | Supports | The certified teacher scenes pass at 24 by 24 pixels. One student wheel (My Math Path) has segments smaller than that with no room around them. The list beside it offers every one of the wheel's choices at full size on the same screen; the owner decided on 2026-12-10 that this list is the wheel's equivalent (2.5.8 allows a control to be met by an equivalent one on the same page). A reviewer should confirm it. The new teacher view has not been measured. [CI] |
 
 ### Table 3: Success Criteria, Level AAA
 
@@ -167,8 +167,9 @@ A published report needs all of these. None can be done by a script.
 3. **Other browsers.** Safari on iPad and Firefox were not used at all.
 4. **A keyboard-only and a switch or voice-control pass** by a person, on the graph tools in particular.
 5. **Low vision:** a person using 200% to 400% zoom and a screen magnifier on the new teacher view and on graphs.
-6. **The owner's decisions** listed in the audit (the dark-theme colours, the three dialogs and Escape, the mastery
-   wheel's small targets).
+6. **The owner's decisions**, answered on 2026-12-10: the dark-theme colours and the three dialogs and Escape were
+   approved, to be built; the mastery wheel's list is accepted as its equivalent. This draft becomes the document a
+   buyer sees only after item 1; the October draft (`VPAT_2.5_WCAG_MathMaster.md`) stays as its evidence file.
 7. **A named reviewer's sign-off**, and the contact address.
 
 ## Legal disclaimer

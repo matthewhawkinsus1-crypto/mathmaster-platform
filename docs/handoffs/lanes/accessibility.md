@@ -112,6 +112,9 @@ Nothing half done at the moment.
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
 7. (Lead's decision 1) A level-1 heading on the sign-in screen on a phone, invisible, budget measured before and after.
 8. (Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.
+9. Merge the lead branch whenever the watchdog says it moved; re-run the gates.
+10. (Owner's decision 1) The Complex Plane Lab's dark-theme readouts, its own commit.
+11. (Owner's decision 6) Escape on the three teacher dialogs, its own commit.
 
 ### For the lead (new)
 
@@ -132,6 +135,21 @@ Nothing half done at the moment.
 3. **The strategy document's stale line** is already corrected on the lead branch.
 
 These follow the mechanical list, as items 7 and 8 there.
+
+## Decided by the owner (2026-12-10, 14:15 UTC, "accept all" to `docs/commercial/owner-decisions.md`)
+
+Relayed by the lead and checked by this session in the previous lead session's transcript (the owner's own message).
+
+- **1 (approved, to build):** Complex Plane Lab readouts lighter in the dark theme only, arrows to match. Its own
+  commit, a before/after note, a test, the first load measured before and after. Item 10 below.
+- **3 (accepted):** the list beside the mastery wheel is the wheel's equivalent. No change on screen; the draft ACR
+  (2.5.8) says so.
+- **6 (approved, to build):** the Response Inspector, the Library's folder dialog and the lesson review close on
+  Escape when nothing is typed, and ask first when something is. Its own commit, as for 1. Item 11 below.
+- **7 (accepted):** the new draft ACR becomes the buyer's document after a person's screen-reader test; the October
+  one stays as its evidence file. The draft ACR says so.
+
+The lead asked for 1 and 6 after the ratchet work (item 8).
 
 ## Needs the owner
 
