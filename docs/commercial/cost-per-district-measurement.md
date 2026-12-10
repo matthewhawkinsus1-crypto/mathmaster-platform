@@ -3,6 +3,14 @@
 **Status:** DRAFT for the owner. Written 2026-12-10 from the code on branch `claude/lane-privacy-security-docs`, with the lead branch merged at `b3a0b1ce`. It answers owner-decisions question 29 ("no price until the cost of running a district is measured") with a method, not a number.
 **No prices in this document.** Where a unit price matters, it names the provider's price page to read on the day. Prices change, and none here is quoted from memory.
 
+> **The three things that drive cost**
+>
+> 1. **Open assignments save every 30 seconds.** While a student has an assignment open, their time on task is saved every 30 seconds, and each save starts two Google Classroom grade checks, which usually find nothing to send. *To reduce it:* save less often, or let the Classroom check be skipped when only the time changed. *The risk:* time on task is less exact if a Chromebook dies mid-lesson, and a Classroom grade must still go out every time it should.
+> 2. **Every teacher screen watches every assignment.** A teacher's screen listens to the whole list of assignments in the database, not only their own classes', so every change to any assignment is sent to every open teacher screen. *To reduce it:* listen only to the assignments the teacher needs; part of this comes with the district work anyway. *The risk:* screens that browse other teachers' assignments (the shared library) must still find them.
+> 3. **Timed jobs run about 179,000 times a month.** Fourteen jobs run on a clock, three of them every minute, whether or not there is anything to do. *To reduce it:* run them less often, or only in school hours. *The risk:* clean-up happens later: a Live Challenge round closes later, a student's last answer is finalised later, Classroom catches up more slowly.
+>
+> Each is a design of its own; none is recommended here. Measure first (section 3), then decide which is worth it.
+
 ## The conclusions first
 
 - **One month's real bill is already in the Google Cloud console.** Section 3 lists the pages to open and the numbers to copy down. Today there is one district, so the whole bill is that district's bill: **cost per student per month = one month's total ÷ the number of students.** That is one division, and it can be done today.
