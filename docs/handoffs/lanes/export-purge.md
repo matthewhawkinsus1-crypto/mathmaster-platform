@@ -56,6 +56,7 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 | `npm run build:firebase` | passes | head |
 | First-load budget (after `npm run build`) | passes. signIn 133.6 KB, studentHome 689.2 KB, teacherHome 809.3 KB. **teacherHome is exactly at its limit** (baseline 801.3 KB + 8.0 KB allowance). This lane adds nothing to `src/`; the 8 KB was already used on the branch it was cut from. See "For the lead". | head |
 | `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions at origin/main, 267 here, every definition identical | head |
+| **At `815f0d5d` (the backfill, the account step, the spine merged at f3585185)** | shard 1/4: 5132 tests, 5130 pass, 0 fail, 2 skipped; 2/4: 5157, 5156 pass, 1 skipped; 3/4: 5171, 5171 pass; 4/4: 4928, 4928 pass. Lint 0; both builds pass; first-load within baseline (teacherHome 801.3 KB); functions manifest 267 = 267, identical; emulator suites: export/purge 3/3, backfill 2/2. Later commits to `65d24081` change documents and the emulator suite only (suite re-run: 2/2). | `815f0d5d` |
 | `npm run test:platform` shard 1/4 | 4964 tests, 4962 pass, 0 fail, 2 skipped (real-callable tests, skipped before this lane) | `1fdcabd6` |
 | `npm run test:platform` shard 2/4 | 5106 tests, 5106 pass, 0 fail | `1fdcabd6` |
 | `npm run test:platform` shard 3/4 | 4964 tests, 4964 pass, 0 fail | `696820ce` (the only later change is one test file that runs in shard 1) |
