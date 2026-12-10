@@ -149,7 +149,23 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
-On `50b00543` (the export ids and owner decision 8, merged with `claude/district-platform-phase2` at `0cae7639`), 2026-12-10:
+On `74cc3a43` (settings step 1, server half; merged with `claude/district-platform-phase2` at `5bb250e0`), 2026-12-10:
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 (on `74cc3a43`) |
+| `npm run build` | exit 0 |
+| `node scripts/check-first-load-budget.mjs` after `npm run build` | exit 0, within baseline: `signIn` 136,850, `studentHome` 705,795, `teacherHome` 820,628 bytes (no browser file changed) |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:platform -- --test-shard=1/4` | 5,172 tests, 5,170 pass, 0 fail, 2 skipped (on `74cc3a43`) |
+| shard 2/4 | 5,033 tests, 5,032 pass, 0 fail, 1 skipped (on `74cc3a43`) |
+| shard 3/4 | 5,294 tests, 5,294 pass, 0 fail |
+| shard 4/4 | 5,064 tests, 5,064 pass, 0 fail |
+| `node scripts/functions-manifest.mjs --compare origin/main` | exit 0: 267 functions, every definition identical |
+
+The first run of shards 1 and 2 (on the commit before `7eff64dd`) failed 4 and 3 tests: the two harnesses that run a callable's own source with injected dependencies had no `getSharedSetting`. `7eff64dd` gives them the real accessor; lint and shards 1 and 2 were run again on `74cc3a43` (above). Since that first run only tests and this file changed.
+
+Earlier, on `50b00543` (the export ids and owner decision 8, merged with `claude/district-platform-phase2` at `0cae7639`), 2026-12-10:
 
 | Gate | Result |
 | --- | --- |
