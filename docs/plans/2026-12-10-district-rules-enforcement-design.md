@@ -14,7 +14,7 @@ A browser talks to the database directly for much of what a teacher or student s
 | --- | --- |
 | Rules file | 2,649 lines, 136 collection blocks, 84 helper functions |
 | Permissions (`allow` lines) | 204, of which **123 already say "nobody"** (server-only collections) |
-| Permissions that grant something, and so need the district check | **about 81** |
+| Permissions that grant something, and so need the district check | **about 81** by `allow` line; counting read and write apart, the privacy lane's table (`2026-12-10-rules-permissions-sorted.md`, on its lane until merged) finds 252 permissions: 123 nobody, 24 owner-tied, 21 role-wide, 84 mixed. Only 7 role-wide reads are on district records, reached from **5 browser query sites** |
 | Record reads a rule already makes to decide (`get`) | 49 (a rule may make only a limited number, and some are near it) |
 | Rules that list exactly the keys a record may have | 31 uses; 4 on top-level records |
 | Places the browser lists records / listens / writes | 51 queries, 43 listeners, 59 writes, in 60 files |
