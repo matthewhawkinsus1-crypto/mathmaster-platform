@@ -121,6 +121,9 @@ const questionTypes = {
   core: true,
   harness: 'audit',
   include: '.mathmaster-question-stage',
+  // The keyboard sweep's page draws the question stage as a <main> of its own (keyboardSweepMain.jsx); a question that
+  // draws a main where none is around it, as on the student's page, then reads as a second, nested one.
+  ignoreRules: ['landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-unique'],
   // Each scene is a page of its own: one that fails to open does not stop the rest.
   independentScenes: true,
   scenes: [
