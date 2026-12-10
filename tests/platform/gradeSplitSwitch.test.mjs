@@ -281,7 +281,7 @@ test('every writer of a question record passes the switch, read from settings/se
   const trackerCalls = callsOf(authoring, 'writeSplitTracker', ');');
   assert.equal(trackerCalls.length, 2, 'the content upgrade and a teacher\'s question repair');
   trackerCalls.forEach((call) => assert.match(call, /, recordPolicy\);$/));
-  assert.equal((authoring.match(/settings: \(await db\.collection\("settings"\)\.doc\("serverGrading"\)\.get\(\)\)\.data\(\) \|\| \{\},/g) || []).length, 2);
+  assert.equal((authoring.match(/settings: \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\},/g) || []).length, 2);
 
   // The browser's writer: whole unless told the switch is on, which it reads fresh and treats as off when unreadable.
   const browser = source('src/platform/grades/responseDetailStore.js');

@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -874,7 +875,7 @@ exports.commitAssignmentContentUpgrade = onCall(async (request) => {
       // Split only with settings/serverGrading.splitGradeRecords on; until then
       // a record already stored split stays split and the rest stay whole.
       const recordPolicy = await splitPolicy({
-        settings: (await db.collection("settings").doc("serverGrading").get()).data() || {},
+        settings: (await getSharedSetting(db, "serverGrading")).data() || {},
       });
       migratedRows.forEach(({ gradeRow, migration }) => {
         if (!migration.changed) return;
@@ -1449,7 +1450,7 @@ exports.commitTeacherQuestionRepair = onCall(async (request) => {
       // Split only with settings/serverGrading.splitGradeRecords on; until then
       // a record already stored split stays split and the rest stay whole.
       const recordPolicy = await splitPolicy({
-        settings: (await db.collection("settings").doc("serverGrading").get()).data() || {},
+        settings: (await getSharedSetting(db, "serverGrading")).data() || {},
       });
       migratedRows.forEach(({ gradeRow, migration }) => {
         if (!migration.changed) return;
