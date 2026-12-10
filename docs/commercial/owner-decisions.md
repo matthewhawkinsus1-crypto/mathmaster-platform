@@ -43,7 +43,7 @@ Still to answer: questions 32 and 33 below.
 - If no: the same as G1.
 
 **G3. Label the older records, one collection at a time.**
-- What it does: adds the district label to records made before G1. The tool is built on the export lane (`scripts/backfill-district.mjs`, dry run unless told otherwise), not yet merged into this branch, and never run. Smallest collections first, one a day at the start; the two largest (assignments and grades) outside class hours. Each run is reported and checked before the next.
+- What it does: adds the district label to records made before G1. The tool is built (`scripts/backfill-district.mjs`, a dry run unless told otherwise) and never run. Smallest collections first, one a day at the start; the two largest (assignments and grades) outside class hours. Each run is reported and checked before the next.
 - The lead recommends: yes to each run, after reading its report. A label can be removed again from the records a report lists, and nothing reads it until the server starts keeping districts apart.
 - If no: those records stay unlabelled, and districts cannot be kept apart.
 
@@ -143,7 +143,7 @@ Still to answer: questions 32 and 33 below.
 - Why: without it, that part of a deletion is done by hand in the Google console, and the written confirmation sent to the district cannot vouch for it.
 - Recommended: yes, before any district's contract can end. It is small: the export already lists every student, and the same list drives it.
 - Blocks: a complete deletion. Needs: yes or no only.
-- **Answer (accepted by the owner, 2026-12-10):** yes, build it before any district's contract can end. Since then: built on the export lane (`scripts/purge-district-accounts.mjs`, dry run unless told otherwise), not yet merged into this branch, and never run.
+- **Answer (accepted by the owner, 2026-12-10):** yes, build it before any district's contract can end. Since then: built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run.
 
 **11. May the label that says which district each new record belongs to be switched on in the live system?**
 - Why: separating districts needs every record to carry its district, and so do the export and deletion tools once there is more than one district (with one district they can assume every record is that district's). This is the first step that writes that label in the live system. Its technical checks are done.
@@ -226,7 +226,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 **21. Should districts be offered the standard student data privacy agreement in its Texas version, with export on request and deletion after the contract ends?**
 - Recommended: use the standard agreement through the Texas Student Privacy Alliance instead of a new contract per district. Promise that a district can have all of its data exported at any time on request, and that its data is deleted after the contract ends and the deletion is confirmed in writing (the number of days is question 9). Offer separate storage only as a priced option.
 - Why: districts in Texas increasingly ask for the standard agreement by name. *For counsel:* this is the lead's reading (decision log, 2026-12-09); two Texas versions are in use (an older one seen in agreements signed in 2026, and a version 2.0 approved in September 2023); which one a district asks for is its choice, and the lawyer should read that text (checked 2026-12-10).
-- Cost: the export and deletion tools must exist before the promise is honest. They are built and tested and have never been used for real; the sign-in and file step is built on the export lane (`scripts/purge-district-accounts.mjs`, dry run unless told otherwise), not yet merged into this branch, and never run (question 10).
+- Cost: the export and deletion tools must exist before the promise is honest. They are built and tested and have never been used for real; the sign-in and file step is built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run (question 10).
 - Blocks: signing with a second district. Needs: a lawyer, then your yes.
 - **Answer (accepted by the owner, 2026-12-10):** yes, as recommended, subject to the lawyer. **Still with you:** the lawyer.
 

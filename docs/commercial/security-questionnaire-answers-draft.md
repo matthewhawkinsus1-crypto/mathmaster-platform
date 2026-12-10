@@ -195,7 +195,7 @@
 | Do you sell or rent student data, or use it for advertising? | **No.** There is no advertising or tracking code in the product. | script output `docs/commercial/generated/outbound-services.md` |
 | Is data shared with third parties? | Stored only with Google (Firebase). Passed, at a teacher's request, to systems the district already uses (Google Classroom, the district gradebook, the district messaging system, the district's own form). | data-flows document |
 | A published privacy policy? | **No.** | |
-| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion tools are built and tested but have never been used on the live system; deleting sign-in accounts and stored files is built on the export lane (`scripts/purge-district-accounts.mjs`, dry run unless told otherwise), not yet merged into this branch, and never run. | `functions/accountsFunctions.js:2634`; decision Q11 |
+| A data retention and deletion policy? | **Draft.** One student can be permanently deleted today. Whole-district export and deletion tools are built and tested but have never been used on the live system; deleting sign-in accounts and stored files is built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run. | `functions/accountsFunctions.js:2634`; decision Q11 |
 | Can parents see or correct their child's data? | Through the district, which can see and change it. No parent accounts exist. | |
 | A named privacy officer? | **No. OWNER.** | |
 | A breach notification process? | **Draft** (72 hours to the district). | incident response draft |
