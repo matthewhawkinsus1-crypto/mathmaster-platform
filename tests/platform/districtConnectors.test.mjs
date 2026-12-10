@@ -130,9 +130,11 @@ test('a lookup fails closed: an unknown slot or an unregistered implementation t
 test('the lookup goes through the district\'s profile: the same call answers each district with its own connector', () => {
   const registry = createBuiltInConnectorRegistry();
   registry.register(madeUpGradebook());
-  const none = districtWith({});
+  const none = districtWith({ gradebook: { adapter: NO_CONNECTOR } });
   const madeUp = districtWith({ gradebook: { adapter: 'made-up-sis' } });
   assert.equal(registry.forDistrict('gradebook', none).id, NO_CONNECTOR);
+  // A district that names no gradebook gets the grade file export (the owner's decision 8).
+  assert.equal(registry.forDistrict('gradebook', districtWith({})).id, 'csv-export');
   assert.equal(registry.forDistrict('gradebook', madeUp).id, 'made-up-sis');
   assert.equal(registry.forDistrict('gradebook', resolveDistrictProfile()).id, 'frontline-teams');
   assert.deepEqual(registry.allForDistrict('gradebook', none), [], 'a district with no system has no implementations to run');
