@@ -1,7 +1,7 @@
 /*
  * WHAT THE ACTION CENTER READS, LIVE: SUPPORT EVENTS, PARENT CONTACTS, GRADES AND PRACTICE PASSES FOR ITS CLASSES, RETEST RECOVERY, THE DISCIPLINE TRACKER'S ROWS, SESSION SUMMARIES, AND THE ITEMS AND OPEN COUNT THEY ADD UP TO.
  *
- * The Action Center's own model (platform/teacher/teacherActionCenter.js) and its Discipline Tracker rows (platform/teacher/disciplineActionItems.js) load when the Action Center is opened, not with a teacher's first load (scripts/check-first-load-budget.mjs).
+ * The Action Center's own model (platform/teacher/teacherActionCenter.js), the grade-export projection it hands on (projectGradeTransferUnits) and its Discipline Tracker rows (platform/teacher/disciplineActionItems.js) load when the Action Center is opened, not with a teacher's first load (scripts/check-first-load-budget.mjs).
  *
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by position (tests/platform/appSplitTeacherLiveData.test.mjs holds the two sides to the same names in the same order). App owns the state these fill. Its hooks keep their place among App's hooks (scripts/app-hook-ledger.mjs).
  */
@@ -86,23 +86,27 @@ export function useTeacherActionCenterData(
   // screen, marked as being updated (`stale`); then the new ones replace them.
   const lastGradeExportsRef = useRef(null);
   const actionGradeScope = useMemo(() => {
-    if (!teacherKit || teacherWorkspaceMode !== 'teacher' || teacherTab !== 'actionCenter') {
+    if (teacherWorkspaceMode !== 'teacher' || teacherTab !== 'actionCenter') {
       return { units: [], authorizedClassIds: [] };
     }
+    // The projection loads with the Action Center's model, the first time it
+    // opens. Until it is here grade exports are still being checked: nothing
+    // is projected, and the export history below is not asked for yet.
+    if (!actionCenterModel) return { units: [], authorizedClassIds: [], loading: true };
     const teacher = { classes, teacherEmail: user?.email || '', isRootAdmin: user?.isRootAdmin === true };
     const historyAndRecordsReady = teacherStudentDataMode === 'full' && Array.isArray(actionGradeSnapshots) && actionPracticePasses instanceof Set;
     if (!historyAndRecordsReady) {
       // Only which classes' export history to load: no assignment or student is read.
-      const scope = teacherKit.projectGradeTransferUnits(teacher);
+      const scope = actionCenterModel.projectGradeTransferUnits(teacher);
       const last = lastGradeExportsRef.current;
       if (last && last.key === gradeExportsKeyOf(user?.uid, user?.email, scope.authorizedClassIds)) return { ...scope, units: last.units, loading: true, stale: true };
       return { ...scope, units: [], loading: true };
     }
-    return teacherKit.projectGradeTransferUnits({
+    return actionCenterModel.projectGradeTransferUnits({
       ...teacher, assignments, students: allStudents,
       snapshots: actionGradeSnapshots, practicePasses: actionPracticePasses,
     });
-  }, [teacherKit, teacherWorkspaceMode, teacherTab, classes, assignments, allStudents, user?.uid, user?.email, user?.isRootAdmin, actionGradeSnapshots, actionPracticePasses, teacherStudentDataMode]);
+  }, [actionCenterModel, teacherWorkspaceMode, teacherTab, classes, assignments, allStudents, user?.uid, user?.email, user?.isRootAdmin, actionGradeSnapshots, actionPracticePasses, teacherStudentDataMode]);
   // What the next opening shows while it checks: this projection, once it is a
   // whole one, cut to what its rows read (the model's gradeUploadRowUnits).
   // Signed out, nothing is kept.
@@ -184,6 +188,10 @@ export function useTeacherActionCenterData(
       return undefined;
     }
     if (teacherPreviewRuntimeActive) return undefined;
+    // No classes is an answer only once the projection that names them has
+    // loaded. Before that the history stays "not loaded" (null), so nothing
+    // is projected without it when the classes arrive.
+    if (!actionCenterModel) { setActionGradeSnapshots(null); setActionPracticePasses(null); return undefined; }
     if (!classIds.length) { setActionGradeSnapshots([]); setActionPracticePasses(new Set()); return undefined; }
     let current = true;
     loadTeacherGradeTransferState({ classIds })
@@ -199,7 +207,7 @@ export function useTeacherActionCenterData(
         setActionPracticePasses(new Set());
       });
     return () => { current = false; };
-  }, [user?.role, user?.uid, user?.isRootAdmin, auth.session?.uid, actionGradeScope.authorizedClassIds.join('|'), teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab]);
+  }, [user?.role, user?.uid, user?.isRootAdmin, auth.session?.uid, actionGradeScope.authorizedClassIds.join('|'), teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab, Boolean(actionCenterModel)]);
 
   useEffect(() => {
     if (user?.role !== 'teacher') { setRetestRecoveryActions([]); return; }
