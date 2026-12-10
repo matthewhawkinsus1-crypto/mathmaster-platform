@@ -239,7 +239,11 @@ test('signing in never creates a roster row', () => {
   assert.match(resolve, /if \(!record\.exists\) throw new HttpsError\("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE\);/);
   assert.match(resolve, /if \(!record\.exists\) return \{ role: null, needsLink: true, email \};/);
   const presence = topLevelDeclaration(code, 'function readStudentRosterPresence');
-  assert.match(presence, /db\.getAll\([\s\S]*\{ fieldMask: \["classPeriod", "status"\] \}/);
+  // The check reads a few named fields of the row, never the whole record (a student's row holds every grade).
+  // `district` joined them on 2026-12-10: a sign-in's claims are given the row's district when it has one.
+  const mask = presence.match(/db\.getAll\([\s\S]*?\{ fieldMask: \[([^\]]*)\] \}/);
+  assert.ok(mask, 'the roster check is a masked read');
+  assert.deepEqual(mask[1].split(',').map((field) => field.trim()), ['"classPeriod"', '"status"', '"district"']);
   assert.doesNotMatch(presence, /\.(?:set|create|update)\(/);
   assert.doesNotMatch(code, /function ensureStudentRecord/);
 });

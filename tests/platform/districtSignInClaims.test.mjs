@@ -1,0 +1,241 @@
+// THE DISTRICT ON A SIGN-IN'S CLAIMS, WITH ITS SWITCH OFF (priorities item 9,
+// second half; docs/plans/2026-12-10-district-claims-design.md).
+//
+// The server and the rules will read whose district a caller is from the
+// sign-in itself: a claim, `district`, only the server can write. Nothing
+// writes it yet. What is built, and held here:
+//
+//   - ONE function decides the claims a sign-in path writes
+//     (districtTenancy.mjs signInClaims), and with its switch off, as
+//     shipped, it hands back the very claims it was given: every account's
+//     claims are what they were;
+//   - with the switch on, the district comes from the ACCOUNT'S OWN RECORD,
+//     never from the browser; cleared claims stay cleared; an account is
+//     never moved between districts;
+//   - EVERY place in the backend that writes an account's claims or mints a
+//     sign-in token goes through it. Setting claims replaces all of them, so
+//     one path that forgot would wipe the district at its next use;
+//   - the sign-in callables, run as written: off, they write exactly what
+//     they wrote before; on, a PIN sign-in puts the district in the token
+//     AND on the account, and a teacher or a Google student is given it once
+//     and not again.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { executableSource } from './helpers/sourceContract.mjs';
+import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import {
+  DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountDistrictId, signInClaims, standInDistrictTenancyForTest,
+} from '../../functions/shared/districtTenancy.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const HERE = resolveDistrictProfile().id;
+const ISSUING = { issueDistrictClaim: true };
+
+const withSwitches = async (switches, run) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  try { return await run(); } finally { restore(); }
+};
+
+test('the switch is off as shipped, and off the claims are the very ones given', () => {
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, false, 'turning this on writes to sign-in accounts: it is the owner\'s go-ahead, in a change of its own');
+  const shapes = [
+    { role: 'student', studentId: 'S1' }, { role: 'teacher', assignmentRepairer: false }, { role: 'teacher', admin: true, rootAdmin: true }, {},
+    { role: 'teacher', [DISTRICT_FIELD]: 'some-other-district' },
+  ];
+  shapes.forEach((claims) => {
+    assert.equal(signInClaims(claims), claims, 'the same object, untouched');
+    assert.equal(signInClaims(claims, { [DISTRICT_FIELD]: 'anything-at-all' }), claims, 'whatever the record says');
+  });
+});
+
+test('on: the district comes from the account\'s own record, or is the current district while records carry none', async () => {
+  await withSwitches(ISSUING, () => {
+    const claims = Object.freeze({ role: 'student', studentId: 'S1' });
+    assert.deepEqual(signInClaims(claims), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+    assert.deepEqual(signInClaims(claims, { classPeriod: 'Period 1' }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+    assert.deepEqual(signInClaims(claims, { [DISTRICT_FIELD]: HERE }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+    assert.deepEqual(Object.keys(claims), ['role', 'studentId'], 'what it was given is not changed');
+    // Claims that already carry the right district are written again as they are.
+    assert.deepEqual(signInClaims({ role: 'teacher', [DISTRICT_FIELD]: HERE }, { [DISTRICT_FIELD]: HERE }), { role: 'teacher', [DISTRICT_FIELD]: HERE });
+    // A record naming a district the platform does not have is refused, never read as the current one.
+    ['no-such-district', '', 7, {}].forEach((bad) => {
+      assert.throws(() => signInClaims(claims, { [DISTRICT_FIELD]: bad }), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied', JSON.stringify(bad));
+      assert.throws(() => accountDistrictId({ [DISTRICT_FIELD]: bad }), DistrictTenancyError);
+    });
+    // A sign-in never moves an account between districts.
+    assert.throws(() => signInClaims({ role: 'teacher', [DISTRICT_FIELD]: 'another-district' }, { [DISTRICT_FIELD]: HERE }), (error) => error.code === 'permission-denied' && /another district/.test(error.message));
+    // Claims are an object.
+    [null, undefined, 'teacher', ['teacher']].forEach((bad) => assert.throws(() => signInClaims(bad), (error) => error.code === 'internal'));
+  });
+});
+
+test('on: claims that are being cleared stay empty', async () => {
+  await withSwitches(ISSUING, () => {
+    const cleared = {};
+    assert.equal(signInClaims(cleared), cleared);
+    assert.equal(signInClaims(cleared, { [DISTRICT_FIELD]: HERE }), cleared);
+    assert.deepEqual(cleared, {}, 'an account with no role is given no district');
+  });
+});
+
+test('when every account must carry a district, a record with none is refused instead of read as the current district', async () => {
+  await withSwitches({ issueDistrictClaim: true, claimRequired: true }, () => {
+    assert.throws(() => signInClaims({ role: 'student', studentId: 'S1' }, { classPeriod: 'Period 1' }), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied');
+    assert.throws(() => signInClaims({ role: 'student', studentId: 'S1' }), DistrictTenancyError);
+    assert.deepEqual(signInClaims({ role: 'student', studentId: 'S1' }, { [DISTRICT_FIELD]: HERE }), { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: HERE });
+  });
+});
+
+// ---- every writer of claims goes through the one function ----
+
+const backendFiles = () => ['functions', 'functions/lib', 'functions/shared', 'functions-path-admin', 'functions-path-admin/lib']
+  .flatMap((directory) => {
+    let names = [];
+    try { names = readdirSync(path.join(repoRoot, directory)); } catch { names = []; }
+    return names.filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => `${directory}/${name}`);
+  });
+const codeOf = (file) => executableSource(readFileSync(path.join(repoRoot, file), 'utf8'));
+const count = (text, pattern) => (text.match(pattern) || []).length;
+
+/** Where a backend's files reach the sign-in service's claims, as { file: [calls] }. */
+const claimWriters = (files, read = codeOf) => Object.fromEntries(files
+  .map((file) => [file, (read(file).match(/\b(?:setCustomUserClaims|createCustomToken)\s*\(/g) || []).map((call) => call.replace(/\s*\($/, ''))])
+  .filter(([, calls]) => calls.length));
+
+test('only assignClaims and mintSignInToken reach the sign-in service\'s claims, and both ask the one function', () => {
+  const files = backendFiles();
+  assert.ok(files.length > 150 && files.includes('functions/accountsFunctions.js'), 'the backend was read');
+  assert.deepEqual(claimWriters(files), { 'functions/functionsCommon.js': ['setCustomUserClaims', 'createCustomToken'] });
+
+  const common = codeOf('functions/functionsCommon.js');
+  assert.match(common, /async function assignClaims\(uid, claims, record = null\) \{\s*await getAuth\(\)\.setCustomUserClaims\(uid, await signInClaimsFor\(claims, record\)\);\s*\}/);
+  assert.match(common, /async function mintSignInToken\(uid, claims, record = null\) \{\s*return getAuth\(\)\.createCustomToken\(uid, await signInClaimsFor\(claims, record\)\);\s*\}/);
+
+  // The detector sees a writer anywhere else, however it is spelled.
+  const madeUp = { 'functions/a.js': 'await getAuth().setCustomUserClaims(uid, { role: "teacher" });', 'functions/b.js': 'const t = await admin.auth().createCustomToken (uid);', 'functions/c.js': 'const x = 1;' };
+  assert.deepEqual(claimWriters(Object.keys(madeUp), (file) => madeUp[file]), { 'functions/a.js': ['setCustomUserClaims'], 'functions/b.js': ['createCustomToken'] });
+});
+
+test('every caller hands assignClaims the account\'s own record, or clears the account', () => {
+  const calls = backendFiles().filter((file) => file !== 'functions/functionsCommon.js').flatMap((file) => {
+    const code = codeOf(file);
+    return [...code.matchAll(/\b(assignClaims|mintSignInToken)\(/g)].map((match) => {
+      // The whole call, to its closing bracket.
+      let depth = 0;
+      let end = match.index + match[0].length - 1;
+      for (; end < code.length; end += 1) {
+        if (code[end] === '(') depth += 1;
+        else if (code[end] === ')') { depth -= 1; if (depth === 0) break; }
+      }
+      return { file, call: code.slice(match.index, end + 1).replace(/\s+/g, ' ') };
+    });
+  });
+  assert.equal(calls.length, 10, `the claim-writing calls of the backend:\n${calls.map((entry) => `${entry.file}: ${entry.call}`).join('\n')}`);
+  const clearing = calls.filter((entry) => /^assignClaims\(uid, \{\}\)$/.test(entry.call));
+  const withRecord = calls.filter((entry) => /, (?:record|staffRecord|existing\.data\(\) \?\? null|snapshot\.data\(\) \?\? null)\)$/.test(entry.call));
+  assert.equal(clearing.length, 2, 'unlinking a Google account, and switching a teacher off');
+  assert.deepEqual(calls.filter((entry) => !clearing.includes(entry) && !withRecord.includes(entry)), [], 'a call that writes claims without the account\'s record would give every account the current district');
+  assert.equal(count(codeOf('functions/accountsFunctions.js'), /\bmintSignInToken\(uid, claims, record\)/g), 1, 'the PIN token carries what the account was given');
+});
+
+// ---- the sign-in callables, as written ----
+
+const TEACHER = 'teacher.rivera@school.example';
+const STUDENT_EMAIL = 'ada.testerling@students.example';
+const STUDENT = '555001';
+const PIN = '2580';
+
+const school = ({ stamped = false } = {}) => {
+  const mark = stamped ? { [DISTRICT_FIELD]: HERE } : {};
+  return new FakeFirestore({
+    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', ...mark } },
+    teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, ...mark } },
+    grades: { [STUDENT]: { firstName: 'Ada', lastName: 'Testerling', classId: 'class-1', classPeriod: 'Period 2', status: 'active', assignedTeacherEmail: TEACHER, linkedEmail: STUDENT_EMAIL, ...mark } },
+    studentDirectory: { [STUDENT_EMAIL]: { email: STUDENT_EMAIL, studentId: STUDENT, uid: 'google-uid-ada' } },
+    studentCredentials: { [STUDENT]: { studentIdKey: STUDENT, ...authLib.hashPasscode(PIN, 'fixed-test-salt'), resetRequired: false } },
+  });
+};
+const pinSignIn = (db, auth) => runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } });
+const tokenClaims = (result) => JSON.parse(result.token.slice(`custom-token:student:${STUDENT}:`.length));
+const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
+
+test('off, as shipped: every sign-in path writes exactly the claims it wrote before', async () => {
+  const db = school();
+  const auth = fakeAdminAuth();
+  const signedIn = await pinSignIn(db, auth);
+  assert.deepEqual(auth.claims.get(`student:${STUDENT}`), { role: 'student', studentId: STUDENT });
+  assert.deepEqual(tokenClaims(signedIn), { role: 'student', studentId: STUDENT });
+
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false });
+  await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
+  assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true });
+  await resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+  assert.deepEqual(auth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT });
+
+  // A teacher whose claims are already right is not written again.
+  auth.claims.delete('uid-teacher');
+  await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
+  assert.equal(auth.claims.has('uid-teacher'), false);
+});
+
+test('on: a PIN sign-in puts the district in the token and on the account, from the student\'s own record', async () => {
+  await withSwitches(ISSUING, async () => {
+    for (const stamped of [false, true]) {
+      const auth = fakeAdminAuth();
+      const signedIn = await pinSignIn(school({ stamped }), auth);
+      const expected = { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE };
+      assert.deepEqual(auth.claims.get(`student:${STUDENT}`), expected, `stamped: ${stamped}`);
+      assert.deepEqual(tokenClaims(signedIn), expected, 'the token wins over the account for the session, so it carries the same');
+    }
+    // A roster record that names a district the platform does not have signs nobody in.
+    const db = school();
+    db.docsOf('grades').get(STUDENT)[DISTRICT_FIELD] = 'no-such-district';
+    const auth = fakeAdminAuth();
+    await assert.rejects(pinSignIn(db, auth), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
+    assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
+  });
+});
+
+test('on: a teacher, the administrator and a Google student are given the district once, and not again when they carry it', async () => {
+  await withSwitches(ISSUING, async () => {
+    const db = school({ stamped: true });
+    const auth = fakeAdminAuth();
+    // Signed in before the switch: the right role, no district. It is added.
+    await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false });
+    assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+    await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true, role: 'teacher', admin: true, rootAdmin: true });
+    assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
+    await resolve(db, auth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+    assert.deepEqual(auth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+
+    // The next visit, with the district on the token: nothing is written.
+    auth.claims.clear();
+    await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
+    await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true, role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
+    assert.equal(auth.claims.size, 0);
+  });
+});
+
+test('on: giving a teacher access back keeps the claims they had and adds the district; switching one off clears everything', async () => {
+  await withSwitches(ISSUING, async () => {
+    const db = school();
+    db.docsOf('teacherDirectory').get(TEACHER).uid = 'uid-teacher';
+    const auth = fakeAdminAuth();
+    auth.users.add('uid-teacher');
+    auth.updateUser = async () => {};
+    auth.revokeRefreshTokens = async () => {};
+    auth.claims.set('uid-teacher', { role: 'teacher', assignmentRepairer: true });
+    await runServerCallable('setTeacherAccess', { db, auth, request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) });
+    assert.deepEqual(auth.claims.get('uid-teacher'), { role: 'teacher', assignmentRepairer: true, [DISTRICT_FIELD]: HERE });
+    await runServerCallable('setTeacherAccess', { db, auth, request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: false }, { rootAdmin: true }) });
+    assert.deepEqual(auth.claims.get('uid-teacher'), {}, 'a teacher switched off has no role and no district');
+  });
+});

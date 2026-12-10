@@ -8,6 +8,7 @@
 
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
+const { signInClaimsFor } = require("./lib/districtClaims");
 const fs = require("fs");
 const path = require("path");
 const { getAuth } = require("firebase-admin/auth");
@@ -582,8 +583,23 @@ function requireStudent(request) {
   return { uid: request.auth.uid, studentId: String(token.studentId) };
 }
 
-async function assignClaims(uid, claims) {
-  await getAuth().setCustomUserClaims(uid, claims);
+// THE ONLY TWO PLACES THAT WRITE SIGN-IN CLAIMS. Setting an account's claims
+// REPLACES all of them, so a claim one path forgets is wiped at that path's
+// next use: every path comes through here, and here the account's district
+// is added when that switch is on (signInClaimsFor; off as shipped, when the
+// claims are written exactly as given). `record` is the account's own staff
+// or roster record (its data). An empty `claims` clears the account.
+// tests/platform/districtSignInClaims.test.mjs holds that nothing else in the
+// backend reaches setCustomUserClaims or createCustomToken.
+async function assignClaims(uid, claims, record = null) {
+  await getAuth().setCustomUserClaims(uid, await signInClaimsFor(claims, record));
+}
+
+// A custom sign-in token (ID and PIN). Claims inside the token win over the
+// account's for as long as that session lasts, so the token carries the same
+// claims assignClaims wrote, district included.
+async function mintSignInToken(uid, claims, record = null) {
+  return getAuth().createCustomToken(uid, await signInClaimsFor(claims, record));
 }
 
 // The class model is ESM and shared with the browser, so there is exactly one
@@ -1402,6 +1418,8 @@ module.exports = {
   assertTeacherMayManageAssignment,
   assertTeacherMayManageAssignmentLifecycle,
   assignClaims,
+  mintSignInToken,
+  signInClaimsFor,
   assignmentAudience,
   assignmentForTeacherCall,
   assignmentGradeProgress,
