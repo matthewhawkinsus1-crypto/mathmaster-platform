@@ -89,6 +89,7 @@ try {
   if (count) {
     const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });
     console.log(`READ ONLY. ${collection}: ${counts.records} records; ${counts.alreadyThisDistrict} already carry the district, ${counts.none} carry none, ${counts.anotherDistrict} carry another district.`);
+    if (counts.legacyAssignments !== undefined) console.log(`  ${counts.legacyAssignments} are legacy (not version 5): a stamp costs the answer-key shadow a transaction for each, and rewrites a stale copy.`);
     process.exit(counts.anotherDistrict ? 1 : 0);
   }
   const problem = collectionProblem(collection, { browserCarriesDistrict: args.flags.has('--browser-carries-district') });

@@ -19,7 +19,7 @@
 // creates records, and it refuses to run anywhere but the local emulator.
 
 import { buildDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { DEFAULT_PURGE_AFTER_END_DAYS, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
@@ -44,7 +44,7 @@ export const PLAIN_VALUES = Object.freeze({
 export const UNLISTED_SUBCOLLECTION = 'fixtureUnlistedNotes';
 
 /** The record of a made-up district: the real record shape, for a district that is not in the checked-in file. */
-export const testDistrictRecord = (district, { status = 'active', endedAt = null, purgeAfterEndDays = 60 } = {}) => {
+export const testDistrictRecord = (district, { status = 'active', endedAt = null, purgeAfterEndDays = DEFAULT_PURGE_AFTER_END_DAYS } = {}) => {
   const profile = buildDistrictProfile(district, { name: `Test District ${district}`, shortName: district, state: 'TX' });
   return districtRecordFromProfile(profile, { status, purgeAfterEndDays, endedAt });
 };
