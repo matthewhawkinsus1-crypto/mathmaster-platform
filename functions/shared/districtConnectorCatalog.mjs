@@ -58,10 +58,18 @@ const frozenList = (...items) => Object.freeze(items);
  * its graph grew the teacher's first load, first through a shared chunk and
  * then through the names in its preload lists
  * (docs/handoffs/lanes/connectors-rostering.md, "Needs the lead", item 12).
- * Node resolves the specifier relative to this file, as any import does.
+ * Node resolves each path relative to this file, as any import does. The
+ * paths are literal values of one map, which the release planner's import
+ * graph reads (scripts/lib/functionsImportGraph.mjs COMPUTED_LOADERS), so a
+ * change to a vendor's module still deploys the functions that load it.
  */
-const loadVendorModule = (specifier) => import(/* @vite-ignore */ specifier);
-const TEAMS_SYNC_MODULES = Object.freeze({ server: './teamsSyncServer.mjs', engine: './teamsSyncEngine.mjs', notices: './teamsNotices.mjs' });
+const VENDOR_MODULES = Object.freeze({
+  teamsServer: './teamsSyncServer.mjs',
+  teamsEngine: './teamsSyncEngine.mjs',
+  teamsNotices: './teamsNotices.mjs',
+  familyMessages: './familyMessages.mjs',
+});
+const loadVendorModule = (name) => import(/* @vite-ignore */ VENDOR_MODULES[name]);
 
 /* ---------------------------------------------------------------- identity */
 
@@ -193,7 +201,7 @@ const FRONTLINE_TEAMS_GRADEBOOK = {
     gradeFile: (rows) => Object.freeze({ text: teamsImportCsv(rows), extension: 'csv', mediaType: 'text/csv' }),
     attendanceCodes: (section = resolveDistrictProfile().gradebook) => normalizeTeamsAttendanceCodes(districtTeamsAttendanceCodes(section)),
     load: async () => {
-      const [server, engine, notices] = await Promise.all([TEAMS_SYNC_MODULES.server, TEAMS_SYNC_MODULES.engine, TEAMS_SYNC_MODULES.notices].map(loadVendorModule));
+      const [server, engine, notices] = await Promise.all(['teamsServer', 'teamsEngine', 'teamsNotices'].map(loadVendorModule));
       return { server, engine, attendance: teamsAttendance, notices };
     },
   },
@@ -259,7 +267,7 @@ const SCHOOLSTATUS_MESSAGING = {
     extensions: frozenList('extensions/mathmaster', 'extensions/schoolstatus-messages'),
   },
   operations: {
-    load: async () => ({ messages: await loadVendorModule('./familyMessages.mjs') }),
+    load: async () => ({ messages: await loadVendorModule('familyMessages') }),
   },
   sectionProblems: (section) => (section.origin ? [] : ['messaging.origin (the SchoolStatus address) is required for the schoolstatus connector.']),
 };

@@ -16,7 +16,7 @@
 //     their definitions in the TEAMS sync's own modules.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,7 @@ import * as teamsAttendance from '../../functions/shared/teamsAttendance.mjs';
 import * as teamsNotices from '../../functions/shared/teamsNotices.mjs';
 import * as teamsEngine from '../../functions/shared/teamsSyncEngine.mjs';
 import * as teamsServer from '../../functions/shared/teamsSyncServer.mjs';
+import { COMPUTED_LOADERS } from '../../scripts/lib/functionsImportGraph.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -44,8 +45,21 @@ test('the catalog imports no vendor\'s sync module where the bundler can follow 
   });
   // The hint is a comment, so it is read from the file as written.
   const written = readFileSync(path.join(repo, 'functions/shared/districtConnectorCatalog.mjs'), 'utf8');
-  assert.match(written, /^const loadVendorModule = \(specifier\) => import\(\/\* @vite-ignore \*\/ specifier\);$/m);
+  assert.match(written, /^const loadVendorModule = \(name\) => import\(\/\* @vite-ignore \*\/ VENDOR_MODULES\[name\]\);$/m);
   assert.equal((source.match(/\bimport\(/g) || []).length, 1, 'the one import() is the loader the bundler leaves alone');
+});
+
+test('the release planner follows the loader: its paths are one map of literal paths it reads, each a real file', () => {
+  const entry = COMPUTED_LOADERS.find((loader) => loader.file === 'functions/shared/districtConnectorCatalog.mjs');
+  assert.ok(entry, 'the import graph knows the catalog\'s loader');
+  assert.equal(entry.within, 'loadVendorModule');
+  assert.equal(entry.map, 'VENDOR_MODULES');
+  assert.equal(entry.relativeTo, undefined, 'paths are relative to the catalog');
+  const map = catalog().match(/const VENDOR_MODULES = Object\.freeze\(\{([\s\S]*?)\}\);/);
+  assert.ok(map, 'VENDOR_MODULES is a frozen object');
+  const paths = [...map[1].matchAll(/'(\.\/[^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(paths.map((file) => file.slice(2)).sort(), [...VENDOR_MODULES].sort());
+  paths.forEach((file) => assert.ok(existsSync(path.join(repo, 'functions/shared', file)), file));
 });
 
 test('in Node, the TEAMS connector\'s load() answers the same modules as before', async () => {
