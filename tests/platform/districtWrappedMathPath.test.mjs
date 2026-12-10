@@ -204,18 +204,19 @@ test('mathPathFunctions: every writer, driven to a write, wrapped, behaves exact
   assert.ok(WROTE.has('expireAskTeacherQuestions'));
 
   // The weekly Classroom sync, turned on by the teacher for a class linked to
-  // a Google Classroom course. Pressing "sync now", and the scheduled publish,
-  // both stop before Google on a defect of main's own (reported to the lead,
-  // 2026-12-10): mathPathFunctions.js calls classroomLib.getClassroomClient,
-  // but classroomLib is functionsCommon's lazy loader, classroomLib(). Pinned
-  // here as it is today, the same on both sides, so the fix shows.
+  // a Google Classroom course. Here no teacher has connected Google, so pressing
+  // "sync now", and the scheduled publish, stop at the Classroom library's own
+  // "not connected" before any write, the same on both sides. Their writes,
+  // with Google's API recorded by a stand-in, are driven in
+  // weeklyPathClassroomSyncRuns.test.mjs.
   const synced = await stateAfter(MATH_PATH, 'setWeeklyPathClassroomSync', { data: { classId: 'c1', enabled: true, maxPoints: 100 }, auth: CALLERS.teacher }, BASE);
   assert.ok(synced.outcome.answered);
   const linked = { ...synced.seed, 'classroomCourseMappings/m1': { classId: 'c1', courseId: 'course-1', teacherUid: uidOf('teacher') } };
   await prove('setWeeklyPathClassroomSync', CALLERS.teacher, { classId: 'c1', enabled: false, maxPoints: 100 }, linked);
   const now = await compareCase(MATH_PATH, 'runWeeklyPathClassroomSyncNow', { data: { classId: 'c1', weekKey: WEEK }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, () => documentDb(linked), callerRequest('runWeeklyPathClassroomSyncNow', CALLERS.teacher), 'runWeeklyPathClassroomSyncNow, a linked class');
   const job = await compareCase(MATH_PATH, 'publishWeeklyPathGrades', { scheduleTime: '2026-12-04T15:00:00.000Z' }, () => documentDb(linked), { district: CURRENT, name: 'publishWeeklyPathGrades', unknownDistrict: false }, 'publishWeeklyPathGrades, a linked class');
-  assert.deepEqual([now, job].map((ran) => JSON.stringify(ran.outcome).includes('classroomLib.getClassroomClient is not a function') || JSON.stringify(ran.logged).includes('classroomLib.getClassroomClient is not a function')), [true, true]);
+  const NOT_CONNECTED = 'Google Classroom is not connected yet. Connect the teacher account first.';
+  assert.deepEqual([now, job].map((ran) => JSON.stringify(ran.outcome).includes(NOT_CONNECTED) || JSON.stringify(ran.logged).includes(NOT_CONNECTED)), [true, true]);
 });
 
 test('mathPathFunctions: which functions reached a write in this proof, and why the others do not write', () => {
@@ -224,9 +225,9 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
     'diagnosePathSkill', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions', 'getMyWeeklyPathHistory',
     'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
   ];
-  // Writers that cannot write today: promoteQuestionToPathBank is retired (it
-  // refuses every caller); the weekly Classroom sync pair stops on main's
-  // classroomLib defect above, before any write.
+  // Writers that do not write here: promoteQuestionToPathBank is retired (it
+  // refuses every caller); the weekly Classroom sync pair needs a teacher who
+  // has connected Google, and writes in weeklyPathClassroomSyncRuns.test.mjs.
   const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
 });

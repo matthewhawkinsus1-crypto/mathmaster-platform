@@ -1662,6 +1662,21 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
 }
 
 /**
+ * The week the weekly Path publishes to Google Classroom: the one that has just
+ * closed. The Monday job runs three days into the new week at most, so "three
+ * days ago" is inside the week that just ended. Shared by the job and by a
+ * teacher's "sync now", so the two can never publish different weeks: each
+ * Monday the week that just closed is published, and no earlier week is ever
+ * sent (the owner, 2026-12-10: "publishing from the coming week only").
+ */
+async function closedWeeklyPathWeekKey(now = Date.now()) {
+  // weekKeyFor is the one the student's week was built with — a second
+  // definition here would let the job grade a week nobody was ever assigned.
+  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
+  return weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+}
+
+/**
  * Run one class-week end to end.
  *
  * Shared by the scheduled job and the teacher's manual "run now", so the thing
@@ -1687,7 +1702,7 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const publishedByStudentId = priorSnapshot.exists ? (priorSnapshot.data()?.publishedByStudentId || {}) : {};
 
   const data = await loadWeeklyPathClassWeek(db, { classId, weekKey });
-  const classroom = await classroomLib.getClassroomClient(teacherUid);
+  const classroom = await classroomLib().getClassroomClient(teacherUid);
   const { gradeWeeklyGoal } = await import("./shared/weeklyPathGrade.mjs");
 
   const report = await weeklyPathSync.syncWeeklyPathClassWeek({
@@ -1708,8 +1723,8 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     dryRun,
     gradeWeeklyGoal,
     logger,
-    findCourseWork: (course, marker) => classroomLib.findCourseWorkByPublicationMarker(classroom, course, marker),
-    createCourseWork: (course, work) => classroomLib.createCourseWork(classroom, {
+    findCourseWork: (course, marker) => classroomLib().findCourseWorkByPublicationMarker(classroom, course, marker),
+    createCourseWork: (course, work) => classroomLib().createCourseWork(classroom, {
       courseId: course,
       title: work.title,
       description: work.description,
@@ -1717,9 +1732,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
       maxPoints: work.maxPoints,
       materials: [],
     }),
-    findSubmission: (args) => classroomLib.findSubmissionForStudent(classroom, args),
-    patchGrade: (args) => classroomLib.patchGrade(classroom, args),
-    returnSubmission: (args) => classroomLib.returnSubmission(classroom, args),
+    findSubmission: (args) => classroomLib().findSubmissionForStudent(classroom, args),
+    patchGrade: (args) => classroomLib().patchGrade(classroom, args),
+    returnSubmission: (args) => classroomLib().returnSubmission(classroom, args),
   });
   const stamp = await districtStampFor();
 
@@ -1757,6 +1772,12 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
   const weekKey = String(request.data?.weekKey || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) {
     throw new HttpsError("invalid-argument", "weekKey must be YYYY-MM-DD.");
+  }
+  // Only the preview may look at any week. Publishing is for the week that has
+  // just closed, the same one the Monday job publishes: never an earlier week
+  // (no catch-up) and never the open one (an incomplete grade).
+  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey()) {
+    throw new HttpsError("failed-precondition", "Weekly Path grades are published only for the week that has just closed. Preview any week; publish this one on Monday.");
   }
   return runWeeklyPathClassroomSync({
     classId,
@@ -1820,12 +1841,9 @@ exports.publishWeeklyPathGrades = onSchedule({
     return;
   }
 
-  // The week that just ended, not the one starting now. Derived with the same
-  // weekKeyFor the student's week was built with — a second definition here
-  // would let the job grade a week nobody was ever assigned.
+  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey).
   const now = Date.now();
-  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  const weekKey = weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+  const weekKey = await closedWeeklyPathWeekKey(now);
   logger.info("Weekly Path grade publishing starting", { weekKey, classes: enabledClasses.size });
 
   for (const classDoc of enabledClasses.docs) {
