@@ -66,6 +66,7 @@ import {
   unavailableTestCycleFamilies,
 } from '../../platform/teacher/testCycleFamilyRegistration.js';
 import Dialog from '../../ui/Dialog.jsx';
+import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import RepresentationAudit from './RepresentationAudit';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
@@ -303,6 +304,12 @@ export const LessonPreflightModal = ({
   // with no certified Recovery): which list the repair request is built from.
   const [repairPurpose, setRepairPurpose] = useState('blocker');
   const [repairInstruction, setRepairInstruction] = useState('');
+  // Escape closes the review; when anything has been typed or changed since it opened (a field of the draft, a repair
+  // applied, a repair instruction) it asks first, and not while a request is in flight (ui/escapeAsksFirst.js).
+  const openedDraftRef = useRef(null);
+  if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
+  const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
+  const onReviewEscape = useEscapeThatAsks(reviewTyped, onClose);
   const [repairBusy, setRepairBusy] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
   // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
@@ -2616,8 +2623,8 @@ export const LessonPreflightModal = ({
     <div className="preflight-modal-backdrop" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.64)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: isNarrow ? 0 : 12 }}>
       <Dialog
         as="section"
-        onClose={onClose}
-        closeOnEscape={false}
+        onClose={onReviewEscape}
+        closeOnEscape={!busy}
         aria-label="Lesson pre-flight review"
         style={{
           background: 'var(--mm-surface)',

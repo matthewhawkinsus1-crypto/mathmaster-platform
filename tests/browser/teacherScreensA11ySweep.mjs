@@ -253,7 +253,9 @@ export const SWEEP_SCREENS = [
     { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
   ] },
   { id: 'preflight', scenes: [
-    ...reused('teacher-preflight', ['details', 'classes', 'delivery', 'check']).map((scene, index) => (index ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]' } })),
+    // The dialog is checked on the review's last step: Escape closes it now (the owner's decision, 2026-12-10), and
+    // closing the review discards the import, which the steps before it still need.
+    ...reused('teacher-preflight', ['details', 'classes', 'delivery', 'check']).map((scene, index, all) => (index < all.length - 1 ? scene : { ...scene, dialog: { selector: '[aria-label="Lesson pre-flight review"]' } })),
   ] },
   { id: 'grade-export', scenes: [
     ...reused('teacher-grade-export', [null, 'review', 'selection', 'district-ids']).map((scene) => (scene.id === 'district-ids' ? { ...scene, live: gradeExportSaveDistrictId } : scene.id === 'review' ? { ...scene, dialog: { selector: '[aria-labelledby="grade-export-review-title"]', opener: (page) => main(page).locator('.tw-export-row__actions').getByRole('button', { name: 'Export', exact: true }).first() } } : scene)),
@@ -278,12 +280,10 @@ export const SWEEP_SCREENS = [
 // --------------------------------------------------------------------------------- owner decisions (not failures)
 // A finding whose fix is a design decision for the screen's owner: listed in the audit, kept out of the exit code.
 // Each entry: the screen, the check, a pattern over the finding's element, and why.
-const KEEPS_DRAFT = 'Escape is off on purpose so a typed draft is not thrown away (accessibleDialog.test.mjs, PR #454 review S2/B2); its Close / Cancel button closes it and focus comes back. Whether Escape should close it while nothing is typed is the owner\'s call.';
-export const OWNER_DECISIONS = [
-  { screen: 'response-inspector', check: 'dialog', rule: 'escape-closes', element: /Student Response Inspector/, reason: KEEPS_DRAFT },
-  { screen: 'library', check: 'dialog', rule: 'escape-closes', element: /\[role="dialog"\]:has\(input\)/, reason: KEEPS_DRAFT },
-  { screen: 'preflight', check: 'dialog', rule: 'escape-closes', element: /Lesson pre-flight review/, reason: `${KEEPS_DRAFT} Closing the review discards the import, so the sweep leaves it open for its later steps.` },
-];
+// The three draft dialogs that kept Escape off (the Response Inspector, the Library's folder dialog, the lesson review)
+// were listed here until the owner decided (2026-12-10) that Escape closes them, asking first when something has been
+// typed (ui/escapeAsksFirst.js); the sweep types nothing in them, so Escape closes them and the check holds them.
+export const OWNER_DECISIONS = [];
 const decisionFor = (finding) => OWNER_DECISIONS.find((entry) => entry.screen === finding.screen
   && entry.check === finding.check && (!entry.rule || entry.rule === finding.rule) && entry.element.test(finding.element));
 
@@ -426,8 +426,9 @@ const setTextScale = async (cdp, scale) => {
 // opens it (`opener`), pressed from the keyboard, opens it with focus inside, and Escape gives focus back to that
 // control. Left open again, as the scene had it. (A scene opens its dialog with a programmatic click, which a teacher
 // cannot do, so focus coming back is judged only on the keyboard's opening.)
-// A dialog that keeps a typed draft does not close on Escape (accessibleDialog.test.mjs, PR #454 review): its `close`
-// is the button a keyboard teacher presses instead, from which focus must come back all the same.
+// A dialog that keeps a typed draft may not close on Escape (accessibleDialog.test.mjs, PR #454 review), or may ask
+// first (ui/escapeAsksFirst.js): its `close` is the button a keyboard teacher presses instead, from which focus must
+// come back all the same.
 const checkDialog = async (page, { selector, opener = null, close = null }, record) => {
   const dialog = page.locator(selector);
   record('dialog', 'focus-on-open', selector, await dialog.evaluate((element) => element.contains(document.activeElement)), 'focus is not inside the dialog once it has opened');
