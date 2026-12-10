@@ -18,10 +18,11 @@
 - A district's record: shape, checks and a dry-run script (`functions/shared/districtRecord.mjs`). Not written anywhere.
 - Tests that read the backend as text read it without the stamp (`tests/platform/helpers/functionsBackendSource.mjs`); the harness that runs callables runs them as written.
 
-## Nothing has been written to production. These need the owner's go-ahead, each on its own
-1. Turning stamping on (`DISTRICT_TENANCY.stampNewWrites`). The two technical preconditions are met.
-2. Writing the current district's record (`scripts/write-district-record.mjs --execute`).
-3. Every backfill step.
+## Nothing has been written to production. The owner's go-aheads, each on its own
+**On 2026-12-10 the owner accepted every recommendation on `docs/commercial/owner-decisions.md`** (decision log, section 7). That includes the first two steps that write to production, in this order: **write the current district's record, then turn stamping on.** Neither is done. The lead never runs either: the runbooks are `docs/plans/2026-12-10-district-go-ahead-runbooks.md`, for the coordinator and the owner. Turning stamping on is a code change the lead prepares only after the record has been written and checked (the switch line and the seven tests that hold it off).
+1. Turning stamping on: accepted 2026-12-10, not yet run (second).
+2. Writing the current district's record: accepted 2026-12-10, not yet run (first).
+3. Every backfill step. **Not asked, not accepted.**
 4. Turning the district claim on (`DISTRICT_TENANCY.issueDistrictClaim`): it writes to sign-in accounts as people sign in. Then the one-time pass over existing accounts.
 5. Deploying the `districts` rules block is an ordinary rules deploy through the coordinator; it changes no behaviour.
 
@@ -47,6 +48,8 @@ What each lane is doing now (sent to each on 2026-12-10; the watchdog relays "me
 - **Switches:** the wording left under item 18; then a measure of dependency advisories and, if it fits without touching the required gate, a nightly check.
 - **Accessibility:** the new teacher view into the ratchet; the sign-in screen's heading on a phone.
 - **Privacy:** a "go-aheads, in order" section on the owner's page; questionnaire answers for the decisions below.
+
+Also the lead's, from the owner's answers: tell the coordinator the two runbooks are ready once the spine is merged to main; scope the measurement of what a district costs to run (page question 29); the accessibility answers 1 and 6 change what is seen, so each is its own small reviewed change on the accessibility lane.
 
 Next for the lead, in order: (1) merge the lanes as they report, the backfill tool first, each with every gate; (2) the server guard in counting mode, built and tested against the real library in the emulator but not yet attached to any function (the server-enforcement design, step 1); (3) sort the rules' granting permissions into owner-tied and role-wide (the rules design, "to settle first"), which decides how big item 10 is; (4) the designs the connectors lane is waiting for (the outside-ids collection, schools, memberships).
 
