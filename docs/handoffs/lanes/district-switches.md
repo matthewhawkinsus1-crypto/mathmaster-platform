@@ -31,10 +31,22 @@ Item 16, when someone decides to spend first-load bytes on the sign-in screen (s
 npm run lint
 npm run build && node scripts/check-first-load-budget.mjs
 npm run build:firebase
-npm run test:platform -- --test-shard=N/4        # N = 1..4
+npm run test:platform -- --test-shard=N/4        # N = 1..4, two at a time
 node scripts/functions-manifest.mjs --compare origin/main
-node --test tests/platform/texasLogicGuard.test.mjs tests/platform/districtLaterScreens.test.mjs tests/platform/districtFeatureGate.test.mjs tests/platform/districtProfile.test.mjs
 ```
+
+## Gate results at `ebd8fff1` (all six items, merged with `claude/district-platform-phase2` at `2ea8ec78`), 2026-12-10
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | passes |
+| `npm run build`, `npm run build:firebase` | pass |
+| `npm run test:platform`, four shards | 5,181 + 5,074 + 4,917 + 5,002 = **20,174 tests, 20,171 pass, 0 fail, 3 skipped** (the same 3 as before this lane; with item 28 alone it was 20,146 tests, 0 fail) |
+| `node --test tests/tools/*.test.mjs` | 2,001 tests, 0 fail |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 267 functions on both sides, every definition identical |
+| `node scripts/check-first-load-budget.mjs` | **fails by 3 bytes on teacherHome** (828,679 against 828,676). The lead's own head built at the same moment fails by 45 (828,721). See the next section: this lane makes a teacher's first load 3 bytes smaller and leaves a student's and the sign-in screen's unchanged. |
+
+Every new or re-anchored test was mutation-checked (the behaviour was broken and the test seen to fail); each of the 32 LMS gate lines was removed in turn and seen to fail a test, and three that no test could see were taken out as redundant.
 
 ## For the lead: the first-load budget is at its ceiling before this lane adds anything
 
@@ -85,3 +97,9 @@ What it would take, in two parts that should ship together (a screen that offers
 - **Wording for a district that declines AI assistance.** With `aiAssist` off the controls that say "… with MathMaster AI" and "Build Assignment in MathMaster" are gone, and the ones that copy a request for the teacher to paste into an AI tool of their own stay ("Copy Complete AI Build Request", "Copy AI Repair Request", "Repair with AI"). Recommendation: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines whether those words should go too. Nothing changes for the current district either way.
 - **What a teacher in a district with no conduct form sees on the Discipline Tracker.** Chosen: the opening line is "Tap a violation as it happens. MathMaster saves the time.", the day's line is the count of violations alone, there is no "Send now", and a tap shows no status pill. Recommendation: keep; reword with the first such district. Nothing changes for the current district.
 - **Which outside AI services a district's privacy agreement must list.** Today: OpenAI (lesson build and question repair) and Google Gemini (Honors-depth repair). Recommendation: name both in the agreement template; the switch turns both off together.
+
+## For a successor
+
+The lane's list is finished and pushed. Nothing is half done. What could be picked up next, in order: (1) item 16 as written up above, once someone decides on the sign-in bytes: needs the lead; (2) the wording left under item 18 (student screens that name Google Classroom, the new view's tab label from the connector): mechanical, any model can do it, but each screen in `src/app/lazyScreens.js` must be told by its parent and not import the gate; (3) the Discipline Tracker's opening sentence from the profile's form title, with item 10. Merge `origin/claude/district-platform-phase2` before starting anything (merge only).
+
+HANDOVER READY
