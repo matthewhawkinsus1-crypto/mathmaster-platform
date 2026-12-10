@@ -52,6 +52,7 @@
  */
 
 const fs = require("fs");
+const { getSharedSetting } = require("./sharedSettings");
 const path = require("path");
 const { pathToFileURL } = require("url");
 const { hydrateGradeData } = require("./gradeDetailStore");
@@ -261,8 +262,8 @@ async function loadClassAssignments(db, classRecord = null) {
  */
 async function loadServerPathInputs({ db, studentId, classRecord = null, planner, now = Date.now() } = {}) {
   const [pacingSnapshot, overridesSnapshot, interventionSnapshot, assignments] = await Promise.all([
-    db.collection("settings").doc(PACING_DOC).get(),
-    db.collection("settings").doc(OVERRIDES_DOC).get(),
+    getSharedSetting(db, PACING_DOC),
+    getSharedSetting(db, OVERRIDES_DOC),
     db.collection(STUDENT_PATH_INTERVENTION_COLLECTION).doc(studentId).get(),
     loadClassAssignments(db, classRecord),
   ]);
