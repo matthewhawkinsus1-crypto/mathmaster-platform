@@ -5,6 +5,7 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -1191,7 +1192,7 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
 
   const [existingClasses, profileSnapshot, roster] = await Promise.all([
     loadClasses(db),
-    db.collection("settings").doc("courseProfiles").get(),
+    getSharedSetting(db, "courseProfiles"),
     db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status").get(),
   ]);
 
