@@ -123,6 +123,9 @@ export const COLLECTIONS_NOT_STAMPED = Object.freeze({
   // district's own (priorities item 21), and is not stamped where it is.
   settings: 'singleton',
   disciplineStatus: 'singleton',
+  // A district's own record: its id IS the district, so a field saying so
+  // would be a second copy that could disagree with the first.
+  districts: 'record',
 });
 
 const isText = (value) => typeof value === 'string' && value !== '';

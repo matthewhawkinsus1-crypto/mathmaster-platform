@@ -2583,6 +2583,17 @@ service cloud.firestore {
     // district IDs of two accounts: server only, no browser reads or writes it.
     match /studentAccountMerges/{mergeId} { allow read, write: if false; }
     match /studentAccountMerges/{mergeId}/{document=**} { allow read, write: if false; }
+    // A district's own record and its settings beneath it
+    // (functions/shared/districtRecord.mjs). The record says which outside
+    // systems a district is connected to and what it has switched on, and the
+    // platform alone writes it. No browser reads or writes either today: the
+    // server reads them for a caller. When a screen needs a district's
+    // settings, that reader is added here with its own emulator cases
+    // (tests/rules/districtRecordRules.test.mjs), for that district's people only.
+    match /districts/{districtId} {
+      allow read, write: if false;
+      match /settings/{settingId} { allow read, write: if false; }
+    }
     // Full-audit actor metadata, question history and platform defect reports
     // are callable-only. /assignments is student-readable and must never carry
     // this private maintenance evidence.

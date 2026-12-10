@@ -221,11 +221,14 @@ export const planDistrictExport = ({ district, assumeSingleDistrict = false, inv
       [...inventory.platformSettingsDocs].sort(byCodePoint).forEach((id) => skipped.push({ collection: name, document: id, reason: SKIP_REASONS.PLATFORM_SETTINGS_DOC, detail: '' }));
     } else if (isDistrictScope(scope)) {
       read.push({ collection: name, scope, subcollections });
+    } else if (scope === TENANCY_SCOPES.DISTRICT_RECORD) {
+      // The districts' own records: only this district's is read, by its id (below). Never the whole collection.
+      if (name !== DISTRICT_RECORDS_COLLECTION) throw new Error(`The inventory lists "${name}" as a district's own record, and the export knows only "${DISTRICT_RECORDS_COLLECTION}".`);
     } else {
       throw new Error(`The inventory gives "${name}" the scope "${scope}", which the export does not know.`);
     }
   });
-  read.push({ collection: DISTRICT_RECORDS_COLLECTION, scope: 'districtRecord', documents: [district], subcollections: [`${DISTRICT_RECORDS_COLLECTION}/${DISTRICT_SETTINGS_SUBCOLLECTION}`] });
+  read.push({ collection: DISTRICT_RECORDS_COLLECTION, scope: TENANCY_SCOPES.DISTRICT_RECORD, documents: [district], subcollections: [`${DISTRICT_RECORDS_COLLECTION}/${DISTRICT_SETTINGS_SUBCOLLECTION}`] });
   return {
     district,
     ownership: assumeSingleDistrict ? OWNERSHIP_MODES.ASSUMED_SINGLE_DISTRICT : OWNERSHIP_MODES.STAMPED,
@@ -317,6 +320,9 @@ export const walkDistrictData = async ({ db, district, assumeSingleDistrict = fa
       });
     } else if (isDistrictScope(scope)) {
       await walkCollection(db.collection(name), name, 'DECIDE');
+    } else if (scope === TENANCY_SCOPES.DISTRICT_RECORD && name === DISTRICT_RECORDS_COLLECTION) {
+      // Walked below, this district's record only. Walking it here would take every district's.
+      continue;
     } else {
       throw new Error(`The inventory gives "${name}" the scope "${scope}", which the export does not know.`);
     }
