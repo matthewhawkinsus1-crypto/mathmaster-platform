@@ -22,8 +22,10 @@ import {
   buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent,
 } from '../../functions/shared/supportEvidenceModel.mjs';
 import { buildRevisionDocument, normalizeSupportRevisionInput } from '../../functions/shared/supportProfileModel.mjs';
+import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
-const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+// The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
+const rules = readRulesWithoutDistrictChecks();
 
 const fn = (name) => region(rules, `function ${name}(`, '\n    function ', `rules function ${name}`);
 

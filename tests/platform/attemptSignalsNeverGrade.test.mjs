@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendPaths } from './helpers/functionsBackendSource.mjs';
+import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(path.join(repo, file), 'utf8');
@@ -222,7 +223,8 @@ test('the assignment screen and App: one hand-off each, to the writer and to the
 });
 
 test('the grade document is not a place a signal is stored, and its rules do not read one', () => {
-  const rules = read('firestore.rules');
+  // The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
+  const rules = readRulesWithoutDistrictChecks();
   const block = region(rules, 'match /attemptSignals/{signalId} {', 'allow delete: if false;', 'the attemptSignals rules');
   assert.match(block, /allow read: if rootAdmin\(\) \|\| teachesPresenceStudent\(studentId\);/, 'teachers only: no student reads a signal');
   assert.doesNotMatch(block, /ownsStudent\(studentId\)[^;]*\n?[^;]*allow read|allow read[^;]*ownsStudent/);

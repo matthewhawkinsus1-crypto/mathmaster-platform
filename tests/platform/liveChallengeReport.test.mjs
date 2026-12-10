@@ -11,6 +11,7 @@ import {
 import { watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 // functions/index.js names the backend: index.js and the modules it loads.
 const codeOf = (path) => (path === 'functions/index.js' ? functionsBackendSource() : readFileSync(path, 'utf8'))
@@ -208,7 +209,8 @@ test('every answer is counted, not only the misses', () => {
 });
 
 test('a report that names students is not readable by students', () => {
-  const rules = readFileSync('firestore.rules', 'utf8');
+  // The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
+  const rules = readRulesWithoutDistrictChecks();
   const start = rules.indexOf('match /liveChallengeReports/{roomId}');
   assert.ok(start > 0, 'the reports collection needs a rule of its own');
   // The rule block, not the first brace — which belongs to the {roomId} wildcard.
@@ -307,7 +309,8 @@ test('the console follows a finished room\'s report from its own effect, and no 
 });
 
 test('a report not written yet reads as nothing to a teacher, and to nobody else', () => {
-  const rules = readFileSync('firestore.rules', 'utf8');
+  // The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
+  const rules = readRulesWithoutDistrictChecks();
   const start = rules.indexOf('match /liveChallengeReports/{roomId}');
   const scope = rules.slice(start, rules.indexOf('\n    }', start));
   // The missing report is allowed only inside teacher(): a student or someone

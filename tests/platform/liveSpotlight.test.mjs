@@ -13,6 +13,7 @@ import {
 } from '../../src/platform/liveSpotlight.js';
 
 import { appFactorySeam, appFactorySource, appHookSource, positionalHookSource } from './helpers/appScreens.mjs';
+import { withoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 const require = createRequire(import.meta.url);
 const spotlightCleanup = require('../../functions/lib/liveSpotlight.js');
@@ -120,7 +121,8 @@ test('Spotlight wiring remains separate from presence, drafts, grades, attempts,
   const [app, presence, rules, monitor, viewer] = await Promise.all([
     readFile(new URL('../../src/App.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../../src/livePresence.js', import.meta.url), 'utf8'),
-    readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'),
+    // The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
+    readFile(new URL('../../firestore.rules', import.meta.url), 'utf8').then(withoutDistrictChecks),
     readFile(new URL('../../src/components/teacher/LiveClassMonitor.jsx', import.meta.url), 'utf8'),
     readFile(new URL('../../src/components/teacher/StudentSpotlightView.jsx', import.meta.url), 'utf8'),
   ]);
