@@ -24,6 +24,7 @@ Until 2026-12-10 evening this lane was tests and test helpers only. From the lea
    - **Proof**: the matrix three ways. Switch absent and switch false: identical to today's table. Switch on: 0 of 562 district B cells open, no district A cell moved, platform and settings unchanged. By hand: a create carries the caller's own district; an update cannot change it (the known gap closed; the original test kept, its twin turned round).
    - **Cost**: at most 4 documents read per request with the switch on (`liveSpotlightFrames`), limit 10; the switch is read by all 118 statements, 51 of which read nothing before (37 collections).
    - **Mutation-checked**: helper check removed (coverage red; matrix green because the key-list rule also refuses there), statement check removed (red), switch defaulting on (table (a) red), update changing `district` (red).
+   - **Gates at `6d331cc7`**: all pass; platform shards 5,185 / 5,134 / 5,247 / 4,938 passed, 0 failed; `test:rules` 317 passed in 131 s (92 s at the key-list commit, 59 s before the lane).
    - Nine platform tests that read a rule's wording read it through `tests/platform/helpers/rulesWithoutDistrictChecks.mjs` (the statement-level check unwrapped, nothing else); their assertions are unchanged, and were mutation-checked through it.
 
 ## Headline numbers

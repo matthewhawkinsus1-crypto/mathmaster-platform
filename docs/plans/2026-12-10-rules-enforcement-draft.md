@@ -84,6 +84,10 @@ The work list (`2026-12-10-rules-change-worklist.md`) gives line numbers of the 
 | `studentMasteryHistory` | get, list |
 | `studentRetentionSchedules` | get, list |
 
+## Gate results at the draft (`6d331cc7`, a separate worktree)
+
+`npm ci` (root and `functions/`), lint (no errors), `npm run build`, `npm run build:firebase`, the first-load budget (within baseline), `functions-manifest --compare origin/main` (identical): pass. `test:platform` shards 1-4: 5,185 / 5,134 / 5,247 / 4,938 passed, 0 failed (3 existing skips). **`npm run test:rules`: 317 tests (the 310 before the draft, untouched, and 7 new), 0 failed, 131 s**: 59 s before this lane, 92 s at the key-list commit; the three matrix runs are separate files and run in parallel. No split needed.
+
 ## For the lead
 
 1. The privacy lane's sorter (`scripts/list-rules-permissions.mjs`) misreads the check: expanding `recordInCallerDistrict()`, it counts its "a record that does not exist yet passes" branch as a new way in and moves 10 permissions from ROLE-WIDE to MIXED. The check is a conjunct and lets no one new in. Its table is left as generated before the draft (its own test passes: it keys on path and operations); the sorter should learn the three checks.
