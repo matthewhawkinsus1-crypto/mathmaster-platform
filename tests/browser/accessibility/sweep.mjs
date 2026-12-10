@@ -128,7 +128,21 @@ const auditScene = async (page, screen, scene, viewport, theme) => {
       keyboard = { error: firstLine(error), findings: [] };
     }
   }
-  return { label, screen: screen.id, scene: scene.id, group: screen.group, core: Boolean(screen.core), viewport: viewport.id, theme, status: 'audited', title: structure.title, ...axe, structure, keyboard };
+  // What a screen says it need not answer for (a wrapper that is the test page's, named with its reason in scenes.mjs).
+  const ignored = new Set(screen.ignoreRules || []);
+  for (const list of ['violations', 'advice']) axe[list] = axe[list].filter((entry) => !ignored.has(entry.rule));
+  // What the walk reports and the product does on purpose is kept, apart, with its reason.
+  const byDesign = [];
+  if (keyboard && screen.byDesign) {
+    for (const finding of keyboard.findings) if (screen.byDesign[finding.rule]) byDesign.push({ ...finding, reason: screen.byDesign[finding.rule] });
+    keyboard.findings = keyboard.findings.filter((finding) => !screen.byDesign[finding.rule]);
+  }
+  return {
+    label, screen: screen.id, scene: scene.id, group: screen.group, core: Boolean(screen.core), viewport: viewport.id, theme, status: 'audited',
+    // A whole page of the real app: its language, title, landmarks and first heading are the product's to answer for.
+    wholePage: screen.harness === 'app' && !include,
+    title: structure.title, ...axe, structure, keyboard, byDesign,
+  };
 };
 
 const runScreen = async (browser, origins, screen, viewport, theme, counters) => {

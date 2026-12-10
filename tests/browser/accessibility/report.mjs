@@ -133,6 +133,14 @@ export const renderReport = (findings) => {
   out.push('');
   out.push(summary.rules.keyboard.length ? ruleTable(summary.rules.keyboard) : (meta.keyboardWalk === 'not run' ? 'The Tab walk was not run.' : 'None.'));
   out.push('');
+  const designed = new Map();
+  for (const result of audited(findings)) for (const entry of result.byDesign || []) designed.set(`${result.label}|${entry.rule}`, { label: result.label, ...entry });
+  if (designed.size) {
+    out.push('## Reported by the Tab walk, and by design (not counted above)');
+    out.push('');
+    out.push([...designed.values()].map((entry) => `- ${entry.label}: ${code(entry.rule)}. ${entry.reason}`).join('\n'));
+    out.push('');
+  }
   out.push('## Advice (axe best practice; not WCAG failures)');
   out.push('');
   out.push(summary.rules.advice.length ? ruleTable(summary.rules.advice) : 'None.');
@@ -175,16 +183,21 @@ export const renderReport = (findings) => {
   out.push('## What a script could read beyond the rules');
   out.push('');
   const first = [...structureOf.values()];
+  // Language, title, landmarks and the first heading are asked of whole pages of the real app only: a dialog read
+  // as itself, or one question mounted in a test page, has none of its own.
+  const pages = first.filter((result) => result.wholePage);
+  const pageIssue = (test) => pages.filter((result) => test(result.structure));
   const withIssue = (test) => first.filter((result) => test(result.structure));
   const listLabels = (list) => (list.length ? list.map((result) => result.label).join(', ') : 'none');
   const sum = (pick) => first.reduce((total, result) => total + pick(result.structure), 0);
   out.push(table(['Check', 'Result (first reading of each scene)'], [
-    ['Page language set (`lang`)', `${first.filter((result) => result.structure.lang).length} of ${first.length} scenes; missing on: ${listLabels(withIssue((structure) => !structure.lang))}`],
-    ['Page title present', `${first.filter((result) => result.structure.title).length} of ${first.length}; titles like "Vite" or blank: ${listLabels(withIssue((structure) => !structure.title || /vite|react/i.test(structure.title)))}`],
-    ['One main landmark', `${first.filter((result) => result.structure.landmarks.main === 1).length} of ${first.length}; none: ${listLabels(withIssue((structure) => structure.landmarks.main === 0))}; more than one: ${listLabels(withIssue((structure) => structure.landmarks.main > 1))}`],
-    ['A level-1 heading', `${first.filter((result) => result.structure.headings.h1 >= 1).length} of ${first.length} scenes have one; ${first.filter((result) => result.structure.headings.h1 > 1).length} have more than one`],
-    ['Heading levels skipped', `${withIssue((structure) => structure.headings.skipped.length).length} scenes skip a level`],
-    ['A "skip to content" link first', `${first.filter((result) => result.structure.skipLink).length} of ${first.length}`],
+    ['Whole pages of the app among the scenes (the next five rows are about these)', `${pages.length} of ${first.length}`],
+    ['Page language set (`lang`)', `${pages.filter((result) => result.structure.lang).length} of ${pages.length}; missing on: ${listLabels(pageIssue((structure) => !structure.lang))}`],
+    ['Page title names the screen', `${pages.filter((result) => / – MathMaster$/.test(result.structure.title || '')).length} of ${pages.length}; not so on: ${listLabels(pageIssue((structure) => !/ – MathMaster$/.test(structure.title || '')))}`],
+    ['One main landmark', `${pages.filter((result) => result.structure.landmarks.main === 1).length} of ${pages.length}; none: ${listLabels(pageIssue((structure) => structure.landmarks.main === 0))}; more than one: ${listLabels(pageIssue((structure) => structure.landmarks.main > 1))}`],
+    ['A level-1 heading (first reading, at the laptop size)', `${pages.filter((result) => result.structure.headings.h1 === 1).length} of ${pages.length} have exactly one; none: ${listLabels(pageIssue((structure) => structure.headings.h1 === 0))}; more than one: ${listLabels(pageIssue((structure) => structure.headings.h1 > 1))}`],
+    ['A "skip to main content" link is the first control', `${pages.filter((result) => result.structure.skipLink).length} of ${pages.length}; not on: ${listLabels(pageIssue((structure) => !structure.skipLink))}`],
+    ['Heading levels skipped (all scenes)', `${withIssue((structure) => structure.headings.skipped.length).length} of ${first.length} scenes skip a level`],
     ['Large graphics (graphs, diagrams, pictures)', `${sum((structure) => structure.graphics.large)} in all; without a name, a description or text inside: ${sum((structure) => structure.graphics.largeWithoutText.length)}`],
     ['Fields (math boxes, inputs, drop-downs)', `${sum((structure) => structure.fields.total)} in all, ${sum((structure) => structure.fields.mathFields)} of them math boxes; without a name: ${sum((structure) => structure.fields.unnamed.length)}`],
     ['Controls that show only an icon', `${sum((structure) => structure.iconButtons.total)} in all; without a name: ${sum((structure) => structure.iconButtons.unnamed.length)}`],

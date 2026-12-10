@@ -162,6 +162,10 @@ const newViewScene = (place, entry) => ({
       await page.locator(`nav[aria-label="${place.label} screens"] button`).filter({ hasText: new RegExp(`^${entry.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().evaluate((button) => button.click());
     }
     await page.waitForTimeout(2200);
+    // A screen loaded on demand shows the app's "Loading…" page in place of the whole workspace for a moment.
+    await page.locator('nav[aria-label="Teacher places"]').first().waitFor({ timeout: 60_000 });
+    await page.locator('.mm-dashboard-content, main').first().waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(400);
   },
 });
 const NEW_VIEW_CORE = new Set(['home', 'grading', 'plan', 'setup']);
@@ -199,7 +203,15 @@ const newTeacherViewChrome = {
 const CORE_STUDENT = new Set(['student-home', 'student-assignments', 'student-grades', 'assignment-tools', 'secure-exam']);
 const CORE_TEACHER = new Set(['teacher-home', 'teacher-live-class', 'teacher-assignments', 'teacher-gradebook', 'teacher-schedule', 'teacher-access']);
 
-const students = SCREENS.map((screen) => ({ ...screen, group: 'student', core: CORE_STUDENT.has(screen.id) }));
+// The standalone secure-exam page wraps the exam in a <main> of the test page's own (accessibilitySecureExamMain.jsx),
+// so the exam's real <main> reads as a second, nested one. In the app the exam is the page's only main.
+const HARNESS_WRAPPER_RULES = { 'secure-exam': ['landmark-main-is-top-level', 'landmark-no-duplicate-main', 'landmark-unique'] };
+// What the Tab walk reports and the product does on purpose. A secure test is the whole screen and holds Tab inside
+// itself, as a modal dialog does (SecureExamContainer's focus guards; tests/browser/secureExamToolFocus.mjs): Tab from
+// its last control goes to its first, so the walk never reaches the end of the page. It is reported apart, with this
+// reason, and not counted as a trap: the test's own controls (Next, Submit, the question list) all stay in reach.
+const BY_DESIGN = { 'secure-exam': { 'mm-keyboard-trap': 'A secure test holds Tab inside itself on purpose, as a modal dialog does: Tab from its last control returns to its first. Every control of the test stays in reach, and Submit leaves it.' } };
+const students = SCREENS.map((screen) => ({ ...screen, group: 'student', core: CORE_STUDENT.has(screen.id), ignoreRules: HARNESS_WRAPPER_RULES[screen.id] || [], byDesign: BY_DESIGN[screen.id] || {} }));
 const classicTeacher = TEACHER_SCREENS.map((screen) => ({ ...screen, group: 'teacher-classic', core: CORE_TEACHER.has(screen.id) }));
 
 export const SWEEP_SCREENS = [

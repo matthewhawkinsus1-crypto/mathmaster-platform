@@ -58,3 +58,25 @@ Reports land in `tests/browser/artifacts/accessibility-sweep/` (git-ignored).
 ## Needs the owner
 
 - (filled in as findings arrive)
+
+## For the lead session: the first-load budget already fails on the base branch
+
+Measured on 2026-12-10 after `npm run build` (not `build:firebase`), with no
+change to `src/`:
+
+| Path | Bytes at `57734fe4` (the base) | Ceiling (baseline + 8192) | Room |
+| --- | --- | --- | --- |
+| signIn | 136,823 | 142,995 | 6,172 |
+| studentHome | 705,740 | 709,627 | 3,887 |
+| teacherHome | 828,730 | 828,676 | **-54 (over)** |
+
+`node scripts/check-first-load-budget.mjs` exits 1 on `claude/district-platform-phase2`
+at `57734fe4` itself. The build writes the commit id into several first-load
+files, so the total moves by a few bytes from commit to commit with no source
+change (at this lane's first commit it was 2 bytes over, not 54). So the gate
+cannot pass on this branch whatever this lane does, and it is not this lane's
+to fix: the baseline must not be raised, and making room is the lead's item 13.
+
+What this lane does instead: every fix is measured before and after with the
+commit id pinned (`VITE_MATHMASTER_GIT_SHA=57734fe4525f npm run build`), and a
+fix that adds a byte to teacherHome is not made but listed.

@@ -96,9 +96,12 @@ const STRUCTURE = ({ rootSelector }) => {
     .filter((el) => drawn(el) && !hiddenFromReader(el))
     .map((el) => ({ level: Number(el.getAttribute('aria-level')) || Number(el.localName.slice(1)) || 2, text: text(el).slice(0, 60) }));
   const skipped = [];
+  // A level is skipped between two headings (h1 then h3). Where the outline starts is not a skip: a dialog's own
+  // first heading is rightly an h2.
   headings.forEach((heading, index) => {
-    const before = index ? headings[index - 1].level : 0;
-    if (heading.level - before > 1) skipped.push(`h${before || '-'} then h${heading.level} "${heading.text}"`);
+    if (!index) return;
+    const before = headings[index - 1];
+    if (heading.level - before.level > 1) skipped.push(`h${before.level} "${before.text}" then h${heading.level} "${heading.text}"`);
   });
 
   // Landmarks.

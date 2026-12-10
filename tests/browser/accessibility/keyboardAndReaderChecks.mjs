@@ -380,11 +380,22 @@ const main = async () => {
     await page.getByRole('button', { name: /Start Test/ }).first().click();
     await page.getByText(/slope-intercept form/).first().waitFor({ timeout: 30_000 });
     await page.waitForTimeout(1500);
-    const clocks = await page.evaluate(() => [...document.querySelectorAll('[role="timer"], [data-timer], [class*="timer" i], [class*="clock" i], [class*="time-left" i]')].filter((el) => el.checkVisibility()).map((el) => ({
+    const clocks = await page.evaluate(() => [...document.querySelectorAll('[role="timer"], [data-secure-timer], [data-timer], [class*="timer" i], [class*="clock" i], [class*="time-left" i]')].filter((el) => el.checkVisibility()).map((el) => ({
       role: el.getAttribute('role'), live: el.closest('[aria-live]')?.getAttribute('aria-live') || null, name: el.getAttribute('aria-label'), text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50),
     })));
     record('K8', '2.2.1', 'secure test: what the start screen says about time, and any clock on a question', 'note',
       `start screen: ${timeWords.length ? timeWords.map((line) => `"${line.slice(0, 120)}"`).join('; ') : 'says nothing about a time limit'}. Clocks on the question: ${clocks.length ? clocks.map((clock) => `${clock.role || 'no role'} "${clock.name || clock.text}" aria-live=${clock.live}`).join('; ') : 'none (the stubbed test has no countdown)'}`);
+    // The secure test's clock is a button: pressing it hides the countdown (and shows it again).
+    const clockButton = page.locator('[data-secure-timer]').first();
+    if (await clockButton.count()) {
+      const before = (await clockButton.innerText()).trim();
+      await clockButton.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      const hidden = (await clockButton.innerText()).trim();
+      await page.keyboard.press('Enter');
+      record('K8', '2.2.2', 'secure test: the countdown can be hidden and shown again from the keyboard', /show timer/i.test(hidden) ? 'pass' : 'note', `the clock button read "${before}", then "${hidden}" after Enter; its name for a screen reader: "${await clockButton.getAttribute('aria-label')}"`);
+    }
     const chatty = clocks.filter((clock) => clock.live && clock.live !== 'off');
     record('K8', '4.1.3', 'a running clock does not announce every second', chatty.length ? 'fail' : 'pass', chatty.length ? `${chatty.length} clock(s) inside a live region` : `${clocks.length} clock(s), none inside a live region`);
     await context.close();
