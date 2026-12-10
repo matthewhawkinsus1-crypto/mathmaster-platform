@@ -52,11 +52,12 @@ export const STAFF_ACCESS_MODES = Object.freeze(['audited', 'approvalRequired'])
 export const DEFAULT_STAFF_ACCESS_MODE = 'audited';
 
 /**
- * Days after a contract ends before the district's data is deleted (Q11, the
- * owner's and counsel's to confirm). A district's own agreement can say
- * otherwise: it is a field of the record.
+ * Days after a contract ends before the district's data is deleted. Decided
+ * by the owner on 2026-12-10: a 30-day wait, deleted on day 30, backups gone
+ * by day 60 (the agreement's wording is counsel's). A district's own
+ * agreement can say otherwise: it is a field of the record.
  */
-export const DEFAULT_PURGE_AFTER_END_DAYS = 60;
+export const DEFAULT_PURGE_AFTER_END_DAYS = 30;
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);

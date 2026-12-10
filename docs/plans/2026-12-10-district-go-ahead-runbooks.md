@@ -1,0 +1,62 @@
+# The first two steps that write to production: runbooks
+
+**Date:** 2026-12-10
+**For:** the coordinator and the owner. The owner said yes to these two steps on 2026-12-10 (decision log, section 7; page questions 12 and 11), **in this order, and to nothing after them**: no backfill run, no sign-in claims.
+**Neither has been done.** The lead and the lanes never deploy and never run a script against the live project. Each step below is run by the owner, or by one person the owner names, with a second person reading the dry run first.
+
+Both steps are invisible to teachers and students: nothing in the program reads the district's record or the stamp for any decision yet.
+
+---
+
+## Step 12 (first): write the current district's record
+
+**What it is.** Two small records in the live database: `districts/tx-desoto` (the district's name, state, status, which outside systems it is connected to, what it has switched on, staff access `audited`, a 30-day deletion wait) and `districts/tx-desoto/settings/policy` (its policy settings). No student or teacher data.
+
+**Before.**
+1. The branch `claude/district-platform-phase2` is merged to main through the coordinator's pull request, main's checks are green, and the release has been deployed in the usual way **including `firestore:rules`** (the rules now name `districts` as server-only; until they are deployed the catch-all refuses the same requests, so the order is not a safety matter, only tidiness).
+2. A clean checkout of that main.
+
+**Dry run (reads nothing, writes nothing).**
+```
+node scripts/write-district-record.mjs
+```
+Read the output with a second person. Check: the path is `districts/tx-desoto`; `"status": "active"`; `"purgeAfterEndDays": 30`; `"staffAccess": { "mode": "audited" }`; the gradebook, messaging and LMS entries are the district's real ones; no person's name, email or secret appears anywhere.
+
+**The run.** Signed in to Google Cloud as an account allowed to write to the live database:
+```
+node scripts/write-district-record.mjs --execute --project <the live project id, typed out>
+```
+It prints `"outcome": "written"`. It writes both records in one step or neither. Run again, it prints `"outcome": "unchanged"` and writes nothing. If a record is already there and differs, it refuses and changes nothing.
+
+**Check it worked.** In the Firebase console, open `districts/tx-desoto` and its `settings/policy`: they match the dry run. Sign in to the platform as a teacher and as a student: everything is as it was.
+
+**Undo.** Delete the two records in the console. Nothing depends on them yet.
+
+**What it unlocks.** The backfill tool and the purge both refuse to act for a district that has no record. Neither is being run.
+
+---
+
+## Step 11 (second): turn on the district stamp for new records
+
+**What it is.** From this release on, each new top-level record the server creates in a district's collection carries one extra field, `district: "tx-desoto"`. Existing records are not touched. Updates to existing records are not touched.
+
+**It is a code change, not a console switch,** and it is prepared only after step 12 has been run and checked: one line (`stampNewWrites: true` in `functions/shared/districtTenancy.mjs`) and the tests that today hold the switch off (`tests/platform/districtStamping.test.mjs`, `districtStampTriggers.test.mjs`, and any the lanes have added by then: the failing tests name themselves). The lead prepares it on the spine as a change of its own, runs every gate, and the coordinator opens its pull request.
+
+**The preconditions, re-checked on 2026-12-10 against the merged tree** (all five lanes included):
+- No rule refuses the browser's next save of a stamped record: `tests/rules/districtStampRules.test.mjs` passes in the emulator (run with the 300 rules tests).
+- A stamp wakes no trigger into doing anything: `tests/platform/districtStampTriggers.test.mjs` passes, and it lists every deployed document trigger, so one added by a lane would have failed it.
+- Every backend writer goes through the stamp or is listed with why not: `tests/platform/districtStamping.test.mjs` passes.
+- The preconditions are checked again on the day, on the tree that will ship.
+
+**Known and accepted.**
+- Four collections are written whole by the browser (`presence`, `helpAcknowledgements`, `liveSpotlightFrames`, `teacherPreferences`). The server's first write of such a record is stamped; the browser's next save drops the stamp. Harmless (nothing reads it); they are stamped for good when the browser carries its district.
+- A record created while the switch is on keeps its stamp if the switch is later turned off.
+- An assignment's answer-key copy made after the switch is on carries the stamp. Whether an old, unstamped copy is rewritten once when its assignment is next saved is being measured in the backfill tool's emulator run; either answer is harmless (the copy is server-only and nothing is woken by it).
+
+**The run.** An ordinary functions release from main (`node scripts/release-firebase.mjs`, then `--execute`), by whoever releases. No script is run against the database.
+
+**Check it worked.** After a school hour: in the console, a record created since the release in each of two or three collections (a new `studentSessionSummaries` record, a new `parentContactLogs` record) has `district: "tx-desoto"`; a record created before has none. Teachers' and students' screens are as they were; the platform's health counters show no rise in refused requests or errors.
+
+**Undo.** Release the previous functions build (the release report gives the command). Stamps already written stay and are ignored.
+
+**What it does not do.** It does not stamp existing records (that is the backfill, one collection at a time, each run its own go-ahead), and it puts nothing on anyone's sign-in.

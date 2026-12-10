@@ -110,7 +110,7 @@ test('the record a purge reads is the district record\'s own shape, with the day
   assert.deepEqual(districtRecordProblems({ record, settings: { version: 1, values: {} } }), []);
   assert.equal(record.retention.purgeAfterEndDays, DEFAULT_PURGE_AFTER_END_DAYS);
   assert.deepEqual(purgeAllowedByRecord(record, CURRENT, AFTER_RETENTION()), {
-    reasons: [], endedAt: ENDED_AT, purgeAfterEndDays: 60, purgeAllowedFrom: '2026-10-31T00:00:00.000Z',
+    reasons: [], endedAt: ENDED_AT, purgeAfterEndDays: 30, purgeAllowedFrom: '2026-10-01T00:00:00.000Z',
   });
   // The database's own timestamp is read as well as text.
   assert.deepEqual(purgeAllowedByRecord({ ...record, endedAt: { toDate: () => new Date(ENDED_AT) } }, CURRENT, AFTER_RETENTION()).reasons, []);
@@ -165,7 +165,7 @@ test('an ended district past its retention period, with its export: every export
   assert.equal(certificate.deleted.collections.some((entry) => entry.collection === 'districts'), false, 'the kept record is not counted as deleted');
   assert.deepEqual(certificate.kept.map((entry) => entry.path), KEPT_PATHS);
   assert.deepEqual(certificate.remaining, []);
-  assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: 60, purgeAllowedFrom: '2026-10-31T00:00:00.000Z' });
+  assert.deepEqual(certificate.record, { status: 'ended', endedAt: ENDED_AT, purgeAfterEndDays: 30, purgeAllowedFrom: '2026-10-01T00:00:00.000Z' });
   const manifest = JSON.parse(fs.readFileSync(path.join(exportDir, 'manifest.json'), 'utf8'));
   assert.deepEqual(certificate.export, { manifestSha256: manifest.manifestSha256, completedAt: manifest.completedAt, documents: manifest.totals.documents, ownership: 'assumed-single-district', assumeSingleDistrict: true });
   assert.deepEqual(certificate.notDeleted, NOT_COVERED_BY_EXPORT);
@@ -214,8 +214,8 @@ test('it refuses unless the district\'s record says ended, says when, and the re
   await withRecord(endedRecord({ endedAt: '2027-01-01T00:00:00.000Z' }), {}, /has not come yet/);
 
   // The period is counted from the day the contract ended: one millisecond early is refused, the moment itself is allowed.
-  const allowedFrom = new Date(ENDED_AT).getTime() + 60 * DAY;
-  await withRecord(endedRecord(), { now: () => new Date(allowedFrom - 1) }, /retention period has not passed[\s\S]*2026-10-31T00:00:00\.000Z/);
+  const allowedFrom = new Date(ENDED_AT).getTime() + DEFAULT_PURGE_AFTER_END_DAYS * DAY;
+  await withRecord(endedRecord(), { now: () => new Date(allowedFrom - 1) }, /retention period has not passed[\s\S]*2026-10-01T00:00:00\.000Z/);
   const onTheDay = endedSchool();
   assert.equal((await purge(onTheDay, await exportOf(onTheDay), { now: () => new Date(allowedFrom) })).outcome, 'purged');
   // A district's own agreement can set another period: it is the record's number that counts.
