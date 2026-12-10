@@ -23,7 +23,7 @@ Nothing. The six items are built; item 16 is written up below, not built.
 
 ## Next
 
-The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is in progress; item 3 (time zone, server half) is next.
+The brief's list is finished. Item 16 is decided: it is not built now (see "Needs the lead"). The owner extended the list (see "Extended list"): item 1 (the item 18 wording) is written up for the lead; item 2 (dependency count and nightly check) is built; item 3 (time zone, server half) is in progress.
 
 ## How to verify
 
@@ -148,6 +148,22 @@ Options:
 - Tab label: (d) move each connector's `label` into an import-free module (`districtConnectorLabels.mjs`) that the catalog and `districtWords.js` both import, and read `lmsName` from it; a small catalog change, no first-load cost (`teacherPlaces.js` and `districtWords.js` are fetched with the new view). (e) Leave it: the tab exists only with `lmsSync`, which today only Google Classroom can carry, so the label is always right until a second LMS connector exists.
 
 **Recommendation: (a) for the student screens, with item 10; (e) for the tab label now, and (d) in the change that adds a second LMS connector.** No district without an LMS exists, so nothing is shown wrongly today. Nothing was changed for this item.
+
+### 2. Dependency advisories: measured, and a nightly check that may only go down (built)
+
+Measured on 2026-12-10 with `npm audit --omit=dev --json` (it reads each lockfile; nothing was installed, upgraded or changed):
+
+| Root | Critical | High | Moderate | Low | Total |
+| --- | --- | --- | --- | --- | --- |
+| `.` (the web app) | 1 | 5 | 1 | 0 | 7 |
+| `functions/` | 2 | 4 | 14 | 0 | 20 |
+| `functions-path-admin/` | 2 | 3 | 11 | 0 | 16 |
+
+The high and critical ones, by package: root: `websocket-driver` (critical), `firebase`, `@firebase/firestore`, `@firebase/firestore-compat`, `@grpc/grpc-js` (npm's fix is `firebase@13.5.0`, a major version), `re2js`; `functions/`: `proxy-addr`, `websocket-driver` (critical), `@fastify/busboy`, `@grpc/grpc-js`, `body-parser`, `node-forge`; `functions-path-admin/`: the same without `@fastify/busboy`. Every one except the root's `firebase` group has a fix within its range. Nothing was fixed: that is a separate decision (the `firebase` one is a major upgrade of the browser's database library).
+
+The check: `scripts/dependency-advisories-baseline.json` holds the six numbers; `scripts/check-dependency-advisories.mjs` runs the audit in the three roots and fails when a root has more high or critical than recorded (a lower count passes and says the record can come down; a night when npm cannot reach the registry fails too). `.github/workflows/dependency-advisories-nightly.yml` runs it at 09:41 UTC and by hand, read-only, with the shared setup, not called by `ci.yml`; `nightly-failure-issue.yml` lists it, so a failed night opens an issue. The first night is green (checked here: the same numbers). Tests: `tests/platform/dependencyAdvisories.test.mjs` (9 tests; each of nine behaviours broken in turn and seen to fail one).
+
+For the questionnaire: "Production dependencies are audited every night against the public advisory database; a new high or critical advisory opens an issue." The wording in the questionnaire documents is the privacy lane's.
 
 ## Needs the owner
 
