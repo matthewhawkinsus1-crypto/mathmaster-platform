@@ -113,7 +113,7 @@ can, with effort or with something missing), **cosmetic** (a rule is bent; nobod
 | 2.4.6 Headings | Two main headings on one screen | Cosmetic | 1 screen | Math Tools Lab | Make the tool's own heading level 2 | Not fixed: the heading is the student tool's own; listed. |
 | 2.4.6 Headings | No main heading on the sign-in screen on a phone | Cosmetic | 1 screen | The headline is in the side panel, which a phone does not show | Make "Welcome back" the main heading on a phone | Not fixed: it would add to the first load (see the blocker below). |
 | 2.4.11 Focus not hidden (WCAG 2.2) | A control the keyboard reaches is hidden under a bar | Hinders | 74 places, 72 on a phone | New teacher view, Home on a phone: Tab moves to "Close in 5 min" and it is under the navigation rail at the foot of the screen | Make the page scroll a focused control clear of the bars | **Fixed: 73 of 74.** |
-| 2.4.11 (WCAG 2.2) | The same, inside a table that scrolls by itself | Hinders | 1 | New view, Mastery on a phone: a student's name in the table | The table needs its own allowance for the rail | Not fixed: listed. |
+| 1.4.10, 2.4.7, 2.4.11 | On a phone, the student mastery table is squeezed to 2 pixels wide and cannot be seen, but the keyboard still visits every student's name inside it | Hinders | 1 screen (about 28 hidden keyboard stops) | New view, Grading → Mastery at 390 pixels: only the selected student's card shows; the table beside it is a thin line, and Tab moves through each name in it with nothing visible on screen | Give the table a full row of its own on a narrow screen (above or below the student's card) | **Not fixed: changes the layout.** Needs the owner (item 6). The first count ("1 control under the rail") understated it; see below. |
 | 2.4.3 Focus order | The account menu stays open after Tab leaves it, covering what focus moved to | Hinders | 1 | New teacher view's account menu | Close it when focus leaves | **Fixed.** |
 | 2.4.3 Focus order | Focus is dropped when a pressed button is replaced | Hinders | 1 | Assignment hub: press "Show progress" and focus falls to the page behind the hub | Move focus to the progress section's heading | **Fixed.** |
 | 1.3.1 Landmarks (advice) | Small landmark details | Cosmetic | 15 places | A drawer is an `aside` with a dialog role; a tab strip sits outside the main region | See the sweep report | Not fixed: no effect a user would notice; listed. |
@@ -142,7 +142,7 @@ affected all the same, so it was fixed.
 | Lesson review dialog | Empty column header; first heading is level 3 | Header fixed. Heading not fixed. |
 | Assignment hub | Focus dropped after "Show progress" | Fixed |
 | Settings (Class & Bell Schedule, Student Access) | Nothing found | Nothing found |
-| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. 1 remains (Mastery table on a phone). |
+| New teacher view: Home and all 8 places | 74 controls hidden under a bar; no main heading on a phone; account menu stays open | 73 fixed, heading fixed, menu fixed. Mastery on a phone: the whole table is squeezed out of sight (needs the owner, item 6). |
 
 The full list, with every element, is the sweep's own report (see [How to run it again](#how-to-run-it-again)).
 
@@ -167,7 +167,7 @@ The full list, with every element, is the sweep's own report (see [How to run it
 | 4 | A check that an imported lesson's graph-reading questions have descriptions, enforced and not just warned | Blind students on tests | Days | Belongs with the authoring work. |
 | 5 | The new teacher view at 200% text, at 320 pixels and for target size, as the classic view already is | Low-vision teachers | A day | The measuring scripts exist; the new view is not yet in their list. |
 | 6 | Put the new teacher view into the check that runs on every change | Everyone | Half a day | It changes the CI's required checks, which this lane was told not to do. |
-| 7 | The mastery table on a phone (the 1 remaining hidden control) | Keyboard users on a phone | An hour | Needs a layout allowance inside the table. |
+| 7 | The mastery table on a phone: it is squeezed to 2 pixels wide, and the keyboard visits its ~28 hidden names | Every teacher on a phone; keyboard users most | An hour | Changes the layout: the owner's decision (item 6). |
 | 8 | A main heading on the sign-in screen on a phone | Screen-reader users | An hour | It is in the first load, which has no room (see below). |
 | 9 | Dialog heading levels; landmark details | Screen-reader users, slightly | An hour | Cosmetic. |
 
@@ -191,6 +191,12 @@ Each is a decision an engineer should not make alone. A recommendation is given 
    teachers, written for a buyer). **Recommendation:** the new one becomes the document a district sees, after the
    screen-reader review; the old one is kept as its evidence file.
 5. **Who signs, and the contact address.** Both documents leave these blank.
+6. **The mastery table on a phone** (new teacher view, Grading → Mastery; the same component draws the classic view's
+   TEKS & Mastery screen, which was not measured on a phone). *Before:* at a phone's width the table and the selected
+   student's card share one row; the card keeps its 280 pixels and the table is left 2 pixels wide, so a teacher sees
+   only the card and a thin line, and Tab walks through about 28 student names nobody can see. *After:* on a narrow
+   screen the table takes a full row of its own (above the card), scrolling sideways inside its box as it does on a
+   laptop; on a laptop nothing changes. **Recommendation: approve.** It is a layout change, so it is yours.
 
 ## A blocker that is not about accessibility
 
@@ -229,6 +235,10 @@ would have added bytes to the first load was not made (fix list, item 8), and th
 - **One browser.** Chromium only. Most students use Chromebooks, so it is the right first browser, but iPads (Safari)
   were not measured.
 - **Synthetic data.** A made-up school. Real lessons imported by teachers may contain things the made-up ones do not.
+- **A blind spot in the Tab walk, found while checking the mastery table.** It reports a control that is covered by
+  something else, but not one that has no visible area at all (squeezed to nothing, or clipped by its box). The
+  mastery table on a phone was counted as "1 control under the rail" for that reason; looked at by hand, it is the
+  whole table. The walk is shared with the check that runs on every change, so changing it is the lead engineer's call.
 
 ### Not covered
 

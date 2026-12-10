@@ -87,9 +87,13 @@ Nothing half done at the moment.
    committed, lead branch merged): 172 of 172 scenes, 688 readings; WCAG 1 place / 2 sightings; keyboard 1 / 1;
    advice 22 / 78; keyboard checks 28: 27 pass, 0 fail, 1 note. The audit and `2026-12-sweep-before-and-after.md`
    carry these; the audit's note on the old "After" column is deleted, and its first-load section marked resolved.
-3. The one remaining hidden control: new view, Grading → Mastery on a phone, a student's name button inside the
-   "Student mastery matrix" scrolling region sits under the rail. The region scrolls by itself, so the page's
-   scroll-padding does not reach it.
+3. ~~The one remaining hidden control (Mastery on a phone).~~ **Investigated; cannot be fixed invisibly.** On a phone
+   the "Student mastery matrix" region (`src/TexasStandardsDashboard.jsx`, the matrix view's grid
+   `minmax(0, 1fr) minmax(min(100%, 280px), 370px)`) gets a 0 px column: the region is 2 px wide and the teacher sees
+   only the selected student's card. Tab still walks ~28 student-name buttons inside it; Chromium does not scroll the
+   page to a control with no visible area, so focus goes off screen. Desktop is fine (page follows focus). The fix is a
+   layout change (the table on its own row on a narrow screen): **Needs the owner, item 6**. Probe and screenshot were
+   taken with synthetic data only. Audit, ACR (2.4.7 Teacher now Partially Supports; 1.4.10 and 2.4.11 remarks) updated.
 4. The lesson review dialog's first heading is an `h3` (`LessonPreflightModal.jsx` about line 2624, then `h4`s):
    `aria-level` on each, one level up. The Math Tools Lab screen has two level-1 headings.
 5. Fifteen advice-level landmark items (listed in the sweep's report): an `aside` with a dialog role in two drawers,
@@ -99,6 +103,15 @@ Nothing half done at the moment.
    `tests/browser/accessibility/scenes.mjs`). Measure only; do not add a CI job.
 7. (Lead's decision 1) A level-1 heading on the sign-in screen on a phone, invisible, budget measured before and after.
 8. (Lead's decision 2) The new teacher view's screens in the CI ratchet, at today's count.
+
+### For the lead (new)
+
+- **A blind spot in the shared Tab walk** (`tests/browser/accessibilityKeyboardReach.mjs`, `obscured()`): it samples
+  only points inside the viewport and only reports a control *covered* by another element, so a focused control with
+  no visible area (clipped to nothing by its box, or off screen because the page did not follow) is never reported.
+  That is why Mastery on a phone read as "1 control under the rail". It is shared with the CI certification, so this
+  lane did not change it. Recommendation: report a focused control whose visible area (clipped by its scrolling
+  ancestors and the viewport) is zero as `mm-focus-obscured`.
 
 ### Decided by the lead (13:42 UTC, after the handover)
 
@@ -124,6 +137,10 @@ These follow the mechanical list, as items 7 and 8 there.
    screen-reader review; the October one stays as its evidence file.
 5. **A screen-reader review by a person, a reviewer's sign-off, and a contact address.** No script can supply these,
    and the draft must not be distributed without them.
+6. **The mastery table on a phone is squeezed out of sight** (new view, Grading → Mastery; the same component draws the
+   classic TEKS & Mastery screen, not measured there on a phone). Before: a 2 px table beside the student's card, ~28
+   invisible keyboard stops. After: on a narrow screen the table gets its own full row above the card; laptops
+   unchanged. Recommendation: approve.
 
 ## For the lead: the first-load budget already fails on the base branch
 
