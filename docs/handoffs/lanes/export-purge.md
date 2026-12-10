@@ -51,6 +51,8 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 - `package.json`: one line, the script `test:district-export-purge:emulator`.
 - `.github/workflows/full-platform-suite.yml`: one step that runs that script. Demanded by `tests/platform/integrationSuiteCoverage.test.mjs` ("every integration suite file is run by an npm script that CI runs").
 
+- `tests/platform/classRewardNoAcademicReach.test.mjs` (successor): one allowlist entry. The test scans `scripts/` for any file that names class rewards; the data map notes name the two reward collections (their keys and `readFrom` lines) and failed it from `94ba9624` on (shard 1/4: 1 failure). The entry admits exactly those four lines and nothing else; mutation-checked twice (a reader added to the notes file, and a changed `readFrom` line, each red).
+
 Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `src/` was touched. The tenancy inventory was not edited.
 
 ## What is left
