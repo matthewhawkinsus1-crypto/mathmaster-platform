@@ -103,6 +103,6 @@ All four were answered on 2026-12-10; see "Decided by the lead" (B1 to B6) at th
 
 - **The sign-in page (question 41, answered yes, 2026-12-10, about 23:10 UTC):** about 33 bytes for the district on the session (4 B) and the settings references moved onto the module (29 B); baseline not raised.
 - **Spending the room (question 37, answered yes, 2026-12-10):** stage A spends about 0.75-1.15 KB of the Homes' room, about a quarter of the student Home's 3.9 KB, once; the baseline is not raised.
-- **The platform administrator seeing one district at a time** once the checks are on (question 40, open; recommendation yes).
+- **The platform administrator seeing one district at a time** once the checks are on: question 40, answered yes on 2026-12-10 (about 23:13 UTC). Who that account is stays the owner's.
 - **Every go-ahead that touches production:** the rules release of step 0, claims on (G4, G5), and the retirement of the shared settings documents.
 - **Item 16's screen:** whether a district's sign-in page shows its name (decision I6 left it to the owner, with branding).

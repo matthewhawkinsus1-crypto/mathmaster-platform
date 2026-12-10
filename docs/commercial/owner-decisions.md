@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32, 33 and 40 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
+**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered; 40 answered at about 23:13 UTC ("yes to question 40 too") ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **32 and 33 are open**, and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -27,11 +27,11 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
-Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on), 33 (one message to the person coordinating changes) and 40 below (the platform administrator sees one district at a time once the checks are on; recommendation yes). None of the answers so far approves a deploy or a write to production.
+Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation yes, and only you can switch it on) and 33 (one message to the person coordinating changes). None of the answers so far approves a deploy or a write to production. Who the platform administrator account is also stays with you (question 40 did not decide it).
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). Questions 32, 33 and 40 are still open; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Questions 1 to 31 are answered** (2026-12-10). Questions 32 and 33 are still open; 40 was answered at about 23:13 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -264,7 +264,8 @@ Still to answer: questions 32 (turn on GitHub's secret scanning: recommendation 
 - The lead recommends: yes. It fits decision Q4 in the decision log (`docs/plans/2026-12-09-district-platform-decisions.md`): platform staff have no standing access to a district.
 - If yes: nothing changes now; it applies when the district checks are switched on. If no: the administrator keeps a view across all districts, and the rules need an exception for it.
 - Needs: yes or no, before the district checks are switched on. Source: `docs/plans/2026-12-10-browser-carries-district-design.md`, question 2; the lead's report of 2026-12-10.
-- **Still open.** The lead told you this one is yours to confirm later, and "I accept all of your recommendations" was not taken to decide it.
+- Not decided by "I accept all of your recommendations" (22:31 UTC); asked again on its own.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC (23:12:41), "yes to question 40 too", sent from the phone app in the lead's session):** yes. Once the district checks are on, the platform administrator account sees only the district on its own sign-in through the browser; platform staff enter another district deliberately, through the server, with a record kept of each time (decision Q4). This approves no deploy and no write to production, and switches no check on. **Who the platform administrator account is stays yours and is not decided by this.**
 
 
 **41. May the sign-in page grow by 33 bytes for two pieces of the district module?**
