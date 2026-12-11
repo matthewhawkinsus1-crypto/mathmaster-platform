@@ -147,6 +147,15 @@ const callAs = async (person, name, entry, owners) => {
 };
 
 /** Run every driven callable of `cases` as each district B person. Returns { callables: { name: { module, takes, teacher, student, administrator } } }. */
+/**
+ * The same harness for a measurement of its own (scripts/measure-same-district-rows.mjs): the hosted functions,
+ * and a freshly seeded world whose records keyed by a teacher's uid carry `teacherUid`.
+ */
+export const harness = Object.freeze({
+  host,
+  seedWorld: ({ teacherUid } = {}) => { ownerTeacherUid = teacherUid; return seedWorld(); },
+});
+
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
   const people = {};
   for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
