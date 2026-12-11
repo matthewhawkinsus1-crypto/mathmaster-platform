@@ -157,7 +157,222 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
     - Four read the record inside a transaction or a helper and keep no copy: the principal report, the outreach guard (both its writes), the warm-up credit and the answer release.
     - The two grade-sync audits hold one only at some of their callers, and their helper takes none.
 - **Rehearsal step 3e turned round:** B's teacher, signing in with no label and stamping on, is refused, and the staff record still says B.
-- **Not covered, for the lead:** a stamped set **without** a merge on a record that exists also replaces its stored district. There are 186 stamped sets without a merge; many create new records, but not all.
+- **A stamped set without a merge** on a record that exists also replaces its stored district: piece 4b, below.
+
+## Piece 4b: the stamped sets without a merge (the lead's decisions, 2026-12-11)
+
+A set without a merge replaces the whole stored record; with stamping on it gives the record the caller's district. The survey read each of the **183** (186 before the spine moved) in its function. Worst path decides: a copy read on only some paths counts as none.
+
+**What was done, in the lead's order:**
+1. **One record for the set and the stamp.** Two grading writes (the held-recovery audit, the attendance extension grant) minted a new id twice, so the stamp was told about a record that is never written. Each now mints one reference. Nothing written changes: both records are under a student's grades, which the stamp leaves as they are.
+2. **The record's reference, not a collection's name.** 23 stamps on sets without a merge were handed a collection's name (19 in the survey; 4 more use a dotted name such as `COLLECTIONS.GRANTS`). Each is now handed the set's own reference, written out again in the stamp. All are fixed ids, so both name the same record, and other contracts' text stays as it was. Still stamped with a name, outside this order: about 15 merge writes, 2 `.create(` calls, 1 shared-setting write, and 7 `.add(` calls (which can have no reference before the write).
+3. **85 hand in the stored record** (`{ stored: name }`). Each name is a whole read of the same record, in the same transaction that writes it, with no write to that record before it in the handler. Four use a one-line lookup in a query already read (a grant chosen from the held passes).
+4. **98 are listed**, with why (`tests/platform/districtStampStoredUnmerged.test.mjs`):
+   - **New id every time (38):** nothing can be stored there yet.
+   - **Not handed in although a copy is read (16), the lead's rule: a stale or masked copy handed in is worse than none, because it looks checked.**
+     - Read outside the transaction that writes (11): the student credential at sign-in, the roster record, the override archives, the pre-production reset, the Teams sync targets, and the six content-release manifest writes (the second write in each of the three handlers is also stale).
+     - Read with a field mask that leaves out the district (1): the assignment key shadow.
+     - Not in scope at the write (3): the Test Cycle record (only its caller holds it), an override absorbed in a chunk (only the planner holds it), a retroactive accommodation event (inside an inner block).
+     - The account combine's KEEP records (1): the lookup of the read copy can come back empty for a record that is stored. It is also a record under the KEEP account.
+   - **What enforcement must cover:**
+     - **District records, nothing held (33)**, by whose: bulk 11, named 11, noCaller 9, own 2. (14 of these are read-but-not-handed ones above; the other 2, the accommodation event and the KEEP records, are under another record.)
+     - **Records under another record (27):** these carry no district of their own (the stamp leaves them as they are). The question is the **parent's** district: `grades/{student}` (15), `examSessions/{id}` (4), `liveChallengeRooms/{room}` (4), `liveChallengePrivate/{room}` (1), `teamsSyncClasses/{class}` (3). Does the handler hold the parent? In the same transaction: 20. Read outside it: 3 (a Teams report card, the live standings on one of four paths, a path session's evidence). Only a caller holds it: 2 (Teams mirror and gradebook). Not held: 2 (an exam's evidence events; a live challenge's evidence, which reads the grades but keeps only their ids).
+
+**For the owner's later list (not changed here):**
+- The class join code is a short random code, checked for a clash up to five times; the last one generated is written unchecked. A pre-existing quirk.
+- The Teams sync targets write is `bulk` here (a scheduled job publishes every linked class through it); the same function's class write is listed `named` among the merges.
+
+**Proof.** The two guard tests read text (the known limit of piece 4): `tests/platform/districtStampOneRecord.test.mjs` (no stamp on a minted id; no name where the set has a reference) and `tests/platform/districtStampStoredUnmerged.test.mjs` (every write hands in or is listed, with what it is). Each was broken on purpose and went red: a hand-in dropped, the shorthand `{ stored }`, an unknown `who`, an unlisted write, a reverted reference, a minted id. With stamping off nothing written changes; the wrapped-function proofs and the rehearsal pass unchanged.
+
+<details><summary>The 183, each read in its function (line numbers at this commit)</summary>
+
+| Write | Outcome | Record | Id from |
+|---|---|---|---|
+| accountsFunctions.js:483 | listed, named; read outside the transaction that writes | `studentCredentials/{studentIdKey}` | normalized student id key |
+| accountsFunctions.js:696 | new id | `classJoinCodes/{code}` | random join code (generateJoinCode) |
+| accountsFunctions.js:942 | listed, named; read outside the transaction that writes | `grades/{studentId}` | requested student id |
+| accountsFunctions.js:967 | new id | `adminAuditLog/{auto}` | .doc() auto id |
+| accountsFunctions.js:1790 | handed in (`progressSnap`) | `platformMigrations/studentAssignmentOverrides` | constant migration id |
+| accountsFunctions.js:1847 | handed in (`progressSnap`) | `platformMigrations/studentAssignmentOverrides` | constant migration id |
+| accountsFunctions.js:1890 | handed in (`progressSnap`) | `platformMigrations/studentAssignmentOverrides` | constant migration id |
+| accountsFunctions.js:2169 | listed, bulk; read outside the transaction that writes | `assignmentOverrideArchives/{archiveId}` | query result doc id |
+| accountsFunctions.js:2427 | listed, noCaller; read outside the transaction that writes | `adminControl/preproductionReset` | constant doc path |
+| accountsFunctions.js:2922 | handed in (`playerSnapshot`) | `liveChallengePrivate/{roomId}/players/{studentId}` | roomId + studentId |
+| accountsFunctions.js:2932 | handed in (`inviteSnapshot`) | `liveChallengeInvites/{studentId}` | studentId |
+| accountsFunctions.js:3083 | new id | `adminAuditLog/{auto}` | .doc() auto id |
+| accountsFunctions.js:3163 | new id | `adminAuditLog/{auto}` | .doc() auto id |
+| accountsFunctions.js:3553 | new id | `studentAccountMerges/{auto}` | .doc() auto id |
+| accountsFunctions.js:3584 | new id | `studentAccountMerges/{mergeId}/parts/{index}` | part index under fresh auto-id merge doc |
+| accountsFunctions.js:3611 | under `grades/{keepId}`; parent held: same-transaction; lookup of the read KEEP data can come back empty for a stored record (grouped by assignment); handed in it would look checked. Under the KEEP account. | `grades/{keepId}/{workSubcollection}/{docId}` | retire account doc id copied to keep |
+| accountsFunctions.js:3626 | new id | `adminAuditLog/{auto}` | .doc() auto id |
+| authoringFunctions.js:382 | new id | `assignmentRepairHistory/{auto}` | .doc() auto id |
+| authoringFunctions.js:388 | new id | `assignmentRepairAudits/{auto}` | .doc() auto id |
+| authoringFunctions.js:412 | new id | `assignmentPlatformIssues/{auto}` | .doc() auto id |
+| authoringFunctions.js:907 | new id | `assignmentVersionEvents/{auto}` | .doc() auto id |
+| authoringFunctions.js:1151 | new id | `assignmentVersionEvents/{auto}` | .doc() auto id |
+| authoringFunctions.js:1495 | new id | `assignmentVersionEvents/{auto}` | .doc() auto id |
+| authoringFunctions.js:1640 | new id | `assignments/{auto}` | .doc() auto id (new release assignment) |
+| authoringFunctions.js:1667 | new id | `assignmentRepairAudits/{auto}` | .doc() auto id |
+| authoringFunctions.js:1705 | new id | `assignmentPlatformIssues/{auto}` | .doc() auto id |
+| authoringFunctions.js:1717 | new id | `assignmentVersionEvents/{auto}` | .doc() auto id |
+| authoringFunctions.js:2085 | listed, named | `assignmentDeletionLog/{assignmentId}` | deleted assignment id |
+| classroomFunctions.js:405 | new id | `oauthStates/{state}` | crypto.randomBytes(16) hex |
+| gradingFunctions.js:367 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
+| gradingFunctions.js:392 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
+| gradingFunctions.js:705 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:752 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:854 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:918 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
+| gradingFunctions.js:941 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
+| gradingFunctions.js:959 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:1342 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/misconceptionEvidence/{eventKey}` | kind/student/assignment/section/opportunity/item/fingerprint key |
+| gradingFunctions.js:1542 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2108 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2235 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2249 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2253 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2468 | handed in (`overrideSnap`) | `studentAssignmentOverrides/{studentId+assignmentId}` | studentId + assignmentId |
+| gradingFunctions.js:2469 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{assignmentId}__r{revision}` | assignmentId + next revision from stored override |
+| gradingFunctions.js:2472 | new id | `grades/{studentId}/attendanceExtensionGrants/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2641 | handed in (`previousSnapshot`) | `studentDevicePersistenceReports/{studentId}__{deviceId}` | studentId + deviceId |
+| gradingFunctions.js:2930 | listed, named | `studentPersistenceResolutions/{studentId+assignmentId}` | studentId + assignmentId |
+| gradingFunctions.js:3841 | handed in (`existing`) | `gradeTransferSnapshots/{transferId}` | client-supplied transferId |
+| gradingFunctions.js:4061 | listed, bulk; read outside the transaction that writes | `teamsSyncTargets/{classId}~{hash(classId/key)}` | classId + target key |
+| gradingFunctions.js:4152 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/mirror/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| gradingFunctions.js:4174 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/gradebook/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| gradingFunctions.js:4484 | listed, named | `teamsSyncLedger/{classId}~{hash(classId/key)}` | classId + ledger key |
+| gradingFunctions.js:4813 | under `teamsSyncClasses/{classId}`; parent held: outside-transaction | `teamsSyncClasses/{classId}/reportCard/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| lib/assignmentKeyShadow.js:164 | listed, noCaller; field-masked read: transaction.getAll(keysRef, { fieldMask: VERSION_FIELDS }) omits district | `assignmentKeys/{assignmentId}` | assignment id |
+| lib/auth.js:185 | handed in (`snapshot`) | `authThrottle/{key}` | throttle key (student id) |
+| lib/classRewardStore.js:133 | handed in (`catalogSnap`) | `classRewardCatalogs/{classId}` | class id |
+| lib/classRewardStore.js:258 | listed, own | `classPointTransactions/{debitId}` | hash of student id + requestId |
+| lib/classRewardStore.js:259 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| lib/classRewardStore.js:260 | handed in (`requestSnap`) | `classRewardRequests/{requestDocId}` | hash of student id + requestId |
+| lib/classRewardStore.js:327 | handed in (`requestSnap`) | `classRewardRequests/{requestDocId}` | caller-supplied request doc id |
+| lib/classRewardStore.js:352 | handed in (`refundSnap`) | `classPointTransactions/{refundId}` | derived from request doc id |
+| lib/classRewardStore.js:353 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| lib/classRewardStore.js:357 | handed in (`requestSnap`) | `classRewardRequests/{requestDocId}` | caller-supplied request doc id |
+| lib/classroomPushQueue.js:88 | listed, bulk | `classroomPushQueue/{assignment__student__reason[__scope]}` | assignment+student+reason(+teacher) |
+| lib/classroomReconcileRuns.js:104 | listed, named | `classroomReconcileRuns/{assignmentId__teacherUid}` | assignment id + teacher uid |
+| lib/familyMessageOutbox.js:391 | listed, named | `parentContactLogs/familyMessage_{messageId}` | family message id |
+| lib/growthRewards.js:168 | handed in (`existing`) | `classPointTransactions/{awardId}` | award id |
+| lib/growthRewards.js:194 | handed in (`existing`) | `rewardGrants/{awardId}` | award id |
+| lib/retroactiveAccommodation.js:172 | handed in (`existing`) | `grades/{studentId}/accommodationAdjustments/{syncId}` | digest of student/assignment/event/fingerprint |
+| lib/retroactiveAccommodation.js:215 | under `grades/{studentId}`; parent held: same-transaction; snapshot not in scope: `prior` is block-scoped inside `if (eventRef) { const prior = ... }`; handing it needs restructuring | `grades/{studentId}/accommodationAdjustments/{eventId}` | digest of student/assignment/uid/requestId/action |
+| lib/teamsNoticeOutbox.js:90 | listed, noCaller | `disciplineStatus/teamsNotices (shared settings doc)` | fixed settings name |
+| lib/teamsNoticeOutbox.js:357 | listed, bulk | `parentContactLogs/{contactId}` | teamsNoticeContactId(job id, index) |
+| liveChallengeFunctions.js:1026 | new id | `liveChallengeRooms/{auto}` | .doc() auto id |
+| liveChallengeFunctions.js:1089 | new id | `liveChallengePrivate/{roomId}` | fresh room auto id (roomRef.id) |
+| liveChallengeFunctions.js:1153 | handed in (`pointer`) | `liveChallengeTeacherActive/{teacherEmail}` | teacher email |
+| liveChallengeFunctions.js:1173 | new id | `liveChallengePrivate/{roomId}/players/{studentId}` | studentId under fresh room id |
+| liveChallengeFunctions.js:1186 | listed, bulk | `liveChallengeInvites/{studentId}` | studentId |
+| liveChallengeFunctions.js:1335 | new id | `liveChallengeDryRuns/{auto}` | .doc() auto id |
+| liveChallengeFunctions.js:1725 | under `liveChallengePrivate/{roomId}`; parent held: same-transaction | `liveChallengePrivate/{roomId}/rounds/{roundIndex}` | roomId + round index |
+| liveChallengeFunctions.js:1754 | under `liveChallengeRooms/{roomId}`; parent held: same-transaction | `liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | roomId + round index |
+| liveChallengeFunctions.js:1758 | under `liveChallengeRooms/{roomId}`; parent held: same-transaction | `liveChallengeRooms/{roomId}/rounds/{roundIndex}` | roomId + round index |
+| liveChallengeFunctions.js:1854 | under `liveChallengeRooms/{roomId}`; parent held: outside-transaction | `liveChallengeRooms/{roomId}/standings/current` | roomId + constant doc id |
+| liveChallengeFunctions.js:2015 | under `liveChallengeRooms/{roomId}`; parent held: same-transaction | `liveChallengeRooms/{roomId}/solutions/{round}` | roomId + round index |
+| liveChallengeFunctions.js:2142 | listed, named | `liveChallengeMatchResults/{roomId}` | roomId |
+| liveChallengeFunctions.js:2316 | handed in (`stored`) | `liveChallengeClassMemory/{classId+game}` | classId + game (classMemoryId) |
+| liveChallengeFunctions.js:2359 | listed, named | `liveChallengeReports/{roomId}` | roomId |
+| liveChallengeFunctions.js:2510 | under `grades/{studentId}`; parent held: no | `grades/{studentId}/evidenceEvents/{opaqueId}` | opaqueId(challengeEvidence, eventKey) |
+| liveChallengeFunctions.js:3555 | handed in (`latestSnapshot`) | `liveChallengeRooms/{roomId}/standings/current` | roomId + constant doc id |
+| mathPathFunctions.js:339 | listed, bulk | `pathQuestionBank/{recordId}` | question id from seed package |
+| mathPathFunctions.js:534 | listed, bulk | `pathCoverage/{courseId}` | courseId |
+| mathPathFunctions.js:643 | listed, noCaller; read outside the transaction that writes | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:666 | listed, noCaller; read outside the transaction that writes (and stale) | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:769 | listed, noCaller; read outside the transaction that writes | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:789 | listed, noCaller; read outside the transaction that writes (and stale) | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:881 | listed, noCaller; read outside the transaction that writes | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:912 | listed, noCaller; read outside the transaction that writes (and stale) | `pathContentReleases/current` | constant doc id |
+| mathPathFunctions.js:1354 | handed in (`existing`) | `weeklyPathGoalSnapshots/{studentId}__{weekKey}` | studentId + weekKey |
+| mathPathFunctions.js:1474 | handed in (`existing`) | `studentCcmrPlans/{studentId}` | studentId |
+| mathPathFunctions.js:2003 | listed, named | `studentPathInterventions/{studentId}` | studentId |
+| mathPathFunctions.js:2333 | handed in (`existing`) | `pathSessions/{sessionId}` | session id from lock/weekly query |
+| mathPathFunctions.js:2420 | new id | `pathSessions/{auto}` | .doc() auto id |
+| mathPathFunctions.js:2421 | handed in (`lock`) | `activePathLocks/{lockId}` | studentId + target + framework + slot + kind |
+| mathPathFunctions.js:2512 | handed in (`fresh`) | `pathSessions/{sessionId}` | request sessionId |
+| mathPathFunctions.js:3262 | under `grades/{studentId}`; parent held: outside-transaction | `grades/{studentId}/evidenceEvents/{opaqueId}` | opaqueId(ev, sessionId, questionInstanceId, attemptNumber) |
+| mathPathFunctions.js:3263 | handed in (`sessionSnapshot`) | `pathSessions/{sessionId}` | request sessionId |
+| mathPathFunctions.js:3297 | handed in (`submissionSnapshot`) | `pathSubmissions/{opaqueId}` | opaqueId(submission, sessionId, submissionId) |
+| mathPathFunctions.js:3461 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{opaqueId}` | opaqueId(evlab, student, assignment, lab, attempt-N) |
+| mathPathFunctions.js:3462 | listed, own | `modelingLabSubmissions/{opaqueId}` | opaqueId(labsub, student, assignment, lab, attempt-N) |
+| mathPathFunctions.js:3463 | handed in (`ledgerSnapshot`) | `modelingLabSubmissions/{opaqueId}` | opaqueId(labledger, student, assignment, lab) |
+| mathPathFunctions.js:3538 | handed in (`profileSnapshot`) | `studentMasteryProfiles/{studentId}` | studentId |
+| mathPathFunctions.js:3561 | handed in (`historySnapshot`) | `studentMasteryHistory/{studentId}` | studentId |
+| mathPathFunctions.js:3562 | handed in (`application`) | `masteryEvidenceApplications/{opaqueId}` | opaqueId(mastery, studentId, eventKey) |
+| rewardsFunctions.js:169 | new id | `classPointTransactions/{auto}` | .doc() auto id |
+| rewardsFunctions.js:170 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| rewardsFunctions.js:171 | handed in (`idempotencySnap`) | `classPointIdempotencyKeys/{key}` | class+student+requestId |
+| rewardsFunctions.js:189 | new id | `classes/{classId}/classPointAnnouncements/{auto}` | .doc() auto id |
+| rewardsFunctions.js:318 | handed in (`reversalSnap`) | `classPointTransactions/{reversalId}` | derived from original transaction id |
+| rewardsFunctions.js:319 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| shared/latePassBonus.mjs:234 | handed in (`ledgerSnap`) | `classPointTransactions/{paymentId}` | campaign+student+grant id |
+| shared/latePassStore.mjs:559 | handed in (`passesSnap`) | `rewardGrants/{grantId}` | chosen grant id from query |
+| shared/latePassStore.mjs:560 | handed in (`useSnap`) | `latePassUses/{useId}` | student+class+assignment |
+| shared/latePassStore.mjs:561 | handed in (`overrideSnap`) | `studentAssignmentOverrides/{studentId_assignmentId}` | student id + assignment id |
+| shared/latePassStore.mjs:562 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{eventId}` | assignment id + revision |
+| shared/latePassStore.mjs:568 | handed in (`passesSnap`) | `rewardGrants/{grantId}` | stale grant id from query |
+| shared/latePassStore.mjs:676 | handed in (`useSnap`) | `latePassUses/{useId}` | caller-supplied use id |
+| shared/latePassStore.mjs:677 | listed, named | `rewardGrants/{restoredId}` | use id + cycle |
+| shared/latePassStore.mjs:760 | handed in (`policySnap`) | `latePassClassPolicies/{classId}` | class id |
+| shared/latePassStore.mjs:943 | handed in (`unlockSnap`) | `grades/{studentId}/latePassSolutionUnlocks/{assignmentId}` | assignment id |
+| shared/liveChallengeClassPoints.mjs:379 | handed in (`existingTx`) | `classPointTransactions/{awardId}` | award id |
+| shared/liveChallengeClassPoints.mjs:408 | handed in (`existing`) | `rewardGrants/{awardId}` | award id |
+| shared/rewardActionStore.mjs:431 | handed in (`passesSnap`) | `rewardGrants/{grantId}` | chosen grant id from query |
+| shared/rewardActionStore.mjs:432 | handed in (`redemptionSnap`) | `classPointRewardRedemptions/{redemptionId}` | student+class+assignment+reward code |
+| shared/rewardActionStore.mjs:433 | handed in (`useLockSnap`) | `classPointRewardRedemptions/uselock_{hash}` | hash of student id + class id |
+| shared/rewardActionStore.mjs:442 | handed in (`passesSnap`) | `rewardGrants/{grantId}` | stale grant id from query |
+| shared/rewardActionStore.mjs:483 | new id | `classPointTransactions/{auto}` | .doc() auto id |
+| shared/rewardActionStore.mjs:484 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| shared/rewardActionStore.mjs:485 | handed in (`redemptionSnap`) | `classPointRewardRedemptions/{redemptionId}` | student+class+assignment+reward code |
+| shared/rewardActionStore.mjs:486 | handed in (`useLockSnap`) | `classPointRewardRedemptions/uselock_{hash}` | hash of student id + class id |
+| shared/rewardActionStore.mjs:560 | handed in (`restoredSnap`) | `rewardGrants/{restoredId}` | redemption id + cycle |
+| shared/rewardActionStore.mjs:598 | handed in (`refundSnap`) | `classPointTransactions/{refundId}` | redemption id + cycle |
+| shared/rewardActionStore.mjs:599 | handed in (`accountSnap`) | `classPointAccounts/{studentId_classId}` | student id + class id |
+| shared/rewardActionStore.mjs:611 | handed in (`redemptionSnap`) | `classPointRewardRedemptions/{redemptionId}` | caller-supplied redemption id |
+| shared/rewardActionStore.mjs:693 | handed in (`grantSnap`) | `rewardGrants/{grantId}` | class+student+requestId |
+| shared/rewardActionStore.mjs:743 | handed in (`grantSnap`) | `rewardGrants/{grantId}` | caller-supplied grant id |
+| shared/rewardGrantStore.mjs:36 | handed in (`snapshot`) | `rewardGrants/{grantId}` | caller-supplied grant id |
+| shared/studentAssignmentOverrideStore.mjs:243 | handed in (`overrideSnaps[index]`) | `studentAssignmentOverrides/{studentId_assignmentId}` | student id + assignment id |
+| shared/studentAssignmentOverrideStore.mjs:244 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{eventId}` | assignment id + revision |
+| shared/studentAssignmentOverrideStore.mjs:367 | listed, bulk; snapshot only inside plan() (privateSnaps is local to it, not returned in entries); handing it needs plan to return it | `studentAssignmentOverrides/{studentId_assignmentId}` | student id + assignment id |
+| shared/studentAssignmentOverrideStore.mjs:368 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{eventId}` | assignment id + revision (absorption) |
+| shared/studentAssignmentOverrideStore.mjs:372 | handed in (`auditSnaps[index]`) | `grades/{studentId}/assignmentOverrideEvents/{eventId}` | legacy audit digest |
+| shared/studentAssignmentOverrideStore.mjs:377 | handed in (`grantSnaps[index]`) | `grades/{studentId}/attendanceExtensionGrants/{grantId}` | legacy__{assignmentId} |
+| shared/studentAssignmentOverrideStore.mjs:442 | handed in (`existingArchive`) | `assignmentOverrideArchives/{archiveId}` | assignment id + content digest |
+| shared/studentAssignmentOverrideStore.mjs:722 | handed in (`snapshot`) | `platformMigrations/studentAssignmentOverrides` | fixed migration id |
+| testCycleFunctions.js:238 | new id | `examSessions/{autoId}` | .doc() auto id |
+| testCycleFunctions.js:308 | handed in (`snapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:764 | new id | `examSessions/{sessionId}/items/{questionInstanceId}` | runtimeId("examq") = randomUUID |
+| testCycleFunctions.js:766 | under `examSessions/{sessionId}`; parent held: same-transaction | `examSessions/{sessionId}/items/{questionInstanceId}` | session currentQuestion.questionInstanceId |
+| testCycleFunctions.js:768 | handed in (`freshSnapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:888 | under `examSessions/{sessionId}`; parent held: same-transaction | `examSessions/{sessionId}/items/{questionInstanceId}` | session currentQuestion.questionInstanceId |
+| testCycleFunctions.js:890 | under `examSessions/{sessionId}`; parent held: same-transaction | `examSessions/{sessionId}/items/{questionInstanceId}` | client questionInstanceId |
+| testCycleFunctions.js:891 | handed in (`snapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:998 | under `examSessions/{sessionId}`; parent held: same-transaction | `examSessions/{sessionId}/items/{questionInstanceId}` | session currentQuestion.questionInstanceId |
+| testCycleFunctions.js:999 | handed in (`sessionSnapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:1000 | handed in (`marker`) | `examSubmissions/{opaqueId(examSessionId,submissionId)}` | examSessionId + client submissionId |
+| testCycleFunctions.js:1041 | handed in (`existingEvent`) | `examIntegrityEvents/{opaqueId(examSessionId,eventId)}` | examSessionId + client eventId |
+| testCycleFunctions.js:1042 | handed in (`sessionSnapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:1122 | handed in (`snapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:1203 | handed in (`fresh`) | `examSessions/{examSessionId}` | session.examSessionId |
+| testCycleFunctions.js:1396 | under `grades/{studentId}`; parent held: no | `grades/{studentId}/evidenceEvents/{opaqueId(evexam,examSessionId,questionInstanceId)}` | examSessionId + questionInstanceId |
+| testCycleFunctions.js:1406 | handed in (`snapshot`) | `examSessions/{examSessionId}` | examSessionId |
+| testCycleFunctions.js:1482 | handed in (`snapshot`) | `examSessions/{examSessionId}` | client examSessionId |
+| testCycleFunctions.js:1721 | listed, bulk; snapshot only in the caller (mutateTestCycleRecord); needs a parameter, and the id comes from normalized.recordId | `testCycleRecords/{assignmentId}__{studentId}` | assignmentId + studentId (record.recordId) |
+| testCycleFunctions.js:2141 | new id | `examSessions/{autoId}` | .doc() auto id (buildCourseTestSession) |
+| testCycleFunctions.js:2235 | new id | `examSessions/{autoId}` | .doc() auto id (buildCourseTestSession) |
+| testCycleFunctions.js:2236 | listed, bulk | `testCycleRetestPlans/{assignmentId}__{studentId}` | record id (assignmentId + studentId) |
+| testCycleFunctions.js:2952 | handed in (`fresh`) | `testCycleCorrectionPlans/{assignmentId}__{studentId}` | assignmentId + studentId |
+| testCycleFunctions.js:3042 | handed in (`planSnapshot`) | `testCycleCorrectionPlans/{assignmentId}__{studentId}` | assignmentId + studentId |
+| testCycleFunctions.js:3234 | new id | `examSessions/{autoId}` | .doc() auto id (buildCourseTestSession) |
+| testCycleFunctions.js:3235 | listed, bulk | `testCycleRetestPlans/{assignmentId}__{studentId}` | record id (assignmentId + studentId) |
+| testCycleFunctions.js:3342 | new id | `examSessions/{autoId}` | .doc() auto id (buildCourseTestSession) |
+| testCycleFunctions.js:4190 | handed in (`existingPlan`) | `testCycleCorrectionPlans/{assignmentId}__{studentId}` | assignmentId + studentId |
+| testCycleFunctions.js:5781 | handed in (`snapshot`) | `testCycleOperations/{assignmentId}__{operationId}` | assignmentId + client operationId |
+
+</details>
 
 ## Piece 5: a district known from its record (gap 5)
 

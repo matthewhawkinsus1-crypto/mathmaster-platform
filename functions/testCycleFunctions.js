@@ -305,7 +305,7 @@ exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSessi
     };
     // Where the abandoned-test finalizer will look (secureExam.autoFinalizeAtFor).
     const next = { ...started, autoFinalizeAt: secureExam.autoFinalizeAtFor(started, now) };
-    transaction.set(ref, districtStamp(ref, next));
+    transaction.set(ref, districtStamp(ref, next, { stored: snapshot }));
     return next;
   });
   // The first Test start inside a class-period window records that window's
@@ -765,7 +765,7 @@ exports.issueSecureExamQuestion = onCall(withCallerDistrict("issueSecureExamQues
     }
     upgrade.writes.forEach((write) => transaction.set(write.ref, districtStamp(write.ref, write.data)));
     next = { ...next, updatedAt: Date.now() };
-    transaction.set(sessionRef, districtStamp(sessionRef, next));
+    transaction.set(sessionRef, districtStamp(sessionRef, next, { stored: freshSnapshot }));
     return { next, itemData, position, questionInstanceId };
   });
   const recorded = !outcome.itemData;
@@ -888,7 +888,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
       if (write.ref.id !== questionInstanceId || !draft) transaction.set(write.ref, districtStamp(write.ref, write.data));
     });
     if (draft) transaction.set(secureExamItems.itemRef(ref, questionInstanceId), districtStamp(secureExamItems.itemRef(ref, questionInstanceId), { ...itemData, draftResponse: { ...draft, ...(stamp || {}) }, updatedAt: now }));
-    transaction.set(ref, districtStamp(ref, next));
+    transaction.set(ref, districtStamp(ref, next, { stored: snapshot }));
     return { next, answeredChanged: hasWork !== undefined && hasWork !== (entry.hasWork === true) };
   });
   // The teacher's table reads "in progress, 12 of 25" — kept current only
@@ -996,8 +996,8 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
     };
     const publicResult = { success: true, submissionId, recorded: true, correctnessReleased: false, needsNextQuestion: !finished, session: secureExam.publicSession(next) };
     upgrade.writes.forEach((write) => transaction.set(write.ref, districtStamp(write.ref, write.data)));
-    transaction.set(sessionRef, districtStamp(sessionRef, next));
-    transaction.set(markerRef, districtStamp(markerRef, { examSessionId, studentId, submittedSlotId: entry.slotId || null, submissionId, createdAt: now, result: publicResult }));
+    transaction.set(sessionRef, districtStamp(sessionRef, next, { stored: sessionSnapshot }));
+    transaction.set(markerRef, districtStamp(markerRef, { examSessionId, studentId, submittedSlotId: entry.slotId || null, submissionId, createdAt: now, result: publicResult }, { stored: marker }));
     return publicResult;
   });
   // A finished course Test moves the student's card from "Test" to "submitted"
@@ -1038,8 +1038,8 @@ exports.recordSecureExamIntegrityEvent = onCall(withCallerDistrict("recordSecure
     const count = Number(session.violationCount || 0) + 1;
     const status = count >= threshold && session.status === "in_progress" ? "locked_integrity" : session.status;
     const now = Date.now();
-    transaction.set(eventRef, districtStamp(eventRef, { eventId, examSessionId, studentId, type, details, receivedAt: now }));
-    transaction.set(sessionRef, districtStamp(sessionRef, { ...session, violationCount: count, status, lockReason: status === "locked_integrity" ? "Integrity event threshold reached; proctor review required." : session.lockReason || null, lockedAt: status === "locked_integrity" ? now : session.lockedAt || null, updatedAt: now }));
+    transaction.set(eventRef, districtStamp(eventRef, { eventId, examSessionId, studentId, type, details, receivedAt: now }, { stored: existingEvent }));
+    transaction.set(sessionRef, districtStamp(sessionRef, { ...session, violationCount: count, status, lockReason: status === "locked_integrity" ? "Integrity event threshold reached; proctor review required." : session.lockReason || null, lockedAt: status === "locked_integrity" ? now : session.lockedAt || null, updatedAt: now }, { stored: sessionSnapshot }));
     return {
       success: true,
       status,
@@ -1119,7 +1119,7 @@ exports.finalizeSecureExam = onCall(withCallerDistrict("finalizeSecureExam", asy
       status: reason === "timeExpired" ? "time_expired" : "submitted",
       now: Date.now(),
     });
-    transaction.set(ref, districtStamp(ref, updated));
+    transaction.set(ref, districtStamp(ref, updated, { stored: snapshot }));
     return updated;
   });
   await syncTestCycleSessionState(db, next);
@@ -1200,7 +1200,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
       const finalized = await finalizeSecureSessionInTransaction(transaction, ref, session, { status: "time_expired", now });
       // The hint stays (cleared once the follow-ups below have run).
       const updated = { ...finalized, autoFinalizedAt: now, autoFinalizeAt: now };
-      transaction.set(ref, districtStamp(ref, updated));
+      transaction.set(ref, districtStamp(ref, updated, { stored: fresh }));
       return { outcome: "finalized", session: updated };
     }
     const hint = replaced ? null : secureExam.autoFinalizeAtFor(session, now);
@@ -1403,7 +1403,7 @@ function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, ex
     feedbackReleasedBy: session.feedbackReleased ? (session.feedbackReleasedBy || teacherUid) : teacherUid,
     updatedAt: now,
   };
-  transaction.set(ref, districtStamp(ref, updated));
+  transaction.set(ref, districtStamp(ref, updated, { stored: session }));
   return updated;
 }
 
@@ -1479,7 +1479,7 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
     if (action !== "forceSubmit") updated = { ...updated, autoFinalizeAt: secureExam.autoFinalizeAtFor(updated, now) };
     // Every open draft is graded exactly as a student's own submit grades it.
     if (action === "forceSubmit") updated = { ...(await finalizeSecureSessionInTransaction(transaction, ref, updated, { status: "force_submitted", now })), lastProctorActionBy: teacherUid };
-    transaction.set(ref, districtStamp(ref, updated));
+    transaction.set(ref, districtStamp(ref, updated, { stored: snapshot }));
     return updated;
   });
   // A course Test releases exactly like a simulation and then, additionally,
@@ -1718,7 +1718,7 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, 
     stage: resolvedStage,
     updatedAt: Date.now(),
   };
-  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(TEST_CYCLE_RECORDS, document));
+  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document));
   if (gradeSnapshot?.exists) {
     const previous = gradeSnapshot.data()?.testCycleGrades?.[normalized.assignmentId] || null;
     const projection = testCycleGradeProjection(document, gradeState, resolvedStage, previous);
@@ -2233,7 +2233,7 @@ async function ensureMissedTestRetestSession(db, {
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
       transaction.set(ref, districtStamp(ref, { ...session, courseTest: { ...session.courseTest, withoutOriginal: true } }));
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(TEST_CYCLE_RETEST_PLANS, {
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
@@ -2954,7 +2954,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestC
       activeQuestions: { ...(fresh.activeQuestions || {}), [correctionId]: issued },
       issuedCounts: { ...(fresh.issuedCounts || {}), [correctionId]: Number(fresh.issuedCounts?.[correctionId] || 0) + 1 },
       updatedAt: Date.now(),
-    }));
+    }, { stored: fresh }));
     return issued;
   });
 
@@ -3041,7 +3041,7 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
     const reflections = withCorrectionReflection(stored.reflections, correctionId, request.data?.reflection, now);
     transaction.set(planRef, districtStamp(planRef, {
       ...stored, plan: nextPlan, activeQuestions, ...(Object.keys(reflections).length ? { reflections } : {}), updatedAt: now,
-    }));
+    }, { stored: planSnapshot }));
     return {
       nextPlan,
       questionClosed,
@@ -3232,7 +3232,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
       transaction.set(ref, districtStamp(ref, session));
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(TEST_CYCLE_RETEST_PLANS, {
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
@@ -4196,7 +4196,7 @@ async function applyTestCycleFeedbackRelease(db, session) {
         issuedCounts: {},
         createdAt: Date.now(),
         updatedAt: Date.now(),
-      }));
+      }, { stored: existingPlan }));
       return {
         value: { plan, correctionsGate },
         record: {
@@ -5778,7 +5778,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
       // No students at all is a finished operation, not a running one.
       created.status = bulk.bulkStatus(created);
       created.completedAt = created.status === bulk.BULK_STATUS.RUNNING ? null : now;
-      transaction.set(operationRef, districtStamp(operationRef, created));
+      transaction.set(operationRef, districtStamp(operationRef, created, { stored: snapshot }));
       return { operation: created, mine: created.status === bulk.BULK_STATUS.RUNNING };
     }
     const stored = snapshot.data() || {};

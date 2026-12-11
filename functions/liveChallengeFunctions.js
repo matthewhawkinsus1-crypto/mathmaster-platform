@@ -1150,7 +1150,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
         return { claimed: false, roomId: otherRoomId };
       }
     }
-    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: pointer }));
     return { claimed: true };
   });
   if (!claim.claimed) {
@@ -1183,7 +1183,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
           answeredRound: -1,
           updatedAt: FieldValue.serverTimestamp(),
         }));
-        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(LIVE_CHALLENGE_INVITES, {
+        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), {
           roomId: roomRef.id,
           title,
           teacherEmail,
@@ -2139,7 +2139,7 @@ function applyLiveChallengeMatchFinalization(transaction, { districtStamp,
   const recognitions = finished && engine.rewardRules.recognitionsEnabled(engine.rewardRules.storedRewardPolicy(privateState.rewardPolicy || null))
     ? engine.recognitions.publicRecognitions(engine.recognitions.matchRecognitions(matchResult))
     : [];
-  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(LIVE_CHALLENGE_MATCH_RESULTS, {
+  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), {
     ...matchResult,
     standings: resultStandings,
     ...(finished ? { recognitions } : {}),
@@ -2313,7 +2313,7 @@ async function writeClassMemoryFromResult(db, result) {
   await db.runTransaction(async (transaction) => {
     const stored = await transaction.get(memoryRef);
     if (stored.exists && memoryRules.memoryIsNewer(stored.data(), memory)) return;
-    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }, { stored: stored }));
   });
 }
 
@@ -3559,7 +3559,7 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
       sourceReadMs,
       publishedAt: FieldValue.serverTimestamp(),
       publishedAtMs: nowMs,
-    }));
+    }, { stored: latestSnapshot }));
     return { published: true, sourceReadMs, count: projection.count };
   });
 }
