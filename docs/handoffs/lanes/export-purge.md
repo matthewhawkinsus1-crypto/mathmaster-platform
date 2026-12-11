@@ -200,7 +200,7 @@ Continued by a successor session (2026-12-10).
 
     **The first run, reported as found (not fixed):**
     - **No administrator-only callable touches anything before refusing anyone.**
-    - **FINDINGS: six read before refusing a caller with no sign-in.** They read the assignment or their plan (1 or 2 reads), then answer `unauthenticated`:
+    - **FINDINGS: six read before refusing a caller with no sign-in.** CLOSED on the spine (c39c86966, decision 49: the teacher check first). Their exceptions are off the list. They read the assignment or their plan (1 or 2 reads), then answer `unauthenticated`:
       - `previewAssignmentContentUpgrade`
       - `commitAssignmentContentUpgrade`
       - `previewRecoveryContentUpgrade`
@@ -250,7 +250,7 @@ Continued by a successor session (2026-12-10).
       - the wrapper refusing an unknown district;
       - the missed-Test card writing no Retest.
 
-    **The role-refusal rule (item 28) found two more FINDINGS:** `previewTestCycleSecureItems` and `gradeTestCyclePreviewItem` read the assignment before asking who is calling, then refuse a caller with no sign-in. They are excepted, as findings for the lead.
+    **CLOSED on the spine (c39c86966, decision 49, the teacher check first; merged 2026-12-11, and their exceptions taken off, as the list may only shrink).** The role-refusal rule (item 28) had found two more FINDINGS: `previewTestCycleSecureItems` and `gradeTestCyclePreviewItem` read the assignment before asking who is calling, then refuse a caller with no sign-in. They are excepted, as findings for the lead.
 
     **Two harness changes.**
     - **`firstDraw`:** a spec can start each run's "random" ids from where its database stands. In a chain of steps, each its own run, ids no longer restart at 1 and overwrite one another. Before this, 25 issued questions collapsed into one and the Test scored 0%. Only specs that ask for it change; every pinned id elsewhere stays.

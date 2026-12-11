@@ -153,25 +153,18 @@ export const roleRefusalBreach = ({ name, caller, outcome, touched }) => {
  * whose callable no longer breaks the rule fails the proof (take it off), and
  * a breach of a kind its entry does not name fails too. Kinds:
  *   answers        it answers a caller with no sign-in, by design
- *   touches first  it reads (or writes) before it refuses: a FINDING for the lead, not fixed here
+ *   touches first  it reads (or writes) before it refuses: a FINDING for the lead, not fixed here.
+ *                  The eight the first runs found (six authoring, two Test Cycle) are fixed on
+ *                  the spine (decision 49: the teacher check first) and are off this list.
  *   input first    it refuses a bad input before asking who is calling, and touches nothing
  * Every entry is for the caller with no sign-in: no administrator-only
  * callable touches anything before refusing anyone (first run, 2026-12-11).
  */
 const INPUT_FIRST = 'it refuses a missing id before asking who is calling; it touches nothing';
-const READS_FIRST = 'FINDING: it reads the assignment (or its plan) before asking who is calling';
 export const ROLE_REFUSAL_EXCEPTIONS = Object.freeze({
   studentSignIn: { allows: ['answers', 'touches first', 'input first'], reason: 'it is the sign-in: a caller with no sign-in is who it serves, and it reads the class code or PIN to decide' },
   getAssignmentByLaunchId: { allows: ['answers', 'input first'], reason: 'the launch preview, called before sign-in: the title and due date of one assignment' },
   platformBuildInfo: { allows: ['answers'], reason: 'the build the browser is talking to, asked before sign-in; it reads nothing' },
-  previewAssignmentContentUpgrade: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  commitAssignmentContentUpgrade: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  previewRecoveryContentUpgrade: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  commitRecoveryContentUpgrade: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  previewTeacherQuestionRepair: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  commitTeacherQuestionRepair: { allows: ['touches first', 'input first'], reason: READS_FIRST },
-  previewTestCycleSecureItems: { allows: ['touches first'], reason: 'FINDING: it reads the assignment before asking who is calling (it previews a stored Test or a draft one)' },
-  gradeTestCyclePreviewItem: { allows: ['touches first', 'input first'], reason: 'FINDING: it reads the previewed item\'s assignment before asking who is calling (and refuses a missing item first, touching nothing)' },
   ...Object.fromEntries([
     'startLiveChallenge', 'cancelLiveChallenge', 'getLiveChallengeHostRoster', 'updateLiveChallengePacing', 'closeLiveChallengeRound',
     'advanceLiveChallenge', 'finishLiveChallenge', 'ensureLiveChallengeFinalStandings', 'publishLiveChallengeStandings',

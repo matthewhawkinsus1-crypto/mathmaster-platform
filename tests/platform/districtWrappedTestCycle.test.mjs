@@ -97,7 +97,7 @@ const TABLES = {
   releaseTestCycleResults: { 'Ada\'s Test': 'U P P A P A P A P P P', 'no assignment': 'U P P I I I I I I P P' },
   updateTestCyclePolicy: { 'a 75 cap': 'U P P A A A P A A P P', 'a cap above 100': 'U P P I I I P I I P P' },
   previewTestCycleSecureItems: { 'the Test': 'U P P A A A P A A P P', 'no assignment': 'U P P I I I I I I P P' },
-  gradeTestCyclePreviewItem: { 'a previewed item': 'U P P A A A P P P P P', 'no item': 'I I I I I I I I I I I' },
+  gradeTestCyclePreviewItem: { 'a previewed item': 'U P P A A A P P P P P', 'no item': 'U P P I I I I I I P P' },
   attachTestCycleContract: { 'the contract': 'U P P A A A P A A P P', 'no blueprint': 'U P P I I I P I I P P' },
   updateTestCycleAudience: { 'another class': 'U P P A A A P A A P P', 'nobody': 'U P P I I I P I I P P' },
   updateTestCycleAvailability: { 'open at any time': 'U P P A A A P A A P P', 'an unknown change': 'U P P I I I P I I P P' },
