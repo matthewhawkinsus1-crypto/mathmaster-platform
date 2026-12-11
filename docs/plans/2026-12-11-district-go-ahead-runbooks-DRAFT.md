@@ -142,9 +142,9 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What the owner is approving.** That a district marked suspended or ended can no longer sign in.
 
-**Steps.** **NO TOOL YET (gap 12).** The reader exists (`functions/lib/districtRecords.js`). Nothing calls it, and its switch `refuseInactiveDistrict` is off. In the rehearsal a district marked suspended was still served (step 4c).
+**Steps.** Built behind the switch `refuseInactiveDistrict` in `functions/shared/districtTenancy.mjs`, off (gap 12). Turning it on is a reviewed release that changes that one line to `true`. In the same release, before it is deployed, the readiness report's record line must read READY for the current district. In the rehearsal, with it on, a district marked suspended was refused at sign-in and at every call, and the current district was served (step 4c).
 
-**Undo, when built.** The rehearsal measured one thing that must change on the same day: the undo of runbook step 12 ("delete the two records") would then refuse every sign-in of the current district.
+**Undo.** Release the previous build, with the switch off. Deleting a district's two records (the undo of runbook step 12) does not refuse that district: this switch refuses only a district whose record says it is being set up, suspended or ended.
 
 ---
 

@@ -13,6 +13,10 @@
  * functionsCommon.js assignClaims and mintSignInToken reach the sign-in
  * service's claims, and both ask here
  * (tests/platform/districtSignInClaims.test.mjs).
+ *
+ * With refuseInactiveDistrict on (off as shipped), a sign-in to a district
+ * whose record says it is not active is refused first, before any claim is
+ * set or token minted (functions/lib/districtRequest.js refuseInactiveSignIn).
  */
 const { HttpsError } = require("firebase-functions/v2/https");
 
@@ -20,6 +24,8 @@ let tenancy = null;
 
 async function signInClaimsFor(claims, record = null) {
   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  // Gap 12, behind refuseInactiveDistrict (off: nothing read): a district whose record says it is not active.
+  if (tenancy.districtTenancy().refuseInactiveDistrict) await require("./districtSignIn").refuseInactiveSignIn(claims, record);
   try {
     return tenancy.signInClaims(claims, record);
   } catch (error) {

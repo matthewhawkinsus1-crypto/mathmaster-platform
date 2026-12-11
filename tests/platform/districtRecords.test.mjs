@@ -198,20 +198,33 @@ test('the cache: a read that fails is never kept as "no district"; the next call
   assert.deepEqual([...await reader.listActiveDistrictIds()], [ID]);
 });
 
-test('OFF AND LOADED BY NOTHING: the switch is off, and no file under functions/ requires the reader', () => {
-  assert.deepEqual(records.DISTRICT_RECORD_SWITCHES, { refuseInactiveDistrict: false });
-  assert.ok(Object.isFrozen(records.DISTRICT_RECORD_SWITCHES));
+test('OFF, AND LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF: refuseInactiveDistrict lives with the tenancy switches; only the request wrapper requires the reader', async () => {
+  // refuseInactiveDistrict moved to functions/shared/districtTenancy.mjs (piece 5 of the callers' district design).
+  const { DISTRICT_TENANCY } = await import('../../functions/shared/districtTenancy.mjs');
+  assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
+  assert.equal(records.DISTRICT_RECORD_SWITCHES, undefined, 'the switch is in one place only');
   const own = path.join(repoRoot, 'functions/lib/districtRecords.js');
-  const requiring = [];
+  const requiring = {};
   const walk = (directory) => {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
       const full = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(full);
       // Code only: a comment may name it.
-      else if (/\.(c?js|mjs)$/.test(entry.name) && full !== own && /districtRecords\b/.test(executableSource(fs.readFileSync(full, 'utf8')))) requiring.push(path.relative(repoRoot, full));
+      else if (/\.(c?js|mjs)$/.test(entry.name) && full !== own) {
+        const found = executableSource(fs.readFileSync(full, 'utf8')).match(/[^\n]*districtRecords\b[^\n]*/g);
+        if (found) requiring[path.relative(repoRoot, full)] = found.map((line) => line.trim());
+      }
     }
   };
   walk(path.join(repoRoot, 'functions'));
-  assert.deepEqual(requiring, [], 'wiring the reader in is a later step, the lead\'s');
+  // Two lines in the request wrapper: the reader it calls only with knownDistrictsFromRecords on, and the one it
+  // calls only with refuseInactiveDistrict on (tests/platform/districtKnownFromRecords.test.mjs and
+  // tests/platform/districtInactiveRefusal.test.mjs prove nothing is required with them off).
+  assert.deepEqual(requiring, {
+    'functions/lib/districtRequest.js': [
+      'let readActiveDistrictProfiles = async () => require("./districtRecords").activeDistrictProfiles();',
+      'let readDistrictAnswer = async (district) => require("./districtRecords").districtAllowsSignIn(district);',
+    ],
+  }, 'wiring the reader in anywhere else is a step of its own, the lead\'s');
 });
