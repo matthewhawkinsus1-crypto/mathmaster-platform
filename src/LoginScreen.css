@@ -127,7 +127,7 @@
   max-width: 46ch;
   font-size: clamp(calc(15 * var(--mm-px)), calc(1.3vw * var(--mm-text-scale, 1)), calc(18 * var(--mm-px)));
   line-height: 1.55;
-  color: #ffffff;
+  color: inherit;
 }
 
 .mm-login__points {
@@ -145,7 +145,7 @@
   gap: 11px;
   font-size: calc(15 * var(--mm-px));
   line-height: 1.45;
-  color: #ffffff;
+  color: inherit;
 }
 
 .mm-login__tick {
