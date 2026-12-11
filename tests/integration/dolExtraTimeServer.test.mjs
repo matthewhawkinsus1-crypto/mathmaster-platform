@@ -36,6 +36,7 @@ import {
   db, fns, repo, resetClassroomCalls, studentRequest, teacherRequest,
 } from './canonicalPersistenceHarness.mjs';
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+import { withinOneSchoolDay } from './support/schoolDay.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
 import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
@@ -54,15 +55,26 @@ const TEACHER = 'd7.teacher@desotoisd.org';
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
+/*
+ * EVERY PERIOD IS ON TODAY'S SCHOOL DATE, AT ANY HOUR (the lead, 2026-12-11).
+ * The finalizer, Recovery and ingestion compare against the real clock, so
+ * the classes' periods sit around the real now, and a period cannot cross
+ * midnight. They are as SHORT as the exit ticket needs: PERIOD_MINUTES, its
+ * ten-minute window plus one. The earliest of them, REOPEN's, starts
+ * LOOKBACK_MINUTES ago; OPEN's ends 2 minutes from now. So before reading the
+ * clock this file waits, on the real clock and only when it must, until its
+ * whole run falls inside one Chicago school day at least that far into it
+ * (support/schoolDay.mjs): at most about 25 minutes, just after midnight.
+ * These tests used to skip themselves within 75 minutes of midnight.
+ */
+const PERIOD_MINUTES = 11;
+const LOOKBACK_MINUTES = 23;
+await withinOneSchoolDay(10 * MINUTE, { sinceMs: (LOOKBACK_MINUTES + 1) * MINUTE, timeZone: ZONE });
 const NOW = Date.now();
 const TODAY = zonedDateKey(NOW, ZONE);
 // Whole minutes, so a bell time is exact.
 const MINUTE_NOW = Math.floor(NOW / MINUTE) * MINUTE;
 const clock = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms));
-// A period must start and end on today's school date; near midnight in
-// Chicago there is no such hour behind us, so the window tests stand down.
-const PERIOD_FITS_TODAY = zonedDateKey(MINUTE_NOW - 75 * MINUTE, ZONE) === TODAY && zonedDateKey(MINUTE_NOW + 5 * MINUTE, ZONE) === TODAY;
-const skipNearMidnight = PERIOD_FITS_TODAY ? false : 'Chicago is within 75 minutes of midnight: no same-day class period fits';
 
 // Two classes. ENDED: the period ended 6 minutes ago, so the class DOL closed
 // 11 minutes ago (5 minutes before the bell) and a student with 1.5× time
@@ -70,8 +82,10 @@ const skipNearMidnight = PERIOD_FITS_TODAY ? false : 'Chicago is within 75 minut
 // so the class DOL closed 3 minutes ago and the extended student's closes in 2.
 const ENDED = { classId: `${P}class-ended`, period: 'D7 Period Ended', endMs: MINUTE_NOW - 6 * MINUTE };
 const OPEN = { classId: `${P}class-open`, period: 'D7 Period Open', endMs: MINUTE_NOW + 2 * MINUTE };
-const REOPEN = { classId: `${P}class-reopen`, period: 'D7 Period Reopen', endMs: MINUTE_NOW - 30 * MINUTE };
-const CLASSROOM = { classId: `${P}class-classroom`, period: 'D7 Period Classroom', endMs: MINUTE_NOW - 30 * MINUTE };
+// REOPEN's period ended before the teacher reopened its exit ticket (below);
+// CLASSROOM's only needs a period on today's schedule.
+const REOPEN = { classId: `${P}class-reopen`, period: 'D7 Period Reopen', endMs: MINUTE_NOW - 12 * MINUTE };
+const CLASSROOM = { classId: `${P}class-classroom`, period: 'D7 Period Classroom', endMs: MINUTE_NOW - 12 * MINUTE };
 const CLASSES = [ENDED, OPEN, REOPEN, CLASSROOM];
 const classCloseOf = (klass) => klass.endMs - 5 * MINUTE;
 const extendedCloseOf = (klass) => klass.endMs; // + 5 minutes of extra time
@@ -157,7 +171,7 @@ const readGrade = async (student) => (await db.collection('grades').doc(student.
 const sweep = (assignmentId, klass) => fns.sweepStudentResponseCheckpoints.run(teacherRequest({ assignmentId, classId: klass.classId }, TEACHER));
 
 const schedulePeriods = () => Object.fromEntries(CLASSES.map((klass) => [klass.period, {
-  enabled: true, start: clock(klass.endMs - 60 * MINUTE), end: clock(klass.endMs),
+  enabled: true, start: clock(klass.endMs - PERIOD_MINUTES * MINUTE), end: clock(klass.endMs),
 }]));
 
 const teardown = async () => {
@@ -204,7 +218,7 @@ after(async () => {
 
 /* ------------------------------------------------- the checkpoint finalizer */
 
-test('the finalizer: inside the extended window is on time, after it is late; the class window is unchanged for everyone else', { skip: skipNearMidnight }, async () => {
+test('the finalizer: inside the extended window is on time, after it is late; the class window is unchanged for everyone else', async () => {
   const { endedExtra, endedExtraLate, endedPlain, endedPlainOnTime } = STUDENTS;
   const insideExtended = classCloseOf(ENDED) + 3 * MINUTE; // after the class's close, before theirs
   await db.collection('studentResponseCheckpoints').doc(checkpointId(endedExtra.id, A_ENDED)).set(checkpoint({ student: endedExtra, assignmentId: A_ENDED, acknowledgedAt: insideExtended }));
@@ -232,7 +246,7 @@ test('the finalizer: inside the extended window is on time, after it is late; th
   assert.equal(plainOnTime.status, 'auto-submitted');
 });
 
-test('the finalizer reschedules a student still inside their own window to their close, and closes a classmate\'s', { skip: skipNearMidnight }, async () => {
+test('the finalizer reschedules a student still inside their own window to their close, and closes a classmate\'s', async () => {
   const { openExtra, openPlain } = STUDENTS;
   const acknowledgedAt = classCloseOf(OPEN) + MINUTE; // after the class's close
   await db.collection('studentResponseCheckpoints').doc(checkpointId(openExtra.id, A_OPEN)).set(checkpoint({ student: openExtra, assignmentId: A_OPEN, acknowledgedAt: Math.min(acknowledgedAt, Date.now()) }));
@@ -247,7 +261,7 @@ test('the finalizer reschedules a student still inside their own window to their
 
 /* ------------------------------------------------------------------ Recovery */
 
-test('Recovery waits behind the student\'s own open DOL, and not behind a classmate\'s closed one', { skip: skipNearMidnight }, async () => {
+test('Recovery waits behind the student\'s own open DOL, and not behind a classmate\'s closed one', async () => {
   const forExtra = await fns.advanceSectionRecovery.run(studentRequest(STUDENTS.openExtra.id, { assignmentId: A_OPEN, section: 'dol', action: 'status' }));
   assert.equal(forExtra.eligibility.reason, 'original-still-open');
   const forPlain = await fns.advanceSectionRecovery.run(studentRequest(STUDENTS.openPlain.id, { assignmentId: A_OPEN, section: 'dol', action: 'status' }));
@@ -268,10 +282,10 @@ test('Recovery waits behind the student\'s own open DOL, and not behind a classm
 // reopen or not (DOL scores are computed from the question records, not the
 // projection). buildIngestedAttempt's own reopen check reads the student's
 // extra time now, so it is right if that is ever changed.
-test('ingestion: a DOL answer inside the student\'s extended window is accepted and recorded', { skip: skipNearMidnight }, async () => {
+test('ingestion: a DOL answer inside the student\'s extended window is accepted and recorded', async () => {
   const { reopenExtra, reopenPlain } = STUDENTS;
   await db.collection('assignments').doc(A_REOPEN).set(dolLesson(A_REOPEN, REOPEN, {
-    recoveryByClassId: { [REOPEN.classId]: { dateKey: TODAY, openedAt: new Date(NOW - 20 * MINUTE).toISOString(), closesAt: new Date(NOW - 2 * MINUTE).toISOString(), openedBy: TEACHER, reason: 'teacher-recovery' } },
+    recoveryByClassId: { [REOPEN.classId]: { dateKey: TODAY, openedAt: new Date(NOW - 10 * MINUTE).toISOString(), closesAt: new Date(NOW - 2 * MINUTE).toISOString(), openedBy: TEACHER, reason: 'teacher-recovery' } },
   }));
   const envelope = (student) => ({
     schemaVersion: 1,
