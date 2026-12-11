@@ -1,12 +1,12 @@
 /* Parent Contact → Failure notices (TeamsFailureNotices.jsx). Theme tokens only. */
-.mm-notices { display: grid; gap: 16px; color: var(--mm-text); text-align: left; }
+.mm-notices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--mm-text); text-align: left; }
 .mm-notices h3, .mm-notices h4 { margin: 0; }
 .mm-notices__lede { margin: 4px 0 0; color: var(--mm-text-muted); }
 .mm-notices__controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
 .mm-notices__controls label { display: grid; gap: 4px; font-weight: 700; min-width: min(100%, 240px); }
 .mm-notices__controls select { font-weight: 400; }
 .mm-notices__controls select { padding: 8px; }
-.mm-notices__kinds { display: inline-flex; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
+.mm-notices__kinds { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--mm-border); border-radius: 9px; overflow: hidden; }
 .mm-notices__kinds button { padding: 9px 12px; border: 0; background: var(--mm-surface); color: var(--mm-text); font-weight: 700; cursor: pointer; }
 .mm-notices__kinds button[aria-pressed='true'] { background: var(--mm-primary); color: var(--mm-on-primary); }
 .mm-notices__banner { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
@@ -26,7 +26,7 @@
 .mm-notices__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
 .mm-notices__message { display: grid; gap: 10px; }
 .mm-notices__message label { display: grid; gap: 4px; font-weight: 700; }
-.mm-notices__message input, .mm-notices__message textarea { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; font-weight: 400; }
+.mm-notices__message input, .mm-notices__message textarea { width: 100%; min-height: 24px; box-sizing: border-box; padding: 8px; font: inherit; font-weight: 400; }
 .mm-notices__message textarea { min-height: 220px; line-height: 1.45; }
 .mm-notices__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .mm-notices__button { padding: 9px 12px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font-weight: 800; cursor: pointer; }

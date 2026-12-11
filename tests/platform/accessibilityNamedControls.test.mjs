@@ -364,15 +364,15 @@ test('the contrast reader gives the ratios WCAG gives', () => {
 
 test('in the dark theme the Complex Plane Lab draws its blue and purple values light enough to read', () => {
   const source = read('src/tools/complexPlane/ComplexPlaneLab.jsx');
-  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
-  assert.ok(map, 'the two colours and what the dark theme draws them as');
-  assert.deepEqual([map[1], map[3]], ['#1a73e8', '#8a3ffc'], 'the blue and the purple, and no other');
+  const map = /export const DARK_PLANE_COLORS = Object\.freeze\(\{ '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})', '(#[0-9a-f]{6})': '(#[0-9a-f]{6})' \}\);/.exec(source);
+  assert.ok(map, 'the four colours and what the dark theme draws them as');
+  assert.deepEqual([map[1], map[3], map[5], map[7]], ['#1a73e8', '#8a3ffc', '#d93025', '#137333'], 'the blue, the purple, the red and the green: every colour the lab draws a value in');
   // Against every dark surface the readout can sit on (tokens.css, the dark theme's block).
   const tokens = readFileSync(path.join(repo, 'src/theme/tokens.css'), 'utf8');
   const dark = tokens.slice(tokens.indexOf(":root[data-theme='dark']"));
   const surfaces = ['--mm-page-bg', '--mm-surface', '--mm-surface-sunken', '--mm-surface-muted'].map((name) => new RegExp(`${name}: (#[0-9a-f]{6});`).exec(dark)?.[1]);
   assert.ok(surfaces.every(Boolean), 'the dark surfaces are read');
-  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]]]) {
+  for (const [from, to] of [[map[1], map[2]], [map[3], map[4]], [map[5], map[6]], [map[7], map[8]]]) {
     for (const surface of surfaces) {
       assert.ok(contrast(to, surface) >= 4.5, `${to} (for ${from}) on ${surface}: ${contrast(to, surface).toFixed(2)}:1, under 4.5:1`);
     }
@@ -386,6 +386,52 @@ test('in the dark theme the Complex Plane Lab draws its blue and purple values l
   assert.match(visual, /stroke=\{item\.color\}/, 'the arrow');
   assert.match(visual, /style=\{\{ color: item\.color, fontWeight: 800 \}\}/, 'the readout');
   assert.match(visual, /const theme = usePageTheme\(\);/, 'and the theme followed as it changes');
+});
+
+// On a phone the mastery matrix shared a grid row with the selected student's card, which kept its 280px: the matrix
+// was left about 2px wide, out of sight, with each of its ~28 names still a Tab stop. The two now wrap: side by side
+// where the matrix keeps 200px or more (every laptop, exactly as the grid laid them out), the card under it otherwise.
+test('the mastery matrix is never squeezed out of sight beside the student card', () => {
+  const source = read('src/TexasStandardsDashboard.jsx');
+  const matrix = openingTags(source, 'div').find(({ attributes }) => attributes.includes('aria-label="Student mastery matrix"'));
+  assert.ok(matrix, 'the matrix region');
+  const row = source.slice(source.lastIndexOf('<div style={{', matrix.start), matrix.start);
+  assert.match(row, /display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start'/, 'a row that wraps, not a grid with a fixed column');
+  assert.doesNotMatch(row, /gridTemplateColumns/);
+  assert.match(matrix.attributes, /flex: '1 1 200px', minWidth: 0/, 'the matrix takes what is left, and wraps rather than go under 200px');
+  const card = openingTags(source, 'aside').find(({ start }) => start > matrix.start);
+  assert.ok(card, 'the student card after it');
+  assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
+});
+
+// The new view at 200% text: the rail was 76px whatever the text size, and cut "Grading", "TEAMS", "Families" and
+// "Students" on every screen of a laptop. It is 76 CSS px at the default size (--mm-px), and grows with the text.
+test('the new view\'s rail grows with the text, and is 76px at the default size', () => {
+  const rules = parseCss(read('src/components/teacher/next/teacherNext.css'));
+  assert.equal(declared(rules, '.tn-rail', 'width', { media: null })?.value, 'calc(76 * var(--mm-px))');
+  assert.equal(declared(rules, '.tn-rail', 'flex', { media: null })?.value, '0 0 calc(76 * var(--mm-px))');
+  assert.match(read('src/index.css'), /--mm-px: calc\(1rem \/ 18\);/, '--mm-px is one CSS pixel at the default text size, and grows with it');
+});
+
+// Pointer targets under 24px with no room around them (WCAG 2.2 2.5.8), on five screens of the new view, measured
+// 2026-12-10: each is at least 24px tall now. The classic view draws the same components and gains the same.
+test('the small controls the target-size run found are at least 24px tall', () => {
+  const live = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
+  assert.match(live, /<input type="range" min="0" max="1" step="0\.01"[\s\S]{0,240}?style=\{\{ display: 'block', width: '100%', minHeight: 24 \}\} \/>/, 'Live Challenge\'s mix sliders');
+  const library = read('src/AssignmentLibraryBase.jsx');
+  assert.match(library, /style=\{\{ width: 22, minHeight: 24, border: 0,/, 'the folder tree\'s expand button');
+  assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+  assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+  const teks = read('src/TexasStandardsDashboard.jsx');
+  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
+  assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+  const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+  assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+  // And at 200% text on a phone Failure notices ran past the screen's edge: its two kind buttons did not wrap, and the
+  // grid's one column grew to hold them. The column may shrink and the buttons wrap; at 100% nothing moves.
+  assert.equal(declared(notices, '.mm-notices', 'grid-template-columns')?.value, 'minmax(0, 1fr)');
+  assert.equal(declared(notices, '.mm-notices__kinds', 'flex-wrap')?.value, 'wrap');
 });
 
 // ------------------------------------------------------------- 5. the new teacher view

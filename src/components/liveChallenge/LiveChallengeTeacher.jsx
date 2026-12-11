@@ -319,7 +319,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
 function AudioMixer({ mix, onMixChange, onEnable, audioReady }) {
   const slider = (key, label) => (
     <label style={{ minWidth: 150, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{label} {Math.round((mix?.[key] ?? 0) * 100)}%
-      <input type="range" min="0" max="1" step="0.01" value={mix?.[key] ?? 0} onChange={(event) => onMixChange({ [key]: Number(event.target.value) })} style={{ display: 'block', width: '100%' }} />
+      <input type="range" min="0" max="1" step="0.01" value={mix?.[key] ?? 0} onChange={(event) => onMixChange({ [key]: Number(event.target.value) })} style={{ display: 'block', width: '100%', minHeight: 24 }} />
     </label>
   );
   return (

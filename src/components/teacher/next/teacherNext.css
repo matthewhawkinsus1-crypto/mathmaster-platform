@@ -40,7 +40,9 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 /* ------------------------------------------------------------ Rail */
 .tn-rail {
   position: sticky; top: 0; align-self: flex-start; z-index: 30;
-  flex: 0 0 76px; width: 76px; height: 100vh; box-sizing: border-box;
+  /* 76px at the default text size, and wider as the text grows (--mm-px), so a label such as "Families" is not cut
+     off at 200% (owner review 2026-12-10, item 8). */
+  flex: 0 0 calc(76 * var(--mm-px)); width: calc(76 * var(--mm-px)); height: 100vh; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 6px;
   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
 }
