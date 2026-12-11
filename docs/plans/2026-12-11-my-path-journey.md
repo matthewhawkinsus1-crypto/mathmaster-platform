@@ -53,10 +53,21 @@ Two more students cover the weeks after:
   - grade a rostered student with no frozen goal as the class's setting with 0 completions; or
   - keep the blank, but list such students in the sync report and on the teacher's table as "never opened".
 
-**F7. No active time is recorded for My Path.**
-- *Measured:* a Path session holds only `createdAt`, `updatedAt` and `completedAt`. No minutes, seconds or durations are stored, and no counter exists.
-- Assignment sessions do accumulate active seconds (`functions/lib/studentSessionSummary.js:119`). A pilot judged on usage has no Path time-on-task from the server.
-- *Smallest fix:* have `submitPathResponse` add bounded active time (the gap since the last answer, capped, as assignment sessions do) to the session and to a per-week total.
+**F7. BUILT, BEHIND A SWITCH OFF AS SHIPPED (the owner, 2026-12-11: "record active time for My Path"): no active time was recorded for My Path.**
+- *Counted as assignments count it.* The browser counts a second only while the tab is visible and there was input in the last two minutes (`src/platform/path/usePathActiveSeconds.js`, the rule in `functions/shared/pathActiveTime.mjs` `countsAsActiveSecond`, as `src/app/student/useActiveTimeClock.js` does). It sends the count with the next answer, and clears it only once the answer is accepted.
+- *Kept by `submitPathResponse`, not a new callable;* the functions manifest is unchanged. With the switch on (`functions/lib/pathActiveTime.js`, `PATH_ACTIVE_TIME_SWITCHES.record`, off as shipped; turning it on is a reviewed change in a release), each answer adds `boundedActiveSeconds` to the session's `activeSeconds` and sets `activeCountedAt`. Off, nothing new is written.
+- *Per week:* the sum over the week's sessions. It is carried on each weekly completion row (`activeSeconds`) and on the history's week (`activeSeconds`), only where recorded.
+- *What a browser could forge, and the bound:* it can claim seconds the student was not working (a tab left open and nudged). It cannot claim more than the wall clock allows: each answer adds at most the time since the session's last counted answer (or its start), and never more than fifteen minutes. A repeated submission adds nothing, through the answer's own idempotency. Time between sessions belongs to no session.
+- *As a district record:* it lives on `pathSessions`, which is already stamped, in the tenancy inventory, exported and purged per district, and on the student-deletion list (`functions/lib/admin.js:9`, by `studentId`). So it is no new collection. The data map names the fields (`scripts/lib/districtDataMapNotes.mjs`, `docs/commercial/data-map.md`).
+- *Held by:*
+  - `tests/platform/pathActiveTime.test.mjs`: the rule, the bound, the switch off and its stand-in, and the source of the write;
+  - the suite:
+    - switch off: the session holds no active time;
+    - switch on: 30 claimed is kept;
+    - a forged 999999 on a session started two hours ago is held to 900;
+    - both appear in the student's and the teacher's weekly rows, and the week reads 930;
+    - a repeated submission adds nothing.
+- Mutation: with the bound removed, the suite and the unit test turn red.
 
 **F2. One class and one week can have two goals; nothing prorates a mid-week join.**
 - *Measured:* the teacher raised the goal from 3 to 4 on Wednesday. The students who had already opened My Path keep 3. The joiner, who opened it after the change, is frozen at 4.

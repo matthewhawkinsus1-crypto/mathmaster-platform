@@ -2998,6 +2998,9 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   const retentionSchedules = retentionSnapshotForRouting.data()?.schedules || {};
   const stamp = await districtStampFor();
 
+  // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
+  const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
+  const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
   const transactionResult = await db.runTransaction(async (transaction) => {
     const [sessionSnapshot, submissionSnapshot] = await Promise.all([
       transaction.get(sessionRef),
@@ -3199,6 +3202,14 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       } : {}),
       updatedAt: now,
       completedAt: nextStatus === "completed" ? now : session.completedAt || null,
+      // Active seconds the browser counted since the last counted answer, bounded by the wall clock since then and
+      // fifteen minutes (shared/pathActiveTime.mjs). Only with the switch on.
+      ...(activeTime ? {
+        activeSeconds: (Number(session.activeSeconds) || 0) + activeTime.boundedActiveSeconds({
+          reported: request.data?.activeSeconds, since: Number(session.activeCountedAt) || Number(session.createdAt) || now, now,
+        }),
+        activeCountedAt: now,
+      } : {}),
     };
     const evidenceKey = mathPath.opaqueId("ev", sessionId, questionInstanceId, attemptNumber);
     const evidenceRef = db.collection("grades").doc(studentId).collection("evidenceEvents").doc(evidenceKey);

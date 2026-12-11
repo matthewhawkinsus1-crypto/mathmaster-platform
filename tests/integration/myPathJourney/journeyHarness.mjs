@@ -99,6 +99,8 @@ requireFromFunctions.cache[classroomModulePath].exports = new Proxy({ ...realCla
 export const fns = requireFromFunctions(path.join(repo, 'functions'));
 const admin = requireFromFunctions('firebase-admin');
 export const db = admin.firestore();
+// The active-time switch the functions read (off as shipped), for a test to stand in.
+export const pathActiveTime = requireFromFunctions('./lib/pathActiveTime.js');
 const { readStoredItem } = requireFromFunctions('./lib/secureItemStorage.js');
 
 /* --- who calls ------------------------------------------------------------- */
@@ -208,12 +210,14 @@ let submissionCount = 0;
  * `answers` (true right, false wrong) issue and submit, until the session ends or the answers run out.
  * Every evidence event written is then applied by the real mastery trigger. Returns what happened.
  */
-export const workSession = async (studentId, { weekKey = null, weeklySlotKey = null, target = SKILL, answers }) => {
+export const workSession = async (studentId, { weekKey = null, weeklySlotKey = null, target = SKILL, answers, activeSecondsPerAnswer = null, beforeAnswers = null }) => {
   const started = await asStudent(studentId, 'startMyMathPathSession', {
     targetAlignmentKey: `texas:${target}`, ...(weekKey ? { weekKey, weeklySlotKey } : {}),
   });
   if (started.refused) return { started };
   const sessionId = started.sessionId || started.session?.sessionId;
+  // Dating the data (no clock fake): e.g. the session started ten minutes ago.
+  if (beforeAnswers) await beforeAnswers(sessionId);
   const results = [];
   for (const right of answers) {
     // eslint-disable-next-line no-await-in-loop
@@ -226,6 +230,8 @@ export const workSession = async (studentId, { weekKey = null, weeklySlotKey = n
     // eslint-disable-next-line no-await-in-loop
     const submitted = await asStudent(studentId, 'submitPathResponse', {
       sessionId, questionInstanceId: issued.questionInstance?.questionInstanceId, submissionId: `journey-sub-${submissionCount}`, responsePayload: { responses },
+      // What a browser claims it counted (usePathActiveSeconds); the server bounds it.
+      ...(activeSecondsPerAnswer !== null ? { activeSeconds: activeSecondsPerAnswer } : {}),
     });
     results.push({ right, skill: issued.questionInstance?.alignmentKeys?.[0] || null, submitted });
     // eslint-disable-next-line no-await-in-loop

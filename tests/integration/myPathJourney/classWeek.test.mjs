@@ -127,9 +127,11 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   assert.deepEqual([retryMastery[h.SKILL].mastery.estimate, retryMastery[h.PREREQ].mastery.estimate], [33, 100], 'RIGHT: the missed skill reads low, the prerequisite it practised high');
   // RIGHT: the session's independent successes equal the mastery profile's, across both skills.
   assert.equal(runs.retry[0].session.summary.independentSuccesses, retryMastery[h.SKILL].accumulator.independentSuccesses + retryMastery[h.PREREQ].accumulator.independentSuccesses);
-  // FINDING F7: no Path session records active time; only timestamps.
+  // RIGHT (F7, built behind a switch off as shipped): with the switch off nothing new is written; the session holds
+  // no active time (weeksAndBoundaries.test.mjs drives it with the switch on).
+  assert.equal(h.pathActiveTime.recordingPathActiveTime(), false);
   const sessionFields = Object.keys(runs.meets[0].session);
-  assert.equal(sessionFields.some((field) => /minute|seconds|active(Time|Ms)|duration/i.test(field)), false, 'FINDING F7 pinned: no active time on a Path session');
+  assert.equal(sessionFields.some((field) => /minute|seconds|active(Time|Ms|Seconds|CountedAt)|duration/i.test(field)), false, 'off as shipped: nothing new');
 });
 
 test('the closed week, published: who gets which grade in Classroom, and why', async () => {

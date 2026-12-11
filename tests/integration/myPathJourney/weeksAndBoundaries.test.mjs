@@ -137,3 +137,35 @@ test('a class whose week starts on Sunday: its students\' weeks are published an
   const week = history.weeks.find((w) => w.weekKey === closed);
   assert.deepEqual([week.hasGoal, week.completed, week.grade, week.gradeSource], [true, 3, 100, 'classroom']);
 });
+
+test('active time on My Path, with its switch on: counted per session and per week, bounded by the wall clock (F7)', async () => {
+  await h.emptyProject();
+  const active = { id: 'jw-active' };
+  await h.writeAll(h.classWorld([active]));
+  const putBack = h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: true });
+  try {
+    const goal = (await h.freezeWeek(active.id)).goal;
+    const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
+    // A session started ten minutes ago: the first answer claims 30 seconds, kept; the next answers come within the
+    // same instant, so the wall clock allows them nothing more.
+    const honest = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[0].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 30, beforeAnswers: startedAgo(10 * 60000) });
+    assert.equal(honest.session.activeSeconds, 30);
+    assert.ok(Number.isFinite(honest.session.activeCountedAt));
+    // A forged claim on a session started two hours ago: the first answer is held to fifteen minutes.
+    const forged = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[1].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 999999, beforeAnswers: startedAgo(2 * 3600000) });
+    assert.equal(forged.session.activeSeconds, 900);
+    // Per session in the weekly lists, and per week in the history.
+    const mine = await h.asStudent(active.id, 'getMyWeeklyPathCompletions', { weekKey: goal.weekKey });
+    assert.deepEqual(mine.completions.map((c) => c.activeSeconds).sort((a, b) => a - b), [30, 900]);
+    const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: goal.weekKey });
+    assert.deepEqual(teacher.byStudentId[active.id].map((c) => c.activeSeconds).sort((a, b) => a - b), [30, 900]);
+    const week = (await h.asStudent(active.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === goal.weekKey);
+    assert.equal(week.activeSeconds, 930);
+    // A repeated submission adds nothing: the same answer sent twice.
+    const again = await h.asStudent(active.id, 'submitPathResponse', { sessionId: honest.sessionId, questionInstanceId: 'any', submissionId: honest.results[0].submitted.submissionId, responsePayload: { responses: {} }, activeSeconds: 500 });
+    assert.equal(again.refused ?? null, null);
+    assert.equal((await h.db.collection('pathSessions').doc(honest.sessionId).get()).data().activeSeconds, 30);
+  } finally {
+    putBack();
+  }
+});

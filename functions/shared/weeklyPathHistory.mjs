@@ -30,6 +30,7 @@
  */
 
 import { gradeWeeklyGoalAsOf, shiftWeekKey, weekKeyFor, weeklyGradeMoment } from './weeklyPathGrade.mjs';
+import { weeklyActiveSeconds } from './pathActiveTime.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from './weeklyPathCompletion.mjs';
 
 export const WEEKLY_PATH_HISTORY_WEEKS = 12;
@@ -134,6 +135,8 @@ export const summarizeWeeklyPathWeek = ({
     lateCompletions: graded.progress.lateCompletions,
     // Sessions for this week finished after it was graded: in no number, named so the student knows (F5).
     finishedAfterGrading: graded.afterGrading,
+    // Active seconds on the week's sessions, where recorded (F7; off as shipped, when it is absent).
+    ...(completions.some((entry) => Number.isFinite(Number(entry?.activeSeconds))) ? { activeSeconds: weeklyActiveSeconds(completions) } : {}),
     // The number Classroom was sent, when it was sent; otherwise, once the
     // week is closed, the MathMaster weekly grade.
     grade: publishedScore ?? (closed ? graded.grade : null),
