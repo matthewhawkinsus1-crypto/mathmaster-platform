@@ -2,6 +2,7 @@
 // command line strictly, and opening the database only when told to.
 
 import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -135,10 +136,26 @@ const settleBackend = (project, services) => {
 };
 
 let appsOpened = 0;
+/**
+ * Against the emulators, a stand-in credential: without one the Admin SDK goes
+ * looking for one and probes the cloud metadata server, so an emulator run
+ * reached off the machine. Firestore's admin client takes only a certificate
+ * or application-default credential, so the stand-in is a certificate for a
+ * key made here, used by nobody: the emulators accept any token and sign
+ * nothing. Never used against a live project (decideBackend).
+ */
+let emulatorKey = null;
+const emulatorCredential = (project, cert) => {
+  if (!emulatorKey) emulatorKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  return cert({ projectId: project, clientEmail: `emulator@${project}.iam.gserviceaccount.com`, privateKey: emulatorKey });
+};
+
 const openApp = (project, decision) => {
-  const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
+  const { initializeApp, applicationDefault, cert } = functionsRequire('firebase-admin/app');
   appsOpened += 1;
-  return initializeApp(decision.backend === 'emulator' ? { projectId: project } : { credential: applicationDefault(), projectId: project }, `operator-tool-${appsOpened}`);
+  return initializeApp(decision.backend === 'emulator'
+    ? { credential: emulatorCredential(project, cert), projectId: project }
+    : { credential: applicationDefault(), projectId: project }, `operator-tool-${appsOpened}`);
 };
 
 const CLIENT_OF = Object.freeze({ firestore: 'db', auth: 'auth', storage: 'bucket' });
