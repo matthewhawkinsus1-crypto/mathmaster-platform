@@ -108,7 +108,15 @@ Then the same on a laptop for the "4" and "7" on the first graph's axis. Fix B a
 
 ## For the engineer who applies a yes
 
-Three commits on a local branch (`local/graphs-prepared`), not pushed, kept here as patches in `prepared-fixes/`:
-A and C together (`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`GraphDisplay.jsx`). They apply with `git am` on `096b6d60` and give exactly the tested tree (checked).
-Gates on the three together (`af0ebde1`): lint, build, build:firebase and the first-load budget pass; 20,709 platform
-tests, 20,706 pass, 0 fail, 3 skipped.
+Two commits on a local branch (`local/graphs-prepared`), not pushed, kept here as patches in `prepared-fixes/`:
+A and C together (`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`GraphDisplay.jsx`). They apply with `git am` on `096b6d60`,
+and on the lane head `f5510c51`, where they give exactly the tested tree `52cc89aa` (checked).
+
+Gates on both together, on `f5510c51` (`52cc89aa`): every `run:` step of `.github/workflows/full-platform-suite.yml`, 45 steps,
+in a checkout installed as CI's jobs install it. 44 exit 0: the four platform shards (20,709 tests, 20,706 pass, 0 fail,
+3 skipped), all 19 emulator suites, rules, release and seed checks, every audit (theme colours included), authoring
+validation, build, first-load budget ("within baseline"), build:firebase and lint.
+1 fails, and not from these patches: `test:challenge-finish`, 7 of 643 in `liveChallengeServerSweep.test.mjs`. The spine's
+own CI (`e8a51b19`, run 48714136782) fails the same six, and the seventh ("a Next Round that lands after…") failed once on the spine
+too; `functions/` and `tests/integration/` are untouched here. The cause is the test's clock fake. The lead
+reports it fixed in the export lane, coming in a later merge.
