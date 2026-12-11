@@ -82,7 +82,8 @@ test('scheduled due/final checkpoints wake only published Classroom assignments 
   // The assignments come from the published Classroom links (every page of
   // them, lib/classroomCheckpointScan.js), and only the ones those links name
   // are read, by reference: no capped scan of the assignments collection.
-  assert.match(scheduler, /classroomCheckpointScan\.scanPublishedLinks\(db, \{\s*filters: \[\["status", "published"\], \["gradePassbackEnabled", true\]\],/);
+  // (With scopeJobWalks on, the pass's own district too: the jobs design, decision 1; tests/integration/districtJobs.)
+  assert.match(scheduler, /classroomCheckpointScan\.scanPublishedLinks\(db, \{\s*filters: \[\["status", "published"\], \["gradePassbackEnabled", true\], \.\.\.\(walkDistrict \? \[\["district", walkDistrict\]\] : \[\]\)\],/);
   assert.match(scheduler, /gradePassbackEnabled !== false/);
   assert.match(scheduler, /reason: "due-checkpoint"/);
   assert.match(scheduler, /reason: "final-deadline"/);

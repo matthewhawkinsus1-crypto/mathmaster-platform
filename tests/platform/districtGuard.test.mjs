@@ -37,12 +37,14 @@ const makeLibrary = (documents) => {
     async get() { return this._get(); }
     async _get() { return { docs: this.paths.map(read), size: this.paths.length }; }
   }
+  // As the real library: getAll's last argument may be its options ({ fieldMask }), not a reference.
+  const refsOf = (args) => args.filter((entry) => entry && 'path' in entry);
   class Transaction {
     async get(refOrQuery) { return refOrQuery instanceof Query ? refOrQuery._get() : read(refOrQuery.path); }
-    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+    async getAll(...refs) { return refsOf(refs).map((ref) => read(ref.path)); }
   }
   class Firestore {
-    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+    async getAll(...refs) { return refsOf(refs).map((ref) => read(ref.path)); }
     async recursiveDelete(ref) {
       const batch = new WriteBatch();
       Object.keys(documents).filter((documentPath) => documentPath === ref.path || documentPath.startsWith(`${ref.path}/`)).forEach((documentPath) => batch.delete({ path: documentPath }));
@@ -100,6 +102,31 @@ test('it counts each kind of read: this district, another, none, missing; under 
     name: 'loadThing', district: DISTRICT,
     reads: { byCollection: { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1, missing: 1 }, classes: { sameDistrict: 1 } }, parentChecked: 1, parentUnchecked: 1 },
     writes: { byCollection: {} }, notADistricts: 3, noDistrict: 0, recursiveDeletes: {}, aggregateQueries: {}, guardErrors: 0,
+  });
+});
+
+// A read whose own projection leaves the district field out comes back without it, whatever the
+// record holds: counted as notSelected, never as unstamped (the lead's decision of 2026-12-11).
+test('a read that does not select the district field is counted as notSelected, not unstamped; one that selects it is counted as usual', async () => {
+  const { db, Query, Transaction } = fresh();
+  const selecting = (paths, fields) => Object.assign(new Query(paths), { _queryOptions: { projection: { fields: fields.map((fieldPath) => ({ fieldPath })) } } });
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'masked' }, async () => {
+    // select('name'): the district left out (one of this district, one of another, one with none).
+    await selecting([`grades/${IDS[0]}`, `grades/${IDS[1]}`, `grades/${IDS[2]}`], ['name']).get();
+    // select(): only the id.
+    await selecting([`classes/${IDS[3]}`], ['__name__']).get();
+    // getAll with a field mask that leaves it out, by name and by FieldPath, in a transaction too.
+    await db.getAll(ref(`grades/${IDS[0]}`), { fieldMask: ['name'] });
+    await new Transaction().getAll(ref(`grades/${IDS[1]}`), { fieldMask: [{ formattedName: 'name' }] });
+    await new Transaction().get(selecting([`grades/${IDS[2]}`], ['name']));
+    // Selected: counted as usual.
+    await selecting([`grades/${IDS[0]}`, `grades/${IDS[1]}`], ['district', 'name']).get();
+    await db.getAll(ref(`grades/${IDS[2]}`), { fieldMask: ['district'] });
+    return currentRequestSummary();
+  });
+  assert.deepEqual(summary.reads.byCollection, {
+    grades: { notSelected: 6, sameDistrict: 1, otherDistrict: 1, unstamped: 1 },
+    classes: { notSelected: 1 },
   });
 });
 
