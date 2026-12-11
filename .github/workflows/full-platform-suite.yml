@@ -170,6 +170,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-settings-read:emulator
 
+      # The readiness report (read only) against Firestore and Auth: each line
+      # ready or not ready with why, a district made ready reads ready, a
+      # district with no record does not, nothing is written, no person named.
+      - name: Certify the district readiness report against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-readiness:emulator
+
       # Marking a district ended, and its undo, by the real script against
       # Firestore: a dry run that writes nothing and prints a plan fingerprint;
       # every refusal before a write; the mark changes status and endedAt on one

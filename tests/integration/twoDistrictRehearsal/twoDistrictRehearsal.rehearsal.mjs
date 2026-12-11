@@ -500,6 +500,30 @@ test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s so
   saw('3b tools for A after B', { backfill: 'runs (gap 16 closed)', claims: 'refused' });
 });
 
+test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
+  const readiness = (district) => {
+    const run = tool('scripts/district-readiness.mjs', ['--district', district, '--project', PROJECT, '--json']);
+    return { status: run.status, report: JSON.parse(run.stdout), stderr: run.stderr };
+  };
+  const before = await everything();
+  const forA = readiness(A);
+  assert.equal(forA.status, 0, JSON.stringify(forA.report.lines.filter((entry) => entry.status === 'not ready'), null, 1));
+  assert.equal(forA.report.ready, true);
+  const forB = readiness(B);
+  assert.equal(forB.status, 1);
+  const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
+  // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it.
+  assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
+    'known to the server',
+    'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
+      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
+  ]]);
+  assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
+  assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
+  assert.deepEqual(await everything(), before, 'the report wrote nothing');
+  saw('3b2 readiness', { A: 'ready', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}` });
+});
+
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
   const before = await everything();
   await S.admin.call('setTeacherAccess', { email: PEOPLE.teacherB, active: true });
