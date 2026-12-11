@@ -8,6 +8,13 @@
 // itself (piece 4's `{ stored }`) would look at the wrong one. Each now names
 // one reference, used for both. (docs/plans/2026-12-11-callers-district-design.md,
 // piece 4, the 4b survey.)
+//
+// The same survey found stamps on a set without a merge that were handed a
+// collection's name where the write has the record's reference. The stamp
+// answers the same either way today; a check of the record itself needs the
+// reference. Each is now handed the set's own reference, written out again in
+// the stamp: every one is a fixed id, so it names the same record, and the
+// write's text that other contracts read stays as it was.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -113,4 +120,50 @@ test('what is written does not depend on which new id the stamp was told about, 
       restore();
     }
   }
+});
+
+/** The `.set(` calls without a merge whose stamp is handed a collection's name (a quoted name or a NAME constant): { file, place }. */
+export const unmergedSetsStampingAName = (sources) => {
+  const found = [];
+  for (const [file, code] of Object.entries(sources)) {
+    for (const match of code.matchAll(/\.set\(/g)) {
+      const open = match.index + match[0].length;
+      let depth = 1;
+      let index = open;
+      while (depth > 0 && index < code.length) {
+        const char = code[index];
+        if (char === '"' || char === "'" || char === '`') {
+          for (index += 1; index < code.length && code[index] !== char; index += 1) if (code[index] === '\\') index += 1;
+        } else if (char === '(') depth += 1;
+        else if (char === ')') depth -= 1;
+        index += 1;
+      }
+      const call = code.slice(match.index, index);
+      if (/merge:\s*true|mergeFields:/.test(call)) continue;
+      for (const stamp of call.matchAll(/\b(?:stamp|districtStamp|memberStamp)\s*\(/g)) {
+        const place = firstArgument(call, stamp.index + stamp[0].length).trim();
+        if (/^(?:["'`][^"'`]*["'`]|[A-Z][A-Z0-9_]*)$/.test(place)) found.push({ file, place });
+      }
+    }
+  }
+  return found;
+};
+
+test('a stamped set without a merge hands the stamp the reference it writes, not a collection name', () => {
+  const sources = Object.fromEntries(files().map((file) => [path.relative(repoRoot, file), executableSource(fs.readFileSync(file, 'utf8'))]));
+  assert.deepEqual(unmergedSetsStampingAName(sources), []);
+});
+
+test('the name scan finds a quoted name and a NAME constant, and passes a reference and a merge', () => {
+  assert.deepEqual(unmergedSetsStampingAName({
+    'made-up.js': [
+      'transaction.set(db.collection("c").doc(id), stamp("c", { a: 1 }));',
+      'batch.set(db.collection(C).doc(id), districtStamp(C, { a: 1 }));',
+      'const ref = db.collection(C).doc(id); transaction.set(ref, stamp(ref, { a: 1 }));',
+      'transaction.set(db.collection(C).doc(id), stamp(C, { a: 1 }), { merge: true });',
+    ].join('\n'),
+  }), [
+    { file: 'made-up.js', place: '"c"' },
+    { file: 'made-up.js', place: 'C' },
+  ]);
 });

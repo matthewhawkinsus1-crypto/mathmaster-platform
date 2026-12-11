@@ -336,7 +336,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
         // from an older question shape behind when a question changed type, so
         // a refresh could report success while Firestore still contained stale
         // tool/grading metadata. Replace the document instead.
-        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp("pathQuestionBank", {
+        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp(db.collection("pathQuestionBank").doc(recordId), {
           ...fields,
           seededAt: FieldValue.serverTimestamp(),
           seededBy: actor.uid,
@@ -531,7 +531,7 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
       generatedAt: Date.now(),
     });
     // eslint-disable-next-line no-await-in-loop
-    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(COVERAGE_COLLECTION, index));
+    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(db.collection(COVERAGE_COLLECTION).doc(courseId), index));
     indexes[courseId] = index;
   }
   return {

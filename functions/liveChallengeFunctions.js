@@ -1183,7 +1183,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
           answeredRound: -1,
           updatedAt: FieldValue.serverTimestamp(),
         }));
-        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(LIVE_CHALLENGE_INVITES, {
+        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), {
           roomId: roomRef.id,
           title,
           teacherEmail,
@@ -2139,7 +2139,7 @@ function applyLiveChallengeMatchFinalization(transaction, { districtStamp,
   const recognitions = finished && engine.rewardRules.recognitionsEnabled(engine.rewardRules.storedRewardPolicy(privateState.rewardPolicy || null))
     ? engine.recognitions.publicRecognitions(engine.recognitions.matchRecognitions(matchResult))
     : [];
-  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(LIVE_CHALLENGE_MATCH_RESULTS, {
+  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), {
     ...matchResult,
     standings: resultStandings,
     ...(finished ? { recognitions } : {}),

@@ -255,7 +255,7 @@ async function redeemClassReward(db, {
     } catch (error) {
       throw translateInputError(error, "failed-precondition");
     }
-    transaction.set(db.collection(LEDGER).doc(debitId), stamp(LEDGER, debit));
+    transaction.set(db.collection(LEDGER).doc(debitId), stamp(db.collection(LEDGER).doc(debitId), debit));
     transaction.set(accountRef, stamp(accountRef, nextAccount));
     transaction.set(requestRef, stamp(requestRef, request));
     return { outcome: "requested", replay: false, requestDocId, request, account: nextAccount };

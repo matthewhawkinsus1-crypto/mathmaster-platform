@@ -4059,7 +4059,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const writes = [
     ...changed.map((target) => (batch) => batch.set(
       db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)),
-      stamp("teamsSyncTargets", { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
+      stamp(db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)), { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
     )),
     ...removed.map((entry) => (batch) => batch.delete(entry.ref)),
     (batch) => batch.set(classRef, stamp(classRef, {
@@ -4480,7 +4480,7 @@ exports.teamsSyncStep = onCall(async (request) => {
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
-    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp("teamsSyncLedger", {
+    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
       classId: authority.classId, key, entry: teamsSyncPlain(result.ledger[key]), updatedAt: FieldValue.serverTimestamp(),
     })));
     transaction.set(classRef, stamp(classRef, {

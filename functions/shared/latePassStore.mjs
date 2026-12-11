@@ -555,7 +555,7 @@ export async function spendLatePass(db, {
     };
 
     const stamp = FieldValue.serverTimestamp();
-    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), districtStamp(REWARD_GRANTS_COLLECTION, { ...grantPlan.next, updatedAt: stamp }));
+    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), { ...grantPlan.next, updatedAt: stamp }));
     transaction.set(useRef, districtStamp(useRef, { ...use, updatedAt: stamp }));
     transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }));
     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
@@ -563,7 +563,7 @@ export async function spendLatePass(db, {
     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
     grantsDueToExpire(held, nowMs).forEach((stale) => {
       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
-      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), districtStamp(REWARD_GRANTS_COLLECTION, { ...expiry.next, updatedAt: stamp }));
+      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), { ...expiry.next, updatedAt: stamp }));
     });
     return { outcome: 'used', replay: false, useId, use, grantId: chosen.grantId, ...answer };
   });
@@ -672,7 +672,7 @@ export async function undoLatePassUse(db, {
       updatedAt: FieldValue.serverTimestamp(),
     };
     transaction.set(useRef, districtStamp(useRef, next));
-    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), districtStamp(REWARD_GRANTS_COLLECTION, { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'undone', replay: false, useId: id, restoredGrantId: restoredId };
   });
 }

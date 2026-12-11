@@ -1718,7 +1718,7 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, 
     stage: resolvedStage,
     updatedAt: Date.now(),
   };
-  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(TEST_CYCLE_RECORDS, document));
+  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document));
   if (gradeSnapshot?.exists) {
     const previous = gradeSnapshot.data()?.testCycleGrades?.[normalized.assignmentId] || null;
     const projection = testCycleGradeProjection(document, gradeState, resolvedStage, previous);
@@ -2233,7 +2233,7 @@ async function ensureMissedTestRetestSession(db, {
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
       transaction.set(ref, districtStamp(ref, { ...session, courseTest: { ...session.courseTest, withoutOriginal: true } }));
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(TEST_CYCLE_RETEST_PLANS, {
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
@@ -3232,7 +3232,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
       transaction.set(ref, districtStamp(ref, session));
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(TEST_CYCLE_RETEST_PLANS, {
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
