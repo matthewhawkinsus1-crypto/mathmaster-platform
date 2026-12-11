@@ -72,6 +72,10 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - The shards run in a checkout installed as CI's shard job installs it: root `npm ci` plus `npm --prefix functions ci`, nothing else.
     - No clock fakes in emulator suites, and no test that skips itself by the time of day.
     - test:challenge-finish is known red on the spine until the export lane's fix lands. It is reported, not chased.
+    - A gate is stopped by its process group: it starts under setsid, the whole group is killed, and no node --test, java or emulator may be left before the next run. On 2026-12-11 a gate stopped with pkill left its test:challenge-finish child running for 65 minutes against the same emulator and project, and a later gate's step failed from it.
+19. **My Math Path, end to end** (the lead, 2026-12-11): `tests/integration/myPathJourney/` (`npm run test:my-path-journey:emulator`, a step of firestore-certifications in CI), `docs/plans/2026-12-11-my-path-journey.md`.
+    - A class of nine made-up students does a week through the real callables, and the week is published to a Classroom stand-in. Further weeks, a winter break and the week's edges are covered. Earlier weeks are this week's records moved back whole; no clock fake.
+    - Findings F1-F12 are pinned as today's behaviour. F1-F3 were sent at once. Mutation: the F3 fix turns its pin red. Nothing under functions/ changed.
 
 ## Needs the lead
 
