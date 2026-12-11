@@ -126,6 +126,27 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `.github/workflows/dependency-advisories-nightly.yml` (new), `nightly-failure-issue.yml` (one line) | the nightly dependency check | (c) | `dependencyAdvisories.test.mjs`, `nightlyFailureIssueWorkflow.test.mjs` |
 | `.github/workflows/accessibility-certification.yml`, `theme-certification.yml` | the new teacher view's screens and a target-size check added to the certifications | (c) | `accessibilityCertificationContract.test.mjs`, `ciWorkflow.test.mjs` |
 
+## What a deploy of this branch changes besides code
+
+With every switch off. Checked at `1dba7b5e` with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
+
+| What | Changes? | Evidence | By hand on merge day? |
+| --- | --- | --- | --- |
+| **Firestore security rules** (`firestore.rules`) | **Yes.** Six records a browser writes may carry a `district` key only when it equals the caller's `district` claim. No sign-in has one while `issueDistrictClaim` is off, so the key still cannot be written, as on `main`. The new `districts` collection is closed to every browser. | `tests/rules/districtStampRules.test.mjs`, `districtIsolationMatrixFlagOff.test.mjs`, `districtRecordRules.test.mjs`; the section "Outside functions/ and src/" | **No.** The release deploys the rules (`firestore:rules`) after the functions and just before Hosting, as its plan orders them. `firestore.rules.district-draft` is deployed by nothing. |
+| **Firestore indexes** (`firestore.indexes.json`) | No. The two new queries need no composite index: `districts` where `status` == `active` (in `districtRecords.js`, which nothing loads), and `pathQuestionBank` where `alignmentKeys` array-contains, the same shape as the query at `mathPathFunctions.js:547` on `main`. | `git diff`; `fieldOverrides` exempts neither field | No |
+| **Storage rules** | No. `firebase.json` deploys none. | `firebase.json` | No |
+| **Realtime Database rules** (`database.rules.json`) | No | `git diff` | No |
+| **Hosting headers, redirects and rewrites** (`firebase.json`, `vercel.json`) | No | `git diff` | No |
+| **Hosting content** | Yes: the new web app build, with the items in "What a person in today's district can see change" | first-load budget within its ceiling | **No.** The release's last step, `npm run deploy:hosting` |
+| **Scheduled jobs: schedule, time zone, retry** | No | functions manifest identical | No |
+| **What a scheduled job does** | **Yes, one.** The weekly Path to Google Classroom sync starts working (decision 38). Classes whose teacher has automatic publishing on start receiving Classroom grades the Monday after the release. | `weeklyPathClassroomSyncRuns.test.mjs`; `docs/commercial/owner-decisions.md`, "Still with you", item 11 | **Yes, before the release:** the owner's item 11, look up which teachers have automatic publishing on. |
+| **Function runtime options** (region, memory, timeout, concurrency, instances, labels, invoker) | No, in either codebase. No function is added or removed, so no browser-access grant is new. | functions manifest identical, both codebases | No. **Plan the time:** the planner's import graph cannot narrow this diff, so the release redeploys all 267 default-codebase functions (36 paced groups, about 81 minutes unthrottled), then `path-admin`. |
+| **Secrets a function declares** | No. Each function's `secrets` are the same as on `main`, and no new `process.env` read was added. The token-sealing key is not created: `SEAL_TEACHER_TOKENS` is off. | functions manifest (it compares secrets); `teacherTokenSealing.test.mjs` | No. Create no new secret. |
+| **Server packages** | Lock files only (decision 34). The deploy installs from the lock files. | `docs/security/dependency-advisories-2026-12-10.md` | No |
+| **Data in production** | Nothing to copy, backfill or mark with every switch off. | the switch table above | **No.** Run none of the district scripts (`backfill-district`, `backfill-district-claims`, the settings copy, the end mark): each is its own later go-ahead. |
+| **Switch states** | Every switch is held in code. None is stored in production. | "The switches" above | No |
+| **GitHub workflows** | New CI steps, and the nightly dependency check, which opens an issue when the count rises above its record (root: critical 1, high 5). They take effect on merge. Neither deploys anything. | `dependencyAdvisories.test.mjs`, `ciWorkflow.test.mjs` | No |
+
 ## How the hunks were counted
 
 - **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted).
