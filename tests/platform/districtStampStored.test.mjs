@@ -29,47 +29,56 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
  * The merge writes that hold no snapshot of what they write, by file and the
  * reference written (whitespace collapsed), with how many there are. `under`:
  * a record under another record, which the stamp never stamps (nothing to
- * check). `none`: a district's record the writer has not read.
+ * check). `none`: a district's record the writer has not read, with `who`
+ * names whose record it is (the lead, 2026-12-11; read in each function):
+ *   bulk      many people's records written in one roster pass       } what enforcement must
+ *   named     one record the request names, behind the function's   } cover (the lead,
+ *             own check                                              } 2026-12-11)
+ *   own       the caller's own record (keyed by their uid or email, or made by the same call):
+ *             left alone, a caller writing their own record is in their own district
+ *   noCaller  a fixed-name settings document, or a write by a trigger or job: left alone,
+ *             the request is in the district of the record or run that started it
+ * (docs/plans/2026-12-11-callers-district-design.md, piece 4)
+ * examSessions has one write of each of `named` and `own`; it is listed as
+ * `named`, the wider of the two.
  */
 const NOT_HELD = Object.freeze({
-  "functions/accountsFunctions.js :: authLib.CREDENTIALS_COLLECTION": { count: 1, kind: 'none' },
-  "functions/accountsFunctions.js :: CLASS_COLLECTION": { count: 1, kind: 'none' },
-  "functions/accountsFunctions.js :: \"grades\"": { count: 1, kind: 'none' },
+  "functions/accountsFunctions.js :: authLib.CREDENTIALS_COLLECTION": { count: 1, kind: 'none', who: 'named' },
+  "functions/accountsFunctions.js :: CLASS_COLLECTION": { count: 1, kind: 'none', who: 'bulk' },
+  "functions/accountsFunctions.js :: \"grades\"": { count: 1, kind: 'none', who: 'bulk' },
   "functions/accountsFunctions.js :: db.collection(spec.path(studentDoc.id)).doc(update.id)": { count: 1, kind: 'under' },
-  "functions/accountsFunctions.js :: mergeRef": { count: 1, kind: 'none' },
-  "functions/classroomFunctions.js :: authLib.ALIAS_COLLECTION": { count: 1, kind: 'none' },
-  "functions/classroomFunctions.js :: \"classroomCourseMappings\"": { count: 1, kind: 'none' },
-  "functions/classroomFunctions.js :: \"grades\"": { count: 2, kind: 'none' },
-  "functions/classroomFunctions.js :: \"classroomRosterLinks\"": { count: 1, kind: 'none' },
-  "functions/classroomFunctions.js :: \"classroomGradeSyncs\"": { count: 1, kind: 'none' },
-  "functions/classroomSectionEntry.js :: \"classroomGradeSyncs\"": { count: 1, kind: 'none' },
-  "functions/disciplineFunctions.js :: ref": { count: 1, kind: 'none' },
-  "functions/disciplineFunctions.js :: \"disciplineSettings\"": { count: 1, kind: 'none' },
-  "functions/entry.js :: LIVE_CHALLENGE_EXPERIENCE": { count: 1, kind: 'none' },
+  "functions/accountsFunctions.js :: mergeRef": { count: 1, kind: 'none', who: 'named' },
+  "functions/classroomFunctions.js :: authLib.ALIAS_COLLECTION": { count: 1, kind: 'none', who: 'named' },
+  "functions/classroomFunctions.js :: \"classroomCourseMappings\"": { count: 1, kind: 'none', who: 'own' },
+  "functions/classroomFunctions.js :: \"grades\"": { count: 2, kind: 'none', who: 'bulk' },
+  "functions/classroomFunctions.js :: \"classroomRosterLinks\"": { count: 1, kind: 'none', who: 'bulk' },
+  "functions/classroomFunctions.js :: \"classroomGradeSyncs\"": { count: 1, kind: 'none', who: 'noCaller' },
+  "functions/classroomSectionEntry.js :: \"classroomGradeSyncs\"": { count: 1, kind: 'none', who: 'noCaller' },
+  "functions/disciplineFunctions.js :: ref": { count: 1, kind: 'none', who: 'own' },
+  "functions/disciplineFunctions.js :: \"disciplineSettings\"": { count: 1, kind: 'none', who: 'own' },
+  "functions/entry.js :: LIVE_CHALLENGE_EXPERIENCE": { count: 1, kind: 'none', who: 'named' },
   "functions/entry.js :: record.privateRef": { count: 1, kind: 'under' },
-  "functions/entry.js :: record.inviteRef": { count: 1, kind: 'none' },
+  "functions/entry.js :: record.inviteRef": { count: 1, kind: 'none', who: 'bulk' },
   "functions/entry.js :: record.publicRef": { count: 1, kind: 'under' },
-  "functions/gradingFunctions.js :: \"teamsSyncClasses\"": { count: 1, kind: 'none' },
-  "functions/lib/classroom.js :: teacherRef": { count: 1, kind: 'none' },
-  "functions/lib/classroom.js :: getFirestore().doc(integrationDoc(teacherUid))": { count: 1, kind: 'none' },
-  "functions/lib/classroomStudentCheckpoints.js :: stateRef": { count: 1, kind: 'none' },
-  "functions/lib/disciplineFormBatch.js :: \"disciplineStatus\"": { count: 1, kind: 'none' },
-  "functions/lib/familyMessageOutbox.js :: SETTINGS_PATH[0]": { count: 1, kind: 'none' },
-  "functions/lib/familyMessageOutbox.js :: guard": { count: 2, kind: 'none' },
-  "functions/lib/familyOutreach.js :: SETTINGS": { count: 1, kind: 'none' },
-  "functions/lib/teamsNoticeOutbox.js :: NOTICE_SETTINGS": { count: 1, kind: 'none' },
-  "functions/liveChallengeFunctions.js :: roomRef": { count: 1, kind: 'none' },
+  "functions/gradingFunctions.js :: \"teamsSyncClasses\"": { count: 1, kind: 'none', who: 'named' },
+  "functions/lib/classroomStudentCheckpoints.js :: stateRef": { count: 1, kind: 'none', who: 'noCaller' },
+  "functions/lib/disciplineFormBatch.js :: \"disciplineStatus\"": { count: 1, kind: 'none', who: 'noCaller' },
+  "functions/lib/familyMessageOutbox.js :: SETTINGS_PATH[0]": { count: 1, kind: 'none', who: 'noCaller' },
+  "functions/lib/familyMessageOutbox.js :: guard": { count: 2, kind: 'none', who: 'own' },
+  "functions/lib/familyOutreach.js :: SETTINGS": { count: 1, kind: 'none', who: 'own' },
+  "functions/lib/teamsNoticeOutbox.js :: NOTICE_SETTINGS": { count: 1, kind: 'none', who: 'own' },
+  "functions/liveChallengeFunctions.js :: roomRef": { count: 1, kind: 'none', who: 'own' },
   "functions/liveChallengeFunctions.js :: roomRef.collection(\"players\").doc(String(player.playerKey))": { count: 4, kind: 'under' },
   "functions/liveChallengeFunctions.js :: privateRef.collection(\"players\").doc(player.studentId)": { count: 2, kind: 'under' },
   "functions/liveChallengeFunctions.js :: liveChallengePlayerSummaryRef(roomRef, engine, item.studentId)": { count: 2, kind: 'under' },
-  "functions/liveChallengeFunctions.js :: \"grades\"": { count: 1, kind: 'none' },
+  "functions/liveChallengeFunctions.js :: \"grades\"": { count: 1, kind: 'none', who: 'bulk' },
   "functions/liveChallengeFunctions.js :: diagnosticsRef": { count: 1, kind: 'under' },
   "functions/liveChallengeFunctions.js :: privatePlayerRef": { count: 5, kind: 'under' },
   "functions/liveChallengeFunctions.js :: publicPlayerRef": { count: 3, kind: 'under' },
-  "functions/mathPathFunctions.js :: WEEKLY_PATH_CLASSROOM_CONFIG": { count: 1, kind: 'none' },
+  "functions/mathPathFunctions.js :: WEEKLY_PATH_CLASSROOM_CONFIG": { count: 1, kind: 'none', who: 'named' },
   "functions/mathPathFunctions.js :: progressRef": { count: 1, kind: 'under' },
-  "functions/testCycleFunctions.js :: TEST_CYCLE_ANSWER_RELEASES": { count: 1, kind: 'none' },
-  "functions/testCycleFunctions.js :: \"examSessions\"": { count: 2, kind: 'none' },
+  "functions/testCycleFunctions.js :: TEST_CYCLE_ANSWER_RELEASES": { count: 1, kind: 'none', who: 'named' },
+  "functions/testCycleFunctions.js :: \"examSessions\"": { count: 2, kind: 'none', who: 'named' },
 });
 
 const SKIP = new Set(['functions/lib/districtStamp.js']);
@@ -149,6 +158,15 @@ test('every stamped write with a merge hands the stamp the stored record it hold
   const listed = Object.fromEntries(Object.entries(NOT_HELD).map(([key, { count }]) => [key, count]));
   assert.deepEqual(notHeld, listed, 'a merge write that holds the stored record hands it in; one that holds none is listed, on purpose');
   console.log(`Stamped merge writes: ${writes.length}; handing in the stored record: ${writes.filter((write) => write.handsStored).length}; listed as holding none: ${writes.length - writes.filter((write) => write.handsStored).length}.`);
+});
+
+test('each listed record the writer has not read says whose it is', () => {
+  const WHO = new Set(['own', 'bulk', 'named', 'noCaller']);
+  const unnamed = Object.entries(NOT_HELD).filter(([, entry]) => entry.kind === 'none' && !WHO.has(entry.who)).map(([key]) => key);
+  assert.deepEqual(unnamed, []);
+  const counts = {};
+  Object.values(NOT_HELD).filter((entry) => entry.kind === 'none').forEach((entry) => { counts[entry.who] = (counts[entry.who] || 0) + entry.count; });
+  console.log(`Records not read, by whose: ${JSON.stringify(counts)}.`);
 });
 
 test('the scan sees a merge write, one that hands in what it holds, and is not fooled by a comment', () => {

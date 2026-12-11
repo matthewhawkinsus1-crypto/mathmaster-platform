@@ -9,7 +9,7 @@
 - **The three things that stop a second district, in order:** (1) district separation is not enforced, (2) the administrator account belongs to the first district, (3) there is no signed privacy agreement, and two of its promises (export, deletion) have tools that are built but have never been used for real, with the sign-in and file step built and never run.
 - **The cheap gaps that make a first impression:** no privacy notice, no security contact, no stated backups, no price. None is engineering.
 - **Do not answer "yes" to anything marked No or Planned below.** A district that finds one overstated answer stops believing the rest.
-- **The owner answered questions 1 to 31 of `owner-decisions.md` on 2026-12-10.** Every "OWNER" or decision number below refers to that page (shown here as "decision 1" to "decision 49", and the later engineering go-aheads as "G1" to "G8").
+- **The owner answered questions 1 to 31 of `owner-decisions.md` on 2026-12-10.** Every "OWNER" or decision number below refers to that page (shown here as "decision 1" to "decision 52", and the later engineering go-aheads as "G1" to "G8").
 
 ## Privacy
 
@@ -72,7 +72,7 @@
 
 ## Before the first sales conversation (a short list)
 
-1. ~~The owner answers `owner-decisions.md`~~ Done for every numbered question (1 to 41 on 2026-12-10, 42 to 49 on 2026-12-11). What remains is the page's "Still with you" list (14 hands-on items, among them turning on secret scanning, question 32) and the go-aheads, each asked when its work is ready.
+1. ~~The owner answers `owner-decisions.md`~~ Done for every numbered question (1 to 41 on 2026-12-10, 42 to 52 on 2026-12-11). What remains is the page's "Still with you" list (14 hands-on items, among them turning on secret scanning, question 32) and the go-aheads, each asked when its work is ready.
 2. A contact address for privacy, security and accessibility (decision 16).
 3. Counsel reads this folder, including Q11 (decisions 20 and 21).
 4. The database region, the backup setting and the AI providers' terms are written down (decisions 17, 18 and 25).

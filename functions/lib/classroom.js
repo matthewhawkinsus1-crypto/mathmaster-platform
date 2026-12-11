@@ -189,7 +189,7 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
   );
 }
 
-async function migrateLegacyTokensToTeacher(db, teacherUid) {
+async function migrateLegacyTokensToTeacher(db, teacherUid, storedIntegration) {
   if (!teacherUid) return null;
   const legacyRef = db.doc(LEGACY_TEACHER_INTEGRATION_DOC);
   const stamp = await districtStampFor();
@@ -214,7 +214,7 @@ async function migrateLegacyTokensToTeacher(db, teacherUid) {
         connectionState: "connected",
         migratedFromLegacy: true,
         migratedAt: new Date().toISOString(),
-      }),
+      }, { stored: storedIntegration }),
       { merge: true }
     );
     transaction.set(
@@ -234,10 +234,10 @@ async function getStoredTokens(teacherUid) {
   const ref = db.doc(integrationDoc(teacherUid));
   const snap = await ref.get();
   if (snap.exists && snap.data().googleTokens) return readStoredTokens(snap.data().googleTokens);
-  return migrateLegacyTokensToTeacher(db, teacherUid);
+  return migrateLegacyTokensToTeacher(db, teacherUid, snap);
 }
 
-async function markConnectionProblem(teacherUid, error) {
+async function markConnectionProblem(teacherUid, error, storedIntegration) {
   if (!teacherUid) return;
   const stamp = await districtStampFor();
   await getFirestore().doc(integrationDoc(teacherUid)).set(
@@ -251,7 +251,7 @@ async function markConnectionProblem(teacherUid, error) {
         ""
       ),
       updatedAt: new Date().toISOString(),
-    }),
+    }, { stored: storedIntegration }),
     { merge: true }
   );
 }
@@ -335,7 +335,7 @@ async function getConnectionHealth(teacherUid) {
       error?.response?.data?.error_description || error?.message || ""
     );
     if (code === "invalid_grant" || /expired|revoked|invalid_grant/i.test(description)) {
-      await markConnectionProblem(teacherUid, error);
+      await markConnectionProblem(teacherUid, error, integration);
       return {
         connected: false,
         needsReconnect: true,

@@ -112,7 +112,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
-  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*DISTRICT_RECORD_SWITCHES: refuseInactiveDistrict off\. This is the code in this checkout, NOT what is deployed\./);
+  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*DISTRICT_RECORD_SWITCHES: refuseInactiveDistrict off\. OUTSIDE_ID_SWITCHES: lookup off\. This is the code in this checkout, NOT what is deployed\./);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);

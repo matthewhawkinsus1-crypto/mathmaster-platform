@@ -69,7 +69,8 @@ test('the job grades the week that ended, using the same weekKeyFor students got
   // so the two can never publish different weeks.
   const closed = functionsDeclaration('closedWeeklyPathWeekKey');
   assert.match(closed, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
-  assert.match(closed, /return weekKeyFor\(now - 3 \* 24 \* 60 \* 60 \* 1000\);/);
+  assert.match(closed, /return closedWeekKeyFor\(now\);/);
+  assert.doesNotMatch(closed, /24 \* 60 \* 60/, 'no clock arithmetic of its own: the closed week is the week before this one');
   const scheduled = functionsDeclaration('publishWeeklyPathGrades');
   assert.match(scheduled, /const weekKey = await closedWeeklyPathWeekKey\(now\);/);
   assert.doesNotMatch(scheduled, /weekKeyFor\(|toISOString\(\)\.slice/);
@@ -127,4 +128,27 @@ test('the new Classroom functions ship with the focused deploy', () => {
   ]) {
     assert.ok(deploy.includes(name), `${name} must be in the focused deploy`);
   }
+});
+
+test('the closed week is the week before the current one on every day of the week, by the Texas calendar', async () => {
+  const { closedWeekKeyFor, weekKeyFor, shiftWeekKey } = await import('../../functions/shared/weeklyPathGrade.mjs');
+  // Monday 30 November to Sunday 6 December 2026, at noon in Chicago (18:00 UTC): the closed week is 23 November's.
+  for (let day = 30; day <= 36; day += 1) {
+    const noon = Date.UTC(2026, 10, day, 18, 0, 0);
+    assert.equal(weekKeyFor(noon), '2026-11-30', `day ${day} is in the week of 30 November`);
+    assert.equal(closedWeekKeyFor(noon), '2026-11-23', `on day ${day} the closed week is 23 November's, never the open one`);
+  }
+  // Thursday 3 December 2026: "three days ago" is Monday of the OPEN week. That was the fault.
+  const thursday = Date.UTC(2026, 11, 3, 18, 0, 0);
+  assert.equal(weekKeyFor(thursday - 3 * 24 * 60 * 60 * 1000), '2026-11-30');
+  assert.equal(closedWeekKeyFor(thursday), '2026-11-23');
+  // The Monday job, 06:05 in Chicago (12:05 UTC) on 7 December: the week that just ended is 30 November's.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 12, 5, 0)), '2026-11-30');
+  // Sunday 23:30 in Chicago is already Monday in UTC: still the open week's Sunday, so the closed week does not move early.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 5, 30, 0)), '2026-11-23');
+  // Monday 00:30 in Chicago: the new week has begun, and the one that just ended is closed.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 6, 30, 0)), '2026-11-30');
+  // Across the new year, by date arithmetic.
+  assert.equal(closedWeekKeyFor(Date.UTC(2027, 0, 6, 18, 0, 0)), shiftWeekKey('2027-01-04', -1));
+  assert.equal(closedWeekKeyFor(Date.UTC(2027, 0, 6, 18, 0, 0)), '2026-12-28');
 });
