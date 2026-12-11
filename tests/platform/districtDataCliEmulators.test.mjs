@@ -71,6 +71,20 @@ test('anything in between is refused: one service emulated and another not, what
   assert.match(refusedFor(decide('demo-x', ['storage'], { STORAGE_EMULATOR_HOST: '127.0.0.1:3', FIREBASE_STORAGE_EMULATOR_HOST: '127.0.0.1:4' })), /name different Storage emulators/);
 });
 
+test('only STORAGE_EMULATOR_HOST may carry a scheme; every other emulator variable is host:port as the SDK reads it (the lead\'s N1)', () => {
+  for (const [variable, services] of [['FIRESTORE_EMULATOR_HOST', ['firestore']], ['FIREBASE_AUTH_EMULATOR_HOST', ['firestore', 'auth']], ['FIREBASE_STORAGE_EMULATOR_HOST', ['storage']]]) {
+    for (const value of ['http://localhost:8080', 'https://127.0.0.1:8080', 'localhost:8080/', '127.0.0.1:8080/v1', 'localhost:8080 ']) {
+      const environment = { FIRESTORE_EMULATOR_HOST: '127.0.0.1:1', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:2', FIREBASE_STORAGE_EMULATOR_HOST: '127.0.0.1:3', [variable]: value };
+      const decision = decide('demo-x', services, environment);
+      assert.ok(decision.problems.includes(`${variable} is "${value}": it must be host:port, with no scheme or path, as the Admin SDK reads it. Refused: nothing was opened.`), `${variable}=${value}`);
+    }
+  }
+  assert.deepEqual(decide('demo-x', ['firestore'], { FIRESTORE_EMULATOR_HOST: 'localhost:8080' }).problems, []);
+  assert.deepEqual(decide('demo-x', ['firestore'], { FIRESTORE_EMULATOR_HOST: '[::1]:8080' }).problems, []);
+  assert.deepEqual(decide('demo-x', ['storage'], { STORAGE_EMULATOR_HOST: 'http://127.0.0.1:3' }).problems, [], 'the one that is written with a scheme');
+  assert.equal(decide('demo-x', ['firestore'], { FIRESTORE_EMULATOR_HOST: 'http://localhost:8080' }).hosts.firestore, 'http://localhost:8080', 'never printed as anything but what was set');
+});
+
 test('with any emulator variable set, the project must be demo-', () => {
   for (const project of ['mathmaster-example', 'demo', 'demo-', 'Demo-x', 'demo_x', 'xdemo-x', '', undefined, null]) {
     const decision = decide(project, ['firestore'], { FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' });

@@ -72,6 +72,7 @@ export const BACKEND_SERVICES = Object.freeze({
 export const EMULATOR_VARIABLES = Object.freeze(Object.values(BACKEND_SERVICES).flatMap((service) => service.variables));
 const DEMO_PROJECT = /^demo-[a-z0-9-]+$/;
 const withoutScheme = (value) => value.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const HOST_AND_PORT = /^(?:\[[0-9a-f:]+\]|[A-Za-z0-9.-]+)(?::\d{1,5})?$/;
 const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1)(?::\d+)?$/;
 /** Whether an emulator variable's value names this machine. */
 export const isLoopbackHost = (value) => LOOPBACK.test(withoutScheme(String(value)));
@@ -96,11 +97,16 @@ export const decideBackend = ({ project, services, environment = process.env }) 
   const hosts = {};
   for (const service of services) {
     const { name, variables } = BACKEND_SERVICES[service];
-    // STORAGE_EMULATOR_HOST is written with a scheme (http://host:port) where FIREBASE_STORAGE_EMULATOR_HOST has none: the same emulator.
-    const values = [...new Set(variables.map((variable) => environment[variable]).filter(Boolean).map(withoutScheme))];
+    // STORAGE_EMULATOR_HOST alone is written with a scheme (http://host:port); FIREBASE_STORAGE_EMULATOR_HOST, the same emulator, has none.
+    const values = [...new Set(variables.filter((variable) => environment[variable]).map((variable) => (variable === 'STORAGE_EMULATOR_HOST' ? withoutScheme(environment[variable]) : environment[variable])))];
     if (!values.length) problems.push(`${set.join(', ')} ${set.length === 1 ? 'is' : 'are'} set, but this tool also opens ${name} and ${variables.join(' or ')} is not: one service would be the emulator and another the real project. Refused: nothing was opened.`);
     else if (values.length > 1) problems.push(`${variables.join(' and ')} name different ${name} emulators. Refused: nothing was opened.`);
     else hosts[service] = values[0];
+  }
+  // Every other variable is host:port exactly as the SDK reads it (the lead's N1): http://localhost:8080 would be
+  // printed as one backend and rejected by the SDK, so it is refused here, before anything is announced or opened.
+  for (const variable of set.filter((name) => name !== 'STORAGE_EMULATOR_HOST' && !HOST_AND_PORT.test(environment[name]))) {
+    problems.push(`${variable} is "${environment[variable]}": it must be host:port, with no scheme or path, as the Admin SDK reads it. Refused: nothing was opened.`);
   }
   for (const variable of set.filter((name) => !isLoopbackHost(environment[name]))) {
     problems.push(`${variable} points at ${environment[variable]}, which is not this machine: an emulator is always local. Refused: nothing was opened.`);
