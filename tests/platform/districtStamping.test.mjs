@@ -47,12 +47,16 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // If you are changing the line below, those three are done and this test changes with it.
   // `issueDistrictClaim` (the district on sign-in claims) is the third switch, off too: it writes to sign-in
   // accounts and has its own test, tests/platform/districtSignInClaims.test.mjs.
-  assert.deepEqual(DISTRICT_TENANCY, { stampNewWrites: false, issueDistrictClaim: false, claimRequired: false });
+  // `requestDistrictFromAccount` and `knownDistrictsFromRecords` (which district a request is in:
+  // docs/plans/2026-12-11-callers-district-design.md) are off too; their own test is
+  // tests/platform/districtRequestDistrict.test.mjs.
+  const OFF = { stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
+  assert.deepEqual(DISTRICT_TENANCY, OFF);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
   const restore = standInDistrictTenancyForTest(STAMPING);
-  assert.deepEqual(districtTenancy(), { stampNewWrites: true, issueDistrictClaim: false, claimRequired: false });
-  assert.deepEqual(DISTRICT_TENANCY, { stampNewWrites: false, issueDistrictClaim: false, claimRequired: false }, 'the stand-in never changes the shipped switches');
+  assert.deepEqual(districtTenancy(), { ...OFF, stampNewWrites: true });
+  assert.deepEqual(DISTRICT_TENANCY, OFF, 'the stand-in never changes the shipped switches');
   restore();
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
   // The field (and the claim) is `district`, NOT `districtId`: in this platform "district ID" already

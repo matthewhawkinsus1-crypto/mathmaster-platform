@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { functionsDeclarationAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -149,4 +150,18 @@ test('the report sees a wrapped function, of each kind, and is not fooled by a c
   // And read through the same path as the real functions: a module declaring one wrapped function.
   const source = executableSource(`const x = 1;\n${callable}\nconst y = 2;\n`);
   assert.equal(wrapperIn(topLevelDeclaration(source, 'exports.madeUp'), 'callable'), 'withCallerDistrict');
+});
+
+// THE FUNCTIONS NOT YET UNDER THE WRAPPER, COUNTED, AND WHY claimRequired WAITS FOR ZERO
+// (docs/plans/2026-12-11-callers-district-design.md, piece 1). Inside a wrapped request the
+// wrapper decides the district once; outside one, requestDistrict() is callerDistrictId(),
+// which refuses every caller with no label (and every trigger or job, which has none) once
+// claimRequired is on. So claimRequired may only be turned on when this count is zero.
+test('the functions not yet wrapped, counted by kind; claimRequired stays off while any is left', () => {
+  const unwrapped = coverage().filter(({ wrapper }) => !wrapper);
+  const byKind = {};
+  unwrapped.forEach(({ kind }) => { byKind[kind] = (byKind[kind] || 0) + 1; });
+  console.log(`Not yet under the request wrapper: ${unwrapped.length} (${Object.entries(byKind).map(([kind, count]) => `${kind} ${count}`).join(', ')}).`);
+  assert.ok(unwrapped.length === 0 || DISTRICT_TENANCY.claimRequired === false,
+    `claimRequired is on while ${unwrapped.length} function(s) run outside the wrapper, where every caller with no label, and every trigger and job, would be refused.`);
 });
