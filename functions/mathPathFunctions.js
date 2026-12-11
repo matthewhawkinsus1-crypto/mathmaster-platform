@@ -998,7 +998,7 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const stamp = await districtStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
-  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }), { merge: true });
+  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
   await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
     bankId,
     leftShort,
@@ -1191,7 +1191,7 @@ async function loadCcmrProgress(db, studentId, alignmentKey, framework) {
     updatedAt: Date.now(),
   };
   const stamp = await districtStampFor();
-  if (directItemsAttempted > 0) await ref.set(stamp(ref, progress), { merge: true });
+  if (directItemsAttempted > 0) await ref.set(stamp(ref, progress, { stored: snapshot }), { merge: true });
   return progress;
 }
 
@@ -1802,7 +1802,7 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
       lastRunAt: FieldValue.serverTimestamp(),
       lastPublishedCount: report.published,
       lastSkippedCount: report.skipped,
-    }), { merge: true });
+    }, { stored: priorSnapshot }), { merge: true });
   }
 
   return report;
@@ -3223,7 +3223,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
         currentSchedule: schedules[displayCode] || {},
         now,
       });
-      transaction.set(retentionRef, stamp(retentionRef, { schedules: { ...schedules, [displayCode]: verdict.schedule }, updatedAt: now }), { merge: true });
+      transaction.set(retentionRef, stamp(retentionRef, { schedules: { ...schedules, [displayCode]: verdict.schedule }, updatedAt: now }, { stored: retentionSnapshot }), { merge: true });
       nextSession.retentionOutcome = verdict.outcome;
     }
 

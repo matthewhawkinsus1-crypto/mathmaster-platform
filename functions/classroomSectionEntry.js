@@ -187,7 +187,7 @@ async function claimSectionPublication(ref, baseRecord) {
       error: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
       ...(snapshot.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
@@ -202,7 +202,7 @@ async function finishSectionPublication(ref, attemptId, patch) {
       ...patch,
       publishLeaseExpiresAt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return true;
   });
 }
@@ -1520,7 +1520,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       ...statePatch,
       queuedStudents,
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: stateSnapshot }), { merge: true });
   }
 
   // The run may last 300 s; one that takes this long says so while it still fits.

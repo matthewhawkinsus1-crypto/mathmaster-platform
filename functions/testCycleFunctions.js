@@ -276,7 +276,7 @@ exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSessi
       // stores it now, derived the way every call derives the deadline.
       if (current.autoFinalizeAt !== undefined) return current;
       const resumed = { ...current, autoFinalizeAt: secureExam.autoFinalizeAtFor(current, Date.now()) };
-      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: resumed.autoFinalizeAt }), { merge: true });
+      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: resumed.autoFinalizeAt }, { stored: snapshot }), { merge: true });
       return resumed;
     }
     // The course gate again, through this transaction: a pause or archive that
@@ -1160,7 +1160,7 @@ async function settleAutoFinalizedSecureSession(db, ref, session) {
     const snapshot = await transaction.get(ref);
     const current = snapshot.data() || {};
     if (!secureExam.TERMINAL_STATES.has(current.status)) return;
-    if (current.autoFinalizeAt !== null && current.autoFinalizeAt !== undefined) transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }), { merge: true });
+    if (current.autoFinalizeAt !== null && current.autoFinalizeAt !== undefined) transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }, { stored: snapshot }), { merge: true });
   });
 }
 
@@ -1191,7 +1191,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
       // Finished some other way: nothing of the student's is touched. A hint
       // left by a path that did not clear it (a previous build) is dropped.
       if (session.autoFinalizeAt !== null && session.autoFinalizeAt !== undefined) {
-        transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }), { merge: true });
+        transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }, { stored: fresh }), { merge: true });
       }
       return { outcome: "alreadyFinished" };
     }
@@ -1205,7 +1205,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
     }
     const hint = replaced ? null : secureExam.autoFinalizeAtFor(session, now);
     if (session.autoFinalizeAt === hint) return { outcome: "notDue" };
-    transaction.set(ref, districtStamp(ref, { autoFinalizeAt: hint }), { merge: true });
+    transaction.set(ref, districtStamp(ref, { autoFinalizeAt: hint }, { stored: fresh }), { merge: true });
     return { outcome: hint === null ? "leftForTeacher" : "rehinted" };
   });
   if (result.session) await settleAutoFinalizedSecureSession(db, ref, result.session);
@@ -1228,7 +1228,7 @@ async function autoFinalizeSecureSessionSafely(db, ref, options, outcomes) {
       const snapshot = await transaction.get(ref);
       const current = snapshot.data() || {};
       if (!snapshot.exists || !(Number(current.autoFinalizeAt) > 0 || current.autoFinalizeAt === undefined)) return;
-      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: retryAt }), { merge: true });
+      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: retryAt }, { stored: snapshot }), { merge: true });
     }).catch((backoffError) => logger.error("Could not defer an abandoned secure exam", { examSessionId: ref.id, message: backoffError?.message || String(backoffError) }));
     return "failed";
   }
@@ -1270,7 +1270,7 @@ async function finalizeAbandonedSecureExamBatch(db, now = Date.now()) {
     });
     const stored = sweepSnapshot.exists ? secureExamAutoFinalize.sweepStateOf(sweepSnapshot.data(), now) : null;
     if (!stored || !secureExamAutoFinalize.sameSweepState(stored, next)) {
-      await sweepRef.set(districtStamp(sweepRef, { ...next, updatedAt: now }), { merge: true });
+      await sweepRef.set(districtStamp(sweepRef, { ...next, updatedAt: now }, { stored: sweepSnapshot }), { merge: true });
     }
   }
   if (due.size || legacy) logger.info("Abandoned secure exam batch complete", { examined: due.size, legacy, ...outcomes });
