@@ -420,7 +420,10 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
   withEachDistrict("finalizeStudentResponseCheckpoints", undefined, async () => {
     const db = getFirestore();
     const now = Date.now();
-    const due = await db.collection(CHECKPOINT_COLLECTION)
+    // With scopeJobWalks on, this district's checkpoints only (the jobs design, decision 1).
+    const walkDistrict = await jobWalkDistrict();
+    const checkpoints = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
+    const due = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
       .where("candidateFinalizeAt", "<=", new Date(now))
       .orderBy("candidateFinalizeAt")
@@ -439,7 +442,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
      * proven the finalizer holds them, which also stamps a real hint and moves
      * them into the query above.
      */
-    const unhinted = await db.collection(CHECKPOINT_COLLECTION)
+    const unhinted = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
       .where("candidateFinalizeAt", "==", null)
       .limit(CHECKPOINT_BATCH_LIMIT)

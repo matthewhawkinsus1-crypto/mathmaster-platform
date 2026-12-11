@@ -547,7 +547,7 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * A job on neither list is scoped.
  */
 const NOT_YET_SCOPED = new Set([
-  'finalizeStudentResponseCheckpoints', 'drainClassroomPushQueue', 'finalizeAbandonedSecureExams',
+  'drainClassroomPushQueue', 'finalizeAbandonedSecureExams',
   'closeOverdueLiveChallengeRounds', 'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
 ]);
 // Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
