@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. 46 (Claude replaces OpenAI and Gemini) is the owner's own direction, 2026-12-11 02:18 UTC. Questions 32 to 46 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
+**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. 46 (Claude replaces OpenAI and Gemini) is the owner's own direction, 2026-12-11 02:18 UTC. 47 and 48, "I will accept your recommendations", 2026-12-11 04:39 UTC. Questions 32 to 48 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -22,6 +22,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 11 | Before the weekly Path to Google Classroom fix is released: look up which teachers have automatic publishing turned ON (it can be someone else with console access). Those classes start receiving Classroom grades the Monday after the release. | 38 |
 | 12 | Turn on GitHub's secret scanning and push protection: in the repository's **Settings → Code security** (older name "Code security and analysis"), enable **Secret scanning** and **Push protection**. Tell the lead when it is on, so the security answers can say so. | 32 |
 | 13 | Not urgent: decide on a simple way for teachers to report a bad question to the administrator (it came up with question 44; nothing is built). | 44 |
+| 14 | Before the three helpers that hide text for screen readers are changed (`.mm-visually-hidden`, `.mm-math-spoken`, `.tw-sr-only`): a person checks with a screen reader, because the change may make the page scroll when the reader moves to that text. Source: `docs/accessibility/2026-12-11-hidden-text-placement.md`, "Recommendation". | — |
 
 **What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1474`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
@@ -29,7 +30,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
-Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 13) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
+Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 14) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
 
 ## The conclusions first
 
@@ -296,12 +297,24 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 **45. May the lead open a draft pull request to main once the remaining items land?**
 - The lead recommended: yes, as a draft with a plain description and release notes. The lead does not merge it and does not deploy; both stay yours. The release notes must say: the database rules are part of the release; the look-up of which teachers have automatic Classroom publishing turned ON comes first ("Still with you", item 11); the merge is a squash.
 - **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes. **The timing of the merge and the release is yours** (the lead suggests outside school hours). This approves no merge, no deploy and no write to production.
+- **Done, 2026-12-11:** the lead opened **draft pull request #777** to main at 04:33 UTC (checked on GitHub: a draft, open, not merged). Nothing was deployed. Whether the lead watches the pull request's checks and comments as they happen was asked as a question, not a recommendation, and is **not decided**.
 
 
 **46. Which AI provider does the platform use?**
 - **Decided by the owner, 2026-12-11, at about 02:18 UTC** (a message the owner approved and sent to this lane from another of the owner's sessions): MathMaster is replacing OpenAI and Gemini with Claude, from Anthropic, for the platform's API and direct integrations. OpenAI's Codex still reviews code on GitHub; it sees only the code.
 - What it means today: **nothing is switched yet.** The code still calls OpenAI and Gemini, and the paperwork says so, with Claude as the planned replacement (`subprocessors-and-data-flows.md` section 3). This approves no deploy and no write to production.
 - Follows from it: the agreement's list of AI services (question 22) names Anthropic once the change ships; the account check of question 25 covers the Anthropic account ("Still with you", item 6).
+
+
+**47. May the sign-in page's blue panel get four colour values changed, so its text meets the contrast standard?**
+- What changes: four colour values in the sign-in page's styles. Everyone sees it at sign-in on a wide screen. The first load is no larger.
+- Source: the accessibility lane's student review page of 2026-12-11, item 1; the lead recommended yes.
+- **Answer (accepted by the owner, 2026-12-11, about 04:39 UTC (04:39:09), "I will accept your recommendations", sent from the phone app in the lead's session after the lead recommended yes to both):** yes, the prepared change exactly as reviewed. This approves no deploy and no write to production.
+
+**48. May an engineer list which graphs truly have a number overlapped by a line, before anything is changed?**
+- What it is: for each question type, whether a number is really covered by a line, one picture each, with the smallest fix. Nothing visible changes; any fix comes back to you as a before and after.
+- Source: the accessibility lane's student review page of 2026-12-11, item 2; the lead recommended yes.
+- **Answer (accepted by the owner, 2026-12-11, about 04:39 UTC (04:39:09), "I will accept your recommendations", sent from the phone app in the lead's session after the lead recommended yes to both):** yes, the listing only. This approves no deploy and no write to production.
 
 ---
 
