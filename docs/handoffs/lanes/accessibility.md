@@ -389,4 +389,8 @@ A and C (`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`Graph
 identical to the version gated before the answer (`52cc89aa`). The patch files no longer say "not approved"; the three
 review pages carry an update line and keep the rest as the record of what the owner was shown. Still open: the phone
 fix for Multiple answers, the older Graphing question and Graph story (built next, its own commit and proof); Graph and
-scenario match needs a person to look (not done). Gates on the applied head: below once run.
+scenario match needs a person to look (not done).
+
+Gates on `7fac7cd9` (every `run:` step of full-platform-suite.yml, 47 steps with the spine's three new ones, CI's
+install): all 47 exit 0. Shards 20,782 tests, 20,779 pass, 0 fail, 3 skipped; challenge-finish 643 of 643 (the spine's
+clock fix); first-load budget within baseline; theme-colours audit, lint, both builds pass.
