@@ -383,7 +383,7 @@ async function reauthorizeClassRewardRequests(db, studentId, classRecord) {
     snapshot.docs.slice(index, index + 400).forEach((entry) => {
       const change = classPoints.reauthorizeClassPointsRecord(entry.data() || {}, { classRecord });
       if (!change) return;
-      batch.set(entry.ref, stamp(entry.ref, change), { merge: true });
+      batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
       queued += 1;
     });
     if (queued) {

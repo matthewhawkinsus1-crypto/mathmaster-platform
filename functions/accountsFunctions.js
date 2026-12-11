@@ -121,7 +121,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
       chunk.forEach((entry) => {
         const change = computeChange(entry);
         if (!change) return;
-        batch.set(entry.ref, stamp(entry.ref, change), { merge: true });
+        batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
         queued += 1;
       });
       if (queued) {
@@ -188,7 +188,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const accountSnapshot = await accountRef.get();
     if (accountSnapshot.exists) {
       const change = classPointsChange(accountSnapshot);
-      if (change) await accountRef.set(stamp(accountRef, change), { merge: true });
+      if (change) await accountRef.set(stamp(accountRef, change, { stored: accountSnapshot }), { merge: true });
       counts.classPointAccounts = change ? 1 : 0;
     } else {
       counts.classPointAccounts = 0;
@@ -240,7 +240,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const change = auth.reauthorizeContext(snapshot.data() || {}, { classRecord });
     if (change) {
       // eslint-disable-next-line no-await-in-loop
-      await ref.set(stamp(ref, change), { merge: true });
+      await ref.set(stamp(ref, change, { stored: snapshot }), { merge: true });
     }
     counts[collectionName] = change ? 1 : 0;
   }
@@ -303,7 +303,7 @@ async function resolveCanonicalStudentId(db, key, typedId) {
   const studentId = match ? match.id : typedId;
   const stamp = await districtStampFor();
 
-  await aliasRef.set(stamp(aliasRef, { key, studentId, createdAt: FieldValue.serverTimestamp() }), { merge: true });
+  await aliasRef.set(stamp(aliasRef, { key, studentId, createdAt: FieldValue.serverTimestamp() }, { stored: alias }), { merge: true });
   return studentId;
 }
 
@@ -361,7 +361,7 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
         accessLevel: isRootAdmin ? "rootAdmin" : "teacher",
         lastSignInAt: FieldValue.serverTimestamp(),
         uid,
-      }),
+      }, { stored: teacherDirectory }),
       { merge: true },
     );
     return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
@@ -692,7 +692,7 @@ exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", asy
 
   const batch = db.batch();
   const stamp = await districtStampFor(request.auth);
-  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, stamp(codeDoc.ref, { active: false }), { merge: true }));
+  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, stamp(codeDoc.ref, { active: false }, { stored: codeDoc }), { merge: true }));
   batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), stamp(authLib.JOIN_CODE_COLLECTION, {
     code,
     classId,
@@ -963,7 +963,7 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
     key: studentKey,
     studentId,
     createdAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: aliasSnapshot }), { merge: true });
   batch.set(auditRef, stamp(auditRef, {
     actorUid: actor.uid,
     actorEmail: actor.email,
@@ -1037,7 +1037,7 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
   }
   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
   const stamp = await districtStampFor(request.auth);
-  await studentRef.set(stamp(studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+  await studentRef.set(stamp(studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: studentSnapshot }), { merge: true });
   // A question still waiting follows the student to this teacher (TT26).
   if (assignedTeacherEmail) {
     await handOverOpenTeacherQuestions(db, studentId, {
@@ -1049,7 +1049,7 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
       const stamp = await districtStampFor();
       docs.forEach((entry) => {
         const patch = change(entry);
-        if (patch) { batch.set(entry.ref, stamp(entry.ref, patch), { merge: true }); queued += 1; }
+        if (patch) { batch.set(entry.ref, stamp(entry.ref, patch, { stored: entry }), { merge: true }); queued += 1; }
       });
       if (queued) await batch.commit();
       return queued;
@@ -1110,7 +1110,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }), { merge: true });
+  }, { stored: existingSnapshot }), { merge: true });
 
   // A class stamps its period and its teacher onto every student in it. Those
   // copies are what the roster query and the security rule read, so a change
@@ -1132,7 +1132,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
         classPeriod: record.period,
         assignedTeacherEmail: record.teacherOfRecord,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: member }), { merge: true });
     });
     if (members.size) await batch.commit();
     rostersUpdated = members.size;
@@ -1190,7 +1190,7 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
 
   const status = action === "restore" ? model.CLASS_STATUS.ACTIVE : model.CLASS_STATUS.ARCHIVED;
   const stamp = await districtStampFor(request.auth);
-  await ref.set(stamp(ref, { status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
+  await ref.set(stamp(ref, { status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { stored: snapshot }), { merge: true });
   await writeAdminAudit(db, actor, status === model.CLASS_STATUS.ARCHIVED ? "class_archived" : "class_restored", classId, { memberCount: members.size });
   return { classId, status, memberCount: members.size };
 }));
@@ -1344,7 +1344,7 @@ exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordA
       if (!dryRun && plan.updates.length) {
         const { authorizationBackfilledAt, ...fields } = plan.updates[0].fields;
         // eslint-disable-next-line no-await-in-loop
-        await ref.set(stamp(ref, { ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }), { merge: true });
+        await ref.set(stamp(ref, { ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }, { stored: snapshot }), { merge: true });
       }
     }
   }
@@ -1525,7 +1525,7 @@ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadSco
       ...(wantsGet ? { [privacy.STUDENT_GET_SCOPED_FIELD]: next.studentGetScoped } : {}),
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: actor.uid,
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return { ...next, changed: true };
   });
   if (!outcome.changed) return outcome;
@@ -1840,7 +1840,7 @@ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentO
       transaction.set(flagRef, stamp(flagRef, {
         [overrides.SHARED_RETIRED_FIELD]: true,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: flagSnap }), { merge: true });
       transaction.set(progressRef, stamp(progressRef, {
         ...current,
         retirement: {
@@ -1876,7 +1876,7 @@ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentO
       const [flagSnap, progressSnap] = await Promise.all([transaction.get(flagRef), transaction.get(progressRef)]);
       const wasRetired = flagSnap.exists && flagSnap.data()?.[overrides.SHARED_RETIRED_FIELD] === true;
       const current = progressSnap.exists ? progressSnap.data() || {} : {};
-      transaction.set(flagRef, stamp(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+      transaction.set(flagRef, stamp(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }, { stored: flagSnap }), { merge: true });
       if (wasRetired) {
         const next = { ...current };
         if (current.retirement && typeof current.retirement === "object") next.retirement = { ...current.retirement, mirroredAgainAtMs: nowMs };
@@ -1963,7 +1963,7 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
     updatedAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: studentSnapshot }), { merge: true });
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose
@@ -2032,7 +2032,7 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
     status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
     deactivatedAt: active ? null : FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: studentSnapshot }), { merge: true });
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
     sessionsRevoked: active ? 0 : uids.length,
@@ -2082,7 +2082,7 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
     accessLevel: "teacher",
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }), { merge: true });
+  }, { stored: existing }), { merge: true });
   await writeAdminAudit(db, actor, active ? "teacher_access_granted" : "teacher_access_revoked", email, {
     existingAccount: existing.exists,
     hasSignedIn: Boolean(uid),
@@ -2109,7 +2109,7 @@ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRe
     await getAuth().revokeRefreshTokens(uid);
   }
   const stamp = await districtStampFor(request.auth);
-  await ref.set(stamp(ref, { assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
+  await ref.set(stamp(ref, { assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { stored: snapshot }), { merge: true });
   await writeAdminAudit(db, actor, enabled ? "assignment_repairer_granted" : "assignment_repairer_revoked", email, { hasSignedIn: Boolean(uid) });
   return { email, assignmentRepairer: enabled, tokenRefreshRequired: Boolean(uid) };
 }));
@@ -2618,7 +2618,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
       if (!standings.some((row) => row?.studentId === studentId)) continue;
       // eslint-disable-next-line no-await-in-loop
-      await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }), { merge: true });
+      await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }, { stored: roundDoc }), { merge: true });
       roundsScrubbed += 1;
     }
   }
@@ -2629,7 +2629,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
     const stamp = await districtStampFor();
     for (const recordDoc of snapshot.docs) {
       // eslint-disable-next-line no-await-in-loop
-      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {})), { merge: true });
+      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true });
     }
     return snapshot.size;
   };
@@ -2943,7 +2943,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       updatedAt: FieldValue.serverTimestamp(),
     }));
     // The console's "Joined X of N" and its roster read follow the class.
-    transaction.set(roomRef, stamp(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+    transaction.set(roomRef, stamp(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }, { stored: roomSnapshot }), { merge: true });
     return { invited: true, roomId, status: room.status };
   });
 }

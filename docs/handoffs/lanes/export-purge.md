@@ -179,13 +179,90 @@ Continued by a successor session (2026-12-10).
     | File | What it does | Verdict |
     | --- | --- | --- |
     | `callableIsolation/callableIsolationWorld.mjs` + `Cases.mjs` | incident at now − 1 h; `today()` in Chicago | fails in the first hour after midnight; the rules lane's, not touched (lead) |
-    | `dolExtraTimeServer.test.mjs` | four tests `{ skip }` within 75 min of Chicago midnight | they never fail, but CI between 05:00 and 06:15 UTC does not run them; a finding for its owner (a 75-minute wait is not reasonable) |
+    | `dolExtraTimeServer.test.mjs` | four tests skipped themselves within 75 min of Chicago midnight | FIXED (the lead's option a): periods of 11 minutes, the exit ticket's ten plus one; the teacher's reopen from now − 10 to now − 2 minutes; the file waits on the real clock until its run falls inside one school day, 24 minutes into it. It never skips: 8/8, none skipped. Mutations, each red: extra time ignored (`dolExtraTimeMs` → 0) fails the two finalizer tests and Recovery; ingestion refusing a DOL answer fails the ingestion test |
     | `warmupReopen/warmupReopenServerLifecycle.test.mjs` | waits out the day's last 5 minutes (TZ set to Chicago) | already safe; the same approach as the fix |
     | `testCycleFewerItems.test.mjs` | seeds and removes yesterday's period | yesterday is past on either side of midnight; a crossing between two adjacent awaits is the only risk; left |
     | `profileChangeClassroomResend.test.mjs` | `effectiveStart` and the projection's today both from one UTC date; the assignment is due now + 1 day | the server anchors on the due date's Chicago day, never earlier than that UTC date; safe |
     | `recoveryAnswerDraftsCrossDevice`, `misconceptionEvidenceRecovery`, `sectionRecoveryPlatformFailure`, `gradeWritesPerSubmit` | an instruction date 3 days ago | not compared with today's boundary; safe |
     | `growthRewards.test.mjs` | weeks from a fixed start | fixed; safe |
     | `twoDistrictRehearsal.rehearsal.mjs` | an end date 60 days ago | safe |
+
+28. **A caller refused for their role touches nothing** (the refused-before-reading proposal on the rostering-designs lane, built in the callable harness at the lead's order of 2026-12-11).
+
+    **The harness.** `documentDb` counts every read point: a document's `get`, a query's run (`get`, `count`, a transaction's query), `getAll`, and a transaction's `get` and `getAll`. It also counts every document written or deleted. The other two fakes the proofs use count too: `teamsNoticeWorld.fakeDb`, and `sectionPassbackHarness.passbackFirestore` through its own read and write records. `runOnce` returns `touched`: reads, writes, sign-in account calls, and network calls. A database that does not count gives `null`, and `null` breaks the rule.
+
+    **The rule**, in `proveIdentical`, on every case it runs: for a callable in `ADMIN_ONLY_OPERATIONS`, every caller but the root administrator; for every callable, the caller with no sign-in. Each must be refused (`permission-denied` or `unauthenticated`) having touched nothing.
+    - A breach is one of three kinds: `answers`, `touches first`, or `input first`.
+    - `ROLE_REFUSAL_EXCEPTIONS` names, per callable, the kinds allowed and why. A breach of another kind fails at once.
+    - The list may only shrink: an excepted kind that no longer occurs in the file's proofs fails, in a root `after` hook.
+
+    **Reach.** It runs over all 169 wrapped callables, measured, including all 32 administrator-only ones; `setTeamsNoticeSwitch` has its proof entry.
+
+    **The first run, reported as found (not fixed):**
+    - **No administrator-only callable touches anything before refusing anyone.**
+    - **FINDINGS: six read before refusing a caller with no sign-in.** CLOSED on the spine (c39c86966, decision 49: the teacher check first). Their exceptions are off the list. They read the assignment or their plan (1 or 2 reads), then answer `unauthenticated`:
+      - `previewAssignmentContentUpgrade`
+      - `commitAssignmentContentUpgrade`
+      - `previewRecoveryContentUpgrade`
+      - `commitRecoveryContentUpgrade`
+      - `previewTeacherQuestionRepair`
+      - `commitTeacherQuestionRepair`
+    - **By design:**
+      - `studentSignIn` is the sign-in: it serves a caller with no sign-in and reads the class code or PIN to decide;
+      - `getAssignmentByLaunchId` is the launch preview, called before sign-in;
+      - `platformBuildInfo` answers before sign-in and reads nothing.
+    - **Input first, touching nothing.** Fourteen callables refuse a missing id (`invalid-argument`) before asking who is calling: eleven live challenge callables and three weekly Path sync callables. The six above do the same for a missing plan. Nothing is learned, but the order is not "who first".
+
+    **Mutations, each red:**
+    - `saveClass` reading the classes before `requireRootAdmin` (the proposal's own proof);
+    - `saveClass` writing first;
+    - `saveClass` asking Auth first;
+    - `saveClass` calling the network first;
+    - a stale exception;
+    - the harness counting no reads.
+
+    `tests/platform/roleRefusalRule.test.mjs` checks the rule itself: who must be refused, the three kinds, `null` as a touch, staleness, and every exception naming a deployed callable with its reason.
+
+29. **`testCycleFunctions.js` under the wrapper** (32 callables and `finalizeAbandonedSecureExams`; the lead's go of 2026-12-11).
+
+    **Before wrapping.**
+    - Stop conditions checked first: none tripped. No `onRequest`, no two-argument handler, nothing reads `rawRequest` or `acceptsStreaming`, and no other function calls one of these.
+    - The swallows were looked for first, as for live challenge. The module was wrapped in a scratch worktree and the standing check run over the whole suite there. The only finding was the known checker false positive (`persistenceV3.test.mjs:489`). Wrapping testCycle adds none.
+    - Taking the wrapper out gives back the module byte for byte.
+    - In total, 220 of 267 functions are wrapped.
+
+    **The proof**, in `tests/platform/districtWrappedTestCycle.test.mjs`, starts every case from states the platform builds itself, from the certification fixture:
+    - the teacher opens the class's sessions;
+    - Ada's Review is waived;
+    - she sits the Test, answering from each prompt as a browser would: 13 of 25 right, 52%;
+    - she submits it, the teacher releases it, and her Corrections open;
+    - a correction question is issued;
+    - a preview is made, and a bulk operation is run.
+
+    **What it shows.**
+    - All 32 callables behave identically for the nine callers, Ada, and Ada with an unknown district. Their tables are pinned.
+    - **The job:** it ends a Test left open past its time (`time_expired`). With nothing due it records its legacy sweep's progress. The database's own error passes through.
+    - **Every writer reaches a write.** `getStudentTestCycle` writes only for a student who missed the class's Test day. That case is driven: the district's bell schedule, the teacher setting the day, Ben's Review waived, and his card three days later, which gives a Retest stage and one new session.
+    - **The ten readers are pinned with reasons.**
+    - **Mutations, each red:**
+      - a callable, or the job, under another name;
+      - a callable left unwrapped;
+      - the wrapper refusing an unknown district;
+      - the missed-Test card writing no Retest.
+
+    **CLOSED on the spine (c39c86966, decision 49, the teacher check first; merged 2026-12-11, and their exceptions taken off, as the list may only shrink).** The role-refusal rule (item 28) had found two more FINDINGS: `previewTestCycleSecureItems` and `gradeTestCyclePreviewItem` read the assignment before asking who is calling, then refuse a caller with no sign-in. They are excepted, as findings for the lead.
+
+    **Two harness changes.**
+    - **`firstDraw`:** a spec can start each run's "random" ids from where its database stands. In a chain of steps, each its own run, ids no longer restart at 1 and overwrite one another. Before this, 25 issued questions collapsed into one and the Test scored 0%. Only specs that ask for it change; every pinned id elsewhere stays.
+    - **`documentDb` reads dotted field paths and FieldPath objects** in `where` and `orderBy`. `attachTestCycleContract` asks for sessions by `courseTest.assignmentId`, which the fake could never match. No other proof's pinned outcome changed.
+
+    **The standing rule (the lead, relayed by the watchdog, 2026-12-11), followed from this commit:**
+    - A lane's gates include every `npm run` step in `.github/workflows/full-platform-suite.yml`:
+      - the 18 emulator suites;
+      - `audit:theme-colors`, `audit:answer-acceptance`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `validate:authoring-v5` and `release:path:verify`.
+    - The four shards pass in a checkout whose installed packages match CI's shard job: root packages, plus `npm --prefix functions ci`, and no `functions-path-admin/node_modules`. The shard worktree's link to that folder was removed on 2026-12-11; shards 2 and 4 then passed on de09cf99f.
+    - No clock fakes in emulator suites (item 26 and its guard).
+    - No test that skips itself by the time of day. `dolExtraTimeServer`'s four tests still do, pending the lead's choice of a fix (item 27).
 
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 

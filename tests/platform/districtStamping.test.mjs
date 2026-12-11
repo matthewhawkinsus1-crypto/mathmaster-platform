@@ -572,6 +572,18 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
     '    at: 1 });',
     '}',
   ].join('\n'));
+  // A writer that hands the stamp the stored record (piece 4 of the callers' district design) reads as the plain write too.
+  assert.equal(withoutDistrictStamp([
+    'transaction.set(ref, stamp(ref, { a: 1 }, { stored: snapshot }), { merge: true });',
+    'await ref.set(stamp(ref, {',
+    '  b: 2,',
+    '}, { stored: existing.data }), { merge: true });',
+  ].join('\n')), [
+    'transaction.set(ref, { a: 1 }, { merge: true });',
+    'await ref.set({',
+    '  b: 2,',
+    '}, { merge: true });',
+  ].join('\n'));
   // Text with no stamp in it is returned as it is, and taking the stamp out twice changes nothing more.
   const plain = 'const a = 1;\nfunction timestamp(value) { return value; }\nconst stampedAt = timestamp(2);\n';
   assert.equal(withoutDistrictStamp(plain), plain);

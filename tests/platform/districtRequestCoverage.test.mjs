@@ -86,6 +86,14 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
+  // functions/testCycleFunctions.js: thirty-two callables and the abandoned-exam job.
+  'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession', 'finalizeAbandonedSecureExams',
+  'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation',
+  'gradeTestCyclePreviewItem', 'issueSecureExamQuestion', 'issueTestCycleCorrectionQuestion', 'listProctorExamSessions', 'listStudentSecureExamSessions',
+  'listTeacherTestCycleRecords', 'preflightTestCycleAssignment', 'preflightTestCycleCandidate', 'previewTestCycleSecureItems', 'proctorExamAction',
+  'recordSecureExamIntegrityEvent', 'releaseTestCycleAnswers', 'releaseTestCycleResults', 'runTestCycleBulkAction', 'saveSecureExamDraft',
+  'setTestCycleReducedItems', 'startSecureExamSession', 'submitSecureExamResponse', 'submitTestCycleCorrectionResponse', 'teacherTestCycleAction',
+  'updateTestCycleAudience', 'updateTestCycleAvailability', 'updateTestCyclePolicy',
   // functions/liveChallengeFunctions.js: twenty-seven callables and two scheduled jobs.
   'advanceLiveChallenge', 'calibrateLiveChallengeClock', 'cancelLiveChallenge', 'closeLiveChallengeRound', 'closeOverdueLiveChallengeRounds',
   'createChallengeDryRun', 'createLiveChallenge', 'discardChallengeDryRun', 'ensureLiveChallengeFinalStandings', 'finishLiveChallenge',
@@ -150,9 +158,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 169 },
+    callable: { functions: 242, wrapped: 201 },
     event: { functions: 8, wrapped: 7 },
-    schedule: { functions: 14, wrapped: 11 },
+    schedule: { functions: 14, wrapped: 12 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

@@ -117,7 +117,7 @@ async function archiveStudentPresenceSnapshot({
       ...summary,
       updatedAt: FieldValue.serverTimestamp(),
       createdAt: previous.createdAt || FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
   });
   return true;
 }

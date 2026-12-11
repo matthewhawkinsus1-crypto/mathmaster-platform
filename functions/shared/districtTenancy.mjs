@@ -257,7 +257,19 @@ export const placeIsStamped = (place) => {
  * says another district is refused: a write never moves a record between
  * districts.
  */
-export const stampDistrict = (place, record, districtId) => {
+/**
+ * The district a stored record says, from what a writer already holds: a
+ * document snapshot (exists or not), the record's data, or nothing (null or
+ * undefined: none stored). undefined when it says none.
+ */
+const storedDistrictOf = (stored) => {
+  if (stored === null || stored === undefined) return undefined;
+  const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
+  const found = data?.[DISTRICT_FIELD];
+  return found === null ? undefined : found;
+};
+
+export const stampDistrict = (place, record, districtId, options = {}) => {
   if (!districtTenancy().stampNewWrites) return record;
   if (!isText(districtId)) throw new DistrictTenancyError('internal', 'A stamp needs the district it is for.');
   if (!placeIsStamped(place)) return record;
@@ -265,6 +277,16 @@ export const stampDistrict = (place, record, districtId) => {
   const already = record[DISTRICT_FIELD];
   if (already !== undefined && already !== districtId) {
     throw new DistrictTenancyError('permission-denied', 'That record belongs to another district.');
+  }
+  // Gap 7 of the two-district rehearsal: a set with a merge over a record that is stored keeps the record's
+  // own fields, and the stamp would replace its district. A writer that holds the stored record hands it in
+  // (`{ stored }`), and a record that already names ANOTHER district is refused. A stored record with no
+  // district (every record before the backfill) is never "another district".
+  if (options && Object.hasOwn(options, 'stored')) {
+    const storedDistrict = storedDistrictOf(options.stored);
+    if (storedDistrict !== undefined && storedDistrict !== districtId) {
+      throw new DistrictTenancyError('permission-denied', 'That record belongs to another district.');
+    }
   }
   return { ...record, [DISTRICT_FIELD]: districtId };
 };
@@ -331,5 +353,5 @@ export const districtStamper = (auth = null) => {
   // The request's district (requestDistrict): with requestDistrictFromAccount off, callerDistrictId(auth)
   // exactly. So every writer, the ones handed no caller included, asks the one answer.
   const districtId = requestDistrict(auth);
-  return (place, record) => stampDistrict(place, record, districtId);
+  return (place, record, options) => stampDistrict(place, record, districtId, options);
 };
