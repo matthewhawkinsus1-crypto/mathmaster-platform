@@ -1,0 +1,222 @@
+// THE PILOT RESULTS REPORT'S GATHERER AGAINST THE REAL DATABASE SOFTWARE
+// (functions/lib/pilotReportGatherer.js, loaded by nothing yet; the
+// calculation is functions/shared/pilotReport.mjs, held case by case in
+// tests/platform/pilotReport.test.mjs).
+//
+// A made-up district, written straight into the emulator: two classes of 12
+// and 11, a class of 4, a student who moved from one pilot class to the other,
+// assignments due in the pilot (one finished by some), a test cycle and an
+// assignment due after the report (both left out), answers in chosen weeks,
+// grades sent to Google Classroom and grades changed by hand, in the pilot and
+// outside it. The report comes back with the numbers worked out by hand here,
+// the class of 4 shows no student number, and the database is read exactly as
+// many times as the gatherer says. Then 600 made-up students in 6 classes, to
+// MEASURE what the report costs for the largest pilot.
+//
+// Today a student's record names one class, so the roster cannot put a
+// student in two classes; the calculation's handling of that is held in
+// tests/platform/pilotReport.test.mjs. The real case here is a student who
+// moved between pilot classes: counted in the class they are in now.
+//
+//   npm run test:pilot-report:emulator
+//
+// EMULATOR ONLY: a demo- project with FIRESTORE_EMULATOR_HOST set.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator (npm run test:pilot-report:emulator).');
+assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { Timestamp, getFirestore } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }));
+const { gatherPilotReport } = functionsRequire('./lib/pilotReportGatherer.js');
+
+const PILOT = { firstWeek: '2027-01-11', lastWeek: '2027-02-08', skipWeeks: [] };
+const WEEKS = pilotWeeks(PILOT); // five weeks
+const NOW = Date.parse('2027-02-14T18:00:00Z'); // the Sunday of the last week
+const inWeek = (week, day = 2) => weekRange(week).startMs + day * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+const BEFORE_PILOT = Date.parse('2026-12-08T16:00:00Z');
+const AFTER_NOW = Date.parse('2027-03-01T16:00:00Z');
+
+const question = (questionId) => ({ questionId, type: 'numeric', prompt: 'Solve for x.', dok: 2, standard: 'A.5A' });
+const lesson = (id, classIds, dueAt, extra = {}) => ({
+  schemaVersion: 5, title: `Made-up lesson ${id}`, assignedClassIds: classIds, dueAt,
+  sections: [{ id: 's0', role: 'practice', title: 'Practice', questions: [question(`${id}-1`), question(`${id}-2`)] }],
+  ...extra,
+});
+const answered = { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 }, 1: { status: 'attempted', attemptCount: 1, totalAttempts: 1 } };
+const half = { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } };
+
+async function clearDatabase() {
+  const host = process.env.FIRESTORE_EMULATOR_HOST;
+  const response = await fetch(`http://${host}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(response.ok, `the emulator could not be cleared: ${response.status}`);
+}
+
+async function writeAll(writes) {
+  for (let start = 0; start < writes.length; start += 400) {
+    const batch = db.batch();
+    writes.slice(start, start + 400).forEach(([ref, data]) => batch.set(ref, data));
+    // eslint-disable-next-line no-await-in-loop
+    await batch.commit();
+  }
+}
+
+/** A made-up student: their record, answers at the given instants, and any extra documents. */
+function student(studentId, classId, { answersAt = [], trackers = {}, firstName = 'Made', lastName = `Up ${studentId}` } = {}) {
+  const gradeRef = db.collection('grades').doc(studentId);
+  const writes = [[gradeRef, { studentId, classId, firstName, lastName, gradesByAssignment: trackers }]];
+  answersAt.forEach((at, index) => writes.push([gradeRef.collection('evidenceEvents').doc(`e${index}`), { studentId, occurredAt: at, source: { kind: 'assignment' } }]));
+  return writes;
+}
+
+test('the report for a made-up district comes back with the numbers worked out by hand, and its reads as counted', async () => {
+  await clearDatabase();
+  const writes = [
+    [db.collection('classes').doc('alg-a'), { classId: 'alg-a', name: 'Made-up Algebra A', course: 'Algebra I', teacherOfRecord: 'teacher.one@example.org', status: 'active' }],
+    [db.collection('classes').doc('alg-b'), { classId: 'alg-b', name: 'Made-up Algebra B', course: 'Algebra I', teacherOfRecord: 'teacher.one@example.org', status: 'active' }],
+    [db.collection('classes').doc('tiny'), { classId: 'tiny', name: 'Made-up small group', course: 'Grade 8', teacherOfRecord: 'teacher.two@example.org', status: 'active' }],
+    [db.collection('classes').doc('not-in-pilot'), { classId: 'not-in-pilot', name: 'Not in the pilot', course: 'Algebra I', teacherOfRecord: 'teacher.three@example.org' }],
+    // Due in the pilot, for both Algebra classes.
+    [db.collection('assignments').doc('lesson-1'), lesson('lesson-1', ['alg-a', 'alg-b'], new Date(inWeek(WEEKS[1])).toISOString())],
+    // Due in the pilot, for class A and the small group.
+    [db.collection('assignments').doc('lesson-2'), lesson('lesson-2', ['alg-a', 'tiny'], Timestamp.fromMillis(inWeek(WEEKS[3])))],
+    // Left out: due after the report; a test cycle; no due date; another class only.
+    [db.collection('assignments').doc('later'), lesson('later', ['alg-a'], new Date(AFTER_NOW).toISOString())],
+    [db.collection('assignments').doc('unit-test'), lesson('unit-test', ['alg-a'], new Date(inWeek(WEEKS[2])).toISOString(), {
+      gradingPurpose: 'test', deliveryPolicy: { sectionGating: 'rolePolicy' },
+      sections: [{ id: 's0', role: 'review', title: 'Review', questions: [question('t-1')] }],
+    })],
+    [db.collection('assignments').doc('undated'), lesson('undated', ['alg-a'], null)],
+    [db.collection('assignments').doc('elsewhere'), lesson('elsewhere', ['not-in-pilot'], new Date(inWeek(WEEKS[1])).toISOString())],
+  ];
+  // Class A, 12 students: 10 answer every week (their first answer before the pilot); 2 never answer.
+  // Students a0 to a5 finish lesson-1, a0 to a2 finish lesson-2; a6 starts lesson-1.
+  for (let i = 0; i < 12; i += 1) {
+    const trackers = {};
+    if (i < 6) trackers['lesson-1'] = answered;
+    if (i === 6) trackers['lesson-1'] = half;
+    if (i < 3) trackers['lesson-2'] = answered;
+    writes.push(...student(`a${i}`, 'alg-a', { trackers, answersAt: i < 10 ? [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))] : [] }));
+  }
+  // Class B, 10 students in it from the start, answering in weeks 1, 2 and 4 only; and one who moved there from A
+  // (their record says B now), answering every week since before the pilot.
+  for (let i = 0; i < 10; i += 1) {
+    writes.push(...student(`b${i}`, 'alg-b', { answersAt: [BEFORE_PILOT, inWeek(WEEKS[0]), inWeek(WEEKS[1]), inWeek(WEEKS[3])] }));
+  }
+  writes.push(...student('moved', 'alg-b', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))], trackers: { 'lesson-1': answered } }));
+  // A joiner in B: first answer ever in week 3.
+  writes.push(...student('joiner', 'alg-b', { answersAt: [inWeek(WEEKS[2]), inWeek(WEEKS[3])] }));
+  // The small group: 4 students, all active.
+  for (let i = 0; i < 4; i += 1) writes.push(...student(`t${i}`, 'tiny', { answersAt: WEEKS.map((week) => inWeek(week)), trackers: { 'lesson-2': answered } }));
+  // A student of another class, active: never read.
+  writes.push(...student('outsider', 'not-in-pilot', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  // Grades sent to Classroom: 6 in A in the pilot; one refused (not sent); one before the pilot.
+  for (let i = 0; i < 6; i += 1) writes.push([db.collection('classroomGradeSyncs').doc(`pub-1_a${i}`), { syncId: `pub-1_a${i}`, studentId: `a${i}`, status: 'synced', syncedAt: Timestamp.fromMillis(inWeek(WEEKS[2])), updatedAt: Timestamp.fromMillis(inWeek(WEEKS[2])) }]);
+  writes.push([db.collection('classroomGradeSyncs').doc('pub-1_a6'), { studentId: 'a6', status: 'skipped-would-lower', updatedAt: Timestamp.fromMillis(inWeek(WEEKS[2])) }]);
+  writes.push([db.collection('classroomGradeSyncs').doc('pub-0_a7'), { studentId: 'a7', status: 'synced', syncedAt: Timestamp.fromMillis(BEFORE_PILOT), updatedAt: Timestamp.fromMillis(BEFORE_PILOT) }]);
+  // Grades changed by hand: 5 in A in the pilot, 1 before it.
+  for (let i = 0; i < 5; i += 1) writes.push([db.collection('grades').doc(`a${i}`).collection('gradeOverrideAudits').doc('o1'), { at: new Date(inWeek(WEEKS[1])).toISOString(), reason: 'Platform/grader issue' }]);
+  writes.push([db.collection('grades').doc('a9').collection('gradeOverrideAudits').doc('old'), { at: new Date(BEFORE_PILOT).toISOString() }]);
+  await writeAll(writes);
+
+  const { report, input, reads } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['alg-a', 'alg-b', 'tiny'] }, nowMs: NOW });
+
+  // What was read: the pilot's classes, their students, and the four counted assignments' neighbours left out.
+  assert.deepEqual(input.classes.map((entry) => entry.classId), ['alg-a', 'alg-b', 'tiny']);
+  assert.deepEqual(input.assignments.map((entry) => entry.assignmentId).sort(), ['lesson-1', 'lesson-2']);
+  assert.ok(!input.students.outsider, 'a student of another class is not read');
+  assert.equal(input.students.joiner.firstAnswerWeek, WEEKS[2]);
+  assert.equal(input.students.a0.firstAnswerWeek, '2026-12-07');
+  assert.equal(input.students.a10.firstAnswerWeek, null);
+
+  // Class A: 12 enrolled every week, 10 active: 0.833 each week, so every week at or above 80%.
+  const a = report.class['alg-a'];
+  assert.deepEqual(Object.keys(a), [...PILOT_CLASS_FIELDS]);
+  assert.equal(a.course, 'Algebra I');
+  assert.deepEqual(a.enrolledByWeek, [12, 12, 12, 12, 12]);
+  assert.deepEqual(a.activeShareByWeek, [0.833, 0.833, 0.833, 0.833, 0.833]);
+  assert.equal(a.weeksAtOrAboveTarget, 5);
+  // Completion: lesson-1 6 of 12, lesson-2 3 of 12 -> 9 of 24; median of 0.5 and 0.25.
+  assert.equal(a.assignmentsCounted, 2);
+  assert.equal(a.completionShare, 0.375);
+  assert.equal(a.completionMedianByAssignment, 0.375);
+  // Grading: 10 students x 5 weeks of answers in the pilot; 6 grades sent; 5 changed by hand.
+  assert.equal(a.answersGradedAutomatically, 50);
+  assert.equal(a.gradesSentToGradebook, 6);
+  assert.equal(a.gradesChangedByHand, 5);
+
+  // Class B: 11 from week 1 (10 + the one who moved), 12 from week 3 (the joiner).
+  const b = report.class['alg-b'];
+  assert.deepEqual(b.enrolledByWeek, [11, 11, 12, 12, 12]);
+  // Week 1: 11 of 11; week 3: only the mover and the joiner (2 of 12); week 4: 10 + mover + joiner; week 5: mover only.
+  assert.deepEqual(b.activeShareByWeek, [1, 1, 0.167, 1, 0.083]);
+  assert.equal(b.weeksAtOrAboveTarget, 3);
+  assert.equal(b.completionShare, 0.083, 'lesson-1: the mover finished it, 1 of 12');
+  assert.equal(b.gradesSentToGradebook, HIDDEN_COUNT, 'none sent: a count under 5');
+  assert.ok(!report.teacher['alg-a'].students.some((row) => row.studentId === 'moved'), 'the mover is counted where their record says, not where they were');
+
+  // The small group: no student number at all.
+  const tiny = report.class.tiny;
+  for (const field of PILOT_CLASS_FIELDS.filter((name) => !['course', 'weeks', 'weeksCounted', 'target', 'assignmentsCounted'].includes(name))) {
+    [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
+  }
+  assert.equal(report.teacher.tiny.students.length, 4, 'the teacher still sees their four students');
+
+  // The whole pilot: 28 students (12 + 10 + the mover + the joiner + 4), 2 teachers, 3 classes; no course, no name.
+  assert.deepEqual(Object.keys(report.pilot), [...PILOT_WHOLE_FIELDS]);
+  assert.equal(report.pilot.classesCount, 3);
+  assert.equal(report.pilot.teachersCount, 2);
+  assert.deepEqual(report.pilot.enrolledByWeek, [27, 27, 28, 28, 28]);
+  const outside = JSON.stringify({ class: report.class, pilot: report.pilot });
+  for (const forbidden of ['a0', 'moved', 'joiner', 'Made', 'teacher.one', 'Made-up Algebra', 'lesson-1']) {
+    assert.ok(!outside.includes(`"${forbidden}`) && !outside.includes(forbidden === 'a0' ? '"a0"' : forbidden), `${forbidden} reached a no-names version`);
+  }
+  assert.equal(report.teacher['alg-a'].students.find((row) => row.studentId === 'a0').name, 'Made Up a0');
+
+  // The reads, as the database bills them: 3 classes; the roster query's 28 records; the assignments query's 5
+  // records (the pilot's six, less the one for another class); then per student: one per week, the first answer,
+  // two counts, and the Classroom posts (at least one).
+  const syncsOf = { a0: 1, a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1 };
+  const perStudent = Object.keys(input.students).reduce((sum, id) => sum + WEEKS.length + 1 + 2 + (syncsOf[id] || 1), 0);
+  assert.equal(reads, 3 + 28 + 5 + perStudent);
+});
+
+test('600 made-up students in 6 classes: the report\'s reads, measured', async (t) => {
+  await clearDatabase();
+  const writes = [];
+  const classIds = Array.from({ length: 6 }, (_, i) => `big-${i}`);
+  classIds.forEach((classId) => {
+    writes.push([db.collection('classes').doc(classId), { classId, name: `Made-up ${classId}`, course: 'Algebra I', teacherOfRecord: `${classId}@example.org` }]);
+    writes.push([db.collection('assignments').doc(`${classId}-lesson`), lesson(`${classId}-lesson`, [classId], new Date(inWeek(WEEKS[1])).toISOString())]);
+  });
+  for (let i = 0; i < 600; i += 1) {
+    const classId = classIds[i % 6];
+    // Students of a district already using MathMaster: an answer before the pilot, then two a week in four of the five weeks.
+    const answersAt = [BEFORE_PILOT, ...WEEKS.filter((_, w) => (i + w) % 5 !== 0).flatMap((week) => [inWeek(week, 1), inWeek(week, 3)])];
+    writes.push(...student(`s${i}`, classId, { answersAt, trackers: i % 3 ? { [`${classId}-lesson`]: answered } : {} }));
+  }
+  await writeAll(writes);
+  const started = Date.now();
+  const { report, reads } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds }, nowMs: NOW });
+  const seconds = (Date.now() - started) / 1000;
+  t.diagnostic(`600 students, ${WEEKS.length} weeks: ${reads} reads, ${(reads / 600).toFixed(1)} per student, ${seconds.toFixed(1)} s against the emulator`);
+  assert.equal(report.pilot.enrolledFirstWeek, 600);
+  assert.equal(report.pilot.activeShareByWeek[0], 0.8);
+  assert.equal(report.pilot.completionShare, 0.667);
+  // 6 classes + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
+  assert.equal(reads, 6 + 600 + 6 + 600 * (WEEKS.length + 4));
+  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 612.
+  assert.ok((reads - 612) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
+});

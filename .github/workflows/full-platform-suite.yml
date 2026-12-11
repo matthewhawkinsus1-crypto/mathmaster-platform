@@ -224,6 +224,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-records:emulator
 
+      # The pilot results report's gatherer (functions/lib/pilotReportGatherer.js,
+      # loaded by nothing yet) against Firestore: a made-up district's report
+      # comes back with the numbers worked out by hand, a class of 4 shows no
+      # student number, and the reads for 600 students are measured.
+      - name: Certify the pilot report's gatherer against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:pilot-report:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another

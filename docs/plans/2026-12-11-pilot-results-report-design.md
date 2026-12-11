@@ -1,7 +1,7 @@
 # The pilot results report
 
 **Date:** 2026-12-11
-**Status:** design only, for the owner to decide from. **Nothing here is built, and nothing is written to production.** Every part sits behind a switch that starts off.
+**Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): every recommendation as put, decision 16 included. Being built on `claude/lane-report-a-question-design` as libraries nothing loads yet; **nothing is written to production.** Every part sits behind a switch that starts off.
 **Asked for by:** the district platform lead, for the spring 2027 pilots: free, January to April 2027, 8 to 10 weeks, 2 to 6 teachers and up to 600 students per district, three districts. Each pilot ends at a decision meeting where the district judges it on results it can see and export.
 **The five measures agreed with a district at the start:** (1) the share of pilot students who use MathMaster each week (target 80%); (2) assignment completion; (3) teacher time saved on grading (a survey, backed by counts); (4) growth on a short check aligned to the Texas standards (TEKS), given at the start and the end; (5) teachers who want to keep it.
 **Modelled on:** `2026-12-11-report-a-bad-question-design.md` (fixed-field summaries with a test) and `2026-12-11-staff-and-agent-entry-design.md` (shelves: what crosses without names).
@@ -210,22 +210,22 @@ Slices 1 to 7 do not wait for the second-district work: they read by class and a
 
 ## Decisions
 
-| # | Decision | Recommendation | Whose |
+| # | Decision | Recommendation | Whose, and the outcome |
 | --- | --- | --- | --- |
-| 1 | Is the report product for every district, pilot-only, or paid? | Every district; switch `pilotReport`, off by default | **The owner's alone** |
-| 2 | Definition of a weekly active student | At least one answered question recorded by the server that week, over students enrolled that week | the owner (it is the promise made to districts) |
-| 3 | Joiners and leavers until memberships carry dates | Count from the later of week 1 and the first answer; leavers drop out, and the page says so | the lead |
-| 4 | Growth number | The start and end check (two test cycle assignments, one blueprint); the mastery history only as a line about practice | the owner (what is claimed to districts) |
-| 5 | Wording under the growth number, and what is never said | As in section 3: no causal claim, no comparison group, no predicted STAAR score or performance level | **The owner** |
-| 6 | Print "Masters / Meets / Approaches" labels in the pilot report? | No | the owner |
-| 7 | Mark STAAR-layout work in student records? | No, in version 1; tell it apart by the assignment if asked | the lead |
-| 8 | A sign-in log | Do not add one; usage is measured from answers | the owner (a new record about children) |
-| 9 | Running grading counters | Do not add them; count from existing records | the lead |
-| 10 | The pilot record (dates, classes, targets, survey numbers) in `districts/{id}/pilots/{pilot}` | Yes; writing it in production is a go-ahead of its own | **The owner** (a production write) |
-| 11 | The teacher survey | Outside MathMaster; its two numbers typed into the pilot record | the owner |
-| 12 | Small numbers hidden (counts under 5, shares over fewer than 10) | Yes, in the class and pilot versions | the owner (privacy) |
-| 13 | Computed on demand or kept weekly | On demand; the printed page is the frozen copy | the lead |
-| 14 | The college-readiness and TEKS view faults | Separate faults, fixed before the pilots | the lead |
-| 15 | The demonstration | The teacher workflow harness with made-up data (option A); a made-up district in production only as the planned rehearsal | the owner |
-| 16 | Does a student see their start check score before the end check? | No: nothing until both are done, then both side by side; the teacher sees the start results at once | the owner (what students experience) |
-| 17 | The two test cycle options (`gradebook: "none"`, an answers hold of `"teacher"` with corrections and retest off), allowed only with the pilot switch | Yes, built as slices 4a and 4b before the first start check | the lead |
+| 1 | Is the report product for every district, pilot-only, or paid? | Every district; switch `pilotReport`, off by default | **The owner's alone** — **decided by the owner, 2026-12-11: as recommended** |
+| 2 | Definition of a weekly active student | At least one answered question recorded by the server that week, over students enrolled that week | the owner (it is the promise made to districts) — **decided by the owner, 2026-12-11: as recommended** |
+| 3 | Joiners and leavers until memberships carry dates | Count from the later of week 1 and the first answer; leavers drop out, and the page says so | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 4 | Growth number | The start and end check (two test cycle assignments, one blueprint); the mastery history only as a line about practice | the owner (what is claimed to districts) — **decided by the owner, 2026-12-11: as recommended** |
+| 5 | Wording under the growth number, and what is never said | As in section 3: no causal claim, no comparison group, no predicted STAAR score or performance level | **The owner** — **decided by the owner, 2026-12-11: as recommended** |
+| 6 | Print "Masters / Meets / Approaches" labels in the pilot report? | No | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 7 | Mark STAAR-layout work in student records? | No, in version 1; tell it apart by the assignment if asked | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 8 | A sign-in log | Do not add one; usage is measured from answers | the owner (a new record about children) — **decided by the owner, 2026-12-11: as recommended** |
+| 9 | Running grading counters | Do not add them; count from existing records | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 10 | The pilot record (dates, classes, targets, survey numbers) in `districts/{id}/pilots/{pilot}` | Yes; writing it in production is a go-ahead of its own | **The owner** (a production write) — **decided by the owner, 2026-12-11: as recommended** |
+| 11 | The teacher survey | Outside MathMaster; its two numbers typed into the pilot record | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 12 | Small numbers hidden (counts under 5, shares over fewer than 10) | Yes, in the class and pilot versions | the owner (privacy) — **decided by the owner, 2026-12-11: as recommended** |
+| 13 | Computed on demand or kept weekly | On demand; the printed page is the frozen copy | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 14 | The college-readiness and TEKS view faults | Separate faults, fixed before the pilots | the lead — **decided by the owner, 2026-12-11: as recommended** |
+| 15 | The demonstration | The teacher workflow harness with made-up data (option A); a made-up district in production only as the planned rehearsal | the owner — **decided by the owner, 2026-12-11: as recommended** |
+| 16 | Does a student see their start check score before the end check? | No: nothing until both are done, then both side by side; the teacher sees the start results at once | the owner (what students experience) — **decided by the owner, 2026-12-11: as recommended** |
+| 17 | The two test cycle options (`gradebook: "none"`, an answers hold of `"teacher"` with corrections and retest off), allowed only with the pilot switch | Yes, built as slices 4a and 4b before the first start check | the lead — **decided by the owner, 2026-12-11: as recommended** |
