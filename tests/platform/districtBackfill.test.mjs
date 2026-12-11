@@ -18,8 +18,9 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 import {
   BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
   DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
-  backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
+  backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, stampingForRun,
 } from '../../scripts/lib/districtBackfill.mjs';
+import { testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -150,13 +151,42 @@ test('B3: the real script, as shipped, refuses every --execute before it opens a
   }
 });
 
-test('B4: it refuses unless the district\'s record exists, is active, and is the only one', async () => {
+test('B4: it refuses unless the district\'s record exists and is active, and every other district\'s record is sound', async () => {
   await refused(school({ record: null }), {}, /There is no record for the district/);
   await refused(school({ record: { id: CURRENT, status: 'ended' } }), {}, /status "ended"\. A backfill runs only for an active district/);
   await refused(school({ record: { id: CURRENT, status: 'setup' } }), {}, /status "setup"/);
+  // Another district with a record that is not sound: refused (gap 16 of the two-district rehearsal goes on
+  // past another district's records only when that district's record is sound).
+  const unsound = school();
+  unsound.put('districts/north-district', { id: 'north-district', status: 'active' });
+  await refused(unsound, {}, /The record of the district "north-district" is not sound/);
+  const bare = school();
+  bare.put('districts/north-district/settings/policy', { version: 1 });
+  await refused(bare, {}, /"north-district" is not sound \(It has no record/);
+});
+
+test('gap 16: another district with a sound record is no stop: its records are counted and left, wherever their ids sort', async () => {
   const two = school();
-  two.put('districts/north-district', { id: 'north-district', status: 'active' });
-  await refused(two, {}, /Other districts have records \(north-district\)/);
+  const north = testDistrictRecord('north-district');
+  two.put('districts/north-district', north.record);
+  two.put('districts/north-district/settings/policy', north.settings);
+  // North's records before, between and after the current district's: ids that sort every way.
+  ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => two.put(documentPath, { name: 'North', [DISTRICT_FIELD]: 'north-district' }));
+  const before = two.dump();
+  const outDir = newDirectory();
+  const report = await run(two, { batchSize: 2, outDir });
+  assert.equal(report.outcome, 'complete');
+  assert.equal(report.counters.stamped, 5);
+  assert.deepEqual(report.otherDistricts, { 'north-district': 3 });
+  ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => assert.deepEqual(two.dump()[documentPath], before[documentPath], `${documentPath} is untouched`));
+  assert.ok(!updates(two).some((call) => call.path.includes('north')), 'nothing of north\'s is written');
+  assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /Records of other districts, counted and left\n\n- north-district: 3/);
+  // A record naming a district with no record is still a stop: a broken record, not a second district.
+  two.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'ghost-district' });
+  const ghost = await run(two, { batchSize: 2 });
+  assert.deepEqual([ghost.outcome, ghost.stoppedAt], ['stopped', 'classes/c-04']);
+  // The claims tool keeps the rule it had: any other district's record refuses it.
+  assert.match((await districtRecordReasons(two, CURRENT)).join(' '), /Other districts have records \(north-district\)/);
 });
 
 test('B5: a record already of this district is counted and left; one of another district stops the run with its path', async () => {

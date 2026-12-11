@@ -392,14 +392,15 @@ test('3a. district B\'s record: the real script refuses a district the checked-i
   saw('3a record B', { script: 'refused: no district profile', library: 'written', readerActive: [B, A].sort() });
 });
 
-test('3b. once B has a record, the backfill and the claims tools refuse to run for A: a step left over in A can no longer be done', async () => {
+test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s sound record is no stop, and B\'s records would be counted and left); the claims tool still refuses', async () => {
   const run = backfill('classes');
-  assert.equal(run.status, 1);
-  assert.match(run.stderr, new RegExp(`Other districts have records \\(${B}\\)`));
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(run.report.outcome, 'complete');
+  assert.deepEqual(run.report.otherDistricts, {}, 'B has a record and, as yet, no records of its own');
   const claims = claimsBackfill();
   assert.equal(claims.status, 1);
   assert.match(claims.stderr, /Other districts have records/);
-  saw('3b tools for A after B', { backfill: 'refused', claims: 'refused' });
+  saw('3b tools for A after B', { backfill: 'runs (gap 16 closed)', claims: 'refused' });
 });
 
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
