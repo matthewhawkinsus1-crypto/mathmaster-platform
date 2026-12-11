@@ -230,7 +230,7 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }), { merge: true });
+    }, { stored: accountSnap }), { merge: true });
     transaction.set(ledgerRef, stamp(ledgerRef, { ...entry, id: payment.id, awardedBy: 'system', awardedByType: 'server', updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'paid' };
   });

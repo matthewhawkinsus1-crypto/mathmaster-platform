@@ -4,13 +4,16 @@
 //
 //   1. the current district before it is ready: exit 1, and each line not ready says exactly why (the record
 //      is ready; a class without a district; ten settings documents not copied; a teacher's account without
-//      the label); the switches and the rules' flag are noted, never judged;
-//   2. the same district made ready: exit 0, every line ready or noted;
-//   3. a district named by its profile file that has no record: exit 1, "no record", not known to the server, and its own reasons;
+//      the label is noted, and judged only with --expect issueDistrictClaim=true); the switches and the rules'
+//      flag are noted, and judged against --expect;
+//   2. the same district made ready: exit 0, every line ready or noted; an --expect met, and one not;
+//   3. a district named by its profile file that has no record: exit 1, "no record", not known to the server, and its own
+//      reasons; its accounts "no accounts yet", noted;
 //   4. a completeness report handed in that is stale: the line says how old it is and why it is not accepted;
 //   5. it WRITES NOTHING: every document and every account is as it was, after every run;
 //   6. NO PERSON in any output: no email, account id, student id or name, in the text or the JSON;
-//   7. refusals before anything is read: --execute, no project, both --district and --profile, neither.
+//   7. refusals before anything is read: --execute, no project, both --district and --profile, neither, an --expect
+//      naming no switch or flag, or with a value other than true or false.
 //
 //   npm run test:district-readiness:emulator
 //
@@ -104,8 +107,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
   assert.equal(lines['settings copy'].status, 'not ready');
   assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
-  assert.equal(lines['accounts: staff'].status, 'not ready');
-  assert.match(lines['accounts: staff'].why, /^0 carry the district's label; 1 belong to it by their record and do not;/);
+  assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
+  assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
@@ -113,9 +116,21 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
-  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
+  assert.match(text.stdout, /NOT READY: 2 lines not ready\.\n$/);
   assertNoPerson(text.stdout + text.stderr);
   assertNoPerson(JSON.stringify(report));
+
+  // What the runbook step expects: the accounts lacking the label are now judged, and so are the named switch and the flag.
+  const expected = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=true', '--expect', 'enforced=false']);
+  assert.equal(expected.status, 1);
+  const judged = byTopic(expected.report);
+  assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
+    ['backfill classes', 'settings copy', 'switch issueDistrictClaim (this checkout)', 'accounts: staff']);
+  assert.equal(judged['switch issueDistrictClaim (this checkout)'].why, 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.');
+  assert.match(judged['accounts: staff'].why, /^0 carry the district's label; 1 belong to it by their record and do not;/);
+  assert.equal(judged['accounts: students'].status, 'ready');
+  assert.deepEqual([judged['rules flag'].status, judged['rules flag'].why], ['ready', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts), expected false']);
+  assertNoPerson(JSON.stringify(expected.report));
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
@@ -137,6 +152,13 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
   assertNoPerson(text.stdout + JSON.stringify(report));
+  // Judged against what a runbook step expects: met, then not.
+  const met = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=false', '--expect', 'stampNewWrites=false']);
+  assert.equal(met.status, 0, met.stdout);
+  assert.deepEqual([byTopic(met.report)['rules flag'].status, byTopic(met.report)['switch stampNewWrites (this checkout)'].status], ['ready', 'ready']);
+  const unmet = run(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=true']);
+  assert.equal(unmet.status, 1);
+  assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
@@ -151,7 +173,8 @@ test('3. a district named by its profile file, with no record: exit 1, with its 
   assert.equal(lines['known to the server'].status, 'not ready', 'not in the program\'s own list');
   assert.deepEqual([lines[`other record ${CURRENT}`].status, lines[`other record ${CURRENT}`].why], ['ready', 'valid, "active"']);
   assert.equal(lines['settings copy'].status, 'not ready');
-  assert.match(lines['accounts: staff'].why, /^0 carry the district's label;.* 1 carry another district's;/);
+  assert.equal(lines['accounts: staff'].status, 'noted', 'a new district has no accounts before rostering');
+  assert.match(lines['accounts: staff'].why, /^no accounts yet: 0 carry the district's label;.* 1 carry another district's;/);
   assertNoPerson(JSON.stringify(report));
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
@@ -179,6 +202,8 @@ test('5. refusals before anything is read', () => {
     [['--district', CURRENT, '--profile', FIXTURE, '--project', PROJECT], /not both/],
     [['--project', PROJECT], /Give --district <id> or --profile <file>\./],
     [['--district', 'Not An Id', '--project', PROJECT], /is not a district id/],
+    [['--district', CURRENT, '--project', PROJECT, '--expect', 'madeUpSwitch=true'], /"madeUpSwitch" is not a switch or flag this checkout has/],
+    [['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=yes'], /write it as name=true or name=false/],
   ]) {
     const result = run(args);
     assert.equal(result.status, 2, args.join(' '));

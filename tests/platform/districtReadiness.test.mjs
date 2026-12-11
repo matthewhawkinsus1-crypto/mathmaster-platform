@@ -8,16 +8,19 @@
 //   3. completeness: one line per collection, with the count's age; a report handed in that fails its own
 //      checks is its own not-ready line;
 //   4. the settings copy: not copied and differing documents named (field names only), else ready;
-//   5. the switches: NOTED, never judged, and said to be this checkout's;
-//   6. accounts: staff and students apart, counts only, not ready while one belongs and lacks the label;
-//   7. the rules' flag: NOTED;
+//   5. the switches: NOTED and said to be this checkout's; a switch named by --expect gets its own judged line;
+//   6. accounts: staff and students apart, counts only; NOTED with none yet; accounts that belong and lack the
+//      label are not ready only with --expect issueDistrictClaim=true, else NOTED;
+//   7. the rules' flag: NOTED, or judged against --expect enforced=…;
+//   --expect: only this checkout's switch names and `enforced`, only true or false, one value per name;
 //   8. known to the server: the server's own decision for a sign-in labelled with the district;
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { READINESS, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+import { EXPECTABLE_NAMES, READINESS, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
 
 const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
@@ -110,7 +113,7 @@ test('4. the settings copy: what is not copied, and what differs (field names on
   assert.deepEqual([differsOnly.status, differsOnly.why], ['not ready', 'differs from its source: gradingPeriods (periods, year)']);
 });
 
-test('5 and 7. the switches and the rules flag are noted, never judged', () => {
+test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {
   const facts = READY_FACTS();
   facts.switches.tenancy.claimRequired = true;
   facts.rulesFlag = { exists: true, enforced: true };
@@ -122,8 +125,75 @@ test('5 and 7. the switches and the rules flag are noted, never judged', () => {
   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
 });
 
-test('6. accounts: staff and students apart, counts only; not ready while one belongs and lacks the label', () => {
+test('5 and 7. with --expect, each named switch and the rules flag are judged against it', () => {
   const facts = READY_FACTS();
+  facts.expect = { stampNewWrites: true, claimRequired: true, refuseInactiveDistrict: false };
+  let lines = readinessLines(facts);
+  assert.equal(topic(lines, 'switches (this checkout)').status, 'noted', 'the summary stays noted');
+  assert.deepEqual([topic(lines, 'switch stampNewWrites (this checkout)').status, topic(lines, 'switch stampNewWrites (this checkout)').why],
+    ['not ready', 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
+  assert.deepEqual([topic(lines, 'switch claimRequired (this checkout)').status, topic(lines, 'switch claimRequired (this checkout)').why],
+    ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
+  assert.equal(topic(lines, 'switch refuseInactiveDistrict (this checkout)').status, 'ready', 'a record switch is judged too');
+  assert.equal(topic(lines, 'rules flag').status, 'noted', 'no --expect enforced: noted');
+  assert.equal(lines.filter((entry) => entry.topic.startsWith('switch ')).length, 3, 'one line per expected switch, none for the others');
+  assert.deepEqual(notReady(lines), ['switch stampNewWrites (this checkout)']);
+
+  facts.expect = { enforced: false };
+  facts.rulesFlag = { exists: false };
+  lines = readinessLines(facts);
+  assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why],
+    ['ready', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts), expected false']);
+  assert.deepEqual(lines.filter((entry) => entry.topic.startsWith('switch ')), [], 'enforced is the rules flag, not a switch line');
+  facts.rulesFlag = { exists: true, enforced: true };
+  assert.deepEqual([topic(readinessLines(facts), 'rules flag').status, topic(readinessLines(facts), 'rules flag').why],
+    ['not ready', 'platformFlags/districtTenancy.enforced is true, expected false']);
+  facts.expect = { enforced: true };
+  assert.equal(topic(readinessLines(facts), 'rules flag').status, 'ready');
+  facts.rulesFlag = { exists: true, enforced: 'true' };
+  assert.equal(topic(readinessLines(facts), 'rules flag').status, 'not ready', 'only the value true counts as enforced');
+  facts.rulesFlag = { exists: false };
+  assert.equal(topic(readinessLines(facts), 'rules flag').status, 'not ready', 'no flag is not enforced');
+});
+
+test('--expect: this checkout\'s switch names and enforced, true or false, one value each; anything else is a problem', () => {
+  assert.deepEqual(EXPECTABLE_NAMES, [...Object.keys(DISTRICT_TENANCY), 'refuseInactiveDistrict', 'enforced']);
+  assert.deepEqual(readExpectations(['stampNewWrites=true', 'enforced=false', 'stampNewWrites=true']),
+    { expect: { stampNewWrites: true, enforced: false }, problems: [] });
+  assert.deepEqual(readExpectations([]), { expect: {}, problems: [] });
+  const { expect, problems } = readExpectations(['madeUpSwitch=true', 'stampNewWrites=on', 'claimRequired', 'issueDistrictClaim=true', 'issueDistrictClaim=false']);
+  assert.deepEqual(expect, { issueDistrictClaim: true });
+  assert.equal(problems.length, 4);
+  assert.match(problems[0], /^--expect madeUpSwitch=true: "madeUpSwitch" is not a switch or flag this checkout has/);
+  assert.match(problems[1], /^--expect stampNewWrites=on: write it as name=true or name=false\.$/);
+  assert.match(problems[2], /^--expect claimRequired: write it as name=true or name=false\.$/);
+  assert.equal(problems[3], '--expect issueDistrictClaim is given both true and false.');
+  assert.equal(readExpectations(['constructor=true']).problems.length, 1, 'a name off the list is refused, whatever it is');
+});
+
+test('6. accounts: no accounts yet is noted; accounts lacking the label are noted unless --expect issueDistrictClaim=true', () => {
+  const facts = READY_FACTS();
+  facts.accounts = { staff: counts(), students: counts({ anotherDistrict: 4, noRecord: 1 }) };
+  let lines = readinessLines(facts);
+  assert.deepEqual([topic(lines, 'accounts: staff').status, topic(lines, 'accounts: staff').why],
+    ['noted', 'no accounts yet: 0 carry the district\'s label; 0 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read']);
+  assert.equal(topic(lines, 'accounts: students').status, 'noted', 'another district\'s accounts are not this district\'s');
+  facts.expect = { issueDistrictClaim: true };
+  assert.equal(topic(readinessLines(facts), 'accounts: staff').status, 'noted', 'none yet stays noted with the expectation too');
+
+  facts.expect = {};
+  facts.accounts = { staff: counts({ wouldClaim: 1 }), students: counts({ couldNotBeClaimed: 1 }) };
+  lines = readinessLines(facts);
+  assert.deepEqual([topic(lines, 'accounts: staff').status, topic(lines, 'accounts: staff').why],
+    ['noted', 'some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read']);
+  assert.equal(topic(lines, 'accounts: students').status, 'noted');
+  facts.expect = { issueDistrictClaim: false };
+  assert.equal(topic(readinessLines(facts), 'accounts: staff').status, 'noted', 'expected off: still noted');
+});
+
+test('6. accounts: staff and students apart, counts only; with --expect issueDistrictClaim=true, not ready while one belongs and lacks the label', () => {
+  const facts = READY_FACTS();
+  facts.expect = { issueDistrictClaim: true };
   facts.accounts = { staff: counts({ alreadyThisDistrict: 2, wouldClaim: 1 }), students: counts({ alreadyThisDistrict: 5, couldNotBeClaimed: 1, anotherDistrict: 2, noRecord: 3 }) };
   const lines = readinessLines(facts);
   assert.deepEqual([topic(lines, 'accounts: staff').status, topic(lines, 'accounts: staff').why],

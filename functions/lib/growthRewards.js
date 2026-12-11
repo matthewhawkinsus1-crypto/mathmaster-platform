@@ -164,7 +164,7 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }), { merge: true });
+    }, { stored: accountSnap }), { merge: true });
     transaction.set(ledgerRef, stamp(ledgerRef, {
       ...transactionData,
       id: award.id,
@@ -374,7 +374,7 @@ async function loadMastery(db, modules, studentId, nowMs) {
     const stored = stateSnap.exists ? stateSnap.data()?.masteryBaseline : null;
     if (stored && Array.isArray(stored.skills)) return { masteryProfile, masteryHistory, masteryBaseline: stored };
     const masteryBaseline = rules.masteryBaselineFor(masteryProfile || {}, nowMs);
-    transaction.set(stateRef, stamp(stateRef, { studentId, masteryBaseline, updatedAt: nowMs }), { merge: true });
+    transaction.set(stateRef, stamp(stateRef, { studentId, masteryBaseline, updatedAt: nowMs }, { stored: stateSnap }), { merge: true });
     return { masteryProfile, masteryHistory, masteryBaseline };
   });
 
@@ -505,7 +505,7 @@ async function syncStudentGrowthRewardsHandler(request, { db = null, nowMs = Dat
       const snapshot = await transaction.get(stateRef);
       const last = Number(snapshot.exists ? snapshot.data()?.lastSyncAtMs : 0) || 0;
       if (nowMs - last < throttleMs) return true;
-      transaction.set(stateRef, stamp(stateRef, { studentId, lastSyncAtMs: nowMs }), { merge: true });
+      transaction.set(stateRef, stamp(stateRef, { studentId, lastSyncAtMs: nowMs }, { stored: snapshot }), { merge: true });
       return false;
     });
     if (recent) return { success: true, throttled: true, delivered: [], alreadyDelivered: 0, skipped: [] };

@@ -116,7 +116,10 @@ export const withoutDistrictStamp = (text) => {
       else if (char === ',' && depth === 0) { comma = at; break; }
     }
     if (comma === -1) break;
-    source = `${source.slice(0, match.index)}${source.slice(comma + 1, close).replace(/^\s/, '')}${source.slice(close + 1)}`;
+    // The record, without the stored record a writer hands the stamp as its last argument
+    // (`stamp(ref, data, { stored })`: piece 4 of docs/plans/2026-12-11-callers-district-design.md).
+    const record = source.slice(comma + 1, close).replace(/^\s/, '').replace(/,\s*\{ stored: [\w.]+ \}(\s*)$/, '$1');
+    source = `${source.slice(0, match.index)}${record}${source.slice(close + 1)}`;
   }
   // A helper that is not asynchronous is handed the stamp, first or last among what it is given.
   return source

@@ -30,9 +30,10 @@ async function districtStampFor(auth = null) {
     if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
     throw error;
   }
-  return (place, record) => {
+  // `options.stored`: the record already stored at `place`, when the writer holds it (a snapshot or its data).
+  return (place, record, options) => {
     try {
-      return stamp(place, record);
+      return stamp(place, record, options);
     } catch (error) {
       if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
       throw error;

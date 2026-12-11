@@ -306,7 +306,7 @@ export async function stageLiveChallengeRewards(db, { matchResult, policy, perso
       status: jobStatusFor(merged),
       ...(snapshot.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return merged;
   });
   return { status: 'staged', awards };
@@ -375,7 +375,7 @@ async function deliverClassPointsAward(db, award) {
       authorizedTeacherEmails: authContext.authorizedTeacherEmails || nextAccount.authorizedTeacherEmails || [],
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }), { merge: true });
+    }, { stored: accountSnap }), { merge: true });
     transaction.set(ledgerTxRef, stamp(ledgerTxRef, {
       ...transactionData,
       id: award.id,
@@ -493,7 +493,7 @@ export async function executeLiveChallengeAchievementAwards(db, roomId, { maxAtt
       awards: merged,
       status: jobStatusFor(merged),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: latest }), { merge: true });
     return merged;
   });
   // Like a job that was never there: nothing is left to deliver.
