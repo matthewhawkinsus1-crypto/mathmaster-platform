@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "28432ee1",
+ "head": "efef9179",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -338,6 +338,18 @@
     "at": "+4015",
     "box": "c",
     "what": "queueClassroomGradeCheckpoints returns early when lmsSync is off"
+   },
+   {
+    "key": "d703f1a44b5ff568",
+    "at": "+8",
+    "box": "b",
+    "what": "oauthCallback: requires settleRequestDistrictFromRecord (returns null at once while requestDistrictFromAccount is off)"
+   },
+   {
+    "key": "dc3d5bef39066e04",
+    "at": "+441,12",
+    "box": "b",
+    "what": "oauthCallback settles the district from the OAuth state it already read; off, returns null and reads nothing, so the 403 branch cannot be reached"
    }
   ],
   "functions/classroomSectionEntry.js": [
@@ -810,6 +822,18 @@
     "at": "+4897",
     "box": "c",
     "what": "getTeamsSyncState passes its caller"
+   },
+   {
+    "key": "7894a3e4450a6847",
+    "at": "+1533,2",
+    "box": "c",
+    "what": "grade override audit: its reference named before the set (handed to the stamp too); same write"
+   },
+   {
+    "key": "537e992a144d4c2e",
+    "at": "+2460,2",
+    "box": "c",
+    "what": "late-pass grant: its reference named before the set (handed to the stamp too); same write"
    }
   ],
   "functions/lib/classroom.js": [
@@ -1012,6 +1036,14 @@
     "what": "counting guard plus the request context"
    }
   ],
+  "functions/lib/districtHttpRequest.js": [
+   {
+    "key": "aa1b0a95aad6ef71",
+    "at": "+1,35 (added)",
+    "box": "b",
+    "what": "withRequestBeforeSignIn: runs an http handler as a request of district null, at once, nothing awaited; taken out like the other wrappers (functionsBackendSource.mjs)"
+   }
+  ],
   "functions/lib/districtRecords.js": [
    {
     "key": "497c2acb156d9d13",
@@ -1204,10 +1236,18 @@
   ],
   "functions/lib/outsideIdStore.js": [
    {
-    "key": "a0a7272eaeada1b3",
-    "at": "+1,212 (added)",
+    "key": "2db84042980e6b2b",
+    "at": "+1,221 (added)",
     "box": "b",
-    "what": "outside-ids store: loaded by nothing; OUTSIDE_ID_SWITCHES.lookup false; outsideIdStore.test.mjs"
+    "what": "outside-ids store: loaded by nothing; OUTSIDE_ID_SWITCHES.lookup false; round 30: a school link only when SCHOOL_SWITCHES.records is on; outsideIdStore.test.mjs"
+   }
+  ],
+  "functions/lib/schoolStore.js": [
+   {
+    "key": "5189d301558aa3b0",
+    "at": "+1,162 (added)",
+    "box": "b",
+    "what": "school records store: loaded by nothing but the outside-ids store (itself loaded by nothing); SCHOOL_SWITCHES.records false; schoolStore.test.mjs"
    }
   ],
   "functions/lib/sharedSettings.js": [
@@ -2210,6 +2250,18 @@
     "at": "+834",
     "box": "b",
     "what": "class summary read of gradingPeriods via accessor"
+   },
+   {
+    "key": "6f89786286ea632f",
+    "at": "+556",
+    "box": "b",
+    "what": "finds the stored grant among records already read, to hand to the stamp (stamp off)"
+   },
+   {
+    "key": "333ea029931aebd0",
+    "at": "+565",
+    "box": "b",
+    "what": "same, for the stale grant"
    }
   ],
   "functions/shared/outsideIds.mjs": [
@@ -2232,6 +2284,18 @@
     "at": "+216",
     "box": "b",
     "what": "redeemPracticePass reads gradingPeriods through the shared module"
+   },
+   {
+    "key": "2f8dd911ead74a9f",
+    "at": "+428",
+    "box": "b",
+    "what": "finds the stored grant among records already read, to hand to the stamp (stamp off)"
+   },
+   {
+    "key": "c046f0d7489b90d8",
+    "at": "+439",
+    "box": "b",
+    "what": "same, for the stale grant"
    }
   ],
   "functions/shared/rolePolicy.mjs": [
@@ -2274,10 +2338,10 @@
   ],
   "functions/shared/rosterFile.mjs": [
    {
-    "key": "c51ee12a79d9fe5a",
+    "key": "d953a7032f89cfd2",
     "at": "+1,280 (added)",
     "box": "c",
-    "what": "OneRoster / spreadsheet roster reader, pure"
+    "what": "roster-file reader, pure; the current district has no rostering connector; round 30: three problem messages no longer quote a student id or email (operator-facing)"
    }
   ],
   "functions/shared/rosterMembership.mjs": [
@@ -2296,12 +2360,40 @@
     "what": "roster comparison report (pure)"
    }
   ],
+  "functions/shared/schools.mjs": [
+   {
+    "key": "3cd0f78de5406de9",
+    "at": "+1,134 (added)",
+    "box": "b",
+    "what": "school record rules, pure; loaded only by the school store (loaded by nothing); schools.test.mjs"
+   }
+  ],
   "functions/shared/sharedSettingsDocs.mjs": [
    {
     "key": "360ada9377b468d4",
     "at": "+1,195 (added)",
     "box": "b",
     "what": "new path map and server accessor; the district-copy read and dual write sit behind the two switches"
+   }
+  ],
+  "functions/shared/studentAssignmentOverrideStore.mjs": [
+   {
+    "key": "85566ad6ae627fef",
+    "at": "+241",
+    "box": "b",
+    "what": "the stamp is handed the stored override (the stripper leaves the stamp's third argument); stamp off"
+   },
+   {
+    "key": "900987d30d4d3d26",
+    "at": "+369",
+    "box": "b",
+    "what": "the stamp is handed the stored audit event; stamp off"
+   },
+   {
+    "key": "1d650b26ca2081e6",
+    "at": "+376",
+    "box": "b",
+    "what": "the stamp is handed the stored extension grant; stamp off"
    }
   ],
   "functions/shared/studentSignInKey.mjs": [
