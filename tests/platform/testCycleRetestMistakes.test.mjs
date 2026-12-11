@@ -20,7 +20,7 @@ import {
 } from '../../src/platform/teacher/retestMistakesView.js';
 import { teacherActionsForRow } from '../../src/platform/teacher/testCycleTeacherRows.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(new URL('../../functions/index.js', import.meta.url));
 const testCycleLib = require('./lib/testCycle');
@@ -179,7 +179,7 @@ test('the server reads a Retest\'s mistakes only for the teacher of record, only
   assert.match(helper, /retestMistakesForTeacher\(\{ blueprint: retestBlueprint, responses: testCycleLib\.responsesForProfile\(session\) \}\)/);
   // A failure is logged and the plans beside it still open.
   assert.match(helper, /\} catch \(error\) \{[\s\S]*return null;\s*\}/);
-  const plans = region(server, 'exports.getTeacherTestCyclePlans = onCall(', '\n});\n', 'getTeacherTestCyclePlans');
+  const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
   assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/, 'the teacher of record');
   assert.match(plans, /retestMistakes: await retestMistakesFor\(db, \{ studentId, assignmentId, policy, blueprint, record, retestPlan \}\),/);
 });

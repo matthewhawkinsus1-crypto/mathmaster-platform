@@ -64,7 +64,7 @@ import {
   settle,
 } from '../../src/platform/liveChallenge/rushSession.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * SYSTEMS OF EQUATIONS RUSH (docs/architecture/systems-rush.md).
@@ -764,7 +764,7 @@ test('the server plans, issues, grades, reveals and reports a systems room throu
   // A teacher's settings errors are a sentence, not a crash.
   assert.match(index, /const LIVE_CHALLENGE_CONFIG_ERRORS = new Set\(\[[^\]]*"SystemsRushConfigError"/);
   // The preview is a teacher's, writes nothing, and names the settings it used.
-  const preview = region(index, 'exports.previewSystemsRush = onCall(', '\n});\n', 'the preview');
+  const preview = topLevelDeclaration(index, 'exports.previewSystemsRush');
   assert.match(preview, /await requireTeacher\(request\);/);
   assert.doesNotMatch(preview, /\.set\(|\.update\(|runTransaction/);
   const service = read('src/platform/liveChallenge/liveChallengeService.js');

@@ -8,6 +8,7 @@ const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -300,7 +301,7 @@ async function resolveCanonicalStudentId(db, key, typedId) {
  * custom claims. The client calls this after every Google or password sign-in
  * and then force-refreshes its ID token.
  */
-exports.resolveSignedInRole = onCall(async (request) => {
+exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Sign in first.");
   }
@@ -378,7 +379,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
 
   // Signed in with Google, but we do not yet know who this is on the roster.
   return { role: null, needsLink: true, email };
-});
+}));
 
 /**
  * Student ID + PIN sign-in. Returns a Firebase custom token so the rest of the
@@ -387,7 +388,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
  * A student whose account has no PIN yet supplies their class join code and
  * chooses one in the same call, which keeps first-time setup to a single form.
  */
-exports.studentSignIn = onCall(async (request) => {
+exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (request) => {
   const db = getFirestore();
 
   let typedId;
@@ -519,7 +520,7 @@ exports.studentSignIn = onCall(async (request) => {
     classPeriod: record.classPeriod || classPeriod || "Unassigned",
     firstTimeSetup: needsSetup,
   };
-});
+}));
 
 /**
  * The student's own teacher (the roster teacher or the class's teacher of
@@ -554,7 +555,7 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
 }
 
 /** Teacher action: force a student to choose a new PIN at their next sign-in. */
-exports.resetStudentPasscode = onCall(async (request) => {
+exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
 
@@ -581,10 +582,10 @@ exports.resetStudentPasscode = onCall(async (request) => {
   // just locked themselves out, and they should be able to retry immediately.
   await authLib.clearThrottle(db, `student_${key}`);
   return { studentIdKey: key, resetRequired: true };
-});
+}));
 
 /** Teacher action: unlink a Google account so a student can re-link a new one. */
-exports.unlinkStudentAccount = onCall(async (request) => {
+exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
 
@@ -618,10 +619,10 @@ exports.unlinkStudentAccount = onCall(async (request) => {
   }
 
   return { studentId, unlinked: links.size };
-});
+}));
 
 /** Teacher action: rotate the join code for one real class. */
-exports.issueClassJoinCode = onCall(async (request) => {
+exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", async (request) => {
   const uid = await requireTeacher(request);
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
@@ -685,10 +686,10 @@ exports.issueClassJoinCode = onCall(async (request) => {
   await batch.commit();
 
   return { code, classId, className: classRecord.name || null, classPeriod };
-});
+}));
 
 /** Teacher view of the active join code per real class. */
-exports.listClassJoinCodes = onCall(async (request) => {
+exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
@@ -711,14 +712,14 @@ exports.listClassJoinCodes = onCall(async (request) => {
         classPeriod: entry.classPeriod || "Unassigned",
       })),
   };
-});
+}));
 
 /**
  * Teacher view of who can sign in, and how. Roster-centric on purpose: the
  * teacher's question is "can this student on my list get in?", so every student
  * appears whether or not they have set a PIN yet.
  */
-exports.listSignInAccess = onCall(async (request) => {
+exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const isRootAdmin = request.auth?.token?.rootAdmin === true
@@ -795,10 +796,10 @@ exports.listSignInAccess = onCall(async (request) => {
     }) : [],
     bootstrapTeachers: isRootAdmin ? authLib.bootstrapTeacherEmails() : [],
   };
-});
+}));
 
 /** Root-admin action: create a roster/sign-in account shell for a new student. */
-exports.createStudentAccount = onCall(async (request) => {
+exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let studentId;
@@ -988,10 +989,10 @@ exports.createStudentAccount = onCall(async (request) => {
     assignedTeacherEmail,
     signInSetupRequired: true,
   };
-});
+}));
 
 /** Root-admin action: assign/reassign a student to a teacher and class period. */
-exports.assignStudentToTeacher = onCall(async (request) => {
+exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeacher", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let studentId;
@@ -1038,7 +1039,7 @@ exports.assignStudentToTeacher = onCall(async (request) => {
   await writeAdminAudit(db, actor, "student_teacher_assignment_changed", studentId, { assignedTeacherEmail, classPeriod });
   if (assignedTeacherEmail) await inviteStudentToClassLiveChallengeSafely(db, studentId);
   return { studentId, assignedTeacherEmail, classPeriod };
-});
+}));
 
 // --- Classes ------------------------------------------------------------------
 //
@@ -1047,7 +1048,7 @@ exports.assignStudentToTeacher = onCall(async (request) => {
 // write the collection directly (see firestore.rules).
 
 /** Every class. Teachers need this to know their own; admins to manage all. */
-exports.listClasses = onCall(async (request) => {
+exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const classes = await loadClasses(db);
@@ -1055,10 +1056,10 @@ exports.listClasses = onCall(async (request) => {
     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
       || String(a.name || "").localeCompare(String(b.name || ""))),
   };
-});
+}));
 
 /** Root-admin action: create a class, or edit one. */
-exports.saveClass = onCall(async (request) => {
+exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1133,7 +1134,7 @@ exports.saveClass = onCall(async (request) => {
   // that cannot be reached never fails it.
   await inviteStudentsToClassLiveChallengeSafely(db, (bulk) => bulk.movedByClassRestamp({ members: storedTeachers, teacherEmail: record.teacherOfRecord }));
   return { classId: ref.id, ...record, rostersUpdated };
-});
+}));
 
 /**
  * Root-admin action: archive a class, or delete an empty one.
@@ -1142,7 +1143,7 @@ exports.saveClass = onCall(async (request) => {
  * silently, so it is refused with the count and the archive alternative.
  * Archiving keeps the record and every relationship it explains.
  */
-exports.setClassStatus = onCall(async (request) => {
+exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1173,7 +1174,7 @@ exports.setClassStatus = onCall(async (request) => {
   await ref.set(stamp(ref, { status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
   await writeAdminAudit(db, actor, status === model.CLASS_STATUS.ARCHIVED ? "class_archived" : "class_restored", classId, { memberCount: members.size });
   return { classId, status, memberCount: members.size };
-});
+}));
 
 /**
  * Root-admin action: one-time creation of a class per existing period.
@@ -1182,7 +1183,7 @@ exports.setClassStatus = onCall(async (request) => {
  * eight-string world into real memberships without anyone retyping a roster.
  * Safe to run twice: a period that already has a class is left alone.
  */
-exports.migrateClassesFromPeriods = onCall(async (request) => {
+exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFromPeriods", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1245,7 +1246,7 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
   }
 
   return { dryRun, ...plan.report };
-});
+}));
 
 /**
  * Root-admin action: give existing evidence, mastery and scratchpad records the
@@ -1259,7 +1260,7 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
  * `dryRun` reports without writing. Idempotent: a record that already has the
  * fields is skipped, so a second run changes nothing.
  */
-exports.backfillRecordAuthorization = onCall(async (request) => {
+exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordAuthorization", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const auth = await authorizationContext();
@@ -1337,7 +1338,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
   };
   if (!dryRun) await writeAdminAudit(db, actor, "record_authorization_backfilled", "children", report);
   return report;
-});
+}));
 
 /**
  * Root-admin action: take attendance-extension details off the shared
@@ -1355,7 +1356,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
  * alone and a grant record that already exists is never rewritten, so a second
  * run plans nothing.
  */
-exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateAssignmentPrivacy", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
@@ -1454,7 +1455,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
   };
   if (!dryRun) await writeAdminAudit(db, actor, "assignment_privacy_migrated", "assignments", report);
   return report;
-});
+}));
 
 /**
  * Root-admin action: turn class-scoped assignment lists for students on or off
@@ -1470,7 +1471,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
  * Turning either off again is the rollback (by-id first), and needs no deploy.
  * A call with neither boolean only reads.
  */
-exports.setAssignmentReadScope = onCall(async (request) => {
+exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadScope", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
@@ -1529,7 +1530,7 @@ exports.setAssignmentReadScope = onCall(async (request) => {
     );
   }
   return outcome;
-});
+}));
 
 /* =========================================================================
  * A STUDENT'S PRIVATE ASSIGNMENT CONTROLS (PR #415 I-4).
@@ -1570,7 +1571,7 @@ function translateStudentControlsError(error) {
  * Each student must currently belong to that class and the assignment must be
  * assigned to it; otherwise nothing is written.
  */
-exports.setStudentAssignmentControls = onCall(async (request) => {
+exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssignmentControls", async (request) => {
   const uid = await requireTeacher(request);
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "Sign in with a verified school email to change a student's controls.");
@@ -1588,7 +1589,7 @@ exports.setStudentAssignmentControls = onCall(async (request) => {
   } catch (error) {
     throw translateStudentControlsError(error);
   }
-});
+}));
 
 /**
  * Root-admin action: one bounded pass of the staged migration — `backfill`
@@ -1597,7 +1598,7 @@ exports.setStudentAssignmentControls = onCall(async (request) => {
  * `restore` (the rollback of a strip). Dry run by default; pass the returned
  * `nextCursor` as `startAfter` until `done`. Idempotent and safe to interrupt.
  */
-exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
   const actor = await requireRootAdmin(request);
   const store = await studentOverrideStore();
   const gate = await overrideRetirementGate();
@@ -1646,7 +1647,7 @@ exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, asyn
   } catch (error) {
     throw translateStudentControlsError(error);
   }
-});
+}));
 
 let overrideRetirementGateModule = null;
 async function overrideRetirementGate() {
@@ -1718,7 +1719,7 @@ const reportedBuild = (value) => (value && typeof value === "object" ? {
  * Who acted and on what evidence goes to the root-only migration record and the
  * admin audit log — never onto the flag, which every signed-in client can read.
  */
-exports.setAssignmentOverrideStorage = onCall(async (request) => {
+exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentOverrideStorage", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const overrides = await studentOverrides();
@@ -1872,7 +1873,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
   }
 
   throw new HttpsError("invalid-argument", "Unknown action. Use status, confirmClientCutover, retire or mirror.");
-});
+}));
 
 /**
  * THE ABSORBER. A client from the previous release (or a stale tab) can still
@@ -1884,7 +1885,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
  */
 exports.absorbSharedStudentControls = onDocumentWritten(
   "assignments/{assignmentId}",
-  async (event) => {
+  withRecordDistrict("absorbSharedStudentControls", async (event) => {
     const before = event.data?.before?.exists ? event.data.before.data() : null;
     const after = event.data?.after?.exists ? event.data.after.data() : null;
     const store = await studentOverrideStore();
@@ -1900,7 +1901,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
         ...outcome,
       });
     }
-  },
+  }),
 );
 
 /**
@@ -1910,7 +1911,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
  * a grade — `classId: null` means "not in a class right now", which is a
  * schedule fact, not a disciplinary one.
  */
-exports.setStudentClass = onCall(async (request) => {
+exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1967,7 +1968,7 @@ exports.setStudentClass = onCall(async (request) => {
     assignedTeacherEmail: classRecord?.teacherOfRecord || null,
     reauthorized,
   };
-});
+}));
 
 /**
  * Root-admin action: deactivate a student account, or bring it back.
@@ -1976,7 +1977,7 @@ exports.setStudentClass = onCall(async (request) => {
  * the roster entry, the grades and the evidence are all left exactly as they
  * are, and the same call reverses it.
  */
-exports.setStudentAccountStatus = onCall(async (request) => {
+exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountStatus", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -2018,10 +2019,10 @@ exports.setStudentAccountStatus = onCall(async (request) => {
     sessionsRevoked: active ? 0 : uids.length,
   });
   return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
-});
+}));
 
 /** Root-admin action: grant or revoke an ordinary teacher's access. */
-exports.setTeacherAccess = onCall(async (request) => {
+exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2069,10 +2070,10 @@ exports.setTeacherAccess = onCall(async (request) => {
   });
 
   return { email, active };
-});
+}));
 
 /** Root-admin action: grant/revoke the narrow shared-library repair capability. */
-exports.setAssignmentRepairerAccess = onCall(async (request) => {
+exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRepairerAccess", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let email;
@@ -2092,7 +2093,7 @@ exports.setAssignmentRepairerAccess = onCall(async (request) => {
   await ref.set(stamp(ref, { assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }), { merge: true });
   await writeAdminAudit(db, actor, enabled ? "assignment_repairer_granted" : "assignment_repairer_revoked", email, { hasSignedIn: Boolean(uid) });
   return { email, assignmentRepairer: enabled, tokenRefreshRequired: Boolean(uid) };
-});
+}));
 
 async function recursiveDeleteDocument(db, ref, deleted, label) {
   const snapshot = await ref.get();
@@ -2251,7 +2252,7 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
 }
 
 /** Root-admin view of recent privileged account-management actions. */
-exports.listAdminAuditLog = onCall(async (request) => {
+exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
   await requireRootAdmin(request);
   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
   const snapshot = await getFirestore()
@@ -2272,7 +2273,7 @@ exports.listAdminAuditLog = onCall(async (request) => {
       };
     }),
   };
-});
+}));
 
 /**
  * Root-admin-only pre-production reset.
@@ -2283,7 +2284,7 @@ exports.listAdminAuditLog = onCall(async (request) => {
  * mode requires an exact typed phrase even though only the root administrator
  * can call it.
  */
-exports.resetPreproductionTestData = onCall(async (request) => {
+exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproductionTestData", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const dryRun = request.data?.dryRun === true;
@@ -2370,7 +2371,7 @@ exports.resetPreproductionTestData = onCall(async (request) => {
     deletedRecords: deleted,
     preservedCollections: [...adminPolicy.PREPRODUCTION_PRESERVED_COLLECTIONS],
   };
-});
+}));
 
 /**
  * One-way root-admin production lock for the bulk test reset.
@@ -2378,7 +2379,7 @@ exports.resetPreproductionTestData = onCall(async (request) => {
  * There is deliberately no unlock callable. Re-enabling the reset after this
  * point requires an explicit backend change outside the application.
  */
-exports.lockPreproductionResetForProduction = onCall(async (request) => {
+exports.lockPreproductionResetForProduction = onCall(withCallerDistrict("lockPreproductionResetForProduction", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2413,7 +2414,7 @@ exports.lockPreproductionResetForProduction = onCall(async (request) => {
   });
 
   return { success: true, alreadyLocked: false, locked: true };
-});
+}));
 
 /**
  * Erase the complete Class Points footprint for a permanently-deleted
@@ -2633,7 +2634,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
  * the server resolves every MathMaster collection that can contain student
  * identity, assessment, practice, evidence, or Classroom-link data.
  */
-exports.permanentlyDeleteStudent = onCall(async (request) => {
+exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2800,7 +2801,7 @@ exports.permanentlyDeleteStudent = onCall(async (request) => {
     deletedRecords: deleted,
     receipt,
   };
-});
+}));
 
 /*
  * A STUDENT ADDED TO A CLASS WHILE ITS GAME IS ON.
@@ -2997,7 +2998,7 @@ async function inviteStudentsToClassLiveChallengeSafely(db, moved) {
  * student's attempt history is loaded. The audit entry keeps the previous
  * district ID, so a correction can always be traced and undone.
  */
-exports.setStudentSisId = onCall(async (request) => {
+exports.setStudentSisId = onCall(withCallerDistrict("setStudentSisId", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const districtIds = await studentDistrictIds();
@@ -3067,7 +3068,7 @@ exports.setStudentSisId = onCall(async (request) => {
     }));
     return change.response;
   });
-});
+}));
 
 /**
  * Teacher action: set or correct a student's name.
@@ -3084,7 +3085,7 @@ exports.setStudentSisId = onCall(async (request) => {
  * Removing identityBackfill marks the name as a person's decision, so rolling
  * back an automated backfill can never undo it.
  */
-exports.setStudentName = onCall(async (request) => {
+exports.setStudentName = onCall(withCallerDistrict("setStudentName", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const identity = await studentIdentity();
@@ -3147,7 +3148,7 @@ exports.setStudentName = onCall(async (request) => {
     }));
     return { studentId, ...next };
   });
-});
+}));
 
 /*
  * ROOT-ADMIN ACTION: COMBINE TWO ACCOUNTS THAT BELONG TO ONE STUDENT.
@@ -3428,7 +3429,7 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
   return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
 }
 
-exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request) => {
+exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const districtIds = await studentDistrictIds();
@@ -3645,4 +3646,4 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
     ...committed,
     afterCommit,
   };
-});
+}));

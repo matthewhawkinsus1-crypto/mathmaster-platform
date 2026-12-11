@@ -42,7 +42,7 @@ import {
 } from '../../functions/shared/liveChallengePlayerSummary.mjs';
 import { roundResultsView } from '../../src/platform/liveChallenge/challengeStandingsModel.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 // A small deterministic generator: the same rounds every run.
 const seeded = (seed) => () => {
@@ -266,7 +266,7 @@ test('4. the server writes the class copy, the teacher\'s copy and each own summ
   assert.match(summaries, /\}, \{ merge: true \}\);/);
   const finish = region(server, 'function applyLiveChallengeMatchFinalization(transaction, {', '\n}\n', 'finalization');
   assert.match(finish, /if \(finished\) writeLiveChallengeFinalSummaries\(transaction, \{ engine, roomRef, standings: matchResult\.standings, status \}\);/);
-  const ensure = region(server, 'exports.ensureLiveChallengeFinalStandings = onCall(', '\n});\n', 'final repair');
+  const ensure = topLevelDeclaration(server, 'exports.ensureLiveChallengeFinalStandings');
   assert.match(ensure, /if \(!summariesDone\) writeLiveChallengeFinalSummaries\(/);
   assert.match(ensure, /Number\(snapshot\.data\(\)\?\.schemaVersion\) === standings\.STANDINGS_PROJECTION_SCHEMA_VERSION/, 'an older snapshot (every seat listed) is rewritten');
   // Deleting a student deletes their own summary in every match they played.

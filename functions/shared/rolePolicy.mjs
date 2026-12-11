@@ -117,6 +117,11 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   'assignmentAiSelfTest',
   // Crash reporting: the mode, and deleting what was collected (lib/platformHealth.js).
   'managePlatformHealthReporting',
+  // The district's family-messaging mode and the Teams notice switch: the
+  // server always refused all but the administrator (requireRootAdmin after the
+  // teacher and feature checks); they were missing from this list.
+  'setFamilyMessagingMode',
+  'setTeamsNoticeSwitch',
 ]);
 
 export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(operation);
