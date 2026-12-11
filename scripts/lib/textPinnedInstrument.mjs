@@ -22,16 +22,22 @@
 //
 // WHICH TEXT IS THE BACKEND'S: a string holding at least one line, 30
 // characters or longer once trimmed, that also appears in a file under the
-// functions/ of the tree the test runs in (or under the folders named in
-// TEXT_PINNED_BACKEND, comma-separated, such as functions-path-admin). Decided by content, not by
-// following the string, because the helpers rebuild the text with template
-// strings, which cannot be followed. The decision is cached per string.
+// functions/ of the tree the test runs in, or under the folders named in
+// TEXT_PINNED_BACKEND (comma-separated, such as functions-path-admin); but
+// never a string read from a file outside those folders (see foreignTexts),
+// such as a browser file that copies a shared module. Decided by content
+// otherwise, not by following the string, because the helpers
+// rebuild the text with template strings, which cannot be followed. The
+// decision is cached per string.
 //
 // The record is written as JSON to the path in TEXT_PINNED_OUT when the
 // process exits.
 
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const OUT = process.env.TEXT_PINNED_OUT;
 const ROOT = process.cwd();
@@ -53,7 +59,8 @@ const walk = (dir) => {
   }
 };
 // Which folders are the backend: TEXT_PINNED_BACKEND, a comma-separated list (default functions).
-for (const dir of String(process.env.TEXT_PINNED_BACKEND || 'functions').split(',').map((part) => part.trim()).filter(Boolean)) {
+const BACKEND_DIRS = String(process.env.TEXT_PINNED_BACKEND || 'functions').split(',').map((part) => part.trim()).filter(Boolean);
+for (const dir of BACKEND_DIRS) {
   if (fs.existsSync(path.join(ROOT, dir))) walk(path.join(ROOT, dir));
 }
 
@@ -65,10 +72,37 @@ const orig = {
 };
 const call = (fn, self, ...args) => Reflect.apply(fn, self, args);
 
+// TEXT READ FROM A FILE OUTSIDE THE BACKEND is never backend text, whatever it
+// holds: a browser file can be a copy of a shared module, line for line. Every
+// string a test reads from a file outside the backend folders (src/, the tests
+// themselves, scripts/) is kept, and isBackend refuses it as it is.
+const BACKEND_ROOTS = BACKEND_DIRS.map((dir) => `${path.join(ROOT, dir)}${path.sep}`);
+const foreignTexts = new Set();
+const noteRead = (file, text) => {
+  if (typeof text !== 'string' || text.length < MIN_LINE) return;
+  let name;
+  try { name = path.resolve(file instanceof URL ? fileURLToPath(file) : String(file)); } catch { return; }
+  if (!BACKEND_ROOTS.some((root) => name.startsWith(root))) foreignTexts.add(text);
+};
+const readSync = fs.readFileSync;
+fs.readFileSync = function readFileSync(file, ...rest) {
+  const text = Reflect.apply(readSync, this, [file, ...rest]);
+  noteRead(file, text);
+  return text;
+};
+const readAsync = fsp.readFile;
+fsp.readFile = async function readFile(file, ...rest) {
+  const text = await Reflect.apply(readAsync, this, [file, ...rest]);
+  noteRead(file, text);
+  return text;
+};
+syncBuiltinESMExports();
+
 const verdicts = new Map();
 let busy = false;
 const isBackend = (value) => {
   if (typeof value !== 'string' || value.length < MIN_LINE) return false;
+  if (foreignTexts.has(value)) return false;
   const key = `${value.length}:${call(orig.slice, value, 0, 120)}:${call(orig.slice, value, -120)}`;
   const known = verdicts.get(key);
   if (known !== undefined) return known;

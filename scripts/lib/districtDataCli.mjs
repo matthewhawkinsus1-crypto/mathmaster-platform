@@ -46,10 +46,17 @@ export const openDatabase = (project) => {
   return { db: getFirestore(app), emulator };
 };
 
+/** Whether the three local emulators are set (FIREBASE_AUTH_EMULATOR_HOST, FIRESTORE_EMULATOR_HOST, FIREBASE_STORAGE_EMULATOR_HOST) for a `demo-` project, which no real project can be. */
+export const adminServicesAreEmulated = (project, environment = process.env) => Boolean(environment.FIREBASE_AUTH_EMULATOR_HOST && environment.FIRESTORE_EMULATOR_HOST && environment.FIREBASE_STORAGE_EMULATOR_HOST)
+  && typeof project === 'string' && /^demo-[a-z0-9-]+$/.test(project);
+
 /**
  * The database, the sign-in accounts and one storage bucket of a project that
  * was typed out, from one Admin app (scripts/purge-district-accounts.mjs).
- * Called only for an execution; a dry run opens nothing.
+ * Called only for an execution; a dry run opens nothing. With all three
+ * emulators set and a `demo-` project (adminServicesAreEmulated) they are the
+ * local emulators, opened with no credentials, and `emulator` says so; in any
+ * other case, the live services with the operator's own credentials.
  */
 export const openAdminServices = (project, bucketName) => {
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
@@ -57,8 +64,9 @@ export const openAdminServices = (project, bucketName) => {
   const { getFirestore } = functionsRequire('firebase-admin/firestore');
   const { getAuth } = functionsRequire('firebase-admin/auth');
   const { getStorage } = functionsRequire('firebase-admin/storage');
-  const app = initializeApp({ credential: applicationDefault(), projectId: project });
-  return { db: getFirestore(app), auth: getAuth(app), bucket: getStorage(app).bucket(bucketName) };
+  const emulator = adminServicesAreEmulated(project);
+  const app = initializeApp(emulator ? { projectId: project } : { credential: applicationDefault(), projectId: project });
+  return { db: getFirestore(app), auth: getAuth(app), bucket: getStorage(app).bucket(bucketName), emulator };
 };
 
 /**

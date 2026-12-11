@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import Module, { createRequire } from 'node:module';
 import test from 'node:test';
 
 import { syncPathAdminRuntime, vendorDrift, vendoredFilePairs } from '../../scripts/sync-path-admin-runtime.mjs';
-import { authorizeRootAdmin, ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { ADMIN_ONLY_OPERATIONS, authorizeRootAdmin, ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
@@ -116,17 +116,116 @@ test('path-admin defines only new V2 names, so it can take nothing from the defa
     .forEach((name) => assert.equal(defaultExports.has(name), true, `${name} must not be removed`));
 });
 
-test('every path-admin callable is gated on the root administrator', () => {
-  const handlers = entrySource.split(/^exports\./m).slice(1);
-  assert.equal(handlers.length, 4);
-  handlers.forEach((handler) => {
-    const name = handler.slice(0, handler.indexOf(' '));
-    assert.match(handler, /authorization\(\)\.requireRootAdmin\(request\)/, `${name} must require the root administrator`);
+// Each callable, RUN: it refuses everyone but the root administrator before it
+// reads or calls anything, and lets the administrator through. Everything the
+// entry and its handlers require from outside this repository's own source is
+// stood in for, so the test needs no installed packages (CI's platform shards
+// install none for functions-path-admin): the Firebase SDK (onCall,
+// HttpsError, options, the app) by minimal stand-ins, and what a handler
+// reaches (the release engine, its store, the database) by recorders that note
+// every property read and call. A gate that is missing, commented out, not
+// awaited, placed after a read, or that refuses no one is seen by what it did,
+// not by how its text reads. lib/authorization.js and lib/runtime.js are the
+// real ones.
+const PATH_ADMIN_CALLABLES = ['getCoursePathReleaseJobV2', 'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2'];
+const PATH_ADMIN_DIR = path.dirname(require.resolve('../../functions-path-admin/index.js'));
+const loadPathAdminWithRecorders = () => {
+  const touched = [];
+  const recorder = (label) => new Proxy(function recorded() {}, {
+    get: (target, key) => {
+      if (key === 'then') return undefined;
+      touched.push(`${label}.${String(key)}`);
+      return recorder(`${label}.${String(key)}`);
+    },
+    apply: () => {
+      touched.push(`${label}()`);
+      return recorder(`${label}()`);
+    },
   });
+  class HttpsError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  }
+  const onCall = (optionsOrHandler, maybeHandler) => {
+    const handler = typeof optionsOrHandler === 'function' ? optionsOrHandler : maybeHandler;
+    const callable = (request) => handler(request);
+    callable.run = (request) => handler(request);
+    return callable;
+  };
+  const standIns = {
+    'firebase-functions/v2/https': { onCall, HttpsError },
+    'firebase-functions/v2/options': { setGlobalOptions: () => {} },
+    'firebase-admin/app': { initializeApp: () => ({}), getApps: () => [] },
+    'firebase-admin/firestore': { getFirestore: () => { touched.push('getFirestore()'); return recorder('db'); } },
+    './lib/releaseService': recorder('releaseService'),
+    './lib/releaseStore': recorder('releaseStore'),
+  };
+  // Answered for files under functions-path-admin only, without resolving them from disk.
+  const load = Module._load;
+  Module._load = function loadWithStandIns(request, parent, ...rest) {
+    if (Object.hasOwn(standIns, request) && parent?.filename?.startsWith(`${PATH_ADMIN_DIR}${path.sep}`)) return standIns[request];
+    return Reflect.apply(load, this, [request, parent, ...rest]);
+  };
+  // This codebase's own modules load afresh, against the stand-ins, and are put back after.
+  const own = Object.keys(require.cache).filter((file) => file.startsWith(`${PATH_ADMIN_DIR}${path.sep}`) && !file.includes(`${path.sep}node_modules${path.sep}`));
+  const saved = new Map(own.map((file) => [file, require.cache[file]]));
+  own.forEach((file) => delete require.cache[file]);
+  const restore = () => {
+    Module._load = load;
+    Object.keys(require.cache)
+      .filter((file) => file.startsWith(`${PATH_ADMIN_DIR}${path.sep}`) && !file.includes(`${path.sep}node_modules${path.sep}`))
+      .forEach((file) => delete require.cache[file]);
+    for (const [file, module] of saved) require.cache[file] = module;
+  };
+  try {
+    return { callables: require(path.join(PATH_ADMIN_DIR, 'index.js')), touched, restore };
+  } catch (error) {
+    restore();
+    throw error;
+  }
+};
 
+test('every path-admin callable refuses everyone but the root administrator, before it reads anything, and lets the administrator through', async () => {
+  const { callables, touched, restore } = loadPathAdminWithRecorders();
+  try {
+    assert.deepEqual(Object.keys(callables).sort(), PATH_ADMIN_CALLABLES);
+    // One list of what only the administrator may do, across both codebases.
+    PATH_ADMIN_CALLABLES.forEach((name) => assert.ok(ADMIN_ONLY_OPERATIONS.includes(name), `${name} is in ADMIN_ONLY_OPERATIONS`));
+
+    const signedIn = (token) => ({ auth: { uid: 'uid', token } });
+    const refused = {
+      'signed out': [{ auth: null }, 'unauthenticated'],
+      student: [signedIn({ role: 'student', studentId: '1500102' }), 'permission-denied'],
+      teacher: [signedIn({ role: 'teacher', email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
+      'an administrator who is not the root administrator': [signedIn({ role: 'teacher', admin: true, email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
+      "the root administrator's address, unverified": [signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: false }), 'permission-denied'],
+    };
+    const data = { jobId: 'job-1', chunkSize: 10, browserManifest: { releaseId: 'r1', contentHash: 'h1' } };
+    for (const name of PATH_ADMIN_CALLABLES) {
+      for (const [who, [caller, code]] of Object.entries(refused)) {
+        touched.length = 0;
+        // eslint-disable-next-line no-await-in-loop
+        await assert.rejects(callables[name].run({ ...caller, data }), (error) => error.code === code, `${name} refuses ${who} (${code})`);
+        assert.deepEqual(touched, [], `${name} reads and calls nothing before it refuses ${who}`);
+      }
+
+      // The root administrator gets through to the release engine or its store.
+      touched.length = 0;
+      const admin = signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true });
+      // eslint-disable-next-line no-await-in-loop
+      const outcome = await callables[name].run({ ...admin, data }).then(() => null, (error) => error);
+      assert.ok(!['unauthenticated', 'permission-denied'].includes(outcome?.code), `${name} lets the root administrator through`);
+      assert.ok(touched.length > 0, `${name} reaches the release engine or its store for the root administrator`);
+    }
+  } finally {
+    restore();
+  }
+
+  // The gate is the shared decision function the mature backend uses, not a
+  // second copy of the rule.
   const authorizationSource = read('functions-path-admin/lib/authorization.js');
-  // The same shared decision function the mature backend uses, not a second
-  // copy of the rule.
   assert.match(authorizationSource, /rolePolicy\.authorizeRootAdmin\(auth, \{ rootAdminEmail: ROOT_ADMIN_EMAIL \}\)/);
   assert.match(authorizationSource, /shared\/rolePolicyIdentity\.cjs/);
   assert.match(authorizationSource, /token\.email_verified === false/);

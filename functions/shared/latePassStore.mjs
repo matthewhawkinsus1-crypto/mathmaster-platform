@@ -448,7 +448,7 @@ export async function spendLatePass(db, {
       transaction.get(db.collection('classes').doc(classId)),
       transaction.get(db.collection(LATE_PASS_POLICIES_COLLECTION).doc(classId)),
       transaction.get(db.collection('teamsSyncClasses').doc(classId)),
-      transaction.get(sharedSettingsDocs(db).ref('gradingPeriods')),
+      sharedSettingsDocs(db).txGet(transaction, 'gradingPeriods'),
       transaction.get(gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentKey.replace(/\//g, '_'))),
       transaction.get(db.collection('platformFlags').doc(OVERRIDE_STORAGE_FLAG)),
       transaction.get(db.collection(REWARD_GRANTS_COLLECTION)

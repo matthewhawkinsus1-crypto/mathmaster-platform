@@ -19,7 +19,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
@@ -36,7 +37,12 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }));
 const records = functionsRequire('./lib/districtRecords.js');
 
 const profileOf = (id) => buildDistrictProfile(id, { name: `Records Test ${id}`, shortName: id, state: 'TX' });
-const write = (id, options = {}) => writeDistrictRecord({ db, profile: profileOf(id), options, execute: true });
+// A record of another district is written only with the current district complete (gap 8): this database holds no
+// district's records, so a report counted on it now says so.
+const write = async (id, options = {}) => writeDistrictRecord({
+  db, profile: profileOf(id), options, execute: true, project: PROJECT,
+  completeness: await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT }),
+});
 
 const DISTRICTS = {
   'records-active-b': { status: 'active' },

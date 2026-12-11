@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { appFactorySeam, appFactorySource, appHookSource, appSurfaceSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -135,9 +135,10 @@ test('Classroom point values are scaled from MathMaster percent when max points 
 
 test('Google progress checkpoints stay draft-only until MathMaster intentionally releases the grade', () => {
   const src = read('functions/lib/classroom.js');
-  const start = src.indexOf('async function patchGrade(');
-  const end = src.indexOf('async function listTopics', start);
-  const patch = src.slice(start, end);
+  // Patching the grade, and returning the submission after it: the two declarations, by name.
+  const patchAndReturn = topLevelDeclarationsBetween(src, 'function patchGrade', 'function returnSubmission');
+  assert.deepEqual(patchAndReturn.map(({ name }) => name), ['function patchGrade', 'function returnSubmission']);
+  const patch = patchAndReturn.map(({ text }) => text).join('\n');
   assert.match(patch, /assignToStudent = true/);
   assert.match(patch, /updateMask: assignToStudent \? "assignedGrade,draftGrade" : "draftGrade"/);
   assert.match(patch, /if \(assignToStudent\) requestBody\.assignedGrade = grade/);

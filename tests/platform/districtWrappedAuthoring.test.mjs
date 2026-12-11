@@ -88,12 +88,19 @@ test('authoringFunctions: the thirteen callables, wrapped, behave exactly as bef
     assignmentAiSelfTest: { 'a probe': 'U P P P P P P A A' },
     commitFullAssignmentRepair: { 'the Library item': 'U P P P P P P F P', 'no assignment': 'U P P P P P P I I' },
     createAssignmentContentVersion: { 'the class copy': 'U P P P P P P F P', 'no assignment': 'U P P P P P P I I' },
-    previewAssignmentContentUpgrade: { 'to the newer release': 'U P P F F F P F F', 'no target': 'I I I I I I I I I' },
-    commitAssignmentContentUpgrade: { 'a stale plan': 'U P P F P F P F P', 'no plan': 'I I I I I I I I I' },
-    previewRecoveryContentUpgrade: { 'the class copy': 'U P P A A A P A A', 'no assignment': 'I I I I I I I I I' },
-    commitRecoveryContentUpgrade: { 'a stale plan': 'U P P A P A P A P', 'no plan': 'I I I I I I I I I' },
-    previewTeacherQuestionRepair: { 'a replacement the plan refuses': 'U P P V V V P V V', 'no revision': 'I I I I I I I I I' },
-    commitTeacherQuestionRepair: { 'a stale plan': 'U P P F P F P F P', 'no plan': 'I I I I I I I I I' },
+    // The role check runs before anything is read (the lead, 2026-12-11): a request missing its ids is refused to
+    // the signed-out caller (U) and the students (P) before it is found incomplete; a teacher still gets I.
+    previewAssignmentContentUpgrade: { 'to the newer release': 'U P P F F F P F F', 'no target': 'U P P I I I I I I' },
+    // As above: no plan was I to everyone; now U signed out and P to the students.
+    commitAssignmentContentUpgrade: { 'a stale plan': 'U P P F P F P F P', 'no plan': 'U P P I I I I I I' },
+    // As above: no assignment was I to everyone; now U signed out and P to the students.
+    previewRecoveryContentUpgrade: { 'the class copy': 'U P P A A A P A A', 'no assignment': 'U P P I I I I I I' },
+    // As above: no plan was I to everyone; now U signed out and P to the students.
+    commitRecoveryContentUpgrade: { 'a stale plan': 'U P P A P A P A P', 'no plan': 'U P P I I I I I I' },
+    // As above: no revision was I to everyone; now U signed out and P to the students.
+    previewTeacherQuestionRepair: { 'a replacement the plan refuses': 'U P P V V V P V V', 'no revision': 'U P P I I I I I I' },
+    // As above: no plan was I to everyone; now U signed out and P to the students.
+    commitTeacherQuestionRepair: { 'a stale plan': 'U P P F P F P F P', 'no plan': 'U P P I I I I I I' },
     getAssignmentEvidenceSummary: { 'the class copy': 'U P P A A A P A A', 'a missing one': 'U P P N N N N N N' },
     manageAssignmentLifecycle: { archive: 'U P P A A A P A A', 'an unknown action': 'U P P I I I P I I' },
   };

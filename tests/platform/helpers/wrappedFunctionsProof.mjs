@@ -157,7 +157,7 @@ export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntri
 export const stateAfter = async (spec, name, request, seed) => {
   let database = null;
   const ran = await runOnce(modulesOf(spec).wrapped, name, request, {
-    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null,
+    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {},
   });
   // The state as stored (dates kept), for the next step to start from.
   return { outcome: ran.outcome, seed: database.snapshot() };

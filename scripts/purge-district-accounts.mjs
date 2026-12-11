@@ -55,6 +55,7 @@ try {
   const project = args.values['--project'] ?? '';
   const bucketName = args.values['--bucket'] ?? '';
   const opened = execute ? openAdminServices(project, bucketName) : { db: null, auth: null, bucket: null };
+  if (opened.emulator) console.log('Using the Auth, Firestore and Storage EMULATORS, not a real project.');
   const result = await purgeDistrictAccounts({
     ...opened, bucketName, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), confirmAccountsAndFiles: args.flags.has('--delete-sign-in-accounts-and-files'),

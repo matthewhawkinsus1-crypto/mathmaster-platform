@@ -588,6 +588,9 @@ function contentUpgradePreviewPayload(plan, affectedStudentCount, recovery = nul
 }
 
 exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssignmentContentUpgrade", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const targetAssignmentId = String(request.data?.targetAssignmentId || "").trim();
 
@@ -672,6 +675,9 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
 }));
 
 exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssignmentContentUpgrade", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const targetAssignmentId = String(request.data?.targetAssignmentId || "").trim();
@@ -1031,6 +1037,9 @@ function requireRecoveryUpgradeAssignment(snapshot) {
 }
 
 exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecoveryContentUpgrade", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "Choose the assignment to prepare Recovery for.");
   try {
@@ -1060,6 +1069,9 @@ exports.previewRecoveryContentUpgrade = onCall(withCallerDistrict("previewRecove
 }));
 
 exports.commitRecoveryContentUpgrade = onCall(withCallerDistrict("commitRecoveryContentUpgrade", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const expectedPlanHash = String(request.data?.expectedPlanHash || "").trim();
@@ -1231,6 +1243,9 @@ function teacherQuestionRepairPreviewPayload(plan, affectedStudentCount) {
 }
 
 exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacherQuestionRepair", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const baseRevision = Number(request.data?.baseRevision);
   const replacements = Array.isArray(request.data?.replacements) ? request.data.replacements : [];
@@ -1287,6 +1302,9 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
 }));
 
 exports.commitTeacherQuestionRepair = onCall(withCallerDistrict("commitTeacherQuestionRepair", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const baseRevision = Number(request.data?.baseRevision);
