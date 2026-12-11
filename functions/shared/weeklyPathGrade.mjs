@@ -107,6 +107,15 @@ export const shiftWeekKey = (weekKey, weeks = 0, weekStartsOn = 1) => (
 );
 
 /**
+ * The week that has most recently CLOSED at instant `now`: the week before the
+ * one `now` is in, on every day of the week. (Not "three days ago": that is the
+ * closed week only on Monday to Wednesday; from Thursday it is the open week.)
+ */
+export const closedWeekKeyFor = (now = Date.now(), weekStartsOn = 1, options = {}) => (
+  shiftWeekKey(weekKeyFor(now, weekStartsOn, options), -1, weekStartsOn)
+);
+
+/**
  * The grading policy.
  *
  * WHY IT LEANS THIS FAR TOWARD COMPLETION. Adaptive practice exists to find out
