@@ -1,8 +1,8 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "e787e5ea",
- "base": "f1d410d1",
+ "head": "68d3037c",
+ "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
    {
@@ -90,12 +90,6 @@
     "what": "createCustomToken via mintSignInToken (claims unchanged when off)"
    },
    {
-    "key": "82fb80cb15aaf185",
-    "at": "+1201",
-    "box": "b",
-    "what": "courseProfiles read via getSharedSetting"
-   },
-   {
     "key": "7ab90c52bbd7c9ac",
     "at": "+2046",
     "box": "b",
@@ -106,6 +100,24 @@
     "at": "+2085",
     "box": "b",
     "what": "setAssignmentRepairerAccess passes staff record"
+   },
+   {
+    "key": "415608d3f360c41e",
+    "at": "+1201,3",
+    "box": "b",
+    "what": "migrateClassesFromPeriods: courseProfiles via getSharedSetting; roster read also selects `district` (none carries one: stampNewWrites off)"
+   },
+   {
+    "key": "13b764d0398053d0",
+    "at": "+1205",
+    "box": "b",
+    "what": "rosterById map, used only to hand each roster record to the stamp"
+   },
+   {
+    "key": "d75784c457987a29",
+    "at": "+1237",
+    "box": "b",
+    "what": "each roster update hands its stored record to the stamp (writes nothing while stampNewWrites is off)"
    }
   ],
   "functions/authoringFunctions.js": [
@@ -844,16 +856,34 @@
     "what": "legacy migration writes storedTokens"
    },
    {
-    "key": "040b954d357feefe",
-    "at": "+233",
-    "box": "b",
-    "what": "getStoredTokens returns through readStoredTokens"
-   },
-   {
     "key": "902ccbe9861fd13e",
     "at": "+692,2",
     "box": "b",
     "what": "exports the switch and configureTokenSealing"
+   },
+   {
+    "key": "54500bc24c6984ab",
+    "at": "+190",
+    "box": "b",
+    "what": "migrateLegacyTokensToTeacher takes the stored integration, handed only to the stamp"
+   },
+   {
+    "key": "0b450eee8cad15fb",
+    "at": "+233,2",
+    "box": "b",
+    "what": "getStoredTokens returns through readStoredTokens (plain passes through) and hands its snapshot to the migration, for the stamp"
+   },
+   {
+    "key": "9588c3171b9b75a2",
+    "at": "+237",
+    "box": "b",
+    "what": "markConnectionProblem takes the stored integration, handed only to the stamp"
+   },
+   {
+    "key": "21cf6a5e5f0e48b3",
+    "at": "+334",
+    "box": "b",
+    "what": "getConnectionHealth passes the integration it already read to markConnectionProblem, for the stamp"
    }
   ],
   "functions/lib/disciplineFormBatch.js": [
@@ -1172,6 +1202,14 @@
     "what": "classPassFacts reads gradingPeriods through the accessor"
    }
   ],
+  "functions/lib/outsideIdStore.js": [
+   {
+    "key": "a0a7272eaeada1b3",
+    "at": "+1,212 (added)",
+    "box": "b",
+    "what": "outside-ids store: loaded by nothing; OUTSIDE_ID_SWITCHES.lookup false; outsideIdStore.test.mjs"
+   }
+  ],
   "functions/lib/sharedSettings.js": [
    {
     "key": "54705aad257f5a43",
@@ -1316,12 +1354,6 @@
     "what": "setWeeklyPathClassroomSync: same gate"
    },
    {
-    "key": "7327ea06887b9e96",
-    "at": "+1702,15",
-    "box": "d",
-    "what": "adds closedWeeklyPathWeekKey (one definition of the just-closed week)"
-   },
-   {
     "key": "e928fa17cb2ca84f",
     "at": "+1743",
     "box": "d",
@@ -1380,6 +1412,12 @@
     "at": "+2516",
     "box": "b",
     "what": "issueNextQuestion reads courseProfiles via getSharedSetting"
+   },
+   {
+    "key": "b24a236090d83d45",
+    "at": "+1702,16",
+    "box": "d",
+    "what": "closedWeeklyPathWeekKey: the week before the current one on any day (decision 38; was the open week from Thursday)"
    }
   ],
   "functions/package-lock.json": [
@@ -2290,6 +2328,14 @@
     "what": "AES-GCM seal/open for teachers' Google tokens"
    }
   ],
+  "functions/shared/weeklyPathGrade.mjs": [
+   {
+    "key": "194788f04e790477",
+    "at": "+109,9",
+    "box": "d",
+    "what": "closedWeekKeyFor: the week that has most recently closed (decision 38)"
+   }
+  ],
   "functions/testCycleFunctions.js": [
    {
     "key": "03a1250ec32db621",
@@ -2496,6 +2542,40 @@
     "at": "+531",
     "box": "d",
     "what": "visually hidden \"Actions\" header"
+   }
+  ],
+  "src/GraphDisplay.jsx": [
+   {
+    "key": "dc81051f6188a0a9",
+    "at": "+621,0",
+    "box": "a",
+    "what": "x-axis numbers no longer drawn before the curves (decision 50, B)"
+   },
+   {
+    "key": "107754ce71d78d56",
+    "at": "+630,0",
+    "box": "a",
+    "what": "y-axis numbers no longer drawn before the curves (decision 50, B)"
+   },
+   {
+    "key": "9d1e3bbfadc99403",
+    "at": "+652,14",
+    "box": "a",
+    "what": "axis numbers drawn after the axes; the 0 moves into the corner where the axes cross (decision 50, B)"
+   }
+  ],
+  "src/InteractiveGraphWorkspace.jsx": [
+   {
+    "key": "40ddd0da06f3beaf",
+    "at": "+1761,2",
+    "box": "a",
+    "what": "grid lines without their numbers (numbers move after the axes) (decision 50, C)"
+   },
+   {
+    "key": "dda0f3592dcf4dab",
+    "at": "+1764,7",
+    "box": "a",
+    "what": "axis numbers drawn after the axes; the 0 moves into the corner (decision 50, C)"
    }
   ],
   "src/LoginScreen.css": [
@@ -3928,6 +4008,32 @@
     "at": "+67",
     "box": "a",
     "what": "value colours mapped through planeColor in dark theme"
+   }
+  ],
+  "src/tools/shared/CoordinatePlane.jsx": [
+   {
+    "key": "b68951e376e4a79a",
+    "at": "+1039,0",
+    "box": "a",
+    "what": "origin 0 no longer drawn under the curves (decision 50, A)"
+   },
+   {
+    "key": "b98df0b592904896",
+    "at": "+1041",
+    "box": "a",
+    "what": "x tick marks without their numbers (numbers move after the curves) (decision 50, A)"
+   },
+   {
+    "key": "7b42f966131f49a6",
+    "at": "+1044",
+    "box": "a",
+    "what": "y tick marks without their numbers (numbers move after the curves) (decision 50, A)"
+   },
+   {
+    "key": "4e7d7d14bc6dd4bf",
+    "at": "+1094,14",
+    "box": "a",
+    "what": "axis numbers drawn after the curves, with an edge in the board colour (decision 50, A)"
    }
   ],
   "src/ui/escapeAsksFirst.js": [
