@@ -386,6 +386,13 @@ Continued by a successor session (2026-12-10).
 
     **Next, once the rehearsal lane's `scopeJobWalks` key and empty-list error are on the spine:** the scoped walks, worst crossing first, one job per commit. Each turns round its own row, and each index goes into `firestore.indexes.json` with its job and into the report for the release ledger.
 
+34. **Scoped walks, the first two** (on the rehearsal lane's `dad0dc0d4`, merged: `scopeJobWalks` off, `jobWalksReadiness`, the empty-list error).
+    - **The helper:** `functions/lib/jobWalkScope.js`. `jobWalkDistrict()` gives the pass's district when `scopeJobWalks` is on and null when it is off; a scoped walk outside a pass is refused. `withDistrictField(fields)` adds `district` to a selection only when scoped. It has its own test.
+    - **`queueClassroomGradeCheckpoints`.** The link scan gains `["district", pass]`, and its masked reads name `district` when scoped: the links' fields, the assignments' field mask, and the audience's id-only grades read. Scoped row: each pass reads 3 and writes 2 of its own district, and nothing of the other. **Index:** equalities with document-id order, expected served without a composite (to confirm on a real project before the switch goes on). The scan's text pin in `classroomProgressGradePassback.test.mjs` now admits exactly the scoped form.
+    - **`retryLiveChallengeAchievementJobs`.** Its three walks (match effects, achievement jobs, recovery rooms) each gain a district `where`. Scoped row: each pass reads 7 and writes 4 of its own district, nothing of the other, and neither pass fails; with stamping on, both failed before. **Indexes:** none (equalities and an `in`).
+    - **Mutations, each red:** job 1's filter removed; job 2's match walk unscoped; job 2's room walk unscoped. Both jobs' `shipped` and `twoDistricts` rows are unmoved.
+    - **For the release ledger, indexes so far:** none.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
