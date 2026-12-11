@@ -54,6 +54,10 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodsPerDay, DEFAULT_PERIODS.length);
   // The district's words default to none, and a term to what the platform's own screens call one.
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.termName, 'marking period');
+  // A class period is a "period" ("Period 3", classModel.mjs's DEFAULT_PERIODS); a district may name it otherwise.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodName, 'period');
+  assert.ok(DEFAULT_PERIODS.every((label) => label.toLowerCase().startsWith(`${PLATFORM_DEFAULT_PROFILE.settings.periodName} `)));
+  assert.deepEqual(problemsOf({ settings: { periodName: 'block' } }), []);
   assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
   assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
   assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district keeps the platform\'s time zone');
@@ -139,6 +143,9 @@ test('each field is checked for what it is', () => {
     [{ settings: { termName: '' } }, /termName must be text of 1 to 40 characters/],
     [{ settings: { termName: 6 } }, /termName must be text/],
     [{ settings: { termName: 'x'.repeat(41) } }, /termName must be text/],
+    [{ settings: { periodName: '' } }, /periodName must be text of 1 to 40 characters/],
+    [{ settings: { periodName: 3 } }, /periodName must be text/],
+    [{ settings: { periodName: 'x'.repeat(41) } }, /periodName must be text/],
     [{ shortName: 7 }, /shortName must be text/],
     [{ shortName: 'x'.repeat(41) }, /shortName must be text of at most 40/],
     [{ gradebook: { adapter: 'some-sis', name: 9 } }, /gradebook\.name must be text/],

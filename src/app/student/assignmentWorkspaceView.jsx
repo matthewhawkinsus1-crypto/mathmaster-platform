@@ -51,6 +51,7 @@ import { NO_RECORDS } from './noRecords.js';
 import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+import { districtSetting } from '../../platform/district/districtSettings.js';
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -1057,7 +1058,7 @@ export function createAssignmentWorkspaceView(
                       ? CLOSED_WORK.gradeLabel
                       : 'Grade so far'}
                 </div>
-                <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900, color: assignmentFeedbackHeld ? 'var(--mm-primary-text)' : recordedGrade >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>
+                <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900, color: assignmentFeedbackHeld ? 'var(--mm-primary-text)' : recordedGrade >= districtSetting('passingScore') ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>
                   {preview ? `${progress.correct}/${progress.total}` : assignmentFeedbackHeld ? 'Awaiting teacher release' : `${recordedGrade}%`}
                 </div>
                 {/* Only a grade the student can actually see in Classroom, in
