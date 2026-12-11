@@ -127,7 +127,19 @@ export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now 
   try {
     result = await writeDistrictRecord({ ...write, execute: true, now });
   } catch (error) {
-    save({ status: 'not written', finishedAt: now().toISOString(), why: error.message });
+    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5): the two documents are read again.
+    // Both exactly what was to be written: "written"; not readable: "unknown"; otherwise "not written".
+    let status = 'not written';
+    try {
+      const writes = districtRecordWrites(write.profile, write.options ?? {});
+      const found = await Promise.all(writes.map((entry) => write.db.doc(entry.path).get()));
+      if (found.every((snapshot, index) => snapshot.exists && JSON.stringify(snapshot.data()) === JSON.stringify(writes[index].data))) status = 'written';
+    } catch {
+      status = 'not written';
+    }
+    save({ status, finishedAt: now().toISOString(), why: error.message });
+    if (status === 'written') throw new RecordWrittenButReceiptFailed(`The record WAS written: the write answered "${error.message}", and reading it again shows both documents. The receipt says "written".`);
+    if (status === 'unknown') throw new RecordWrittenButReceiptFailed(`It is NOT KNOWN whether the record was written: the write answered "${error.message}", and it could not be read again. The receipt says "unknown". Run the dry run before anything else.`);
     throw error;
   }
   try {
