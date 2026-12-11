@@ -131,14 +131,15 @@ test('the script\'s refusals, before anything is opened', () => {
   const fingerprint = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-never-opened']).stdout)[1];
   // A plan made for another project is refused (finding 12).
   const elsewhere = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-elsewhere']).stdout)[1];
-  const wrongProject = script(['--profile', FIXTURE, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', elsewhere]);
+  const keys = ['--operator', 'Pat Operator', '--out', path.join(work, 'receipt-never-written')];
+  const wrongProject = script(['--profile', FIXTURE, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', elsewhere, ...keys]);
   assert.equal(wrongProject.status, 1);
   assert.match(wrongProject.stderr, /--plan does not match what would be written now/);
   const none = script(['--profile', FIXTURE, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened']);
   assert.equal(none.status, 2);
   assert.match(none.stderr, /--execute needs --plan <fingerprint>, the one the dry run printed\.[\s\S]*Nothing was read or written\./);
   const changed = fileWith('changed.json', { ...SOUND, name: 'Made Up ISD, renamed' });
-  const old = script(['--profile', changed, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', fingerprint]);
+  const old = script(['--profile', changed, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', fingerprint, ...keys]);
   assert.equal(old.status, 1);
   assert.match(old.stderr, /--plan does not match what would be written now: the file or the aliases changed since the dry run\. Run the dry run again and read it\. Nothing was read or written\.[\s\S]*INERT/);
 });
@@ -161,6 +162,7 @@ test('the program\'s own list: the dry run prints its plan fingerprint too (audi
 });
 
 test('the program\'s own list: --execute needs the project twice and the dry run\'s plan; an unknown argument is refused; nothing is opened', () => {
+  const keys = ['--operator', 'Pat Operator', '--out', path.join(work, 'receipt-never-written')];
   const plan = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--project', 'demo-never-opened']).stdout)[1];
   const cases = [
     [['--exectue', '--project', 'demo-never-opened'], 2, /Unknown argument "--exectue"/],
@@ -168,8 +170,13 @@ test('the program\'s own list: --execute needs the project twice and the dry run
     [['--execute', '--project', 'demo-never-opened', '--plan', plan], 2, /--execute needs --confirm-project <project-id>, the same project typed a second time\./],
     [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-openex', '--plan', plan], 2, /--execute needs --confirm-project/],
     [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened'], 2, /--execute needs --plan <fingerprint>/],
-    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', '0000000000000000'], 1, /--plan does not match what would be written now: the district, its profile or the aliases changed since the dry run/],
-    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--alias', 'added-later'], 1, /--plan does not match/],
+    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', '0000000000000000', ...keys], 1, /--plan does not match what would be written now: the district, its profile or the aliases changed since the dry run/],
+    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--alias', 'added-later', ...keys], 1, /--plan does not match/],
+    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--out', path.join(work, 'receipt-x')], 2, /--execute needs --operator "<your full name>": the receipt says by whom\./],
+    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--operator', 'Pat'], 2, /--execute needs --out <new-directory> for the receipt\./],
+    [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--operator', 'Pat', '--out', 'inside-the-repository'], 2, /is inside the repository/],
+    [['--operator', 'Pat'], 2, /--operator means nothing without --execute/],
+    [['--district', 'no-such-district'], 2, /No district profile for "no-such-district"\. The program's own list does not have it/],
     [['--plan', plan, '--confirm-project', 'x'], 2, /--confirm-project, --plan mean nothing without --execute/],
     [['--district', 'a', '--district', 'b'], 2, /--district was given twice/],
   ];
@@ -179,4 +186,6 @@ test('the program\'s own list: --execute needs the project twice and the dry run
     assert.match(run.stderr, refusal, args.join(' '));
     assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${args.join(' ')}: nothing was opened`);
   }
+  // The lead's N4: an unknown district is a plain sentence, never a stack.
+  assert.doesNotMatch(script(['--district', 'no-such-district']).stderr, /^\s+at |DistrictProfileError|file:\/\//m);
 });

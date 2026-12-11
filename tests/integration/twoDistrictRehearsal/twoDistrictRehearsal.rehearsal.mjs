@@ -300,17 +300,23 @@ test('2a. runbook step 12: the district\'s record, dry run then --execute with t
     assert.equal(short.status, 2, short.stdout);
     assert.match(short.stderr, refusal);
   }
-  const wrongPlan = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', '0000000000000000']);
+  const recordKeys = () => ['--operator', 'Rehearsal Operator', '--out', newOut('record-receipt')];
+  const wrongPlan = tool('scripts/write-district-record.mjs', [...recordKeys(), '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', '0000000000000000']);
   assert.equal(wrongPlan.status, 1, wrongPlan.stdout);
   assert.match(wrongPlan.stderr, /--plan does not match what would be written now/);
   assert.equal(await data(`districts/${A}`), null, 'none of them wrote anything');
 
-  const run = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan]);
+  const runOut = newOut('record-receipt');
+  const run = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan, '--operator', 'Rehearsal Operator', '--out', runOut]);
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(JSON.parse(run.stdout).outcome, 'written');
+  assert.equal(JSON.parse(run.stdout.slice(0, run.stdout.indexOf('\n\nReceipt: '))).outcome, 'written');
+  // The receipt (the lead's addition to finding 8): who, which project, district and plan, and the outcome.
+  const receipt = JSON.parse(fs.readFileSync(path.join(runOut, 'district-record-receipt.json'), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.project, receipt.district, receipt.plan], ['written', PROJECT, A, plan]);
+  assert.match(receipt.operator, /^Rehearsal Operator/);
   assert.deepEqual(await data(`districts/${A}`), printed.writes[0].data, 'the record is the dry run\'s, exactly');
-  const again = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan]);
-  assert.equal(JSON.parse(again.stdout).outcome, 'unchanged');
+  const again = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan, ...recordKeys()]);
+  assert.equal(JSON.parse(again.stdout.slice(0, again.stdout.indexOf('\n\nReceipt: '))).outcome, 'unchanged');
 
   assert.deepEqual(visibleClasses(await S.teacherA.call('listClasses', {})), S.classesToday, 'the teacher\'s class list is as it was');
   saw('2a record', { dryRun: 'printed, wrote nothing', execute: 'written', secondRun: 'unchanged', teacherView: 'unchanged' });
@@ -469,7 +475,8 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   assert.equal(dry.status, 0, dry.stderr);
   const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
   assert.match(dry.stdout, /INERT[\s\S]*knownDistrictsFromRecords/);
-  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint, ...extra]);
+  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint,
+    '--operator', 'Rehearsal Operator', '--out', newOut('record-b-receipt'), ...extra]);
 
   // Gap 8, closed: B's record is refused while A is not complete.
   const refused = writeB();

@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { DISTRICT_FROM_FILE_NOTE } from '../../../scripts/lib/districtProfileFile.mjs';
-import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+import { RECORD_RECEIPT_FILE, RecordWrittenButReceiptFailed, districtRecordWrites, writeDistrictRecord, writeDistrictRecordWithReceipt } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -137,7 +137,12 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
   // Other districts have records here: the current one's completeness report, counted now (gap 8).
   const completenessFile = path.join(work, 'completeness.json');
   fs.writeFileSync(completenessFile, JSON.stringify(await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT })));
-  const execute = (extra) => script(['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--completeness', completenessFile, ...extra]);
+  let receipts = 0;
+  const execute = (extra) => {
+    const out = path.join(work, `receipt-${receipts += 1}`);
+    return { ...script(['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--completeness', completenessFile,
+      '--operator', 'Test Operator', '--out', out, ...extra]), out };
+  };
 
   // A file changed after its dry run: the old fingerprint is refused, and nothing is written.
   fs.writeFileSync(profileFile, JSON.stringify({ ...sound, name: `${sound.name}, changed` }));
@@ -150,8 +155,12 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
   // With the dry run's fingerprint: written, exactly the documents its profile makes; and the tool says it is inert.
   const written = execute(['--plan', fingerprint]);
   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
-  assert.equal(JSON.parse(written.stdout.slice(0, written.stdout.indexOf('\n\nNOTE'))).outcome, 'written');
+  assert.equal(JSON.parse(written.stdout.slice(0, written.stdout.indexOf('\n\nReceipt: '))).outcome, 'written');
   assert.ok(written.stdout.includes(DISTRICT_FROM_FILE_NOTE));
+  // The tool's receipt: the outcome, the plan, by whom.
+  const receipt = JSON.parse(fs.readFileSync(path.join(written.out, RECORD_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.project, receipt.plan, receipt.fromFile], ['written', PROJECT, fingerprint, true]);
+  assert.match(receipt.operator, /^Test Operator \(/);
   const { id, ...overrides } = sound;
   for (const { path: docPath, data } of districtRecordWrites(buildDistrictProfile(id, overrides))) {
     // eslint-disable-next-line no-await-in-loop
@@ -162,9 +171,70 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
   // Again: unchanged.
   const again = execute(['--plan', fingerprint]);
   assert.equal(again.status, 0, again.stderr);
-  assert.equal(JSON.parse(again.stdout.slice(0, again.stdout.indexOf('\n\nNOTE'))).outcome, 'unchanged');
+  assert.equal(JSON.parse(again.stdout.slice(0, again.stdout.indexOf('\n\nReceipt: '))).outcome, 'unchanged');
   // The reader lists it; the server's own list does not have it (knownDistrictsFromRecords is not on).
   records.clearDistrictRecordCache();
   assert.equal((await records.districtRecordsFor(db, { ttlMs: 0 }).districtAllowsSignIn(id)).code, 'active');
   assert.throws(() => resolveDistrictProfile({ districtId: id }), /No district profile/);
+});
+
+test('a record write leaves a receipt: pending before the write, then its outcome, or "not written" and why; a failure after the write says so (audit finding 8, with finding 7)', async () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'record-receipts-'));
+  const current = resolveDistrictProfile().id;
+  const completeness = await countAllCollections({ db, district: current, project: PROJECT });
+  const fields = { project: PROJECT, plan: 'p', operator: 'Test Operator', tool: { name: 'test' } };
+  const read = (outDir) => JSON.parse(fs.readFileSync(path.join(outDir, RECORD_RECEIPT_FILE), 'utf8'));
+  const watching = (outDir, after = () => {}) => {
+    const seen = [];
+    const proxy = new Proxy(db, {
+      get(target, property) {
+        if (property === 'batch') {
+          return () => {
+            const batch = target.batch();
+            const commit = batch.commit.bind(batch);
+            batch.commit = async () => {
+              seen.push(read(outDir).status);
+              const answer = await commit();
+              after();
+              return answer;
+            };
+            return batch;
+          };
+        }
+        const value = target[property];
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    return { proxy, seen };
+  };
+  // Written: pending during the write, "written" after; the directory and file are the operator's alone; no person in it.
+  const out = path.join(work, 'written');
+  const { proxy, seen } = watching(out);
+  const written = await writeDistrictRecordWithReceipt({ outDir: out, db: proxy, profile: profileOf('receipt-isd'), project: PROJECT, completeness, fields });
+  assert.equal(written.outcome, 'written');
+  assert.deepEqual(seen, ['pending'], 'the receipt was there, pending, when the write was committed');
+  const receipt = read(out);
+  assert.deepEqual([receipt.kind, receipt.status, receipt.district, receipt.project, receipt.operator, receipt.documents],
+    ['mathmaster-district-record-receipt', 'written', 'receipt-isd', PROJECT, 'Test Operator', ['districts/receipt-isd', 'districts/receipt-isd/settings/policy']]);
+  assert.equal(fs.statSync(path.join(out, RECORD_RECEIPT_FILE)).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(out).mode & 0o777, 0o700);
+  // Again: unchanged.
+  const again = path.join(work, 'again');
+  assert.equal((await writeDistrictRecordWithReceipt({ outDir: again, db, profile: profileOf('receipt-isd'), project: PROJECT, completeness, fields })).outcome, 'unchanged');
+  assert.equal(read(again).status, 'unchanged');
+  // Refused (another district has a record, and no completeness report): "not written", and why.
+  const refused = path.join(work, 'refused');
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: refused, db, profile: profileOf('receipt-other-isd'), project: PROJECT, fields }), /Another district already has a record/);
+  assert.deepEqual([read(refused).status, /No completeness report was given/.test(read(refused).why)], ['not written', true]);
+  assert.equal((await db.doc('districts/receipt-other-isd').get()).exists, false);
+  // Written, then the receipt cannot be completed: the error says it WAS written, and the receipt still says pending.
+  const broken = path.join(work, 'broken');
+  const failing = watching(broken, () => {
+    fs.rmSync(path.join(broken, RECORD_RECEIPT_FILE));
+    fs.mkdirSync(path.join(broken, RECORD_RECEIPT_FILE));
+  });
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: broken, db: failing.proxy, profile: profileOf('receipt-third-isd'), project: PROJECT, completeness, fields }),
+    (error) => error instanceof RecordWrittenButReceiptFailed && /The record was written, but its receipt could not be completed/.test(error.message));
+  assert.equal((await db.doc('districts/receipt-third-isd').get()).exists, true, 'it was written');
+  fs.rmSync(work, { recursive: true, force: true });
 });

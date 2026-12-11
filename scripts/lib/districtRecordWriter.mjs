@@ -28,6 +28,8 @@
 // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
 
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
@@ -91,4 +93,47 @@ export const writeDistrictRecord = async ({
   if (existing.every((data, index) => data !== null && same(data, writes[index].data))) return { executed: true, outcome: 'unchanged', writes: [] };
   const differs = writes.filter((write, index) => !same(existing[index], write.data)).map((write) => write.path);
   throw new Error(`A record is already there and differs from the profile (${differs.join(', ')}). This script never overwrites a district's record.`);
+};
+
+/** The receipt a write leaves in its --out directory. */
+export const RECORD_RECEIPT_FILE = 'district-record-receipt.json';
+export const RECORD_RECEIPT_KIND = 'mathmaster-district-record-receipt';
+
+/** The write was made (or found unchanged); only its receipt could not be completed. */
+export class RecordWrittenButReceiptFailed extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'RecordWrittenButReceiptFailed';
+  }
+}
+
+/**
+ * writeDistrictRecord with a RECEIPT (operator tools safety audit, finding 8,
+ * with finding 7's receipts): written as "pending" before the write (wx, 0600,
+ * in a 0700 directory), then its outcome ("written" or "unchanged"), or "not
+ * written" with the reason, which is passed on. `fields` say who, which
+ * project and plan; the receipt never holds a student or a teacher.
+ */
+export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now = () => new Date(), ...write }) => {
+  const receiptFile = path.join(outDir, RECORD_RECEIPT_FILE);
+  const receipt = {
+    kind: RECORD_RECEIPT_KIND, status: 'pending', ...fields, district: write.profile.id,
+    documents: districtRecordWrites(write.profile, write.options ?? {}).map((entry) => entry.path), startedAt: now().toISOString(), finishedAt: null,
+  };
+  const save = (extra, flag = 'w') => fs.writeFileSync(receiptFile, `${JSON.stringify({ ...receipt, ...extra }, null, 2)}\n`, { flag, mode: 0o600 });
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  save({}, 'wx');
+  let result;
+  try {
+    result = await writeDistrictRecord({ ...write, execute: true, now });
+  } catch (error) {
+    save({ status: 'not written', finishedAt: now().toISOString(), why: error.message });
+    throw error;
+  }
+  try {
+    save({ status: result.outcome, finishedAt: now().toISOString() });
+  } catch (error) {
+    throw new RecordWrittenButReceiptFailed(`The record was ${result.outcome}, but its receipt could not be completed: ${error.message}. The receipt in ${outDir} still says "pending".`);
+  }
+  return { ...result, receiptFile };
 };

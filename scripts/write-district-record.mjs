@@ -6,7 +6,9 @@
  *   node scripts/write-district-record.mjs --district <id> --alias <name>
  *   node scripts/write-district-record.mjs --project <project-id>
  *       # dry run: the two documents and a PLAN FINGERPRINT (over exactly those two documents and the project)
- *   node scripts/write-district-record.mjs --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint>
+ *   node scripts/write-district-record.mjs --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint> \
+ *        --operator "<your full name>" --out <new-directory>
+ *       # writes, and leaves a receipt (pending before the write, then its outcome) in the new directory
  *   node scripts/write-district-record.mjs --district <id> --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint> --completeness <file>
  *       # while ANOTHER district already has a record: only with a completeness
  *       # report for the current district, from this project, under 30 minutes old
@@ -36,14 +38,18 @@
  * Writing the record changes nothing a district sees: nothing reads it yet.
  */
 import fs from 'node:fs';
-import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
+import { DistrictProfileError, resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import {
+  keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion,
+} from './lib/districtDataCli.mjs';
 import { DISTRICT_FROM_FILE_NOTE, profileFilePlanFingerprint, readDistrictProfileFile } from './lib/districtProfileFile.mjs';
-import { districtRecordWrites, recordPlanFingerprint, writeDistrictRecord } from './lib/districtRecordWriter.mjs';
+import {
+  RecordWrittenButReceiptFailed, districtRecordWrites, recordPlanFingerprint, writeDistrictRecord, writeDistrictRecordWithReceipt,
+} from './lib/districtRecordWriter.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute'],
-  values: ['--district', '--profile', '--project', '--confirm-project', '--plan', '--completeness'],
+  values: ['--district', '--profile', '--project', '--confirm-project', '--plan', '--completeness', '--operator', '--out'],
   repeated: ['--alias'],
 });
 const execute = args.flags.has('--execute');
@@ -52,16 +58,22 @@ const project = args.values['--project'] ?? '';
 const profileFile = args.values['--profile'] ?? null;
 const completenessFile = args.values['--completeness'] ?? null;
 const options = { aliases: args.lists['--alias'] };
+const outDir = args.values['--out'] ?? '';
 
 const problems = [...args.problems];
+keepOutputPrivate();
+if (outsideRepositoryProblem(outDir)) problems.push(outsideRepositoryProblem(outDir));
 if (profileFile && districtId) problems.push('Give --profile <file> or --district <id>, not both.');
 if (execute) {
   if (!project) problems.push('--execute needs --project <project-id>, typed out.');
   else if (args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--plan']) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
+  if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>": the receipt says by whom.');
+  if (!outDir) problems.push('--execute needs --out <new-directory> for the receipt.');
+  else if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) problems.push(`--out ${outDir} is not empty: give a new directory, so no receipt is overwritten.`);
 } else {
   // --project is allowed in a dry run (it reads nothing): the plan fingerprint is for that project.
-  const meaningless = ['--confirm-project', '--plan', '--completeness'].filter((flag) => Object.hasOwn(args.values, flag));
+  const meaningless = ['--confirm-project', '--plan', '--completeness', '--operator', '--out'].filter((flag) => Object.hasOwn(args.values, flag));
   if (meaningless.length) problems.push(`${meaningless.join(', ')} mean${meaningless.length === 1 ? 's' : ''} nothing without --execute: a dry run reads nothing.`);
 }
 if (problems.length) {
@@ -89,7 +101,15 @@ if (profileFile) {
   profile = read.profile;
   plan = profileFilePlanFingerprint({ fileFingerprint: read.fingerprint, options, project });
 } else {
-  profile = resolveDistrictProfile({ districtId });
+  try {
+    profile = resolveDistrictProfile({ districtId });
+  } catch (error) {
+    if (!(error instanceof DistrictProfileError)) throw error;
+    // The lead's N4: a plain refusal, not a stack.
+    console.error(`${error.message} The program's own list does not have it: a district that is not on the list is written from a profile file (--profile <file>).`);
+    console.error('\nNothing was read or written.');
+    process.exit(2);
+  }
   plan = recordPlanFingerprint(districtRecordWrites(profile, options), project);
 }
 if (execute && args.values['--plan'] !== plan) {
@@ -108,16 +128,30 @@ if (completenessFile) {
 const db = execute ? openDatabase(project).db : null;
 let result;
 try {
-  result = await writeDistrictRecord({ db, profile, options, execute, project, completeness });
+  result = execute
+    ? await writeDistrictRecordWithReceipt({
+      outDir, db, profile, options, project, completeness,
+      fields: {
+        project, plan, fromFile: Boolean(profileFile),
+        operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/write-district-record.mjs'),
+      },
+    })
+    : await writeDistrictRecord({ db, profile, options, execute, project, completeness });
 } catch (error) {
+  if (error instanceof RecordWrittenButReceiptFailed) {
+    console.error(`WRITTEN. ${error.message}`);
+    process.exit(1);
+  }
   console.error(`REFUSED. ${error.message}`);
   process.exit(1);
 }
-console.log(JSON.stringify(result, null, 2));
+const { receiptFile, ...shown } = result;
+console.log(JSON.stringify(shown, null, 2));
 if (!execute && project) {
   console.log(`\nPLAN FINGERPRINT for project ${project}: ${plan}`);
   console.log(`Dry run: nothing was read or written. To write these two documents, add --execute --confirm-project ${project} --plan ${plan}.`);
 } else if (!execute) {
   console.log('\nDry run: nothing was read or written. The plan fingerprint is for one project: run this again with --project <project-id> to get it.');
 }
+if (execute) console.log(`\nReceipt: ${receiptFile}`);
 if (profileFile) console.log(`\n${DISTRICT_FROM_FILE_NOTE}`);
