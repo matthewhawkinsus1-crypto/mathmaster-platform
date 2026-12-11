@@ -63,13 +63,15 @@ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDi
   });
 }));
 
-// Retention: daily counts are kept 30 days, rate-limit records 2.
+// Retention: daily counts are kept 30 days, rate-limit records 2. Its records are the platform's, no
+// district's: it runs once, as the current district, however many districts there are (the jobs design).
+const platformPassOnly = async () => [(await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id];
 exports.prunePlatformHealth = onSchedule({
   schedule: "41 3 * * *",
   timeZone: "America/Chicago",
   timeoutSeconds: 120,
   invoker: "private",
-}, withEachDistrict("prunePlatformHealth", undefined, async () => {
+}, withEachDistrict("prunePlatformHealth", platformPassOnly, async () => {
   const removed = await platformHealth().prune();
   console.log("Platform health retention sweep", removed);
 }));

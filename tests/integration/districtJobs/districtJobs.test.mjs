@@ -502,13 +502,12 @@ const MEASURED = {
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
+  // Runs once, as the current district (its records are the platform's).
   prunePlatformHealth: {
     shipped: [
-      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
@@ -566,12 +565,13 @@ test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does 
   assert.equal(new Set([...NOT_YET_SCOPED, ...Object.keys(NOTHING_TO_CROSS)]).size, NOT_YET_SCOPED.size + Object.keys(NOTHING_TO_CROSS).length, 'no job on both lists');
   for (const [name, runs] of Object.entries(RESULTS)) {
     const seen = crossingOf(runs.scoped);
-    const clean = JSON.stringify(seen) === JSON.stringify(NO_CROSSING);
+    const expected = ONCE.has(name) ? NO_CROSSING.filter((entry) => entry.pass === 'A') : NO_CROSSING;
+    const clean = JSON.stringify(seen) === JSON.stringify(expected);
     if (NOT_YET_SCOPED.has(name)) {
       assert.equal(clean, false, `${name} crosses nothing with scopeJobWalks on: it is scoped, take it off NOT_YET_SCOPED`);
       continue;
     }
-    assert.deepEqual(seen, NO_CROSSING, `${name}: no pass crosses into the other district`);
+    assert.deepEqual(seen, expected, `${name}: no pass crosses into the other district`);
     if (Object.hasOwn(NOTHING_TO_CROSS, name)) continue;
     // A scoped job still does every district's work, each in its own pass.
     // (Its own records changed, or its own calls made: weekly Path's work here is its call to Classroom.)
@@ -579,9 +579,17 @@ test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does 
   }
 });
 
-test('every job runs once per active district, A and B; the suspended and the ended district are skipped', () => {
+// The one job that runs once, as the current district, whatever the districts (its records are the
+// platform's: the jobs design). It asks for no list, so none is read.
+const ONCE = new Set(['prunePlatformHealth']);
+test('every job runs once per active district, A and B; the suspended and the ended district are skipped (the platform\'s own job once)', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
     for (const [mode, run] of Object.entries(runs)) {
+      if (ONCE.has(name)) {
+        assert.deepEqual(run.passes.map((entry) => entry.district), [A], `${name} (${mode}): one pass, the current district's`);
+        run.passes.forEach((entry) => assert.equal(entry.name, name));
+        continue;
+      }
       assert.deepEqual(run.listed.map(([id]) => id).sort(), [A, B, C, D].sort(), `${name} (${mode}): every district's record was listed`);
       assert.deepEqual(run.passes.map((entry) => entry.district), [B, A], `${name} (${mode}): one pass for B, then one for A; none for C or D`);
       run.passes.forEach((entry) => assert.equal(entry.name, name, `${name} (${mode}): each pass is a request of the job`));
@@ -592,6 +600,10 @@ test('every job runs once per active district, A and B; the suspended and the en
 test('a failure in district B\'s pass does not stop district A\'s: A still runs, and the job fails at the end naming B', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
     const run = runs.bFails;
+    if (ONCE.has(name)) {
+      assert.deepEqual([run.outcome, run.passes.map((entry) => entry.district)], ['done', [A]], `${name}: no pass of B to fail`);
+      continue;
+    }
     assert.equal(run.passes[0].district, B);
     assert.match(String(run.passes[0].error), /injected failure in rehearsal-b/, `${name}: B's pass failed`);
     assert.equal(run.passes[1].district, A, `${name}: A's pass still ran`);
