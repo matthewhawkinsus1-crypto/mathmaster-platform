@@ -130,8 +130,9 @@ export const withoutDistrictStamp = (text) => {
     .replace(/, (?:stamp|districtStamp) \}/g, ' }');
 };
 
-const REQUEST_REQUIRE = /^const \{ (?:with(?:Caller|Record|Each)District(?:, )?)+ \} = require\((["'])\.\/lib\/districtRequest\1\);\n/gm;
-const REQUEST_CALL = /\bwith(?:Caller|Record|Each)District\(/g;
+const REQUEST_REQUIRE = /^const \{ (?:(?:with(?:Caller|Record|Each)District(?:, )?)+ \} = require\((["'])\.\/lib\/districtRequest\1\)|withRequestBeforeSignIn \} = require\((["'])\.\/lib\/districtHttpRequest\2\));\n/gm;
+// The http function's wrapper (functions/lib/districtHttpRequest.js) is taken out the same way.
+const REQUEST_CALL = /\b(?:with(?:Caller|Record|Each)District|withRequestBeforeSignIn)\(/g;
 
 /**
  * Where the district request wrapper sits in `text`: the ranges [start, end)
