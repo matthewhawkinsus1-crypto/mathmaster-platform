@@ -122,7 +122,7 @@ test('what is written does not depend on which new id the stamp was told about, 
   }
 });
 
-/** The `.set(` calls without a merge whose stamp is handed a collection's name (a quoted name or a NAME constant): { file, place }. */
+/** The `.set(` calls without a merge whose stamp is handed a collection's name (a quoted name, or a NAME constant, dotted or not): { file, place }. */
 export const unmergedSetsStampingAName = (sources) => {
   const found = [];
   for (const [file, code] of Object.entries(sources)) {
@@ -142,7 +142,7 @@ export const unmergedSetsStampingAName = (sources) => {
       if (/merge:\s*true|mergeFields:/.test(call)) continue;
       for (const stamp of call.matchAll(/\b(?:stamp|districtStamp|memberStamp)\s*\(/g)) {
         const place = firstArgument(call, stamp.index + stamp[0].length).trim();
-        if (/^(?:["'`][^"'`]*["'`]|[A-Z][A-Z0-9_]*)$/.test(place)) found.push({ file, place });
+        if (/^(?:["'`][^"'`]*["'`]|(?:[A-Za-z_$][\w$]*\.)*[A-Z][A-Z0-9_]*)$/.test(place)) found.push({ file, place });
       }
     }
   }
@@ -154,16 +154,18 @@ test('a stamped set without a merge hands the stamp the reference it writes, not
   assert.deepEqual(unmergedSetsStampingAName(sources), []);
 });
 
-test('the name scan finds a quoted name and a NAME constant, and passes a reference and a merge', () => {
+test('the name scan finds a quoted name and a NAME constant, dotted or not, and passes a reference and a merge', () => {
   assert.deepEqual(unmergedSetsStampingAName({
     'made-up.js': [
       'transaction.set(db.collection("c").doc(id), stamp("c", { a: 1 }));',
       'batch.set(db.collection(C).doc(id), districtStamp(C, { a: 1 }));',
       'const ref = db.collection(C).doc(id); transaction.set(ref, stamp(ref, { a: 1 }));',
       'transaction.set(db.collection(C).doc(id), stamp(C, { a: 1 }), { merge: true });',
+      'transaction.set(db.collection(lib.C_NAME).doc(id), stamp(lib.C_NAME, { a: 1 }, { stored: snap }));',
     ].join('\n'),
   }), [
     { file: 'made-up.js', place: '"c"' },
     { file: 'made-up.js', place: 'C' },
+    { file: 'made-up.js', place: 'lib.C_NAME' },
   ]);
 });

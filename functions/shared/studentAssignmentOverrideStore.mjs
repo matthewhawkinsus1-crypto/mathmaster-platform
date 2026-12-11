@@ -240,7 +240,7 @@ export const applyStudentControlsChange = async ({
     });
 
     results.forEach(({ id, index, plan }) => {
-      transaction.set(overrideRefs[index], stamp(overrideRefs[index], { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
+      transaction.set(overrideRefs[index], stamp(overrideRefs[index], { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnaps[index] }));
       transaction.set(eventRef(db, id, plan.eventId), stamp(eventRef(db, id, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     });
     applySharedWrites(transaction, assignmentRef, sharedWrites);
@@ -369,14 +369,14 @@ const absorbChunk = async ({ db, assignmentRef, aid, chunk, dryRun, migrationRun
       }
     });
     audit.forEach(({ id, copy }, index) => {
-      if (!auditSnaps[index].exists) transaction.set(eventRef(db, id, copy.eventId), stamp(eventRef(db, id, copy.eventId), { ...copy.event, at: FieldValue.serverTimestamp() }));
+      if (!auditSnaps[index].exists) transaction.set(eventRef(db, id, copy.eventId), stamp(eventRef(db, id, copy.eventId), { ...copy.event, at: FieldValue.serverTimestamp() }, { stored: auditSnaps[index] }));
     });
     const stubWrites = [];
     extensionItems.forEach((item, index) => {
       if (!grantSnaps[index].exists) {
         transaction.set(
           db.collection('grades').doc(item.studentId).collection(ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(item.grantId),
-          stamp(db.collection('grades').doc(item.studentId).collection(ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(item.grantId), { ...item.grantRecord, migratedAt: FieldValue.serverTimestamp() }),
+          stamp(db.collection('grades').doc(item.studentId).collection(ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(item.grantId), { ...item.grantRecord, migratedAt: FieldValue.serverTimestamp() }, { stored: grantSnaps[index] }),
         );
       }
       stubWrites.push({ op: 'set', path: ['studentOverrides', item.studentId, 'extension'], value: item.stub });
@@ -439,7 +439,7 @@ export const stripAssignment = async ({ db, assignmentId, dryRun = false, migrat
     const { archiveId, archive } = buildAssignmentOverrideArchive({ assignmentId: aid, assignment, migrationRunId });
     const archiveRef = db.collection(ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION).doc(archiveId);
     const existingArchive = await transaction.get(archiveRef);
-    if (!existingArchive.exists) transaction.set(archiveRef, stamp(archiveRef, { ...archive, archivedAt: FieldValue.serverTimestamp() }));
+    if (!existingArchive.exists) transaction.set(archiveRef, stamp(archiveRef, { ...archive, archivedAt: FieldValue.serverTimestamp() }, { stored: existingArchive }));
     applySharedWrites(transaction, assignmentRef, planSharedAssignmentStrip(assignment));
     return { stripped: true, archiveId, archiveCreated: !existingArchive.exists, students: Object.keys(privateById).length };
   });
@@ -719,7 +719,7 @@ export const runOverrideMigration = async ({
     if (prefix) next.canaryPasses = { ...canaryPasses, [mode]: { ...canaryMode, [prefix]: passState } };
     // The whole document, from what this transaction read: nested pass maps
     // are replaced, never merged key by key with an older pass.
-    transaction.set(progressRef(db), stamp(progressRef(db), next));
+    transaction.set(progressRef(db), stamp(progressRef(db), next, { stored: snapshot }));
     return advanced;
   });
   return { ...report, pass: passSummary(pass) };

@@ -1150,7 +1150,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
         return { claimed: false, roomId: otherRoomId };
       }
     }
-    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: pointer }));
     return { claimed: true };
   });
   if (!claim.claimed) {
@@ -2313,7 +2313,7 @@ async function writeClassMemoryFromResult(db, result) {
   await db.runTransaction(async (transaction) => {
     const stored = await transaction.get(memoryRef);
     if (stored.exists && memoryRules.memoryIsNewer(stored.data(), memory)) return;
-    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }, { stored: stored }));
   });
 }
 
@@ -3559,7 +3559,7 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
       sourceReadMs,
       publishedAt: FieldValue.serverTimestamp(),
       publishedAtMs: nowMs,
-    }));
+    }, { stored: latestSnapshot }));
     return { published: true, sourceReadMs, count: projection.count };
   });
 }

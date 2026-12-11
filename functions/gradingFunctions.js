@@ -710,7 +710,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: decision.disposition,
@@ -757,7 +757,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-        }));
+        }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
           disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
@@ -859,7 +859,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
@@ -970,7 +970,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: receiptSnapshot }));
 
     return {
       actionId: envelope.actionId,
@@ -2464,7 +2464,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
       nowMs: grantedAtMs,
       storageMode,
     });
-    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnap }));
     transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
     const grantRef = grantsRef.doc();
@@ -2664,7 +2664,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
       // Tuesday".
       firstReportedAt: previousData.firstReportedAt || FieldValue.serverTimestamp(),
       reportedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: previousSnapshot }));
     return {
       applied: true,
       reason: null,
@@ -3837,7 +3837,7 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
       }
       return;
     }
-    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }));
+    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }, { stored: existing }));
   });
   return { transferId };
 });

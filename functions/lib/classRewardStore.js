@@ -130,7 +130,7 @@ async function saveClassRewardCatalog(db, {
       teacherEmail: cleanEmail(teacher.email) || null,
       at: new Date(nowMs).toISOString(),
     });
-    transaction.set(catalogRef, stamp(catalogRef, document));
+    transaction.set(catalogRef, stamp(catalogRef, document, { stored: catalogSnap }));
     return { outcome: "saved", catalog: document };
   });
 }
@@ -256,8 +256,8 @@ async function redeemClassReward(db, {
       throw translateInputError(error, "failed-precondition");
     }
     transaction.set(db.collection(LEDGER).doc(debitId), stamp(db.collection(LEDGER).doc(debitId), debit));
-    transaction.set(accountRef, stamp(accountRef, nextAccount));
-    transaction.set(requestRef, stamp(requestRef, request));
+    transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
+    transaction.set(requestRef, stamp(requestRef, request, { stored: requestSnap }));
     return { outcome: "requested", replay: false, requestDocId, request, account: nextAccount };
   });
 }
@@ -324,7 +324,7 @@ async function resolveClassRewardRequest(db, {
     // and a ledger row for someone who no longer exists.
     if (!studentSnap?.exists) {
       const cancelled = rules.buildCancelledRequest(request, { teacherEmail: teacherEmail || null, at });
-      transaction.set(requestRef, stamp(requestRef, cancelled));
+      transaction.set(requestRef, stamp(requestRef, cancelled, { stored: requestSnap }));
       return { outcome: "cancelled", reason: "student-deleted", requestDocId: input.requestDocId, request: cancelled };
     }
 
@@ -349,12 +349,12 @@ async function resolveClassRewardRequest(db, {
         } catch (error) {
           throw translateInputError(error, "failed-precondition");
         }
-        transaction.set(refundRef, stamp(refundRef, refund));
-        transaction.set(accountRef, stamp(accountRef, nextAccount));
+        transaction.set(refundRef, stamp(refundRef, refund, { stored: refundSnap }));
+        transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
       }
       next = { ...next, refundTransactionId: refundRef.id };
     }
-    transaction.set(requestRef, stamp(requestRef, next));
+    transaction.set(requestRef, stamp(requestRef, next, { stored: requestSnap }));
     return { outcome: input.resolution, requestDocId: input.requestDocId, request: next };
   });
 }

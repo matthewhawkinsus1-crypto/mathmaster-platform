@@ -555,15 +555,17 @@ export async function spendLatePass(db, {
     };
 
     const stamp = FieldValue.serverTimestamp();
-    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), { ...grantPlan.next, updatedAt: stamp }));
-    transaction.set(useRef, districtStamp(useRef, { ...use, updatedAt: stamp }));
-    transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }));
+    const chosenStored = passesSnap.docs.find((entry) => entry.id === chosen.grantId);
+    transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(chosen.grantId), { ...grantPlan.next, updatedAt: stamp }, { stored: chosenStored }));
+    transaction.set(useRef, districtStamp(useRef, { ...use, updatedAt: stamp }, { stored: useSnap }));
+    transaction.set(overrideRef, districtStamp(overrideRef, { ...overridePlan.record, updatedAt: stamp }, { stored: overrideSnap }));
     transaction.set(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), districtStamp(gradeRef.collection(ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(overridePlan.eventId), { ...overridePlan.event, at: stamp }));
     applySharedWrites(transaction, assignmentRef, overridePlan.sharedWrites);
     // Lazy expiry, as the Practice Pass does: passes past their end are recorded in the same commit.
     grantsDueToExpire(held, nowMs).forEach((stale) => {
       const expiry = planGrantTransition(stale, { to: REWARD_GRANT_STATUS.EXPIRED, at: grantExpiryTime(stale) }, nowMs);
-      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), { ...expiry.next, updatedAt: stamp }));
+      const staleStored = passesSnap.docs.find((entry) => entry.id === stale.grantId);
+      if (expiry.outcome === GRANT_OUTCOME.APPLY) transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(stale.grantId), { ...expiry.next, updatedAt: stamp }, { stored: staleStored }));
     });
     return { outcome: 'used', replay: false, useId, use, grantId: chosen.grantId, ...answer };
   });
@@ -671,7 +673,7 @@ export async function undoLatePassUse(db, {
       reversal: { at, actorEmail: teacherEmail, reason: why, restoredGrantId: restoredId },
       updatedAt: FieldValue.serverTimestamp(),
     };
-    transaction.set(useRef, districtStamp(useRef, next));
+    transaction.set(useRef, districtStamp(useRef, next, { stored: useSnap }));
     transaction.set(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), districtStamp(db.collection(REWARD_GRANTS_COLLECTION).doc(restoredId), { ...restored, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }));
     return { outcome: 'undone', replay: false, useId: id, restoredGrantId: restoredId };
   });
@@ -755,7 +757,7 @@ export async function setLatePassClassPolicy(db, {
       updatedAt: new Date(nowMs).toISOString(),
       updatedByEmail: teacherEmail,
     };
-    transaction.set(policyRef, districtStamp(policyRef, policy));
+    transaction.set(policyRef, districtStamp(policyRef, policy, { stored: policySnap }));
     return { outcome: 'saved', policy: { ...normalizeLatePassPolicy(policy), revision: policy.revision } };
   });
 }
@@ -948,7 +950,7 @@ export async function allowLatePassAfterSolutions(db, {
       lastByEmail: teacherEmail,
       unlocks: [...history, entry].slice(-UNLOCK_HISTORY_KEPT),
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: unlockSnap }));
     return { outcome: 'allowed', replay: false, studentId: student, assignmentId: assignmentKey, at };
   });
 }
