@@ -26,7 +26,7 @@ import { resolveEquationAfterMove } from '../../src/algebraSupportLevels.js';
 import { buildCancellationModel } from '../../src/algebraCancellationModel.js';
 
 import { projectedAssignmentTrackerFor } from '../../src/platform/grading/canonicalGradeProjection.js';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
@@ -351,9 +351,7 @@ test('closed Classroom regrade includes saved assignment students even when no p
 
 test('manual Classroom retry cannot use an unrelated publication as an authorization anchor', () => {
   const source = functionsBackendSource();
-  const start = source.indexOf('exports.retryClassroomGradeSync = onCall');
-  const end = source.indexOf('exports.syncGradeToClassroom = onDocumentWritten', start);
-  const retry = source.slice(start, end);
+  const retry = topLevelDeclaration(source, 'exports.retryClassroomGradeSync');
   assert.match(retry, /publication\.data\(\)\.assignmentId/);
   assert.match(retry, /does not belong to the requested assignment/);
 });

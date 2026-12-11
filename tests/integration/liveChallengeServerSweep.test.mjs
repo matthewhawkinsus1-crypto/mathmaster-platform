@@ -171,15 +171,20 @@ const answer = async (roomId, studentId, { correct }) => {
   }));
 };
 
-/** A game in round 0 with the class's two students in: one right, one wrong. Nobody has closed it. */
-const roundZeroPlayed = async (klass, settings = {}) => {
+/**
+ * A game in round 0 with the class's two students in: one right, one wrong.
+ * Nobody has closed it. `lobbyHeartbeat: false` leaves out the console's
+ * calibration in the lobby, for a test whose console is next heard later
+ * (consoleHeard): this instance then holds no memo of a write for the room.
+ */
+const roundZeroPlayed = async (klass, settings = {}, { lobbyHeartbeat = true } = {}) => {
   const { roomId } = await create(klass, settings);
   for (const studentId of klass.students) {
     // eslint-disable-next-line no-await-in-loop
     await call('joinLiveChallenge', studentRequest(studentId, { roomId }));
   }
   // The console's heartbeat, as it calibrates its clock in the lobby.
-  await call('calibrateLiveChallengeClock', klass.as({ roomId }));
+  if (lobbyHeartbeat) await call('calibrateLiveChallengeClock', klass.as({ roomId }));
   await call('startLiveChallenge', klass.as({ roomId }));
   await waitForRoundStart(roomId);
   await answer(roomId, klass.students[0], { correct: true });
@@ -228,18 +233,14 @@ const paceRoundAbandonedLongAgo = async (roomId) => {
 const PACE = Object.freeze({ timingMode: 'pace', roundClosingThreshold: 'off' });
 
 /**
- * The console calibrating a minute after its last heartbeat (each game here
- * heartbeats once in its lobby, and an instance writes at most once a minute).
+ * The console heard again, at the real now, long after its last heartbeat:
+ * the stored hostHeardAt is long ago (the abandoned helpers above set it), and
+ * this instance has written none for the room (no lobby heartbeat here, so its
+ * once-a-minute memo is empty). The clock is never faked: a fake Date.now live
+ * while the write is in flight breaks gRPC's deadline (grpc-js reads Date.now,
+ * google-gax sets the deadline from new Date(); 2026-12-11).
  */
-const calibrateAMinuteLater = async (klass, roomId) => {
-  const realNow = Date.now;
-  Date.now = () => realNow() + sweep.HOST_HEARD_WRITE_INTERVAL_MS + 1_000;
-  try {
-    return await call('calibrateLiveChallengeClock', klass.as({ roomId }));
-  } finally {
-    Date.now = realNow;
-  }
-};
+const consoleHeard = (klass, roomId) => call('calibrateLiveChallengeClock', klass.as({ roomId }));
 
 // Ending abandoned games is on by default (the owner's decision, LC05); this
 // suite writes it on explicitly, and each test that needs otherwise says so.
@@ -342,12 +343,12 @@ test("a console's close and the server's close at the same moment close the roun
 
 test('a host still heard on the results keeps the game going', async () => {
   const klass = await seedClass('present');
-  const roomId = await roundZeroPlayed(klass);
+  const roomId = await roundZeroPlayed(klass, {}, { lobbyHeartbeat: false });
   await call('closeLiveChallengeRound', klass.as({ roomId, force: true }));
   await resultsAbandonedLongAgo(roomId);
   // The console's clock calibration is its heartbeat.
   const heardFrom = Date.now();
-  await calibrateAMinuteLater(klass, roomId);
+  await consoleHeard(klass, roomId);
   const heard = millis((await privateOf(roomId)).hostHeardAt);
   assert.ok(heard >= heardFrom - 1_000, "the console's calibration records the host");
   await runSweep();
@@ -393,11 +394,11 @@ test('a Next Round that lands after the server decided to end the results is pla
 
 test('a console heard after the server decided to end the results keeps the game', async () => {
   const klass = await seedClass('heard-late');
-  const roomId = await roundZeroPlayed(klass);
+  const roomId = await roundZeroPlayed(klass, {}, { lobbyHeartbeat: false });
   await call('closeLiveChallengeRound', klass.as({ roomId, force: true }));
   await resultsAbandonedLongAgo(roomId);
   // The teacher's laptop wakes between the sweep's read and its transaction.
-  const gate = beforeNextTransaction(() => calibrateAMinuteLater(klass, roomId));
+  const gate = beforeNextTransaction(() => consoleHeard(klass, roomId));
   const run = await runSweep();
   assert.equal(gate.fired, true);
   assert.equal(run.outcomes[roomId], 'kept', 'the re-check, at the real now, sees the fresh heartbeat');
@@ -416,7 +417,10 @@ test("a console's heartbeat is refreshed once its minute has passed", async () =
   assert.equal(millis((await privateOf(roomId)).hostHeardAt), first);
   // A minute later the same console instance writes again — the memo of
   // what this instance wrote must let go, or a present teacher goes stale.
-  await calibrateAMinuteLater(klass, roomId);
+  // A real minute: both the memo and the stored time must have aged, and the
+  // clock is never faked across a write (consoleHeard).
+  await sleep(sweep.HOST_HEARD_WRITE_INTERVAL_MS + 1_000);
+  await call('calibrateLiveChallengeClock', klass.as({ roomId }));
   assert.ok(millis((await privateOf(roomId)).hostHeardAt) >= first + sweep.HOST_HEARD_WRITE_INTERVAL_MS, 'refreshed');
   await call('cancelLiveChallenge', klass.as({ roomId }));
 });
@@ -560,7 +564,7 @@ test('a teacher still on the lobby keeps it, however long it has been open', asy
   await call('joinLiveChallenge', studentRequest(klass.students[0], { roomId }));
   await lobbyAbandonedLongAgo(roomId);
   // The console, open on the lobby, calibrates.
-  await calibrateAMinuteLater(klass, roomId);
+  await consoleHeard(klass, roomId);
   const heard = millis((await privateOf(roomId)).hostHeardAt);
   const run = await runSweep();
   assert.equal(run.outcomes[roomId], 'rescheduled');
@@ -597,9 +601,10 @@ test('a Start that lands after the server decided to cancel the lobby is played'
 test('a console heard after the server decided to cancel the lobby keeps it', async () => {
   const klass = await seedClass('lobby-heard-late');
   const { roomId } = await create(klass);
-  await call('calibrateLiveChallengeClock', klass.as({ roomId }));
+  // Its host last heard long ago (lobbyAbandonedLongAgo stores that); no
+  // heartbeat in this instance, so the console's next one writes (consoleHeard).
   await lobbyAbandonedLongAgo(roomId);
-  const gate = beforeNextTransaction(() => calibrateAMinuteLater(klass, roomId));
+  const gate = beforeNextTransaction(() => consoleHeard(klass, roomId));
   const run = await runSweep();
   assert.equal(gate.fired, true);
   assert.equal(run.outcomes[roomId], 'kept');
@@ -689,9 +694,9 @@ test('a Pace Race round nobody comes back to is finished as End Game finishes it
 
 test('a teacher still on a Pace Race round keeps it, however long it has run', async () => {
   const klass = await seedClass('pace-present');
-  const roomId = await roundZeroPlayed(klass, PACE);
+  const roomId = await roundZeroPlayed(klass, PACE, { lobbyHeartbeat: false });
   await paceRoundAbandonedLongAgo(roomId);
-  await calibrateAMinuteLater(klass, roomId);
+  await consoleHeard(klass, roomId);
   const heard = millis((await privateOf(roomId)).hostHeardAt);
   assert.equal((await runSweep()).outcomes[roomId], 'rescheduled');
   const room = await roomOf(roomId);

@@ -15,6 +15,7 @@ Object.assign(exports, base);
 
 const { getFirestore } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict } = require("./lib/districtRequest");
 const { requireDistrictFeature } = require("./functionsCommon");
 const { GOOGLE_AND_LINK_SECRETS } = require("./lib/config");
 const {
@@ -100,7 +101,7 @@ const refuseTeacherWithoutLms = async (request) => {
 
 exports.publishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("publishAssignmentToClassrooms", async (request) => {
     await refuseTeacherWithoutLms(request);
     let routedRequest;
     try {
@@ -121,12 +122,12 @@ exports.publishAssignmentToClassrooms = onCall(
     } catch (error) {
       return translateSectionHandlerError(error);
     }
-  }
+  })
 );
 
 exports.forceRepublishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("forceRepublishAssignmentToClassrooms", async (request) => {
     await refuseTeacherWithoutLms(request);
     const { splitKeys } = requestedSplitSections(request);
     if (!splitKeys.length) {
@@ -140,5 +141,5 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
     } catch (error) {
       return translateSectionHandlerError(error);
     }
-  }
+  })
 );

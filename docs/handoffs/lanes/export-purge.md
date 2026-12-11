@@ -64,10 +64,128 @@ Continued by a successor session (2026-12-10).
     - `promoteQuestionToPathBank` (Math Path): retired; it refuses every caller.
     - `ensureLiveChallengeFinalStandings` (live challenge): it writes final standings only for a finished room that lacks them (one finished before the finish wrote them itself). Every finish the platform makes now writes them, so no state it builds lacks them: it answers "ensured, existing".
     - `runWeeklyPathClassroomSyncNow` and `publishWeeklyPathGrades` (Math Path): in the Math Path proof no teacher has connected Google, so they stop at the Classroom library's "not connected" before any write. Their writes are driven in `weeklyPathClassroomSyncRuns.test.mjs`, with Google's API recorded by a stand-in, since the fix of `main`'s defect (see "For the district-platform lead").
-    - Reads by design (their success path is an answer, which their tables show): rewards 4, discipline 3, authoring 5, accounts 4, Math Path 9, `listTeamsNotices`, `platformBuildInfo`, `prepareTeamsNotices`, and `getLiveChallengeExperience`.
+    - Reads by design (their success path is an answer, which their tables show): rewards 4, discipline 3, authoring 5, accounts 4, Math Path 9, live challenge 9, classroom 10, `listTeamsNotices`, `platformBuildInfo`, `prepareTeamsNotices`, and `getLiveChallengeExperience`.
+    - `ensureClassroomTopics` (classroom): it writes to Google only (a topic per course; its Google calls are compared), never to the database.
   Mutation-checked: in each module, a writer made not to write fails both the drive and the pinned list. Fixing the Math Path defect fails the pinned sync case.
 
 23. **`liveChallengeFunctions.js` under the wrapper** (27 callables, `closeOverdueLiveChallengeRounds` and `retryLiveChallengeAchievementJobs`; the lead's go at 8f83223f, the standing check of text-pinned tests at 0). Stop conditions checked first: no streaming or two-argument callable, nothing reads `request.rawRequest` or `acceptsStreaming`, none called directly by another function (`getLiveChallengeExperience` is `entry.js`'s own, wrapped earlier). Taking the wrapper out gives back the module byte for byte. The proof (`tests/platform/districtWrappedLiveChallenge.test.mjs`) starts every case from states the platform builds itself: the teacher's `createLiveChallenge` on the class roster and the real Algebra I bank (the running case the lead asked to keep), two students joining, the start, an answer after GO, the close, the advance, the finish; a dry run; a running Graph Feature Rush room and Graph the Line room. All 27 callables are identical wrapped and as it was for the nine callers and a student of the class. The overdue sweep closes a round two minutes past its end; the retry resumes a finish whose evidence effect failed (the evidence library made to throw in that one run). Every writer reaches a write except `ensureLiveChallengeFinalStandings` (above). The harness now holds `crypto.randomInt` and `Math.random` equal on both sides (the roster shuffle and the sampling), keeps dates as dates when one step's state feeds the next, and gives a query snapshot its `readTime`. Mutations, each red: a callable or a job wrapped under another's name; one callable left unwrapped; the wrapper refusing an unknown district.
+24. **`classroomFunctions.js` and `platformEntry.js`'s two overrides under the wrapper** (26 callables, the grade triggers `syncGradeToClassroom` and `queueReleasedAssessmentGrades`, the job `queueClassroomGradeCheckpoints`; `oauthCallback` and `resolveLaunchToken` are http functions and stay as they are). Stop condition (c) was tripped and reported: `platformEntry.js` deploys its own `publishAssignmentToClassrooms` and `forceRepublishAssignmentToClassrooms`, which call the inner callables through `.run`. On the lead's order, both outer handlers and both inner ones are wrapped, each under its own name. The outer and inner names are the same. Coverage now reads the DEPLOYED declaration: `platformEntry.js` first, then `entry.js` and `classroomSectionEntry.js`, then the domain modules. A fixture shows that an inner function wrapped under an outer one that is not wrapped is reported as not wrapped. In total, 187 of 267 functions are wrapped. Taking the wrapper out gives back both files byte for byte.
+
+    The proof is in `tests/platform/districtWrappedClassroom.test.mjs`. Google's APIs and file storage are stand-ins that record every call, and both sides' calls are compared. Every state is built by the platform's own functions:
+    - the course mapping;
+    - a class join code (accounts);
+    - the publish;
+    - Ada linked;
+    - a teacher-confirmed zero (grading);
+    - the grade trigger syncing it;
+    - Ada's answer through `ingestStudentSubmissions` (grading);
+    - the same zero synced while Google refuses the grade, which leaves a failed sync.
+
+    What it shows:
+    - **The 26 callables:** identical for the nine callers, Ada, Ada with an unknown district, and a Google account with no role yet. Their tables are pinned.
+    - **The overrides:** loaded whole (the deployed module), identical on both paths: the whole assignment and a section. On the whole path the inner wrapper is entered with the outer request already running, and every database open is the outer request's. On the section path only the outer wrapper runs.
+    - **Keeping the outer request:** the outer and inner names are the same, so a separate case is needed to tell keeping the outer from starting afresh. It runs the real inner callable inside a request with another name and another district, and everything it does is that request.
+    - **The triggers:** a real change is acted on. A stamp-only write, as the backfill makes, runs as the district in `after` and changes nothing. A record stamped again runs as its new district; a deleted one runs as the district it had.
+    - **The job:** it queues after the due time, and the database's own error passes through.
+    - **Writers:** every writer reaches a write, except the reads and the Google-only function listed in item 22.
+
+    Mutations, each red:
+    - a trigger, the job, or an outer handler under another name;
+    - an outer handler left unwrapped, and a callable left unwrapped;
+    - the guard starting afresh when nested;
+    - the record district read from `before` first, or from `after` only;
+    - the wrapper refusing an unknown district.
+
+    **The standing check on this head (0e181f69c, the spine merged): one finding, a checker false positive, with the audit lane.**
+    - The finding: `tests/platform/persistenceV3.test.mjs:489`, includes `'syncGradeToClassroom'`.
+    - Why it is false: that search runs over the client sources (`src/`) and passes when the name is absent there, since the function is a trigger, not browser-callable. Wrapping changes nothing for it. The checker sees the quoted name in its backend text at `functions/shared/districtConnectorCatalog.mjs:286`.
+    - The lead's ruling (2026-12-11): the test is not bent, and a false positive does not go into the baseline. The audit lane teaches the checker, and classroom is not merged onto the spine until the check exits 0.
+    - Otherwise, 46 of the 75 baseline findings are gone, leaving 29. The audit lane writes the baseline.
+
+25. **The CI failure on the spine (#777, e8a51b191): the challenge-finish suite, and which CI emulator steps my gates had not run.**
+
+    **Cause.** The failure was not in this lane's code. Spine commit d7239e958 moved `@grpc/grpc-js` from 1.14.4 to 1.14.7 in functions/.
+    - 1.14.7 measures a call's remaining time with `Date.now()`; 1.14.4 used `new Date()`.
+    - google-gax sets the deadline from `new Date()` plus 60 s.
+    - `liveChallengeServerSweep`'s `calibrateAMinuteLater` fakes `Date.now` 61 s ahead around a real call. The `hostHeardAt` update therefore fails at once with DEADLINE_EXCEEDED, which is caught and logged as `liveChallenge.hostHeard.failed`, and 6 tests fail.
+    - Proof: e8a51b191 with only grpc-js put back to 1.14.4 passes the sweep file 31/31.
+    - The fix was referred to the lead.
+
+    **From now on**, for any change under functions/, my gates include every emulator step of `.github/workflows/full-platform-suite.yml`. Before this, my gates ran four of them (district-export-purge, district-backfill, district-guard, district-records). These were not run:
+    - `test:challenge-finish`
+    - `test:live-challenge-launch:emulator`
+    - `test:rules`
+    - `test:path-release:emulator`
+    - `test:identity-repair:emulator`
+    - `test:account-merge:emulator`
+    - `test:district-settings-copy:emulator`
+    - `test:path-choice-report:emulator`
+    - `test:classroom-regrade-report:emulator`
+    - `test:line-graph-launch:emulator`
+    - `test:warmup-reopen:emulator`
+    - `test:secure-exam-auto-finalize`
+    - `test:callable-boundaries:emulator`
+    - `test:callable-isolation:emulator`
+
+26. **The challenge-finish fix: the test, not the dependency patch** (the lead's decision, 2026-12-11).
+
+    **The fix.** `tests/integration/liveChallengeServerSweep.test.mjs` no longer fakes the global clock. Its helper `calibrateAMinuteLater` set `Date.now` 61 s ahead around a real callable, and it is gone.
+    - Five tests (a host still heard on the results; a console heard after the decision to end; a teacher still on the lobby; a console heard after the decision to cancel; a teacher still on a Pace Race round) now call `consoleHeard`, the console's calibration at the real now. The stored `hostHeardAt` is long ago (the existing abandoned helpers set it), and the room has no lobby heartbeat in this instance (`roundZeroPlayed(..., { lobbyHeartbeat: false })`), so this instance's once-a-minute memo is empty and the write happens.
+    - "A console's heartbeat is refreshed once its minute has passed" proves the memo lets go after a minute, so it waits a real minute (61 s). No clock fake, and no seam in the function: it reads none.
+    - No assertion was changed.
+
+    **Mutations, each red:**
+
+    | Mutation | Tests that go red |
+    |---|---|
+    | `hostHeartbeatDue` never due once heard | all six |
+    | the re-check's `hostAway` always true | the two race tests |
+    | the plan ignoring `hostHeardAt` | results, lobby, Pace Race |
+    | the calibration recording no heartbeat | the six and two others |
+    | the instance memo never letting go | the refresh test |
+
+    **The 7th failure** in this container ("a Next Round that lands after the server decided to end the results is played": `rescheduled`, not `kept`) followed from the six. The failed "host still heard" test left its room running and due in 2000. The next sweep took that room's transaction first, and `beforeNextTransaction` fired there, so the Next Round landed before the test's own room was planned. That depends on order: it happened in 2 of 4 runs. The fixed file passed 31/31 three times on grpc-js 1.14.7.
+
+    **The sweep for the same hazard.** No other file under `tests/integration/` or `tests/rules/` (every suite the workflow runs against the emulators) fakes the clock. functions-path-admin has no test suite. The clock fakes elsewhere are in `tests/platform/` (no emulator: fakes only) and in browser helpers, which fake the page's clock, not the Node process making gRPC calls.
+
+    **The guard.** `tests/platform/integrationClockFakes.test.mjs` scans those suites for a global clock fake: `Date.now` or `Date` replaced or redefined, mock or fake timers, a set system time. It fails unless the file is on a reviewed list with its reason; the list is empty and may only shrink. Mutations, each red:
+    - each of two fake patterns dropped;
+    - comments not stripped;
+    - a stale reviewed entry;
+    - `tests/integration` left out of the scan;
+    - the old sweep file put back (the guard names lines 236 and 240).
+
+27. **Calendar-day boundaries in the integration suites** (the lead, 2026-12-11). The rehearsal lane's run of `test:challenge-finish` at about 06:00 UTC, which is midnight in Chicago, failed tests 634 and 639 on the bare spine.
+
+    **The two tests**, both in `tests/integration/testCycleSecureWorkflow.test.mjs`:
+    - 634: "the Test opens in the class period from the bell schedule…";
+    - 639: "Corrections open at home when the Test window closes…".
+
+    Both place a Test day on `todayKey()`, the Chicago day of `Date.now()`. They seed the bell schedule for yesterday, today and tomorrow, with Period W from 00:00 to 23:59. Then they need today's window still open.
+
+    **Why they failed.** The server reads the real clock. In the day's last minute (23:59–24:00 CST) today's period has already closed: "STCW Period W already met today (Thu, Dec 10, 12:00 AM – 11:59 PM CST)". Across midnight the server's "today" is no longer the suite's. No seed value can give the server's clock and the suite one value, and the clock is never faked (item 26).
+
+    **The fix.** `tests/integration/support/schoolDay.mjs` provides `msUntilOneSchoolDay` and `withinOneSchoolDay`. The suite waits, on the real clock, until a run of its length falls inside one Chicago school day, and, where needed, past the day's first minutes. It waits only when started in the last minutes before midnight.
+    - `testCycleSecureWorkflow`'s `before()` waits for 6 minutes of run: 5, plus the period's last minute.
+    - In `testCycleCertification.test.mjs`:
+      - J and L skipped themselves in the first two minutes after midnight. They now wait instead, with `sinceMs` 2 minutes.
+      - M skipped when its meeting minute crossed midnight. It now waits, and asserts.
+      - K had no guard. It now waits.
+    - Both files pass 56/56 with none skipped.
+    - The helper's unit test, `tests/platform/schoolDayWait.test.mjs`, checks fixed instants in winter and summer. Mutations, each red: never waiting; `sinceMs` ignored; the UTC day used instead of Chicago's; waiting only up to midnight.
+
+    **The rest of tests/integration**, for a time placed relative to now that is later compared by calendar day:
+
+    | File | What it does | Verdict |
+    | --- | --- | --- |
+    | `callableIsolation/callableIsolationWorld.mjs` + `Cases.mjs` | incident at now − 1 h; `today()` in Chicago | fails in the first hour after midnight; the rules lane's, not touched (lead) |
+    | `dolExtraTimeServer.test.mjs` | four tests `{ skip }` within 75 min of Chicago midnight | they never fail, but CI between 05:00 and 06:15 UTC does not run them; a finding for its owner (a 75-minute wait is not reasonable) |
+    | `warmupReopen/warmupReopenServerLifecycle.test.mjs` | waits out the day's last 5 minutes (TZ set to Chicago) | already safe; the same approach as the fix |
+    | `testCycleFewerItems.test.mjs` | seeds and removes yesterday's period | yesterday is past on either side of midnight; a crossing between two adjacent awaits is the only risk; left |
+    | `profileChangeClassroomResend.test.mjs` | `effectiveStart` and the projection's today both from one UTC date; the assignment is due now + 1 day | the server anchors on the due date's Chicago day, never earlier than that UTC date; safe |
+    | `recoveryAnswerDraftsCrossDevice`, `misconceptionEvidenceRecovery`, `sectionRecoveryPlatformFailure`, `gradeWritesPerSubmit` | an instruction date 3 days ago | not compared with today's boundary; safe |
+    | `growthRewards.test.mjs` | weeks from a fixed start | fixed; safe |
+    | `twoDistrictRehearsal.rehearsal.mjs` | an end date 60 days ago | safe |
 
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
