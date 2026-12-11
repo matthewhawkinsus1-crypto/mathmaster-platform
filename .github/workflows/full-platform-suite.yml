@@ -196,6 +196,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-guard:emulator
 
+      # The fourteen scheduled jobs with two districts, measured: once per
+      # active district, what each pass reads and writes of the other
+      # (counted by the district guard), and a failure in one district not
+      # stopping the other (tests/integration/districtJobs).
+      - name: Measure the scheduled jobs with two districts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: npm run test:district-jobs:emulator
+
       # The district record reader (functions/lib/districtRecords.js, loaded by
       # nothing yet) against Firestore: records written by the operator's own
       # writer come back as written, only active districts are listed, each
