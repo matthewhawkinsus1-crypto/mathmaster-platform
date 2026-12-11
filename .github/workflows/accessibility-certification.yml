@@ -99,6 +99,13 @@ jobs:
           TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
           cat /tmp/accessibility-app-harness.log; exit 1
+      # The target-size reading judges a page target where the page can show it, not under a bar pinned to the screen;
+      # four fixture pages prove it still fails what really is crowded (support/targetSize.mjs).
+      - name: Target size beside a bar pinned to the screen, on pages whose answer is known
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/targetSizePinnedBar.mjs
       - name: Log Out target size, every student target's size (WCAG 2.5.8), the Work View header at large text, and the Live Challenge host by keyboard
         if: ${{ !cancelled() }}
         env:

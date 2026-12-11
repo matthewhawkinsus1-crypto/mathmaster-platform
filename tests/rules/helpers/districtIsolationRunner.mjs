@@ -31,7 +31,7 @@ import {
 } from 'firebase/firestore';
 
 import {
-  ASKERS, OPERATIONS, OUTCOMES, TABLE_ABOUT, claimsFor, stampedWorld, whoIs,
+  ASKERS, DISTRICT_A, OPERATIONS, OUTCOMES, TABLE_ABOUT, claimsFor, stampedWorld, whoIs,
 } from './districtIsolationMatrix.mjs';
 
 const MINUTE = 60 * 1000;
@@ -79,7 +79,15 @@ const listQuery = (db, collectionPath, constraints) => query(
  * { about, scopes, collections, notYetSeeded, refusedOnlyForTheStamp }.
  * `onCollection(path, ms)` is told as each collection finishes.
  */
-export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, onCollection = () => {} }) => {
+/**
+ * `flag`: the rules' district switch, platformFlags/districtTenancy.enforced:
+ * undefined leaves the document absent; true or false writes it.
+ * `listByDistrict`: a list of a district's top-level records asks by district
+ * (`district == district-a`, the record's), as the browser must before the
+ * switch is on (item 10; a rule is not a filter). Subcollections take their
+ * district from their parent's path, so their queries do not change.
+ */
+export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, flag = undefined, listByDistrict = false, onCollection = () => {} }) => {
   const { host, port } = emulatorAddress();
   // Thousands of refusals are the point of the run: the SDK would log each one.
   setLogLevel('silent');
@@ -102,6 +110,7 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
         const target = entry.docPath(ctx);
         const seedTarget = (options) => setDoc(doc(admin, target), entry.seed(ctx, options));
         for (const [path, data] of stampedWorld(world, ctx)) await setDoc(doc(admin, path), data);
+        if (flag !== undefined) await setDoc(doc(admin, 'platformFlags/districtTenancy'), { enforced: flag });
         await seedTarget();
 
         const cells = Object.fromEntries(OPERATIONS.map((op) => [op, {}]));
@@ -114,7 +123,8 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
           record('get', await outcomeOf(() => getDoc(ref), label('get')));
           let returned = false;
           const listed = await outcomeOf(async () => {
-            const snapshot = await getDocs(listQuery(db, entry.collectionPath(ctx), entry.list(ctx, who)));
+            const constraints = [...entry.list(ctx, who), ...(listByDistrict && entry.stamped ? [['district', '==', DISTRICT_A]] : [])];
+            const snapshot = await getDocs(listQuery(db, entry.collectionPath(ctx), constraints));
             returned = snapshot.docs.some((found) => found.ref.path === target);
           }, label('list'));
           record('list', listed === OUTCOMES.ALLOWED && !returned ? OUTCOMES.ALLOWED_WITHOUT_THE_RECORD : listed);

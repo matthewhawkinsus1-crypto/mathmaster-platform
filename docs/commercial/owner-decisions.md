@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status:** questions 1 to 31 **answered by the owner on 2026-12-10** ("accept all", after reading this page with its recommendations; recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). Questions 32 to 36 and the go-aheads G3 to G8 were added afterwards; question 37 at about 22:00 UTC; 38 to 40 at about 22:35 UTC; 41 at about 23:10 UTC, already answered; 40 answered at about 23:13 UTC ("yes to question 40 too"), and 32 and 33 at about 23:13 UTC ("yes to 32 and 33 too") ("I approve your recommendations", 23:09:44 UTC). At about 22:31 UTC the owner wrote, in the lead's session, "I accept all of your recommendations": that answered **35, 37, 38 and 39**. At about 19:11 UTC the owner wrote, in the lead's session, "Lets take you recommendation on all open questions": that answered **34 and 36** (and one settings point, below), which had a stated recommendation. **no numbered question is open**; what remains is in "Still with you", and the go-aheads are not covered (see "Go-aheads"). DRAFT: the legal points still go to counsel.
+**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. Questions 32 to 45 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -21,6 +21,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 10 | (Also the browser design's question 6.) Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
 | 11 | Before the weekly Path to Google Classroom fix is released: look up which teachers have automatic publishing turned ON (it can be someone else with console access). Those classes start receiving Classroom grades the Monday after the release. | 38 |
 | 12 | Turn on GitHub's secret scanning and push protection: in the repository's **Settings → Code security** (older name "Code security and analysis"), enable **Secret scanning** and **Push protection**. Tell the lead when it is on, so the security answers can say so. | 32 |
+| 13 | Not urgent: decide on a simple way for teachers to report a bad question to the administrator (it came up with question 44; nothing is built). | 44 |
 
 **What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1473`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
@@ -28,11 +29,11 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 
 **Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
 
-Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 12) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
+Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 13) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
 
 ## The conclusions first
 
-- **Questions 1 to 31 are answered** (2026-12-10). No numbered question is open; 40, 32 and 33 were answered at about 23:13 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Questions 1 to 31 are answered** (2026-12-10). No numbered question is open; 40, 32 and 33 were answered at about 23:13 UTC, and 42 to 45 on 2026-12-11 at about 01:40 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
 - **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
 - **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
 - **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
@@ -275,6 +276,26 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes to both, with the baseline not raised.
 - Source: the lead's question to the owner at about 23:01 UTC on 2026-12-10, in the lead's session.
 - **Answer (accepted by the owner, 2026-12-10, about 23:10 UTC (23:09:44), "I approve your recommendations", typed in the lead's session after this question):** yes to both. The sign-in page may grow by about 33 bytes (the lead set a stop at 40); the Home pages stay within the limit already set; the baseline is not raised. This answer approves no deploy and no write to production.
+
+
+**42. Should every teacher keep seeing the district's full class list?**
+- What it shows: each class's name, period, course, status and teacher's email. No student data and no join codes.
+- The lead recommended: leave it visible to every teacher of the district, and before a second district exists limit it to the caller's own district (already on the enforcement work list).
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, as recommended. This approves no deploy and no write to production.
+
+**43. Who may set a practice test for a student?**
+- Why: today any teacher can, by a hand-made request, set a timed practice test for a student they do not teach; a record lands in that student's evidence, and that adult can hold the results.
+- The lead recommended: only the student's own staff: the assigned teacher, a teacher authorised for that student, the teacher of record of the student's class, and the administrator. A counsellor or testing coordinator who is not the student's teacher would be refused until the roles work gives them a role; meanwhile they use the administrator account or are added as an authorised teacher.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, only the student's own staff. This approves no deploy and no write to production.
+
+**44. Who may withdraw a question from the shared question bank?**
+- Why: one call removes a question for every student in every course, no screen uses it, and today it records only the time, not who did it.
+- The lead recommended: the administrator only, with a record of who did it; when a withdrawal would leave a skill short, the system says so and asks for confirmation. Once districts are separate, this belongs to the platform administrator, not a district's.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, as recommended. This approves no deploy and no write to production.
+
+**45. May the lead open a draft pull request to main once the remaining items land?**
+- The lead recommended: yes, as a draft with a plain description and release notes. The lead does not merge it and does not deploy; both stay yours. The release notes must say: the database rules are part of the release; the look-up of which teachers have automatic Classroom publishing turned ON comes first ("Still with you", item 11); the merge is a squash.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes. **The timing of the merge and the release is yours** (the lead suggests outside school hours). This approves no merge, no deploy and no write to production.
 
 ---
 

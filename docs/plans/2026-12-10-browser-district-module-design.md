@@ -1,6 +1,6 @@
 # The one browser module the first load pays for once (draft design)
 
-**Status: design accepted by the lead (2026-12-10); the first-load spend approved by the owner (question 37, about 22:31 UTC: about 1 KB once on each Home, baseline not raised, the work stops if the module comes out larger). Documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
+**Status: design accepted by the lead (2026-12-10); stage A built on the spine (see "Built"); the first-load spend approved by the owner (question 37, about 22:31 UTC: about 1 KB once on each Home, baseline not raised, the work stops if the module comes out larger). Documents only.** Nothing here is built. Every file and line was read on this lane at `963055aa` (the spine `7c869348` merged), unless the line names another commit. Byte figures marked **measured** come from a build someone ran; every other figure is **an estimate reasoned from the files**, and says which trial build would measure it.
 
 ## Decided by the lead, 2026-12-10
 
@@ -16,6 +16,16 @@ The design is accepted: (a) the district from the claim in `toSession`, no new f
 | B6 | **The `functions/shared/` defaults stay for now**; the server's half of item 13 rides the request context later | Browser callers pass the module's value | |
 
 **Not the lead's to decide:** spending about 0.75 to 1.15 KB of the two Homes' first load. It is question 37 on the owner's page (`docs/commercial/owner-decisions.md`). **Answered yes by the owner, 2026-12-10, about 22:31 UTC**: about 1 KB once on each Home, inside the existing room; the baseline is not raised, and the work stops if the module comes out larger.
+
+## Built: stage A (on the spine at `c3723a70`, 2026-12-11)
+
+The measurements below were made at `963055aa`, before anything was built; their line numbers belong to that commit. What stage A put in place, on the spine:
+
+- **The module**, `src/platform/district/districtSettings.js`: `CURRENT_DISTRICT_SETTINGS` (`timeZone`, `passingScore`, `periodsPerDay`, `termName`, and the new `periodName`, B4) read through `districtSetting(name)`, which refuses an unknown name; the accessor `sharedSettingRef`, `readSharedSetting`, `watchSharedSetting` (the listener; the name differs from `listenSharedSetting` above) and `writeSharedSetting`, over `sharedSettingsPath` from `functions/shared/sharedSettingsDocs.mjs` (B3); and `callerDistrict(session)`, the one place the browser asks for the caller's district. Held equal to the profile by `tests/platform/districtSettings.test.mjs`.
+- **The district on the session:** `district: claims.district || null` in `toSession` (`src/auth/AuthProvider.jsx:53`; question 41). Null for every caller today, since no claim is issued (`issueDistrictClaim: false`).
+- **The profile's new field:** `settings.periodName: 'period'` (`functions/shared/districtProfile.mjs:109`, checked at `:287`).
+- **The callers moved:** the 17 browser shared-settings references, in `src/App.jsx`, `src/platform/path/pathStore.js`, `src/platform/grades/responseDetailStore.js`, `src/app/teacher/controls/classSettingsControls.js`, `src/app/teacher/controls/assignmentLibraryControls.js` and `src/components/teacher/next/PointsAndPasses.jsx`; and the two browser literals, the time zone in `src/platform/supportEvidence/supportEvidenceStore.js` and the pass mark in `src/app/student/assignmentWorkspaceView.jsx:1061`, now `districtSetting(...)`.
+- **Not built:** stage B (the per-district path, its fallback and dual write, and the rules permission of B2), and anything after it. Nothing was deployed.
 
 ## The question
 
