@@ -18,12 +18,18 @@
  *   listDistrictRecordProblems() the records marked active but left out of that
  *                                list, each with why: to log, never to act on
  *   districtAllowsSignIn(id)     { allowed, code, reason }
+ *   activeDistrictProfiles()     { id: profile } for the ids listActiveDistrictIds
+ *                                gives, each built by buildDistrictProfile
  *
- * LOADED BY NOTHING. No function, trigger or job requires this file today
- * (tests/platform/districtRecords.test.mjs holds it), and the switch below is
- * off: wiring it into sign-in is the lead's step, after the current district's
- * record has been written (docs/plans/2026-12-10-district-go-ahead-runbooks.md).
- * Until then nothing here runs in production and nothing anyone sees changes.
+ * LOADED ONLY BEHIND TWO SWITCHES THAT ARE OFF. The request wrapper
+ * (functions/lib/districtRequest.js) requires this file only while
+ * DISTRICT_TENANCY.knownDistrictsFromRecords is on (activeDistrictProfiles;
+ * the callers' district design, piece 5) or DISTRICT_TENANCY.refuseInactiveDistrict
+ * is on (districtAllowsSignIn, at sign-in and before each request; gap 12;
+ * the switch lived here as DISTRICT_RECORD_SWITCHES), and nothing else in
+ * functions/ does (tests/platform/districtRecords.test.mjs holds it). Turning
+ * either on is the owner's go-ahead. With them off nothing here runs in
+ * production and nothing anyone sees changes.
  *
  * A SHORT CACHE. Each answer is kept for CACHE_MS (60 seconds) per server
  * instance, so a sign-in does not read two documents every time, and a
@@ -37,14 +43,6 @@ const DISTRICT_RECORDS_COLLECTION = "districts";
 const DISTRICT_SETTINGS_SUBCOLLECTION = "settings";
 const DISTRICT_SETTINGS_DOC = "policy";
 
-/**
- * The switch that would refuse a sign-in to a district that is not active.
- * OFF: with it off nothing calls districtAllowsSignIn. It lives here rather
- * than in functions/shared/districtTenancy.mjs because the lane that built
- * this may not edit that file; the lead may move it there.
- */
-const DISTRICT_RECORD_SWITCHES = Object.freeze({ refuseInactiveDistrict: false });
-
 /** How long an answer is kept, per server instance. */
 const CACHE_MS = 60 * 1000;
 
@@ -56,6 +54,11 @@ let shared = null;
 async function recordRules() {
   if (!shared) shared = await import("../shared/districtRecord.mjs");
   return shared;
+}
+let profileRules = null;
+async function profileBuilder() {
+  if (!profileRules) profileRules = await import("../shared/districtProfile.mjs");
+  return profileRules;
 }
 
 /** The plain answer for each reason a sign-in would be refused, or allowed. */
@@ -161,7 +164,28 @@ function districtRecordsFor(db, { now = () => Date.now(), ttlMs = CACHE_MS } = {
     return answer("malformed");
   }
 
-  return { readDistrictRecord, listActiveDistrictIds, listDistrictRecordProblems, districtAllowsSignIn, clearDistrictRecordCache: () => cache.clear() };
+  /**
+   * The profiles of the districts a per-district pass may run on (listActiveDistrictIds), by id: each record's
+   * overrides (profileOverridesFromRecord) built and validated by buildDistrictProfile, the way the checked-in
+   * list's are. Built once per active scan, so kept as long as it is.
+   */
+  const builtFor = new WeakMap();
+  async function activeDistrictProfiles() {
+    const scan = await activeScan();
+    if (builtFor.has(scan)) return builtFor.get(scan);
+    const { profileOverridesFromRecord } = await recordRules();
+    const { buildDistrictProfile } = await profileBuilder();
+    const profiles = {};
+    for (const id of scan.ids) {
+      // A listed record has passed districtRecordProblems, which builds this very profile: it builds here too.
+      profiles[id] = buildDistrictProfile(id, profileOverridesFromRecord(await readDistrictRecord(id)));
+    }
+    const answer = Object.freeze(profiles);
+    builtFor.set(scan, answer);
+    return answer;
+  }
+
+  return { readDistrictRecord, listActiveDistrictIds, listDistrictRecordProblems, districtAllowsSignIn, activeDistrictProfiles, clearDistrictRecordCache: () => cache.clear() };
 }
 
 // The reader over the functions' own database, made the first time it is asked for.
@@ -177,7 +201,6 @@ function reader() {
 module.exports = {
   CACHE_MS,
   DISTRICT_RECORDS_COLLECTION,
-  DISTRICT_RECORD_SWITCHES,
   DISTRICT_SETTINGS_DOC,
   DISTRICT_SETTINGS_SUBCOLLECTION,
   SIGN_IN_ANSWERS,
@@ -186,5 +209,6 @@ module.exports = {
   listActiveDistrictIds: () => reader().listActiveDistrictIds(),
   listDistrictRecordProblems: () => reader().listDistrictRecordProblems(),
   districtAllowsSignIn: (districtId) => reader().districtAllowsSignIn(districtId),
+  activeDistrictProfiles: () => reader().activeDistrictProfiles(),
   clearDistrictRecordCache: () => { if (defaultReader) defaultReader.clearDistrictRecordCache(); },
 };
