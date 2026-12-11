@@ -155,6 +155,38 @@ Continued by a successor session (2026-12-10).
     - `tests/integration` left out of the scan;
     - the old sweep file put back (the guard names lines 236 and 240).
 
+27. **Calendar-day boundaries in the integration suites** (the lead, 2026-12-11). The rehearsal lane's run of `test:challenge-finish` at about 06:00 UTC, which is midnight in Chicago, failed tests 634 and 639 on the bare spine.
+
+    **The two tests**, both in `tests/integration/testCycleSecureWorkflow.test.mjs`:
+    - 634: "the Test opens in the class period from the bell schedule…";
+    - 639: "Corrections open at home when the Test window closes…".
+
+    Both place a Test day on `todayKey()`, the Chicago day of `Date.now()`. They seed the bell schedule for yesterday, today and tomorrow, with Period W from 00:00 to 23:59. Then they need today's window still open.
+
+    **Why they failed.** The server reads the real clock. In the day's last minute (23:59–24:00 CST) today's period has already closed: "STCW Period W already met today (Thu, Dec 10, 12:00 AM – 11:59 PM CST)". Across midnight the server's "today" is no longer the suite's. No seed value can give the server's clock and the suite one value, and the clock is never faked (item 26).
+
+    **The fix.** `tests/integration/support/schoolDay.mjs` provides `msUntilOneSchoolDay` and `withinOneSchoolDay`. The suite waits, on the real clock, until a run of its length falls inside one Chicago school day, and, where needed, past the day's first minutes. It waits only when started in the last minutes before midnight.
+    - `testCycleSecureWorkflow`'s `before()` waits for 6 minutes of run: 5, plus the period's last minute.
+    - In `testCycleCertification.test.mjs`:
+      - J and L skipped themselves in the first two minutes after midnight. They now wait instead, with `sinceMs` 2 minutes.
+      - M skipped when its meeting minute crossed midnight. It now waits, and asserts.
+      - K had no guard. It now waits.
+    - Both files pass 56/56 with none skipped.
+    - The helper's unit test, `tests/platform/schoolDayWait.test.mjs`, checks fixed instants in winter and summer. Mutations, each red: never waiting; `sinceMs` ignored; the UTC day used instead of Chicago's; waiting only up to midnight.
+
+    **The rest of tests/integration**, for a time placed relative to now that is later compared by calendar day:
+
+    | File | What it does | Verdict |
+    | --- | --- | --- |
+    | `callableIsolation/callableIsolationWorld.mjs` + `Cases.mjs` | incident at now − 1 h; `today()` in Chicago | fails in the first hour after midnight; the rules lane's, not touched (lead) |
+    | `dolExtraTimeServer.test.mjs` | four tests `{ skip }` within 75 min of Chicago midnight | they never fail, but CI between 05:00 and 06:15 UTC does not run them; a finding for its owner (a 75-minute wait is not reasonable) |
+    | `warmupReopen/warmupReopenServerLifecycle.test.mjs` | waits out the day's last 5 minutes (TZ set to Chicago) | already safe; the same approach as the fix |
+    | `testCycleFewerItems.test.mjs` | seeds and removes yesterday's period | yesterday is past on either side of midnight; a crossing between two adjacent awaits is the only risk; left |
+    | `profileChangeClassroomResend.test.mjs` | `effectiveStart` and the projection's today both from one UTC date; the assignment is due now + 1 day | the server anchors on the due date's Chicago day, never earlier than that UTC date; safe |
+    | `recoveryAnswerDraftsCrossDevice`, `misconceptionEvidenceRecovery`, `sectionRecoveryPlatformFailure`, `gradeWritesPerSubmit` | an instruction date 3 days ago | not compared with today's boundary; safe |
+    | `growthRewards.test.mjs` | weeks from a fixed start | fixed; safe |
+    | `twoDistrictRehearsal.rehearsal.mjs` | an end date 60 days ago | safe |
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked

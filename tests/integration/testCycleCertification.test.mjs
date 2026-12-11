@@ -39,8 +39,12 @@ import {
   sitSecureExam, studentRequest, teacherRequest,
   OTHER_TEACHER_EMAIL, TEACHER_EMAIL, admin,
 } from './testCycleCertificationHarness.mjs';
+import { withinOneSchoolDay } from './support/schoolDay.mjs';
 
 const require = createRequire(import.meta.url);
+// The tests that place a Test day relative to "today" (J, K, L, M) each run
+// inside one school day: well under a minute each, five allowed.
+const SCHOOL_DAY_RUN_MS = 5 * 60_000;
 const { publicationDocumentId, rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
 
 const STUDENT_A = 'CERT_STUDENT_A';
@@ -1139,20 +1143,18 @@ test('the published assignment document carries no secure answer material', asyn
  * changes what the scenarios above found.
  */
 test('J: a Test day is never scheduled into a meeting that has ended, and an unresolved day is never missed', async (t) => {
-  const { zonedDateKey, zonedInstant } = await import('../../functions/shared/instructionalCalendar.mjs');
+  // One school day for the whole test, its first two minutes past: on the
+  // real clock, never a fake one (support/schoolDay.mjs).
+  await withinOneSchoolDay(SCHOOL_DAY_RUN_MS, { sinceMs: 2 * 60_000 });
+  const { zonedDateKey } = await import('../../functions/shared/instructionalCalendar.mjs');
   const { SCHOOL_TIME_ZONE } = await import('../../functions/shared/sectionDeadline.mjs');
   const { withClassTestDay } = await import('../../functions/shared/testCycleAvailability.mjs');
   const { shiftDateKey } = await import('../../src/platform/attendance/classMeetings.js');
   // Whole calendar days: adding 24 hours to now lands on the wrong day across a clock change.
   const dayKey = (offset) => shiftDateKey(zonedDateKey(Date.now(), SCHOOL_TIME_ZONE), offset);
   const today = dayKey(0);
-  const [year, month, day] = today.split('-').map(Number);
-  // Today's meeting is 00:00–00:01 school time, so it has ended — unless this
-  // runs in that first two minutes after midnight, when it is not yet true.
-  if (Date.now() < zonedInstant({ year, month, day, hour: 0, minute: 2 }, SCHOOL_TIME_ZONE)) {
-    t.skip('it is just after midnight in the school zone: today\'s meeting has not ended yet');
-    return;
-  }
+  // Today's meeting is 00:00–00:01 school time, so it has ended (the wait
+  // above keeps this test out of the first two minutes after midnight).
   const ASSIGNMENT = `${CERT_PREFIX}pr21`;
   const CLASS = 'cert-pr21-class';
   const PERIOD = 'CERT PR21 Period';
@@ -1267,6 +1269,9 @@ test('J: a Test day is never scheduled into a meeting that has ended, and an unr
  * opened by the student, does that.
  */
 test('K: a preview of a Test whose session is not open describes it and opens nothing', async (t) => {
+  // One school day for the whole test: on the
+  // real clock, never a fake one (support/schoolDay.mjs).
+  await withinOneSchoolDay(SCHOOL_DAY_RUN_MS);
   const { zonedDateKey } = await import('../../functions/shared/instructionalCalendar.mjs');
   const { SCHOOL_TIME_ZONE } = await import('../../functions/shared/sectionDeadline.mjs');
   const { withClassTestDay } = await import('../../functions/shared/testCycleAvailability.mjs');
@@ -1376,15 +1381,13 @@ test('K: a preview of a Test whose session is not open describes it and opens no
  * bulk "first meeting from today" keeps the class, since its window ran.
  */
 test('L: a reopen of a stranded day runs like any window: who sat it does Corrections, who did not is missed', async (t) => {
-  const { zonedDateKey, zonedInstant } = await import('../../functions/shared/instructionalCalendar.mjs');
+  // One school day for the whole test, its first two minutes past: on the
+  // real clock, never a fake one (support/schoolDay.mjs).
+  await withinOneSchoolDay(SCHOOL_DAY_RUN_MS, { sinceMs: 2 * 60_000 });
+  const { zonedDateKey } = await import('../../functions/shared/instructionalCalendar.mjs');
   const { SCHOOL_TIME_ZONE } = await import('../../functions/shared/sectionDeadline.mjs');
   const { withClassTestDay } = await import('../../functions/shared/testCycleAvailability.mjs');
   const today = zonedDateKey(Date.now(), SCHOOL_TIME_ZONE);
-  const [year, month, day] = today.split('-').map(Number);
-  if (Date.now() < zonedInstant({ year, month, day, hour: 0, minute: 2 }, SCHOOL_TIME_ZONE)) {
-    t.skip('it is just after midnight in the school zone: today\'s meeting has not ended yet');
-    return;
-  }
   const ASSIGNMENT = `${CERT_PREFIX}pr21l`;
   const CLASS = 'cert-pr21l-class';
   const PERIOD = 'CERT PR21L Period';
@@ -1507,14 +1510,14 @@ test('M: the first Test start records the class sitting; a day that stops resolv
   const { withClassTestDay, classSittingId, TEST_CYCLE_CLASS_SITTINGS } = await import('../../functions/shared/testCycleAvailability.mjs');
   // A one-minute meeting that is under way now: wait out the last seconds of
   // a minute so the start lands inside it.
+  // One school day for the whole test (support/schoolDay.mjs): the meeting
+  // below is this minute and the next, which a wait keeps out of midnight.
+  await withinOneSchoolDay(SCHOOL_DAY_RUN_MS);
   if (new Date().getSeconds() > 40) await new Promise((resolve) => { setTimeout(resolve, (61 - new Date().getSeconds()) * 1000); });
   const clock = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: SCHOOL_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value));
   const startedMinute = Date.now();
   const [start, end] = [clock(startedMinute), clock(startedMinute + 60000)];
-  if (end <= start) {
-    t.skip('the meeting would cross midnight in the school zone');
-    return;
-  }
+  assert.ok(end > start, 'the meeting is inside one school day (the wait above)');
   const today = zonedDateKey(startedMinute, SCHOOL_TIME_ZONE);
   const lastWeek = zonedDateKey(startedMinute - 7 * 86400000, SCHOOL_TIME_ZONE);
   const ASSIGNMENT = `${CERT_PREFIX}sittingm`;
