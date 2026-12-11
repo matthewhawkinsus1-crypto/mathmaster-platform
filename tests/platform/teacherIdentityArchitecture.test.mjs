@@ -38,7 +38,7 @@ import {
 import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { appFactoryPaths, appFactorySource, appHookPaths, appHookSource, appModulePaths, positionalHookNames, positionalHookSource, teacherControlPaths, teacherControlsSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -138,7 +138,7 @@ const HISTORY_FIELDS = Object.freeze([
 ]);
 
 test('Test F: listSignInAccess selects exactly the shared roster fields — every name source, no history', () => {
-  const callable = region(SERVER, 'exports.listSignInAccess = onCall(', '\n});\n', 'listSignInAccess');
+  const callable = topLevelDeclaration(SERVER, 'exports.listSignInAccess');
   const gradesReads = callable.match(/collection\("grades"\)/g) || [];
   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
   const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);

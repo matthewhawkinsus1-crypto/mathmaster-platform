@@ -33,27 +33,41 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SETTINGS_REACH_SCANNED_ROOTS, countSharedSettingsReach, sharedSettingsReach } from './helpers/settingsReachScan.mjs';
+import { readFileSync } from 'node:fs';
+import { SETTINGS_REACH_SCANNED_ROOTS, countSharedSettingsReach, settingsReachFiles, sharedSettingsReach } from './helpers/settingsReachScan.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 const MOVE_INSTEAD = 'Read and write the settings through the accessor of docs/plans/2026-12-10-district-settings-per-district-design.md '
   + '(until it exists, through a function of a file already in this table), not by naming settings or disciplineStatus; see the top of this test.';
 
 /** path -> references to a document of `settings` or `disciplineStatus`. May only shrink. */
-const PINNED = Object.freeze({
-  'src/App.jsx': 5,
-  'src/app/teacher/controls/assignmentLibraryControls.js': 2,
-  'src/app/teacher/controls/classSettingsControls.js': 2,
-  'src/components/teacher/next/PointsAndPasses.jsx': 1,
-  'src/platform/grades/responseDetailStore.js': 1,
-  'src/platform/path/pathStore.js': 6,
-});
+const PINNED = Object.freeze({});
 
 /** The accessor's module: where the references are meant to be (the design's step 1). */
 const EXEMPT = Object.freeze(['functions/shared/sharedSettingsDocs.mjs']);
 
 /** The sum of the counts above. May only go down. Was 48 in 22 files on 2026-12-10 (31 in 16 server files, 17 in 6 browser files). */
-const PINNED_TOTAL = 17;
+const PINNED_TOTAL = 0;
 const STARTED_AT = 48;
+
+/**
+ * The 22 files that reached the shared documents directly on 2026-12-10 and now reach them through the
+ * accessor (step 1). They anchor the scan to the real program now that the table is (or will be) empty: each is
+ * read by the scan, and each calls the accessor.
+ */
+const MOVED_IN_STEP_1 = Object.freeze([
+  'functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/disciplineFunctions.js',
+  'functions/functionsCommon.js', 'functions/gradingFunctions.js', 'functions/lib/disciplineFormBatch.js',
+  'functions/lib/familyMessageOutbox.js', 'functions/lib/latePassSteps.js', 'functions/lib/teamsNoticeOutbox.js',
+  'functions/lib/teamsSyncScheduledTargets.js', 'functions/lib/weeklyPathFreezeInputs.js',
+  'functions/lib/weeklyPathServerPlan.js', 'functions/mathPathFunctions.js', 'functions/shared/latePassStore.mjs',
+  'functions/shared/rewardActionStore.mjs', 'functions/testCycleFunctions.js',
+  'src/App.jsx', 'src/app/teacher/controls/assignmentLibraryControls.js',
+  'src/app/teacher/controls/classSettingsControls.js', 'src/components/teacher/next/PointsAndPasses.jsx',
+  'src/platform/grades/responseDetailStore.js', 'src/platform/path/pathStore.js',
+]);
+/** A call of the accessor: the server's (getSharedSetting, setSharedSetting, sharedSettingRef, sharedSettingsDocs) or the browser's. */
+const ACCESSOR_CALL = /(?<![\w$.])(?:getSharedSetting|setSharedSetting|sharedSettingRef|sharedSettingsDocs|readSharedSetting|watchSharedSetting|writeSharedSetting)\(/;
 
 const found = Object.fromEntries(Object.entries(sharedSettingsReach()).filter(([path]) => !EXEMPT.includes(path)));
 
@@ -77,7 +91,13 @@ test('the scan counts every shape the code uses to reach a shared settings docum
 
 test('the scan reads the program under src/ and functions/, and finds the shared documents reached there today', () => {
   assert.deepEqual(SETTINGS_REACH_SCANNED_ROOTS, ['src', 'functions']);
-  assert.ok((found['src/App.jsx'] || 0) > 0, "the browser's app is read and found (otherwise an empty table would pass)");
+  // The files the scan reads are the program: each file moved onto the accessor is among them and calls it
+  // (otherwise an empty table would pass). Before the move, the same files were found here directly.
+  const read = settingsReachFiles();
+  MOVED_IN_STEP_1.forEach((path) => {
+    assert.ok(read.includes(path), `${path} is read by the scan`);
+    assert.match(executableSource(readFileSync(path, 'utf8')), ACCESSOR_CALL, `${path} reaches the shared documents through the accessor`);
+  });
   // The reference through a constant path array is found (the sample above); in the program it was
   // functions/lib/teamsNoticeOutbox.js, which since step 1 reaches its document through the accessor.
 });

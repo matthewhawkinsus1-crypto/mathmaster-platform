@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { executableSource } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, functionsDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 const panel = fs.readFileSync('src/components/teacher/WeeklyPathGradePanel.jsx', 'utf8');
@@ -66,11 +66,18 @@ test('the publisher reads the week\'s attendance and hands it to the decision (T
 
 test('the job grades the week that ended, using the same weekKeyFor students got', () => {
   // A second definition of the week boundary here would let the job grade a week
-  // nobody was ever assigned.
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 1800);
-  assert.match(scheduled, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
-  assert.match(scheduled, /weekKeyFor\(now - 3 \* 24 \* 60 \* 60 \* 1000\)/);
-  assert.doesNotMatch(scheduled, /toISOString\(\)\.slice/);
+  // nobody was ever assigned. The week is computed in one place,
+  // closedWeeklyPathWeekKey, which the job and a teacher's "sync now" both use,
+  // so the two can never publish different weeks.
+  const closed = functionsDeclaration('closedWeeklyPathWeekKey');
+  assert.match(closed, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
+  assert.match(closed, /return weekKeyFor\(now - 3 \* 24 \* 60 \* 60 \* 1000\);/);
+  const scheduled = functionsDeclaration('publishWeeklyPathGrades');
+  assert.match(scheduled, /const weekKey = await closedWeeklyPathWeekKey\(now\);/);
+  assert.doesNotMatch(scheduled, /weekKeyFor\(|toISOString\(\)\.slice/);
+  // "Sync now" publishes that week only; only its preview may look at another.
+  const now = functionsDeclaration('runWeeklyPathClassroomSyncNow');
+  assert.match(now, /if \(request\.data\?\.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey\(\)\) \{\s*throw new HttpsError\("failed-precondition"/);
 });
 
 test('one broken class or student never costs the others their grade', () => {

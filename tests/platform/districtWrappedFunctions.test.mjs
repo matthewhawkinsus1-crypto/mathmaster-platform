@@ -14,82 +14,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { createRequire } from 'node:module';
 
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { CALLERS, CURRENT, RAN, WROTE, compareCase, dumpStore, modulesOf, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
-import { at, CLASS_ID, OTHER, TEACHER, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
+import { at, CLASS_ID, TEXT, queue, world } from './helpers/teamsNoticeWorld.mjs';
 
-const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
-const CURRENT = resolveDistrictProfile().id;
-const UNKNOWN = 'no-such-district';
-
-const account = (role, email, extra = {}) => ({ uid: `${role}-${email}`, token: { role, email, email_verified: true, ...extra } });
-const CALLERS = {
-  'no sign-in': null,
-  student: account('student', 'student@desotoisd.org'),
-  'student, unknown district': account('student', 'student@desotoisd.org', { [DISTRICT_FIELD]: UNKNOWN }),
-  teacher: account('teacher', TEACHER),
-  'teacher, unknown district': account('teacher', TEACHER, { [DISTRICT_FIELD]: UNKNOWN }),
-  'teacher, this district': account('teacher', TEACHER, { [DISTRICT_FIELD]: CURRENT }),
-  'another teacher': account('teacher', OTHER),
-  'root administrator': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true }),
-  'root administrator, unknown district': account('teacher', ROOT_ADMIN_EMAIL, { admin: true, rootAdmin: true, [DISTRICT_FIELD]: UNKNOWN }),
-};
-
-const dumpStore = (db) => (db.dump ? db.dump() : [...db.store].sort(([left], [right]) => left.localeCompare(right)));
 const NOW = at('09:00');
-/** The module, wrapped and as it was: loaded once, or afresh for every case (`fresh`: a module that keeps state between calls). */
-const modulesOf = (spec) => {
-  if (spec.fresh) return { wrapped: loadFunctionsModule(spec.file, { wrapped: true }), unwrapped: loadFunctionsModule(spec.file, { wrapped: false }) };
-  spec.modules ??= { wrapped: loadFunctionsModule(spec.file, { wrapped: true }), unwrapped: loadFunctionsModule(spec.file, { wrapped: false }) };
-  return spec.modules;
-};
-const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? outcome.failed.message}` : 'answered');
 
-/**
- * One case, both sides; asserts they are identical and that the wrapped side
- * ran as the request `expected` (the unwrapped side as none). Returns what the
- * wrapped side did.
- */
-const compareCase = async (spec, name, input, setup, expected, where) => {
-  const modules = modulesOf(spec);
-  const options = { makeDb: setup, dump: dumpStore, nowMs: NOW };
-  const wrapped = await runOnce(modules.wrapped, name, input, options);
-  const unwrapped = await runOnce(modules.unwrapped, name, input, options);
-  assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
-  if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
-  assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
-  assert.deepEqual(wrapped.logged, unwrapped.logged, `${where}: the same log lines`);
-  // The wrapper really ran: whatever the function did, it did as this request.
-  wrapped.requests.forEach((seen) => assert.deepEqual(seen, expected, `${where}: as a request of ${name}`));
-  unwrapped.requests.forEach((seen) => assert.equal(seen, null, `${where}: unwrapped, no request`));
-  return wrapped;
-};
-
-/** Every input for every caller of a callable. Returns each case's outcome, for the test to pin. */
-const proveIdentical = async (spec, name, inputs, setup) => {
-  const outcomes = {};
-  for (const [label, data] of Object.entries(inputs)) {
-    for (const [caller, auth] of Object.entries(CALLERS)) {
-      const request = { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } };
-      const expected = auth
-        ? (auth.token[DISTRICT_FIELD] === UNKNOWN ? { district: null, name, unknownDistrict: true } : { district: CURRENT, name, unknownDistrict: false })
-        : { district: null, name, unknownDistrict: false };
-      // eslint-disable-next-line no-await-in-loop
-      outcomes[`${label}, ${caller}`] = outcomeOf(await compareCase(spec, name, request, setup, expected, `${name} ${label}, ${caller}`));
-    }
-  }
-  return outcomes;
-};
-const LETTER = { answered: 'A', unauthenticated: 'U', 'permission-denied': 'P', 'invalid-argument': 'I', 'failed-precondition': 'F', 'not-found': 'N' };
-/** The outcomes as the pinned table: per input, one letter per caller, in the order of CALLERS. */
-const tableOf = (inputs, outcomes) => Object.fromEntries(Object.keys(inputs).map((label) => [label, Object.keys(CALLERS).map((caller) => LETTER[outcomes[`${label}, ${caller}`]] ?? '?').join(' ')]));
-
-const PARENT_NOTICE = { file: 'parentNoticeFunctions.js' };
+const PARENT_NOTICE = { file: 'parentNoticeFunctions.js', nowMs: NOW };
 /** The first queued job's id: the harness's first "random" batch id, and the section (functions/lib/teamsNoticeOutbox.js jobIdFor). */
 const QUEUED_JOB = crypto.createHash('sha256').update('00000000-0000-4000-8000-000000000001|15001/03').digest('hex').slice(0, 32);
 /** One job already queued by the teacher, for list, resolve and the extension's door. */
@@ -138,7 +72,7 @@ test('parentNoticeFunctions: the seven TEAMS email callables, wrapped, behave ex
 // The platform module keeps state between calls (the crash-report service is
 // made once, with the database it first sees, and caches the switch), so it
 // is loaded afresh, both sides, for every case.
-const PLATFORM = { file: 'platformFunctions.js', fresh: true };
+const PLATFORM = { file: 'platformFunctions.js', fresh: true, nowMs: NOW };
 const crashBucket = { build: 'bad3df73a1b2', kind: 'question-module-error', source: 'question', screen: '/assignments/:id/:id/:id', family: 'radical-step', questionType: 'StepByStepAlgebra', signature: '_ is not a function', count: 2 };
 /** Reporting on (family detail), with yesterday's counts and a reporter record, and a fortnight-old day to prune. */
 const healthDb = () => documentDb({
@@ -250,4 +184,9 @@ test('platformFunctions: the three scheduled jobs and the presence trigger, wrap
     ['no session to archive', 'nothing archived'],
     ['the database down', 'the database\'s own error'],
   ]);
+});
+
+test('which functions reached a write in this proof, and why the others do not write (the lead, 2026-12-10)', () => {
+  // Reads by design: their success path is an answer, which their tables show.
+  assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), ['listTeamsNotices', 'platformBuildInfo', 'prepareTeamsNotices']);
 });

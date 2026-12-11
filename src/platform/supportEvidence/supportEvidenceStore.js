@@ -53,8 +53,8 @@ import {
 } from '../../../functions/shared/supportEvidenceModel.mjs';
 import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
 import { joinResponseDetail } from '../grades/responseDetailStore.js';
+import { districtSetting } from '../district/districtSettings.js';
 
-const SCHOOL_TIME_ZONE = 'America/Chicago';
 const clean = (value) => String(value ?? '').trim();
 
 export class SupportRecordError extends Error {
@@ -152,7 +152,7 @@ export const saveSupportProfileRevision = async ({
 
   const projection = buildSupportProjection({
     revisions: timeline,
-    todayKey: zonedDateKey(nowValue, SCHOOL_TIME_ZONE),
+    todayKey: zonedDateKey(nowValue, districtSetting('timeZone')),
     updatedAt: new Date(nowValue).toISOString(),
   });
   // Set the ordinary profile fields individually: a concurrent server-approved

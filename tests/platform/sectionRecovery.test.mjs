@@ -57,7 +57,7 @@ import { canonicalPresentedAssignmentGrade } from '../../src/platform/grading/ca
 import { componentSource, region } from './helpers/sourceContract.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
 import { appFactorySource, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const { projectRecoveredGradeInputs, recoveryChangedAssignmentIds, warmupChallengeCreditSignature } = require('../../functions/lib/sectionRecoveryGrades.js');
@@ -983,7 +983,7 @@ test('the release deploy surface names every function this release changes, and 
   // can hold one: a hold no teacher could release would strand the grade.
   assert.deepEqual(surface.browserCallableServiceIds().sort(), ['advancesectionrecovery', 'ingeststudentsubmissions', 'resolveheldsectionrecovery']);
   // The browser calls exactly the callable this release deploys.
-  const callable = region(index, 'exports.advanceSectionRecovery = onCall(', '\n});', 'advanceSectionRecovery');
+  const callable = topLevelDeclaration(index, 'exports.advanceSectionRecovery');
   assert.match(callable, /studentProfile: gradeData\.profile \|\| null,/, 'individualized deadlines reach the server decision');
   assert.match(callable, /db\.runTransaction\(/);
   const service = await readFile(new URL('../../src/services/sectionRecoveryService.js', import.meta.url), 'utf8');
