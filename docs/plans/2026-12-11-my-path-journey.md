@@ -96,17 +96,27 @@ Two more students cover the weeks after:
 - Held by `tests/platform/weeklyPathHistory.test.mjs` (Sunday keys, and none on the Monday default), the updated source pins (`weeklyPathClassroomWiring`, `weeklyPathHistory`, `weeklyPathSlotAuthority`, `weeklyPathSundayWeeks`), and the suite: a Sunday-start class freezes under its Sunday key, sync-now publishes its closed week (and refuses the Monday key), and its history shows the week.
 - Mutation: the publisher back on the Monday default turns the suite red.
 
-**F8. During a break the growth view calls the last practised week "this week", with no "no recent practice" note.**
-- *Measured* on a Wednesday two weeks into a winter break: the newest snapshot (the week before the break) is shown as "this week", against the student's first week. `noRecentPractice` is false, because it is only set when the newest snapshot is at or before four weeks back.
-- After the break, "this week vs 4 weeks ago" is right: it compares with the snapshot standing four weeks ago, across the break.
-- *Where:* `functions/shared/masteryHistory.mjs:305-343` and `src/platform/mastery/progressPresentation.js:59-100`.
-- *Smallest fix:* when the newest snapshot is not this week, label it "Your last practice (week of …)" and say how many weeks ago that was.
+**F8. During a break the growth view calls the last practised week "this week", with no "no recent practice" note. Not changed: for the lead to decide.**
+- *Measured* on a Wednesday two weeks into a winter break: the newest snapshot (the week before the break) is shown as "this week", against the student's first week. `noRecentPractice` is false, because it is only set when the newest snapshot is at or before four weeks back (`functions/shared/masteryHistory.mjs:305-343`).
+- After the break, "this week vs 4 weeks ago" is right.
+- *What the student sees today* (the Progress tab, `describeGrowthForStudent` in `src/platform/mastery/progressPresentation.js:59-100`, computed for that case):
+  - title "This week vs the week of Nov 2", with no message;
+  - tile "Skills mastered" 0 (was 0, "No change");
+  - tile "Average score" 90% (was 80%, "+10"), note "On the 1 skill you had started by then";
+  - tile "Skills practised" 1 (was 1, "No change").
+- *What a teacher sees:* the same, in that student's read-only Path tab, which renders the same component.
+- *Smallest honest fix (not made):* when the newest snapshot is not this week, title it "Your last practice (week of Nov 9) vs the week of Nov 2" and add "No practice recorded since the week of Nov 9." That is one condition in `describeGrowthForStudent`, using `growth.latestWeekKey` and `growth.currentWeekKey`, which it already returns.
 
-**F10. A completed weekly session is not a skill pass.**
-- *Measured:* after the retry student completed a weekly session, `getMyMathPathSkillProgress` still answers 0 passes for that skill.
-- Weekly, Challenge, CCMR and check sessions are left out of course passes (`functions/mathPathFunctions.js:1225-1279`), while the weekly list counts the same session.
-- This looks intended, but the student's skill map and their week disagree.
-- *Smallest fix:* say on the skill map that weekly sessions count toward the week, not toward passes, or count them.
+**F10. A completed weekly session is not a skill pass. Not changed: for the lead to decide.**
+- *Measured:* after the retry student completed a weekly session, `getMyMathPathSkillProgress` still answers 0 passes for that skill. Weekly, Challenge, CCMR and check sessions are left out of course passes (`functions/mathPathFunctions.js:1225-1279`), while the weekly list counts the same session.
+- *What the student sees today:*
+  - At the end of the session: "Weekly Path complete", or the slot's purpose label followed by "complete" (`src/components/student/MyMathPathProductionContainer.jsx:694-737`). A Level session would say "Level 1 complete".
+  - The weekly panel counts it.
+  - The skill's card still reads "Level 1 · Foundation" and "First pass · build the foundation", with the button "Start Level 1 · 5 questions" (`src/platform/path/pathPassPresentation.js:61-63`; `src/components/student/SkillDetailCardModal.jsx:44, 113`).
+  - The wheel shows no ring for the skill (`src/components/student/MyMathPathWheel.jsx:178-191`).
+- *What a teacher sees:* in the student's read-only Path tab no pass progress is loaded at all (`src/components/student/MyMathPathApp.jsx:951`). The card reads "Level 1 · Foundation" there too, and the Weekly Path tab counts the session.
+- *Smallest honest fix (not made):* on the skill card, when the student has weekly sessions on the skill, add one line: "Weekly Path sessions count toward your week, not toward Levels." This needs no new data, since the weekly completions are already on the screen.
+- The alternative is to count weekly sessions as passes. That changes what a Level means, so it is a decision, not a fix.
 
 **F11. FIXED (the lead, 2026-12-11): the route log labelled the first answer "question 2".**
 - `routeEntry.at` was computed as the already-incremented summary plus one (`functions/lib/pathRouting.js:247`).
