@@ -64,10 +64,37 @@ Continued by a successor session (2026-12-10).
     - `promoteQuestionToPathBank` (Math Path): retired; it refuses every caller.
     - `ensureLiveChallengeFinalStandings` (live challenge): it writes final standings only for a finished room that lacks them (one finished before the finish wrote them itself). Every finish the platform makes now writes them, so no state it builds lacks them: it answers "ensured, existing".
     - `runWeeklyPathClassroomSyncNow` and `publishWeeklyPathGrades` (Math Path): in the Math Path proof no teacher has connected Google, so they stop at the Classroom library's "not connected" before any write. Their writes are driven in `weeklyPathClassroomSyncRuns.test.mjs`, with Google's API recorded by a stand-in, since the fix of `main`'s defect (see "For the district-platform lead").
-    - Reads by design (their success path is an answer, which their tables show): rewards 4, discipline 3, authoring 5, accounts 4, Math Path 9, `listTeamsNotices`, `platformBuildInfo`, `prepareTeamsNotices`, and `getLiveChallengeExperience`.
+    - Reads by design (their success path is an answer, which their tables show): rewards 4, discipline 3, authoring 5, accounts 4, Math Path 9, live challenge 9, classroom 10, `listTeamsNotices`, `platformBuildInfo`, `prepareTeamsNotices`, and `getLiveChallengeExperience`.
+    - `ensureClassroomTopics` (classroom): it writes to Google only (a topic per course; its Google calls are compared), never to the database.
   Mutation-checked: in each module, a writer made not to write fails both the drive and the pinned list. Fixing the Math Path defect fails the pinned sync case.
 
 23. **`liveChallengeFunctions.js` under the wrapper** (27 callables, `closeOverdueLiveChallengeRounds` and `retryLiveChallengeAchievementJobs`; the lead's go at 8f83223f, the standing check of text-pinned tests at 0). Stop conditions checked first: no streaming or two-argument callable, nothing reads `request.rawRequest` or `acceptsStreaming`, none called directly by another function (`getLiveChallengeExperience` is `entry.js`'s own, wrapped earlier). Taking the wrapper out gives back the module byte for byte. The proof (`tests/platform/districtWrappedLiveChallenge.test.mjs`) starts every case from states the platform builds itself: the teacher's `createLiveChallenge` on the class roster and the real Algebra I bank (the running case the lead asked to keep), two students joining, the start, an answer after GO, the close, the advance, the finish; a dry run; a running Graph Feature Rush room and Graph the Line room. All 27 callables are identical wrapped and as it was for the nine callers and a student of the class. The overdue sweep closes a round two minutes past its end; the retry resumes a finish whose evidence effect failed (the evidence library made to throw in that one run). Every writer reaches a write except `ensureLiveChallengeFinalStandings` (above). The harness now holds `crypto.randomInt` and `Math.random` equal on both sides (the roster shuffle and the sampling), keeps dates as dates when one step's state feeds the next, and gives a query snapshot its `readTime`. Mutations, each red: a callable or a job wrapped under another's name; one callable left unwrapped; the wrapper refusing an unknown district.
+24. **`classroomFunctions.js` and `platformEntry.js`'s two overrides under the wrapper** (26 callables, the grade triggers `syncGradeToClassroom` and `queueReleasedAssessmentGrades`, the job `queueClassroomGradeCheckpoints`; `oauthCallback` and `resolveLaunchToken` are http functions and stay as they are). Stop condition (c) was tripped and reported: `platformEntry.js` deploys its own `publishAssignmentToClassrooms` and `forceRepublishAssignmentToClassrooms`, which call the inner callables through `.run`. On the lead's order, both outer handlers and both inner ones are wrapped, each under its own name. The outer and inner names are the same. Coverage now reads the DEPLOYED declaration: `platformEntry.js` first, then `entry.js` and `classroomSectionEntry.js`, then the domain modules. A fixture shows that an inner function wrapped under an outer one that is not wrapped is reported as not wrapped. In total, 187 of 267 functions are wrapped. Taking the wrapper out gives back both files byte for byte.
+
+    The proof is in `tests/platform/districtWrappedClassroom.test.mjs`. Google's APIs and file storage are stand-ins that record every call, and both sides' calls are compared. Every state is built by the platform's own functions:
+    - the course mapping;
+    - a class join code (accounts);
+    - the publish;
+    - Ada linked;
+    - a teacher-confirmed zero (grading);
+    - the grade trigger syncing it;
+    - Ada's answer through `ingestStudentSubmissions` (grading);
+    - the same zero synced while Google refuses the grade, which leaves a failed sync.
+
+    What it shows:
+    - **The 26 callables:** identical for the nine callers, Ada, Ada with an unknown district, and a Google account with no role yet. Their tables are pinned.
+    - **The overrides:** loaded whole (the deployed module), identical on both paths: the whole assignment and a section. On the whole path the inner wrapper is entered with the outer request already running, and every database open is the outer request's. On the section path only the outer wrapper runs.
+    - **Keeping the outer request:** the outer and inner names are the same, so a separate case is needed to tell keeping the outer from starting afresh. It runs the real inner callable inside a request with another name and another district, and everything it does is that request.
+    - **The triggers:** a real change is acted on. A stamp-only write, as the backfill makes, runs as the district in `after` and changes nothing. A record stamped again runs as its new district; a deleted one runs as the district it had.
+    - **The job:** it queues after the due time, and the database's own error passes through.
+    - **Writers:** every writer reaches a write, except the reads and the Google-only function listed in item 22.
+
+    Mutations, each red:
+    - a trigger, the job, or an outer handler under another name;
+    - an outer handler left unwrapped, and a callable left unwrapped;
+    - the guard starting afresh when nested;
+    - the record district read from `before` first, or from `after` only;
+    - the wrapper refusing an unknown district.
 
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 

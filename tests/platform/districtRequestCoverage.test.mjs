@@ -74,6 +74,17 @@ export const WRAPPED = Object.freeze([
   'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setStudentAssignmentControls',
   'setStudentClass', 'setStudentName', 'setStudentSisId', 'setTeacherAccess', 'studentSignIn',
   'unlinkStudentAccount',
+  // functions/classroomFunctions.js: twenty-six callables (publishAssignmentToClassrooms and
+  // forceRepublishAssignmentToClassrooms deployed as platformEntry.js's, also wrapped, which run
+  // the module's own through .run), the two grade triggers and the checkpoint job. The OAuth
+  // callback and the launch-token redirect are http functions (onRequest): no wrapper for them.
+  'ensureClassroomTopics', 'forceRepublishAssignmentToClassrooms', 'getAssignmentByLaunchId', 'getClassroomConnectionStatus', 'getGoogleAuthUrl',
+  'getGoogleClassroomDiagnostics', 'inspectClassroomPublication', 'linkClassroomRosterBatch', 'linkGoogleAccount', 'linkStudentToClassroom',
+  'listClassroomCourseMappings', 'listClassroomGradeSyncs', 'listClassroomRosterLinks', 'listClassroomStudents', 'listGoogleCourses',
+  'listPublishedAssignments', 'publishAssignmentToClassroom', 'publishAssignmentToClassrooms', 'publishClassroomMaterial',
+  'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
+  'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
+  'updateAssignmentClassroomPublications',
   // functions/liveChallengeFunctions.js: twenty-seven callables and two scheduled jobs.
   'advanceLiveChallenge', 'calibrateLiveChallengeClock', 'cancelLiveChallenge', 'closeLiveChallengeRound', 'closeOverdueLiveChallengeRounds',
   'createChallengeDryRun', 'createLiveChallenge', 'discardChallengeDryRun', 'ensureLiveChallengeFinalStandings', 'finishLiveChallenge',
@@ -84,25 +95,32 @@ export const WRAPPED = Object.freeze([
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
-// Two files declare functions outside the domain modules the helper reads; read them the same way.
-const OTHER_DECLARING_FILES = ['functions/entry.js', 'functions/classroomSectionEntry.js'];
-const declarationOf = (name) => {
-  try {
-    return functionsDeclarationAsWritten(name);
-  } catch (error) {
-    for (const file of OTHER_DECLARING_FILES) {
-      const source = executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
-      for (const form of [`exports.${name}`, name]) {
-        try {
-          return topLevelDeclaration(source, form);
-        } catch {
-          // not this form, or not this file
-        }
+/**
+ * THE DEPLOYED DECLARATION of a function: what the deployed entry
+ * (functions/package.json main, platformEntry.js) exports under that name.
+ * platformEntry.js loads entry.js, which loads the domain modules, and a file
+ * nearer the entry can replace a function with its own: platformEntry.js does
+ * for publishAssignmentToClassrooms and forceRepublishAssignmentToClassrooms,
+ * which then call the module's own through .run. So the entry files are read
+ * first, nearest first, and the domain modules last; an inner function wrapped
+ * under an outer one that is not is reported as not wrapped.
+ */
+const ENTRY_FILES = ['functions/platformEntry.js', 'functions/entry.js', 'functions/classroomSectionEntry.js'];
+const entrySources = () => ENTRY_FILES.map((file) => [file, fs.readFileSync(path.join(repoRoot, file), 'utf8')]);
+export const deployedDeclarationOf = (name, { entries = entrySources(), domain = functionsDeclarationAsWritten } = {}) => {
+  for (const [, text] of entries) {
+    const source = executableSource(text);
+    for (const form of [`exports.${name}`, name]) {
+      try {
+        return topLevelDeclaration(source, form);
+      } catch {
+        // not this form, or not this file
       }
     }
-    throw error;
   }
+  return domain(name);
 };
+const declarationOf = (name) => deployedDeclarationOf(name);
 
 /**
  * Whether a declaration's handler runs under the wrapper for its kind; the
@@ -131,9 +149,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 143 },
-    event: { functions: 8, wrapped: 5 },
-    schedule: { functions: 14, wrapped: 10 },
+    callable: { functions: 242, wrapped: 169 },
+    event: { functions: 8, wrapped: 7 },
+    schedule: { functions: 14, wrapped: 11 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
@@ -156,4 +174,24 @@ test('the report sees a wrapped function, of each kind, and is not fooled by a c
   // And read through the same path as the real functions: a module declaring one wrapped function.
   const source = executableSource(`const x = 1;\n${callable}\nconst y = 2;\n`);
   assert.equal(wrapperIn(topLevelDeclaration(source, 'exports.madeUp'), 'callable'), 'withCallerDistrict');
+});
+
+test('the deployed declaration is the entry\'s: an inner function wrapped under an outer one that is not is NOT wrapped', () => {
+  const inner = 'exports.publishThing = onCall(withCallerDistrict("publishThing", async (request) => {\n  return 1;\n}));';
+  const outerBare = 'const base = require("./entry.js");\nexports.publishThing = onCall(async (request) => {\n  return base.publishThing.run(request);\n});';
+  const outerWrapped = 'const base = require("./entry.js");\nexports.publishThing = onCall(withCallerDistrict("publishThing", async (request) => {\n  return base.publishThing.run(request);\n}));';
+  const domain = () => inner;
+  // Only the inner one wrapped: the deployed function (the outer) is not.
+  assert.equal(wrapperIn(deployedDeclarationOf('publishThing', { entries: [['functions/platformEntry.js', outerBare]], domain }), 'callable', 'publishThing'), null);
+  // Both wrapped: the deployed one is.
+  assert.equal(wrapperIn(deployedDeclarationOf('publishThing', { entries: [['functions/platformEntry.js', outerWrapped]], domain }), 'callable', 'publishThing'), 'withCallerDistrict');
+  // Nothing in the entries: the domain module's is the deployed one.
+  assert.equal(deployedDeclarationOf('publishThing', { entries: [['functions/platformEntry.js', 'const x = 1;']], domain }), inner);
+  // The real overrides are read from platformEntry.js, not from the classroom module.
+  for (const name of ['publishAssignmentToClassrooms', 'forceRepublishAssignmentToClassrooms']) {
+    const deployed = deployedDeclarationOf(name);
+    assert.match(deployed, /await refuseTeacherWithoutLms\(request\)/, `${name}: platformEntry.js's own`);
+    assert.match(deployed, /\.run\(request\)/, `${name}: it runs the module's own for a whole assignment`);
+    assert.equal(wrapperIn(deployed, 'callable', name), 'withCallerDistrict', name);
+  }
 });
