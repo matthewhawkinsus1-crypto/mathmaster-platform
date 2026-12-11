@@ -931,9 +931,23 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
   };
 }));
 
-/** Remove a promoted question from the Path bank without touching the assignment. */
+/**
+ * Remove a question from the Path bank without touching the assignment.
+ *
+ * The root administrator's, like every other change to the bank (seeding,
+ * the refreshes, the coverage rebuild): the bank is one for every class and
+ * every district. It was open to any teacher
+ * (docs/plans/2026-12-11-server-enforcement-work-list.md, "true today, in one
+ * district"); the owner approved making it the administrator's (2026-12-11).
+ *
+ * A withdrawal that would leave a skill with fewer question families than a
+ * session needs closes that skill for every student, so it is refused, naming
+ * the skill and the count, unless the request says so on purpose
+ * (`confirmShortSkills: true`). Every withdrawal writes an administrator audit
+ * entry: who, which question, and any skill it was confirmed to leave short.
+ */
 exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
-  await requireTeacher(request);
+  const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const bankId = String(request.data?.bankId || "").trim();
   if (!bankId) throw new HttpsError("invalid-argument", "bankId is required.");
@@ -949,13 +963,49 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
       "Released assessment questions cannot be withdrawn one at a time. Use the dedicated ASVAB or coordinated SAT/ACT/TSIA2 refresh so the audited release and manifest change together.",
     );
   }
-  const stamp = await districtStampFor(request.auth);
 
+  // Each skill this question counts for, counted as the coverage rebuild counts it, without the question.
+  const coverage = await pathCoverage();
+  const alignmentKeys = [...new Set((Array.isArray(existingQuestion.data()?.alignmentKeys) ? existingQuestion.data().alignmentKeys : []).map(String))];
+  const leftShort = [];
+  for (const alignmentKey of alignmentKeys) {
+    // eslint-disable-next-line no-await-in-loop
+    const siblings = (await db.collection("pathQuestionBank").where("alignmentKeys", "array-contains", alignmentKey).get()).docs
+      .map((doc) => ({ id: doc.id, ...doc.data() }))
+      .filter((item) => pathQuestionMatchesFramework(item, null));
+    const plans = {};
+    for (const item of siblings) {
+      // eslint-disable-next-line no-await-in-loop
+      plans[item.id] = await safeBuildTemplateIssuePlan(item, { operation: "withdrawal-check" });
+    }
+    const displayCode = alignmentKey.replace(/^[a-z]+:/i, "");
+    const before = coverage.evaluateSkillCoverage({ displayCode, items: siblings, plans });
+    const after = coverage.evaluateSkillCoverage({ displayCode, items: siblings.map((item) => (item.id === bankId ? { ...item, active: false } : item)), plans });
+    if (after.issuableCount < coverage.MINIMUM_ISSUABLE_FAMILIES && after.issuableCount < before.issuableCount) {
+      leftShort.push({ skill: displayCode, familiesAfter: after.issuableCount, familiesNeeded: coverage.MINIMUM_ISSUABLE_FAMILIES });
+    }
+  }
+  const confirmed = request.data?.confirmShortSkills === true;
+  if (leftShort.length && !confirmed) {
+    const named = leftShort.map(({ skill, familiesAfter, familiesNeeded }) => `${skill} would have ${familiesAfter} of the ${familiesNeeded} practice question families a session needs`).join("; ");
+    throw new HttpsError(
+      "failed-precondition",
+      `Withdrawing this question would close a skill to every student: ${named}. Nothing was changed. To withdraw it anyway, confirm that on purpose.`,
+      { reason: "withdrawal-leaves-skill-short", leftShort },
+    );
+  }
+
+  const stamp = await districtStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
   await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }), { merge: true });
+  await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
+    bankId,
+    leftShort,
+    confirmedShortSkills: leftShort.length > 0 && confirmed,
+  });
   await rebuildStoredPathCoverage(db);
-  return { bankId, active: false };
+  return { bankId, active: false, leftShort };
 }));
 
 /**

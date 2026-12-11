@@ -395,7 +395,7 @@ export const CALLABLES = Object.freeze({
   refreshReleasedCcmrPathBanks: { module: 'mathPathFunctions.js', ...noRecordId('Refreshes the platform\'s SAT, ACT and TSIA2 banks (the root administrator); takes nothing.') },
   rebuildPathCoverage: { module: 'mathPathFunctions.js', ...noRecordId('Rebuilds the platform\'s bank coverage (the root administrator); takes course names only.') },
   diagnosePathSkill: { module: 'mathPathFunctions.js', ...noRecordId('Reports the platform bank\'s coverage of a skill (the root administrator); takes a skill key.') },
-  withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; any teacher may call it (no ownership check).') },
+  withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; the root administrator\'s since the owner approved it (2026-12-11; it was open to any teacher).') },
   hydrateAssignmentCcmr: { module: 'mathPathFunctions.js', ...noRecordId('Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.') },
   promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
 
