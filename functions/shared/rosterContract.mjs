@@ -222,7 +222,7 @@ export const buildRosterSnapshot = ({ source = {}, ...lists } = {}) => {
     for (const record of built[name]) {
       for (const [field, spec] of pointers) {
         (spec.kind === 'ref' ? [record[field]] : record[field]).filter(Boolean).filter((id) => !idsOf[spec.target].has(id))
-          .forEach((id) => problems.push({ ...placeOf.get(record), message: `${field} names an id that is not in the roster's ${spec.target}.`, dropped: false }));
+          .forEach(() => problems.push({ ...placeOf.get(record), message: `${field} names an id that is not in the roster's ${spec.target}.`, dropped: false }));
       }
     }
   }
