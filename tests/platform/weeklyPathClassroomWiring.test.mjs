@@ -3,18 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { executableSource } from './helpers/sourceContract.mjs';
-import { functionsBackendSource, functionsDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 const panel = fs.readFileSync('src/components/teacher/WeeklyPathGradePanel.jsx', 'utf8');
 const control = fs.readFileSync('src/components/teacher/WeeklyPathAutoPublish.jsx', 'utf8');
 const deploy = fs.readFileSync('scripts/deploy-assignment-v5-followup.sh', 'utf8');
 
-const blockAfter = (source, marker, length = 2600) => {
-  const start = source.indexOf(marker);
-  assert.ok(start >= 0, `${marker} must exist`);
-  return source.slice(start, start + length);
-};
+// The one declaration a marker names, whole (a fixed-length window ran on
+// into whatever followed, and stopped short of long functions).
+const blockAfter = (source, marker) => topLevelDeclaration(source, marker.replace(/^async function /, 'function '));
 
 test('automatic publishing is off until a human turns it on for that class', () => {
   // Deploying this must never retroactively push grades for a class nobody has
@@ -24,7 +22,7 @@ test('automatic publishing is off until a human turns it on for that class', () 
   assert.match(setter, /requireClassTeacher\(request, classId\)/);
   assert.match(setter, /enabled = request\.data\?\.enabled === true/);
 
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 1200);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /WEEKLY_PATH_CLASSROOM_CONFIG\)\.where\("enabled", "==", true\)/);
 });
 
@@ -33,7 +31,7 @@ test('the schedule runs after the deadline, not before it', () => {
   // A student finishing at 11pm Sunday must have that count, and a job running
   // before the week is really over publishes a grade the student could still
   // have changed.
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 800);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /schedule: "0 7 \* \* 1"/);
   assert.match(scheduled, /timeZone: "America\/Chicago"/);
   assert.match(scheduled, /invoker: "private"/);
@@ -46,7 +44,7 @@ test('the completion query reaches past the UTC week boundary to catch Sunday ni
   // The window now lives in functions/shared/weeklyPathCompletion.mjs so the
   // teacher table and the student panel use the same one; assert the loader
   // reads it and that it really spans eight days.
-  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek', 2600);
+  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek');
   assert.match(loader, /weeklyCompletionWindow\(weekKey\)/);
   assert.match(loader, /\.where\("completedAt", "<", weekEnd\)/);
   const { weeklyCompletionWindow } = await import('../../functions/shared/weeklyPathCompletion.mjs');
@@ -55,11 +53,11 @@ test('the completion query reaches past the UTC week boundary to catch Sunday ni
 });
 
 test('the publisher reads the week\'s attendance and hands it to the decision (TT03)', () => {
-  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek', 4600);
+  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek');
   assert.match(loader, /const weekDays = weeklyCompletion\.weekDateKeys\(weekKey\)/);
   assert.match(loader, /collection\("studentSupportEvents"\)\s*\.where\("classId", "==", classId\)\s*\.where\("dateKey", "==", dateKey\)/);
   assert.match(loader, /studentsMarkedAbsent\(\{[\s\S]*?classId,\s*dateKeys: weekDays,/);
-  const run = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync', 3200);
+  const run = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync');
   assert.match(run, /absentStudentIds: data\.absentStudentIds,/);
   assert.match(control, /student_was_marked_absent_this_week: '/);
 });
@@ -81,7 +79,7 @@ test('the job grades the week that ended, using the same weekKeyFor students got
 });
 
 test('one broken class or student never costs the others their grade', () => {
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 2400);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /catch \(error\)/);
   assert.match(scheduled, /failed for one class/);
 
@@ -97,7 +95,7 @@ test('every grade write is preceded by a decision and recorded for idempotency',
 
   // What was published is stored, so a re-run recognises its own last value and
   // can tell it apart from a teacher's edit.
-  const runner = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync', 3200);
+  const runner = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync');
   assert.match(runner, /publishedByStudentId/);
   assert.match(runner, /WEEKLY_PATH_CLASSROOM_SYNCS/);
   assert.match(runner, /dryRun/);

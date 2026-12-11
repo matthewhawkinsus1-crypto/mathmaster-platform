@@ -13,8 +13,7 @@ import {
 } from '../../functions/shared/liveChallenge.mjs';
 import { STEP_ACTIONS, stepActionCountsAttempt } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
 import { getChallengeMode } from '../../functions/shared/liveChallengeModes.mjs';
-import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const require = createRequire(import.meta.url);
@@ -134,7 +133,7 @@ test('Pace Race is mutually exclusive with the visible round timer and Second Ch
   // Feature Rush round has none). The room's decision is evaluated, not
   // matched, so rewording the expression passes and a default that turned it
   // on does not.
-  const create = region(server, 'exports.createLiveChallenge', '\nexports.', 'createLiveChallenge');
+  const create = topLevelDeclaration(server, 'exports.createLiveChallenge');
   const secondChanceExpression = create.match(/const secondChanceMode = ([^;]+);/)?.[1];
   assert.ok(secondChanceExpression, 'createLiveChallenge must decide the room\'s secondChanceMode');
   const secondChanceFor = new Function('mode', 'request', `return ${secondChanceExpression};`);

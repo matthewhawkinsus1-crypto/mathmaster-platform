@@ -144,12 +144,7 @@ test('courseTest is not a published exam specification and cannot borrow one', (
 });
 
 test('the simulation item-selection path still runs for simulations', () => {
-  const issue = region(
-    functionsIndex,
-    'exports.issueSecureExamQuestion = onCall(',
-    'function sanitizeSecureExamDraft',
-    'issueSecureExamQuestion',
-  );
+  const issue = topLevelDeclaration(functionsIndex, 'exports.issueSecureExamQuestion');
   // A new item comes from the stored plan for a course test and from the
   // exam-style bank for a simulation; the issue call picks by session type.
   assert.match(issue, /secureExam\.isCourseTestSession\(session\)\s*\?\s*await buildCourseTestExamItem\(db, \{ session, runtimeMode \}\)\s*:\s*await buildSimulationExamItem\(/);
