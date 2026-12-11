@@ -161,6 +161,7 @@
     "/modelingLabDefinitions/{labId} get,list,create,update,delete: checked",
     "/modelingLabSubmissions/{docId} get,list,create,update,delete: nobody",
     "/oauthStates/{stateId} get,list,create,update,delete: nobody",
+    "/outsideIds/{key} get,list,create,update,delete: nobody",
     "/parentContactLogs/{contactId} create: checked",
     "/parentContactLogs/{contactId} get,list: checked",
     "/parentContactLogs/{contactId} update,delete: nobody",
