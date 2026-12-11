@@ -98,3 +98,4 @@ test('the roster report never writes over an existing file, and --count-all chec
   assert.match(countAll.stderr, /works only against the Firestore emulator with a demo- project/);
   assert.doesNotMatch(countAll.stdout + countAll.stderr, /^Backend: /m, 'nothing was opened');
 });
+

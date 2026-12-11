@@ -202,7 +202,8 @@ test('a snapshot must say which system issued its ids, and what was sent; anythi
 test('a record that points at something a full list does not hold is told; from a list of changes it is not', () => {
   const lists = { classes: [{ sourcedId: 'c1', title: 'Algebra I', schoolSourcedId: 'school-9' }], users: [student('u1', '1001', 'Ada', 'Lovelace')], enrollments: [enrolled('u1', 'c1'), enrolled('u2', 'c9')] };
   const full = buildRosterSnapshot({ source: { system: 'sis' }, ...lists });
-  assert.deepEqual(full.problems.map((problem) => problem.message), ['classSourcedId "c9" is not in the roster\'s classes.', 'userSourcedId "u2" is not in the roster\'s users.']);
+  assert.deepEqual(full.problems.map((problem) => problem.message), ['classSourcedId names an id that is not in the roster\'s classes.', 'userSourcedId names an id that is not in the roster\'s users.']);
+  assert.deepEqual(full.problems.map((problem) => [problem.list, problem.sourcedId]).length, 2, 'the record is still located (list and row), without its id in the message (the audit\'s R11)');
   assert.ok(full.problems.every((problem) => problem.dropped === false), 'the enrollment is kept: the comparison leaves it out and counts it');
   assert.equal(full.snapshot.enrollments.length, 2);
   // schoolSourcedId points at orgs, which was not sent: nothing can be said about it.

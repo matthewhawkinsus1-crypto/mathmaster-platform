@@ -135,7 +135,7 @@ export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now 
       const found = await Promise.all(writes.map((entry) => write.db.doc(entry.path).get()));
       if (found.every((snapshot, index) => snapshot.exists && JSON.stringify(snapshot.data()) === JSON.stringify(writes[index].data))) status = 'written';
     } catch {
-      status = 'not written';
+      status = 'unknown';
     }
     save({ status, finishedAt: now().toISOString(), why: error.message });
     if (status === 'written') throw new RecordWrittenButReceiptFailed(`The record WAS written: the write answered "${error.message}", and reading it again shows both documents. The receipt says "written".`);
