@@ -32,6 +32,8 @@ const S = {
   late: { id: 'jr-late', googleUserId: 'g-late' },
   retry: { id: 'jr-retry', googleUserId: 'g-retry' },
   accommodated: { id: 'jr-accommodated', googleUserId: 'g-acc', profile: { accommodations: ['extra-attempts', 'extra-time'] } },
+  // Not yet linked to a Classroom account when the week's post is made; linked later (F12).
+  linkedLater: { id: 'jr-linked-later' },
 };
 const ALL = Object.values(S);
 const ids = (list) => list.map((s) => s.id);
@@ -49,7 +51,7 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   await h.writeAll(h.classWorld(ALL.filter((s) => s !== S.joiner)));
   // The retry student comes in weak on the prerequisite, so two misses send them back to it.
   await h.writeAll([[`studentMasteryProfiles/${S.retry.id}`, { studentId: S.retry.id, profiles: { [h.PREREQ]: { mastery: { estimate: 40 }, dimensions: { eligibleGradeLevelEvents: 0 } } } }]]);
-  for (const s of [S.meets, S.half, S.opened, S.absent, S.late, S.retry, S.accommodated]) {
+  for (const s of [S.meets, S.half, S.opened, S.absent, S.late, S.retry, S.accommodated, S.linkedLater]) {
     const frozen = await h.freezeWeek(s.id);
     assert.ok(frozen.goal, `${s.id} froze the week: ${frozen.message || ''}`);
     goals[s.id] = frozen.goal;
@@ -65,7 +67,7 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   // FINDING F2: one class, one week, two goals. Those who opened My Path before the change keep 3; the joiner
   // (and anyone opening it later) is frozen at 4, and nothing prorates a mid-week join.
   assert.deepEqual(Object.fromEntries(Object.entries(goals).map(([id, g]) => [id, g.goalSessions])), {
-    'jr-meets': 3, 'jr-half': 3, 'jr-opened-only': 3, 'jr-absent': 3, 'jr-late': 3, 'jr-retry': 3, 'jr-accommodated': 3, 'jr-joins-midweek': 4,
+    'jr-meets': 3, 'jr-half': 3, 'jr-opened-only': 3, 'jr-absent': 3, 'jr-late': 3, 'jr-retry': 3, 'jr-accommodated': 3, 'jr-linked-later': 3, 'jr-joins-midweek': 4,
   }, 'FINDING F2 pinned');
 
   const slot = (id, i) => ({ weekKey, weeklySlotKey: goals[id].sessions[i].weeklySlotKey });
@@ -79,11 +81,12 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   runs.retry = [await h.workSession(S.retry.id, { ...slot(S.retry.id, 0), answers: MISS_TWICE_THEN_RIGHT })];
   runs.accommodated = [];
   for (let i = 0; i < 3; i += 1) runs.accommodated.push(await h.workSession(S.accommodated.id, { ...slot(S.accommodated.id, i), answers: [false, ...RIGHT] }));
+  runs.linkedLater = [await h.workSession(S.linkedLater.id, { ...slot(S.linkedLater.id, 0), answers: RIGHT })];
 
   const statuses = Object.fromEntries(Object.entries(runs).map(([k, list]) => [k, list.map((r) => r.session?.status)]));
   assert.deepEqual(statuses, {
     meets: ['completed', 'completed', 'completed'], half: ['completed', 'active'], absent: ['completed'], joiner: ['completed'],
-    late: ['completed', 'completed', 'completed'], retry: ['completed'], accommodated: ['completed', 'completed', 'completed'],
+    late: ['completed', 'completed', 'completed'], retry: ['completed'], accommodated: ['completed', 'completed', 'completed'], linkedLater: ['completed'],
   });
   // RIGHT: the retry student was sent back to the prerequisite and brought forward again.
   assert.deepEqual(runs.retry[0].session.route.map((x) => x.action), ['start', 'supported_retry', 'descend', 'continue', 'bridge', 'complete']);
@@ -107,7 +110,7 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
     assert.equal(history.completed, mine.completions.length, `${s.id}: history and list`);
   }
   assert.deepEqual(Object.fromEntries(ALL.map((s) => [s.id, (teacher.byStudentId?.[s.id] || []).length])), {
-    'jr-meets': 3, 'jr-half': 1, 'jr-never-opened': 0, 'jr-opened-only': 0, 'jr-absent': 1, 'jr-joins-midweek': 1, 'jr-late': 3, 'jr-retry': 1, 'jr-accommodated': 3,
+    'jr-meets': 3, 'jr-half': 1, 'jr-never-opened': 0, 'jr-opened-only': 0, 'jr-absent': 1, 'jr-joins-midweek': 1, 'jr-late': 3, 'jr-retry': 1, 'jr-accommodated': 3, 'jr-linked-later': 1,
   });
   // FINDING F1 (part): the teacher's table has no goal for a student who never opened My Path.
   assert.equal(teacher.goalsByStudentId?.[S.never.id], undefined, 'FINDING F1 pinned');
@@ -157,6 +160,7 @@ test('the closed week, published: who gets which grade in Classroom, and why', a
     'jr-retry': 'published 19.34 (38.67)',
     // RIGHT: accommodations change attempts, not the week's grade.
     'jr-accommodated': 'published 50 (100)',
+    'jr-linked-later': 'student_is_not_linked_to_a_classroom_account',
   });
   [work] = h.courseWorkFor(h.COURSE_ID);
   assert.equal(work.maxPoints, h.MAX_POINTS);
@@ -180,6 +184,14 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   assert.equal(h.classroomGradeOf(work.id, S.meets.googleUserId).assignedGrade, 30);
   // FINDING F3 again: the Monday job writes the five others once more.
   assert.deepEqual(h.googleCalls.slice(before).filter((c) => c.call === 'patchGrade').map((c) => c.userId).sort(), ['g-acc', 'g-half', 'g-joiner', 'g-late', 'g-retry']);
+
+  // RIGHT (F12, fixed): the teacher grades the unlinked student in Classroom by hand, then the student is linked.
+  // MathMaster has never written a grade for them, and a grade is already there: it is the teacher's, and kept.
+  h.teacherTypesGrade(work.id, 'g-later', 35);
+  await h.db.collection('grades').doc(S.linkedLater.id).update({ googleUserId: 'g-later' });
+  const third = await h.asTeacher('runWeeklyPathClassroomSyncNow', { classId: h.CLASS_ID, weekKey: closed });
+  assert.equal(third.results.find((r) => r.studentId === S.linkedLater.id).reason, 'a_teacher_already_graded_this_in_classroom');
+  assert.equal(h.classroomGradeOf(work.id, 'g-later').assignedGrade, 35);
 
   // FINDING F6: the student's history still shows 100, "Sent to Google Classroom", where Classroom now holds the
   // teacher's 30 of 50.

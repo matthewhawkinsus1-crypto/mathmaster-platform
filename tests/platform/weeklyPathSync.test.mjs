@@ -117,6 +117,26 @@ test('a teacher grade change in Classroom is never overwritten', async () => {
   assert.equal(report.results[0].reason, 'a_teacher_already_changed_this_grade_in_classroom');
 });
 
+test('a grade the teacher typed before MathMaster ever wrote one is never overwritten (F12)', async () => {
+  // The post exists (made for the class), this student was not written to yet (no record of ours), and Classroom
+  // already holds a grade: the teacher's. docs/plans/2026-12-11-my-path-journey.md, F12.
+  for (const typed of [72, 0]) {
+    const { calls, deps } = harness({
+      existingCourseWork: { id: 'cw-1' },
+      submissions: { g1: { id: 'sub-g1', assignedGrade: typed, draftGrade: typed } },
+    });
+    const report = await syncWeeklyPathClassWeek({ ...baseArgs(), publishedByStudentId: {}, ...deps });
+    assert.equal(calls.patched.length, 0, `a typed ${typed} is kept`);
+    assert.equal(calls.returned.length, 0);
+    assert.equal(report.results[0].reason, 'a_teacher_already_graded_this_in_classroom');
+  }
+  // A draft grade alone counts too; an empty submission is ours to grade.
+  const draftOnly = harness({ existingCourseWork: { id: 'cw-1' }, submissions: { g1: { id: 'sub-g1', draftGrade: 60 } } });
+  assert.equal((await syncWeeklyPathClassWeek({ ...baseArgs(), ...draftOnly.deps })).results[0].reason, 'a_teacher_already_graded_this_in_classroom');
+  const empty = harness({ existingCourseWork: { id: 'cw-1' }, submissions: { g1: { id: 'sub-g1' } } });
+  assert.equal((await syncWeeklyPathClassWeek({ ...baseArgs(), ...empty.deps })).published, 1);
+});
+
 test('nothing publishes until the class is switched on', async () => {
   const { calls, deps } = harness();
   const report = await syncWeeklyPathClassWeek({ ...baseArgs({ enabled: false }), ...deps });

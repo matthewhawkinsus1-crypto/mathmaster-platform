@@ -144,6 +144,9 @@ async function syncWeeklyPathClassWeek({
     const teacherEdited = currentGrade !== null
       && lastPublishedPoints !== null
       && Number(currentGrade) !== Number(lastPublishedPoints);
+    // Nothing of ours recorded for this student, and a grade already there: the
+    // teacher graded it first, and it is theirs.
+    const teacherGradedFirst = currentGrade !== null && lastPublishedPoints === null;
 
     const points = weeklyPathPoints({ score, maxPoints: work.maxPoints });
     const decision = weeklyPathPublishDecision({
@@ -153,6 +156,7 @@ async function syncWeeklyPathClassWeek({
       score,
       alreadyPublishedScore: lastPublishedPoints,
       teacherEdited,
+      teacherGradedFirst,
       absentThisWeek: absent.has(studentId),
     });
 

@@ -108,10 +108,13 @@ Two more students cover the weeks after:
 - `routeEntry.at` was computed as the already-incremented summary plus one (`functions/lib/pathRouting.js:247`).
 - It is now the question just answered: the first answer is "question 1". This is held in `tests/platform/pathServerRouting.test.mjs` and in the suite (`classWeek.test.mjs`).
 
-**F12. Read in the code, not driven: a teacher's grade typed before MathMaster's first write for that student is overwritten.**
-- An edit is recognised only as a difference from MathMaster's last sent points (`functions/lib/weeklyPathSync.js:143-146`). With nothing sent yet, any grade already in Classroom is taken as ours to replace.
-- It happens only once the course work exists and that student was skipped earlier (absent, not linked).
-- *Smallest fix:* on the first write for a student, treat a grade already present as a teacher's.
+**F12. FIXED (the lead, 2026-12-11; principle: a teacher's grade in Classroom is never overwritten): a grade the teacher typed before MathMaster's first write for that student was overwritten.**
+- An edit was recognised only as a difference from MathMaster's last sent points, so with nothing sent yet any grade already in Classroom was replaced.
+- Now, with no publish of ours recorded for the student and a grade (assigned or draft) already on the submission, the student is skipped with `a_teacher_already_graded_this_in_classroom` (`functions/lib/weeklyPathSync.js`, `functions/lib/weeklyPathClassroom.js`).
+- Held by:
+  - unit tests in `tests/platform/weeklyPathSync.test.mjs` and `weeklyPathClassroom.test.mjs`;
+  - the suite: a student unlinked when the post is made, graded 35 by hand, then linked. The next run keeps the 35.
+- Mutation: with the check off, both turn red.
 
 ## What is right, and pinned
 
