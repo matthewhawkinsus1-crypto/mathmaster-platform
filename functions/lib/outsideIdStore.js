@@ -21,10 +21,10 @@
  * itself and stays red until the permanent delete and the account combine
  * handle entries (design O8).
  *
- * The switch lives here, as DISTRICT_RECORD_SWITCHES lives in
- * districtRecords.js. The rehearsal lane's piece 5 is moving
- * refuseInactiveDistrict into DISTRICT_TENANCY (functions/shared/
- * districtTenancy.mjs); this switch may follow it there later.
+ * The switch lives here, beside its only reader. The rehearsal lane's
+ * piece 5 moved refuseInactiveDistrict into DISTRICT_TENANCY
+ * (functions/shared/districtTenancy.mjs); this switch may follow it there
+ * later.
  *
  * A LINK (design O2, O4, O5):
  *   - is made only to a record of ours that exists and carries the same

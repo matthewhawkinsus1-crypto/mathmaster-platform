@@ -21,7 +21,7 @@
  * anything.
  *
  * The switch lives here, as OUTSIDE_ID_SWITCHES lives in outsideIdStore.js.
- * The rehearsal lane's piece 5 is moving refuseInactiveDistrict into
+ * The rehearsal lane's piece 5 moved refuseInactiveDistrict into
  * DISTRICT_TENANCY (functions/shared/districtTenancy.mjs); this switch may
  * follow it there later.
  *
