@@ -998,7 +998,7 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   const stamp = await districtStampFor(request.auth);
   // Deactivated rather than deleted: an evidence event already recorded against
   // it should still be able to name the question a student answered.
-  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }), { merge: true });
+  await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }, { stored: existingQuestion }), { merge: true });
   await writeAdminAudit(db, actor, "path_bank_question_withdrawn", "pathQuestionBank", {
     bankId,
     leftShort,
@@ -1191,7 +1191,7 @@ async function loadCcmrProgress(db, studentId, alignmentKey, framework) {
     updatedAt: Date.now(),
   };
   const stamp = await districtStampFor();
-  if (directItemsAttempted > 0) await ref.set(stamp(ref, progress), { merge: true });
+  if (directItemsAttempted > 0) await ref.set(stamp(ref, progress, { stored: snapshot }), { merge: true });
   return progress;
 }
 
@@ -1713,17 +1713,18 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
 
 /**
  * The week the weekly Path publishes to Google Classroom: the one that has just
- * closed. The Monday job runs three days into the new week at most, so "three
- * days ago" is inside the week that just ended. Shared by the job and by a
- * teacher's "sync now", so the two can never publish different weeks: each
- * Monday the week that just closed is published, and no earlier week is ever
- * sent (the owner, 2026-12-10: "publishing from the coming week only").
+ * closed, which is the week before the one it is now, on any day of the week
+ * (a teacher's "sync now" on a Thursday must not be handed the open week).
+ * Shared by the job and by a teacher's "sync now", so the two can never publish
+ * different weeks: each Monday the week that just closed is published, and no
+ * earlier week is ever sent (the owner, 2026-12-10: "publishing from the coming
+ * week only").
  */
 async function closedWeeklyPathWeekKey(now = Date.now()) {
-  // weekKeyFor is the one the student's week was built with — a second
+  // Built on the weekKeyFor the student's week was built with: a second
   // definition here would let the job grade a week nobody was ever assigned.
-  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  return weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+  const { closedWeekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
+  return closedWeekKeyFor(now);
 }
 
 /**
@@ -1802,7 +1803,7 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
       lastRunAt: FieldValue.serverTimestamp(),
       lastPublishedCount: report.published,
       lastSkippedCount: report.skipped,
-    }), { merge: true });
+    }, { stored: priorSnapshot }), { merge: true });
   }
 
   return report;
@@ -3223,7 +3224,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
         currentSchedule: schedules[displayCode] || {},
         now,
       });
-      transaction.set(retentionRef, stamp(retentionRef, { schedules: { ...schedules, [displayCode]: verdict.schedule }, updatedAt: now }), { merge: true });
+      transaction.set(retentionRef, stamp(retentionRef, { schedules: { ...schedules, [displayCode]: verdict.schedule }, updatedAt: now }, { stored: retentionSnapshot }), { merge: true });
       nextSession.retentionOutcome = verdict.outcome;
     }
 

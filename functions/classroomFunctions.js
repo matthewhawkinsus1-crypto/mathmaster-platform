@@ -384,10 +384,10 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
   await directoryRef.set(
-    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }),
+    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
     { merge: true },
   );
-  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }), { merge: true });
+  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }, { stored: rosterSnapshot }), { merge: true });
   await assignClaims(request.auth.uid, { role: "student", studentId }, record);
   await authLib.clearThrottle(db, throttleKey);
 
@@ -836,7 +836,7 @@ exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassro
         { nameField: "name", emailField: "email" },
       ),
       updatedAt: FieldValue.serverTimestamp(),
-    }),
+    }, { stored: existingLink }),
     { merge: true }
   );
   await db.doc(`grades/${cleanStudentId}`).set(
@@ -848,7 +848,7 @@ exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassro
         { nameField: "googleName", emailField: "googleEmail" },
       ),
       classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
-    }),
+    }, { stored: student }),
     { merge: true }
   );
   return {
@@ -1288,7 +1288,7 @@ exports.publishClassroomMaterial = onCall(
             alternateLink: item.alternateLink || null,
             status: "published",
             publishedAt: FieldValue.serverTimestamp(),
-          }),
+          }, { stored: existing }),
           { merge: true }
         );
         results.push({
@@ -1361,7 +1361,7 @@ async function claimPublication(ref, baseRecord) {
       error: FieldValue.delete(),
     };
     if (!snap.exists) patch.createdAt = FieldValue.serverTimestamp();
-    transaction.set(ref, stamp(ref, patch), { merge: true });
+    transaction.set(ref, stamp(ref, patch, { stored: snap }), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
@@ -1378,7 +1378,7 @@ async function finishPublication(ref, attemptId, patch) {
         ...patch,
         updatedAt: FieldValue.serverTimestamp(),
         publishLeaseExpiresAt: FieldValue.delete(),
-      }),
+      }, { stored: snap }),
       { merge: true }
     );
     return true;
@@ -1808,7 +1808,7 @@ async function updateAssignmentClassroomPublications(request) {
           syncStatus: "in-sync",
           syncError: FieldValue.delete(),
           updatedAt: FieldValue.serverTimestamp(),
-        }),
+        }, { stored: data }),
         { merge: true }
       );
 
@@ -1829,7 +1829,7 @@ async function updateAssignmentClassroomPublications(request) {
           syncStatus: "stale",
           syncError: String(err.message || err),
           updatedAt: FieldValue.serverTimestamp(),
-        }),
+        }, { stored: data }),
         { merge: true }
       );
       results.push({
@@ -2151,7 +2151,7 @@ exports.repairClassroomAssignmentPublications = onCall(
               missingDetectedAt: FieldValue.serverTimestamp(),
               error: FieldValue.delete(),
               updatedAt: FieldValue.serverTimestamp(),
-            }),
+            }, { stored: currentSnap }),
             { merge: true }
           );
           return true;
@@ -2217,7 +2217,7 @@ exports.repairClassroomAssignmentPublications = onCall(
             missingCourseworkId: FieldValue.delete(),
             missingReason: FieldValue.delete(),
             missingDetectedAt: FieldValue.delete(),
-          }),
+          }, { stored: publication.data }),
           { merge: true }
         );
       } else {
@@ -2229,7 +2229,7 @@ exports.repairClassroomAssignmentPublications = onCall(
             repostedBy: teacherUid,
             repostedFromCourseworkId: null,
             repostReason: publication ? "publication-had-no-coursework-id" : "missing-publication-record",
-          }),
+          }, { stored: resolved.snap }),
           { merge: true }
         );
       }
@@ -2506,7 +2506,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
         }
 
         // eslint-disable-next-line no-await-in-loop
-        await publicationRef.set(stamp(publicationRef, update), { merge: true });
+        await publicationRef.set(stamp(publicationRef, update, { stored: publicationSnap }), { merge: true });
 
         let gradeQueue = { linkedStudents: 0, queuedStudents: 0 };
         try {
@@ -2772,7 +2772,7 @@ exports.removeAssignmentClassroomPackage = onCall(
               : FieldValue.delete(),
             removedAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
-          }),
+          }, { stored: materialSnap }),
           { merge: true }
         );
       }
@@ -2788,7 +2788,7 @@ exports.removeAssignmentClassroomPackage = onCall(
           launchUrl: assignmentFailed ? data.launchUrl || null : FieldValue.delete(),
           removedAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
-        }),
+        }, { stored: data }),
         { merge: true }
       );
 
@@ -4157,7 +4157,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         finalDueAt: lateDueAt.toISOString(),
         finalQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       finalAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4185,7 +4185,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         dueAt: dueAt.toISOString(),
         dueQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       dueAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4213,7 +4213,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         reconciledAt: requestedAt,
         reconciledStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       reconcileAssignments += 1;
       queuedStudents += count;
     }

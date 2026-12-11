@@ -31,7 +31,7 @@
 | **Cloud Scheduler** | The 14 timed jobs (section 2.4). | Service "Cloud Scheduler" | cloud.google.com/scheduler/pricing |
 | **Firebase Hosting** | The web app's files, downloaded by every browser. Billed by storage and data sent. | Firebase "Hosting" | firebase.google.com/pricing |
 | **Firebase Authentication** | Every sign-in: Google sign-in for teachers and students, and the ID-and-PIN sign-in, which creates a Firebase sign-in account through a custom token (`functions/functionsCommon.js:603`). | Firebase "Authentication" (or "Identity Platform" if it was upgraded) | firebase.google.com/pricing |
-| **Cloud Storage** | One use only: the lesson-notes PDF a teacher attaches in Google Classroom (`storeLessonNotesPdf`, `functions/classroomFunctions.js:1080`; up to 8 MiB each, `:1109`). Nothing deletes these files. | Service "Cloud Storage" | cloud.google.com/storage/pricing |
+| **Cloud Storage** | One use only: the lesson-notes PDF a teacher attaches in Google Classroom (`storeLessonNotesPdf`, `functions/classroomFunctions.js:1081`; up to 8 MiB each, `:1110`). Nothing deletes these files. | Service "Cloud Storage" | cloud.google.com/storage/pricing |
 | **Secret Manager** | Five secrets, read when a function that needs one starts (`functions/lib/config.js:3-7`). | Service "Secret Manager" | cloud.google.com/secret-manager/pricing |
 | **Cloud Logging** | Server logs. | Service "Cloud Logging" | cloud.google.com/stackdriver/pricing |
 | **Anthropic (Claude)**, planned to replace OpenAI and Gemini (owner's direction, 2026-12-11; not built, so not on any bill yet) | Building and repairing assignments for teachers, once it ships. | The Anthropic account's own usage page | anthropic.com/pricing |
@@ -46,7 +46,7 @@ These are counts of what the program does, with where it does it. They are not m
 
 ### 2.1 A student with an assignment open
 
-- **Every 30 seconds**, while a student has an ordinary (not practice) assignment open, the browser writes the student's time on task to their grade record and calls one function (`src/App.jsx:3085-3090`; `src/app/student/assignmentActivity.js:63`, `:80`). Each write to a grade record wakes **two** functions, the Google Classroom grade passback (`syncGradeToClassroom`, `functions/classroomFunctions.js:3065`; `syncSectionGradeToClassroom`, `functions/classroomSectionEntry.js:666`), each with 1 GiB of memory (`functions/lib/classroomGradeTriggerCapacity.js:21-24`). They stop early when only time on task changed (`functions/classroomFunctions.js:3081-3145`), but each is still a function run. **Per student, per hour of open assignment: 120 writes and about 360 function runs.**
+- **Every 30 seconds**, while a student has an ordinary (not practice) assignment open, the browser writes the student's time on task to their grade record and calls one function (`src/App.jsx:3085-3090`; `src/app/student/assignmentActivity.js:63`, `:80`). Each write to a grade record wakes **two** functions, the Google Classroom grade passback (`syncGradeToClassroom`, `functions/classroomFunctions.js:3066`; `syncSectionGradeToClassroom`, `functions/classroomSectionEntry.js:666`), each with 1 GiB of memory (`functions/lib/classroomGradeTriggerCapacity.js:21-24`). They stop early when only time on task changed (`functions/classroomFunctions.js:3082-3146`), but each is still a function run. **Per student, per hour of open assignment: 120 writes and about 360 function runs.**
 - **Every 20 seconds**, a presence signal (`src/livePresence.js:21`; `src/App.jsx:3283-3313`). Each one is read by every teacher who has that student on screen (section 2.2).
 - **Every 2.5 seconds at most**, while the student's work changes: one saved draft (one read and one write) (`src/platform/persistence/workspaceDraftSync.js:28`).
 - **About 14 live connections** to the database per open student app (the student's grade record, their class's assignments, schedule, mastery, invitations, class points and others; `src/app/student/useStudentGradeDocument.js:76`, `src/app/shell/useAssignmentListeners.js:45`, `src/app/student/useStudentClassPoints.js:48-83` and others). Each change to a record a student listens to is one read for that student.
@@ -73,7 +73,7 @@ Fourteen scheduled jobs. Each run is one function run and usually a few database
 | `finalizeStudentResponseCheckpoints` | every minute | `functions/gradingFunctions.js:409` |
 | `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3286` |
 | `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1536` |
-| `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4025` |
+| `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4026` |
 | `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1403` |
 | `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:143` |
 | `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:183` |

@@ -23,8 +23,14 @@ export const fakeDb = (seed) => {
   const store = new Map();
   const put = (prefix, docs) => Object.entries(docs).forEach(([id, data]) => store.set(`${prefix}/${id}`, structuredClone(data)));
   Object.entries(seed).forEach(([collection, docs]) => put(collection, docs));
+  // What a run touched, as the request-wrapper proof counts it (wrappedFunctionsHarness.mjs runOnce):
+  // every document read, and every document written. The seed above is not counted.
+  const touches = { reads: 0, writes: 0 };
+  const storeSet = store.set.bind(store);
+  store.set = (key, value) => { touches.writes += 1; return storeSet(key, value); };
   const idOf = (path) => path.split('/').at(-1);
   const snapshot = (path) => {
+    touches.reads += 1;
     const data = store.get(path);
     return { id: idOf(path), exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
   };
@@ -34,7 +40,8 @@ export const fakeDb = (seed) => {
     where: (field, op, value) => query(name, [...filters, { field, op, value }], max),
     limit: (n) => query(name, filters, n),
     select: () => query(name, filters, max),
-    run: () => [...store.keys()]
+    // A query is a read even when it finds nothing.
+    run: () => (touches.reads += 1) && [...store.keys()]
       .filter((path) => path.startsWith(`${name}/`) && !path.slice(name.length + 1).includes('/')
         && filters.every(({ field, op, value }) => OPS[op](store.get(path)?.[field], value)))
       .slice(0, max)
@@ -53,6 +60,7 @@ export const fakeDb = (seed) => {
   const db = {
     store,
     reads: 0,
+    touches,
     collection,
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
     runTransaction: (fn) => {

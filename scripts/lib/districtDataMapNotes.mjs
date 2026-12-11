@@ -821,6 +821,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/classroomFunctions.js',
     confirmed: true,
   },
+  outsideIds: {
+    holds: 'An id another system (a student information system, a sign-in provider) gave a student, teacher, class, school, course or term, and the MathMaster record it means. Ids only: no names, email or student numbers.',
+    keyedBy: 'fingerprint (SHA-256) of the district, the system, the kind and the outside id',
+    studentData: ['ids'],
+    other: 'a teacher\'s email as the record a teacher\'s entry points at, until teachers get their own ids',
+    readFrom: 'functions/lib/outsideIdStore.js (loaded by nothing yet), firestore.rules',
+    confirmed: true,
+  },
   parentContactLogs: {
     holds: 'One logged contact with a student\'s family: date, method, category, notes, outcome and follow-up date.',
     keyedBy: 'random id, or familyEmail_ + hash for emails sent from the platform',

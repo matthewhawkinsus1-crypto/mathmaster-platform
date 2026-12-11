@@ -100,7 +100,7 @@ exports.configureLiveChallengeExperience = onCall(withCallerDistrict('configureL
   // room and the experience record move together.
   await db.collection(LIVE_CHALLENGE_ROOMS).doc(roomId).set(stamp(LIVE_CHALLENGE_ROOMS, {
     speedInfluencePercent, playerDisplayMode, updatedAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: room }), { merge: true });
 
   const privatePlayersSnapshot = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection('players').get();
   const records = await Promise.all(privatePlayersSnapshot.docs.map(async (playerDoc) => {
@@ -240,7 +240,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
         dayCount: dayCount + 1,
         lastStartedAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: snapshot }), { merge: true });
       return { dayKey, dayCount: dayCount + 1 };
     });
 
@@ -302,7 +302,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
           transaction.set(usageRef, stamp(usageRef, {
             dayCount: dayCount - 1,
             updatedAt: FieldValue.serverTimestamp(),
-          }), { merge: true });
+          }, { stored: snapshot }), { merge: true });
         });
       } catch (refundError) {
         console.warn('Could not refund a Gemini Honors AI usage reservation:', refundError?.message || String(refundError));

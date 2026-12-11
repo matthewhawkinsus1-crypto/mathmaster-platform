@@ -593,16 +593,15 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   });
 });
 
-test('3e. with the claim switch off and stamping on, B\'s teacher signs in, and the sign-in MOVES their own staff record into district A', async () => {
+test('3e. with the claim switch off and stamping on, B\'s teacher signs in: the stamp refuses to move their own staff record into district A (gap 7, closed)', async () => {
   switches({ stampNewWrites: true, issueDistrictClaim: false });
   assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherB}`), B);
   const teacher = await signInAgain('teacher-b-2', PEOPLE.teacherB);
-  assert.equal(teacher.refusal, null);
-  assert.equal(teacher.claims[DISTRICT_FIELD], undefined);
-  // GAP, measured: the stamp checks the record it is handed, not the stored one; a merge then overwrites B with A.
-  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherB}`), A, 'the staff record now says district A');
-  saw('3e B signs in, claims off, stamping on', { staffRecordBefore: B, staffRecordAfter: A });
-  await db.doc(`teacherDirectory/${PEOPLE.teacherB}`).update({ [DISTRICT_FIELD]: B });
+  // The sign-in hands the stamp the staff record it already read; the record names B, the request A: refused.
+  // (Before piece 4 the merge replaced B with A: the gap this step measured.)
+  assert.deepEqual(teacher.refusal, { code: 'functions/permission-denied', message: 'That record belongs to another district.' });
+  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherB}`), B, 'the staff record still says district B');
+  saw('3e B signs in, claims off, stamping on', { staffRecordBefore: B, staffRecordAfter: B, signIn: teacher.refusal.message });
   switches({ stampNewWrites: true, issueDistrictClaim: true });
 });
 

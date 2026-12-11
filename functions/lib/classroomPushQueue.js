@@ -221,7 +221,7 @@ async function acquireDrainLease(db, nowMs, leaseMs = 55_000) {
     const snapshot = await transaction.get(ref);
     const leaseUntil = snapshot.exists ? snapshot.data()?.leaseUntil?.toMillis?.() || 0 : 0;
     if (leaseUntil > nowMs) return false;
-    transaction.set(ref, stamp(ref, { leaseUntil: Timestamp.fromMillis(nowMs + leaseMs) }), { merge: true });
+    transaction.set(ref, stamp(ref, { leaseUntil: Timestamp.fromMillis(nowMs + leaseMs) }, { stored: snapshot }), { merge: true });
     return true;
   });
 }

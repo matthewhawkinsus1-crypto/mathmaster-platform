@@ -12,11 +12,17 @@
 //   pick      which object holds the functions (default: the exports)
 //   fetch     the network, stood in for (default: refused)
 //   users     the sign-in accounts Firebase Auth starts with (a stand-in that records every call)
+//   firstDraw where each run's "random" ids start: a number, or a function of
+//             its database (a chain whose steps make ids: so none overwrites another's)
 
 import assert from 'node:assert/strict';
+import { after } from 'node:test';
 import { createRequire } from 'node:module';
 
+import { appendFileSync } from 'node:fs';
+
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { ADMIN_ONLY_OPERATIONS } from '../../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
@@ -83,7 +89,7 @@ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? o
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
   dump ??= dumpStore;
   const modules = modulesOf(spec);
-  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {} };
+  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
   const wrapped = await runOnce(modules.wrapped, name, input, options);
   const wrappedExtra = extra ? extra() : null;
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
@@ -117,6 +123,79 @@ export const callerRequest = (name, auth) => {
   return auth.token[DISTRICT_FIELD] === UNKNOWN ? { district: null, name, unknownDistrict: true } : { district: CURRENT, name, unknownDistrict: false };
 };
 
+/*
+ * A CALLER REFUSED FOR THEIR ROLE TOUCHES NOTHING (the lead, 2026-12-11;
+ * docs/plans/2026-12-11-refused-before-reading-proposal.md). For a callable in
+ * ADMIN_ONLY_OPERATIONS, every caller who is not the root administrator; for
+ * every callable, the caller with no sign-in: refused (permission-denied or
+ * unauthenticated) with no database read or write, no sign-in account call and
+ * no network call. A read before the refusal is how a refused caller learns
+ * something. A refusal by relationship (another teacher's class) is out of
+ * scope: it has to read to decide.
+ */
+const ROOT_ADMIN_CALLERS = new Set(['root administrator', 'root administrator, unknown district']);
+/** Whether this caller of this callable must be refused for their role. */
+export const refusedForRole = (name, caller) => caller === 'no sign-in'
+  || (ADMIN_ONLY_OPERATIONS.includes(name) && !ROOT_ADMIN_CALLERS.has(caller));
+const touchedAnything = (touched) => touched.reads !== 0 || touched.writes !== 0 || touched.auth !== 0 || touched.network !== 0;
+/** What breaks the rule in one case, or null: its kind, the outcome and what was touched. */
+export const roleRefusalBreach = ({ name, caller, outcome, touched }) => {
+  if (!refusedForRole(name, caller)) return null;
+  const letter = outcome.failed ? (outcome.failed.code ?? outcome.failed.message) : 'answered';
+  const refused = letter === 'permission-denied' || letter === 'unauthenticated';
+  if (refused && !touchedAnything(touched)) return null;
+  const kind = letter === 'answered' ? 'answers' : touchedAnything(touched) ? 'touches first' : 'input first';
+  return { kind, outcome: letter, touched };
+};
+
+/*
+ * THE EXCEPTIONS, EACH WITH ITS REASON. THIS LIST MAY ONLY SHRINK: an entry
+ * whose callable no longer breaks the rule fails the proof (take it off), and
+ * a breach of a kind its entry does not name fails too. Kinds:
+ *   answers        it answers a caller with no sign-in, by design
+ *   touches first  it reads (or writes) before it refuses: a FINDING for the lead, not fixed here.
+ *                  The eight the first runs found (six authoring, two Test Cycle) are fixed on
+ *                  the spine (decision 49: the teacher check first) and are off this list.
+ *   input first    it refuses a bad input before asking who is calling, and touches nothing
+ * Every entry is for the caller with no sign-in: no administrator-only
+ * callable touches anything before refusing anyone (first run, 2026-12-11).
+ */
+const INPUT_FIRST = 'it refuses a missing id before asking who is calling; it touches nothing';
+export const ROLE_REFUSAL_EXCEPTIONS = Object.freeze({
+  studentSignIn: { allows: ['answers', 'touches first', 'input first'], reason: 'it is the sign-in: a caller with no sign-in is who it serves, and it reads the class code or PIN to decide' },
+  getAssignmentByLaunchId: { allows: ['answers', 'input first'], reason: 'the launch preview, called before sign-in: the title and due date of one assignment' },
+  platformBuildInfo: { allows: ['answers'], reason: 'the build the browser is talking to, asked before sign-in; it reads nothing' },
+  ...Object.fromEntries([
+    'startLiveChallenge', 'cancelLiveChallenge', 'getLiveChallengeHostRoster', 'updateLiveChallengePacing', 'closeLiveChallengeRound',
+    'advanceLiveChallenge', 'finishLiveChallenge', 'ensureLiveChallengeFinalStandings', 'publishLiveChallengeStandings',
+    'swapChallengeDryRunRound', 'gradeChallengeDryRunResponse',
+    'getWeeklyPathClassroomSync', 'setWeeklyPathClassroomSync', 'runWeeklyPathClassroomSyncNow',
+  ].map((name) => [name, { allows: ['input first'], reason: INPUT_FIRST }])),
+});
+
+// The kinds of breach seen, per callable, over every proof call of this test
+// file (a callable may be proven one input at a time).
+const BREACH_KINDS_SEEN = new Map();
+
+/** Every breach of one proof call, judged against the exceptions: one not excepted fails at once. */
+const judgeRoleRefusals = (name, breaches) => {
+  const exception = ROLE_REFUSAL_EXCEPTIONS[name];
+  const unexcepted = breaches.filter((breach) => !exception?.allows.includes(breach.kind));
+  assert.deepEqual(unexcepted.map(({ caller, label, kind, outcome, touched }) => `${name} ${label}, ${caller}: ${kind} (${outcome}; reads ${touched.reads}, writes ${touched.writes}, sign-in calls ${touched.auth}, network ${touched.network})`), [],
+    'a caller refused for their role touches nothing (wrappedFunctionsProof.mjs ROLE_REFUSAL_EXCEPTIONS)');
+  const seen = BREACH_KINDS_SEEN.get(name) ?? new Set();
+  breaches.forEach(({ kind }) => seen.add(kind));
+  BREACH_KINDS_SEEN.set(name, seen);
+};
+
+/** The exceptions of the callables this file proved that no longer occur (the list may only shrink). */
+export const staleRoleRefusalExceptions = (seenByName = BREACH_KINDS_SEEN) => [...seenByName.entries()]
+  .filter(([name]) => ROLE_REFUSAL_EXCEPTIONS[name])
+  .flatMap(([name, seen]) => ROLE_REFUSAL_EXCEPTIONS[name].allows.filter((kind) => !seen.has(kind)).map((kind) => `${name}: ${kind}`));
+after(() => {
+  assert.deepEqual(staleRoleRefusalExceptions(), [], 'these excepted breaches no longer occur: take them off ROLE_REFUSAL_EXCEPTIONS');
+});
+
 /**
  * Every input for every caller of a callable (the nine, and any `extraCallers`
  * of the module's own, after them). Returns each case's outcome, for the test
@@ -124,13 +203,19 @@ export const callerRequest = (name, auth) => {
  */
 export const proveIdentical = async (spec, name, inputs, setup, options = {}) => {
   const outcomes = {};
+  const breaches = [];
   for (const [label, data] of Object.entries(inputs)) {
     for (const [caller, auth] of Object.entries({ ...CALLERS, ...options.extraCallers })) {
       const request = { data, ...(auth ? { auth } : {}), rawRequest: { headers: {} } };
       // eslint-disable-next-line no-await-in-loop
-      outcomes[`${label}, ${caller}`] = outcomeOf(await compareCase(spec, name, request, setup, callerRequest(name, auth), `${name} ${label}, ${caller}`, { dump: options.dump, extra: options.extra }));
+      const ran = await compareCase(spec, name, request, setup, callerRequest(name, auth), `${name} ${label}, ${caller}`, { dump: options.dump, extra: options.extra });
+      outcomes[`${label}, ${caller}`] = outcomeOf(ran);
+      const breach = roleRefusalBreach({ name, caller, outcome: ran.outcome, touched: ran.touched });
+      if (breach) breaches.push({ caller, label, ...breach });
+      if (breach && process.env.ROLE_REFUSAL_REPORT) appendFileSync(process.env.ROLE_REFUSAL_REPORT, `${JSON.stringify({ file: spec.file, name, caller, label, ...breach })}\n`);
     }
   }
+  judgeRoleRefusals(name, breaches);
   return outcomes;
 };
 
@@ -157,7 +242,7 @@ export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntri
 export const stateAfter = async (spec, name, request, seed) => {
   let database = null;
   const ran = await runOnce(modulesOf(spec).wrapped, name, request, {
-    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {},
+    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0,
   });
   // The state as stored (dates kept), for the next step to start from.
   return { outcome: ran.outcome, seed: database.snapshot() };
