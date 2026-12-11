@@ -1,0 +1,213 @@
+# Operator tools: a safety audit
+
+**Date:** 2026-12-11, on the spine's `6abb336df`.
+**For:** the lead. The fixes belong to the connectors lane; this lane changed no tool.
+**Method:** every tool was read, and run where running is safe:
+- with no project at all, under a guard that refuses every network connection and DNS lookup, and notes each Firebase app initialised, each credential looked up and each file written;
+- or against the emulator, through the existing emulator suites, all 20 of which passed on this lane's gates at `46c6f91f7`.
+
+No tool was run against a real project. The guard is now a standing test (see "The standing test").
+
+## Which tools
+
+They are listed from the diff against `origin/main`, not from the request: every script added under `scripts/` that loads the Firebase Admin SDK, itself or through `scripts/lib/districtDataCli.mjs`.
+
+| Tool | Library | What it does |
+| --- | --- | --- |
+| `backfill-district.mjs` | `districtBackfill.mjs`, `districtCompleteness.mjs` | Stamps `district` on existing records, one collection a run; `--count-all` writes a completeness report |
+| `undo-district-backfill.mjs` | `districtBackfillUndo.mjs` | Removes the stamp a run wrote, from its stamped list |
+| `backfill-district-claims.mjs` | `districtClaimsBackfill.mjs` | Adds `district` to every sign-in account's claims |
+| `copy-district-settings.mjs` | `districtSettingsCopy.mjs` | Copies the ten shared settings documents under the district |
+| `mark-district-ended.mjs` | `districtEndMark.mjs` | Writes `status: ended` and `endedAt` on a district's record, and undoes it |
+| `write-district-record.mjs` | `districtRecordWriter.mjs`, `districtProfileFile.mjs` | Writes `districts/{id}` and `settings/policy`; `--profile` writes a district from a file |
+| `export-district-data.mjs` | `districtExport.mjs` | Exports one district's records to files |
+| `verify-district-export.mjs` | `districtExportVerify.mjs` | Checks an export's files against its manifest |
+| `purge-district-data.mjs` | `districtPurge.mjs` | Deletes the exported records of an ended district |
+| `purge-district-accounts.mjs` | `districtAccountPurge.mjs` | Deletes the sign-in accounts and stored files an export proves are the district's |
+| `seal-teacher-tokens.mjs` | `teacherTokenReseal.mjs` | Seals teachers' stored Google tokens under a key |
+| `district-readiness.mjs` | `districtReadiness.mjs` | Reads a project and says whether a district is ready |
+| `report-roster-file.mjs` | `rosterFile.mjs`, `rosterReport.mjs` | Reads roster CSV files; with `--project`, compares them with the database |
+| `measure-same-district-rows.mjs` | the emulator harness | A measurement, emulators only |
+
+## The six questions, per tool
+
+**R** marks a claim proven by running. Every other claim was proven by reading, at the file and line given.
+
+### 1. Default with no flags (R, all of them)
+
+Each tool ran with no arguments, under the guard, in an environment with no emulator variable, no credentials and no gcloud configuration. **None of them initialised a Firebase app, looked up a credential, attempted a network connection or DNS lookup, or wrote a file.**
+- `backfill-district` and `copy-district-settings` print their plan and exit 0 ("No database was opened").
+- `write-district-record` prints the current district's two documents as a dry run and exits 0.
+- `measure-same-district-rows` refuses without the emulators: it asserts `FIRESTORE_EMULATOR_HOST`, and its harness also requires the Auth emulator and a `demo-` project (`tests/integration/callableIsolation/callableHost.mjs:49-51`).
+- The other ten refuse with exit 2 and name what is missing.
+
+The same holds for the 22 older tools on `main` that load the Admin SDK. The one exception is `recovery-v2-upgrade.mjs`, whose no-flag form is an offline dry run from a lesson file: it writes its report under `recovery-reports/`, which is git-ignored, and opens no project.
+
+### 2. What a write needs, and a changed input
+
+| Tool | A write needs | Dry-run fingerprint; changed input refused? |
+| --- | --- | --- |
+| `backfill-district` | `--execute --project --collection --district --operator --out --i-understand-this-writes`, stamping on (checked before the database opens, `backfill-district.mjs:104-109`), the district's record active | **No fingerprint.** `--count` is not bound to the write. Each record is written on condition of its `lastUpdateTime` (`districtBackfill.mjs:340`) |
+| `undo-district-backfill` | `--execute --from --project --confirm-project --district --collection --operator --out --i-understand-this-writes`, stamping **off** (`districtBackfillUndo.mjs:114-119`) | **No fingerprint.** The stamped list's line count and SHA-256 must match the run's report (`:85-89`). Each removal needs the exact `stampedAt` update time (`:170-175`) |
+| `backfill-district-claims` | `--execute --project --district --operator --out --i-understand-this-writes`, `issueDistrictClaim` on, this district's record the only one and active (`districtClaimsBackfill.mjs:182, 205`) | **No fingerprint.** `setCustomUserClaims` is unconditional after a fresh `getUser` (`:228-252`) |
+| `copy-district-settings` | `--execute --project --confirm-project --district --plan --operator --out` | Yes: a SHA-256 over every source and target hash, recomputed in the transaction (`districtSettingsCopy.mjs:111, 202-205`). R: emulator suite, "a fingerprint from before a change is refused, with nothing written". **The project is not in it** |
+| `mark-district-ended` | `--execute --plan --operator --out --i-understand-this-writes` | Yes: 16 hex characters over action, project, district and the two fields, recomputed in the transaction (`districtEndMark.mjs:67-69, 176-181`). R: "a change between the dry run and the write: the fingerprint no longer matches". **No `--confirm-project`** |
+| `write-district-record` | **without `--profile`: only `--execute --project`** (`write-district-record.mjs:83-91`; R: the probe reached `initializeApp` with real credentials on these two flags alone). With `--profile`: also `--plan` | Without `--profile`: **none**. With `--profile`: the file's exact text plus the aliases (`districtProfileFile.mjs:140-143`); a changed file is refused. The project is not in it |
+| `export-district-data` | `--execute --project --out` (it reads the database and never writes to it) | Not needed: the database is not written |
+| `purge-district-data` | `--execute --project --operator --out --i-understand-this-deletes`, a clean export of the same district, project and ownership, the record ended past retention | **No fingerprint, but stronger:** just before deleting, the database is walked again and its counts and SHA-256 (with create and update times) must equal the export's (`districtPurge.mjs:283-301`). The deletes themselves carry no precondition (finding 4) |
+| `purge-district-accounts` | `--execute --project --bucket --operator --out --i-understand-this-deletes --delete-sign-in-accounts-and-files`, a clean export, the record ended past retention | **No fingerprint, and no list to review:** the accounts are computed and deleted in the same run (`districtAccountPurge.mjs:419-454`). The database is not compared with the export |
+| `seal-teacher-tokens` | `--execute --i-understand-this-rewrites-tokens` and the key in `TEACHER_TOKEN_SEALING_KEY` | **No fingerprint.** No `--confirm-project`, `--operator`, receipt or journal |
+| `district-readiness`, `verify-district-export`, `report-roster-file` | No database write. `report-roster-file --out` writes a file | — |
+
+### 3. Which project, and which credentials
+
+- **The project is always typed.** No tool falls back to `.firebaserc` (which names `mathmaster-aleks`), `GOOGLE_CLOUD_PROJECT`, `GCLOUD_PROJECT` or the gcloud default project; `projectId` is always the typed `--project` (`districtDataCli.mjs:45, 68, 83`). **R:** with no `--project`, every tool that needs one refuses before opening anything.
+- **Without the emulator, the operator's own Google credentials.** **R:** each read form, given a made-up project and no emulator variable, called `applicationDefault()` and `initializeApp({ credential, projectId })`, then tried the metadata server (refused by the guard). On an operator's machine that is `GOOGLE_APPLICATION_CREDENTIALS` or the gcloud login: typing a real project id reaches that project.
+- **No `demo-` check either way**, except `openAdminServices` (`districtDataCli.mjs:50-51`). A `demo-` id is accepted without the emulator, and a real id with it.
+- **Mixed states.** The SDKs follow each emulator variable on their own. Firestore follows `FIRESTORE_EMULATOR_HOST`; Auth follows `FIREBASE_AUTH_EMULATOR_HOST`; Storage follows `FIREBASE_STORAGE_EMULATOR_HOST` and `STORAGE_EMULATOR_HOST`. Meanwhile, `openAccountsAndDatabase` and `openAdminServices` use real credentials unless every variable they expect is set (and, for the latter, the project is `demo-`). So one variable set alone mixes the emulator with the live services. **R:**
+  - `district-readiness` with only `FIRESTORE_EMULATOR_HOST`, or only `FIREBASE_AUTH_EMULATOR_HOST`, initialised with real credentials;
+  - `backfill-district-claims --project <id>` with only `FIRESTORE_EMULATOR_HOST` did the same, and printed nothing about an emulator.
+
+  See findings 1 to 3.
+- **Emulator notice.** The tools that use `openDatabase` print "Using the Firestore EMULATOR". The following print nothing either way:
+  - `write-district-record`, which calls `applicationDefault()` itself (`write-district-record.mjs:88-91`);
+  - `district-readiness`;
+  - `backfill-district-claims`;
+  - `report-roster-file`, which has no emulator branch at all (`:170`).
+
+### 4. Output: names, ids, emails, secrets
+
+- **On the terminal:**
+  - `undo-district-backfill` prints `left: <path>` for every record left (`undo-district-backfill.mjs:81`). Those paths are `grades/<student id>` and `teacherDirectory/<teacher email>`.
+  - `purge-district-accounts` prints remaining accounts as `student:<id>` (`purge-district-accounts.mjs:90`), and up to five uids in a refusal (`districtAccountPurge.mjs:427`).
+  - `purge-district-data` names up to five record paths in a refusal (`districtPurge.mjs:291`).
+  - `report-roster-file` promises "no name, no number" (`:30-31, 88`) but prints each problem's message (`:96`), and those carry a student number or a teacher's email (`rosterFile.mjs:227, 229, 232`).
+  - The others print counts, paths of settings documents, and field names only.
+- **Files:**
+  - `backfill-district` writes `backfill-stamped.jsonl` into `--out`: one line per record, `{path, intent:true}` before a batch and `{path, stampedAt}` after the write (`districtBackfill.mjs:320-324`). The paths are student ids and teacher emails. Its journal (`lastId`, the `couldNotBeStamped` paths) carries the same.
+  - The claims journal lists uids.
+  - An export holds whole records.
+  - The accounts purge journal lists every uid and file name; its certificate's `.md` lists unproven uids and file names (`districtAccountPurge.mjs:294-295, 332, 434`).
+  - **None of these paths is git-ignored, `--out` may be anywhere (inside the repository included), and no tool sets a file mode**: directories `0755`, files `0644` with the usual umask.
+- **Secrets:**
+  - The sealing key is read only from the environment, never from the command line.
+  - `seal-teacher-tokens` prints counts and the key id.
+  - The dry run reads every plain OAuth token into memory and prints none of them.
+  - No tool prints a token or key.
+
+### 5. Idempotent, and what a crash leaves
+
+| Tool | Run again | Crash halfway |
+| --- | --- | --- |
+| `backfill-district` | Idempotent: stamped records count as `alreadyStamped` | The journal advances a whole batch at a time; `--resume` with the same `--out` continues. A record written without its list line is left by the undo (intent only) |
+| `undo-district-backfill` | Safe: removed stamps are "no longer this district's" | No journal; the report is written at the end. Re-run the dry run, then the run (its own text, `:91`) |
+| `backfill-district-claims` | Idempotent | `--resume` replays the page. **No record of which uids got the claim**, so no undo |
+| `copy-district-settings` | "already equal", writes nothing | One transaction. **The report is written after the commit, without `wx`; if that fails, the tool says "nothing was written" though the copy was** (finding 7) |
+| `mark-district-ended` | A second mark is refused | **The receipt is written after the commit; a failure there leaves the district ended with no receipt, and the undo needs one** (finding 7) |
+| `write-district-record` | "unchanged" | One batch, create only |
+| `export-district-data` | New directory each time | No manifest, so verify refuses it; the partial files, which are student data, stay until deleted by hand |
+| `purge-district-data` | `--resume` with the journal | Batches of 250 are atomic; `--resume` finishes. A crash between the certificate's `.json` and `.md` blocks `--resume` (`districtPurge.mjs:250`) |
+| `purge-district-accounts` | `--resume` with the journal | What was deleted stays deleted; `--resume` finishes |
+| `seal-teacher-tokens` | Harmless | Sealed records stay sealed. No record of who ran it |
+
+### 6. The runbooks against the tools
+
+These are `2026-12-10-district-go-ahead-runbooks.md` (the approved one) and `2026-12-11-district-go-ahead-runbooks-DRAFT.md`.
+
+- **Approved, step 12** (the record): `write-district-record --execute --project <id>` matches the tool. That tool's unguarded path is finding 8.
+  - Not mentioned: the tool refuses while another district has a record and no `--completeness` report is given (`districtRecordWriter.mjs:63`).
+- **Approved, settings copy**: matches. A non-empty `--out` is refused; the runbook already says "a new directory".
+- **DRAFT, A (backfill), line 15 and lines 69-70** say the backfill refuses once another district's record exists. **It no longer does:** it now accepts other districts' records when they are sound (`districtBackfill.mjs:301`, `otherDistricts: 'count'`), and the tool's own header (`backfill-district.mjs:21-22`) is equally stale. The claims pass still refuses (`districtClaimsBackfill.mjs:205`), so C is right. **Fix:** correct both texts, and make "no second district record exists" a check the operator does by hand.
+- **DRAFT, A (undo)**: matches.
+  - Not mentioned: `--project`, `--district` and `--collection` must equal the run's report (`districtBackfillUndo.mjs:110-111`).
+- **DRAFT, G.1** says "NO TOOL YET (gap 4)". Stale: `write-district-record --profile <file>`, with `--plan` and `--completeness`, exists.
+- **DRAFT, H**:
+  - "Before you start" (line 195) says the record already says "ended". **Step 1 refuses a record that is already ended** (`districtEndMark.mjs:102`).
+  - Not mentioned in step 1: an `--ended-at` after today is refused (`:99`).
+  - Step 5 does not mention three refusals: an export from another project, the retention period, and other districts' records under `--assume-single-district`.
+  - **Step 6 (line 227) is not a runnable command.** The tool needs `--project --bucket --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator --out`. Its "no practice path" is stale: a `demo-` project with all three emulators is one.
+- `seal-teacher-tokens`, `district-readiness`, `report-roster-file` and `measure-same-district-rows` are in no runbook step.
+
+## Findings, ranked by what could touch real student data
+
+Each finding names the file and line and the smallest fix. **R** marks a finding reproduced by running.
+
+1. **The accounts purge can delete real sign-in accounts and stored files while its checks read the emulator.** `districtDataCli.mjs:67-68`, `purge-district-accounts.mjs:57-58`.
+   - What goes wrong: `openAdminServices` opens the live Auth and Storage with the operator's credentials unless all three emulator variables are set and the project is `demo-`. Firestore alone follows `FIRESTORE_EMULATOR_HOST`.
+   - Scenario: in a rehearsal shell with only `FIRESTORE_EMULATOR_HOST` set and a real `--project`, the ended-record and retention checks read the emulator. Then `listUsers`, `deleteUser` and `file.delete` act on the real project. The only other bar is that the export's `manifest.project` equals `--project`, and that is just the string typed when the export was made.
+   - **Fix:** in `openAdminServices`, refuse when any emulator variable is set and `adminServicesAreEmulated` is false; print the backend either way.
+2. **The claims pass can write real sign-in accounts after checking the emulator's records** (R, initialisation). `districtDataCli.mjs:82`, `districtClaimsBackfill.mjs:103-107, 205, 252`, `backfill-district-claims.mjs:66`.
+   - What goes wrong: with only `FIRESTORE_EMULATOR_HOST` set, Auth is real and the district record and each account's record come from the emulator. Nothing is printed.
+   - Today `issueDistrictClaim` is off, and that is the only bar.
+   - **Fix:** in `openAccountsAndDatabase`, refuse unless both variables are set or neither is; require `demo-` when both are set.
+3. **A false "ready" from the readiness tool in the same mixed state** (R). `district-readiness.mjs:69`, `districtDataCli.mjs:82`.
+   - What goes wrong: Auth is read from one backend and Firestore from the other, and the report does not say which. A go-ahead that says "every line must say ready" can be green against the wrong data.
+   - **Fix:** the same as finding 2, and print the backend.
+4. **The data purge deletes without a per-record precondition.** `districtPurge.mjs:313-320` (after the check at `:283-301`).
+   - What goes wrong: a record edited between the verification walk and its batch is deleted with its un-exported change.
+   - **Fix:** `batch.delete(ref, { lastUpdateTime: <the exported updateTime> })`.
+5. **`--bucket` is not tied to `--project`.** `districtDataCli.mjs:69`, `districtAccountPurge.mjs:275, 377`.
+   - What goes wrong: any bucket the credentials can reach is accepted, including another project's, or a real bucket under a `demo-` project with Storage not emulated.
+   - **Fix:** require `<project>.appspot.com` or `<project>.firebasestorage.app`, unless the storage emulator is set.
+6. **The accounts purge has no list for anyone to review.** `districtAccountPurge.mjs:419-454`.
+   - What goes wrong: the operator approves counts from the dry run, and the run deletes a list nobody saw. The database is not compared with the export, as the data purge does.
+   - Related: the export does not record whether it came from the emulator (`districtExport.mjs:434`).
+   - **Fix:** `--execute` without `--plan <sha256>` writes the journal's plan and stops; with it, it deletes only when the hash matches. Add `emulator` to the export's manifest and refuse a mismatch.
+7. **A failure after a commit is reported wrongly or leaves no receipt.**
+   - `copy-district-settings.mjs:96-97` and `districtSettingsCopy.mjs:227-229`: the report is written after the commit, without `wx`, and a failure prints "nothing was written".
+   - `districtEndMark.mjs:188-194`: a district ended with no receipt cannot be undone with the tool.
+   - **Fix:** catch post-commit errors separately ("WRITTEN; the report failed"), and write the receipt or report as pending before the transaction.
+8. **`write-district-record --execute --project <id>` is the one write with no second key** (R). `write-district-record.mjs:39-44, 83-91`.
+   - What goes wrong: there is no plan, `--confirm-project`, `--operator` or receipt. Its argument parsing ignores unknown flags (R: `--exectue` silently ran the dry run). It calls `applicationDefault()` itself, with no emulator notice.
+   - The writer only creates, so the damage is limited to a wrong new record. This is the approved runbook's step 12.
+   - **Fix:** `readArguments` and `openDatabase`, plus `--confirm-project` and the `--profile` path's `--plan`.
+9. **`seal-teacher-tokens --execute` does not check the switch it depends on.** `seal-teacher-tokens.mjs:28-34`, `functions/lib/classroom.js:73, 87-91, 103-108`.
+   - What goes wrong: with `SEAL_TEACHER_TOKENS` false and no key provider, every sealed record fails to read ("no sealing key is available to this function"). Every teacher's Classroom connection, grade passback included, stops, and there is no undo.
+   - It also has no `--confirm-project`, `--operator` or receipt.
+   - **Fix:** import the switch and refuse `--execute` while it is false, before opening anything; add `--confirm-project` and a receipt.
+10. **Student ids and teacher emails in files that are world-readable, not git-ignored, and may be written inside the repository.**
+    - The stamped list and journal (`districtBackfill.mjs:314-324, 342, 374`).
+    - Exports, journals and certificates (`districtExport.mjs:413-419, 457`; `districtPurge.mjs:305-307`; `districtAccountPurge.mjs:432-435, 498-499`).
+    - The claims journal.
+    - **Fix:** create with `0o700` and `0o600`; refuse an `--out` inside the repository; add an ignore entry for the documented directories.
+11. **Student ids and teacher emails on the terminal.**
+    - `undo-district-backfill.mjs:81`.
+    - `purge-district-accounts.mjs:90`; `districtAccountPurge.mjs:294-295, 332, 427`.
+    - `districtPurge.mjs:291`.
+    - `report-roster-file.mjs:96`, against its own header.
+    - **Fix:** counts and reasons on the terminal, identifiers only in the `0600` journal. For the roster report, strip the identifier from the three messages at `rosterFile.mjs:227, 229, 232`.
+12. **Thinner second keys than their siblings have.**
+    - No `--confirm-project` on `backfill-district --execute`, `backfill-district-claims --execute` or `mark-district-ended --execute` (the undo and the settings copy have one).
+    - The fingerprints of the settings copy and of `--profile` do not include the project (`districtSettingsCopy.mjs:111`, `districtProfileFile.mjs:140-143`).
+    - **Fix:** add `--confirm-project`; hash the project in.
+13. **Smaller.**
+    - The undo takes the paths in its list as given (`districtBackfillUndo.mjs:95`). A deletion still needs the exact update time. **Fix:** require `<collection>/<id>`.
+    - `report-roster-file --out` overwrites any path (`:182`). **Fix:** `wx`.
+    - The Admin SDK is loaded from `path.resolve('functions/index.js')`, so it depends on the working directory (`districtDataCli.mjs:41, 62, 78`).
+    - A hand-edited manifest with a collection name such as `../..` makes verify and purge read outside the export (reads only; `districtExport.mjs:182`, `districtExportVerify.mjs:94`).
+    - `--count-all` opens the database before the stamping environment check (`backfill-district.mjs:77-89`; it only reads).
+
+**One fix covers findings 1 to 3:** in `scripts/lib/districtDataCli.mjs`, decide the backend once, from all the emulator variables, and refuse anything in between. If any emulator variable is set, every service the tool opens must be emulated and the project must be `demo-`. If none is set, a `demo-` project is refused. Print which it is.
+
+## The standing test
+
+`tests/platform/operatorToolDefaults.test.mjs`, with the guard in `tests/platform/helpers/operatorToolGuard.mjs`.
+
+- **Who is listed.** Every script under `scripts/` that loads the Admin SDK, itself or through a `scripts/lib` module that does: 36 today. Each is in `OPERATOR_TOOLS` with its default:
+  - `plan`: prints what it would do and exits 0;
+  - `offline`: reads files of this repository and exits 0;
+  - `refuses`: names what is missing and exits non-zero.
+
+  A tool that is not listed fails the test: a new tool cannot arrive unaudited. One exception is stated in the list: `recovery-v2-upgrade.mjs` writes its dry-run report into the repository, so it is not run.
+- **What is checked.** Each is run with no arguments, with no emulator and no credentials in its environment, under the guard. It must not initialise a Firebase app, look up a credential, attempt a connection or DNS lookup, or write a file, and it must exit as its default says. The guard's own refusals and notes are tested too.
+- **Cost.** About 7 seconds.
+- **Mutations: 12 of 12 red.**
+  - A tool left off the list.
+  - A new tool importing `firebase-admin`.
+  - A new tool through a new `scripts/lib` module.
+  - A tool that, with no flags, opens the database, writes a file, or reaches the network.
+  - A refusing tool that exits 0.
+  - The guard letting sockets through, and letting DNS through.
+  - The detection losing calls, and losing static imports.
+  - The breach check ignoring what the guard noted.
+- `measure-same-district-rows.mjs` is not in the list: it loads the Admin SDK only through the emulator test harness, which refuses anything but the emulators.
