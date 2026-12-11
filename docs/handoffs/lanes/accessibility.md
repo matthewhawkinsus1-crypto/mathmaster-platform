@@ -355,3 +355,12 @@ staged); what each new-view screen opens next; emails and downloads; any browser
   page-level rules are not asked of a standalone test page.
 - **Two columns in the ACR** (Student, Teacher), and "Not Evaluated" used at A and AA wherever nobody tested.
 - **First load:** measured with the commit id pinned; a fix that grows any path is not made.
+
+## 2026-12-11: student screens review (owner's yes, 04:39 UTC)
+
+- Item 1, the sign-in page's blue panel: applied, `6a42aaa5` (four values in `src/LoginScreen.css`, exactly as
+  reviewed). Measured after, both themes: nothing on the panel fails. First load, commit id pinned: signIn 5 bytes
+  smaller than the spine alone. Gates at `6a42aaa5` (spine `e8a51b19` merged first, a fast-forward): lint, build,
+  build:firebase, budget 0; shards 20,709 tests, 20,706 pass, 0 fail, 3 skipped. No contrast baseline held these.
+- Item 2, numbers on graphs: listing only, `docs/accessibility/owner-review-2026-12-11/graphs.md`. No graph changed.
+- Items 3 and 4: no change. The hidden-text helper change stays held for a person's screen-reader check.
