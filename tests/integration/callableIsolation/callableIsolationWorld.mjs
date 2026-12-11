@@ -310,11 +310,25 @@ function noticeJob({ state, attempt, batchId, nowMs }) {
   };
 }
 
+/**
+ * A time earlier on `nowMs`'s own day in discipline's time zone (disciplineDateKey, the district's): an hour
+ * before, or, in the first hour after midnight there, as much earlier as that day allows. Never the day before:
+ * the cases ask for "today" (disciplineDateKey of the same nowMs), and an incident an hour before 00:10 in
+ * Chicago would be yesterday's, so nothing of today would be found or written.
+ */
+export const earlierToday = (nowMs, agoMs = 3600000) => {
+  for (let back = agoMs; back >= 1000; back = Math.floor(back / 2)) {
+    if (disciplineDateKey(nowMs - back) === disciplineDateKey(nowMs)) return nowMs - back;
+  }
+  return nowMs;
+};
+
 /** A violation on A's class today, in the shape recordDisciplineIncident writes. */
 function incident({ nowMs, type, form }) {
+  const occurredAtMs = earlierToday(nowMs);
   return {
     classId: A.class, classPeriod: '1', classLabel: 'District A Algebra', studentId: A.student, type, detail: '',
-    occurredAtMs: nowMs - 3600000, occurredAt: new Date(nowMs - 3600000), dateKey: disciplineDateKey(nowMs - 3600000),
+    occurredAtMs, occurredAt: new Date(occurredAtMs), dateKey: disciplineDateKey(occurredAtMs),
     teacherOfRecord: A.teacherEmail, recordedByEmail: A.teacherEmail, recordedByUid: A.teacherUid, source: 'teacher', form,
   };
 }

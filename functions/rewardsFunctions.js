@@ -434,9 +434,14 @@ exports.checkPracticePassUse = onCall(withCallerDistrict("checkPracticePassUse",
 // class record (authorizeClassPointsActor) before anything is read back.
 // ---------------------------------------------------------------------------
 
+const { sharedSettingsBound } = require("./lib/sharedSettings");
 let rewardActionStoreModule = null;
 async function rewardActionStore() {
-  if (!rewardActionStoreModule) rewardActionStoreModule = await import("./shared/rewardActionStore.mjs");
+  if (!rewardActionStoreModule) {
+    // It reads the shared settings through the shared module directly: bound to the server first (settings move, step 3).
+    await sharedSettingsBound();
+    rewardActionStoreModule = await import("./shared/rewardActionStore.mjs");
+  }
   return rewardActionStoreModule;
 }
 
@@ -520,7 +525,11 @@ exports.undoPracticePassRedemption = onCall(withCallerDistrict("undoPracticePass
 
 let latePassStoreModule = null;
 async function latePassStore() {
-  if (!latePassStoreModule) latePassStoreModule = await import("./shared/latePassStore.mjs");
+  if (!latePassStoreModule) {
+    // It reads the shared settings through the shared module directly: bound to the server first (settings move, step 3).
+    await sharedSettingsBound();
+    latePassStoreModule = await import("./shared/latePassStore.mjs");
+  }
   return latePassStoreModule;
 }
 

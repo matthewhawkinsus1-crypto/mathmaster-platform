@@ -13,8 +13,9 @@
 //     name, a new directory for the report, and "I understand this writes" (B2);
 //   - stamping of NEW records is on (B3): a backfill with it off would leave
 //     every record written afterwards without a district;
-//   - the district's own record exists, says status "active", and is the ONLY
-//     document in `districts` (B4);
+//   - the district's own record exists and says status "active" (B4), and
+//     every OTHER district's record is sound (gap 16 of the two-district
+//     rehearsal: before it, any other record refused the run);
 //   - the collection is one whose top-level documents a writer stamps
 //     (placeIsStamped, the writers' own rule), the tenancy inventory lists it
 //     as a district's, and, for the four the browser writes whole, the
@@ -23,7 +24,10 @@
 // WHILE IT RUNS (B5, B6, B10, B11):
 //   - in order of document id, in batches, with a pause between batches;
 //   - a record already of this district is counted and left; a record of
-//     ANOTHER district stops the run, with its path;
+//     another district WITH a record is counted (report.otherDistricts) and
+//     left (gap 16), so the run no longer depends on whose ids sort first; a
+//     record naming a district with NO record stops the run, with its path
+//     (a broken record, not a second district);
 //   - each write is conditional on the record being exactly as read (its
 //     update time). A record that changed in between is read again once and
 //     tried again; one that was deleted is counted as gone;
@@ -40,6 +44,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 
@@ -178,12 +183,29 @@ export const countCollection = async ({ db, collection, district, browserCarries
   }
 };
 
-/** The district's record decides whether a backfill may write (B4). Answers the reasons it may not. */
-export const districtRecordReasons = async (db, district) => {
+/** The ids of the districts other than this one that have a record. */
+export const otherDistrictIds = async (db, district) => (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).filter((id) => id !== district).sort();
+
+/**
+ * The district's record decides whether a backfill may write (B4). Answers the reasons it may not.
+ *
+ * `otherDistricts`: 'refuse' (the claims tool, and the backfill's rule until gap 16) refuses while any other
+ * district has a record. 'count' (the backfill, gap 16 of the two-district rehearsal) accepts other districts'
+ * records when each is sound (districtRecordProblems, on its record and its policy): the backfill then counts and
+ * leaves their records instead of stopping, so it no longer depends on whose ids sort first.
+ */
+export const districtRecordReasons = async (db, district, { otherDistricts = 'refuse' } = {}) => {
   const reasons = [];
-  const ids = (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
-  const others = ids.filter((id) => id !== district);
-  if (others.length) reasons.push(`Other districts have records (${others.join(', ')}). A backfill runs only while this district's record is the only one in "${DISTRICT_RECORDS_COLLECTION}".`);
+  const others = await otherDistrictIds(db, district);
+  if (others.length && otherDistricts !== 'count') reasons.push(`Other districts have records (${others.join(', ')}). A backfill runs only while this district's record is the only one in "${DISTRICT_RECORDS_COLLECTION}".`);
+  if (others.length && otherDistricts === 'count') {
+    const snapshots = await db.getAll(...others.flatMap((id) => [db.doc(`${DISTRICT_RECORDS_COLLECTION}/${id}`), db.doc(`${DISTRICT_RECORDS_COLLECTION}/${id}/settings/policy`)]));
+    others.forEach((id, index) => {
+      const [record, settings] = [snapshots[index * 2], snapshots[index * 2 + 1]].map((snapshot) => (snapshot.exists ? snapshot.data() : null));
+      const problems = record ? districtRecordProblems({ record, settings }) : ['It has no record, only documents beneath where one was.'];
+      if (problems.length) reasons.push(`The record of the district "${id}" is not sound (${problems.join(' ')}). A backfill goes on past another district's records only when that district's record is sound.`);
+    });
+  }
   const [snapshot] = await db.getAll(db.doc(`${DISTRICT_RECORDS_COLLECTION}/${district}`));
   if (!snapshot.exists) reasons.push(`There is no record for the district "${district}" (${DISTRICT_RECORDS_COLLECTION}/${district}).`);
   else if (snapshot.data()?.status !== 'active') reasons.push(`The district's record says status "${snapshot.data()?.status}". A backfill runs only for an active district.`);
@@ -227,6 +249,7 @@ const reportText = (report) => [
   '| --- | ---: |',
   ...COUNTERS.map((name) => `| ${name} | ${report.counters[name]} |`),
   '',
+  ...(Object.keys(report.otherDistricts).length ? ['## Records of other districts, counted and left', '', ...Object.entries(report.otherDistricts).sort().map(([id, number]) => `- ${id}: ${number}`), ''] : []),
   ...(report.couldNotBeStamped.length ? ['## Could not be stamped', '', ...report.couldNotBeStamped.map((entry) => `- \`${entry.path}\`: ${entry.reason}`), ''] : []),
 ].join('\n');
 
@@ -275,17 +298,20 @@ export const backfillCollection = async ({
     }
   }
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
-  reasons.push(...await districtRecordReasons(db, district));
+  reasons.push(...await districtRecordReasons(db, district, { otherDistricts: 'count' }));
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
+  // Districts with a sound record of their own: their records are counted and left, never a stop (gap 16).
+  const recordedDistricts = new Set(await otherDistrictIds(db, district));
 
   // ---- The first write of any kind: the journal. ----
   const startedAt = now();
   fs.mkdirSync(outDir, { recursive: true });
   const counters = journal ? { ...zeroCounters(), ...journal.counters } : zeroCounters();
   const couldNotBeStamped = journal ? [...(journal.couldNotBeStamped ?? [])] : [];
+  const otherDistricts = journal ? { ...(journal.otherDistricts ?? {}) } : {};
   let cursor = journal?.lastId ?? null;
   const writeJournal = () => {
-    journal = { project, district, collection, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor, counters, couldNotBeStamped };
+    journal = { project, district, collection, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor, counters, couldNotBeStamped, otherDistricts };
     fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   };
   writeJournal();
@@ -303,6 +329,10 @@ export const backfillCollection = async ({
     const value = doc.data()?.[DISTRICT_FIELD];
     if (value === district) {
       counters.alreadyStamped += 1;
+      return;
+    }
+    if (value !== undefined && recordedDistricts.has(value)) {
+      otherDistricts[value] = (otherDistricts[value] ?? 0) + 1;
       return;
     }
     if (value !== undefined) throw new DistrictBackfillStopped(doc.ref.path, value);
@@ -369,6 +399,7 @@ export const backfillCollection = async ({
     project, district, collection, operator, tool, pacing,
     startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
     counters: { ...counters }, couldNotBeStamped,
+    otherDistricts: { ...otherDistricts },
     stampedList: { file: BACKFILL_STAMPED_LIST_FILE, lines: listText ? listText.split('\n').length - 1 : 0, sha256: createHash('sha256').update(listText).digest('hex') },
   };
   fs.writeFileSync(path.join(outDir, BACKFILL_REPORT_FILE), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });

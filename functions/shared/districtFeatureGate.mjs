@@ -29,8 +29,7 @@
 // Pure and shared, like districtFeatures.mjs.
 
 import { DISTRICT_FEATURES, featureOnIn } from './districtFeatures.mjs';
-import { resolveDistrictProfile } from './districtProfile.mjs';
-import { callerDistrictId } from './districtTenancy.mjs';
+import { districtProfileOf, requestDistrict } from './districtTenancy.mjs';
 
 /**
  * Feature -> the deployed functions that exist only for it. A function listed
@@ -121,14 +120,17 @@ export const standInDistrictFeaturesForTest = (features) => {
 };
 
 /**
- * Whether a feature is on for the caller's district. `auth` is a callable's
- * `request.auth`; left out (a scheduled job), the current district. An
- * unknown feature throws; a sign-in that names no district the platform has
- * throws DistrictTenancyError (permission-denied), stand-in or not.
+ * Whether a feature is on for the district of the request (requestDistrict:
+ * the same answer the stamp gets, so the two can never disagree about whose
+ * district it is; with the tenancy switches as shipped, the caller's district
+ * exactly as before). `auth` is a callable's `request.auth`; left out (a
+ * scheduled job), the current district. An unknown feature throws; a sign-in
+ * that names no district the platform has throws DistrictTenancyError
+ * (permission-denied), stand-in or not.
  */
 export const districtFeatureEnabled = (feature, auth = null) => {
-  const districtId = callerDistrictId(auth);
-  return featureOnIn(feature, switchesForTest || resolveDistrictProfile({ districtId }).features);
+  const districtId = requestDistrict(auth);
+  return featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
 };
 
 /** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */

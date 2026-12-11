@@ -191,8 +191,8 @@ test('the settings documents are split the way the rules and the server use them
   const settingsIdOf = (name) => (SHARED_SETTINGS_DOCS[name]?.[0] === 'settings' ? SHARED_SETTINGS_DOCS[name][1] : null);
   serverSources().forEach(({ code }) => {
     for (const [, , id] of code.matchAll(/\.collection\(\s*["']settings["']\s*\)\s*\.doc\(\s*(["'])([A-Za-z]+)\1\s*\)/g)) used.add(id);
-    for (const match of code.matchAll(/(?:(?:get|set)SharedSetting|sharedSettingRef)\(\s*db\s*,\s*["']([A-Za-z]+)["']|sharedSettingsDocs\(db\)\.(?:get|set|ref)\(\s*["']([A-Za-z]+)["']/g)) {
-      const id = settingsIdOf(match[1] || match[2]);
+    for (const match of code.matchAll(/(?:(?:get|set)SharedSetting|sharedSettingRef)\(\s*db\s*,\s*["']([A-Za-z]+)["']|txGetSharedSetting\(\s*db\s*,\s*\w+\s*,\s*["']([A-Za-z]+)["']|sharedSettingsDocs\(db\)\.(?:get|set|ref)\(\s*["']([A-Za-z]+)["']|sharedSettingsDocs\(db\)\.txGet\(\s*\w+\s*,\s*["']([A-Za-z]+)["']/g)) {
+      const id = settingsIdOf(match[1] || match[2] || match[3] || match[4]);
       if (id) used.add(id);
     }
   });

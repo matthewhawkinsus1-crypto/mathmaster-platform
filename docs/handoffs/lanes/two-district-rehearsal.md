@@ -16,6 +16,9 @@ It runs the whole district chain together for the first time, on the practice da
 - The callers' district design note (`docs/plans/2026-12-11-callers-district-design.md`): one answer per request for "which district", behind switches that are off.
 - Gap 17 built: `scripts/mark-district-ended.mjs` (and its undo), its own emulator suite (`npm run test:district-end-mark:emulator`, port 8196, one step in `full-platform-suite.yml` beside the backfill's) and `tests/platform/districtEndMark.test.mjs`. The rehearsal uses it.
 - Exact proposals for the export lane's tools (gaps 8, 9, 10, 16, 18) are in the plan, and the label's undo text is in draft runbook B.
+- Pieces 1 and 2 of the callers' district design: one answer per request, and every stamp asking it, every switch off (`0e4392fc`, `1739a47d`, and a second commit for piece 2 with the settings switches).
+- **With today's switches, no district refusal can arise inside a wrapped function, so no caller sees a different answer** (measured, piece 2). Today no sign-in carries a label (the label switch is off), so no caller's district is unknown; stamping is off, so no stamp refuses; and `claimRequired` is off. The wrapped-function proofs run every wrapped function wrapped and unwrapped for nine kinds of caller and compare the answers, the database and the logs, and they pass with the refusal conversion in place. Had a district refusal reached the conversion in any of them, the wrapped side would have answered differently from the unwrapped side.
+- Gap 10 closed by the connectors lane (`dd506e8e`); rehearsal step 5d now runs its undo tool, after stamping is off, and runbook A carries its text.
 - Each step's check was broken on purpose once, to see it fail (the commit message lists them).
 
 ## Needs the lead

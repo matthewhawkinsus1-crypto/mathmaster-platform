@@ -50,7 +50,11 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // `requestDistrictFromAccount` and `knownDistrictsFromRecords` (which district a request is in:
   // docs/plans/2026-12-11-callers-district-design.md) are off too; their own test is
   // tests/platform/districtRequestDistrict.test.mjs.
-  const OFF = { stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
+  // `readDistrictSettings` and `dualWriteDistrictSettings` (the settings move, the connectors lane's) are off too.
+  const OFF = {
+    stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
+    readDistrictSettings: false, dualWriteDistrictSettings: false,
+  };
   assert.deepEqual(DISTRICT_TENANCY, OFF);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
@@ -597,6 +601,7 @@ const NOT_WIRED = Object.freeze({
   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
   'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
+  'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
 });
 
 test('every backend file that creates or sets a document is wired to the stamp, or is listed with why it is not', () => {

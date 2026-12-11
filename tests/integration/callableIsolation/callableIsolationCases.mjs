@@ -40,9 +40,10 @@ export const notYetDriven = (why) => Object.freeze({ kind: 'notYetDriven', why }
 // A clarified prompt for question w1 of district A's assignment: a valid teacher repair.
 const CLARIFIED_W1 = [{ questionId: 'w1', question: { questionId: 'w1', type: 'literal', prompt: 'Add 1/2 and 1/4. Write the sum as a fraction.', answer: '3/4', acceptedAnswers: ['3/4'] } }];
 
-// Discipline's days, in the district's time zone: today, and a window that holds today and yesterday.
-const today = () => disciplineDateKey(Date.now());
-const lastWeek = () => disciplineDateKey(Date.now() - 7 * 86400000);
+// Discipline's days, in the district's time zone: today, and a window that holds today and the week before.
+// Both from the call's own "now" (the runner passes it to `data` as { nowMs }), the one the world is seeded from.
+const today = (nowMs) => disciplineDateKey(nowMs);
+const lastWeek = (nowMs) => disciplineDateKey(nowMs - 7 * 86400000);
 
 // A class reward, as a teacher writes one into their class's catalog.
 const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat for a day', description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 });
@@ -197,11 +198,11 @@ export const CALLABLES = Object.freeze({
   recordDisciplineIncident: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId', 'studentId'], data: (A) => ({ classId: A.class, studentId: A.student, tapId: 'isoTapRecord01', type: 'tardy' }) }) },
   voidDisciplineIncident: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentId'], data: (A) => ({ incidentId: A.unknownIncident }) }) },
   setDisciplineIncidentDetail: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentId'], data: (A) => ({ incidentId: A.unknownIncident, detail: 'noLanyard' }) }) },
-  listDisciplineIncidents: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, fromDateKey: lastWeek(), toDateKey: today() }) }) },
-  loadStudentConductEvidence: { module: 'disciplineFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student, fromDateKey: lastWeek(), toDateKey: today() }) }) },
-  submitDisciplineFormsNow: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, dateKey: today() }) }) },
+  listDisciplineIncidents: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A, _extras, { nowMs }) => ({ classId: A.class, fromDateKey: lastWeek(nowMs), toDateKey: today(nowMs) }) }) },
+  loadStudentConductEvidence: { module: 'disciplineFunctions.js', ...drive({ takes: ['studentId'], data: (A, _extras, { nowMs }) => ({ studentId: A.student, fromDateKey: lastWeek(nowMs), toDateKey: today(nowMs) }) }) },
+  submitDisciplineFormsNow: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId'], data: (A, _extras, { nowMs }) => ({ classId: A.class, dateKey: today(nowMs) }) }) },
   resolveDisciplineFormState: { module: 'disciplineFunctions.js', ...drive({ takes: ['incidentIds'], data: (A) => ({ action: 'markSubmitted', incidentIds: [A.unknownIncident] }) }) },
-  queueFamilyMessages: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId', 'studentIds'], data: (A) => ({ classId: A.class, dateKey: today(), studentIds: [A.student] }) }) },
+  queueFamilyMessages: { module: 'disciplineFunctions.js', ...drive({ takes: ['classId', 'studentIds'], data: (A, _extras, { nowMs }) => ({ classId: A.class, dateKey: today(nowMs), studentIds: [A.student] }) }) },
   resolveFamilyMessage: { module: 'disciplineFunctions.js', ...drive({ takes: ['messageId'], data: (A) => ({ messageId: A.queuedFamilyMessage, action: 'cancel' }) }) },
   familyMessageOutbox: { module: 'disciplineFunctions.js', ...drive({
     takes: ['messageId', 'attemptId'],

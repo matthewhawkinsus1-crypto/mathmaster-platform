@@ -13,8 +13,9 @@
 //   - ref() is the document reference itself, for a transaction's read;
 //   - an unknown name is refused before anything is reached;
 //   - the CommonJS wrapper does the same;
-//   - the new path, its fallback and the dual write are not built: one
-//     function, sharedSettingsPath, is where they go.
+//   - sharedSettingsPath answers the shared document, always (a district's
+//     own copy, its fallback and the dual write are the server's, behind two
+//     switches that are off: tests/platform/sharedSettingsStep3.test.mjs).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -123,14 +124,14 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
   assert.equal((await sharedSettingRef(db, 'teamsNotices')).path, 'disciplineStatus/teamsNotices', 'the reference, for a transaction');
 });
 
-test('the new path, its fallback and the dual write are not built: one function is where they go', () => {
+test('sharedSettingsPath answers the shared document, always; a district\'s own copy is reached only behind the step-3 switches', () => {
   const source = executableSource(readFileSync(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'), 'utf8'));
-  // The district's own paths exist (districtSettingsPath, for the settings copy tool), but the accessor does
-  // not use them: sharedSettingsPath answers today's path, and nothing in it names a district.
+  // The function the browser and the server both name a document by answers today's place for every name; the
+  // district's own copy (districtSettingsPath) is the server's, behind its switches, and is proven there
+  // (tests/platform/sharedSettingsStep3.test.mjs: switches off, every server reference makes today's calls).
+  for (const [name, where] of Object.entries(TODAY)) assert.equal(sharedSettingsPath(name).join('/'), where, name);
   const accessorPath = source.slice(source.indexOf('export const sharedSettingsPath'), source.indexOf('export const DISTRICT_SETTINGS_PLACES'));
   assert.ok(accessorPath.length > 0, 'sharedSettingsPath comes before the district paths');
-  assert.doesNotMatch(accessorPath, /districts|districtSettingsPath|DISTRICT_SETTINGS_PLACES/, 'no district path in the accessor yet');
-  assert.doesNotMatch(source.slice(source.indexOf('export const sharedSettingsDocs')), /districtSettingsPath|DISTRICT_SETTINGS_PLACES/, 'the server\'s access reads today\'s path only');
-  assert.match(readFileSync(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'), 'utf8'), /LATER STEPS: the per-district path, its fallback to this one, and the dual\n \* write go here/);
+  assert.doesNotMatch(accessorPath, /districts|districtSettingsPath|DISTRICT_SETTINGS_PLACES/, 'no district path in sharedSettingsPath');
   assert.doesNotMatch(source, /^import /m, 'import-free');
 });

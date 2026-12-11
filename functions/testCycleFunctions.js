@@ -4633,6 +4633,9 @@ async function loadTestCycleCandidate(db, candidate, request) {
 }
 
 exports.previewTestCycleSecureItems = onCall(withCallerDistrict("previewTestCycleSecureItems", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   let teacherUid;
   let loaded;
@@ -4753,6 +4756,9 @@ exports.previewTestCycleSecureItems = onCall(withCallerDistrict("previewTestCycl
 }));
 
 exports.gradeTestCyclePreviewItem = onCall(withCallerDistrict("gradeTestCyclePreviewItem", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   const decoded = decodePreviewItem(request.data?.previewItemId);
   if (!(decoded?.a || decoded?.c === 1) || !decoded?.f || !decoded?.s) throw new HttpsError("invalid-argument", "That preview item is not valid.");

@@ -311,6 +311,35 @@ The emulator tests under `tests/integration/pathRelease` may catch P10. They can
    It caught all ten mutations above. A finished version should add the administrator's case: the gate lets the administrator through, so a gate that refuses everyone fails it. It should also assert the four exported names against the list. It replaces the split-and-pattern gate test in `pathAdminCodebaseIsolation.test.mjs`; the isolation and exports tests there stay.
 4. **The same assertion for `functions/`.** The export lane's harness (`districtWrappedAccounts` and its siblings) already runs each wrapped callable as a non-administrator. Adding "touched nothing before refusing" to it closes the order gap shown by `saveClass` above.
 
+### Done (2026-12-11, on the spine's `e8a51b191`)
+
+The lead assigned proposals 1 to 3 to this lane. Nothing under `functions-path-admin/` changed.
+
+1. The four names are in `ADMIN_ONLY_OPERATIONS` (`functions/shared/rolePolicy.mjs`). The list now holds 36: 32 in `functions/` and 4 in `functions-path-admin`.
+2. rolePolicy's scan also reads `functions-path-admin/index.js`. For each `exports.<name> = onCall(` it takes the callable's own declaration (`topLevelDeclaration` over `executableSource`), asks for `await authorization().requireRootAdmin(request)`, and asks for the name in the list. **The floor is 36 across both codebases** (32 found in `functions/`, plus every callable of `functions-path-admin`, at least 4).
+3. `pathAdminCodebaseIsolation.test.mjs`'s split-and-pattern gate test is replaced by a behaviour test. It loads the entry with the release engine, its store and the database replaced by recorders, and runs each callable with `.run()`. Five callers must be refused with nothing touched first:
+   - signed out (`unauthenticated`);
+   - a student;
+   - a teacher;
+   - an administrator who is not the root administrator;
+   - the root administrator's address, unverified (each `permission-denied`).
+
+   The root administrator must get through to the release engine or its store. The four exported names are asserted against the list. The check that the gate is the shared `authorizeRootAdmin` stays.
+
+**Mutations, against the two tests:** each red.
+- P1–P4: the gate removed from each callable.
+- P5: commented out.
+- P6: not awaited.
+- P7: after the reads.
+- P8: in an unused helper.
+- P9: reads before the gate.
+- P10: an authorization that refuses no one.
+- Two more:
+  - an authorization that refuses everyone, the administrator included (the behaviour test);
+  - a name taken out of the list (both tests).
+
+The tests pass in a checkout without `vendor/`, as a clean one is.
+
 ### The standing check covers it
 
 `scripts/check-text-pinned-tests.mjs` now takes `--backend <dir,…>`, defaulting to `functions,functions-path-admin`:
@@ -323,6 +352,46 @@ The emulator tests under `tests/integration/pathRelease` may catch P10. They can
 - One baseline entry is gone, `weeklyPathClassroomWiring`'s cut from `runWeeklyPathClassroomSync`, so the baseline is lowered to 74.
 - **Two are new: the two `loadWeeklyPathClassWeek` cuts from the release check, now on the spine.** The check exits 1 here until the export lane's fix for them lands. The baseline is not raised for them.
 - `functions-path-admin` adds no finding. Its one test that pieces its source, the gate test, splits rather than cuts, and the check does not judge a piece made by `split`. P8 passes for that reason. Proposal 3 replaces that test.
+
+## A false positive, fixed (2026-12-11)
+
+The export lane found it on its classroom wrap. `persistenceV3.test.mjs:489` checks every function the browser names against the IAM verifier. It searches each file under `src/` for a function's quoted name, `'syncGradeToClassroom'`, and the answer may be no. Once `syncGradeToClassroom` was wrapped, the check called that search "unmatched", for two reasons:
+- Several `src/` files are copies of shared backend modules, line for line, so the instrument took their text for backend text by content.
+- The quoted name is in the backend (`districtConnectorCatalog.mjs`), so the search would "find it with the wrapper taken out".
+
+I reproduced it in scratch by wrapping `syncGradeToClassroom` by hand on this branch. Two changes:
+
+1. **Where the text came from.** The instrument now notes every string a test reads from a file outside the backend folders: `fs.readFileSync` and `fs/promises` `readFile`, named imports included (`syncBuiltinESMExports`). It never counts such a string as backend text, whatever lines it shares with the backend. With that, the reproduction gives no finding. Content still decides for strings the helpers build, which are read from backend files and then rebuilt.
+2. **Absences.** A search the test reads as an absence is meant to find nothing, so it is no longer an unmatched find. The check reads the test file at the search's line and column. It counts as an absence when the search is:
+   - negated: `!source.includes(…)`, `!/…/.test(…)`;
+   - compared with "not found": `=== -1`, `< 0`, `=== false`, `!== true`;
+   - asserted equal to `-1` or `false`: `assert.equal(<search>, false)`, also across lines.
+
+**Fixtures:**
+- a browser file (`src/clientCopy.js`) that copies a backend line, searched for a wrapped name it does not hold;
+- a test that asserts a wrapped function is not written in its old shape, in two forms (`!source.includes(…)`, `assert.equal(/…/.test(source), false)`);
+- the earlier test that searches backend text for the wrapped function in its unwrapped shape, by pattern and by text. It is still flagged, twice.
+
+**Mutations:** eight more, each red:
+- browser text judged by content;
+- reads never noted;
+- named `fs` imports not patched;
+- the absence skip removed;
+- negation not an absence;
+- `, false)` not an absence;
+- `=== -1` not an absence;
+- a receiver with dots not followed.
+
+That makes 41 of 41 for the check.
+
+**On this branch** (the spine's `7f113f9d6`, which holds the export lane's `8f83223fd`), both codebases: exit 0. 438 test files, 129 wrapped names, 45 findings, none new, none unmeasured. **The baseline is now 45** (`--write-baseline`, which refuses to raise it).
+
+The export lane's own run on that head counted 48 with the earlier instrument. The three not counted now are cuts of browser files that the content rule had taken for backend text:
+- `studentJourneyUi:18` (`FieldItem`, `src/components/question/RichQuestionRuntime.jsx`);
+- `studentWorkRecovery:720` (`removeIfCurrentTransaction`, `src/platform/performance/durableActionOutbox.js`);
+- `testCycleSecureRuntimeUnification:57` (`InstructionalSupport`, `RichQuestionRuntime.jsx`).
+
+They are outside the check's scope, which is backend text.
 
 ## How to run the audit again
 

@@ -38,6 +38,10 @@
 | 22 | *(successor; the lead's assignment, settings design step 5)* **The settings copy tool**: `scripts/copy-district-settings.mjs` copies the ten shared documents (not `serverGrading`) to the district's own place, `districts/{id}/settings/{name}` and `districts/{id}/status/{name}` (P1, P2; the paths now in `sharedSettingsDocs.mjs`, `districtSettingsPath`). Dry run by default: each document's state (to copy, already equal, differs, no source) with a SHA-256 of its values, and the plan's fingerprint. `--execute` needs `--project` typed twice, `--district`, the fingerprint, `--operator` and a new `--out`; refuses unless the district's record is the only one and active, and every document is still as the dry run read it; one transaction, a copy is a create; the sources are only read. **The rule for a copy that differs: refused, its differing fields listed (names only), unless `--overwrite`.** Run again: all "already equal", nothing written. Never run against anything but the emulator. A new section in the go-ahead runbook, with its own go-ahead. | `scripts/copy-district-settings.mjs` (new), `scripts/lib/districtSettingsCopy.mjs` (new), `functions/shared/sharedSettingsDocs.mjs`, `package.json` (`test:district-settings-copy:emulator`, port 8185), `docs/plans/2026-12-10-district-go-ahead-runbooks.md` (one section added) | `tests/integration/districtSettingsCopy/` (7, in the emulator), `districtSettingsCopy.test.mjs` (7); 15 mutations, all caught |
 | 23 | *(successor; the lead)* **Two roster report findings** the lead named that were missing: `class-has-no-teacher` (enrollments sent in full, and news: a new class, or ours has a teacher the roster no longer names; the finding says the default scope looks only at classes our teachers teach or that are linked) and `roster-teacher-has-no-email` (a teacher with no email and no link). The rest of the lead's list the first session's report already finds. Port fix: the settings copy suite on 8185; no two emulator configurations may share a port (`integrationSuiteCoverage`). **A design note for the lead, not code:** how the backfill's `--execute` should record what it changed so its undo can be done (gap 10 of the two-district rehearsal): `docs/plans/2026-12-11-backfill-undo-note.md`. | `functions/shared/rosterReport.mjs`, `tests/integration/districtSettingsCopy/firebase.json`, the note (new) | `rosterReport.test.mjs` (+2 tests; 9 mutations, all caught), `integrationSuiteCoverage.test.mjs` (+2; 4 mutations, all caught) |
 | 24 | *(successor; the lead's assignment, from the accepted note `docs/plans/2026-12-11-backfill-undo-note.md`; gap 10 of the two-district rehearsal)* **A backfill run can be undone.** The backfill's `--execute` now writes, beside its report, `backfill-stamped.jsonl`: each record's path before its batch (`intent`) and after its write (`stampedAt`, the write's own time to the nanosecond), flushed before the journal moves; the report gains `stampedList { file, lines, sha256 }`; nothing is added to the record or the database. `scripts/undo-district-backfill.mjs`, dry run by default, takes `district` off a record only where it still names this district AND its update time is the backfill's write, conditionally; a record saved since, no longer this district's, or only about to be stamped is left and listed; a failed condition is never retried. It refuses while stamping is on (the field would come straight back), for a list that is not the report's (count or SHA-256), and for a project, district or collection that is not the run's. The existing backfill tests (16) and emulator suite (2) pass with their files unchanged. | `scripts/lib/districtBackfill.mjs` (the list and one report field), `scripts/lib/districtBackfillUndo.mjs` (new), `scripts/undo-district-backfill.mjs` (new), `package.json`, `.github/workflows/full-platform-suite.yml` (one step) | `tests/integration/districtBackfillUndo/` (3, port 8190: the backfill's records, five saved again after it, fifteen undone exactly to before, five left; a second undo removes nothing; no trigger stirs on the undo's real before and after; refusals; a cut-off run's intent left), `districtBackfillUndo.test.mjs` (7); 19 mutations, all caught |
+| 25 | *(successor; the lead, gap 18 of the two-district rehearsal)* **The accounts purge has a practice path.** `openAdminServices` opens the Auth, Firestore and Storage emulators, with no credentials, only when all three are set AND the project is a `demo-` one; otherwise the live services, as before. The export-and-purge suite starts Auth (9187) and Storage (9197) too, with a deny-all `storage.rules` of its own; a new test runs the real accounts purge end to end on an ended district: its accounts and file deleted; another district's, an unproven look-alike (named in the certificate), a stranger and a file elsewhere left; the database unchanged. | `scripts/lib/districtDataCli.mjs`, `scripts/purge-district-accounts.mjs`, `package.json`, `tests/integration/districtExportPurge/firebase.json`, `storage.rules` (new, for the suite) | `accountsPurge.test.mjs` (1, emulators), `districtDataCliEmulators.test.mjs` (2); 3 mutations, all caught |
+| 26 | *(successor; the lead, gap 16 of the two-district rehearsal)* **A backfill no longer depends on whose ids sort first.** With `otherDistricts: 'count'` (the backfill only; the claims tool keeps its refusal), another district's record is accepted when it is sound (`districtRecordProblems`, record and policy), and a record of that district is counted (`report.otherDistricts`) and left instead of stopping the run. A record naming a district with no record still stops it. Rehearsal step 3b turned round: A's backfill runs with B's record present. | `scripts/lib/districtBackfill.mjs` | `districtBackfill.test.mjs` (B4 to the new rule, +1), `tests/integration/districtBackfill/twoDistricts.test.mjs` (2: ids before, between and after; an unsound record), rehearsal 3b; 5 + 2 + 2 mutations, all caught |
+| 27 | *(successor; the lead, gap 8 of the two-district rehearsal)* **A second district only once the current one is complete.** `scripts/backfill-district.mjs --count-all --project --district --out <new file>` (reads only) writes a completeness report: every collection the backfill plans, the nine the browser rewrites whole included, with the project, the time and a fingerprint. `writeDistrictRecord`, while ANOTHER district's record is there, refuses unless handed a report (`--completeness <file>`) that is unedited, the current district's, THIS project's, counted under 30 minutes ago, and has no record without a district; the current district's own record written again stays "unchanged". Rehearsal step 3a turned round: refused, then the rest of A backfilled and counted, then written. | `scripts/lib/districtCompleteness.mjs` (new), `scripts/lib/districtRecordWriter.mjs`, `scripts/write-district-record.mjs`, `scripts/backfill-district.mjs` | `districtCompleteness.test.mjs` (3), rehearsal 3a; the records suite's `write` helper passes a report and the writer's unit fake lists documents (the lead's leave); 13 mutations, all caught (stale, other project, future, edited, another district, a missing collection, records left, the guard, the report itself) |
+| 28 | *(successor; the lead, settings move step 3, server half)* **The server can read a district's own settings, behind two switches that are off.** `readDistrictSettings` (read the district's copy, `districts/{id}/settings|status/{name}`, falling back to the shared document with a log line naming the district and document) and `dualWriteDistrictSettings` (write the district's copy and the shared document in ONE batch, both or neither, the design's step 4, with each write's own merge or replace). The district is `requestDistrict()`'s, asked only when a switch is on for the call; `serverGrading` never moves. Off, every one of the server's 36 references (the 31, with the two outboxes' reference now five uses) makes today's calls, proven by running each. The reads inside transactions moved to `txGet`; the stores that read the shared module directly are loaded after it is bound. Switch lines with the rehearsal lane; read as off while absent. The lead's rules: the read switch counts only while the dual write is on (no stale copies from one switch), and may be turned on only after `requestDistrictFromAccount` and once every function that reads settings runs under the wrapper (a test lists the 49 and prints how many are not: 26 today). A sign-in naming an unknown district is refused a settings read once that switch is on (the shared document is the current district's). P5: one fallback line per fallback READ for now, not per request; it moves into the server guard's summary when the guard is attached. No server write of a shared settings document is inside a transaction; one added there must set both places on the transaction (a comment at the write says so). The accessor is NOT_WIRED in the stamp test (it writes what its callers stamped), proven by `stampedCallers.test.mjs`: neither place is one the stamp writes a district into, so the stamp is stood in by one that tags. | `functions/shared/sharedSettingsDocs.mjs`, `functions/lib/sharedSettings.js`, `functions/lib/familyMessageOutbox.js`, `functions/lib/teamsNoticeOutbox.js`, `functions/lib/latePassSteps.js`, `functions/lib/latePassFacts.js`, `functions/rewardsFunctions.js`, `functions/shared/latePassStore.mjs`, `package.json`, CI | `sharedSettingsStep3.test.mjs` (14), `tests/integration/districtSettingsRead` (8, port 8192), `districtStamping.test.mjs` (the NOT_WIRED entry, the lead's leave), `sharedSettingsDocs.test.mjs` (the "not built" test re-anchored to behaviour), `tenancyInventory.test.mjs` (its scan also reads the transaction reads); 19 + 6 mutations, all caught |
 
 110 new tests. **Every one was mutation-checked**: the code was broken on purpose, one behaviour at a time, and the tests had to go red. 209 mutations, all caught on the final code (24 file export, 17 gradebook contract, 21 outside ids, 134 rostering, 13 walkthrough). Fixtures: `tests/platform/helpers/rosterFixtures.mjs` (a made-up school, as files in the standard's layout and as MathMaster records).
 
@@ -209,22 +213,128 @@ Earlier gate results (the first session's on `71159138`, the successor's on `119
 
 `node scripts/functions-manifest.mjs --compare origin/main`: identical (see "Gate results").
 
-## For runbook A (the backfill), to be folded in by the lead
+## Runbooks A and G, final text (to replace those two sections of `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`), for the lead to fold in
 
-Replaces the **Undo** paragraph of runbook A in `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md` (on `claude/lane-two-district-rehearsal`; that file is not edited here):
+Every command below was run against the emulators with a made-up `demo-` project, through the real scripts: the backfill and its undo (`npm run test:district-backfill:emulator`, `npm run test:district-backfill-undo:emulator`), the completeness count and the record's refusal (`npm run test:two-district-rehearsal:emulator`, step 3a), and a second district present during a backfill (`tests/integration/districtBackfill/twoDistricts.test.mjs`). The emulator runs passed `--batch-size` and `--pause-ms` to save time; on the day, leave both out (the defaults are slower on purpose). On the day, every `<…>` is typed out, and the project is the live project's id.
 
-> **Keep the run's directory.** Each run leaves, beside its report, `backfill-stamped.jsonl`: the path of every record it stamped and the exact time of each write. It holds document ids (for `grades`, student numbers): keep it, and destroy it, as you would an export. Do not mail it or attach it to a ticket. Delete it once the district is enforced and an undo is no longer wanted.
+**One correction to "The order, and why", constraint 3:** since gap 16, a second district's record no longer stops the current district's backfill. It counts that district's records and leaves them, as long as that district's record is sound. The pass over accounts still refuses. The constraint itself stands, and is now enforced: runbook G's record step refuses until the current district is complete.
+
+---
+
+## Runbook A: the backfill, one collection at a time, its completeness count, and its undo
+
+**What it is.** Adds `district: "tx-desoto"` to records that already exist and have none, one collection per run. Nothing else on a record changes. Each run leaves a list of exactly what it stamped, so that it can be undone.
+
+**What the owner is approving.** That the existing records of one named collection get one extra field saying which district they belong to. Undoing a run is a go-ahead of its own.
+
+**Before you start.**
+1. Runbook steps 12 and 11 are done: the district's record is written, and stamping is on in the released build.
+2. A clean checkout of the main branch that was released.
+3. A place to keep each run's directory, kept and destroyed the way an export is: it holds document ids (for `grades`, student numbers). Do not mail it or attach it to a ticket.
+
+**Steps.**
+1. **The plan** (reads nothing, writes nothing):
+   ```
+   node scripts/backfill-district.mjs
+   ```
+   Right when it prints `THE BACKFILL PLAN. One collection per run, in this order. No database was opened.`, lists every collection (the small ones, then `assignments` and `grades`, then the nine the browser rewrites whole), and ends `Stamping of new records is ON.` If it says OFF, stop.
+2. **Count one collection** (reads only):
+   ```
+   node scripts/backfill-district.mjs --count --project <the live project id> --collection <name> --district tx-desoto
+   ```
+   Right when it prints `READ ONLY. <name>: N records; X already carry the district, Y carry none, 0 carry another district.` A non-zero "another district" is a second district's records: see "What can go wrong".
+3. **Run it:**
+   ```
+   node scripts/backfill-district.mjs --execute --project <the live project id> --district tx-desoto --collection <name> \
+     --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   ```
+   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district. Right when it prints `Using …` (on the day, no emulator line), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
+4. Run `assignments` and `grades` last, outside class hours.
+5. **When every collection is done, the completeness count** (reads only):
+   ```
+   node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json
+   ```
+   Right when it lists every collection with `0 without a district`, and ends `COMPLETE: no record without a district in any collection.` and `Report: <file> (fingerprint …)`. It then exits with 0. Otherwise it ends `NOT COMPLETE: N records without a district.`, and the lines above say where. Runbook G asks for this file, under 30 minutes old.
+
+**Check it worked.** Step 2 again says `0 carry none`. The report says COMPLETE. A teacher's class list is unchanged.
+
+**Undo a run** (its own go-ahead). Only with stamping **off** (the previous build released): with it on, the tool refuses, because the field would come straight back at each record's next save.
+1. **The dry run** (reads only), read by a second person:
+   ```
+   node scripts/undo-district-backfill.mjs --from <the run's directory> --project <the live project id> --district tx-desoto --collection <name>
+   ```
+   Right when it prints `DRY RUN. READ ONLY: <name>. listed N, removed 0, wouldRemove W, gone 0, notThisDistrict 0, changedSince C, intentOnly 0, couldNotBeRemoved 0.` and, for each record it would leave, `left: <path>: <why>`. A record saved since the backfill (`changedSince`) keeps the field: a save with stamping on may have stamped it on purpose.
+2. **The undo:**
+   ```
+   node scripts/undo-district-backfill.mjs --execute --from <the run's directory> --project <the live project id> \
+     --confirm-project <the same id> --district tx-desoto --collection <name> --operator "<your full name>" \
+     --out <a new directory> --i-understand-this-writes
+   ```
+   Right when it prints `UNDONE: <name>. listed N, removed W, …` with the same numbers as the dry run, and `Report: <directory>/backfill-undo-report.md (and .json)`. It takes `district` off a record only where the record still names this district and has not been saved since the backfill's own write, one conditional write per record. Run again, it removes nothing.
+3. It refuses, and writes nothing, for a list that is not the one the run's report describes (its line count or SHA-256), and for another project, district or collection. A run from before the list was kept cannot be undone this way. A run cut off mid-batch leaves records whose stamp cannot be proven to be the backfill's: they are listed (`intentOnly`), never touched.
+
+**What can go wrong.**
+- It refuses, and writes nothing, when: stamping is off; there is no district record, or it is not "active"; another district's record is not sound; the collection is not one the server stamps; or the collection is one the browser rewrites whole, without `--browser-carries-district`.
+- A second district with a sound record is not a stop. Its records are counted (`Records of other districts, counted and left` in the report) and not touched. A record naming a district that has **no** record stops the run, with its path: that record is broken, and a person looks at it.
+- A run cut off is continued with `--resume` and the same `--out`: it carries on from the journal and appends to the same list. **Not rehearsed.**
+- In the nine collections the browser rewrites whole, a stamp is lost at the browser's next save, until the browser carries its district.
+
+---
+
+## Runbook G: add a district
+
+**What it is.** A second district: its record, its teachers, classes and students.
+
+**What the owner is approving.** That a new district is set up on the platform, apart from the current one.
+
+**Before you start.** Order constraint 3: the current district is complete (runbook A, step 5, says COMPLETE). Constraint 5: gap 7 closed.
+
+**Steps.**
+1. **The current district's completeness count, fresh** (reads only; runbook A, step 5):
+   ```
+   node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json
+   ```
+   It must end `COMPLETE`. The next step accepts the file for 30 minutes only, from this project only, and refuses it edited.
+2. **Its record.** The new district must be in the program's district list first: **gap 4, NO TOOL YET** (a code change and a release). The script refuses any other id with `No district profile for "<id>"`. Then the dry run, which reads nothing:
+   ```
+   node scripts/write-district-record.mjs --district <new id>
+   ```
+   Then, within 30 minutes of step 1:
+   ```
+   node scripts/write-district-record.mjs --district <new id> --execute --project <the live project id> --completeness <the file from step 1>
+   ```
+   Right when it prints `"outcome": "written"`. Without the file, or with one that is stale, another project's, edited, or not COMPLETE, it prints `REFUSED. Another district already has a record (tx-desoto). The record of "<new id>" is written only once the current district "tx-desoto" is complete in every collection:` and why, and it writes nothing (rehearsal step 3a, turned round).
+3. **Make the server know the district.** **NO TOOL YET (gap 5).**
+4. **Its people and classes.** **NO TOOL YET (gap 6).** The administrator's tools put every record in the administrator's own district (rehearsal step 3c).
+
+**Check it worked, when built.** The district's teacher and student sign in, and their labels say the new district (rehearsal step 3d, turned round).
+
+**Undo.** Runbook H. Deleting the record alone is not an undo (constraint 7).
+
+(It replaces the earlier "For runbook A" paragraph, which was the undo alone.)
+
+## For the runbooks (gaps 8 and 9 of the two-district rehearsal), to be folded in by the lead
+
+Text only; nothing here edits `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md` (on `claude/lane-two-district-rehearsal`).
+
+**Gap 8, the order: a line for the draft's "The order, and why", and for runbook G (add a district), before its first step:**
+
+> **Finish the current district completely before adding another.** Every collection's backfill, the nine the browser rewrites whole included, then the completeness count: `node scripts/backfill-district.mjs --count-all --project <id> --district <current> --out <new file>`. It reads only, and must say 0 records without a district in every collection. Runbook G's record step refuses without that report (under an hour old, the current district's, unedited): `write-district-record.mjs --execute ... --completeness <that file>`. Why: once a second district has a record, a record of the current district still without one can be finished only by the backfill, and a step left over then is harder to do.
+
+**Gap 9, ending a district: runbook H's order, and its last step written out.** Replace runbook H's steps with this order, each with its dry run read by a second person:
+
+> 1. Mark the district ended: `scripts/mark-district-ended.mjs` (dry run, then `--execute`; built on `claude/lane-two-district-rehearsal` as gap 17, not yet on the spine).
+> 2. Wait out its retention period (the record's `purgeAfterEndDays`).
+> 3. Export it: `scripts/export-district-data.mjs`; read the export back: `scripts/verify-district-export.mjs`. The export is the only copy.
+> 4. Purge its records: `scripts/purge-district-data.mjs` (dry run, then `--execute`); keep the certificate.
+> 5. Purge its sign-in accounts and stored files: `scripts/purge-district-accounts.mjs` (dry run, then `--execute`); keep the certificate. (Practice it first in the emulators: `npm run test:district-export-purge:emulator` does it end to end.)
+> 6. Only then delete its two records by hand: `districts/<id>/settings/policy`, then `districts/<id>`.
 >
-> **Undo** (its own go-ahead). Only with stamping of new records **off**: with it on, the tool refuses, because the field would come straight back at each record's next save. Dry run first, read by a second person:
-> ```
-> node scripts/undo-district-backfill.mjs --from <the run's directory> --project <the live project id> --district <id> --collection <name>
-> ```
-> For each record the run stamped, it says whether it would lose the field, or is gone, no longer this district's, or saved since. Then:
-> ```
-> node scripts/undo-district-backfill.mjs --execute --from <the run's directory> --project <id> --confirm-project <the same id> \
->   --district <id> --collection <name> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
-> ```
-> It takes `district` off a record only when the record still names this district and has not been saved since the backfill's own write, as one conditional write per record. Every other record keeps the field and is listed in the undo's report, with why: a record saved since may have been stamped on purpose. It refuses a list that is not the one the run's report describes. A run cut off mid-batch leaves records whose stamp cannot be proven to be the backfill's: they are listed, never touched. Run again, it removes nothing. A run from before this list was kept cannot be undone this way.
+> **Deleting the record is never the undo for adding a district** while the district has other records: its people and classes stay, and the current district's backfill stops at the first of them. The undo of a new district is this runbook.
+
+The approved runbook's step 12 undo line ("delete the two records") then reads: "Delete the two records in the console, **only while the district has no other records**. Nothing depends on them yet."
+
+**Certificate wording (`scripts/lib/districtPurge.mjs`, the purge's certificate text; not changed here, as the lead asked):** after "What this does not delete", one line: "Next, in this order: the sign-in accounts and stored files (`scripts/purge-district-accounts.mjs`), then the district's two records by hand (`districts/<id>/settings/policy`, then `districts/<id>`). The records are kept until then so that no other district can be given this id." If you want it in the certificate itself, it is a two-line change to that file's text and its test; say so and I will make it.
 
 ## Needs the lead
 

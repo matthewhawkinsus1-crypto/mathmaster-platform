@@ -10,6 +10,11 @@
  *   node scripts/backfill-district.mjs --count --project <project-id> --collection <name> [--district <id>]
  *       # READS ONLY: how many records, how many already carry the district.
  *
+ *   node scripts/backfill-district.mjs --count-all --project <project-id> --district <id> --out <new-file.json>
+ *       # READS ONLY: every collection the plan lists, counted, written as a
+ *       # completeness report (scripts/lib/districtCompleteness.mjs). The record
+ *       # script asks for it before it writes a second district's record (gap 8).
+ *
  *   node scripts/backfill-district.mjs --execute --project <project-id> --district <id> --collection <name> \
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes \
  *        [--batch-size <n>] [--pause-ms <ms>] [--browser-carries-district] [--resume]
@@ -24,19 +29,23 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import fs from 'node:fs';
+
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
+import { countAllCollections } from './lib/districtCompleteness.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--count', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume'],
+  flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume'],
   values: ['--project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
 });
 const execute = args.flags.has('--execute');
 const count = args.flags.has('--count');
+const countAll = args.flags.has('--count-all');
 const project = args.values['--project'] ?? '';
 const problems = [...args.problems];
 const wholeNumber = (name) => {
@@ -48,6 +57,13 @@ const wholeNumber = (name) => {
 const batchSize = wholeNumber('--batch-size');
 const pauseMs = wholeNumber('--pause-ms');
 if (execute && count) problems.push('--count reads and --execute writes: give one of them.');
+if (countAll) {
+  if (execute || count || args.values['--collection']) problems.push('--count-all counts every collection, reads only, and takes no --execute, --count or --collection.');
+  if (!project) problems.push('--count-all needs --project <project-id>, typed out.');
+  if (!args.values['--district']) problems.push('--count-all needs --district <id>, typed out.');
+  if (!args.values['--out']) problems.push('--count-all needs --out <new-file.json> for the completeness report.');
+  else if (fs.existsSync(args.values['--out'])) problems.push(`--out ${args.values['--out']} already exists: the report is written to a new file.`);
+}
 if ((execute || count) && !project) problems.push('--project <project-id> is needed, typed out.');
 if ((execute || count) && !args.values['--collection']) problems.push('--collection <name> is needed: one collection per run. There is no "all".');
 if (execute) {
@@ -58,11 +74,23 @@ if (execute) {
 } else if (['--i-understand-this-writes', '--resume', '--browser-carries-district'].some((flag) => args.flags.has(flag)) || batchSize !== null || pauseMs !== null) {
   problems.push('--i-understand-this-writes, --resume, --browser-carries-district, --batch-size and --pause-ms mean nothing without --execute.');
 }
+if (countAll && !problems.length) {
+  const { db, emulator } = openDatabase(project);
+  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const functionsRequire = createRequire(path.resolve('functions/index.js'));
+  const report = await countAllCollections({ db, district: args.values['--district'], project, documentId: functionsRequire('firebase-admin/firestore').FieldPath.documentId() });
+  fs.writeFileSync(args.values['--out'], `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
+  console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
+  report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's`));
+  console.log(report.withoutDistrict ? `\nNOT COMPLETE: ${report.withoutDistrict} records without a district.` : '\nCOMPLETE: no record without a district in any collection.');
+  console.log(`Report: ${args.values['--out']} (fingerprint ${report.fingerprint})`);
+  process.exit(report.withoutDistrict ? 1 : 0);
+}
 const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: process.env, project });
 if (stamping.problem) problems.push(stamping.problem);
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
-  console.error('\nNothing was read or written. See the top of scripts/backfill-district.mjs for the three forms of this command.');
+  console.error('\nNothing was read or written. See the top of scripts/backfill-district.mjs for the forms of this command.');
   process.exit(2);
 }
 
