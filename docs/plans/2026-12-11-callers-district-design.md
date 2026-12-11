@@ -105,6 +105,29 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
 - Where it is lost: work started before the request (a timer set outside any request) runs as no request, with today's answer. No callable is known to do that; the stamp sites will be checked for it in piece 2.
 - One thing to watch from piece 2 on: the request is registered in the tenancy module when a wrapper first loads it, which every wrapper now does before its handler runs.
 
+## Piece 2, built (2026-12-11)
+
+- `districtStamper(auth)` asks `requestDistrict(auth)` in place of `callerDistrictId(auth)`. That single change reaches every one of the ~215 stamp sites: the 113 with no caller (92 `districtStampFor()` calls and 21 `districtStamper()` calls in the shared stores), and the 102 that pass `request.auth`. No other site computes a district for a stamp: nothing else calls `stampDistrict` or `callerDistrictId` for a write.
+- Off: for the nine callers and a writer with no caller, five places, stamping on and off, inside a wrapped request and outside, the stamp equals `stampDistrict(place, record, callerDistrictId(auth))`, value and refusal. The stamping, trigger, declared-before-use and every wrapped-function proof pass unchanged.
+- On: a writer with no caller stamps the trigger's record district, the job's district, or refuses with the request.
+- **Found while doing it:** the shared stores call `districtStamper()` themselves, not through `districtStampFor`, so a district refusal from them reached the browser as a bare `INTERNAL`. `withCallerDistrict` now turns the tenancy module's own refusal into the refusal the browser should see (its code and message), and leaves every other error untouched. No such refusal arises with the switches as shipped.
+- Rehearsal step 4d. A B teacher gives a B student a Practice Pass through `awardRewardGrant` (whose store is handed no caller). Today it is stamped A. With the request's district on, it is refused ("not assigned to a district") until B is known (piece 5), when it is stamped B.
+- Two readers of the caller's district are not stamps and still ask `callerDistrictId`: the feature switches (`districtFeatureGate.mjs`) and family outreach (`familyOutreach.js`). Both are outside the files this piece may change; the lead decides.
+
+## The administrator's own record (the lead's question, 2026-12-11)
+
+- The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.
+- That record exists from the administrator's first sign-in. `resolveSignedInRole` never reads it for the administrator, but it writes it at every sign-in with a merge (`email`, `active`, `accessLevel: "rootAdmin"`, `uid`). With stamping on, that write stamps it with the current district (gap 3). The backfill of `teacherDirectory` stamps it too (rehearsal step 2c: 2 records seen, the administrator's among them).
+- So once `requestDistrictFromAccount` is on, the administrator with no label is decided by that record. If it carries no district yet, or does not exist, the decision is the current district, not a refusal, because `accountDistrictId` gives the current district to a record without one.
+- The administrator is refused only when all three hold: `claimRequired` is on, the sign-in has no label, and the record has no district. Runbooks B and C give the administrator the current district's label (rehearsal 2d), and the order in this note turns `claimRequired` on only after them. So the administrator is not locked out on the way.
+- What changes for the administrator is the decision 40 question, not a refusal: with the label, the administrator is in the current district like everyone else, until rule 5 exists.
+
+## The cache of callers' records
+
+At most 5,000 records per instance, each kept a minute; past that the oldest is dropped (`ACCOUNT_RECORD_CACHE_LIMIT`). "No record" is kept for the minute like any other answer, on purpose: such a caller is decided as one with no district. A teacher cannot use the platform before their staff record exists, because `isAuthorizedTeacher` reads it. So the minute matters only for a record created while its owner is already signed in.
+
+One case to know: once two districts exist, a teacher already signed in whose record is created or moved to district B in that minute is still decided by the old answer (the current district) for up to a minute. With `claimRequired` on and no label, that is a refusal for the minute. With it off, it is the current district for the minute. That is acceptable only because runbook G creates a district's people before they first sign in.
+
 ## Open for the owner
 
 Who the platform administrator is, and the shape of the audited "entered district" (decision 40).

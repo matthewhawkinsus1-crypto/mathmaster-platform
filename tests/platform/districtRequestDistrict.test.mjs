@@ -18,12 +18,15 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import {
-  DISTRICT_FIELD, DISTRICT_TENANCY, accountRecordPathFor, callerDistrictId, decideRequestDistrict, requestDistrict, standInDistrictTenancyForTest,
+  DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountRecordPathFor, callerDistrictId, decideRequestDistrict, districtStamper, requestDistrict, stampDistrict, standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';
 import { CALLERS, CURRENT, TEACHER, UNKNOWN, studentAccount } from './helpers/wrappedFunctionsProof.mjs';
 
 const require = createRequire(import.meta.url);
-const { standInAccountRecordReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+const {
+  ACCOUNT_RECORD_CACHE_LIMIT, accountRecordsKeptForTest, standInAccountRecordReaderForTest, withCallerDistrict, withEachDistrict, withRecordDistrict,
+} = require('../../functions/lib/districtRequest.js');
+const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 
 /** An answer or a refusal, comparable. */
 const outcome = (run) => {
@@ -144,4 +147,100 @@ test('where a caller\'s own record is: a teacher by email, a student by the id i
   assert.equal(accountRecordPathFor({ token: { role: 'student', studentId: 'a/b' } }), null);
   assert.equal(accountRecordPathFor({ token: { role: 'parent', email: 'x@y.z' } }), null);
   assert.equal(accountRecordPathFor(null), null);
+});
+
+// PIECE 2: every writer's stamp asks requestDistrict(), the writers handed no caller included
+// (districtStamper() in the shared stores, districtStampFor() in helpers, triggers and jobs).
+
+const PLACES = ['grades/s1', 'rewardGrants', 'classes/c1/announcements/a1', 'settings/x', 'districts/d'];
+/** For each place, the stamp's result or its refusal, whether the refusal comes when the stamp is made or when it is used. */
+const stampsOf = (makeStamper) => {
+  let stamper;
+  try {
+    stamper = makeStamper();
+  } catch (error) {
+    return PLACES.map(() => ({ refused: `${error.code}: ${error.message}` }));
+  }
+  return PLACES.map((place) => outcome(() => stamper(place, { a: 1 })));
+};
+
+test('OFF (piece 2): for every caller, place and stamping state, inside a wrapped request and outside, the stamp is exactly the old one', async () => {
+  for (const stampNewWrites of [false, true]) {
+    // eslint-disable-next-line no-await-in-loop
+    await withSwitches({ stampNewWrites }, async () => {
+      for (const [kind, account] of [...Object.entries(CALLERS), ['nobody (a helper, a trigger, a job)', null]]) {
+        const auth = account ? { uid: account.uid, token: account.token } : null;
+        const old = (place) => outcome(() => stampDistrict(place, { a: 1 }, callerDistrictId(auth)));
+        // eslint-disable-next-line no-await-in-loop
+        const inside = await withCallerDistrict('probe', () => stampsOf(() => districtStamper(auth)))({ auth, data: {} });
+        const expected = PLACES.map(old);
+        const outside = stampsOf(() => districtStamper(auth));
+        assert.deepEqual(inside, expected, `${kind}, stamping ${stampNewWrites}, inside`);
+        assert.deepEqual(outside, expected, `${kind}, stamping ${stampNewWrites}, outside`);
+      }
+    });
+  }
+});
+
+test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
+  const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
+  await withSwitches({ stampNewWrites: true, requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+    const fromTrigger = await withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
+      { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
+    );
+    assert.deepEqual(fromTrigger, [{ [DISTRICT_FIELD]: 'district-elsewhere' }, { [DISTRICT_FIELD]: 'district-elsewhere' }]);
+    const fromJob = [];
+    await withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({});
+    assert.deepEqual(fromJob, [{ [DISTRICT_FIELD]: 'district-elsewhere' }]);
+    const refusedInside = await withCallerDistrict('probe', () => stampsOf(() => districtStamper())[0])({ auth: CALLERS['teacher, unknown district'], data: {} });
+    assert.deepEqual(refusedInside, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a writer handed no caller is refused with its request, not stamped the current district');
+  }));
+  await withSwitches({ stampNewWrites: true }, async () => {
+    const today = await withRecordDistrict('probe', () => districtStamper()('grades/s1', {}))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
+    assert.deepEqual(today, { [DISTRICT_FIELD]: CURRENT }, 'control, switch off: the current district, as today');
+  });
+});
+
+test('a district refusal from a writer that stamps for itself reaches the browser as that refusal, not as INTERNAL; any other error is the handler\'s own object', async () => {
+  const refusal = new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  const caught = await withCallerDistrict('probe', () => { throw refusal; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error);
+  assert.equal(caught.constructor.name, 'HttpsError');
+  assert.deepEqual([caught.code, caught.message], ['permission-denied', 'This account is not assigned to a district.']);
+  const own = new Error('the handler\'s own');
+  assert.equal(await withCallerDistrict('probe', async () => { throw own; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), own);
+  // A look-alike that is not the tenancy module's error is not touched.
+  const lookAlike = Object.assign(new Error('x'), { name: 'DistrictTenancyError', code: 'permission-denied' });
+  assert.equal(await withCallerDistrict('probe', () => { throw lookAlike; })({ auth: CALLERS.teacher, data: {} }).catch((error) => error), lookAlike);
+});
+
+test('the callers\' records kept per instance have a ceiling: past it the oldest is dropped, and is read again when asked', async () => {
+  const reader = recordsReader();
+  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+    const teacherNumbered = (n) => ({ uid: `t${n}`, token: { role: 'teacher', email: `t${n}@example.test` } });
+    for (let n = 0; n < ACCOUNT_RECORD_CACHE_LIMIT + 3; n += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await insideCallable(teacherNumbered(n));
+    }
+    assert.equal(accountRecordsKeptForTest(), ACCOUNT_RECORD_CACHE_LIMIT, 'never more than the ceiling');
+    const before = reader.reads.length;
+    await insideCallable(teacherNumbered(ACCOUNT_RECORD_CACHE_LIMIT + 2));
+    assert.equal(reader.reads.length, before, 'the newest is still kept');
+    await insideCallable(teacherNumbered(0));
+    assert.equal(reader.reads.length, before + 1, 'the oldest was dropped, and is read again');
+  }));
+});
+
+test('"no record" is kept for the minute like any answer, on purpose: decided as no district (the current one; refused once claimRequired is on), and a record made in that minute is seen after it', async () => {
+  const records = {};
+  const reader = recordsReader(records);
+  const newcomer = { uid: 'new', token: { role: 'teacher', email: 'new@example.test' } };
+  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+    assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'no record: the current district while there is one');
+    records['teacherDirectory/new@example.test'] = { [DISTRICT_FIELD]: UNKNOWN };
+    assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'the record made a moment ago is not seen within the minute');
+    assert.deepEqual(reader.reads, ['teacherDirectory/new@example.test'], 'one read in that minute');
+  }));
+  await withSwitches({ requestDistrictFromAccount: true, claimRequired: true }, () => withReader(recordsReader(), async () => {
+    assert.deepEqual((await insideCallable(newcomer)).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'with claimRequired: refused, for at most the minute');
+  }));
 });

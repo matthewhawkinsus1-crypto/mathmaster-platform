@@ -298,6 +298,8 @@ export const accountRecordPathFor = (auth = null) => {
 
 /** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(ref, record))`. */
 export const districtStamper = (auth = null) => {
-  const districtId = callerDistrictId(auth);
+  // The request's district (requestDistrict): with requestDistrictFromAccount off, callerDistrictId(auth)
+  // exactly. So every writer, the ones handed no caller included, asks the one answer.
+  const districtId = requestDistrict(auth);
   return (place, record) => stampDistrict(place, record, districtId);
 };

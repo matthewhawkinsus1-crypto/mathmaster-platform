@@ -574,6 +574,34 @@ test('4c. a district marked suspended is still served: the reader says no, and n
   saw('4c suspended', { reader: 'suspended, not allowed', listClasses: 'still answered' });
 });
 
+test('4d. a B teacher gives a B student a reward, written by a shared store that is handed no caller: stamped A today; with the request\'s district on, refused until B is known', async () => {
+  // B's teacher, signed in as today's sign-in leaves them after 3e: role teacher, no label. Their staff record says B.
+  const client = browser('teacher-b-plain');
+  await signInWithEmailAndPassword(client.auth, PEOPLE.teacherB, PASSWORD);
+  assert.equal((await tokenClaims(client.auth.currentUser))[DISTRICT_FIELD], undefined);
+  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherB}`), B);
+  const award = (session, studentId, classId, requestId) => session.call('awardRewardGrant', { studentId, classId, rewardCode: 'practicePass', requestId });
+  const grantDistrict = async (answer) => districtOf(`rewardGrants/${answer.grantId}`);
+
+  // Today (every switch of the chain on, the request's district off): the store stamps the current district.
+  const today = await award(client, B_STUDENTS[0], B_CLASS, 'reh-4d-today');
+  assert.equal(await grantDistrict(today), A, 'MEASURED: B\'s reward is stamped district A');
+
+  // The request's district on (piece 2, through the test hook): the wrapper reads the teacher's own record, says B,
+  // and B is not a district the server knows yet (piece 5), so the write is refused rather than put in A.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  try {
+    const refused = await refusalOf(award(client, B_STUDENTS[0], B_CLASS, 'reh-4d-on'));
+    assert.deepEqual(refused, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
+    // Control: A's teacher, with A's label, gives A's student a reward: stamped A.
+    const control = await award(S.teacherA3, A_STUDENTS[0], A_CLASS, 'reh-4d-control');
+    assert.equal(await grantDistrict(control), A);
+    saw('4d reward through a shared store', { today: A, requestDistrictOn: refused.message, controlA: A });
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+});
+
 /* ---- 5. backward: each undo as the runbooks state it --------------------- */
 
 test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the backfill stops at B\'s first record', async () => {
