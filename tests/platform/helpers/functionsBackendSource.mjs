@@ -298,4 +298,50 @@ export const topLevelDeclaration = (source, name) => {
   return lines.slice(0, last + 1).join('\n');
 };
 
+/**
+ * Every top-level statement from the one `first` names to the one `last`
+ * names, inclusive, in order: [{ name, text }]. For a contract that really is
+ * about a block of declarations (the dry-run callables, the question
+ * planners): it names each one, so a function added inside the block is
+ * noticed instead of silently joining it, and each text ends where its
+ * statement ends. Names as topLevelDeclaration takes them: 'exports.name',
+ * 'function name', or a const's name.
+ */
+export const topLevelDeclarationsBetween = (source, first, last) => {
+  // The statements as topLevelDeclaration bounds them: each starts at column 0
+  // and runs to its last closing line at column 0 (functionsDomainModules.test.mjs
+  // holds every backend statement to that layout against the parser). Blank and
+  // comment lines between statements belong to none.
+  const declarationName = (line) => {
+    const match = line.match(/^(?:exports\.([\w$]+)\s*=|(?:async\s+)?function\s+([\w$]+)|(?:const|let|var|class)\s+([\w$]+))/);
+    if (!match) return null;
+    if (match[1]) return `exports.${match[1]}`;
+    if (match[2]) return `function ${match[2]}`;
+    return match[3];
+  };
+  const lines = source.split('\n');
+  const startOf = lines.findIndex((line) => declarationName(line) === first);
+  if (startOf === -1) throw new Error(`no top-level ${first} in the text given`);
+  const found = [];
+  let at = startOf;
+  while (at < lines.length) {
+    const name = declarationName(lines[at]);
+    if (!name) throw new Error(`a top-level statement that is not a declaration between ${first} and ${last}: ${lines[at].slice(0, 80)}`);
+    const text = topLevelDeclaration(lines.slice(at).join('\n'), name);
+    found.push({ name, text });
+    if (name === last) return found;
+    at += text.split('\n').length;
+    // Blank lines and comments up to the next statement.
+    let inComment = false;
+    while (at < lines.length) {
+      const line = lines[at];
+      if (inComment) { if (line.includes('*/')) inComment = false; at += 1; continue; }
+      if (line === '' || /^\s/.test(line) || line.startsWith('//')) { at += 1; continue; }
+      if (line.startsWith('/*')) { if (!line.includes('*/')) inComment = true; at += 1; continue; }
+      break;
+    }
+  }
+  throw new Error(`no top-level ${last} after ${first} in the text given`);
+};
+
 export default functionsBackendSource;

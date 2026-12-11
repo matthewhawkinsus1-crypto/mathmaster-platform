@@ -81,7 +81,10 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     getPathRuntimeStatus: { status: 'U P P P P P P A A P P' },
     promoteQuestionToPathBank: { retired: 'U P P F F F F F F P P' },
     seedPathQuestionBank: { 'a dry run': 'U P P P P P P A A P P', 'no items': 'U P P P P P P I I P P' },
-    withdrawQuestionFromPathBank: { 'a bank question': 'U P P A P A A A P P P', 'none named': 'U P P I I I I I I P P' },
+    // The administrator's since the owner's approval (2026-12-11): every teacher is refused. The administrator's
+    // withdrawal of this bank question is refused too (failed-precondition): it would leave its skill short of the
+    // families a session needs, and no confirmation is sent. Both sides of the wrapper agree.
+    withdrawQuestionFromPathBank: { 'a bank question': 'U P P P P P P F F P P', 'none named': 'U P P P P P P I I P P' },
     diagnosePathSkill: { 'an Algebra I skill': 'U P P P P P P A A P P', 'nothing named': 'U P P P P P P I I P P' },
     resolveWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P I I', 'no week': 'U P P P P P P P P I I' },
     getStudentWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P A A', 'not a week': 'U P P P P P P P P I I' },
@@ -227,7 +230,10 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
   ];
   // Writers that do not write here: promoteQuestionToPathBank is retired (it
   // refuses every caller); the weekly Classroom sync pair needs a teacher who
-  // has connected Google, and writes in weeklyPathClassroomSyncRuns.test.mjs.
-  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow'];
+  // has connected Google, and writes in weeklyPathClassroomSyncRuns.test.mjs;
+  // withdrawQuestionFromPathBank's one bank question here would leave its skill
+  // short, so even the administrator is refused without a confirmation, and
+  // its writes are driven in tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs.
+  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
 });

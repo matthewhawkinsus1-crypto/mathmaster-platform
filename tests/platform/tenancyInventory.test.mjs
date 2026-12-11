@@ -165,9 +165,11 @@ test('the classification says what the tenancy design says', () => {
   // A district's own record is reached by its id, not by a field: it is nobody's "district collection" to filter or stamp.
   assert.equal(tenancyScopeOf('districts'), SCOPES.DISTRICT_RECORD);
   assert.equal(tenancyScopeOf('districts/settings'), SCOPES.DISTRICT_RECORD);
+  // A district's own copies of the platform's status documents (functions/shared/sharedSettingsDocs.mjs): beneath its record, like its settings.
+  assert.equal(tenancyScopeOf('districts/status'), SCOPES.DISTRICT_RECORD);
   assert.equal(isDistrictCollection('districts'), false);
   assert.ok(!DISTRICT_COLLECTIONS.includes('districts'));
-  assert.deepEqual(Object.keys(TENANCY_COLLECTIONS).filter((path) => TENANCY_COLLECTIONS[path] === SCOPES.DISTRICT_RECORD), ['districts', 'districts/settings']);
+  assert.deepEqual(Object.keys(TENANCY_COLLECTIONS).filter((path) => TENANCY_COLLECTIONS[path] === SCOPES.DISTRICT_RECORD), ['districts', 'districts/settings', 'districts/status']);
   assert.equal(tenancyScopeOf('neverHeardOfIt'), null);
   assert.equal(isDistrictCollection('neverHeardOfIt'), false);
   assert.ok(DISTRICT_COLLECTIONS.includes('grades') && !DISTRICT_COLLECTIONS.includes('pathQuestionBank') && !DISTRICT_COLLECTIONS.includes('settings'));

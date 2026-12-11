@@ -11,6 +11,7 @@ import {
 import { districtRecordWrites } from '../../scripts/lib/districtRecordWriter.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_SETTINGS_PLACES, districtSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
 
 // A DISTRICT'S OWN RECORD IS THE SERVER'S ALONE, through the real Security
 // Rules in the Firestore emulator (`npm run test:rules`).
@@ -29,7 +30,13 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 //   - no browser can make a district up;
 //   - a query across every collection named `settings` does not reach a
 //     district's settings (the top-level `settings` documents are readable by
-//     every signed-in user; a district's are a different place).
+//     every signed-in user; a district's are a different place);
+//   - a district's own copies of the platform's status documents,
+//     `districts/{id}/status/{name}` (the settings copy tool,
+//     scripts/copy-district-settings.mjs, at the paths of
+//     functions/shared/sharedSettingsDocs.mjs), are the server's alone in the
+//     same way, and a query across every collection named `status` reaches
+//     none of them.
 //
 // The day a screen reads a district's settings, that reader gets its own
 // rule and its own cases here, for that district's people only.
@@ -43,6 +50,8 @@ const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').s
 const WRITES = districtRecordWrites(resolveDistrictProfile());
 const [RECORD, POLICY] = WRITES;
 const HERE = RECORD.data.id;
+// The district's own copies of the platform's status documents, where the copy tool writes them.
+const STATUS_PATHS = Object.keys(DISTRICT_SETTINGS_PLACES).filter((name) => DISTRICT_SETTINGS_PLACES[name] === 'status').map((name) => districtSettingsPath(HERE, name).join('/'));
 const ELSEWHERE = 'district-elsewhere';
 
 let env;
@@ -76,6 +85,7 @@ before(async () => {
     const db = context.firestore();
     for (const write of WRITES) await setDoc(doc(db, write.path), write.data);
     await setDoc(doc(db, `districts/${HERE}/schools/school-1`), { name: 'Example High School' });
+    for (const path of STATUS_PATHS) await setDoc(doc(db, path), { mode: 'off', copiedFrom: 'platform' });
     await setDoc(doc(db, `districts/${ELSEWHERE}`), { id: ELSEWHERE, status: 'active' });
   });
 });
@@ -124,4 +134,21 @@ test('a query across every collection named "settings" does not reach a district
     await refused(`${who} querying every "settings" collection`, getDocs(collectionGroup(db, 'settings')));
     await refused(`${who} querying every "schools" collection`, getDocs(collectionGroup(db, 'schools')));
   }
+});
+
+test('a district\'s own status documents: nobody reads, lists or writes one, and no query across "status" reaches them', async () => {
+  assert.ok(STATUS_PATHS.length >= 3 && STATUS_PATHS.every((path) => path.startsWith(`districts/${HERE}/status/`)), STATUS_PATHS.join(' '));
+  for (const [who, db] of everyone()) {
+    for (const path of STATUS_PATHS) {
+      await refused(`${who} reading ${path}`, getDoc(doc(db, path)));
+      await refused(`${who} replacing ${path}`, setDoc(doc(db, path), { mode: 'live' }));
+      await refused(`${who} editing ${path}`, updateDoc(doc(db, path), { mode: 'live' }));
+      await refused(`${who} deleting ${path}`, deleteDoc(doc(db, path)));
+    }
+    await refused(`${who} listing a district's status documents`, getDocs(collection(db, `districts/${HERE}/status`)));
+    await refused(`${who} adding a status document`, setDoc(doc(db, `districts/${HERE}/status/forged`), { mode: 'live' }));
+    await refused(`${who} querying every "status" collection`, getDocs(collectionGroup(db, 'status')));
+  }
+  for (const path of STATUS_PATHS) assert.deepEqual(await stored(path), { mode: 'off', copiedFrom: 'platform' }, `${path} is as the server wrote it`);
+  assert.equal(await stored(`districts/${HERE}/status/forged`), null);
 });
