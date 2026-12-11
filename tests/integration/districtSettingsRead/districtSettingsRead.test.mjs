@@ -8,7 +8,7 @@
 //
 //   1. the switches off (as shipped): district-a and district-b, each with its own copy, both read the shared
 //      document; a write reaches the shared document only;
-//   2. the read switch on (through the test hook, with requestDistrictFromAccount on): district-a and
+//   2. the read switch on (through the test hook, with the dual write and requestDistrictFromAccount on): district-a and
 //      district-b, with different values, each read their own, in a plain read and inside a transaction;
 //      district-c, with no copy, reads the shared one;
 //   3. the dual-write switch on: a district's write reaches its own copy and the shared document, value for
@@ -48,6 +48,7 @@ const { setTeamsNoticeSwitch } = functionsRequire('./lib/teamsNoticeOutbox.js');
 
 // requestDistrictFromAccount on: requestDistrict() names the request's district (off, it names the one current
 // district for every request, and two districts cannot be told apart).
+// The read switch alone counts as off (a district's copy that writes do not reach would go stale).
 const READ = { readDistrictSettings: true, requestDistrictFromAccount: true };
 const BOTH = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
 
@@ -111,7 +112,7 @@ test('1. switches off: every district reads the shared document; a write reaches
 });
 
 test('2. read on: two districts with different values each read their own; a district with no copy reads the shared one', async () => {
-  const read = await withSwitches(READ, readAll);
+  const read = await withSwitches(BOTH, readAll);
   assert.deepEqual(read, [
     ['a', 'a', 'live', 'platform'],
     ['b', 'b', 'test', 'platform'],
@@ -135,7 +136,7 @@ test('3. dual write on: a district\'s write reaches its copy and the shared docu
   assert.deepEqual(await valueAt('districts/district-a/status/familyMessaging'), { mode: 'live', note: 'kept' }, 'merged into the district\'s copy');
   assert.deepEqual(await valueAt('disciplineStatus/familyMessaging'), { mode: 'off', note: 'kept' }, 'merged into the shared document');
 
-  // Read on, dual write off: the shared document only, the district's copy untouched.
+  // Read on, dual write off: as if both were off. The shared document only, the district's copy untouched.
   await withSwitches(READ, () => asDistrict('district-b', () => setSharedSetting(db, 'teamsNotices', { mode: 'off' })));
   assert.equal((await valueAt('disciplineStatus/teamsNotices')).mode, 'off');
   assert.equal((await valueAt('districts/district-b/status/teamsNotices')).mode, 'on', 'the district\'s copy is not written');

@@ -137,6 +137,16 @@ const claimsBackfill = ({ execute = true } = {}) => {
 const data = async (docPath) => (await db.doc(docPath).get()).data() ?? null;
 const districtOf = async (docPath) => (await data(docPath))?.[DISTRICT_FIELD] ?? null;
 /** Every document the project holds, as { path: data }. */
+/** A's completeness count (gap 8): the real tool, reading only; its report, as the record writer is handed it. */
+const countAll = () => {
+  const file = path.join(newOut('completeness'), 'completeness.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const run = tool('scripts/backfill-district.mjs', ['--count-all', '--project', PROJECT, '--district', A, '--out', file]);
+  return { ...run, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
+};
+/** The collections A's count says still hold records with no district. */
+const leftWithoutDistrict = (report) => report.collections.filter((entry) => entry.none > 0).map((entry) => entry.collection);
+
 const everything = async () => {
   const found = {};
   const walk = async (collection) => {
@@ -437,14 +447,8 @@ test('3a. district B\'s record: the real script refuses a district the checked-i
 
   // Gap 8, closed: B's record (through the same library the script uses) is refused while A is not complete.
   await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
-  const countAll = () => {
-    const file = path.join(newOut('completeness'), 'completeness.json');
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    const run = tool('scripts/backfill-district.mjs', ['--count-all', '--project', PROJECT, '--district', A, '--out', file]);
-    return { ...run, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
-  };
   const first = countAll();
-  const left = first.report.collections.filter((entry) => entry.none > 0).map((entry) => entry.collection);
+  const left = leftWithoutDistrict(first.report);
   if (left.length) {
     // A is not complete yet: the report says where, and the writer refuses it.
     assert.equal(first.status, 1, first.stdout);
@@ -611,42 +615,57 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
   saw('5a undo B', { active: [A], backfillForA: `${run.report.outcome} at ${run.report.stoppedAt}` });
 });
 
-test('5a2. ending B with the real tools: marked ended, exported, checked, purged; then its record deleted; A\'s backfill then completes', async () => {
-  // B's record written again (through the library, as 3a did: gap 4), then marked ended with the real tool
-  // (scripts/mark-district-ended.mjs, gap 17): a dry run that prints a fingerprint, then the write with it typed back.
-  const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
-  const markEnded = () => {
-    const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
-    assert.equal(dryMark.status, 0, dryMark.stderr);
-    const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
-    const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
-      '--execute', '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
-    assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
-  };
-  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
+// B's end, with the real tools, shared by 5a2 to 5a4.
+const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+const markEnded = () => {
+  const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+  assert.equal(dryMark.status, 0, dryMark.stderr);
+  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
+  const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+    '--execute', '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
+  assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+};
+const exportB = () => {
+  const dir = newOut('export-b');
+  return { dir, run: tool('scripts/export-district-data.mjs', ['--district', B, '--execute', '--project', PROJECT, '--out', dir, '--operator', 'Rehearsal Operator']) };
+};
+
+test('5a2. B\'s record again, to end it: refused while A is not complete (gap 8), written once A is backfilled and counted; then marked ended', async () => {
+  // Gap 8 (closed) meeting round two's ending of B: B's record is refused while A has records with no district.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
+  const first = countAll();
+  const left = leftWithoutDistrict(first.report);
+  const backfilled = {};
+  if (left.length) {
+    assert.equal(first.status, 1, first.stdout);
+    await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: first.report }), /Records without a district remain/);
+    for (const collection of left) {
+      const run = backfill(collection);
+      backfilled[collection] = `${run.report.outcome}${run.report.stoppedAt ? ` at ${run.report.stoppedAt}` : ''}, ${run.report.counters.stamped} stamped`;
+    }
+  }
+  const complete = countAll();
+  assert.equal(complete.status, 0, `${JSON.stringify(backfilled)}\n${complete.stdout}`);
+  assert.equal(complete.report.withoutDistrict, 0);
+  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report })).outcome, 'written');
   markEnded();
   assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
-  const exportB = () => {
-    const dir = newOut('export-b');
-    return { dir, run: tool('scripts/export-district-data.mjs', ['--district', B, '--execute', '--project', PROJECT, '--out', dir, '--operator', 'Rehearsal Operator']) };
-  };
-  // MEASURED: B's export is not complete while ANY record of the database has no district. A's PIN credentials and an
-  // alias were never backfilled here (2c did five collections), so the export, and with it the purge, refuses.
+  saw('5a2 B again, to end it', { refused: left.length ? 'no completeness report, then a report with records left (gap 8)' : 'no completeness report (gap 8); A was already complete since 3a', leftInA: left, backfilled, written: 'with A counted complete', markedEndedWith: 'scripts/mark-district-ended.mjs' });
+});
+
+test('5a3. B\'s export is not complete while any record of the database has no district: one stray record refuses it', async () => {
+  // Round two's finding, kept: the export (and with it the purge) refuses while ANY record lacks a district.
+  const stray = 'studentAliases/reh-stray-no-district';
+  await db.doc(stray).set({ studentId: 'reh-stray', createdAt: 'rehearsal' });
   const first = exportB();
   assert.equal(first.run.status, 1);
   assert.match(first.run.stdout + first.run.stderr, /THIS EXPORT IS NOT COMPLETE/);
   assert.match(first.run.stdout + first.run.stderr, /studentAliases: 1 record/);
-  assert.match(first.run.stdout + first.run.stderr, /studentCredentials: 2 record/);
-  // And A's backfill of those collections refuses while B's record exists (3b). The only way out: B's record deleted,
-  // A's backfill run, B's record written again. Even then the credentials run stops at B's first record (B5): it got
-  // A's two only because their ids sort before B's.
-  await db.recursiveDelete(db.doc(`districts/${B}`));
-  const credentials = backfill('studentCredentials');
-  assert.deepEqual([credentials.report.outcome, credentials.report.stoppedAt, credentials.report.counters.stamped], ['stopped', `studentCredentials/${B_STUDENTS[1]}`, 2]);
-  const aliases = backfill('studentAliases');
-  assert.equal(aliases.report.outcome, 'complete', aliases.stderr);
-  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
-  markEnded();
+  await db.doc(stray).delete();
+  saw('5a3 export with one stray record', { export: 'not complete: studentAliases 1 without a district', then: 'the stray record removed' });
+});
+
+test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s backfill then completes', async () => {
   const { dir: exportDir, run: exported } = exportB();
   assert.equal(exported.status, 0, `${exported.stdout}\n${exported.stderr}`);
   const verified = tool('scripts/verify-district-export.mjs', [exportDir]);
@@ -672,9 +691,8 @@ test('5a2. ending B with the real tools: marked ended, exported, checked, purged
   await db.recursiveDelete(db.doc(`districts/${B}`));
   const clean = backfill('classes');
   assert.equal(clean.status, 0, clean.stderr);
-  saw('5a2 end B with the tools', {
+  saw('5a4 end B with the tools', {
     deletedTopLevel: deleted.filter(TOP_LEVEL).length, deletedUnder: deleted.filter((docPath) => !TOP_LEVEL(docPath)).length,
-    firstExport: 'not complete: studentAliases 1, studentCredentials 2 without a district', wayOut: 'record deleted, A backfilled (credentials stopped at B), record rewritten and marked ended again with the tool', markedEndedWith: 'scripts/mark-district-ended.mjs',
     leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsLeft: accountsLeft, backfillForA: clean.report.outcome,
   });
 });

@@ -30,6 +30,9 @@ import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from
 import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { functionsDeclarationAsWritten } from './helpers/functionsBackendSource.mjs';
+import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const serverRequire = createRequire(path.join(root, 'functions/lib/sharedSettings.js'));
@@ -313,7 +316,7 @@ test('READ ON: the district is requestDistrict()\'s: the current district for ev
   const own = `districts/${CURRENT}/settings/classSchedule`;
   const db = recordingDb();
   const read = () => wrapper.getSharedSetting(db, 'classSchedule');
-  await withSwitches({ readDistrictSettings: true }, async () => {
+  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: true }, async () => {
     await inDistrict('district-a', read);
     await signedInTo('district-b', read);
     await read();
@@ -390,19 +393,29 @@ test('DUAL WRITE ON: a failed batch is the write\'s failure, and nothing is writ
   assert.deepEqual(lines.error, [], 'the caller has the error; nothing else is logged');
 });
 
-test('each switch does only its own half', async () => {
+test('the read switch counts only with the dual write on: a district\'s copy that writes do not reach would go stale', async () => {
   await wrapper.sharedSettingsBound();
+  // Read on, dual write off: the combination is not possible. Every read and write is today's.
   const db = recordingDb();
   await withSwitches({ readDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
+    await wrapper.getSharedSetting(db, 'classSchedule');
+    await wrapper.txGetSharedSetting(db, db.transaction, 'teamsNotices');
     await wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' });
   }));
-  assert.deepEqual(db.reads(), [['set', 'disciplineStatus/teamsNotices', [{ mode: 'off' }]]], 'read on, dual write off: the shared document only');
+  assert.deepEqual(db.reads(), [['get', 'settings/classSchedule', []], ['tx.get', 'disciplineStatus/teamsNotices', []], ['set', 'disciplineStatus/teamsNotices', [{ mode: 'off' }]]],
+    'read on alone: the shared documents only, as if both were off');
+  // Dual write on, read off: writes reach both (the copies are kept current before anyone reads them); reads the shared document.
   const db2 = recordingDb();
   await withSwitches({ dualWriteDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.getSharedSetting(db2, 'classSchedule');
     await wrapper.txGetSharedSetting(db2, db2.transaction, 'teamsNotices');
+    await wrapper.setSharedSetting(db2, 'teamsNotices', { mode: 'off' });
   }));
-  assert.deepEqual(db2.reads(), [['get', 'settings/classSchedule', []], ['tx.get', 'disciplineStatus/teamsNotices', []]], 'dual write on, read off: reads the shared document');
+  assert.deepEqual(db2.reads(), [
+    ['get', 'settings/classSchedule', []], ['tx.get', 'disciplineStatus/teamsNotices', []],
+    ['batch.set', 'districts/district-a/status/teamsNotices', [{ mode: 'off' }]], ['batch.set', 'disciplineStatus/teamsNotices', [{ mode: 'off' }]],
+    ['commit', ['districts/district-a/status/teamsNotices', 'disciplineStatus/teamsNotices']],
+  ], 'dual write on, read off: reads the shared document, writes both');
 });
 
 test('the settings module learns the district from requestDistrict() alone, and wraps nothing', () => {
@@ -465,7 +478,7 @@ test('loaded through its server loader, a store reads a district\'s own copy whe
       const { standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
       const { withRecordDistrict } = require(${JSON.stringify(path.join(root, 'functions/lib/districtRequest.js'))});
       const { sharedSettingsDocs } = await import(${JSON.stringify(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'))});
-      standInDistrictTenancyForTest({ readDistrictSettings: true, requestDistrictFromAccount: true });
+      standInDistrictTenancyForTest({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true });
       const read = [];
       const db = { collection: (c) => ({ doc: (d) => ({ collection: (c2) => ({ doc: (d2) => ({ get: async () => { read.push([c, d, c2, d2].join('/')); return { exists: true, data: () => ({}) }; } }) }),
         get: async () => { read.push(c + '/' + d); return { exists: true, data: () => ({}) }; } }) }) };
@@ -476,4 +489,60 @@ test('loaded through its server loader, a store reads a district\'s own copy whe
     assert.equal(run.status, 0, run.stderr);
     assert.deepEqual(JSON.parse(run.stdout.trim().split('\n').at(-1)), { store: 'function', read: ['districts/district-a/settings/gradingPeriods'] }, loaderFile);
   }
+});
+
+// ---------------------------------------------------------------------------------------------------------
+// When the read switch may be turned on (the lead, 2026-12-11).
+// ---------------------------------------------------------------------------------------------------------
+
+/**
+ * Every deployed function whose run reads or writes a shared settings document (traced from the 36 references
+ * to the functions that reach them, 2026-12-11). A function added that reads settings belongs here.
+ */
+const SETTINGS_READING_FUNCTIONS = Object.freeze([
+  // Scheduled jobs and the trigger.
+  'finalizeStudentResponseCheckpoints', 'publishTeamsSyncTargetsOnSchedule', 'submitDisciplineFormsOnSchedule', 'syncGradeToClassroom',
+  // functions/gradingFunctions.js.
+  'ingestStudentSubmissions', 'advanceSectionRecovery', 'resolveHeldSectionRecovery', 'loadMyReviewWork', 'resolveStudentPersistenceHold',
+  'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery', 'getMyTeamsGrades',
+  'getClassTeamsOutlook', 'getStudentTeamsGrades', 'familyOutreach',
+  // functions/testCycleFunctions.js (through readBellSchedule).
+  'startSecureExamSession', 'issueSecureExamQuestion', 'saveSecureExamDraft', 'submitSecureExamResponse', 'finalizeSecureExam',
+  'getStudentTestCycle', 'issueTestCycleCorrectionQuestion', 'teacherTestCycleAction', 'listTeacherTestCycleRecords',
+  'updateTestCycleAvailability', 'runTestCycleBulkAction',
+  // Already under the wrapper when traced.
+  'commitAssignmentContentUpgrade', 'commitTeacherQuestionRepair', 'migrateClassesFromPeriods', 'listDisciplineIncidents',
+  'submitDisciplineFormsNow', 'queueFamilyMessages', 'resolveFamilyMessage', 'familyMessageOutbox', 'setFamilyMessagingMode',
+  'startMyMathPathSession', 'issueNextQuestion', 'resolveWeeklyPathGoalSnapshot', 'redeemPracticePass', 'checkPracticePassUse',
+  'checkLatePassUse', 'useLatePass', 'getLatePassClassSummary', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice',
+  'teamsNoticeOutbox', 'setTeamsNoticeSwitch',
+]);
+
+/** Whether a function's handler runs under the request wrapper, given its own name (read from its code). */
+const runsUnderWrapper = (name) => new RegExp(`\\b(?:withCallerDistrict|withRecordDistrict|withEachDistrict)\\(\\s*["']${name}["']`)
+  .test(executableSource(functionsDeclarationAsWritten(name)));
+
+/** Why readDistrictSettings may not be on with these switches and these functions outside the wrapper; [] when it may. */
+export const settingsReadSwitchProblems = (switches, unwrapped) => {
+  if (switches.readDistrictSettings !== true) return [];
+  const problems = [];
+  if (switches.requestDistrictFromAccount !== true) problems.push('requestDistrictFromAccount is off: every request would read the current district\'s copy');
+  if (unwrapped.length) problems.push(`${unwrapped.length} function(s) that read settings run outside the request wrapper: ${unwrapped.join(', ')}`);
+  return problems;
+};
+
+test('the read switch may be on only after requestDistrictFromAccount, and only when every function that reads settings runs under the wrapper', () => {
+  const deployed = new Set(listDeployableFunctions().functions.map(({ name }) => name));
+  assert.deepEqual(SETTINGS_READING_FUNCTIONS.filter((name) => !deployed.has(name)), [], 'each is a deployed function');
+  assert.equal(new Set(SETTINGS_READING_FUNCTIONS).size, SETTINGS_READING_FUNCTIONS.length);
+  const unwrapped = SETTINGS_READING_FUNCTIONS.filter((name) => !runsUnderWrapper(name));
+  console.log(`Functions that read shared settings: ${SETTINGS_READING_FUNCTIONS.length}; not yet under the request wrapper: ${unwrapped.length}.`);
+  assert.ok(unwrapped.length > 0 && unwrapped.length < SETTINGS_READING_FUNCTIONS.length, 'the reading of the code found both kinds');
+  assert.ok(!unwrapped.includes('setTeamsNoticeSwitch') && unwrapped.includes('ingestStudentSubmissions'));
+  assert.deepEqual(settingsReadSwitchProblems(DISTRICT_TENANCY, unwrapped), [], 'readDistrictSettings is on too early');
+  // The check itself.
+  assert.deepEqual(settingsReadSwitchProblems({ readDistrictSettings: false }, ['x']), []);
+  assert.equal(settingsReadSwitchProblems({ readDistrictSettings: true, requestDistrictFromAccount: true }, []).length, 0);
+  assert.match(settingsReadSwitchProblems({ readDistrictSettings: true, requestDistrictFromAccount: false }, []).join(), /requestDistrictFromAccount is off/);
+  assert.match(settingsReadSwitchProblems({ readDistrictSettings: true, requestDistrictFromAccount: true }, ['a', 'b']).join(), /2 function\(s\) .*a, b/);
 });

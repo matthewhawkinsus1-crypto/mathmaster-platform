@@ -115,7 +115,8 @@ export const districtSettingsPath = (district, name) => {
  * module by the server alone (functions/lib/sharedSettings.js binds it when it loads); the browser never binds
  * it. Unbound, or bound with both switches off, every operation below is exactly today's, call for call.
  *
- * With readDistrictSettings ON, for a document a district has a copy of (DISTRICT_SETTINGS_PLACES; never
+ * With readDistrictSettings ON (it counts only while dualWriteDistrictSettings is on too: a district's copy
+ * that writes do not reach would go stale), for a document a district has a copy of (DISTRICT_SETTINGS_PLACES; never
  * serverGrading, the platform's), and the district the server names for the call (requestDistrict()):
  *   get / txGet   read the district's own copy (districtSettingsPath); a district with no copy yet reads the
  *                 shared document, and the fall-back is reported (onFallback: the district and the document's
@@ -141,7 +142,9 @@ export const bindSharedSettingsServer = (context) => {
 const placesFor = (db, name, context, { forWrite = false } = {}) => {
   const [collection, id] = sharedSettingsPath(name);
   const shared = db.collection(collection).doc(id);
-  const on = forWrite ? context?.dualWrite === true : context?.readDistrict === true;
+  // Reading a district's copy while writes do not reach it would let the copy go stale: the read switch counts
+  // only with the dual-write switch on too (the lead, 2026-12-11), so flipping one switch cannot produce it.
+  const on = context?.dualWrite === true && (forWrite || context?.readDistrict === true);
   if (!on || !Object.hasOwn(DISTRICT_SETTINGS_PLACES, name)) return { shared, own: null };
   const [, district, place] = districtSettingsPath(context.district(), name);
   return { shared, own: db.collection('districts').doc(district).collection(place).doc(name), district };
@@ -180,6 +183,8 @@ export const sharedSettingsDocs = (db) => {
     set: async (name, value, options) => {
       const { shared, own } = placesFor(db, name, context(), { forWrite: true });
       if (!own) return options === undefined ? shared.set(value) : shared.set(value, options);
+      // One batch, not a transaction: no server write of a shared settings document is inside a transaction
+      // today. A write added inside one must set both places on that transaction instead (transaction.set).
       const batch = db.batch();
       write(batch, own, value, options);
       write(batch, shared, value, options);

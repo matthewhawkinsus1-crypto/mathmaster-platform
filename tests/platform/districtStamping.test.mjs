@@ -597,6 +597,7 @@ const NOT_WIRED = Object.freeze({
   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
   'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
+  'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
 });
 
 test('every backend file that creates or sets a document is wired to the stamp, or is listed with why it is not', () => {
