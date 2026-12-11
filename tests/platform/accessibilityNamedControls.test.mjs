@@ -512,3 +512,21 @@ test('the assignment hub keeps focus when "Show progress" is replaced by the gra
   assert.ok(/tabIndex=\{-1\}/.test(heading.attributes), 'a heading takes focus only with tabindex="-1" (it does not join the Tab order)');
 });
 
+
+// A name only a screen reader reads (.mm-visually-hidden, position: absolute) inside a header cell of a table that
+// scrolls sideways in its own box must be placed by that cell. With no positioned ancestor it is placed by the page,
+// outside the scrolling box: on a 390px phone the Students page and the Google Classroom roster then scrolled sideways
+// (document 608 and 602px wide, 2026-12-11). Each such cell is position: relative.
+test('a header cell holding a visually hidden name is positioned, so the name stays inside its scrolling table', () => {
+  const cells = [];
+  for (const file of ALL_SCREENS) {
+    const source = readFileSync(file, 'utf8');
+    for (const cell of openingTags(source, 'th')) {
+      const inside = source.slice(cell.end, source.indexOf('</th>', cell.end));
+      if (!/className="mm-visually-hidden"/.test(inside)) continue;
+      cells.push(`${relative(file)}:${cell.line}`);
+      assert.match(cell.attributes, /position: 'relative'/, `${relative(file)}:${cell.line}: the <th> holding a visually hidden name is position: 'relative'`);
+    }
+  }
+  assert.ok(cells.length >= 8, `the eight header cells were found (${cells.length}: ${cells.join(', ')})`);
+});
