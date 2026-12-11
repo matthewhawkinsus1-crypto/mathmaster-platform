@@ -586,10 +586,21 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
   saw('5a undo B', { active: [A], backfillForA: `${run.report.outcome} at ${run.report.stoppedAt}` });
 });
 
-test('5a2. ending B with the real tools: marked ended (by hand: no tool), exported, checked, purged; then its record deleted; A\'s backfill then completes', async () => {
-  // No tool marks a district ended (the record script never changes a record): written through the library, as 3a did.
-  const endedAt = new Date(Date.now() - 60 * 86400000).toISOString();
-  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), options: { status: 'ended', endedAt }, execute: true })).outcome, 'written');
+test('5a2. ending B with the real tools: marked ended, exported, checked, purged; then its record deleted; A\'s backfill then completes', async () => {
+  // B's record written again (through the library, as 3a did: gap 4), then marked ended with the real tool
+  // (scripts/mark-district-ended.mjs, gap 17): a dry run that prints a fingerprint, then the write with it typed back.
+  const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+  const markEnded = () => {
+    const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+    assert.equal(dryMark.status, 0, dryMark.stderr);
+    const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
+    const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+      '--execute', '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
+    assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+  };
+  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
+  markEnded();
+  assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
   const exportB = () => {
     const dir = newOut('export-b');
     return { dir, run: tool('scripts/export-district-data.mjs', ['--district', B, '--execute', '--project', PROJECT, '--out', dir, '--operator', 'Rehearsal Operator']) };
@@ -609,7 +620,8 @@ test('5a2. ending B with the real tools: marked ended (by hand: no tool), export
   assert.deepEqual([credentials.report.outcome, credentials.report.stoppedAt, credentials.report.counters.stamped], ['stopped', `studentCredentials/${B_STUDENTS[1]}`, 2]);
   const aliases = backfill('studentAliases');
   assert.equal(aliases.report.outcome, 'complete', aliases.stderr);
-  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), options: { status: 'ended', endedAt }, execute: true })).outcome, 'written');
+  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
+  markEnded();
   const { dir: exportDir, run: exported } = exportB();
   assert.equal(exported.status, 0, `${exported.stdout}\n${exported.stderr}`);
   const verified = tool('scripts/verify-district-export.mjs', [exportDir]);
@@ -637,7 +649,7 @@ test('5a2. ending B with the real tools: marked ended (by hand: no tool), export
   assert.equal(clean.status, 0, clean.stderr);
   saw('5a2 end B with the tools', {
     deletedTopLevel: deleted.filter(TOP_LEVEL).length, deletedUnder: deleted.filter((docPath) => !TOP_LEVEL(docPath)).length,
-    firstExport: 'not complete: studentAliases 1, studentCredentials 2 without a district', wayOut: 'record deleted, A backfilled (credentials stopped at B), record rewritten',
+    firstExport: 'not complete: studentAliases 1, studentCredentials 2 without a district', wayOut: 'record deleted, A backfilled (credentials stopped at B), record rewritten and marked ended again with the tool', markedEndedWith: 'scripts/mark-district-ended.mjs',
     leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsLeft: accountsLeft, backfillForA: clean.report.outcome,
   });
 });

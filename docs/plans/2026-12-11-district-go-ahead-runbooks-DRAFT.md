@@ -78,10 +78,12 @@ These constraints were found by running the steps. Each is a hard order, not a p
 - Anything the sign-in writes carries the district.
 - Screens are unchanged.
 
-**Undo.** Release the previous build. Measured (step 5b), and **not what the claims design says**:
-- Labels already given stay on teacher accounts and on open sessions.
-- A PIN student's next sign-in removes the label from their account and from the new session.
-- After an undo, some accounts carry the label and some do not. That is harmless for one district.
+**Undo.** Release the previous build. Then this is what happens, as measured in rehearsal step 5b (the claims design says otherwise):
+- Turning the label off does not take labels away. Teachers, and students who do not sign in again, keep theirs.
+- A student who signs in with ID and PIN loses theirs at that sign-in.
+- Until the switch is on again, some accounts carry the label and some do not. Nothing reads it for a decision until enforcement, and a missing label is read as the current district, so nobody sees a difference.
+- **Do not** turn on enforcement, the rules switch or `claimRequired` while the label is off.
+- To return to one state, turn the switch on again and rerun runbook C.
 
 **What can go wrong.** A person whose own record names a district the platform does not know is refused at sign-in: "This account is not assigned to a district." With one district this happens only if a record carries a wrong district. Today's rules allow a browser to write that on some records (gap 5).
 
@@ -182,7 +184,16 @@ These constraints were found by running the steps. Each is a hard order, not a p
 **Before you start.** Constraint 4 above: every record in the database carries a district. The district's record says "ended", with the day it ended, and the waiting period (30 days) has passed.
 
 **Steps.**
-1. Mark the district ended. **NO TOOL YET.** The record script never changes a record. The rehearsal wrote it through the library (step 5a2).
+1. Mark the district ended. Dry run first (reads the record, writes nothing, prints the change and a plan fingerprint):
+   ```
+   node scripts/mark-district-ended.mjs --project <the live project id> --district <id> --ended-at <YYYY-MM-DD>
+   ```
+   Read it with a second person: only `status` and `endedAt` change. Then:
+   ```
+   node scripts/mark-district-ended.mjs --project <the live project id> --district <id> --ended-at <YYYY-MM-DD> \
+     --execute --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   ```
+   Undo, for a mistaken mark and only before the purge: the same tool with `--undo --receipt <the receipt the mark wrote>`, dry run first, then `--execute --plan ...` (rehearsed in `tests/integration/districtEndMark/`). The waiting period is counted from `--ended-at`.
 2. Export (reads only; writes files):
    ```
    node scripts/export-district-data.mjs --district <id> --execute --project <the live project id> --out <a new directory> --operator "<your full name>"
@@ -210,6 +221,6 @@ These constraints were found by running the steps. Each is a hard order, not a p
 - The current district's backfill then ran to the end.
 - One record of the ended district stayed behind: the alias its student's refused sign-in had written, stamped as the current district's (gap 15). The purge cannot find what does not say the district.
 
-**Undo.** None. The purge deletes for good; the export is the only copy.
+**Undo.** Before step 5, the mark is undone with its receipt (step 1). After step 5, none: the purge deletes for good, and the export is the only copy.
 
 **What can go wrong.** It refuses unless the record says ended, the waiting period has passed, the export is complete and checked, and the database still holds exactly what the export holds.
