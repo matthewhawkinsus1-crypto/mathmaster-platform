@@ -357,16 +357,23 @@ export const purgeDistrictAccounts = async ({
     // THE REVIEWED FILE IS READ BACK (the audit's R6): --plan must be the sha256 of the list in
     // account-purge-plan.json as it is now, and that list must be exactly what would be deleted now. A file
     // edited (one account taken out, to spare it), reordered, cut or missing is refused, with nothing deleted:
-    // what a person read and what is deleted are the same list, or nothing happens.
+    // what a person read and what is deleted are the same list, or nothing happens. And the file's TEXT must be
+    // exactly what this writes for what it parses to: a key written twice (a person reads the first "accounts",
+    // JSON.parse keeps the last) or anything else a reader could see differently is refused.
     const planFile = path.join(outDir, ACCOUNT_PURGE_PLAN_FILE);
     let reviewed = null;
+    let reviewedText = null;
     try {
-      reviewed = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+      reviewedText = fs.readFileSync(planFile, 'utf8');
+      reviewed = JSON.parse(reviewedText);
     } catch {
       reviewed = null;
     }
     if (!reviewed || typeof reviewed !== 'object' || Array.isArray(reviewed)) {
       throw new DistrictAccountPurgeRefused([`The reviewed list (${ACCOUNT_PURGE_PLAN_FILE}) is not in ${outDir}, or cannot be read. --plan is used only beside the list it was printed for. Nothing was deleted.`]);
+    }
+    if (reviewedText !== `${JSON.stringify(reviewed, null, 2)}\n`) {
+      throw new DistrictAccountPurgeRefused([`The text of ${ACCOUNT_PURGE_PLAN_FILE} is not exactly as it was written (a key written twice, or anything else changed in it), so what a person reads in it may not be what would be deleted. Nothing was deleted. Run --execute without --plan into a new directory, review the new list, and run again with its sha256.`]);
     }
     const { planSha256: writtenSha256, ...reviewedList } = reviewed;
     const reviewedSha256 = sha256(canonicalJson(reviewedList));
