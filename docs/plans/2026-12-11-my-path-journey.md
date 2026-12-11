@@ -35,14 +35,29 @@ Two more students cover the weeks after:
 
 ## Findings, ranked by what a district judging a pilot on usage and growth would see
 
-**F4. My Path work never reaches the teacher's TEKS dashboard or its exports.**
-- *Measured* (`teacherView.test.mjs`): students answered Path questions, and the server holds the evidence and mastery 100 for the skill. The dashboard's own `buildClassMasteryProfiles`, run over the data the teacher's browser loads, gives evidence 0 for every student.
-- *Why:* `src/TexasStandardsDashboard.jsx:174` builds the matrix with `buildClassMasteryProfiles({ students, assignments })`. `collectStudentEvidence` (`src/masteryEngine.js:155-168`) reads only `gradesByAssignment` × assignments, and the TEKS CSV/JSON exports (`TexasStandardsDashboard.jsx:210-279`) use the same profiles. Path writes go elsewhere: `grades/{id}/evidenceEvents`, `studentMasteryProfiles` and `studentMasteryHistory` (`functions/mathPathFunctions.js:3137-3297, 3480-3561`). The browser may not read `pathSessions` or `pathSubmissions` at all (`firestore.rules:2645-2646`).
-- *Where a teacher does see Path:*
-  - one student at a time, in Students → the student → the Path tab (read-only `MyMathPathApp`: mastery, evidence history, weekly mastery snapshots);
-  - the Weekly Path tab and the gradebook's weekly Path panel (completions and a grade).
-  - Not in the TEKS dashboard, the class analytics, Grade Export, TEAMS sync or any CSV or PDF. Only the administrator's raw district export carries it.
-- *Smallest fix:* feed `studentMasteryProfiles` (already per TEKS expectation) into the dashboard as a second evidence source, labelled as Path. Or, at the least, add a Path column per TEKS from the same profiles.
+**F4. BUILT (the owner, 2026-12-11: "show My Path work on the TEKS dashboard and its exports"): My Path work never reached the teacher's TEKS dashboard or its exports.**
+- *What is shown:* the server's per-TEKS mastery (`studentMasteryProfiles`) as the **MathMaster record**, its own labelled source beside the assignment evidence. The assignment numbers are computed exactly as before and the record is never folded into them (`src/platform/mastery/serverMasteryRecord.js`, `src/TexasStandardsDashboard.jsx`):
+  - a note above the matrix: "MathMaster record: what the server keeps from My Path practice, released Test answers and graded assignment work. Shown beside the assignment evidence, never combined with it.";
+  - in each cell, under the assignment number, its own line, "Record 78% · Developing";
+  - the record's standards in this course join the matrix's columns;
+  - a student with record and no assignment evidence reads "No assignment evidence · MathMaster record on 1 standard", not an empty row;
+  - the selected student's card lists the record under its own heading;
+  - the exports:
+    - the TEKS CSV gains "MathMaster record estimate / status / items" columns, plus rows for standards only the record holds;
+    - the matrix CSV gains "<code> (MathMaster record)" columns;
+    - the full JSON gains a `mathMasterRecord` section `{ label, sources, byStudentId }`.
+- *What the record holds:* every evidence event the server receives: My Path practice, **released Test Cycle answers** (`functions/testCycleFunctions.js:1395`) and graded assignment evidence (`functions/gradingFunctions.js:393, 942`). It keeps no per-answer source, so it is labelled as all three, never as "Path".
+  - Before, the dashboard had neither the Path nor the Test answers. Test grades live in `testCycleGrades`, not in `gradesByAssignment`.
+- *The read:* one query, `studentMasteryProfiles where authorizedTeacherEmails array-contains <teacher>` (`src/platform/mastery/teacherServerMasteryReads.js`). The rules allow it as they are (`firestore.rules:2507-2508`, `authorizedTeacher()` with `hasAny`), with no rules change; `tests/rules/studentMasteryProfilesTeacherQueryRules.test.mjs` proves the teacher's own query is allowed and other queries are refused.
+  - The read is made only by the TEKS dashboard, a lazy screen, so the first load is unchanged (teacher 802.6 KB, within the baseline).
+  - A read that fails leaves the assignment evidence alone and says so.
+- *Pictures*, made-up students, laptop 1366×900 and phone 390×844 (`tests/browser/teksMathMasterRecord.mjs`): `docs/plans/2026-12-11-my-path-journey-f4/before-laptop.png`, `before-phone.png`, `after-laptop.png`, `after-phone.png`.
+- *Held by:*
+  - `tests/platform/serverMasteryRecord.test.mjs`: the record, the labels, the export cells, and the dashboard's source and lazy load;
+  - the rules test;
+  - the suite: two Path-only students get a MathMaster record of 100 on A.5A through the teacher's query, while the assignment profiles stay at no evidence;
+  - the browser harness: the note, the record-only student and the record lines, with nothing scrolling sideways at either width.
+- Mutation: with the record builder emptied, the suite and the unit test turn red.
 
 **F1. A student who never opens My Path gets no Classroom grade; one who opens it and does nothing gets 0.**
 - *Measured:* never-opened → `no_weekly_goal_for_this_student`, nothing written. opened-only → 0 published.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ALGEBRA_I_REPORTING_CATEGORIES,
   TEXAS_MATH_ACTIVE_COURSES,
@@ -17,6 +17,11 @@ import {
 } from './masteryEngine.js';
 import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
+import {
+  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+  serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
+} from './platform/mastery/serverMasteryRecord.js';
+import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
 import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
 import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
 
@@ -127,7 +132,20 @@ const PathwayCard = ({ standard, label, emphasis = false, onSelect }) => {
   );
 };
 
-export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, className = 'this class' }) {
+export default function TexasStandardsDashboard({ allStudents = [], assignments = [], classes = [], learningProfilesByStudentId = {}, courseLevelByStudentId = {}, onOpenStudent = null, className = 'this class', loadServerMastery = fetchTeacherServerMastery }) {
+  // The server's mastery record (F4): its own source beside the assignment evidence, loaded once, here, in this lazy
+  // screen. A read that fails leaves the dashboard as it was, and says so.
+  const [serverDocuments, setServerDocuments] = useState([]);
+  const [serverRecordState, setServerRecordState] = useState('loading');
+  useEffect(() => {
+    let live = true;
+    Promise.resolve()
+      .then(() => loadServerMastery())
+      .then((documents) => { if (live) { setServerDocuments(Array.isArray(documents) ? documents : []); setServerRecordState('ready'); } })
+      .catch(() => { if (live) setServerRecordState('unavailable'); });
+    return () => { live = false; };
+  }, [loadServerMastery]);
+  const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
   const [classId, setClassId] = useState('All');
   const [view, setView] = useState('matrix');
   const [search, setSearch] = useState('');
@@ -169,10 +187,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
       const courseProfile = getCourseProfile(profile, selectedCourseId);
       Object.keys(courseProfile?.teks || {}).forEach((code) => present.add(code));
     });
+    // A standard the server's record holds for these students, in this course, is shown too.
+    serverRecordCodes(serverRecords, students.map((student) => student.id), (code) => getTexasStandard(code)?.courseId === selectedCourseId)
+      .forEach((code) => present.add(code));
     return [...present]
       .filter((code) => selectedCourseId !== 'algebra1' || !readinessOnly || getTexasStandard(code)?.classification === 'readiness')
       .sort();
-  }, [profiles, selectedCourseId, readinessOnly]);
+  }, [profiles, selectedCourseId, readinessOnly, serverRecords, students]);
 
   const selectedStudent = students.find((student) => student.id === selectedStudentId) || students[0] || null;
   const selectedProfile = selectedStudent ? profileMap[selectedStudent.id] : null;
@@ -208,9 +229,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   };
 
   const exportStudentTeks = () => {
-    const rows = [['Student ID', 'Class', 'Course', 'TEKS', 'Classification', 'Reporting Category', 'Items', 'Weighted Score', 'Estimated Instructional Performance', 'Confidence', 'First Attempt Correct', 'Eventual Correct', 'Recommended Band', 'Modified Evidence Items']];
+    const rows = [['Student ID', 'Class', 'Course', 'TEKS', 'Classification', 'Reporting Category', 'Items', 'Weighted Score', 'Estimated Instructional Performance', 'Confidence', 'First Attempt Correct', 'Eventual Correct', 'Recommended Band', 'Modified Evidence Items', ...SERVER_RECORD_EXPORT_HEADERS]];
     students.forEach((student) => {
       const profile = profileMap[student.id];
+      const assignmentCodes = new Set(Object.keys(profile?.teks || {}));
       Object.values(profile?.teks || {}).forEach((summary) => rows.push([
         student.id,
         student.classPeriod || 'Unassigned',
@@ -226,6 +248,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         summary.eventualCorrectRate,
         summary.recommendedGeneratorBand,
         summary.modifiedEvidence?.itemCount || 0,
+        ...serverRecordExportCells(serverRecordFor(serverRecords, student.id, summary.code)),
+      ]));
+      // A standard only the server's record holds: its own row, the assignment columns blank.
+      Object.entries(serverRecords[student.id] || {}).filter(([code]) => !assignmentCodes.has(code)).forEach(([code, record]) => rows.push([
+        student.id, student.classPeriod || 'Unassigned', getTexasCourse(getTexasStandard(code)?.courseId)?.label || '', code,
+        getTexasStandard(code)?.classification || '', '', '', '', '', '', '', '', '', '',
+        ...serverRecordExportCells(record),
       ]));
     });
     download('mathmaster_student_texas_math_teks_report.csv', csv(rows), 'text/csv;charset=utf-8');
@@ -233,7 +262,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
 
   const exportMatrix = () => {
     const codes = [...new Set(profiles.flatMap((profile) => Object.keys(getCourseProfile(profile, selectedCourseId)?.teks || {})))].sort();
-    const rows = [['Student ID', 'Class', 'Course', 'Course Estimate', 'Confidence', 'Recommended Band', ...codes]];
+    const recordCodes = serverRecordCodes(serverRecords, students.map((student) => student.id), (code) => getTexasStandard(code)?.courseId === selectedCourseId);
+    const rows = [['Student ID', 'Class', 'Course', 'Course Estimate', 'Confidence', 'Recommended Band', ...codes, ...recordCodes.map((code) => `${code} (${SERVER_RECORD_LABEL})`)]];
     students.forEach((student) => {
       const profile = profileMap[student.id];
       const courseProfile = getCourseProfile(profile, selectedCourseId);
@@ -245,6 +275,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         courseProfile?.overall?.confidence || 'Low',
         courseProfile?.overall?.recommendedGeneratorBand || 3,
         ...codes.map((code) => courseProfile?.teks?.[code]?.performance?.shortLabel || '—'),
+        ...recordCodes.map((code) => serverRecordCellText(serverRecordFor(serverRecords, student.id, code)) || '—'),
       ]);
     });
     download(`mathmaster_${selectedCourseId}_teks_matrix.csv`, csv(rows), 'text/csv;charset=utf-8');
@@ -274,7 +305,15 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   };
 
   const exportFull = () => {
-    const payload = buildStandardsExportPayload({ students, assignments });
+    const payload = {
+      ...buildStandardsExportPayload({ students, assignments }),
+      // Its own section, never merged into the assignment evidence above (F4).
+      mathMasterRecord: {
+        label: SERVER_RECORD_LABEL,
+        sources: SERVER_RECORD_SOURCES,
+        byStudentId: Object.fromEntries(students.map((student) => [student.id, serverRecords[student.id] || {}]).filter(([, codes]) => Object.keys(codes).length)),
+      },
+    };
     download('mathmaster_texas_math_mastery_export.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
   };
 
@@ -346,6 +385,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
         // the matrix: as a grid, the card kept its 280px and the matrix was left about 2px wide on a phone, out of sight
         // with every name in it still a Tab stop (owner review 2026-12-10, item 6). Wide screens are as they were.
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start' }}>
+          <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+            {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
+          </p>
           <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${650 + visibleCodes.length * 90}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
               <thead>
@@ -367,13 +409,25 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                           is the row's press, so it stops here and the row does not choose twice. A button does not
                           inherit the page's letter spacing or text rendering, so they are named: the name reads
                           exactly as it did before it was a button. */}
-                      <td style={{ padding: '10px', fontWeight: 800 }}><button type="button" aria-current={selectedStudent?.id === student.id ? 'true' : undefined} onClick={(event) => { event.stopPropagation(); setSelectedStudentId(student.id); }} style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}>{formatStudentName(student)}</button><div style={{ color: 'var(--mm-text-muted)', fontWeight: 400 }}>{studentIdLabel(student)} · {student.classPeriod || 'Unassigned'}</div></td>
+                      <td style={{ padding: '10px', fontWeight: 800 }}><button type="button" aria-current={selectedStudent?.id === student.id ? 'true' : undefined} onClick={(event) => { event.stopPropagation(); setSelectedStudentId(student.id); }} style={{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textRendering: 'inherit', textAlign: 'left', cursor: 'pointer' }}>{formatStudentName(student)}</button><div style={{ color: 'var(--mm-text-muted)', fontWeight: 400 }}>{studentIdLabel(student)} · {student.classPeriod || 'Unassigned'}</div>{(() => {
+                        // In this course only, as the matrix's columns are.
+                        const recordCount = serverRecordCodes(serverRecords, [student.id], (code) => getTexasStandard(code)?.courseId === selectedCourseId).length;
+                        return !Object.keys(courseProfile?.teks || {}).length && recordCount > 0
+                          ? <div data-record-only style={{ marginTop: 3, color: 'var(--mm-primary-text)', fontWeight: 700, fontSize: 'calc(11 * var(--mm-px))' }}>No assignment evidence · {SERVER_RECORD_LABEL} on {recordCount} {recordCount === 1 ? 'standard' : 'standards'}</div>
+                          : null;
+                      })()}</td>
                       <td style={{ padding: '10px', textAlign: 'center' }}><PerformanceBadge performance={courseProfile?.overall?.performance} /></td>
                       <td style={{ padding: '10px', textAlign: 'center' }}>{courseProfile?.overall?.confidence || 'Low'}</td>
                       <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{courseProfile?.overall?.recommendedGeneratorBand || 3}</td>
                       {visibleCodes.map((code) => (
                         <td key={code} style={{ padding: '10px', textAlign: 'center' }}>
                           {courseProfile?.teks?.[code] ? <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
+                          {/* The server's record (F4), its own line, never combined with the assignment number above. */}
+                          {serverRecordFor(serverRecords, student.id, code) && (
+                            <div data-mathmaster-record title={`${SERVER_RECORD_LABEL} (${SERVER_RECORD_SOURCES}): ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
+                              Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
+                            </div>
+                          )}
                         </td>
                       ))}
                     </tr>
@@ -406,6 +460,22 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                   ))}
                   {!Object.keys(selectedCourseProfile?.teks || {}).length && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>No {selectedCourse?.label} evidence yet. Insufficient evidence never triggers automatic below-grade-level placement.</div>}
                 </div>
+                {/* The server's record for this student, in this course (F4): its own list, under the assignment evidence. */}
+                {(() => {
+                  const codes = serverRecordCodes(serverRecords, [selectedStudent.id], (code) => getTexasStandard(code)?.courseId === selectedCourseId);
+                  return codes.length ? (
+                    <div data-mathmaster-record-card>
+                      <h4 style={{ margin: '12px 0 4px' }}>{SERVER_RECORD_LABEL}</h4>
+                      <p style={{ margin: '0 0 6px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{SERVER_RECORD_SOURCES}; never combined with the evidence above.</p>
+                      <div style={{ display: 'grid', gap: '6px' }}>
+                        {codes.map((code) => {
+                          const entry = serverRecordFor(serverRecords, selectedStudent.id, code);
+                          return <div key={code} style={{ padding: '7px 8px', borderRadius: '7px', border: '1px dashed var(--mm-border-soft)' }}><strong>{code} · {serverRecordCellText(entry)}</strong><div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{entry.items} items</div></div>;
+                        })}
+                      </div>
+                    </div>
+                  ) : null;
+                })()}
               </>
             ) : <p style={{ color: 'var(--mm-text-muted)' }}>No student evidence yet.</p>}
           </aside>

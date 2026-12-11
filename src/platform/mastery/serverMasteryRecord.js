@@ -1,0 +1,45 @@
+/*
+ * THE SERVER'S MASTERY RECORD ON THE TEACHER'S TEKS DASHBOARD (the owner,
+ * 2026-12-11; F4 of docs/plans/2026-12-11-my-path-journey.md).
+ *
+ * studentMasteryProfiles is what the server keeps per TEKS expectation from
+ * every evidence event it receives: My Math Path practice, released Test Cycle
+ * answers and graded assignment work (the mastery trigger,
+ * functions/mathPathFunctions.js updateMyMathPathMasteryFromEvidence). It keeps
+ * no per-answer source, so it is shown as what it is, its own labelled source
+ * beside the dashboard's assignment evidence, and never folded into the
+ * assignment numbers a teacher already knows. A student with Path work and no
+ * assignment work reads as having a record, not as "no evidence".
+ *
+ * Pure: the dashboard and the tests read the same rows.
+ */
+export const SERVER_RECORD_LABEL = 'MathMaster record';
+export const SERVER_RECORD_SOURCES = 'My Path practice, released Test answers and graded assignment work';
+export const SERVER_RECORD_NOTE = `${SERVER_RECORD_LABEL}: what the server keeps from ${SERVER_RECORD_SOURCES}. Shown beside the assignment evidence, never combined with it.`;
+
+const num = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : null);
+
+/** { studentId: { teksCode: { estimate, status, items } } } from studentMasteryProfiles documents ({ id, profiles }). */
+export const serverRecordsByStudentId = (documents = []) => Object.fromEntries((Array.isArray(documents) ? documents : [])
+  .map((doc) => [String(doc?.studentId || doc?.id || ''), Object.fromEntries(Object.entries(doc?.profiles || {})
+    .map(([code, profile]) => [code, {
+      estimate: num(profile?.mastery?.estimate),
+      status: profile?.mastery?.status || null,
+      items: num(profile?.accumulator?.eligibleEvents) ?? 0,
+    }])
+    .filter(([, entry]) => entry.estimate !== null))])
+  .filter(([studentId, codes]) => studentId && Object.keys(codes).length));
+
+/** One student's record for one standard, or null. */
+export const serverRecordFor = (records, studentId, code) => records?.[studentId]?.[code] || null;
+
+/** The standards the record holds for these students, within `keep` (a code → boolean, e.g. "in this course"). */
+export const serverRecordCodes = (records, studentIds = [], keep = () => true) => [...new Set(studentIds
+  .flatMap((id) => Object.keys(records?.[id] || {})))].filter((code) => keep(code)).sort();
+
+/** The words a cell shows under the assignment evidence. */
+export const serverRecordCellText = (record) => (record ? `${Math.round(record.estimate)}%${record.status ? ` · ${record.status}` : ''}` : null);
+
+/** The export's columns for one student and standard: estimate, status, items (blank where there is no record). */
+export const SERVER_RECORD_EXPORT_HEADERS = Object.freeze([`${SERVER_RECORD_LABEL} estimate`, `${SERVER_RECORD_LABEL} status`, `${SERVER_RECORD_LABEL} items`]);
+export const serverRecordExportCells = (record) => (record ? [Math.round(record.estimate), record.status || '', record.items] : ['', '', '']);
