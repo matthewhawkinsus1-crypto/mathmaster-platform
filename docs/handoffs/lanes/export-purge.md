@@ -376,6 +376,16 @@ Continued by a successor session (2026-12-10).
 
     **A later design item (the lead's note).** The two redirects send every student to the one app base URL. If districts ever get their own hosts, the link's token will have to carry the district, and that is a design change, not a wrapper. It belongs with the scheduled-jobs and hosting design.
 
+33. **The jobs design decided** (the lead, 2026-12-11: every recommendation taken; the decisions are in the design's status). **The parts that need no switch are done:**
+    - **The guard's `notSelected` count.** A read whose own projection leaves `district` out is now counted apart, never as unstamped. That covers a query's `select()` (including the empty one) and `getAll`'s or a transaction's `fieldMask`, by name or by FieldPath. A read that selects the field is counted as before. It is held on the fake library and the real one, and mutation-checked: the mask ignored, masks not read, FieldPath masks not read, counted as unstamped (each red).
+    - **The suite's `scoped` rows.** Each job gets a fourth run with `scopeJobWalks` on. A scoped job's row: no pass crosses, and each pass does its own district's work.
+      - `NOT_YET_SCOPED` lists the twelve jobs that cross today, pinned as still crossing.
+      - `NOTHING_TO_CROSS` names `prunePlatformHealth` (platform records) and `queueClassroomSectionGradeCheckpoints` (no work in this world: not measured).
+      - A job on neither list is a scoped job.
+      - Proven end to end with a throwaway scoped walk: still listed, red; taken off, the whole suite green with its `shipped` and `twoDistricts` rows unmoved; taken off unscoped, red.
+
+    **Next, once the rehearsal lane's `scopeJobWalks` key and empty-list error are on the spine:** the scoped walks, worst crossing first, one job per commit. Each turns round its own row, and each index goes into `firestore.indexes.json` with its job and into the report for the release ledger.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
