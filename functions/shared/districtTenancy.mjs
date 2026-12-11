@@ -95,7 +95,54 @@ export const DISTRICT_TENANCY = Object.freeze({
   readDistrictSettings: false,
   /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
   dualWriteDistrictSettings: false,
+  /**
+   * Scheduled jobs: limit each pass's walks to its own district
+   * (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 3). Off:
+   * every walk, lease and cursor is today's, byte for byte. On: each pass of
+   * withEachDistrict walks only the records of the district it runs for.
+   * It may go on only after the backfill shows zero unstamped records in every
+   * collection a job walks (JOB_WALKED_COLLECTIONS: a scoped walk can never
+   * find a record with no district); and stampNewWrites with two or more
+   * active districts requires it, because an unscoped pass reaches another
+   * district's records and creates new ones for them in its own district
+   * (jobWalksReadiness answers both, for the readiness report).
+   */
+  scopeJobWalks: false,
 });
+
+/**
+ * The collections the scheduled jobs walk (the jobs design, decision 7): each
+ * must show zero records without a district before scopeJobWalks goes on.
+ */
+export const JOB_WALKED_COLLECTIONS = Object.freeze([
+  'classroomLinks', 'liveChallengeMatchResults', 'liveChallengeRooms', 'liveChallengeAchievementJobs',
+  'disciplineIncidents', 'weeklyPathClassroomConfig', 'teamsSyncClasses', 'studentResponseCheckpoints',
+  'classroomPushQueue', 'examSessions', 'liveChallengePrivate', 'presence', 'liveSpotlightFrames', 'askTeacherQuestions',
+]);
+
+/**
+ * THE READINESS RULE FOR scopeJobWalks (the jobs design, decision 3), as a
+ * pure answer the readiness report can call: nothing is read here.
+ *   switches          the switches to judge (DISTRICT_TENANCY's names)
+ *   activeDistricts   how many districts are active
+ *   unstamped         { collection: count of records with no district } for
+ *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
+ *                     collection left out is not known, so not ready
+ * Returns { ready, problems }: each problem a sentence saying what is wrong.
+ */
+export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts = 1, unstamped = null } = {}) => {
+  const problems = [];
+  if (switches.stampNewWrites === true && activeDistricts >= 2 && switches.scopeJobWalks !== true) {
+    problems.push(`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
+  }
+  if (switches.scopeJobWalks === true) {
+    const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !Number.isInteger(unstamped?.[name]));
+    const left = JOB_WALKED_COLLECTIONS.filter((name) => Number.isInteger(unstamped?.[name]) && unstamped[name] > 0);
+    if (notCounted.length) problems.push(`scopeJobWalks is on, and these walked collections have no count of records without a district: ${notCounted.join(', ')}.`);
+    if (left.length) problems.push(`scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: ${left.map((name) => `${name} (${unstamped[name]})`).join(', ')}.`);
+  }
+  return { ready: problems.length === 0, problems };
+};
 
 export class DistrictTenancyError extends Error {
   constructor(code, message) {
