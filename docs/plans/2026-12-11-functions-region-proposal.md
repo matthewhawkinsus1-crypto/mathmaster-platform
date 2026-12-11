@@ -1,7 +1,7 @@
 # Functions region: today's value, and setting it explicitly
 
 **Date:** 2026-12-11, on the spine's `f2d40398d`.
-**For:** the lead, who decides. Nothing is changed here. Asked as gap 4 of `docs/commercial/2026-12-11-site-claims-ledger.md`, before the site says "United States".
+**For:** the lead. **Decided on 2026-12-11: option (b), done** (see "Done" at the end). The first version of this page changed nothing. Asked as gap 4 of `docs/commercial/2026-12-11-site-claims-ledger.md`, before the site says "United States".
 
 ## What deploys today
 
@@ -65,3 +65,37 @@ Read-only commands the owner can run, each against the real project and so not r
 - **Firebase Authentication** has no region setting; it is a global Google service.
 
 Recommendation: run the three commands, record their output in `docs/commercial/data-map.md`, and let the site say "United States" only if all three answer with a US location.
+
+## Done (2026-12-11), as the lead decided: option (b), two commits
+
+**1. The compare reads regions as the CLI deploys them.** `scripts/functions-manifest.mjs`, `asDeployed` and `cliDefaultRegion`:
+- A function that names no region is compared as `FIREBASE_FUNCTIONS_DEFAULT_REGION`, else `us-central1`.
+- The legacy trigger's `regions` is left out.
+- `tests/platform/functionsManifestRegion.test.mjs` checks:
+  - stating the default is no change;
+  - a move to another region, of one function or of all, still fails the compare, on made-up manifests and on both real codebases;
+  - the deploying machine's setting is honoured.
+- 6 mutations red:
+  - an absent region not read as the default;
+  - every region read as the default;
+  - the legacy regions kept;
+  - the trigger mangled;
+  - the compare skipping `asDeployed`;
+  - the machine's setting ignored.
+- Today's tree against `origin/main`: identical in both codebases.
+
+**2. The region stated.** `const FUNCTIONS_REGION = "us-central1"`, passed to `setGlobalOptions` in `functions/index.js` and `functions-path-admin/index.js`.
+- `node scripts/functions-manifest.mjs --dir <codebase> --compare HEAD` gives "Every function's definition is identical." for both.
+- Every endpoint's region, before and after, read from the exported manifests:
+
+  | Codebase | Functions | Region as exported, before → after | Region the CLI resolves, before → after | Names |
+  |---|---|---|---|---|
+  | `functions` | 267 | absent → `["us-central1"]` | `["us-central1"]` → `["us-central1"]` | the same 267 |
+  | `functions-path-admin` | 4 | absent → `["us-central1"]` | `["us-central1"]` → `["us-central1"]` | the same 4 |
+
+  No function changes region, so the CLI deletes and recreates none.
+- `tests/platform/functionsRegion.test.mjs` reads the real endpoints. It fails if either codebase leaves a function's region unstated, or if the two codebases differ. 4 mutations red: the region removed from `functions`, removed from `functions-path-admin`, the two set differently, both moved together.
+- `tests/platform/releasePlan.test.mjs` asserted that `functions/index.js` sets no region. It now asserts that it states the region the release check URL uses.
+
+**Still the owner's to read:** the Firestore, Storage and Realtime Database locations are console settings. They are read with the three commands above, and recorded in `docs/commercial/data-map.md` before the site says "United States".
+
