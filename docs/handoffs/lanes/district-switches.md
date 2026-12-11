@@ -243,6 +243,12 @@ The four shards run in a checkout whose installed packages match CI's shard job:
 
 **Decided by the lead:** 1.14.7 stays, and the test was fixed instead (export lane `8925bf727`; `tests/platform/integrationClockFakes.test.mjs` refuses a new clock fake). A pin to 1.14.5 was made here and dropped before it was pushed. This lane's `test:challenge-finish` goes green once it merges the spine that carries that fix.
 
+### 7. The "off means off" ledger for pull request #777 (written)
+
+`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, asked by the lead on 2026-12-11. Every hunk of `functions/` and `src/` that differs from `origin/main` (147 files) was compared with the district stamp and the request wrapper taken out of both sides, and the 612 that remain were each put in one box: (a) 61 owner-approved, (b) 96 behind a switch that is off or loaded by nothing, (c) 376 no change for today's district, (d) 78 fixes, **(e) 1 unexplained**. The rules, workflows, scripts and lock files are classified too, none unexplained. The unexplained one, reported to the lead at once: `storeLessonNotesPdf` now checks the caller before its input and before reading the assignment (this lane's item 18). Decision 49 approves that ordering for eight other functions, not this one. Not changed here.
+
+The switch table lists every switch the code ships, and `tests/platform/switchLedger.test.mjs` finds them in the code: objects named `DISTRICT_TENANCY` or `*_SWITCHES`, top-level true/false constants in `functions/` and `src/` (it found `SEAL_TEACHER_TOKENS`, which no list had), and the district feature switches. It fails on a switch with no row, a row with the wrong state, or a row for a switch that is gone. Seven mutations (a row removed, a wrong state, a stale row, a new tenancy switch, a new `*_SWITCHES` object, a new constant in `src/`, a constant flipped) each turned it red.
+
 ## Needs the owner
 
 Answered on 2026-12-10: the owner accepted every recommendation on `docs/commercial/owner-decisions.md` (recorded in `docs/plans/2026-12-09-district-platform-decisions.md`, section 7). For this lane's three questions:
