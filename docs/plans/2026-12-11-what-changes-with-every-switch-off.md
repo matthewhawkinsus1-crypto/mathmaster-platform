@@ -46,6 +46,45 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
 - **Two edge cases only possible when browser and server are at different versions, or a file cannot be fetched:** Grade Export reports a failure if its writer file cannot be fetched (nothing is recorded or downloaded first); the Discipline Tracker says "district" instead of the form's name if the server sends no `districtFormTitle`.
 - **An out-of-date comment in another lane's file:** `functions/lib/districtGuard.js` says nothing loads it; the request wrapper (`functions/lib/districtRequest.js`) does, and nothing installs it, so nothing is counted or patched (`districtGuard.test.mjs`, "LOADED, NEVER INSTALLED"). Comment only; reported, not changed.
 
+## What a person in today's district can see change
+
+Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
+
+**Everyone (the sign-in page)**
+- The blue panel beside the sign-in form is a slightly deeper blue, and its smaller text is full white instead of faded white, so it is easier to read. Four colour values change (decision 47).
+
+**A teacher**
+- **Escape closes three dialogs:** the Response Inspector, the Library's folder dialog and the lesson review. If something has been typed, it asks first and closes only on yes (decision 6).
+- **Texas standards (TEKS) dashboard:**
+  - On a phone, the "Student mastery" table moves to its own row, below the side card (decision 35).
+  - The view buttons, the class selector and the student-name buttons are at least 24 pixels tall (decision 39).
+- **Larger click targets elsewhere:** the Library's folder buttons, the attendance "Show history" button, the Live Challenge sound sliders and the TEAMS failure-notice message box are at least 24 pixels tall (decision 39).
+- **At 200% text size,** the new teacher view's side rail grows with the text, and the TEAMS failure notices wrap instead of running off the screen (decision 39).
+- **In Windows high-contrast mode,** the new teacher view's "More" button has an outline. This was the owner's yes of 2026-12-10, "yes add the high-contrast outline", which has no decision number.
+- **Practice tests:** only a student's own teachers and staff, or the platform administrator, can set one for that student. Another teacher who tries is told no (decision 43).
+- **Weekly Path to Google Classroom sync:** from the coming week, the weekly Path grades reach Google Classroom. Before, the sync never ran. "Sync now" refuses any week except the one that has just closed (decision 38). The refusal is (a); the repair itself is (d).
+
+**A student (and a teacher using the same tool)**
+- **Complex Plane Lab, dark theme only:** the blue and purple readouts and arrows are a lighter shade (decision 1), and the red and green ones become lighter too, so they can be read against the dark background (decision 39). The light theme is unchanged.
+
+**A family**
+- Nothing. Family messaging is behind a switch that is off (`FAMILY_MESSAGE_CREATOR_READY`).
+
+**An administrator**
+- Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
+
+**Fixes a person could notice, filed (d)**
+- The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make.
+- A keyboard user:
+  - the new teacher view's account menu closes when focus moves out of it;
+  - a control that gets focus scrolls clear of the top bar and the side rail.
+- The other (d) fixes change only what a screen reader announces (headings, labels and hidden table headers). They draw nothing.
+
+**Approved (a) changes nobody in today's district sees**
+- Decision 8: a new district's default gradebook connector is the file export. Today's district keeps TEAMS, byte for byte.
+- Decision 34: the server's dependency patches, in the lock files only.
+- Decision 49: eight server functions check the caller before reading the assignment. A teacher sees nothing. Only a signed-out or non-teacher caller gets a different refusal.
+
 ## The switches
 
 Every switch the code ships, found in the code by `tests/platform/switchLedger.test.mjs`: each object named `DISTRICT_TENANCY` or ending in `_SWITCHES` in `functions/shared` or `functions/lib`, every top-level true/false constant in `functions/` and `src/`, and every district feature switch. A switch added anywhere without a row here fails that test.
