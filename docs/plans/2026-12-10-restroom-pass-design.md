@@ -52,6 +52,15 @@ calendar the platform already has, give no passes. When a class turns tiers on, 
 plain weekly limit. They wait for a campus administrator like the limit does (section 16,
 question 11).
 
+**Added by the owner, second (2026-12-10): section 20.** Students may get in line during the
+first 20 minutes. They are told they are in line and that passes open when the first 20
+minutes end. The teacher is not interrupted until then; at that moment a pop-up opens on the
+teacher's screen with the line. After that, every new request opens the same pop-up. An approved
+pass shows a running timer on the student's screen. When the student comes back, "I'm back"
+asks the teacher to clear the pass, so the teacher does not forget. A pass is used only when
+the teacher approves it. A district that uses Securly for passes gets a connector, and
+MathMaster's own pass is then off for that district.
+
 ### The seven firm rules
 
 These are fixed. Every later section follows them.
@@ -82,7 +91,7 @@ The owner asked for a simple version. This is the smallest one that is safe.
 | Emergency | R1 |
 | "You can always ask your teacher in person." on every screen | R1 |
 | The teacher's list: Approve, Not now, Back, Give a pass | The feature itself |
-| The teacher's alert: a chime and a count, on any teacher screen | Without it the line stalls |
+| The teacher's alert: a pop-up with the line, and a chime, on any MathMaster teacher screen (section 20.3) | Without it the line stalls |
 | Time out, and the 5-minute reminder to the teacher | The owner's request |
 | The "no limits apply" mark | R2 |
 | An optional weekly limit per class, or the pass tiers of section 19 (each off unless the teacher turns it on, and only after section 16) | Small, and asked for |
@@ -133,7 +142,7 @@ All words are short and plain (about a grade 9 reading level or below). `12`, `2
 | # | State | The student reads | Buttons |
 | --- | --- | --- | --- |
 | S1 | Class not in session | **Class is not in session.** Passes work during your class period. | Emergency |
-| S2 | No-pass minutes, start of class | **Passes open in 12 min.** No passes in the first 20 minutes of class. | Emergency |
+| S2 | No-pass minutes, start of class | **Passes open in 12 min.** No passes in the first 20 minutes of class. You can get in line now. (Section 20.2; after joining, S25.) | Get in line, Emergency |
 | S3 | No-pass minutes, end of class | **Passes are closed for the rest of class.** No passes in the last 20 minutes. Class ends in 14 min. | Emergency |
 | S4 | No-pass period (lunch) | **No passes this period.** This is a lunch period. Please go at lunch. | Emergency |
 | S5 | Class too short today for any open window | **No passes this period.** Class is short today. | Emergency |
@@ -141,8 +150,8 @@ All words are short and plain (about a grade 9 reading level or below). `12`, `2
 | S7 | Open, a line | **Passes are open.** 3 people are waiting. You would be number 4. | Ask to go, Emergency |
 | S8 | Waiting | **You are number 2 in line.** Stay in your seat until this says "Go now". | Leave the line, Emergency |
 | S9 | Waiting, first | **You are next.** Stay in your seat until this says "Go now". | Leave the line, Emergency |
-| S10 | Approved, out | **Go now.** Your pass started at 10:42. Come straight back. Press "I'm back" when you sit down. | I'm back |
-| S11 | Back | **Welcome back.** Your pass is closed. | (closes itself) |
+| S10 | Approved, out | **Go now.** Your pass started at 10:42. A timer counts up from 0:00 (section 20.4). Come straight back. Press "I'm back" when you sit down. | I'm back |
+| S11 | Back | **Welcome back.** Your teacher will clear your pass. Then: **Your pass is closed.** (Section 20.5; S26.) | (closes itself once cleared) |
 | S12 | Teacher pressed "Not now" | **Not right now.** Your teacher will tell you when. You are still in line. | Leave the line, Emergency |
 | S13 | Weekly limit reached | **You have used your 2 passes this week.** New passes start Monday. If you need to go, ask your teacher. (With pass tiers on, section 19.7 has this state's words.) | Emergency |
 | S14 | Paused by the teacher | **Your teacher has paused your passes until Jan 29.** If you need to go, ask your teacher. | Emergency |
@@ -188,7 +197,7 @@ The names below are made up.
 | T8 | Someone is out | **Out (1).** Avery T., out 3 min. | Back |
 | T9 | Out 5 minutes | **Out 5 minutes: Avery T.** | Back, Still out |
 | T10 | Out a longer time | **Out 12 minutes: Avery T.** If you are worried, follow your campus steps for a student who has not come back. | Back, Remind me in 5 min |
-| T11 | Student pressed "I'm back" | **Avery T. is back** (the student marked it). 6 min. | OK, Not back yet |
+| T11 | Student pressed "I'm back" | A pop-up: **Avery T. says they are back.** 6 min. Clear the pass? (Section 20.5.) | Clear, Clear and approve the next student, Not back yet |
 | T12 | Weekly limit reached | On the roster row: **Used 2 of 2 this week.** The student cannot ask on MathMaster until Monday. (With pass tiers on: **Holds: Gold, Bronze. Used 1 this week.**, section 19.7.) | Give a pass |
 | T13 | Paused | On the roster row: **Passes paused until Jan 29.** | Turn passes back on |
 | T14 | No limits apply | On the roster row, to the teacher only: **No limits apply.** | Remove the mark |
@@ -242,6 +251,9 @@ them is a separate, larger piece of work and is not proposed here.
 | C | **Desktop notifications from the browser.** | Shows even when another tab is in front. | Needs a permission; shows a pop-up on a projected screen; school devices often block it. |
 | D | **Approve automatically** when nobody is out, nobody is waiting, the window is open and the limit is not reached. The teacher is told. | The line never waits for the teacher. | The owner asked for teacher approval. A student leaves without the teacher knowing first. |
 | E | **The class view on the projector** (section 5.1). The count is always in sight. | No sound needed. No names. | Uses the projector, which the lesson usually needs. |
+
+**Changed by the owner (section 20.3):** the first version opens a pop-up with the line on the
+teacher's screen, not only a banner with a count. Names in it follow decision 20.
 
 **Recommendation: A in the first version; B next; E with it; D only if the pilot shows the line
 stalling and the owner chooses it. Not C.**
@@ -410,7 +422,7 @@ first name; that is the only change.
 | --- | --- |
 | `classId`, `studentId`, `dateKey`, `period`, `weekKey` | Where and when. |
 | `kind` | `regular`, `emergency` or `teacherGiven`. A pass by a student with the mark is stored as `regular` (see the note below). |
-| `status` | `waiting`, `out`, `back`, `left` (the student left the line), `closedAtBell`, `notMarkedBack`. |
+| `status` | `waiting`, `out`, `back`, `left` (the student left the line), `closedAtBell`, `notMarkedBack`. Section 20 adds `backClaimed` (the student pressed "I'm back"; the teacher has not cleared it yet) and `closedAtWindowEnd` (still in line when the last 20 minutes began). |
 | `open` | True while `waiting` or `out`. What the live listeners ask for. |
 | `lineToken` | The random token on the board. |
 | `requestedAt`, `approvedAt`, `backAt` | Server times. |
@@ -455,8 +467,8 @@ The database work is in `functions/shared/restroomPassStore.mjs`, each change on
 | `restroomPassState` | Student | The panel's state: which of S1 to S21, the times, the student's count this week. Reads only. |
 | `requestRestroomPass` | Student | Ask to go, or Emergency. Checks the window with the server's clock, the limit, a pause, the mark. Writes the request, the board and the status in one transaction. |
 | `leaveRestroomPassLine` | Student | Leave the line. |
-| `markRestroomPassBack` | Student | "I'm back". |
-| `decideRestroomPass` | Teacher | Approve, Not now, Back, Not back yet, Give a pass. |
+| `markRestroomPassBack` | Student | "I'm back": stops the timer and asks the teacher to clear (section 20.5). |
+| `decideRestroomPass` | Teacher | Approve, Not now, Back, Clear, Clear and approve the next student, Not back yet, Give a pass. |
 | `saveRestroomPassClassPolicy` | Teacher | The class's settings and "today is different". Refuses values outside the district's bounds. |
 | `setRestroomPassStudentStatus` | Teacher | Set or remove the mark; pause; undo a pause; remove a record made by mistake. |
 | `loadStudentRestroomEvidence` | Teacher | Later (section 13). Reads only. |
@@ -1013,6 +1025,8 @@ Each has a recommended default. If you answer "accept all", the defaults are wha
    says they may leave when they need to is made to wait.
 
 10. **How you are alerted.**
+    **The owner's direction (2026-12-10): a pop-up with the line (section 20.3).** Whether it
+    shows names is decision 20. The text below is the earlier recommendation.
     **Recommended:** a chime and "Restroom: 1 waiting" (no name) on every teacher screen in the
     first version; a phone page and a projector class view next.
     **The other choice** (names in the alert): faster for you, and the name is on the projector
@@ -1105,7 +1119,8 @@ administrator about section 16. The lead schedules the lane and grants the first
   switch is still off, so nothing a person sees changes.
 
 **Step 3. The student's side.**
-- Adds: the entry file and the panel (S1 to S21, and S22 to S24 of section 19.7), fetched later.
+- Adds: the entry file and the panel (S1 to S21, S22 to S24 of section 19.7, and S25 to S27 of
+  section 20), with the count-up timer, fetched later.
 - Tests: the panel's model for every state; a browser journey in the test school at phone and
   Chromebook widths; the accessibility ratchet (keyboard, screen reader names, the countdown
   not announced every second); the first-load check, file by file with hashes blanked.
@@ -1114,7 +1129,8 @@ administrator about section 16. The lead schedules the lane and grants the first
 **Step 4. The teacher's side.**
 - Adds: the dock, the chime, the panel (T1 to T15, T18 to T20), the class's settings form, the
   mark, Give a pass; the new view's entry points (after #766); with tiers on, the tier on each
-  row of the line and the passes held on the roster row (section 19.7).
+  row of the line and the passes held on the roster row (section 19.7); the pop-up (T21, T22)
+  and Clear (section 20).
 - Tests: the panel's model; a journey with a student and a teacher in the test school; no name
   in the banner or the tab title; the first-load check.
 - Deploys: Hosting. Then the district's profile turns the switch on and the owner turns one
@@ -1147,7 +1163,8 @@ administrator about section 16. The lead schedules the lane and grants the first
 One file: this document. No app code, functions, rules, indexes, tests or build configuration.
 No branch of the district project was changed, and none of its handoff or status files.
 
-The owner's pass tiers (section 19) were added on 2026-12-10, to this file only.
+The owner's pass tiers (section 19) and second addition (section 20) were added on 2026-12-10,
+to this file only.
 
 ---
 
@@ -1416,3 +1433,223 @@ risk small:
 - Tiers are never shown to classmates (section 19.5). They never reach grades, Class Points,
   families or discipline (R4). A tier is not a score.
 - No screen says a student lost anything.
+
+---
+
+## 20. The owner's second addition (2026-12-10): the early line, the pop-up, the timer, clearing, Securly
+
+### 20.1 The owner's rules
+
+1. A student who asks during the first 20 minutes is put in line and told that passes open
+   when the first 20 minutes end.
+2. When students start asking, a pop-up opens on the teacher's screen with the list. Requests
+   made during the first 20 minutes open it when that window ends.
+3. An approved pass shows a timer on the student's computer.
+4. When the student comes back, they ask the teacher to clear the pass and mark them returned,
+   so the teacher does not forget.
+5. A pass is used only when the teacher approves it.
+6. Some districts use Securly for passes. MathMaster should be able to plug into it, so the
+   student sends the request from MathMaster and it goes through Securly.
+
+### 20.2 Getting in line during the first 20 minutes
+
+- **S2 changes:** the student can press **Get in line**. Nothing is approved before the window
+  opens. The district's rule is about leaving the room, not about asking.
+- **S25, in line before passes open:** **You are number 2 in line.** The first 20 minutes of
+  class are not over yet. Passes open in 12 min. Stay in your seat until this says "Go now".
+  Buttons: Leave the line, Emergency.
+- **The line's order** is the same as at any other time: tier first if tiers are on (section
+  19.5), then the order students asked.
+- **The teacher is not interrupted** during the first 20 minutes: no pop-up, no chime. Only the
+  tab title shows the count. When the window opens, the pop-up opens with everyone in line, with
+  one chime (section 20.3).
+- **Lunch periods stay closed** (S4). Nobody can get in line in a period with no passes.
+- **The last 20 minutes** (decision 21). **Recommended:** nobody new can get in line (S3, as
+  before). Students still in line when the last 20 minutes begin have their requests closed,
+  and their passes are not used. **S27:** **Passes are closed for the rest of class.** Your
+  request was closed and your pass was not used. If you need to go, ask your teacher. The record
+  says `closedAtWindowEnd`. Give a pass and Emergency still work.
+
+### 20.3 The teacher's pop-up
+
+The pop-up replaces the banner as the first version's alert (section 6, option A).
+
+- **When it opens:**
+  - When a request arrives while passes are open.
+  - When the first 20 minutes end and someone is already in line.
+  - When a student presses "I'm back" (section 20.5).
+  - At the reminder minutes (T9) and at the longer time (T10).
+- **What it shows (T21):** the line in order (with each pass's tier if tiers are on), with
+  **Approve** and **Not now** on each row. Who is out, with their time and **Back**. Give a pass.
+- **One chime** each time it opens. A different sound for an Emergency pass, as in section 6.
+- **Closing it.** The teacher can close it without acting. It then shrinks to the banner
+  ("Restroom: 2 waiting"), and the next event opens it again.
+- **It appears on every MathMaster teacher screen,** in both the classic and the new view.
+  MathMaster has no push notifications (section 6). If the MathMaster tab is not in front, the
+  pop-up cannot show over another program. The tab title ("(2) MathMaster") and the chime still
+  work. To reach a teacher who is in another program, the later options of section 6 are the
+  phone page (B) and browser notifications (C).
+- **Names, and the projector** (decision 20). The pop-up has names: the owner asked for the list.
+  A teacher whose screen is often on the projector can turn on **Hide names in the pop-up**. The
+  pop-up then shows "2 waiting" and a **Show names** button. MathMaster's own projector pages
+  never show the pop-up's names.
+
+### 20.4 The timer on the student's screen
+
+- **S10 changes:** after Approve, the student's screen shows **Go now** and a large timer that
+  counts **up** from 0:00. A countdown would suggest a deadline, and the teacher already has the
+  reminder minutes.
+- **The timer is not stored or sent anywhere.** It is worked out on the student's device from
+  `approvedAt` and the server's clock. A Chromebook that sleeps while the student is out shows
+  the right time when it wakes. No timer runs on the server (section 9.3).
+- **The teacher sees the same time** in the pop-up and the panel (T8).
+- **Classmates (R5).** The timer is on the student's own screen, usually left at their desk. A
+  classmate who looks learns no more than the empty seat and the wall clock already tell them.
+  The timer never goes on the class board, the class view or the projector, so R5 still holds.
+  If that is not acceptable, the other choice is to show the timer only once the student presses
+  "I'm back".
+
+### 20.5 Coming back: the student asks the teacher to clear the pass
+
+1. The student sits down and presses **I'm back**. The timer stops. The time is saved as
+   `backClaimedAt`, and the request becomes `backClaimed`.
+2. **The teacher's pop-up opens (T22):** **Avery T. says they are back.** 6 min. Clear the pass?
+   Buttons: **Clear**; **Clear and approve Sam R.** (when someone is next in line); **Not back
+   yet**.
+3. **The student reads S26:** **Welcome back.** Your teacher will clear your pass. When the
+   teacher clears it: **Your pass is closed.**
+
+- **Clear** marks the student returned (`clearedAt`, `clearedBy`). The time out recorded runs
+  from `approvedAt` to the student's own press. A busy teacher's delay does not count against
+  the student (decision 22).
+- **Not back yet** covers a press by mistake, or a classmate pressing it on an empty desk's
+  Chromebook. The timer goes on from `approvedAt`, and the press is discarded. The teacher sees
+  the empty seat, so the clear step protects the record.
+- **The line keeps moving.** For "how many may be out at once", a student who has pressed "I'm
+  back" counts as back. The teacher's one press, Clear and approve, handles both students.
+- **If the student forgets to press:** the reminder (T9) and the longer-absence pop-up (T10)
+  still come, and the teacher can press Back.
+- **If the teacher never clears before the bell:** the record keeps the student's press as the
+  time back and says "not cleared". T20 lists it at the end of class. The next time the teacher
+  opens MathMaster, the pop-up reads "1 pass from 3rd period was not cleared". Nothing is
+  counted against the student.
+
+### 20.6 A pass is used only on Approve
+
+This applies to the plain weekly limit and to tiers alike:
+
+| What happened | Pass used, or counted toward a limit? |
+| --- | --- |
+| Getting in line, at any time, including the first 20 minutes | No |
+| Waiting, Not now, leaving the line | No |
+| Closed when the last 20 minutes begin, or at the bell, while waiting | No |
+| **The teacher pressed Approve** | **Yes**, once, for the pass the student chose |
+| Emergency | Never (R1) |
+| Give a pass | Only if the teacher chose "Use one of their passes" |
+
+`countsTowardLimit` and spending a tier (section 19) are set only in the Approve transaction.
+The server checks the limit both when the student asks and again on Approve: two students can
+ask on one remaining pass, and Approve decides.
+
+### 20.7 Districts that use Securly for passes
+
+**What Securly Pass is, from Securly's public pages (read 2026-12-10).** Securly Pass (formerly
+E-hallpass) is a digital hall pass system:
+
+- Students request passes from a device, or from a kiosk.
+- A teacher approves the pass. The pass then shows a timer that counts up.
+- The district sets limits and restrictions, and there are reports.
+
+It works with Securly's own Classroom product, matching users by email address, and with Clever.
+**No public developer interface for creating, approving or ending a pass was found.** So sending
+a request from MathMaster through Securly needs Securly's cooperation.
+
+**One district, one pass system.** In a district that uses Securly, MathMaster's own line,
+limits, tiers and records are off. Running both would give students two lines, two limits and
+two records of the same trip. It would also let a student around the rules the district set in
+Securly.
+
+**How it fits the district project.** It is a new slot, a new kind of outside system
+(`docs/architecture/district-plugins.md`, "a slot"): `hallPass`, profile field
+`hallPass.adapter`.
+
+| Implementation | What it is | Needs |
+| --- | --- | --- |
+| `none` (default) | No outside pass system. MathMaster's own restroom pass runs, if the `restroomPass` switch is on. This works like `lockdown: none`, where MathMaster's own secure session is core. | Nothing |
+| `securly-pass-link` | **Level 1.** In MathMaster, the student's Restroom pass button opens the district's Securly Pass page in a new tab, at the address in the district's profile. MathMaster sends no student data and stores nothing. The request, approval, timer, return and records are all Securly's, under the district's own Securly rules. The teacher approves in Securly, as today. | Only the district's address. Buildable without Securly. |
+| `securly-pass` | **Level 2.** The student asks inside MathMaster. MathMaster sends the request to Securly for that student and teacher, and shows the Securly pass and its timer on the student's screen. "I'm back" ends the pass in Securly. The teacher approves in Securly, or in MathMaster's pop-up if Securly's interface allows it. | Securly's cooperation (below) |
+
+**Level 2 needs:**
+
+1. **An interface from Securly** that can create a request, read its state, approve it, end it,
+   and tell MathMaster when it changes (or let MathMaster ask).
+2. **An agreement with Securly.**
+3. **The district's agreement** to data passing between the two: the student's and the
+   teacher's school email and the class or room. Matching is by email, as Securly's own
+   Classroom integration does.
+4. **Updates to the privacy lane's documents:**
+   - Securly is listed in the outbound-services list, the data map and Exhibit B.
+   - The district's key is kept on the server only.
+5. **Securly's rules win.** Tiers and MathMaster's line order do not run on top of Securly
+   unless Securly's interface supports priority.
+
+**The owner's step (calendar time, not code):** ask Securly whether a partner interface exists.
+This is like the Clever and ClassLink approvals in `docs/commercial/owner-decisions.md`. The
+current district has no digital pass system, so nothing here is needed for the January pilot.
+
+### 20.8 What changes in the data and the server
+
+| Where | Change |
+| --- | --- |
+| `restroomPassRequests` | Adds `backClaimedAt`, `clearedAt`, `clearedBy`. `status` adds `backClaimed` and `closedAtWindowEnd` (section 9.2). |
+| `requestRestroomPass` | Accepts a request during the first 20 minutes (still refused in a no-pass period, during the last 20 minutes, or when class is not in session). |
+| `markRestroomPassBack` | Sets `backClaimed` and `backClaimedAt`. It no longer closes the pass by itself. |
+| `decideRestroomPass` | Adds Clear and "Clear and approve the next student", as one transaction. Not back yet discards `backClaimedAt`. Approve checks the window, the limit and the pass again. |
+| `tidyRestroomPasses` (nightly) | A `backClaimed` pass left uncleared is closed as "not cleared", and keeps the student's time. |
+| Teacher screens | The pop-up (T21, T22) is one more later-loaded file. The listener that opens it is the one the banner already needed, so the first-load estimate in section 12 is unchanged. |
+| District project | A new slot `hallPass` with `none`, and its contract, only when the first district that uses Securly needs it. Until then nothing is added. |
+
+### 20.9 Tests
+
+- Getting in line during the first 20 minutes is accepted. Approve before the window opens is
+  refused by the server's clock, except for Emergency and Give a pass.
+- The teacher's pop-up does not open during the first 20 minutes, and opens once, with the
+  whole line, at the minute the window opens. This is tested in both time zones and on a
+  modified day.
+- Every new request while passes are open opens the pop-up, and an Emergency uses its own sound.
+  With "Hide names in the pop-up" on, no name is in the pop-up or the tab title.
+- At the start of the last 20 minutes, every waiting request is closed as `closedAtWindowEnd`,
+  and no pass is used or counted.
+- The student's timer reads correctly after the device sleeps for 7 minutes, and with the
+  device clock 10 minutes wrong.
+- After "I'm back", the record waits for Clear. Clear keeps the student's time, and Not back yet
+  discards it. Clear and approve moves both students in one transaction. A pass never cleared
+  is closed by the nightly job and keeps the student's time.
+- A pass is used or counted only in the Approve transaction. Two students who ask on one
+  remaining pass: the first Approve takes it, and the second Approve is refused with S13 or S24.
+- With `hallPass: securly-pass-link`, the button opens the profile's address. No request,
+  board, status or record is written, and no MathMaster callable for passes answers.
+
+### 20.10 Decisions for the owner (second addition)
+
+20. **Names in the teacher's pop-up.** Recommended: yes, first name and last initial, as you
+    asked, with **Hide names in the pop-up** for a teacher whose screen is on the projector.
+    MathMaster's own projector pages never show them.
+    **The other choice:** a count only, and names after a press. Safer on a projector, and one
+    more press every time.
+21. **Students still in line when the last 20 minutes begin.** Recommended: their requests
+    close, their passes are not used, and they are told to ask you.
+    **The other choice:** you can still approve them, which lets a pass start inside the
+    district's last 20 minutes.
+22. **Which time counts as back.** Recommended: the student's "I'm back" press, confirmed by
+    your Clear.
+    **The other choice:** the time of your Clear, which counts your delay as the student's time
+    out.
+23. **Securly.** Recommended:
+    - Ask Securly now whether a partner interface exists.
+    - Build the link (Level 1) when the first district that uses Securly needs it.
+    - Never run MathMaster's own pass beside Securly in the same district.
+
+    **The other choice:** build Level 2 without an interface from Securly, by automating its
+    web pages. This breaks whenever Securly changes a page, and it is not something a district's
+    agreement would cover. Not offered.
