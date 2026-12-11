@@ -216,6 +216,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-guard:emulator
 
+      # What a permanent student deletion leaves behind, measured: a made-up
+      # student seeded everywhere the code writes about one student, the real
+      # permanentlyDeleteStudent, and every trace left in Firestore, Auth and
+      # the logs, pinned as today's findings (tests/integration/studentDeletion).
+      - name: Measure what a permanent student deletion leaves behind
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:student-deletion:emulator
+
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other
       # (counted by the district guard), and a failure in one district not
