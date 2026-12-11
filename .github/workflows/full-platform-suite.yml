@@ -154,6 +154,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-guard:emulator
 
+      # The district record reader (functions/lib/districtRecords.js, loaded by
+      # nothing yet) against Firestore: records written by the operator's own
+      # writer come back as written, only active districts are listed, each
+      # status has its own sign-in answer, and an answer is kept until cleared.
+      - name: Certify the district record reader against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-records:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another
