@@ -350,6 +350,24 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes.
 - **Answer (accepted by the owner, 2026-12-11, about 13:19 UTC, "yes start the report a bad question design too", in the lead's session):** yes. Recorded here by the lead.
 
+**55. May the phone graph fix apply to all six older graph question types?**
+- What it means: on a phone, the older graph questions are sized to the screen. The fix was built for three types and reaches three more that share the same drawing code. Students on phones would see those six fit the screen; nothing changes on a laptop.
+- The lead recommended: yes, all six.
+- **Answer (accepted by the owner, 2026-12-11, 21:23 UTC, "Yes, all six", relayed to the lead from another of the owner's chats with the owner's Allow):** yes. This does not settle the person's look at Graph and scenario match or the screen-reader check; both stay open. It approves no merge to main and no deploy.
+
+**56. Report a bad question: decisions 1, 5, 6, 7 and 9** (`docs/plans/2026-12-11-report-a-bad-question-design.md`, the decisions list)
+- The lead recommended: yes to each as written on that page. (Decisions 2, 3, 4, 8, 10 and 11 are engineering choices the lead made.)
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, "Yes to all 9 of these, as you recommended", relayed with the owner's Allow):** all five as written. Nothing is built by this answer.
+
+**57. The pilot results report: the recommendations, decision 16 among them** (`docs/plans/2026-12-11-pilot-results-report-design.md`)
+- The lead recommended: yes to each as written on that page.
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, same message):** accepted as the lead put them. How it is built is left to the lead. Whether new server functions may be added for it is still open (asked separately).
+
+**58. Three My Path changes** (`docs/plans/2026-12-11-my-path-journey.md`)
+- What they are: (a) Path work counts on the TEKS dashboard and in exports; (b) active time is recorded for My Path; (c) a closed week is graded as it stood when it was published.
+- The lead recommended: yes to each.
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, same message):** yes to all three. Each is built behind what is already there and changes nothing a student or teacher sees until it is released. **Still open:** the two My Path grading rules (a student who never opened My Path; a goal changed mid-week). The owner's message says these are not answered by it.
+
 ---
 
 ## Needs a lawyer
