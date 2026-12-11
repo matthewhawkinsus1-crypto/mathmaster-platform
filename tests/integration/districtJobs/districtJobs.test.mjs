@@ -588,6 +588,18 @@ test('the discipline form is the pass\'s own district\'s: with the request\'s di
     const formOfA = DISTRICT_PROFILE_DATA[A].settings.disciplineForm.formId;
     assert.deepEqual(await formsSeen(TWO_DISTRICTS), [[A, formOfA], [B, 'made-up-form-of-district-b']], 'each pass, its own district\'s form');
     assert.deepEqual(await formsSeen(SHIPPED), [[A, formOfA], [B, formOfA]], 'as shipped, nothing changes: the current district\'s form, as before');
+    // The re-check of c64d500b: with the request's district on, a send OUTSIDE any request (no callable, no pass)
+    // is refused, never the current district's form; as shipped it is the current district's, as before.
+    const outside = async (switches) => {
+      const restore = standInDistrictTenancyForTest(switches);
+      try {
+        return (await batch.districtDisciplineForm())?.formId ?? null;
+      } finally {
+        restore();
+      }
+    };
+    await assert.rejects(outside(TWO_DISTRICTS), /read only inside a district's request[\s\S]*Nothing was sent\./);
+    assert.equal(await outside(SHIPPED), formOfA);
   } finally {
     restoreProfiles();
     standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });

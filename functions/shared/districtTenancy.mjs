@@ -355,6 +355,9 @@ export const useRequestContextForDistrict = (provider) => {
   requestContext = typeof provider === 'function' ? provider : () => null;
 };
 
+/** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
+export const requestIsRunning = () => Boolean(requestContext());
+
 export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
