@@ -155,10 +155,12 @@ export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntri
  * that start from it are then proven wrapped and unwrapped like any other.
  */
 export const stateAfter = async (spec, name, request, seed) => {
+  let database = null;
   const ran = await runOnce(modulesOf(spec).wrapped, name, request, {
-    makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null,
+    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null,
   });
-  return { outcome: ran.outcome, seed: Object.fromEntries(ran.after) };
+  // The state as stored (dates kept), for the next step to start from.
+  return { outcome: ran.outcome, seed: database.snapshot() };
 };
 
 // MATHMASTER_WRITE_SWEEP=1: say, at the end of a proof file, which functions it

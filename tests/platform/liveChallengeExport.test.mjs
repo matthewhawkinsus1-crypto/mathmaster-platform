@@ -11,7 +11,7 @@ import {
 } from '../../functions/shared/liveChallengeExport.mjs';
 import { buildChallengeReport } from '../../functions/shared/liveChallengeReport.mjs';
 import { buildMatchResult } from '../../functions/shared/liveChallengeResults.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 // functions/index.js names the backend: index.js and the modules it loads.
 const codeOf = (path) => (path === 'functions/index.js' ? functionsBackendSource() : readFileSync(path, 'utf8'))
@@ -117,9 +117,10 @@ test('the report carries the question set the export needs', () => {
   assert.deepEqual(matchResult.questionIds, ['q-alpha', 'q-beta', 'q-gamma']);
   // …and the report is written from that result, after private state is gone.
   const server = codeOf('functions/index.js');
-  const writerStart = server.indexOf('async function writeLiveChallengeReportFromResult');
-  // The writer and the classic report it stores (classicChallengeReportFromResult, beside it).
-  const writer = server.slice(writerStart, server.indexOf('async function writeWarmupCreditFromResult', writerStart));
+  // The writer and the classic report it stores (classicChallengeReportFromResult, beside it), by name.
+  const writerAndReport = topLevelDeclarationsBetween(server, 'function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult');
+  assert.deepEqual(writerAndReport.map(({ name }) => name), ['function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult']);
+  const writer = writerAndReport.map(({ text }) => text).join('\n');
   assert.match(writer, /const report = await classicChallengeReportFromResult\(result\);/);
   assert.match(writer, /questionIds: Array\.isArray\(result\.questionIds\) \? result\.questionIds : \[\]/);
 });

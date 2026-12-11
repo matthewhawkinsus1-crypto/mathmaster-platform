@@ -77,13 +77,10 @@ test('every callable that draws questions honours the style', () => {
   // it.
   const draws = ['exports.createLiveChallenge', 'exports.createChallengeDryRun', 'exports.swapChallengeDryRunRound'];
   draws.forEach((name) => {
-    const start = functionsIndex.indexOf(name);
-    assert.ok(start > 0, `${name} must exist`);
-    // Bound by the next export, not a fixed window: createLiveChallenge loads a
-    // roster first and is far longer than the others, and a window that stopped
-    // short of the draw would pass by never reaching the code it checks.
-    const nextExport = functionsIndex.indexOf('\nexports.', start + name.length);
-    const block = functionsIndex.slice(start, nextExport > start ? nextExport : functionsIndex.length);
+    // The callable's whole declaration: not a fixed window (createLiveChallenge
+    // loads a roster first and is far longer than the others), and not up to
+    // the next export (which took in the helpers between).
+    const block = topLevelDeclaration(functionsIndex, name);
     if (name === 'exports.swapChallengeDryRunRound') {
       assert.match(block, /liveChallengeQuestionPlanner\(mode\)\.swap\(\{ db, dryRun,/, `${name} must draw with the stored dry run`);
       return;
@@ -127,7 +124,10 @@ test('the choice is remembered on the room and on the dry run', () => {
   assert.match(roomWrite, /solverRaceFocus,\n    solverRaceDifficulty,/);
   assert.equal(normalizeModeConfig(getChallengeMode('standard'), { solverRaceFocus: 'linearEquation' }).solverRaceFocus, null);
   assert.equal(normalizeModeConfig(getChallengeMode('solverRace'), { solverRaceFocus: 'linearEquation' }).solverRaceFocus, 'linearEquation');
-  const dryRunWrite = functionsIndex.slice(functionsIndex.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)'), functionsIndex.indexOf('const rounds = await Promise.all', functionsIndex.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)')));
+  // Inside the dry-run callable that writes it, from the write to the callable's end.
+  const createDryRun = topLevelDeclaration(functionsIndex, 'exports.createChallengeDryRun');
+  const dryRunWrite = createDryRun.slice(createDryRun.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)'));
+  assert.ok(dryRunWrite.length < createDryRun.length, 'the dry-run write is in createChallengeDryRun');
   assert.match(dryRunWrite, /standardCode,\n    questionStyle,/);
   assert.match(dryRunWrite, /roundSeconds,\n    timingMode,\n    questionIds,/);
 });

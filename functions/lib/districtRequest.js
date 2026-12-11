@@ -41,7 +41,12 @@ const DISTRICT_FIELD = "district";
 let tenancy = null;
 let profiles = null;
 const loadTenancy = async () => {
-  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  if (!tenancy) {
+    tenancy = await import("../shared/districtTenancy.mjs");
+    // requestDistrict() reads the request this wrapper keeps. Every wrapper loads this before its
+    // handler runs, so inside any wrapped request requestDistrict() can find it.
+    tenancy.useRequestContextForDistrict(currentRequestIdentity);
+  }
   return tenancy;
 };
 const loadProfiles = async () => {
@@ -67,9 +72,14 @@ function withCallerDistrict(name, handler) {
   return async function callerDistrictHandler(request, ...rest) {
     let district = null;
     let unknownDistrict = false;
+    const loaded = await loadTenancy();
     if (request?.auth) {
       try {
-        district = (await loadTenancy()).callerDistrictId(request.auth);
+        // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
+        // With requestDistrictFromAccount off, or a label on the sign-in, nothing is read and
+        // the answer is callerDistrictId(request.auth), as before.
+        const accountRecord = await accountRecordFor(loaded, request.auth);
+        district = loaded.decideRequestDistrict(request.auth, { accountRecord });
       } catch {
         district = null;
         unknownDistrict = true;
@@ -77,6 +87,38 @@ function withCallerDistrict(name, handler) {
     }
     return runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
   };
+}
+
+/**
+ * The caller's own record, read only when requestDistrictFromAccount is on and
+ * the sign-in carries no label; undefined otherwise (no read at all). A record
+ * that does not exist is null. Kept for ACCOUNT_RECORD_CACHE_MS per sign-in.
+ */
+const ACCOUNT_RECORD_CACHE_MS = 60 * 1000;
+const accountRecords = new Map();
+let readAccountRecord = async (path) => {
+  const { getFirestore } = require("firebase-admin/firestore");
+  const snapshot = await getFirestore().doc(path).get();
+  return snapshot.exists ? snapshot.data() : null;
+};
+async function accountRecordFor(loaded, auth) {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  if (!loaded.districtTenancy().requestDistrictFromAccount || (claim !== undefined && claim !== null)) return undefined;
+  const path = loaded.accountRecordPathFor(auth);
+  if (!path) return null;
+  const kept = accountRecords.get(path);
+  if (kept && Date.now() < kept.expiresAt) return kept.record;
+  const record = await readAccountRecord(path);
+  accountRecords.set(path, { record, expiresAt: Date.now() + ACCOUNT_RECORD_CACHE_MS });
+  return record;
+}
+
+/** TESTS ONLY: read callers' own records with `reader(path)` (and forget what was kept) until the returned function is called. */
+function standInAccountRecordReaderForTest(reader) {
+  const original = readAccountRecord;
+  readAccountRecord = reader;
+  accountRecords.clear();
+  return () => { readAccountRecord = original; accountRecords.clear(); };
 }
 
 /** The `district` on a document snapshot (or anything with data()), or undefined. */
@@ -103,6 +145,7 @@ function withRecordDistrict(name, handler) {
     const isChange = data && typeof data === "object" && ("after" in data || "before" in data);
     const found = isChange ? (districtOn(data.after) ?? districtOn(data.before)) : districtOn(data);
     const district = found ?? (await loadProfiles()).resolveDistrictProfile().id;
+    await loadTenancy();
     return runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
   };
 }
@@ -129,6 +172,7 @@ function withEachDistrict(name, listDistricts, handler) {
   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
   return async function eachDistrictHandler(event, ...rest) {
     const districts = await list();
+    await loadTenancy();
     if (!Array.isArray(districts) || districts.some((id) => typeof id !== "string" || id === "")) {
       throw new Error(`${name}: the list of districts is not a list of district ids.`);
     }
@@ -154,7 +198,9 @@ function withEachDistrict(name, listDistricts, handler) {
 }
 
 module.exports = {
+  ACCOUNT_RECORD_CACHE_MS,
   currentDistrictRequest,
+  standInAccountRecordReaderForTest,
   withCallerDistrict,
   withEachDistrict,
   withRecordDistrict,

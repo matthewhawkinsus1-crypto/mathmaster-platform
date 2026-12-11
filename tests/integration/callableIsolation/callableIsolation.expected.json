@@ -9078,7 +9078,7 @@
     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",
-    "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; any teacher may call it (no ownership check)."
+    "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; the root administrator's since the owner approved it (2026-12-11; it was open to any teacher)."
   },
   "notYetDriven": {
     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",

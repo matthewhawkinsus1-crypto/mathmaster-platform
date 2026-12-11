@@ -2620,6 +2620,7 @@ service cloud.firestore {
     match /districts/{districtId} {
       allow read, write: if false;
       match /settings/{settingId} { allow read, write: if false; }
+      match /status/{statusId} { allow read, write: if false; }
     }
     // Full-audit actor metadata, question history and platform defect reports
     // are callable-only. /assignments is student-readable and must never carry

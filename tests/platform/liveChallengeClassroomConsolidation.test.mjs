@@ -98,7 +98,7 @@ test('authoritative total is exactly the sum of accepted receipts and ignores re
 
 test('teacher pacing changes are server-owned and closing is irreversible', () => {
   const server = functionsBackendSource();
-  const update = server.slice(server.indexOf('exports.updateLiveChallengePacing'), server.indexOf('exports.submitLiveChallengeResponse'));
+  const update = topLevelDeclaration(server, 'exports.updateLiveChallengePacing');
   assert.match(update, /requireOwnedChallenge/);
   assert.match(update, /roundClosingThreshold/);
   assert.match(update, /maybeCompressLiveChallengeRoundAfterThreshold/);

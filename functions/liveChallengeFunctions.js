@@ -6,6 +6,7 @@
 
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
+const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -827,7 +828,7 @@ const LIVE_CHALLENGE_CONFIG_ERRORS = new Set(["GraphFeatureRushConfigError", "In
 
 // Live lobby creation has exceeded 512 MiB for both Graph Feature Rush and
 // Systems of Equations Rush. Keep the headroom across Firebase deployments.
-exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
+exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("createLiveChallenge", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required for Live Challenge.");
@@ -1227,7 +1228,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     eligibleCount: aliasOrder.length,
     trimmed: actualRoundCount < requestedRoundCount,
   };
-});
+}));
 
 async function loadPrivateChallengePlayers(privateRef) {
   const snapshot = await privateRef.collection("players").get();
@@ -1286,7 +1287,7 @@ async function requireOwnedDryRun(db, request, dryRunId) {
   return { teacherEmail, ref, dryRun };
 }
 
-exports.createChallengeDryRun = onCall(async (request) => {
+exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
@@ -1357,9 +1358,9 @@ exports.createChallengeDryRun = onCall(async (request) => {
   })));
 
   return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
-});
+}));
 
-exports.swapChallengeDryRunRound = onCall(async (request) => {
+exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRunRound", async (request) => {
   const db = getFirestore();
   const roundIndex = Number(request.data?.roundIndex);
   if (!Number.isInteger(roundIndex) || roundIndex < 0) throw new HttpsError("invalid-argument", "roundIndex is required.");
@@ -1387,9 +1388,9 @@ exports.swapChallengeDryRunRound = onCall(async (request) => {
       roomId: ref.id, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
     }),
   };
-});
+}));
 
-exports.gradeChallengeDryRunResponse = onCall(async (request) => {
+exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallengeDryRunResponse", async (request) => {
   const db = getFirestore();
   const roundIndex = Number(request.data?.roundIndex);
   if (!Number.isInteger(roundIndex) || roundIndex < 0) throw new HttpsError("invalid-argument", "roundIndex is required.");
@@ -1438,14 +1439,14 @@ exports.gradeChallengeDryRunResponse = onCall(async (request) => {
     rank: null,
     dryRun: true,
   };
-});
+}));
 
-exports.discardChallengeDryRun = onCall(async (request) => {
+exports.discardChallengeDryRun = onCall(withCallerDistrict("discardChallengeDryRun", async (request) => {
   const db = getFirestore();
   const { ref } = await requireOwnedDryRun(db, request, request.data?.dryRunId);
   await ref.delete();
   return { discarded: true };
-});
+}));
 
 // ---------------------------------------------------------------------------
 // THE LIVE CHALLENGE LIFECYCLE ON THE SERVER.
@@ -2728,7 +2729,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
   return { roomId, status, roundCount: Number(room.roundCount) || 0 };
 }
 
-exports.joinLiveChallenge = onCall(async (request) => {
+exports.joinLiveChallenge = onCall(withCallerDistrict("joinLiveChallenge", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const { lifecycle, modes, accommodations, experience } = await liveChallengeEngine();
@@ -2839,7 +2840,7 @@ exports.joinLiveChallenge = onCall(async (request) => {
   });
 
   return { roomId, joined: true, playerKey: joined.playerKey, rejoined: joined.rejoined, timeMultiplier: joined.timeMultiplier };
-});
+}));
 
 /*
  * THE HOST'S HEARTBEAT. A console calibrates its clock every 30 s while its
@@ -2879,7 +2880,7 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
 
 // A deliberately tiny calibration endpoint. Calling it several times lets the
 // browser estimate offset/RTT without granting it any scoring authority.
-exports.calibrateLiveChallengeClock = onCall(async (request) => {
+exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveChallengeClock", async (request) => {
   const isTeacher = request.auth?.token?.role === "teacher";
   const studentId = isTeacher ? null : requireStudent(request).studentId;
   if (isTeacher) await requireTeacher(request);
@@ -2926,7 +2927,7 @@ exports.calibrateLiveChallengeClock = onCall(async (request) => {
     }
   }
   return { serverAt };
-});
+}));
 
 /*
  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
@@ -2944,7 +2945,7 @@ exports.calibrateLiveChallengeClock = onCall(async (request) => {
  * written in the finishing transaction) still knows who played under which
  * key, so the roster is read from it then.
  */
-exports.getLiveChallengeHostRoster = onCall(async (request) => {
+exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -2987,9 +2988,9 @@ exports.getLiveChallengeHostRoster = onCall(async (request) => {
         joined: player.joined === true,
       })),
   };
-});
+}));
 
-exports.startLiveChallenge = onCall(async (request) => {
+exports.startLiveChallenge = onCall(withCallerDistrict("startLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3042,7 +3043,7 @@ exports.startLiveChallenge = onCall(async (request) => {
     fields: { status: "running", updatedAt: FieldValue.serverTimestamp() },
   });
   return outcome.opened;
-});
+}));
 
 /*
  * CLOSE THE CURRENT ROUND WITHOUT OPENING THE NEXT ONE.
@@ -3054,7 +3055,7 @@ exports.startLiveChallenge = onCall(async (request) => {
  * Next Round button does close-and-open in one step through advance; this is
  * the seam a host that shows round results between rounds uses.
  */
-exports.closeLiveChallengeRound = onCall(async (request) => {
+exports.closeLiveChallengeRound = onCall(withCallerDistrict("closeLiveChallengeRound", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3062,7 +3063,7 @@ exports.closeLiveChallengeRound = onCall(async (request) => {
   return closeLiveChallengeRoundForRoom(db, {
     roomRef, expected: expectedRoundFromRequest(request.data, room), force: request.data?.force === true,
   });
-});
+}));
 
 /**
  * The close itself, for the host's command and for the server's own close of
@@ -3290,7 +3291,7 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   // every decision is re-checked in its command's transaction — only slower.
   maxInstances: 1,
   timeoutSeconds: 300,
-}, async (event) => {
+}, withEachDistrict("closeOverdueLiveChallengeRounds", undefined, async (event) => {
   // A run takes the rooms that were due by the time it was scheduled for
   // (a late run is no different); each room's decision uses the real now.
   const scheduledMs = Date.parse(event?.scheduleTime || "");
@@ -3301,9 +3302,9 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   });
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
-});
+}));
 
-exports.advanceLiveChallenge = onCall(async (request) => {
+exports.advanceLiveChallenge = onCall(withCallerDistrict("advanceLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3456,9 +3457,9 @@ exports.advanceLiveChallenge = onCall(async (request) => {
     return { roomId, status: lifecycle.SESSION_STATUS.FINISHED, roundCount: Number(room.roundCount) || 0 };
   }
   return outcome.opened;
-});
+}));
 
-exports.finishLiveChallenge = onCall(async (request) => {
+exports.finishLiveChallenge = onCall(withCallerDistrict("finishLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3467,9 +3468,9 @@ exports.finishLiveChallenge = onCall(async (request) => {
   return finalizeLiveChallengeMatch(db, {
     roomRef, room, command: lifecycle.LIFECYCLE_COMMAND.FINISH, status: lifecycle.SESSION_STATUS.FINISHED,
   });
-});
+}));
 
-exports.cancelLiveChallenge = onCall(async (request) => {
+exports.cancelLiveChallenge = onCall(withCallerDistrict("cancelLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3478,7 +3479,7 @@ exports.cancelLiveChallenge = onCall(async (request) => {
   return finalizeLiveChallengeMatch(db, {
     roomRef, room, command: lifecycle.LIFECYCLE_COMMAND.CANCEL, status: lifecycle.SESSION_STATUS.CANCELLED,
   });
-});
+}));
 
 /*
  * LIVE STANDINGS FOR THE CLASS: ONE SNAPSHOT, AT MOST ONCE A SECOND.
@@ -3563,13 +3564,13 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
   });
 }
 
-exports.publishLiveChallengeStandings = onCall(async (request) => {
+exports.publishLiveChallengeStandings = onCall(withCallerDistrict("publishLiveChallengeStandings", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
   const { roomRef, room } = await requireOwnedChallenge(db, request, roomId);
   return publishLiveStandingsSnapshot(db, { roomRef, room });
-});
+}));
 
 /*
  * THE END-OF-GAME RECAP (lib/liveChallengeRecap.js): a student's own rounds
@@ -3577,7 +3578,7 @@ exports.publishLiveChallengeStandings = onCall(async (request) => {
  * recognitions they earned — for a FINISHED match they were in, and nothing
  * about anyone else.
  */
-exports.getLiveChallengeMatchRecap = onCall(async (request) => {
+exports.getLiveChallengeMatchRecap = onCall(withCallerDistrict("getLiveChallengeMatchRecap", async (request) => {
   const { studentId } = requireStudent(request);
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId || roomId.length > 200 || roomId.includes("/")) throw new HttpsError("invalid-argument", "roomId is required.");
@@ -3586,7 +3587,7 @@ exports.getLiveChallengeMatchRecap = onCall(async (request) => {
     studentId,
     fail: (code, message) => new HttpsError(code, message),
   });
-});
+}));
 
 /*
  * A FINISHED ROOM'S FINAL STANDINGS, REBUILT FROM ITS MATCH RESULT IF MISSING.
@@ -3600,7 +3601,7 @@ exports.getLiveChallengeMatchRecap = onCall(async (request) => {
  * standings the podium and rewards use) and writes it once. Asking again
  * changes nothing.
  */
-exports.ensureLiveChallengeFinalStandings = onCall(async (request) => {
+exports.ensureLiveChallengeFinalStandings = onCall(withCallerDistrict("ensureLiveChallengeFinalStandings", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3652,7 +3653,7 @@ exports.ensureLiveChallengeFinalStandings = onCall(async (request) => {
     if (!summariesDone) writeLiveChallengeFinalSummaries(transaction, { districtStamp, engine, roomRef, standings: resultStandings, status: room.status });
     return written ? { ensured: true, repaired: true } : { ensured: false, reason: "unbuildable" };
   });
-});
+}));
 
 /**
  * The room's speed setting, which the scoring strategy applies natively.
@@ -3685,7 +3686,7 @@ async function liveChallengeSpeedInfluence(db, engine, roomId, room = {}) {
  * graded here from the server-held question before a productive milestone can
  * become an authoritative receipt; the browser never supplies depth or points.
  */
-exports.reportLiveChallengeProgress = onCall(async (request) => {
+exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChallengeProgress", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const challenge = await liveChallengeRules();
@@ -3852,7 +3853,7 @@ exports.reportLiveChallengeProgress = onCall(async (request) => {
   });
 
   return outcome;
-});
+}));
 
 async function maybeCompressLiveChallengeRoundAfterThreshold(db, { roomRef, roundIndex, roundVersion }) {
   const challenge = await liveChallengeRules();
@@ -3925,7 +3926,7 @@ async function maybeCompressLiveChallengeRoundAfterThreshold(db, { roomRef, roun
   return { compressed, answeredCount, joinedCount, thresholdCount };
 }
 
-exports.updateLiveChallengePacing = onCall(async (request) => {
+exports.updateLiveChallengePacing = onCall(withCallerDistrict("updateLiveChallengePacing", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3947,7 +3948,7 @@ exports.updateLiveChallengePacing = onCall(async (request) => {
     });
   }
   return { roomId, roundClosingThreshold };
-});
+}));
 
 // A device's answer id: the alphabet of a UUID, never a server receipt key.
 const LIVE_CHALLENGE_SUBMISSION_ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -3971,7 +3972,7 @@ const liveChallengeArrivalRefusal = (arrival) => new HttpsError(
 // (the question was deleted mid-game); the student is told what happens next.
 const LIVE_CHALLENGE_QUESTION_UNAVAILABLE = "This round's question could not be checked, so answers to it are not counted. Your teacher can move on to the next round.";
 
-exports.submitLiveChallengeResponse = onCall(async (request) => {
+exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChallengeResponse", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4300,7 +4301,7 @@ exports.submitLiveChallengeResponse = onCall(async (request) => {
     serverConfirmed: true,
     duplicate: false,
   };
-});
+}));
 
 
 // ---------------------------------------------------------------------------
@@ -4423,7 +4424,7 @@ function graphFeatureRushIssuer({ questions, rushState, studentId, roundIndex })
   };
 }
 
-exports.getGraphFeatureRushRound = onCall(async (request) => {
+exports.getGraphFeatureRushRound = onCall(withCallerDistrict("getGraphFeatureRushRound", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const roomId = String(request.data?.roomId || "").trim();
@@ -4457,9 +4458,9 @@ exports.getGraphFeatureRushRound = onCall(async (request) => {
   // `poolSize` is where the round's graphs end; `joined` tells a device whose
   // join is still on its way to ask again rather than to give up.
   return { roomId, roundIndex, roundOpen, joined, poolSize, state, questions };
-});
+}));
 
-exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
+exports.submitGraphFeatureRushAttempts = onCall(withCallerDistrict("submitGraphFeatureRushAttempts", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4564,9 +4565,9 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
   const { paceRefused, ...reply } = outcome;
   if (paceRefused > 0) logger.warn("liveChallenge.rush.paceRefused", { roomId, roundIndex, refused: paceRefused });
   return { roomId, roundIndex, ...reply };
-});
+}));
 
-exports.previewGraphFeatureRush = onCall(async (request) => {
+exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeatureRush", async (request) => {
   await requireTeacher(request);
   const { generator, config } = await graphFeatureRushRules();
   let normalized;
@@ -4584,9 +4585,9 @@ exports.previewGraphFeatureRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
-exports.previewInequalityRush = onCall(async (request) => {
+exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush", async (request) => {
   await requireTeacher(request);
   const { generator } = await inequalityRushRules();
   let normalized;
@@ -4603,9 +4604,9 @@ exports.previewInequalityRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
-exports.previewSystemsRush = onCall(async (request) => {
+exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", async (request) => {
   await requireTeacher(request);
   const { rules, generator } = await systemsRushRules();
   let normalized;
@@ -4622,7 +4623,7 @@ exports.previewSystemsRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
 // ---------------------------------------------------------------------------
 // GRAPH THE LINE (docs/architecture/graph-the-line.md)
@@ -4732,7 +4733,7 @@ function lineGraphIssuer({ modules, lineState, config, studentId, roundIndex }) 
   };
 }
 
-exports.getLineGraphRound = onCall(async (request) => {
+exports.getLineGraphRound = onCall(withCallerDistrict("getLineGraphRound", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const roomId = String(request.data?.roomId || "").trim();
@@ -4770,9 +4771,9 @@ exports.getLineGraphRound = onCall(async (request) => {
   // them, here (liveChallengeAccommodations.planTurnsOnSlopeHelper).
   const slopeHelper = config.slopeHelper === true || player.lineSlopeHelper === true;
   return { roomId, roundIndex, roundOpen, joined, poolSize, state, questions, slopeHelper };
-});
+}));
 
-exports.submitLineGraphAttempts = onCall(async (request) => {
+exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAttempts", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4890,9 +4891,9 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
     };
   });
   return { roomId, roundIndex, ...outcome };
-});
+}));
 
-exports.previewLineGraph = onCall(async (request) => {
+exports.previewLineGraph = onCall(withCallerDistrict("previewLineGraph", async (request) => {
   await requireTeacher(request);
   const { generator, config: configRules, rules } = await lineGraphModules();
   const format = String(request.data?.format || "");
@@ -4918,13 +4919,13 @@ exports.previewLineGraph = onCall(async (request) => {
     config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
 
 exports.retryLiveChallengeAchievementJobs = onSchedule({
   schedule: "every 15 minutes",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("retryLiveChallengeAchievementJobs", undefined, async () => {
   const db = getFirestore();
   const rewards = await liveChallengeClassPoints();
 
@@ -5019,4 +5020,4 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       });
     }
   }
-});
+}));

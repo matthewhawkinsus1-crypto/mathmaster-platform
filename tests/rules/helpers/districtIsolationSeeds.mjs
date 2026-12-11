@@ -381,6 +381,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   // ---- a district's own record ----
   districts: generic(SERVER_ONLY),
   'districts/settings': generic(SERVER_ONLY),
+  'districts/status': generic(SERVER_ONLY),
 
   // ---- the rest: server only, or no match at all ----
   activePathLocks: generic(SERVER_ONLY),

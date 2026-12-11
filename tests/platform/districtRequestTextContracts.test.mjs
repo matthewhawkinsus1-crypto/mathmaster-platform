@@ -13,7 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import {
   districtRequestRanges, functionsBackendPaths, functionsBackendSource, functionsBackendSourceAsWritten, functionsDeclaration,
-  topLevelDeclaration, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
+  topLevelDeclaration, topLevelDeclarationsBetween, withoutDistrictRequest, withoutDistrictStamp, withoutDistrictWiring,
 } from './helpers/functionsBackendSource.mjs';
 
 const functionsDir = new URL('../../functions/', import.meta.url);
@@ -120,4 +120,32 @@ test('a contract reads each wrapped function as it was before the wrapper: its o
     }
   }
   assert.ok(seen >= 100, `wrapped functions read: ${seen}`);
+});
+
+test('a block of declarations is read by name, each ending where its statement ends', () => {
+  const text = [
+    'const A = Object.freeze({',
+    '  a: 1,',
+    '});',
+    '',
+    '// between: belongs to neither',
+    '/**',
+    ' * Doc.',
+    ' */',
+    'async function b(db) {',
+    '  return db;',
+    '}',
+    '',
+    'exports.c = onCall(withCallerDistrict("c", async (request) => {',
+    '  return b(request);',
+    '}));',
+    '',
+    'exports.d = onCall(async () => 1);',
+  ].join('\n');
+  const block = topLevelDeclarationsBetween(text, 'A', 'exports.c');
+  assert.deepEqual(block.map(({ name }) => name), ['A', 'function b', 'exports.c']);
+  assert.deepEqual(block.map(({ text: piece }) => piece.split('\n').length), [3, 3, 3]);
+  assert.equal(block[2].text, 'exports.c = onCall(withCallerDistrict("c", async (request) => {\n  return b(request);\n}));');
+  assert.throws(() => topLevelDeclarationsBetween(text, 'exports.c', 'A'), /no top-level A after exports\.c/);
+  assert.throws(() => topLevelDeclarationsBetween(text, 'missing', 'A'), /no top-level missing/);
 });

@@ -79,8 +79,14 @@ const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toIS
 
 test('two stamped districts: one is exported and purged; the other and the platform are left exactly as they were', async () => {
   await clearDatabase();
-  const north = testDistrictFixture({ district: 'north-test', students: 3, values });
-  const south = testDistrictFixture({ district: 'south-test', students: 2, values });
+  // Each district's own copies of the platform's status documents (districts/{id}/status/{name}, the settings copy
+  // tool's place): exported and deleted with their district, the other district's left alone.
+  const statusCopies = (district) => ({
+    [`districts/${district}/status/familyMessaging`]: { mode: 'off', testDistrictIds: [] },
+    [`districts/${district}/status/teamsNotices`]: { mode: 'off' },
+  });
+  const north = { ...testDistrictFixture({ district: 'north-test', students: 3, values }), ...statusCopies('north-test') };
+  const south = { ...testDistrictFixture({ district: 'south-test', students: 2, values }), ...statusCopies('south-test') };
   const platform = platformFixture({ values });
   await seedEmulator(db, { ...north, ...south, ...platform }, { project: PROJECT });
   const seeded = await everything();
@@ -115,6 +121,10 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.ok(records[`grades/north-test-stu-1/${UNLISTED_SUBCOLLECTION}/u-1`]);
   assert.match(manifest.warnings.join('\n'), new RegExp(`"grades/${UNLISTED_SUBCOLLECTION}" is a subcollection the tenancy inventory does not list`));
   assert.ok(records['grades/north-test-stu-1/ccmrProgress/tsia2']);
+  // The district's status copies are its own, by their place: taken without a word.
+  assert.ok(records['districts/north-test/status/familyMessaging'] && records['districts/north-test/status/teamsNotices']);
+  assert.ok(!records['districts/south-test/status/familyMessaging']);
+  assert.doesNotMatch(manifest.warnings.join('\n'), /districts\/status/);
   assert.doesNotMatch(manifest.warnings.join('\n'), /grades\/ccmrProgress/);
   // The same database gives the same bytes.
   const again = newDirectory('export');
@@ -164,6 +174,10 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.deepEqual(Object.keys(after).sort(), [...Object.keys(othersBefore), ...kept].sort());
   Object.keys(othersBefore).forEach((place) => assert.deepEqual(after[place], othersBefore[place], place));
   kept.forEach((place) => assert.deepEqual(after[place], beforePurge[place], place));
+  // The status copies went with the district; the other district's are as they were.
+  assert.equal(after['districts/north-test/status/familyMessaging'], undefined);
+  assert.equal(after['districts/north-test/status/teamsNotices'], undefined);
+  assert.deepEqual(after['districts/south-test/status/teamsNotices'], { mode: 'off' });
   // No trace of the district is left under a record that was deleted.
   for (const place of ['grades/north-test-stu-1', 'liveChallengeRooms/north-test-room-1', 'studentAccountMerges/north-test-merge-gone']) {
     assert.deepEqual((await db.doc(place).listCollections()).map((collection) => collection.id), [], place);

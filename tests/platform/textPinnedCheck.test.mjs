@@ -4,7 +4,9 @@
 // and five tests: one sound (with a search meant to find nothing, the first half
 // of an `a || b`), one whose cut runs on past the wrapped function, one whose
 // search for the wrapped function finds nothing only because of the wrapper,
-// one that fails, and one that only imports from functions/.
+// one that fails, and one that only imports from functions/; and a second
+// codebase (functions-path-admin) read by one test through a fixed window that
+// runs past its first callable.
 // See docs/plans/2026-12-10-text-pinned-tests-audit.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,6 +21,7 @@ import { testsThatMayReadBackend } from '../../scripts/lib/textPinnedRun.mjs';
 const FIXTURE = path.resolve('tests/platform/fixtures/textPinnedCheck');
 const SOUND = ['tests/good.test.mjs', 'tests/swallow.test.mjs', 'tests/unmatched.test.mjs'];
 const SWALLOW = 'swallow tests/swallow.test.mjs wrappedOne';
+const ADMIN_WINDOW = 'swallow tests/adminWindow.test.mjs firstAdminCallable';
 const UNMATCHED = 'unmatched tests/unmatched.test.mjs wrappedOne /exports\\.wrappedOne = onCall\\(async \\(request\\) => \\{\\s*await requireTeacher\\(request\\);/';
 const UNMATCHED_TEXT = 'unmatched tests/unmatched.test.mjs wrappedOne exports.wrappedOne = onCall(async (request) => {';
 
@@ -118,7 +121,8 @@ test('the baseline may only go down: a new finding or an unmeasured test fails; 
 
 test('the tests it runs: every test that may read backend text, none under a fixtures folder', () => {
   // tests/importsOnly.test.mjs imports a module under functions/ and reads no text of it: not run.
-  assert.deepEqual(testsThatMayReadBackend(FIXTURE), ['tests/fails.test.mjs', 'tests/good.test.mjs', 'tests/swallow.test.mjs', 'tests/unmatched.test.mjs']);
+  assert.deepEqual(testsThatMayReadBackend(FIXTURE), ['tests/adminWindow.test.mjs', 'tests/fails.test.mjs', 'tests/good.test.mjs', 'tests/swallow.test.mjs', 'tests/unmatched.test.mjs']);
+  assert.ok(testsThatMayReadBackend(path.resolve('.')).includes('tests/platform/pathAdminCodebaseIsolation.test.mjs'), 'a test that reads functions-path-admin/ is run');
   const here = testsThatMayReadBackend(path.resolve('.'));
   assert.ok(here.includes('tests/platform/rewardsWiring.test.mjs'));
   assert.ok(here.includes('tests/platform/rolePolicy.test.mjs'));
@@ -132,8 +136,16 @@ test('on the fixtures: the sound test gives nothing; the cut that runs on, the s
   const { status, report } = checkJson('--baseline', path.join(scratch(), 'none.json'));
   assert.equal(status, 1);
   assert.equal(report.wrapped, 2);
-  assert.deepEqual(report.findings.map((finding) => finding.key), [SWALLOW, UNMATCHED, UNMATCHED_TEXT, 'unmeasured tests/fails.test.mjs']);
+  assert.deepEqual(report.findings.map((finding) => finding.key), [ADMIN_WINDOW, SWALLOW, UNMATCHED, UNMATCHED_TEXT, 'unmeasured tests/fails.test.mjs']);
   assert.equal(report.findings.some((finding) => finding.test === 'tests/good.test.mjs'), false);
+});
+
+test('the backend is both codebases unless --backend says otherwise', () => {
+  const only = ['--only', 'tests/adminWindow.test.mjs,tests/swallow.test.mjs', '--baseline', path.join(scratch(), 'none.json')];
+  assert.deepEqual(checkJson(...only).report.findings.map((finding) => finding.key), [ADMIN_WINDOW, SWALLOW]);
+  assert.deepEqual(checkJson(...only, '--backend', 'functions').report.findings.map((finding) => finding.key), [SWALLOW]);
+  assert.deepEqual(checkJson(...only, '--backend', 'functions-path-admin').report.findings.map((finding) => finding.key), [ADMIN_WINDOW]);
+  assert.equal(check(...only, '--backend', ',').status, 2, 'no folder named: a usage error');
 });
 
 test('with a baseline: held findings pass, a finding gone is reported, a new one fails, and writing it may only go down', () => {

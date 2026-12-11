@@ -60,6 +60,22 @@ export const DISTRICT_TENANCY = Object.freeze({
   issueDistrictClaim: false,
   /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
   claimRequired: false,
+  /**
+   * Which district a request is in, decided once per request by the request
+   * wrapper (functions/lib/districtRequest.js) and asked by requestDistrict():
+   * a sign-in with no label is read from the account's own record (a
+   * teacher's staff record, a student's roster record), and a trigger or a
+   * job is in the district of its record or run. Off: requestDistrict(auth)
+   * is callerDistrictId(auth), exactly, and the wrapper reads nothing
+   * (docs/plans/2026-12-11-callers-district-design.md, rules 2 to 4).
+   */
+  requestDistrictFromAccount: false,
+  /**
+   * A district is known when its record is active, as well as when it is in
+   * the checked-in list (the design's "known"). Off: only the list. Consulted
+   * from the design's piece 5; until then it changes nothing.
+   */
+  knownDistrictsFromRecords: false,
 });
 
 export class DistrictTenancyError extends Error {
@@ -221,6 +237,63 @@ export const stampDistrict = (place, record, districtId) => {
     throw new DistrictTenancyError('permission-denied', 'That record belongs to another district.');
   }
   return { ...record, [DISTRICT_FIELD]: districtId };
+};
+
+/**
+ * WHICH DISTRICT THE REQUEST NOW RUNNING IS IN
+ * (docs/plans/2026-12-11-callers-district-design.md, option B).
+ *
+ * The request wrapper decides once, at the start of each request, and keeps
+ * the answer with the request; this asks for it. `auth` is the caller's
+ * sign-in when the asker has it, or nothing.
+ *
+ * Switch `requestDistrictFromAccount` off (as shipped): callerDistrictId(auth),
+ * exactly, wherever it is asked. On: inside a request the wrapper decided,
+ * that request's district (a sign-in whose district could not be worked out
+ * is refused here, as callerDistrictId refuses it); outside any request (a
+ * function not yet wrapped, a script), callerDistrictId(auth), which refuses
+ * a caller with no label once `claimRequired` is on.
+ */
+let requestContext = () => null;
+
+/** Where requestDistrict finds the request now running: { district, unknownDistrict } or null. Set by functions/lib/districtStamp.js. */
+export const useRequestContextForDistrict = (provider) => {
+  requestContext = typeof provider === 'function' ? provider : () => null;
+};
+
+export const requestDistrict = (auth = null) => {
+  if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+  const current = requestContext();
+  if (!current) return callerDistrictId(auth);
+  if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  if (isText(current.district)) return current.district;
+  // A request with no district of its own (a callable before sign-in): as today.
+  return callerDistrictId(auth);
+};
+
+/**
+ * What the request wrapper decides for a callable, once. `accountRecord` is
+ * the caller's own record when the wrapper read one (only with the switch on
+ * and no label), or undefined. Switch off, or a label present:
+ * callerDistrictId(auth), exactly. A label always wins over the record.
+ */
+export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  if (claim !== undefined && claim !== null) return callerDistrictId(auth);
+  if (!districtTenancy().requestDistrictFromAccount || accountRecord === undefined) return callerDistrictId(auth);
+  return accountDistrictId(accountRecord);
+};
+
+/**
+ * Where a signed-in caller's own record is, for decideRequestDistrict: a
+ * teacher's staff record by email, a student's roster record by the id in
+ * the sign-in. null when there is none to read (no sign-in, another role).
+ */
+export const accountRecordPathFor = (auth = null) => {
+  const token = auth?.token ?? {};
+  if (token.role === 'teacher' && isText(token.email)) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+  if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
+  return null;
 };
 
 /** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(ref, record))`. */
