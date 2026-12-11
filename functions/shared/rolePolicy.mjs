@@ -125,6 +125,13 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   // teacher and feature checks); they were missing from this list.
   'setFamilyMessagingMode',
   'setTeamsNoticeSwitch',
+  // The Path release control plane, a codebase of its own
+  // (functions-path-admin/index.js): each of its callables refuses all but the
+  // administrator (lib/authorization.js, through authorizeRootAdmin).
+  'getCoursePathReleaseStatusV2',
+  'publishCoursePathReleaseV2',
+  'resumeCoursePathReleaseV2',
+  'getCoursePathReleaseJobV2',
 ]);
 
 export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(operation);

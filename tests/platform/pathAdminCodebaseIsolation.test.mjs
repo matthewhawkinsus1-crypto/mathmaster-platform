@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 import { syncPathAdminRuntime, vendorDrift, vendoredFilePairs } from '../../scripts/sync-path-admin-runtime.mjs';
-import { authorizeRootAdmin, ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { ADMIN_ONLY_OPERATIONS, authorizeRootAdmin, ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
@@ -116,17 +116,89 @@ test('path-admin defines only new V2 names, so it can take nothing from the defa
     .forEach((name) => assert.equal(defaultExports.has(name), true, `${name} must not be removed`));
 });
 
-test('every path-admin callable is gated on the root administrator', () => {
-  const handlers = entrySource.split(/^exports\./m).slice(1);
-  assert.equal(handlers.length, 4);
-  handlers.forEach((handler) => {
-    const name = handler.slice(0, handler.indexOf(' '));
-    assert.match(handler, /authorization\(\)\.requireRootAdmin\(request\)/, `${name} must require the root administrator`);
+// Each callable, RUN: it refuses everyone but the root administrator before it
+// reads or calls anything, and lets the administrator through. What a handler
+// reaches (the release engine, its store, the database) is stood in for by a
+// recorder that notes every property read and call, so a gate that is missing,
+// commented out, not awaited, placed after a read, or that refuses no one is
+// seen by what it did, not by how its text reads.
+const PATH_ADMIN_CALLABLES = ['getCoursePathReleaseJobV2', 'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2'];
+const loadPathAdminWithRecorders = () => {
+  const touched = [];
+  const recorder = (label) => new Proxy(function recorded() {}, {
+    get: (target, key) => {
+      if (key === 'then') return undefined;
+      touched.push(`${label}.${String(key)}`);
+      return recorder(`${label}.${String(key)}`);
+    },
+    apply: () => {
+      touched.push(`${label}()`);
+      return recorder(`${label}()`);
+    },
   });
+  const entry = require.resolve('../../functions-path-admin/index.js');
+  const standIns = {
+    './lib/releaseService': recorder('releaseService'),
+    './lib/releaseStore': recorder('releaseStore'),
+    'firebase-admin/firestore': { getFirestore: () => { touched.push('getFirestore()'); return recorder('db'); } },
+  };
+  const saved = new Map();
+  for (const [request, exported] of Object.entries(standIns)) {
+    const file = require.resolve(request, { paths: [path.dirname(entry)] });
+    saved.set(file, require.cache[file]);
+    require.cache[file] = { id: file, filename: file, loaded: true, exports: exported };
+  }
+  saved.set(entry, require.cache[entry]);
+  delete require.cache[entry];
+  const callables = require(entry);
+  const restore = () => {
+    for (const [file, module] of saved) {
+      if (module) require.cache[file] = module;
+      else delete require.cache[file];
+    }
+  };
+  return { callables, touched, restore };
+};
 
+test('every path-admin callable refuses everyone but the root administrator, before it reads anything, and lets the administrator through', async () => {
+  const { callables, touched, restore } = loadPathAdminWithRecorders();
+  try {
+    assert.deepEqual(Object.keys(callables).sort(), PATH_ADMIN_CALLABLES);
+    // One list of what only the administrator may do, across both codebases.
+    PATH_ADMIN_CALLABLES.forEach((name) => assert.ok(ADMIN_ONLY_OPERATIONS.includes(name), `${name} is in ADMIN_ONLY_OPERATIONS`));
+
+    const signedIn = (token) => ({ auth: { uid: 'uid', token } });
+    const refused = {
+      'signed out': [{ auth: null }, 'unauthenticated'],
+      student: [signedIn({ role: 'student', studentId: '1500102' }), 'permission-denied'],
+      teacher: [signedIn({ role: 'teacher', email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
+      'an administrator who is not the root administrator': [signedIn({ role: 'teacher', admin: true, email: 'teacher@desotoisd.org', email_verified: true }), 'permission-denied'],
+      "the root administrator's address, unverified": [signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: false }), 'permission-denied'],
+    };
+    const data = { jobId: 'job-1', chunkSize: 10, browserManifest: { releaseId: 'r1', contentHash: 'h1' } };
+    for (const name of PATH_ADMIN_CALLABLES) {
+      for (const [who, [caller, code]] of Object.entries(refused)) {
+        touched.length = 0;
+        // eslint-disable-next-line no-await-in-loop
+        await assert.rejects(callables[name].run({ ...caller, data }), (error) => error.code === code, `${name} refuses ${who} (${code})`);
+        assert.deepEqual(touched, [], `${name} reads and calls nothing before it refuses ${who}`);
+      }
+
+      // The root administrator gets through to the release engine or its store.
+      touched.length = 0;
+      const admin = signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true });
+      // eslint-disable-next-line no-await-in-loop
+      const outcome = await callables[name].run({ ...admin, data }).then(() => null, (error) => error);
+      assert.ok(!['unauthenticated', 'permission-denied'].includes(outcome?.code), `${name} lets the root administrator through`);
+      assert.ok(touched.length > 0, `${name} reaches the release engine or its store for the root administrator`);
+    }
+  } finally {
+    restore();
+  }
+
+  // The gate is the shared decision function the mature backend uses, not a
+  // second copy of the rule.
   const authorizationSource = read('functions-path-admin/lib/authorization.js');
-  // The same shared decision function the mature backend uses, not a second
-  // copy of the rule.
   assert.match(authorizationSource, /rolePolicy\.authorizeRootAdmin\(auth, \{ rootAdminEmail: ROOT_ADMIN_EMAIL \}\)/);
   assert.match(authorizationSource, /shared\/rolePolicyIdentity\.cjs/);
   assert.match(authorizationSource, /token\.email_verified === false/);

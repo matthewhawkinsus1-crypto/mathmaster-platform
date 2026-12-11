@@ -311,6 +311,35 @@ The emulator tests under `tests/integration/pathRelease` may catch P10. They can
    It caught all ten mutations above. A finished version should add the administrator's case: the gate lets the administrator through, so a gate that refuses everyone fails it. It should also assert the four exported names against the list. It replaces the split-and-pattern gate test in `pathAdminCodebaseIsolation.test.mjs`; the isolation and exports tests there stay.
 4. **The same assertion for `functions/`.** The export lane's harness (`districtWrappedAccounts` and its siblings) already runs each wrapped callable as a non-administrator. Adding "touched nothing before refusing" to it closes the order gap shown by `saveClass` above.
 
+### Done (2026-12-11, on the spine's `e8a51b191`)
+
+The lead assigned proposals 1 to 3 to this lane. Nothing under `functions-path-admin/` changed.
+
+1. The four names are in `ADMIN_ONLY_OPERATIONS` (`functions/shared/rolePolicy.mjs`). The list now holds 36: 32 in `functions/` and 4 in `functions-path-admin`.
+2. rolePolicy's scan also reads `functions-path-admin/index.js`. For each `exports.<name> = onCall(` it takes the callable's own declaration (`topLevelDeclaration` over `executableSource`), asks for `await authorization().requireRootAdmin(request)`, and asks for the name in the list. **The floor is 36 across both codebases** (32 found in `functions/`, plus every callable of `functions-path-admin`, at least 4).
+3. `pathAdminCodebaseIsolation.test.mjs`'s split-and-pattern gate test is replaced by a behaviour test. It loads the entry with the release engine, its store and the database replaced by recorders, and runs each callable with `.run()`. Five callers must be refused with nothing touched first:
+   - signed out (`unauthenticated`);
+   - a student;
+   - a teacher;
+   - an administrator who is not the root administrator;
+   - the root administrator's address, unverified (each `permission-denied`).
+
+   The root administrator must get through to the release engine or its store. The four exported names are asserted against the list. The check that the gate is the shared `authorizeRootAdmin` stays.
+
+**Mutations, against the two tests:** each red.
+- P1–P4: the gate removed from each callable.
+- P5: commented out.
+- P6: not awaited.
+- P7: after the reads.
+- P8: in an unused helper.
+- P9: reads before the gate.
+- P10: an authorization that refuses no one.
+- Two more:
+  - an authorization that refuses everyone, the administrator included (the behaviour test);
+  - a name taken out of the list (both tests).
+
+The tests pass in a checkout without `vendor/`, as a clean one is.
+
 ### The standing check covers it
 
 `scripts/check-text-pinned-tests.mjs` now takes `--backend <dir,…>`, defaulting to `functions,functions-path-admin`:
