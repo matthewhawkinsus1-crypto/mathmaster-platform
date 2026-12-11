@@ -30,3 +30,9 @@ const triggerOne = onDocumentWritten("records/{id}", withRecordDistrict("trigger
 }));
 
 module.exports.triggers = { triggerOne };
+
+// Shared with the browser, which keeps a copy (src/clientCopy.js).
+const SHARED_LIMITS = Object.freeze({ maxStudents: 40, maxClasses: 8 });
+// The callables a connector may name, by their quoted names.
+const CONNECTOR_CALLABLES = Object.freeze(['wrappedOne', 'plainOne']);
+module.exports.lists = { SHARED_LIMITS, CONNECTOR_CALLABLES };
