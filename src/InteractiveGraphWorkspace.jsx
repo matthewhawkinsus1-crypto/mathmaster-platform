@@ -1758,9 +1758,16 @@ export default function InteractiveGraphWorkspace({
               </clipPath>
             </defs>
             <rect data-mm-intentional-light="graph paper: its grid, axes and canvas overlay share a fixed light drawing palette" x={PADDING} y={PADDING} width={innerWidth} height={innerHeight} fill="#fff" stroke={(draggingTaskId || draggingMarkerType) && dropCandidate ? POINT_GUIDE_COLOR : '#cfd4da'} strokeWidth={(draggingTaskId || draggingMarkerType) && dropCandidate ? 4 : 1} data-mm-plane-part="paper" />
-            {xTicks.map((tick) => { const x = toScreenX(tick); return <g key={`x-${tick}`}><line x1={x} y1={PADDING} x2={x} y2={HEIGHT - PADDING} stroke="#eceff1" data-mm-plane-part="grid" /><text x={x} y={axisX + 20} textAnchor="middle" fontSize="12" fill="#5f6368">{tick}</text></g>; })}
-            {yTicks.map((tick) => { const y = toScreenY(tick); return <g key={`y-${tick}`}><line x1={PADDING} y1={y} x2={WIDTH - PADDING} y2={y} stroke="#eceff1" data-mm-plane-part="grid" />{tick !== 0 && <text x={axisY - 9} y={y + 4} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>}</g>; })}
+            {xTicks.map((tick) => { const x = toScreenX(tick); return <line key={`x-${tick}`} x1={x} y1={PADDING} x2={x} y2={HEIGHT - PADDING} stroke="#eceff1" data-mm-plane-part="grid" />; })}
+            {yTicks.map((tick) => { const y = toScreenY(tick); return <line key={`y-${tick}`} x1={PADDING} y1={y} x2={WIDTH - PADDING} y2={y} stroke="#eceff1" data-mm-plane-part="grid" />; })}
             <line x1={PADDING} y1={axisX} x2={WIDTH - PADDING} y2={axisX} stroke="#5f6368" strokeWidth="2" data-mm-plane-part="axis" /><line x1={axisY} y1={PADDING} x2={axisY} y2={HEIGHT - PADDING} stroke="#5f6368" strokeWidth="2" data-mm-plane-part="axis" />
+            {/* The axes' numbers after the axes, so no axis is drawn through one (WCAG 1.4.3, 2026-12-11). The
+                x axis's "0" sits where the axes cross, below the x axis and just left of the y axis, the corner
+                of the origin itself, as the shared plane draws it; the y axis has no "0" of its own. */}
+            {xTicks.map((tick) => (tick === 0
+              ? <text key={`xn-${tick}`} x={axisY - 6} y={axisX + 20} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>
+              : <text key={`xn-${tick}`} x={toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="#5f6368">{tick}</text>))}
+            {yTicks.filter((tick) => tick !== 0).map((tick) => <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>)}
             <g clipPath={`url(#${clipId})`}>
             {stage === 'analysis' && inverseReflectionEnabled && inverseReflection?.showReferenceLine !== false && reflectionLineMax > reflectionLineMin && (
               <g pointerEvents="none">
