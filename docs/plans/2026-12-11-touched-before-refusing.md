@@ -64,6 +64,19 @@ What changed for callers who are refused anyway (nothing else changed): a signed
 
 The existence leak is closed. `tests/integration/callableBoundaries/refusedBeforeReading.test.mjs` calls all eight, signed out and as a student, with an assignment id that exists and one that does not. The answer is the same refusal, word for word, and nothing is written.
 
+### A ninth that already checked first: storeLessonNotesPdf
+
+The switches lane's ledger found it, on 2026-12-11. In `functions/classroomFunctions.js`, `storeLessonNotesPdf` has had `requireTeacher` as its first statement since 696841cb. That is before its input checks and before the assignment read; whose assignment it is gets checked after the read. The isolation baseline does not drive it, because its success writes to Cloud Storage. So `refusedBeforeReading.test.mjs` holds it with the eight.
+
+That test now also counts what each refused call touched, with `touchCounter.mjs`. All nine come out the same:
+
+| callable | module | signed out | student | existing id and missing id |
+|---|---|---|---|---|
+| storeLessonNotesPdf | classroomFunctions.js | refused (unauthenticated), 0 reads, 0 writes, 0 Auth calls | refused (permission-denied), 0 reads, 0 writes, 0 Auth calls | the same refusal |
+| the eight above | authoringFunctions.js, testCycleFunctions.js | refused (unauthenticated), 0 reads, 0 writes, 0 Auth calls | refused (permission-denied), 0 reads, 0 writes, 0 Auth calls | the same refusal |
+
+Mutation: moving storeLessonNotesPdf's check below the assignment read turns its row red.
+
 ## What it found (before the fix)
 
 - **No refused call wrote anything before refusing.** That holds for any caller and any callable.

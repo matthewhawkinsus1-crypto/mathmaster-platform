@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { executableSource } from './helpers/sourceContract.mjs';
+import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 const region = (source, from, to) => {
@@ -37,7 +38,8 @@ test('View as student forwards both the Late Pass step and the report card', () 
   const call = region(asStudent, 'getMyTeamsGrades({', '});');
   assert.match(call, /\breportCardDoc,/);
   assert.match(call, /\blatePassSteps,/);
-  const callable = region(read('functions/gradingFunctions.js'), 'exports.getStudentTeamsGrades', '\n});\n');
+  // The callable's whole declaration, wrapped or not (a cut to the next "});" ran on past it once wrapped).
+  const callable = topLevelDeclaration(read('functions/gradingFunctions.js'), 'exports.getStudentTeamsGrades');
   assert.match(callable, /reportCardDoc: teamsReportCardDoc/);
   assert.match(callable, /latePassSteps: await myTeamsLatePassSteps\(db\)/);
 });
@@ -46,7 +48,7 @@ test('the Outlook: passes and the report card both reach it, and the long-game c
   const list = region(read('functions/lib/classTeamsOutlook.js'), 'async function getClassTeamsOutlook', '\n}\n');
   assert.match(list, /reportCardDoc = null, passes = null \}\)/);
   assert.match(list, /return withLongGameColumns\(plan\.finish\(caps, \{ passes: decided \}\), /);
-  const callable = region(read('functions/gradingFunctions.js'), 'exports.getClassTeamsOutlook', '\n});\n');
+  const callable = topLevelDeclaration(read('functions/gradingFunctions.js'), 'exports.getClassTeamsOutlook');
   assert.match(callable, /reportCardDoc: teamsReportCardDoc/);
   assert.match(callable, /passes: await myTeamsClassPasses\(db\)/);
 });

@@ -2,8 +2,9 @@
 
 This is the listing the owner approved on 11 December (item 2 of the student review page): for each of the 16 question
 types the contrast review flagged, whether a number on its graph is really crossed by a line, which part of
-MathMaster draws it, and the smallest fix. **Nothing on any graph has been changed.** Each fix comes back to the owner
-as a before-and-after picture before it is made.
+MathMaster draws it, and the smallest fix. Each fix came back to the owner as a before-and-after picture
+([the graph fixes page](../owner-review-2026-12-11-graphs/index.md)); A, B and C were approved on 11 December at
+12:28 UTC and are made on the accessibility work branch. (Written before then: "Nothing on any graph has been changed.")
 
 ## How it was measured
 

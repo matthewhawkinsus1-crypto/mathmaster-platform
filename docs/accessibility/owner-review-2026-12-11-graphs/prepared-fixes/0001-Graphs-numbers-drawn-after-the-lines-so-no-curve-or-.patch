@@ -1,8 +1,15 @@
-From 9c9280e4fd9cac1362610ee5b8178a192e3f279c Mon Sep 17 00:00:00 2001
+From f6fe05ee4b788de0798e5cdcd063c9840fdf0f01 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 11 Dec 2026 05:15:51 +0000
-Subject: [PATCH 1/2] PREPARED, NOT APPROVED: graph numbers drawn after the
- lines (fixes A and C)
+Date: Fri, 11 Dec 2026 12:29:58 +0000
+Subject: [PATCH 1/2] Graphs: numbers drawn after the lines, so no curve or
+ axis crosses them (owner-approved fixes A and C)
+
+CoordinatePlane (14 question types): the tick numbers and the origin's 0 are drawn after
+the curves' clip group, before points and previews, with the point labels' edge
+(stroke in the graph's background, paint-order stroke). InteractiveGraphWorkspace
+(3 older types): the numbers are drawn after the axis lines; the x axis's 0 sits at the
+origin's corner. Every line, point, shading and click target is unchanged (45 graphs,
+laptop and phone). Approved by the owner 2026-12-11 12:28 UTC.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
 ---

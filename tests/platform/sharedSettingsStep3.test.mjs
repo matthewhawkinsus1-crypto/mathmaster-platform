@@ -30,7 +30,7 @@ import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from
 import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
-import { functionsDeclarationAsWritten } from './helpers/functionsBackendSource.mjs';
+import { functionsDeclarationAsWritten, withoutDistrictRequest } from './helpers/functionsBackendSource.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 
@@ -519,8 +519,9 @@ const SETTINGS_READING_FUNCTIONS = Object.freeze([
 ]);
 
 /** Whether a function's handler runs under the request wrapper, given its own name (read from its code). */
-const runsUnderWrapper = (name) => new RegExp(`\\b(?:withCallerDistrict|withRecordDistrict|withEachDistrict)\\(\\s*["']${name}["']`)
-  .test(executableSource(functionsDeclarationAsWritten(name)));
+const wrappedAs = (name, declaration) => new RegExp(`\\b(?:withCallerDistrict|withRecordDistrict|withEachDistrict)\\(\\s*["']${name}["']`)
+  .test(executableSource(declaration));
+const runsUnderWrapper = (name) => wrappedAs(name, functionsDeclarationAsWritten(name));
 
 /** Why readDistrictSettings may not be on with these switches and these functions outside the wrapper; [] when it may. */
 export const settingsReadSwitchProblems = (switches, unwrapped) => {
@@ -537,8 +538,10 @@ test('the read switch may be on only after requestDistrictFromAccount, and only 
   assert.equal(new Set(SETTINGS_READING_FUNCTIONS).size, SETTINGS_READING_FUNCTIONS.length);
   const unwrapped = SETTINGS_READING_FUNCTIONS.filter((name) => !runsUnderWrapper(name));
   console.log(`Functions that read shared settings: ${SETTINGS_READING_FUNCTIONS.length}; not yet under the request wrapper: ${unwrapped.length}.`);
-  assert.ok(unwrapped.length > 0 && unwrapped.length < SETTINGS_READING_FUNCTIONS.length, 'the reading of the code found both kinds');
-  assert.ok(!unwrapped.includes('setTeamsNoticeSwitch') && unwrapped.includes('ingestStudentSubmissions'));
+  // Every one runs under the wrapper since gradingFunctions.js and testCycleFunctions.js were wrapped (2026-12-11).
+  assert.deepEqual(unwrapped, [], 'every function that reads settings runs under the request wrapper');
+  // The reading of the code tells the two kinds apart: each declaration with the wrapper taken out reads as unwrapped.
+  assert.deepEqual(SETTINGS_READING_FUNCTIONS.filter((name) => wrappedAs(name, withoutDistrictRequest(functionsDeclarationAsWritten(name)))), [], 'the reading finds the unwrapped kind too');
   assert.deepEqual(settingsReadSwitchProblems(DISTRICT_TENANCY, unwrapped), [], 'readDistrictSettings is on too early');
   // The check itself.
   assert.deepEqual(settingsReadSwitchProblems({ readDistrictSettings: false }, ['x']), []);

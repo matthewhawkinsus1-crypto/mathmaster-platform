@@ -1,10 +1,10 @@
 From 923681febe3fd7eded272e0cb9a4407f273b49dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 10 Dec 2026 20:39:11 +0000
-Subject: [PATCH 2/3] PREPARED, NOT APPROVED: the mastery matrix stays in sight
+Subject: [PATCH 2/3] APPROVED AND APPLIED: the mastery matrix stays in sight
  on a phone (owner review item 6)
 
-Waiting on the owner's yes (docs/accessibility/owner-review-2026-12-10).
+Approved by the owner 2026-12-10 22:31 UTC ("I accept all of your recommendations"); applied on the lane branch.
 Before: on a phone the TEKS & Mastery matrix (new view Grading > Mastery,
 and the classic screen) shared a grid row with the selected student's
 card, which kept its 280px; the matrix was about 2px wide, out of sight,
