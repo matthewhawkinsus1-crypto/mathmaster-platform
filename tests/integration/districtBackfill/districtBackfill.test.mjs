@@ -221,7 +221,7 @@ test('ten grades and ten assignments are backfilled: the district added and noth
     const out = newDirectory(collection);
     const result = backfill(collection, out);
     assert.equal(result.status, 0, `${collection}\n${result.stdout}\n${result.stderr}`);
-    assert.match(result.stdout, /Using the Firestore EMULATOR/);
+    assert.match(result.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
     assert.deepEqual(reportOf(out).counters, { seen: 10, stamped: 10, alreadyStamped: 0, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 }, collection);
   }
 

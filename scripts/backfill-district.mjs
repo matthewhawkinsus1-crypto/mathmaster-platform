@@ -75,8 +75,7 @@ if (execute) {
   problems.push('--i-understand-this-writes, --resume, --browser-carries-district, --batch-size and --pause-ms mean nothing without --execute.');
 }
 if (countAll && !problems.length) {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
   const report = await countAllCollections({ db, district: args.values['--district'], project, documentId: functionsRequire('firebase-admin/firestore').FieldPath.documentId() });
   fs.writeFileSync(args.values['--out'], `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
@@ -109,8 +108,7 @@ if (execute && !stamping.on) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
   const documentId = functionsRequire('firebase-admin/firestore').FieldPath.documentId();
   const collection = args.values['--collection'];

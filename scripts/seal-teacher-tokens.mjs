@@ -45,8 +45,7 @@ if (problems.length) {
 }
 
 try {
-  const { db, emulator } = openDatabase(args.values['--project']);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(args.values['--project']);
   const result = await resealTeacherTokens({
     db, keyId: args.values['--key-id'], key: process.env.TEACHER_TOKEN_SEALING_KEY || '', oldKeys, execute,
   });

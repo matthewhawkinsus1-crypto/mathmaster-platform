@@ -97,7 +97,7 @@ test('two stamped districts: one is exported and purged; the other and the platf
   const exportDir = newDirectory('export');
   const exported = script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', exportDir, '--operator', 'Test Operator']);
   assert.equal(exported.status, 0, exported.stdout + exported.stderr);
-  assert.match(exported.stdout, /Using the Firestore EMULATOR/);
+  assert.match(exported.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
   const verified = script('verify-district-export.mjs', [exportDir]);
   assert.equal(verified.status, 0, verified.stdout + verified.stderr);
 

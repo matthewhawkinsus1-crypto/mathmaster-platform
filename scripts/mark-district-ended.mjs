@@ -61,8 +61,7 @@ if (problems.length) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   if (!execute) {
     const found = await readDistrict(db, district);
     const plan = undo ? planUndo({ project, district, found, receipt }) : planEnd({ project, district, found, endedAt: args.values['--ended-at'] });

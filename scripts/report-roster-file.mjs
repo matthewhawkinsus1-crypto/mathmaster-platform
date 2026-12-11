@@ -37,7 +37,6 @@
  */
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { districtConnector } from '../functions/shared/districtConnectorCatalog.mjs';
@@ -48,6 +47,7 @@ import { ROSTER_REPORT_SCOPES, describeRosterReport, planRosterReport } from '..
 import { MERGED_INTO_FIELD } from '../functions/shared/studentDistrictId.mjs';
 // The tenancy inventory sits beside the tests until the server reads it (its own header says why).
 import { tenancyScopeOf } from '../tests/platform/tenancy/tenancyInventory.mjs';
+import { openDatabase } from './lib/districtDataCli.mjs';
 
 export const REPORT_VERSION = 1;
 export const PAGE_SIZE = 500;
@@ -164,10 +164,7 @@ const main = async () => {
   const today = valueOf('--today') || dayIn(profile.settings.timeZone);
   let db = null;
   if (project) {
-    const functionsRequire = createRequire(new URL('../functions/package.json', import.meta.url));
-    const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
-    const { getFirestore } = functionsRequire('firebase-admin/firestore');
-    db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
+    ({ db } = openDatabase(project));
   }
   const result = await runRosterFileReport({ db, files: readRosterFolder(folder), profile, today, scope: valueOf('--scope') || 'teachers' });
   console.log(result.read.join('\n'));

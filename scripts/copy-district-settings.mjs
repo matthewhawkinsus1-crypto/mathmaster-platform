@@ -65,8 +65,7 @@ if (!execute && !project) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   if (!execute) {
     const plan = await readSettingsCopyPlan({ db, district });
     console.log(`DRY RUN. READ ONLY. Project ${project}, district ${district}.\n`);

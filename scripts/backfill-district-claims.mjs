@@ -62,8 +62,7 @@ if (execute && !claimSwitch.on) {
 if (claimSwitch.standIn) standInDistrictTenancyForTest({ issueDistrictClaim: true });
 
 try {
-  const { auth, db, emulator } = openAccountsAndDatabase(project);
-  if (emulator) console.log('Using the Auth and Firestore EMULATORS, not a real project.');
+  const { auth, db } = openAccountsAndDatabase(project);
   const district = args.values['--district'] ?? resolveDistrictProfile().id;
   if (!execute) {
     const counts = await countClaims({ auth, db, district, ...(pageSize !== null ? { pageSize } : {}) });

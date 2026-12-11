@@ -29,8 +29,6 @@
  * Writing the record changes nothing a district sees: nothing reads it yet.
  */
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
-import path from 'node:path';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { openDatabase } from './lib/districtDataCli.mjs';
 import { DISTRICT_FROM_FILE_NOTE, profileFilePlanFingerprint, readDistrictProfileFile } from './lib/districtProfileFile.mjs';
@@ -85,10 +83,7 @@ if (execute && profileFile) {
     console.error('--execute needs --project <project-id>, typed out.');
     process.exit(2);
   }
-  const functionsRequire = createRequire(path.resolve('functions/index.js'));
-  const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
-  const { getFirestore } = functionsRequire('firebase-admin/firestore');
-  db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
+  ({ db } = openDatabase(project));
 }
 const completenessFile = valuesOf('--completeness')[0] ?? null;
 let completeness = null;

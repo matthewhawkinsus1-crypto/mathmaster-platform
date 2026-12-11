@@ -44,7 +44,6 @@ if (problems.length) {
 try {
   const project = args.values['--project'] ?? '';
   const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
-  if (opened.emulator) console.log(`Using the Firestore EMULATOR at ${opened.emulator}, not a real project.`);
   const result = await purgeDistrictData({
     db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),

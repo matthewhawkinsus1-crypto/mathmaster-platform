@@ -68,8 +68,7 @@ if (problems.length) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
   const report = await undoBackfill({
     db, runDir: args.values['--from'], ...typed,

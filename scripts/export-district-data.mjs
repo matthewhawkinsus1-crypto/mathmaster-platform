@@ -45,7 +45,6 @@ if (problems.length) {
 
 try {
   const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
-  if (opened.emulator) console.log(`Using the Firestore EMULATOR at ${opened.emulator}, not a real project.`);
   const result = await exportDistrictData({
     db: opened.db, district, project, outDir, execute,
     assumeSingleDistrict: args.flags.has('--assume-single-district'),

@@ -373,7 +373,7 @@ test('2c. the backfill: refused with stamping off; then each collection with the
   for (const collection of ['classes', 'studentDirectory', 'teacherDirectory', 'assignments', 'grades']) {
     const run = backfill(collection);
     assert.equal(run.status, 0, `${collection}\n${run.stdout}\n${run.stderr}`);
-    assert.match(run.stdout, /Using the Firestore EMULATOR/);
+    assert.match(run.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
     reports[collection] = run.report.counters;
     if (collection === 'classes') S.classesBackfillOut = run.out;
   }
