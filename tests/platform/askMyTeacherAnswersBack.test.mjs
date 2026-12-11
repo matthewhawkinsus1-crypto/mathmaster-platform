@@ -60,7 +60,6 @@ import {
   restoreHelpRequest,
   storeHelpRequest,
 } from '../../src/platform/supports/helpRequest.js';
-import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
@@ -118,8 +117,7 @@ test('in class means the student\'s own period is meeting now — bell schedule,
 
 /* -------------------------------------------- what a question document is */
 
-// The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
-const rulesSource = readRulesWithoutDistrictChecks();
+const rulesSource = read('firestore.rules');
 const listIn = (text) => [...text.matchAll(/'([A-Za-z]+)'/g)].map((match) => match[1]);
 
 test('a question is short, about one question of one assignment, and has exactly the fields the rules allow', () => {

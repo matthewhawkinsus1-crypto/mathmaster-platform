@@ -45,7 +45,6 @@ import { ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
 import { familyInstance } from './helpers/misconceptionFixtures.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { appFactorySeam, appFactorySource, appSurfaceSource } from './helpers/appScreens.mjs';
-import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 // Since the App split (slice 7) the open assignment's workspace, QuestionEngine's
@@ -682,8 +681,7 @@ test('6. the teacher sees a raised hand: first in the Room view and first in Wal
 });
 
 test('6. every key the heartbeat writes is one the presence rule allows (PR #462 review m7)', () => {
-  // The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
-  const rules = readRulesWithoutDistrictChecks();
+  const rules = read('firestore.rules');
   const fn = region(rules, 'function presenceKeysKnown(data) {', '    }', 'the presence key rule');
   const allowed = new Set([...region(fn, 'hasOnly([', '])', 'the allowed keys').matchAll(/'([A-Za-z]+)'/g)].map((match) => match[1]));
   const app = executableSource(read('src/App.jsx'));

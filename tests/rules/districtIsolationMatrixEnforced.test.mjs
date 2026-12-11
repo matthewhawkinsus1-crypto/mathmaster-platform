@@ -51,7 +51,7 @@ let env;
 
 before(async () => {
   setLogLevel('silent');
-  rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  rulesText = await readFile(new URL('../../docs/plans/drafts/firestore.rules.district-draft', import.meta.url), 'utf8');
   matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   today = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
   expected = parseTable(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8'));

@@ -8,10 +8,8 @@ import { readFileSync } from 'node:fs';
 
 import { region } from './helpers/sourceContract.mjs';
 import { SIS_SNAPSHOT_LIMITS, buildSisSnapshotDocument, snapshotFromDocument } from '../../functions/shared/sisGradebookSnapshot.mjs';
-import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
-// The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
-const rules = readRulesWithoutDistrictChecks();
+const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const validator = region(rules, 'function sisGradebookSnapshotValid(studentId) {', '\n    }\n', 'snapshot validator');
 const listIn = (text, call) => {
   const match = text.match(new RegExp(`${call.replace(/[.()]/g, '\\$&')}\\(\\[([\\s\\S]*?)\\]\\)`));

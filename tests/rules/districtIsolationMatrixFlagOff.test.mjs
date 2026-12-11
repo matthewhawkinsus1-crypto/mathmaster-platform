@@ -29,7 +29,7 @@ let expected;
 let measured;
 
 before(async () => {
-  const rulesText = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  const rulesText = await readFile(new URL('../../docs/plans/drafts/firestore.rules.district-draft', import.meta.url), 'utf8');
   matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
   expected = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
   measured = await runIsolationMatrix({ matrix, world: WORLD, rulesText, projectId: PROJECT, flag: false });

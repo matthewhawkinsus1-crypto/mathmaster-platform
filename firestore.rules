@@ -32,74 +32,6 @@ service cloud.firestore {
       return request.auth != null ? request.auth.token.get('district', '') : '';
     }
 
-    /*
-     * THE SWITCH (the design's option A): platformFlags/districtTenancy,
-     * field `enforced`, read the way platformFlags/assignmentReadScope is.
-     * Absent, or `enforced` anything but true: every check below passes
-     * without reading anything else, and every decision is exactly what it
-     * was before the district check existed (proven cell for cell by
-     * tests/rules/districtIsolationMatrix*.test.mjs). Only the platform's
-     * server writes platformFlags; undo is the same switch.
-     *
-     * A DRAFT FOR REVIEW: not to be merged or deployed until the lead has
-     * read it and the design's step 1 is met.
-     */
-    function districtEnforced() {
-      let flag = /databases/$(database)/documents/platformFlags/districtTenancy;
-      return exists(flag) && get(flag).data.get('enforced', false) == true;
-    }
-
-    function isCallerDistrict(district) {
-      return callerDistrict() != '' && district == callerDistrict();
-    }
-
-    // The district on this record is not being changed (an update keeps it;
-    // anything else passes). This closes the known gap of
-    // tests/rules/districtStampRules.test.mjs.
-    function districtUnchanged() {
-      return !districtEnforced()
-        || request.method != 'update'
-        || request.resource.data.get('district', null) == resource.data.get('district', null);
-    }
-
-    // THIS RECORD IS IN THE CALLER'S DISTRICT, for a record that carries its
-    // own (a district's top-level records). A create: the new record's. A
-    // list: the records' (the query must ask by district; a rule is not a
-    // filter). A get, update or delete: the stored record's, where a record
-    // that does not exist yet holds nothing and passes (a first walkthrough,
-    // a report not written yet). An update also keeps it.
-    function recordInCallerDistrict() {
-      return !districtEnforced() || (
-        request.method == 'create'
-          ? isCallerDistrict(request.resource.data.get('district', ''))
-          : request.method == 'list'
-            ? isCallerDistrict(resource.data.district)
-            : (resource == null || (isCallerDistrict(resource.data.get('district', '')) && districtUnchanged())));
-    }
-
-    // The same for a record under a student's roster row, which carries no
-    // district of its own: the roster row's (design point 3). A rule that
-    // asks about the student already reads that row, so this is no new read.
-    function rosterInCallerDistrict(studentId) {
-      return !districtEnforced() || (
-        isCallerDistrict(get(/databases/$(database)/documents/grades/$(studentId)).data.get('district', ''))
-        && districtUnchanged());
-    }
-
-    // ... under a class (classes/{classId}): the class's.
-    function classInCallerDistrict(classId) {
-      return !districtEnforced() || (
-        isCallerDistrict(get(/databases/$(database)/documents/classes/$(classId)).data.get('district', ''))
-        && districtUnchanged());
-    }
-
-    // ... under a live game (liveChallengeRooms/{roomId}): the room's.
-    function roomInCallerDistrict(roomId) {
-      return !districtEnforced() || (
-        isCallerDistrict(get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.get('district', ''))
-        && districtUnchanged());
-    }
-
     // A record a browser writes whole, under a rule that lists its keys, may
     // carry `district` only as the caller's own (design point 6; the browser
     // design's step 0). A sign-in with no district claim, as every sign-in is
@@ -142,8 +74,7 @@ service cloud.firestore {
     // unplaced students findable and resolvable.
     function teachesStudent() {
       return teacher()
-        && resource.data.get('assignedTeacherEmail', null) == request.auth.token.email
-        && recordInCallerDistrict();
+        && resource.data.get('assignedTeacherEmail', null) == request.auth.token.email;
     }
 
     // The same question for a child record — evidence, mastery, a scratchpad —
@@ -180,8 +111,7 @@ service cloud.firestore {
     function teachesPresenceStudent(studentId) {
       return teacher()
         && get(/databases/$(database)/documents/grades/$(studentId)).data.get('assignedTeacherEmail', null)
-          == request.auth.token.email
-        && rosterInCallerDistrict(studentId);
+          == request.auth.token.email;
     }
 
     // "Ask my teacher" (src/platform/supports/helpRequest.js): a time and a
@@ -945,8 +875,8 @@ service cloud.firestore {
     // administrator must use the audited server callable that removes the
     // student's complete cross-collection footprint.
     match /grades/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesStudent()) && (recordInCallerDistrict());
-      allow update: if ((rootAdmin() || teachesStudent()
+      allow read: if rootAdmin() || ownsStudent(studentId) || teachesStudent();
+      allow update: if (rootAdmin() || teachesStudent()
           || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
         && rosterAuthorizationUnchanged()
         && sisIdentityUnchanged()
@@ -954,20 +884,20 @@ service cloud.firestore {
         && testCycleGradesUnchanged()
         && teacherGradeOverridesUnchanged()
         && workloadCorrectionsUnchanged()
-        && serverRecoveryFieldsUnchanged()) && (recordInCallerDistrict());
+        && serverRecoveryFieldsUnchanged();
       // Creation stays open to any teacher: a roster row may be written before
       // the student has been placed in a class, and it carries no work yet.
       // "No work yet" is enforced, not assumed, for the one field that is
       // server-derived — otherwise the update rule's guarantee lasts only until
       // someone deletes and recreates the row, or creates it for the first time.
-      allow create: if ((teacher()
+      allow create: if (teacher()
           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
         && sisIdentityAbsentOnClientCreate()
         && studentIdentityAbsentOnClientCreate()
         && testCycleGradesAbsentOnCreate()
         && teacherGradeOverridesAbsentOnCreate()
         && request.resource.data.get('profile', {}).get('workloadCorrections', {}) == {}
-        && serverRecoveryFieldsAbsentOnCreate()) && (recordInCallerDistrict());
+        && serverRecoveryFieldsAbsentOnCreate();
       allow delete: if false;
 
       // A question record's DETAIL (functions/shared/gradeEntryStorage.mjs):
@@ -980,11 +910,11 @@ service cloud.firestore {
       // already writes gradesByAssignment), always for this student and this
       // assignment. Never deleted from a browser.
       match /responseDetail/{assignmentId} {
-        allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
-        allow create, update: if ((rootAdmin() || teachesPresenceStudent(studentId))
+        allow read: if rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId);
+        allow create, update: if (rootAdmin() || teachesPresenceStudent(studentId))
           && request.resource.data.studentId == studentId
           && request.resource.data.assignmentId == assignmentId
-          && request.resource.data.questions is map) && (rosterInCallerDistrict(studentId));
+          && request.resource.data.questions is map;
         allow delete: if false;
       }
 
@@ -994,14 +924,14 @@ service cloud.firestore {
        * student-readable roster row. A change is a new revision.
        */
       match /supportProfileRevisions/{revisionId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow create: if (staffForStudent(studentId) && supportRevisionValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
+        allow create: if staffForStudent(studentId) && supportRevisionValid(studentId);
         allow update, delete: if false;
       }
 
       // Corrections are audited Admin SDK actions, never client support evidence.
       match /accommodationAdjustments/{eventId} {
-        allow read: if (staffForStudent(studentId)) && (rosterInCallerDistrict(studentId));
+        allow read: if staffForStudent(studentId);
         allow write: if false;
       }
 
@@ -1009,18 +939,18 @@ service cloud.firestore {
       // platform telemetry. Students cannot read them (teacher notes, provider
       // roles) and nobody can edit or delete one.
       match /supportEvidence/{eventId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow create: if (supportEvidenceCommonValid(studentId)
-          && (staffSupportEvidenceValid(studentId) || studentSupportEvidenceValid(studentId))) && (rosterInCallerDistrict(studentId));
-        allow update: if (staffNoteAfterValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
+        allow create: if supportEvidenceCommonValid(studentId)
+          && (staffSupportEvidenceValid(studentId) || studentSupportEvidenceValid(studentId));
+        allow update: if staffNoteAfterValid(studentId);
         allow delete: if false;
       }
 
       // Service / support minutes. A correction is a new entry that voids an
       // older one; nothing is edited or deleted.
       match /supportServiceLog/{entryId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow create: if (serviceLogEntryValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
+        allow create: if serviceLogEntryValid(studentId);
         allow update, delete: if false;
       }
 
@@ -1028,8 +958,8 @@ service cloud.firestore {
       // this student's case file. Read-only analysis — nothing reads it to
       // change a grade. Students cannot read it; nobody can edit or delete it.
       match /sisGradebookSnapshots/{snapshotId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow create: if (sisGradebookSnapshotValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
+        allow create: if sisGradebookSnapshotValid(studentId);
         allow update, delete: if false;
       }
 
@@ -1041,7 +971,7 @@ service cloud.firestore {
       // only: classmates never could need this, and the student's own screens
       // read only their deadline.
       match /attendanceExtensionGrants/{grantId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
         allow create, update, delete: if false;
       }
 
@@ -1051,16 +981,16 @@ service cloud.firestore {
       // audit. Staff only — it names who granted what — and written only by
       // the Admin SDK (studentAssignmentOverrides.mjs).
       match /assignmentOverrideEvents/{eventId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher();
         allow create, update, delete: if false;
       }
 
       // Server-timed active-engagement minutes, one ledger per assignment per
       // UTC day. Written only by the student's own client, only ever growing.
       match /engagementMinutes/{ledgerId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
-        allow create: if (ownsStudent(studentId) && studentRowExists(studentId) && engagementCreateValid(studentId, ledgerId)) && (rosterInCallerDistrict(studentId));
-        allow update: if (ownsStudent(studentId) && studentRowExists(studentId) && engagementUpdateValid()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId);
+        allow create: if ownsStudent(studentId) && studentRowExists(studentId) && engagementCreateValid(studentId, ledgerId);
+        allow update: if ownsStudent(studentId) && studentRowExists(studentId) && engagementUpdateValid();
         allow delete: if false;
       }
 
@@ -1077,9 +1007,9 @@ service cloud.firestore {
        * (tests/platform/attemptSignalsNeverGrade.test.mjs).
        */
       match /attemptSignals/{signalId} {
-        allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
-        allow create: if (ownsStudent(studentId) && studentRowExists(studentId) && attemptSignalValid(studentId, signalId)) && (rosterInCallerDistrict(studentId));
-        allow update: if ((rootAdmin() || teachesPresenceStudent(studentId)) && attemptSignalDismissalValid()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || teachesPresenceStudent(studentId);
+        allow create: if ownsStudent(studentId) && studentRowExists(studentId) && attemptSignalValid(studentId, signalId);
+        allow update: if (rootAdmin() || teachesPresenceStudent(studentId)) && attemptSignalDismissalValid();
         allow delete: if false;
       }
 
@@ -1100,9 +1030,9 @@ service cloud.firestore {
       }
 
       match /scratchpads/{scratchpadId} {
-        allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow create, update: if (rootAdmin() || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
-        allow delete: if (rootAdmin() || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher();
+        allow create, update: if rootAdmin() || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher();
+        allow delete: if rootAdmin() || authorizedTeacher();
       }
 
       // Attempt evidence is written ONLY by the Admin SDK (assignment
@@ -1115,7 +1045,7 @@ service cloud.firestore {
       // arbitrary teacher onto their mastery profile. The only client writer
       // was dead code and has been removed, so creation is now closed.
       match /evidenceEvents/{eventId} {
-        allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher();
         allow create, update, delete: if false;
       }
 
@@ -1141,8 +1071,8 @@ service cloud.firestore {
     // preserves the audit distinction between "the system suggested" and "the
     // teacher observed".
     match /studentSupportEvents/{eventId} {
-      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
-      allow create: if (rootAdmin() || (
+      allow read: if rootAdmin() || authorizedTeacher();
+      allow create: if rootAdmin() || (
         teacher()
         && request.resource.data.studentId is string
         && request.resource.data.createdByEmail == request.auth.token.email
@@ -1165,7 +1095,7 @@ service cloud.firestore {
               == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classPeriod', null)
           )
         )
-      )) && (recordInCallerDistrict());
+      );
       allow update, delete: if false;
     }
 
@@ -1173,8 +1103,8 @@ service cloud.firestore {
     // student-readable grade tree and append-only. The fixed schema prevents
     // response/grader evidence from being copied into this human contact log.
     match /parentContactLogs/{contactId} {
-      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
-      allow create: if (rootAdmin() || (
+      allow read: if rootAdmin() || authorizedTeacher();
+      allow create: if rootAdmin() || (
         teacher()
         && request.resource.data.keys().hasOnly([
           'schemaVersion', 'studentId', 'studentName', 'classId', 'classPeriod',
@@ -1195,7 +1125,7 @@ service cloud.firestore {
         && request.resource.data.category in ['academics', 'failingGrade', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']
         && get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('assignedTeacherEmail', null) == request.auth.token.email
         && request.resource.data.get('classId', null) == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null)
-      )) && (recordInCallerDistrict());
+      );
       allow update, delete: if false;
     }
 
@@ -1204,7 +1134,7 @@ service cloud.firestore {
     // recommendation; teachers may read only their current roster. Private
     // concern/reason notes never live here.
     match /studentPathInterventions/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId);
       allow create, update, delete: if false;
     }
 
@@ -1217,7 +1147,7 @@ service cloud.firestore {
     // teacher of record — the second branch is what lets a teacher's screen
     // read "no plan yet" for a student who has not saved one, instead of an error.
     match /studentCcmrPlans/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId);
       allow create, update, delete: if false;
     }
 
@@ -1225,7 +1155,7 @@ service cloud.firestore {
     // these directly. They contain only counts/durations already visible to the
     // teacher in Live Class — no answers, URLs, screenshots or keystrokes.
     match /studentSessionSummaries/{summaryId} {
-      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -1254,15 +1184,15 @@ service cloud.firestore {
       // `${studentId.length}:${studentId}:${classId}` (classPoints.mjs
       // accountId) — the same pattern studentWorkspaceDrafts uses. A missing
       // account read is an empty wallet, never "Temporarily unavailable".
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || (resource == null
           ? missingClassPointAccountIsOwn(accountId)
-          : (ownsStudent(resource.data.studentId) || authorizedTeacher()))) && (recordInCallerDistrict());
+          : (ownsStudent(resource.data.studentId) || authorizedTeacher()));
       allow create, update, delete: if false;
     }
 
     match /classPointTransactions/{transactionId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -1283,10 +1213,10 @@ service cloud.firestore {
     // (Admin SDK, functions/index.js `redeemPracticePass`) may grant a
     // waiver.
     match /classPointRewardRedemptions/{redemptionId} {
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || ownsStudent(resource.data.studentId)
         || (teacher()
-          && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email)) && (recordInCallerDistrict());
+          && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email);
       allow create, update, delete: if false;
     }
 
@@ -1297,7 +1227,7 @@ service cloud.firestore {
     // through the same authorizedTeacherEmails field the ledger uses. No client
     // may issue, spend, revoke or erase one.
     match /rewardGrants/{grantId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -1315,8 +1245,7 @@ service cloud.firestore {
     function classRewardClassTeacher(classId) {
       return teacher()
         && get(/databases/$(database)/documents/classes/$(classId)).data.get('teacherOfRecord', null)
-          == request.auth.token.email
-        && classInCallerDistrict(classId);
+          == request.auth.token.email;
     }
 
     function classRewardClassStudent(classId) {
@@ -1324,13 +1253,12 @@ service cloud.firestore {
         && request.auth.token.get('role', '') == 'student'
         && request.auth.token.get('studentId', '') != ''
         && get(/databases/$(database)/documents/grades/$(request.auth.token.studentId)).data.get('classId', null)
-          == classId
-        && classInCallerDistrict(classId);
+          == classId;
     }
 
     match /classRewardCatalogs/{classId} {
-      allow get: if (rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
-      allow list: if (rootAdmin()) && (recordInCallerDistrict());
+      allow get: if rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId);
+      allow list: if rootAdmin();
       allow create, update, delete: if false;
     }
 
@@ -1342,7 +1270,7 @@ service cloud.firestore {
     // root administrator. The student reads their own; teachers read through
     // authorizedTeacherEmails, as for rewardGrants.
     match /latePassUses/{useId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -1350,8 +1278,8 @@ service cloud.firestore {
     // document per class. Read like the class reward catalog: the class's
     // teachers and its own students. Written only by the server.
     match /latePassClassPolicies/{classId} {
-      allow get: if (rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
-      allow list: if (rootAdmin()) && (recordInCallerDistrict());
+      allow get: if rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId);
+      allow list: if rootAdmin();
       allow create, update, delete: if false;
     }
 
@@ -1360,10 +1288,10 @@ service cloud.firestore {
     // pending-requests query is provable), or the class's CURRENT teacher of
     // record for a single read after the class changed hands.
     match /classRewardRequests/{requestDocId} {
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || ownsStudent(resource.data.studentId)
         || authorizedTeacher()
-        || classRewardClassTeacher(resource.data.classId)) && (recordInCallerDistrict());
+        || classRewardClassTeacher(resource.data.classId);
       allow create, update, delete: if false;
     }
 
@@ -1373,16 +1301,16 @@ service cloud.firestore {
     // only which question the student is on and how many are right — so a
     // teacher reading it learns no more than walking past the desk.
     match /presence/{studentId} {
-      allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || teachesPresenceStudent(studentId);
       // A teacher observes presence; only the student owns the heartbeat. This
       // prevents one teacher client from fabricating or clearing another
       // student's live telemetry.
-      allow create, update: if (ownsStudent(studentId)
+      allow create, update: if ownsStudent(studentId)
         && studentRowExists(studentId)
         && presenceCarriesNoResponse(request.resource.data)
         && presenceKeysKnown(request.resource.data)
-        && presenceHelpRequestValid(request.resource.data)) && (recordInCallerDistrict());
-      allow delete: if (ownsStudent(studentId)) && (recordInCallerDistrict());
+        && presenceHelpRequestValid(request.resource.data);
+      allow delete: if ownsStudent(studentId);
     }
 
     /*
@@ -1394,7 +1322,7 @@ service cloud.firestore {
      * hand by its helpRequestedAt). The student reads their own; no free text.
      */
     match /helpAcknowledgements/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId);
       allow create, update: if teachesPresenceStudent(studentId)
         && request.resource.data.keys().hasOnly([
           'studentId', 'assignmentId', 'helpRequestedAt', 'status', 'teacherEmail', 'acknowledgedAt', 'district'
@@ -1500,9 +1428,8 @@ service cloud.firestore {
     }
 
     function teacherQuestionTeacher() {
-      return ((teacher() && resource.data.teacherEmail == request.auth.token.email)
-        || teachesPresenceStudent(resource.data.studentId))
-        && recordInCallerDistrict();
+      return (teacher() && resource.data.teacherEmail == request.auth.token.email)
+        || teachesPresenceStudent(resource.data.studentId);
     }
 
     function followUpAddressedToCurrentTeacher() {
@@ -1515,13 +1442,13 @@ service cloud.firestore {
     }
 
     match /askTeacherQuestions/{questionId} {
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || ownsStudent(resource.data.studentId)
-        || teacherQuestionTeacher()) && (recordInCallerDistrict());
-      allow create: if (teacherQuestionCreateValid(questionId)) && (recordInCallerDistrict());
+        || teacherQuestionTeacher();
+      allow create: if teacherQuestionCreateValid(questionId);
       allow update: if
         // The student rewords a question nobody has answered yet.
-        ((ownsStudent(resource.data.studentId)
+        (ownsStudent(resource.data.studentId)
           && resource.data.status == 'open'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt'])
           && teacherQuestionTextValid(request.resource.data.text, 500)
@@ -1553,7 +1480,7 @@ service cloud.firestore {
           && teacherQuestionTextValid(request.resource.data.text, 500)
           && request.resource.data.earlierText == resource.data.text
           && request.resource.data.earlierAnswer == resource.data.answer
-          && request.resource.data.updatedAt == request.time)) && (recordInCallerDistrict());
+          && request.resource.data.updatedAt == request.time);
       allow delete: if false;
     }
 
@@ -1564,20 +1491,20 @@ service cloud.firestore {
       // A first-ever walkthrough has no document yet. Allow an authenticated
       // teacher to perform that single-document existence check without making
       // any existing teacher-owned session readable to another teacher.
-      allow get: if (rootAdmin() || (teacher() && (
+      allow get: if rootAdmin() || (teacher() && (
         !exists(/databases/$(database)/documents/walkthroughSessions/$(sessionId))
         || resource.data.ownerUid == request.auth.uid
-      ))) && (recordInCallerDistrict());
-      allow list: if (rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid)) && (recordInCallerDistrict());
-      allow create: if (rootAdmin() || (teacher()
+      ));
+      allow list: if rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid);
+      allow create: if rootAdmin() || (teacher()
         && request.resource.data.sessionId == sessionId
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.teacherEmail == request.auth.token.email
         && !request.resource.data.keys().hasAny([
           'students', 'studentNames', 'grades', 'responses', 'answers',
           'evidence', 'mastery', 'attemptHistory'
-        ]))) && (recordInCallerDistrict());
-      allow update: if (rootAdmin() || (teacher()
+        ]));
+      allow update: if rootAdmin() || (teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.teacherEmail == resource.data.teacherEmail
@@ -1586,8 +1513,8 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny([
           'students', 'studentNames', 'grades', 'responses', 'answers',
           'evidence', 'mastery', 'attemptHistory'
-        ]))) && (recordInCallerDistrict());
-      allow delete: if (rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid)) && (recordInCallerDistrict());
+        ]));
+      allow delete: if rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid);
     }
 
     /*
@@ -1599,8 +1526,7 @@ service cloud.firestore {
     function spotlightClassTeacher(classId) {
       return teacher()
         && get(/databases/$(database)/documents/classes/$(classId)).data.teacherOfRecord
-          == request.auth.token.email
-        && classInCallerDistrict(classId);
+          == request.auth.token.email;
     }
 
     function spotlightStudentInClass(studentId, classId) {
@@ -1621,7 +1547,7 @@ service cloud.firestore {
     }
 
     match /liveSpotlightRequests/{requestId} {
-      allow create: if (rootAdmin() || (
+      allow create: if rootAdmin() || (
         spotlightClassTeacher(request.resource.data.classId)
         && spotlightStudentInClass(request.resource.data.studentId, request.resource.data.classId)
         && request.resource.data.requestId == requestId
@@ -1633,13 +1559,13 @@ service cloud.firestore {
         && request.resource.data.requestedAt == request.time
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(5, 'm')
-      )) && (recordInCallerDistrict());
-      allow read: if (rootAdmin()
+      );
+      allow read: if rootAdmin()
         || ownsStudent(resource.data.studentId)
         || (spotlightClassTeacher(resource.data.classId)
           && resource.data.teacherEmail == request.auth.token.email
-          && spotlightStudentInClass(resource.data.studentId, resource.data.classId))) && (recordInCallerDistrict());
-      allow update: if (rootAdmin()
+          && spotlightStudentInClass(resource.data.studentId, resource.data.classId));
+      allow update: if rootAdmin()
         || (ownsStudent(resource.data.studentId)
           && resource.data.status == 'requested'
           && resource.data.expiresAt > request.time
@@ -1660,18 +1586,18 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'stoppedAt', 'stoppedBy'])
           && request.resource.data.status == 'stopped'
           && request.resource.data.stoppedAt == request.time
-          && request.resource.data.stoppedBy == 'teacher')) && (recordInCallerDistrict());
+          && request.resource.data.stoppedBy == 'teacher');
       allow delete: if false;
     }
 
     match /liveSpotlightFrames/{requestId} {
-      allow read: if (rootAdmin() || (
+      allow read: if rootAdmin() || (
         activeSpotlightRequest(requestId)
         && spotlightClassTeacher(
           get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.classId
         )
-      )) && (recordInCallerDistrict());
-      allow create, update: if (ownsStudent(request.resource.data.studentId)
+      );
+      allow create, update: if ownsStudent(request.resource.data.studentId)
         && request.resource.data.keys().hasOnly([
           'schemaVersion', 'requestId', 'studentId', 'assignmentId',
           'assignmentTitle', 'questionIndex', 'studentLabel', 'question',
@@ -1692,16 +1618,16 @@ service cloud.firestore {
         && request.resource.data.expiresAt
           == get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.expiresAt
         && activeSpotlightRequest(requestId)
-        && request.resource.data.updatedAt == request.time) && (recordInCallerDistrict());
+        && request.resource.data.updatedAt == request.time;
       // Content is removed at either party's stop path. The request remains as
       // a content-free session receipt, but an inactive request never grants a
       // frame read or write.
-      allow delete: if (ownsStudent(resource.data.studentId)
+      allow delete: if ownsStudent(resource.data.studentId)
         || rootAdmin()
         || spotlightClassTeacher(
           get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.classId
         ) && get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.teacherEmail
-          == request.auth.token.email) && (recordInCallerDistrict());
+          == request.auth.token.email;
     }
 
     // Live Challenge. All writes go through Cloud Functions so a student can
@@ -1709,16 +1635,16 @@ service cloud.firestore {
     // Each student gets one small invite pointer; that pointer is also the
     // membership proof the room read rule checks.
     match /liveChallengeInvites/{studentId} {
-      allow read: if (ownsStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if ownsStudent(studentId);
       allow create, update, delete: if false;
     }
 
     match /liveChallengeRooms/{roomId} {
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || (teacher() && resource.data.teacherEmail == request.auth.token.email)
         || (signedIn()
           && request.auth.token.role == 'student'
-          && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (recordInCallerDistrict());
+          && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId);
       allow create, update, delete: if false;
 
       // NOBODY IS PUBLICLY LAST — ALSO TO A STUDENT READING FIRESTORE
@@ -1736,12 +1662,12 @@ service cloud.firestore {
       // never lists the collection. The room's teacher reads every row (the
       // console and its projector).
       match /players/{playerKey} {
-        allow read: if (rootAdmin()
+        allow read: if rootAdmin()
           || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
           || (signedIn()
             && request.auth.token.role == 'student'
             && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId
-            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.playerKey == playerKey)) && (roomInCallerDistrict(roomId));
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.playerKey == playerKey);
         allow create, update, delete: if false;
       }
 
@@ -1749,11 +1675,11 @@ service cloud.firestore {
       // server: the public rule's rows (alias, rank, score), how many play and
       // where the last group starts. Read by exactly the audience of the room.
       match /standings/{snapshotId} {
-        allow read: if (rootAdmin()
+        allow read: if rootAdmin()
           || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
           || (signedIn()
             && request.auth.token.role == 'student'
-            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId);
         allow create, update, delete: if false;
       }
 
@@ -1762,11 +1688,11 @@ service cloud.firestore {
       // (alias, rank, points), and counts. Readable by exactly the audience of
       // the standings above; it carries no student id.
       match /rounds/{roundIndex} {
-        allow read: if (rootAdmin()
+        allow read: if rootAdmin()
           || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
           || (signedIn()
             && request.auth.token.role == 'student'
-            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId);
         allow create, update, delete: if false;
       }
 
@@ -1774,8 +1700,8 @@ service cloud.firestore {
       // place: the teacher's console and the projector it drives (a teacher
       // session) read it, and nobody else.
       match /hostRounds/{roundIndex} {
-        allow read: if (rootAdmin()
-          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow read: if rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email);
         allow create, update, delete: if false;
       }
 
@@ -1784,11 +1710,11 @@ service cloud.firestore {
       // Keyed by the student's id, so a student may get only their own; only
       // the room's teacher (or a root admin) may list them. Server-written.
       match /playerSummaries/{studentId} {
-        allow get: if (ownsStudent(studentId)
+        allow get: if ownsStudent(studentId)
           || rootAdmin()
-          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
-        allow list: if (rootAdmin()
-          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email);
+        allow list: if rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email);
         allow create, update, delete: if false;
       }
 
@@ -1797,19 +1723,19 @@ service cloud.firestore {
       // by the server only after nobody can answer the round (and any Second
       // Chance replay of it has closed); read by exactly the room's audience.
       match /solutions/{roundIndex} {
-        allow read: if (rootAdmin()
+        allow read: if rootAdmin()
           || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
           || (signedIn()
             && request.auth.token.role == 'student'
-            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId);
         allow create, update, delete: if false;
       }
 
       // Per-device health is visible to the room owner only. Students may read
       // standings, but never another student's network/device diagnostics.
       match /diagnostics/{playerKey} {
-        allow read: if (rootAdmin()
-          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow read: if rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email);
         allow create, update, delete: if false;
       }
     }
@@ -1817,7 +1743,7 @@ service cloud.firestore {
     // One tiny pointer lets a teacher recover the currently active room after
     // a refresh without querying years of completed game history.
     match /liveChallengeTeacherActive/{teacherEmail} {
-      allow read: if (rootAdmin() || (teacher() && request.auth.token.email == teacherEmail)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || (teacher() && request.auth.token.email == teacherEmail);
       allow create, update, delete: if false;
     }
 
@@ -1830,8 +1756,8 @@ service cloud.firestore {
     // moment after it, so the console follows it from the moment the room
     // finishes (liveChallengeService.js, watchChallengeReport).
     match /liveChallengeReports/{roomId} {
-      allow read: if (rootAdmin()
-        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email))) && (recordInCallerDistrict());
+      allow read: if rootAdmin()
+        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email));
       allow create, update, delete: if false;
     }
 
@@ -1842,8 +1768,8 @@ service cloud.firestore {
     // it; a class with no memory yet reads as nothing rather than a refusal,
     // so the setup asks without first knowing. Only the server writes it.
     match /liveChallengeClassMemory/{memoryId} {
-      allow read: if (rootAdmin()
-        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email))) && (recordInCallerDistrict());
+      allow read: if rootAdmin()
+        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email));
       allow create, update, delete: if false;
     }
 
@@ -1880,9 +1806,9 @@ service cloud.firestore {
     // A teacher reads or changes only a student on their own roster
     // (security review 2026-11-28, R3); the student's own app logs each route.
     match /pathHistory/{studentId} {
-      allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || ownsStudent(studentId)) && (recordInCallerDistrict());
-      allow create, update: if (rootAdmin() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId))) && (recordInCallerDistrict());
-      allow delete: if (rootAdmin() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || teachesPresenceStudent(studentId) || ownsStudent(studentId);
+      allow create, update: if rootAdmin() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId));
+      allow delete: if rootAdmin() || teachesPresenceStudent(studentId);
     }
 
     // Shared instructional content is readable after sign-in. Only teachers
@@ -2065,23 +1991,23 @@ service cloud.firestore {
     }
 
     match /assignments/{assignmentId} {
-      allow get: if (signedIn() && (
+      allow get: if signedIn() && (
         !studentAssignmentGetScoped()
         || resource == null
         || teacher()
         || rootAdmin()
-        || studentMayOpenAssignment(assignmentId))) && (recordInCallerDistrict());
-      allow list: if (teacher()
+        || studentMayOpenAssignment(assignmentId));
+      allow list: if teacher()
         || studentListsOwnClassAssignments()
-        || (signedIn() && !studentAssignmentListScoped())) && (recordInCallerDistrict());
-      allow create: if (teacher()
+        || (signedIn() && !studentAssignmentListScoped());
+      allow create: if teacher()
         && !request.resource.data.keys().hasAny(['studentOverrides'])
-        && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent())) && (recordInCallerDistrict());
-      allow delete: if (rootAdmin()) && (recordInCallerDistrict());
-      allow update: if (teacher()
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent());
+      allow delete: if rootAdmin();
+      allow update: if teacher()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
         && (rootAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
-        && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && (recordInCallerDistrict());
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged());
     }
 
     /*
@@ -2104,7 +2030,7 @@ service cloud.firestore {
      * teacher cannot touch another class's student.
      */
     match /studentAssignmentOverrides/{overrideId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -2112,7 +2038,7 @@ service cloud.firestore {
     // (several students per document), and the resumable migration state.
     // Root administrator only; written only by the Admin SDK.
     match /assignmentOverrideArchives/{archiveId} {
-      allow read: if (rootAdmin()) && (recordInCallerDistrict());
+      allow read: if rootAdmin();
       allow create, update, delete: if false;
     }
 
@@ -2140,7 +2066,7 @@ service cloud.firestore {
      * so the store is closed before anything is written to it.
      */
     match /assignmentKeys/{assignmentId} {
-      allow read: if (teacher() || rootAdmin()) && (recordInCallerDistrict());
+      allow read: if teacher() || rootAdmin();
       allow create, update, delete: if false;
     }
 
@@ -2180,8 +2106,8 @@ service cloud.firestore {
     }
 
     match /studentResponseCheckpoints/{checkpointId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
-      allow create: if (ownsStudent(request.resource.data.studentId)
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId);
+      allow create: if ownsStudent(request.resource.data.studentId)
         && studentRowExists(request.resource.data.studentId)
         && request.resource.data.documentId == checkpointId
         && request.resource.data.secure == false
@@ -2195,11 +2121,11 @@ service cloud.firestore {
         && request.resource.data.isComplete is bool
         && request.resource.data.revision is number
         && request.resource.data.previousTotalAttempts is number
-        && checkpointCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
+        && checkpointCarriesNoGrade(request.resource.data);
       // A new revision keeps the identity and moves forward. A student may
       // also retire their own checkpoint when they submit explicitly, which
       // takes it out of the scheduler's active query.
-      allow update: if (ownsStudent(resource.data.studentId)
+      allow update: if ownsStudent(resource.data.studentId)
         && studentRowExists(resource.data.studentId)
         && checkpointIdentityUnchanged(request.resource.data, resource.data, checkpointId)
         && request.resource.data.secure == false
@@ -2211,7 +2137,7 @@ service cloud.firestore {
             && (request.resource.data.candidateFinalizeAt is timestamp || request.resource.data.candidateFinalizeAt == null))
           || (request.resource.data.status == 'explicitly-submitted'
             && request.resource.data.candidateFinalizeAt == null)
-        )) && (recordInCallerDistrict());
+        );
       // History is never deleted by the student it belongs to.
       allow delete: if false;
     }
@@ -2252,11 +2178,11 @@ service cloud.firestore {
       // student must be able to read their own draft before it exists. With no
       // document there is no resource.data to check; the id itself
       // ({studentId}__{assignmentId}) is what names the owner.
-      allow read: if (rootAdmin()
+      allow read: if rootAdmin()
         || (resource == null
           ? ownsStudent(draftId.split('__')[0])
-          : ownsStudent(resource.data.studentId))) && (recordInCallerDistrict());
-      allow create: if (ownsStudent(request.resource.data.studentId)
+          : ownsStudent(resource.data.studentId));
+      allow create: if ownsStudent(request.resource.data.studentId)
         && studentRowExists(request.resource.data.studentId)
         && request.resource.data.documentId == draftId
         // The id names its owner (see read): nobody creates a draft under
@@ -2265,8 +2191,8 @@ service cloud.firestore {
         && request.resource.data.secure == false
         && request.resource.data.schemaVersion == 1
         && request.resource.data.updatedAt == request.time
-        && workspaceDraftCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
-      allow update: if (ownsStudent(resource.data.studentId)
+        && workspaceDraftCarriesNoGrade(request.resource.data);
+      allow update: if ownsStudent(resource.data.studentId)
         && studentRowExists(resource.data.studentId)
         && request.resource.data.studentId == resource.data.studentId
         && request.resource.data.assignmentId == resource.data.assignmentId
@@ -2274,7 +2200,7 @@ service cloud.firestore {
         && request.resource.data.secure == false
         && request.resource.data.schemaVersion == 1
         && request.resource.data.updatedAt == request.time
-        && workspaceDraftCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
+        && workspaceDraftCarriesNoGrade(request.resource.data);
       allow delete: if false;
     }
 
@@ -2295,7 +2221,7 @@ service cloud.firestore {
       // `authorizedTeacherEmails` list, so that helper would deny rather than
       // grant. Teachers reach receipts only through the audited recovery report
       // callable, which runs on the Admin SDK and scopes them to their class.
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId);
       allow create, update, delete: if false;
     }
 
@@ -2313,7 +2239,7 @@ service cloud.firestore {
     match /studentDevicePersistenceReports/{reportId} {
       // Same reason as receipts above: the teacher's path is the recovery
       // report callable, not a direct read.
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId);
       allow create, update, delete: if false;
     }
 
@@ -2338,7 +2264,7 @@ service cloud.firestore {
      * its own state without a second store.
      */
     match /studentPersistenceResolutions/{resolutionId} {
-      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(resource.data.studentId);
       allow create, update, delete: if false;
     }
 
@@ -2347,19 +2273,19 @@ service cloud.firestore {
     // the root administrator). Ownership is immutable from the client so one
     // teacher cannot transfer a draft to another teacher by editing its UID.
     match /assignmentAuthoringDrafts/{draftId} {
-      allow create: if (rootAdmin() || (
+      allow create: if rootAdmin() || (
         teacher()
         && request.resource.data.authoringReview.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
-      allow read, delete: if (rootAdmin() || (
+      );
+      allow read, delete: if rootAdmin() || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
-      allow update: if (rootAdmin() || (
+      );
+      allow update: if rootAdmin() || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
         && request.resource.data.authoringReview.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
+      );
     }
 
     // Private teacher review notes for normal Library assignments. Assignments
@@ -2368,25 +2294,25 @@ service cloud.firestore {
     // so a browser cannot transfer a private review document to another user or
     // point it at a different assignment after creation.
     match /assignmentQuestionReviews/{reviewId} {
-      allow create: if (rootAdmin() || (
+      allow create: if rootAdmin() || (
         teacher()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
-      )) && (recordInCallerDistrict());
-      allow read: if (rootAdmin() || (
+      );
+      allow read: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
-      allow update: if (rootAdmin() || (
+      );
+      allow update: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId == resource.data.assignmentId
-      )) && (recordInCallerDistrict());
-      allow delete: if (rootAdmin() || (
+      );
+      allow delete: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
+      );
     }
 
     // Teacher review screenshots. Stored apart from both the assignment (which
@@ -2395,21 +2321,21 @@ service cloud.firestore {
     // note. Ownership is pinned on create and immutable on update, exactly as
     // for the written notes these belong to.
     match /assignmentReviewScreenshots/{screenshotId} {
-      allow create: if (rootAdmin() || (
+      allow create: if rootAdmin() || (
         teacher()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
-      )) && (recordInCallerDistrict());
-      allow read, delete: if (rootAdmin() || (
+      );
+      allow read, delete: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
-      allow update: if (rootAdmin() || (
+      );
+      allow update: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId == resource.data.assignmentId
-      )) && (recordInCallerDistrict());
+      );
     }
 
     // The shared documents the teacher screens manage. Any other document
@@ -2439,13 +2365,13 @@ service cloud.firestore {
      * Nothing deletes one from a browser.
      */
     match /teacherPreferences/{teacherUid} {
-      allow get: if (teacher() && request.auth.uid == teacherUid) && (recordInCallerDistrict());
+      allow get: if teacher() && request.auth.uid == teacherUid;
       allow list: if false;
-      allow create, update: if (teacher() && request.auth.uid == teacherUid
+      allow create, update: if teacher() && request.auth.uid == teacherUid
         && request.resource.data.keys().hasOnly(['classroomTopicStyle', 'updatedAt', 'district'])
         && districtKeyIsCallers(request.resource.data)
         && request.resource.data.classroomTopicStyle in ['module', 'week', 'weekModule']
-        && request.resource.data.updatedAt == request.time) && (recordInCallerDistrict());
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
@@ -2482,7 +2408,7 @@ service cloud.firestore {
     // write them. A teacher who could edit this collection could hand
     // themselves another teacher's roster.
     match /classes/{classId} {
-      allow read: if (signedIn()) && (recordInCallerDistrict());
+      allow read: if signedIn();
       allow create, update, delete: if false;
 
       // Public Class Points announcements, nested under the class rather
@@ -2495,12 +2421,12 @@ service cloud.firestore {
       // write one could manufacture a fake announcement or leak another
       // class's activity into this one.
       match /classPointAnnouncements/{announcementId} {
-        allow read: if (rootAdmin()
+        allow read: if rootAdmin()
           || (teacher()
             && get(/databases/$(database)/documents/classes/$(classId)).data.teacherOfRecord == request.auth.token.email)
           || (signedIn()
             && request.auth.token.role == 'student'
-            && get(/databases/$(database)/documents/grades/$(request.auth.token.studentId)).data.classId == classId)) && (classInCallerDistrict(classId));
+            && get(/databases/$(database)/documents/grades/$(request.auth.token.studentId)).data.classId == classId);
         allow create, update, delete: if false;
       }
     }
@@ -2556,14 +2482,14 @@ service cloud.firestore {
     // Phase 6A private modeling criteria are never student-readable. Teachers
     // author them; grading reads them through the Admin SDK callable.
     match /modelingLabDefinitions/{labId} {
-      allow read, create, update, delete: if (teacher()) && (recordInCallerDistrict());
+      allow read, create, update, delete: if teacher();
     }
 
     // Phase 6C exam item answer keys are teacher-authored. Runtime sessions,
     // responses, integrity logs, and submission markers are callable-only so
     // a student cannot bypass the server state machine with a direct write.
     match /examQuestionBank/{questionId} {
-      allow read, create, update, delete: if (teacher()) && (recordInCallerDistrict());
+      allow read, create, update, delete: if teacher();
     }
 
     // Students can read their derived Phase 5 state but cannot forge it, and a
@@ -2579,7 +2505,7 @@ service cloud.firestore {
     // the student mint points and badges by writing made-up Mastered skills.
     // No client wrote it (the browser only reads it, masteryStateService.js).
     match /studentMasteryProfiles/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher();
       allow write: if false;
     }
 
@@ -2587,7 +2513,7 @@ service cloud.firestore {
     // trigger in the same transaction (functions/shared/masteryHistory.mjs).
     // Read exactly as the profile is read; no browser writes it, root included.
     match /studentMasteryHistory/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher();
       allow create, update, delete: if false;
     }
 
@@ -2596,7 +2522,7 @@ service cloud.firestore {
     // retention probe is due, or widen its own access list (security review
     // 2026-11-28, R2).
     match /studentRetentionSchedules/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if rootAdmin() || ownsStudent(studentId) || authorizedTeacher();
       allow write: if false;
     }
 
@@ -2637,18 +2563,18 @@ service cloud.firestore {
      * fields. Downloading never writes those fields. Students have no access.
      */
     match /gradeTransferSnapshots/{transferId} {
-      allow read: if (rootAdmin() || (teacher()
+      allow read: if rootAdmin() || (teacher()
         && resource.data.teacherUid == request.auth.uid
-        && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email)) && (recordInCallerDistrict());
-      allow create: if (teacher()
+        && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email);
+      allow create: if teacher()
         && request.resource.data.transferId == transferId
         && request.resource.data.teacherUid == request.auth.uid
         && request.resource.data.teacherEmail == request.auth.token.email
         && request.resource.data.createdAt == request.time
         && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherOfRecord == request.auth.token.email
         && request.resource.data.keys().hasAll(['classId', 'assignmentId', 'assignmentTitle', 'exportKind', 'createdAt', 'rows', 'withheld', 'fileName', 'packageId'])
-        && !request.resource.data.keys().hasAny(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])) && (recordInCallerDistrict());
-      allow update: if (teacher()
+        && !request.resource.data.keys().hasAny(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail']);
+      allow update: if teacher()
         && resource.data.teacherUid == request.auth.uid
         && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email
         // Confirmation is a one-way transition. Without these guards the
@@ -2658,7 +2584,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])
         && request.resource.data.uploadConfirmedAt == request.time
         && request.resource.data.uploadConfirmedByUid == request.auth.uid
-        && request.resource.data.uploadConfirmedByEmail == request.auth.token.email) && (recordInCallerDistrict());
+        && request.resource.data.uploadConfirmedByEmail == request.auth.token.email;
       allow delete: if false;
     }
 

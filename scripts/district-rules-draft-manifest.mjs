@@ -25,7 +25,7 @@ if (args.some((arg) => arg !== '--write')) {
   process.exit(2);
 }
 const districtPaths = Object.keys(TENANCY_COLLECTIONS).filter((p) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[p]));
-const now = draftManifest(fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8'), districtPaths);
+const now = draftManifest(fs.readFileSync(path.join(repoRoot, 'docs/plans/drafts/firestore.rules.district-draft'), 'utf8'), districtPaths);
 const file = path.join(repoRoot, FILE);
 const held = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).statements : [];
 const gained = now.filter((line) => !held.includes(line));

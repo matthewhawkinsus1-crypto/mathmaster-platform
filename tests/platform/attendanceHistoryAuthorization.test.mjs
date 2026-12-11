@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
+import fs from 'node:fs';
 
 /*
  * CLASS/TEACHER AUTHORIZATION AND "A STUDENT CANNOT ALTER THIS HISTORY".
@@ -23,8 +23,7 @@ import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictCh
  * whole `studentSupportEvents` match and has not been narrowed or
  * duplicated into a second, less strict block.
  */
-// The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
-const rules = readRulesWithoutDistrictChecks();
+const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 
 test('studentSupportEvents remains append-only for every kind, including attendance history and return check-ins', () => {
   const match = rules.match(/match \/studentSupportEvents\/\{eventId\} \{([\s\S]*?)\n {4}\}/);

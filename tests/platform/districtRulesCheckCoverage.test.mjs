@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from './tenancy/tenancyInventory.mjs';
 import { districtCheckCoverage, documentsRead, guarded, statementReads } from './helpers/districtCheckCoverage.mjs';
 
-const RULES_TEXT = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+const RULES_TEXT = readFileSync(new URL('../../docs/plans/drafts/firestore.rules.district-draft', import.meta.url), 'utf8');
 const READ_LIMIT = 10;
 
 /** Granting rules on collections that are not a district's, and why they carry no district check. */
@@ -58,7 +58,7 @@ test('the check walks every alternative: one that skips it is found, however the
 test('every granting allow on a district\'s collection passes the district check on every way in', () => {
   const rows = districtCheckCoverage(RULES_TEXT, DISTRICT_PATHS);
   assert.ok(rows.length > 100, 'the rules were read');
-  const open = rows.filter((row) => !row.guarded).map(({ line, path, operations }) => `firestore.rules:${line} ${path} (${operations.join(', ')})`);
+  const open = rows.filter((row) => !row.guarded).map(({ line, path, operations }) => `the draft (docs/plans/drafts/firestore.rules.district-draft):${line} ${path} (${operations.join(', ')})`);
   assert.deepEqual(open, [], 'these permissions let someone into a district\'s record without the district check');
 });
 
@@ -74,7 +74,7 @@ test('every other granting allow is on the reviewed list with its reason, and th
 test('no rule reads more documents than one request may, with the check on', () => {
   const rows = statementReads(RULES_TEXT);
   const worst = rows.reduce((max, row) => (row.reads.length > max.reads.length ? row : max));
-  assert.ok(worst.reads.length <= READ_LIMIT, `firestore.rules:${worst.line} ${worst.key} may read ${worst.reads.length} documents`);
+  assert.ok(worst.reads.length <= READ_LIMIT, `the draft:${worst.line} ${worst.key} may read ${worst.reads.length} documents`);
   // Measured 2026-12-10 for the draft: 4, liveSpotlightFrames (read, and create and update).
   assert.ok(worst.reads.length >= 4, 'the reads were counted');
   assert.deepEqual(documentsRead("get(/databases/$(database)/documents/grades/$((studentId))).data.get('x', null) && exists((/databases/$(database)/documents/grades/$(studentId)))"),

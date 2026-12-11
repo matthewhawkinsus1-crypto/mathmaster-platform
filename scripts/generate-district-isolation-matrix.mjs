@@ -45,7 +45,10 @@ if (!process.env.FIRESTORE_EMULATOR_HOST) {
   process.exit(2);
 }
 
-const rulesText = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
+// With the switch named (--flag false or true), the rules-enforcement draft is measured (its own file, which nothing
+// deploys); without it, the real firestore.rules.
+const RULES_FILE = flag === undefined ? 'firestore.rules' : 'docs/plans/drafts/firestore.rules.district-draft';
+const rulesText = fs.readFileSync(path.join(repoRoot, RULES_FILE), 'utf8');
 const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
 if (matrix.problems.length) {
   console.error(`The matrix cannot be built:\n  ${matrix.problems.join('\n  ')}`);

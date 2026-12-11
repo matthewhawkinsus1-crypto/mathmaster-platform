@@ -13,13 +13,11 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
-import { readRulesWithoutDistrictChecks } from './helpers/rulesWithoutDistrictChecks.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require('../../functions/lib/admin.js');
 const index = functionsBackendSource();
-// The rules' own wording, without the district check each statement also carries (held by districtRulesCheckCoverage.test.mjs).
-const rules = readRulesWithoutDistrictChecks();
+const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 
 const callable = executableSource(region(index, 'exports.setMyCcmrPlan = onCall(', '\n}));', 'setMyCcmrPlan'));
 

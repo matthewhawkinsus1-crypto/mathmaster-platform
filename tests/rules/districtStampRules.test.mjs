@@ -5,7 +5,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc,
+  doc, getDoc, serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
@@ -119,24 +119,4 @@ test('KNOWN GAP, to be closed by rules enforcement (priorities item 12): a teach
   // WHEN THIS FAILS: enforcement has landed. Change it to assertFails and delete "KNOWN GAP" from the name.
   await assertSucceeds(setDoc(doc(teacherA(), 'grades/STUDENT_GAP'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
   assert.equal((await stored('grades/STUDENT_GAP'))[DISTRICT_FIELD], ELSEWHERE);
-});
-
-// The test above, turned round for the day the rules' district switch is on
-// (platformFlags/districtTenancy.enforced; the rules-enforcement design,
-// option A). With the switch off, as today, the gap above stays exactly as it
-// is recorded; with it on, an update may not change a record's district.
-// A DRAFT FOR REVIEW, with the rules it tests (docs/handoffs/lanes/rules-matrix.md).
-test('the same write with the rules\' district switch on: refused, the field keeps its district', async () => {
-  await seed('grades/STUDENT_GAP_ON', { ...membership, firstName: 'Gap', lastName: 'Testerling', gradesByAssignment: {}, [DISTRICT_FIELD]: HERE });
-  await seed('platformFlags/districtTenancy', { enforced: true });
-  try {
-    const teacherHere = env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A, [DISTRICT_FIELD]: HERE }).firestore();
-    await assertFails(setDoc(doc(teacherHere, 'grades/STUDENT_GAP_ON'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
-    await assertFails(setDoc(doc(teacherA(), 'grades/STUDENT_GAP_ON'), { [DISTRICT_FIELD]: ELSEWHERE }, { merge: true }));
-    assert.equal((await stored('grades/STUDENT_GAP_ON'))[DISTRICT_FIELD], HERE);
-    // The teacher of record's ordinary save of the same record still passes.
-    await assertSucceeds(setDoc(doc(teacherHere, 'grades/STUDENT_GAP_ON'), { teacherNoteMarker: 'allowed' }, { merge: true }));
-  } finally {
-    await env.withSecurityRulesDisabled((context) => deleteDoc(doc(context.firestore(), 'platformFlags/districtTenancy')));
-  }
 });

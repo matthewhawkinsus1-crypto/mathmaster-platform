@@ -79,7 +79,7 @@ test('on the real rules: the lines are the rules\' own, and every record-aware h
   for (const { line } of statements) assert.match(lines[line - 1], /\ballow\s/, `line ${line} holds an allow`);
   assert.ok(statements.length > 200 && statements.filter(({ grants }) => grants).length > 100);
   const assignmentsGet = statements.find(({ path, ops }) => path === 'assignments' && ops.includes('get'));
-  assert.match(lines[assignmentsGet.line - 1], /allow get: if \(?signedIn\(\)/);
+  assert.match(lines[assignmentsGet.line - 1], /allow get: if signedIn\(\)/);
   const functions = ruleFunctions(RULES_TEXT);
   for (const name of Object.keys(RECORD_AWARE_HELPERS)) assert.ok(functions[name], `firestore.rules still has ${name}`);
   // Each can take the check without the rules text breaking apart.
