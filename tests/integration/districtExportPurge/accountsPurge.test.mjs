@@ -161,8 +161,20 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   // A wrong plan: refused, nothing deleted.
   const wrong = script('purge-district-accounts.mjs', [...execute, '--plan', '0'.repeat(64)]);
   assert.equal(wrong.status, 1);
-  assert.match(wrong.stderr, /is not the plan reviewed \(--plan\)\. Nothing was deleted\./);
+  assert.match(wrong.stderr, /is not the list --plan was printed for[\s\S]*Nothing was deleted\./);
   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore]);
+  // R6, the audit's case: one student taken out of the reviewed file, the printed sha256 typed. Refused, nothing deleted.
+  const planFile = path.join(out, 'account-purge-plan.json');
+  const original = fs.readFileSync(planFile, 'utf8');
+  const spared = JSON.parse(original);
+  const sparedUid = spared.accounts.find((uid) => uid.startsWith('student:'));
+  spared.accounts = spared.accounts.filter((uid) => uid !== sparedUid);
+  fs.writeFileSync(planFile, `${JSON.stringify(spared, null, 2)}\n`);
+  const edited = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
+  assert.equal(edited.status, 1, edited.stdout + edited.stderr);
+  assert.match(edited.stderr, /was edited, reordered or cut after it was written\. Nothing was deleted\./);
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'the spared student, and everyone else, is still there');
+  fs.writeFileSync(planFile, original);
   // The reviewed plan: deleted.
   const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
   assert.equal(run.status, 0, run.stdout + run.stderr);
