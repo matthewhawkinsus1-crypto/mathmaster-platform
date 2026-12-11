@@ -179,7 +179,7 @@ Continued by a successor session (2026-12-10).
     | File | What it does | Verdict |
     | --- | --- | --- |
     | `callableIsolation/callableIsolationWorld.mjs` + `Cases.mjs` | incident at now − 1 h; `today()` in Chicago | fails in the first hour after midnight; the rules lane's, not touched (lead) |
-    | `dolExtraTimeServer.test.mjs` | four tests `{ skip }` within 75 min of Chicago midnight | they never fail, but CI between 05:00 and 06:15 UTC does not run them; a finding for its owner (a 75-minute wait is not reasonable) |
+    | `dolExtraTimeServer.test.mjs` | four tests skipped themselves within 75 min of Chicago midnight | FIXED (the lead's option a): periods of 11 minutes, the exit ticket's ten plus one; the teacher's reopen from now − 10 to now − 2 minutes; the file waits on the real clock until its run falls inside one school day, 24 minutes into it. It never skips: 8/8, none skipped. Mutations, each red: extra time ignored (`dolExtraTimeMs` → 0) fails the two finalizer tests and Recovery; ingestion refusing a DOL answer fails the ingestion test |
     | `warmupReopen/warmupReopenServerLifecycle.test.mjs` | waits out the day's last 5 minutes (TZ set to Chicago) | already safe; the same approach as the fix |
     | `testCycleFewerItems.test.mjs` | seeds and removes yesterday's period | yesterday is past on either side of midnight; a crossing between two adjacent awaits is the only risk; left |
     | `profileChangeClassroomResend.test.mjs` | `effectiveStart` and the projection's today both from one UTC date; the assignment is due now + 1 day | the server anchors on the due date's Chicago day, never earlier than that UTC date; safe |
