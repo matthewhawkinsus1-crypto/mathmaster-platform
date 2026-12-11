@@ -18,7 +18,7 @@ On the owner's go-ahead ("Lets take you recommendation on all open questions", 2
 
 | Order | Package | From | To | Advisories closed |
 | --- | --- | --- | --- | --- |
-| 1 | `@grpc/grpc-js` | 1.14.4 | 1.14.7 (the newest patch in range; fixed from 1.14.5) | GHSA-m9gg-hp2v-232j (high), GHSA-f596-whhp-79r4 (low) |
+| 1 | `@grpc/grpc-js` | 1.14.4 | 1.14.7 (the newest patch in range; fixed from 1.14.5; see the note below) | GHSA-m9gg-hp2v-232j (high), GHSA-f596-whhp-79r4 (low) |
 | 2 | `body-parser` | 1.20.6 (`functions/`), 1.20.8 (`functions-path-admin/`) | 1.20.9 (brings its own `qs` 6.16.3 in `functions/`) | GHSA-27r3-jxmh-p828 (high) |
 | 2 | `proxy-addr` | 2.0.7 | 2.0.8 | GHSA-jqcg-44mw-7w3h (critical) |
 | 3 | `node-forge` | 1.4.0 | 1.4.4 | eight high, with their low and moderate ones |
@@ -32,6 +32,8 @@ On the owner's go-ahead ("Lets take you recommendation on all open questions", 2
 | `.` (the web app) | 1 / 5 / 1 | 1 / 5 / 1 (unchanged, on purpose) |
 | `functions/` | 2 / 4 / 14 | **0 / 0** / 14 |
 | `functions-path-admin/` | 2 / 3 / 11 | **0 / 0** / 11 |
+
+**Note, 2026-12-11: a test this change broke, and how it was settled.** From 1.14.6, `@grpc/grpc-js` computes a database call's deadline against `Date.now`. `tests/integration/liveChallengeServerSweep.test.mjs` moved `Date.now` a minute ahead around a real callable, so its database write failed at once with `DEADLINE_EXCEEDED`, and 7 of the 642 tests in `npm run test:challenge-finish` failed. This lane's gates did not run that suite at the time. With the file run against each version on the same code: 1.14.4 and 1.14.5 pass 31 of 31; 1.14.6 and 1.14.7 fail 7. Nothing moves the clock in production, so no user was affected. **Decided by the lead:** 1.14.7 stays, and the test was fixed instead (the export lane, `8925bf727`: it no longer fakes `Date.now` across a real write, and `tests/platform/integrationClockFakes.test.mjs` refuses a new fake).
 
 The nightly check's record (`scripts/dependency-advisories-baseline.json`) is lowered to these numbers, so a new high or critical advisory in either server codebase now fails the night. **What remains:** the web app's six, all in code a browser never receives, cleared only by the major `firebase` 13 upgrade (below); and moderate advisories, which the nightly check does not judge. The fixes reach production only through the normal merge and release.
 

@@ -100,6 +100,21 @@ function currentRequestIdentity() {
   return context ? { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true } : null;
 }
 
+/**
+ * A request that began with no district (a callable before sign-in) is given
+ * the district it turns out to be in, once: the PIN sign-in, from the roster
+ * record of the student it signs in. A request that already has a district,
+ * or whose district could not be worked out, keeps what it has. Answers
+ * whether it was set. Outside any request it does nothing.
+ */
+function settleRequestDistrict(district) {
+  const context = storage.getStore();
+  if (!context || context.unknownDistrict || context.summary.district !== null) return false;
+  if (typeof district !== "string" || district === "") return false;
+  context.summary.district = district;
+  return true;
+}
+
 /** What was read or written outside any request, process-wide (a copy). */
 function outsideAnyRequest() {
   return { ...outside };
@@ -295,5 +310,6 @@ module.exports = {
   loadDistrictClassify,
   outsideAnyRequest,
   runWithDistrictRequest,
+  settleRequestDistrict,
   uninstallDistrictGuardForTest,
 };

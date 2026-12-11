@@ -1,0 +1,88 @@
+From 9c9280e4fd9cac1362610ee5b8178a192e3f279c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 05:15:51 +0000
+Subject: [PATCH 1/2] PREPARED, NOT APPROVED: graph numbers drawn after the
+ lines (fixes A and C)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
+---
+ src/InteractiveGraphWorkspace.jsx    | 11 +++++++++--
+ src/tools/shared/CoordinatePlane.jsx | 29 +++++++++++++++-------------
+ 2 files changed, 25 insertions(+), 15 deletions(-)
+
+diff --git a/src/InteractiveGraphWorkspace.jsx b/src/InteractiveGraphWorkspace.jsx
+index 99d9497e..4c49f10e 100644
+--- a/src/InteractiveGraphWorkspace.jsx
++++ b/src/InteractiveGraphWorkspace.jsx
+@@ -1758,9 +1758,16 @@ export default function InteractiveGraphWorkspace({
+               </clipPath>
+             </defs>
+             <rect data-mm-intentional-light="graph paper: its grid, axes and canvas overlay share a fixed light drawing palette" x={PADDING} y={PADDING} width={innerWidth} height={innerHeight} fill="#fff" stroke={(draggingTaskId || draggingMarkerType) && dropCandidate ? POINT_GUIDE_COLOR : '#cfd4da'} strokeWidth={(draggingTaskId || draggingMarkerType) && dropCandidate ? 4 : 1} data-mm-plane-part="paper" />
+-            {xTicks.map((tick) => { const x = toScreenX(tick); return <g key={`x-${tick}`}><line x1={x} y1={PADDING} x2={x} y2={HEIGHT - PADDING} stroke="#eceff1" data-mm-plane-part="grid" /><text x={x} y={axisX + 20} textAnchor="middle" fontSize="12" fill="#5f6368">{tick}</text></g>; })}
+-            {yTicks.map((tick) => { const y = toScreenY(tick); return <g key={`y-${tick}`}><line x1={PADDING} y1={y} x2={WIDTH - PADDING} y2={y} stroke="#eceff1" data-mm-plane-part="grid" />{tick !== 0 && <text x={axisY - 9} y={y + 4} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>}</g>; })}
++            {xTicks.map((tick) => { const x = toScreenX(tick); return <line key={`x-${tick}`} x1={x} y1={PADDING} x2={x} y2={HEIGHT - PADDING} stroke="#eceff1" data-mm-plane-part="grid" />; })}
++            {yTicks.map((tick) => { const y = toScreenY(tick); return <line key={`y-${tick}`} x1={PADDING} y1={y} x2={WIDTH - PADDING} y2={y} stroke="#eceff1" data-mm-plane-part="grid" />; })}
+             <line x1={PADDING} y1={axisX} x2={WIDTH - PADDING} y2={axisX} stroke="#5f6368" strokeWidth="2" data-mm-plane-part="axis" /><line x1={axisY} y1={PADDING} x2={axisY} y2={HEIGHT - PADDING} stroke="#5f6368" strokeWidth="2" data-mm-plane-part="axis" />
++            {/* The axes' numbers after the axes, so no axis is drawn through one (WCAG 1.4.3, 2026-12-11). The
++                x axis's "0" sits where the axes cross, below the x axis and just left of the y axis, the corner
++                of the origin itself, as the shared plane draws it; the y axis has no "0" of its own. */}
++            {xTicks.map((tick) => (tick === 0
++              ? <text key={`xn-${tick}`} x={axisY - 6} y={axisX + 20} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>
++              : <text key={`xn-${tick}`} x={toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="#5f6368">{tick}</text>))}
++            {yTicks.filter((tick) => tick !== 0).map((tick) => <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="#5f6368">{tick}</text>)}
+             <g clipPath={`url(#${clipId})`}>
+             {stage === 'analysis' && inverseReflectionEnabled && inverseReflection?.showReferenceLine !== false && reflectionLineMax > reflectionLineMin && (
+               <g pointerEvents="none">
+diff --git a/src/tools/shared/CoordinatePlane.jsx b/src/tools/shared/CoordinatePlane.jsx
+index a96d309c..59ae7e4b 100644
+--- a/src/tools/shared/CoordinatePlane.jsx
++++ b/src/tools/shared/CoordinatePlane.jsx
+@@ -1037,22 +1037,11 @@ export default function CoordinatePlane({
+ 
+         <text x={width - pad + 6} y={axisY + 4} fontSize={svgFont(13)} fontWeight="700" style={{ fill: 'var(--mm-graph-label)' }}>{axisNames?.x || 'x'}</text>
+         <text x={axisX - 4} y={pad - 10} fontSize={svgFont(13)} fontWeight="700" style={{ fill: 'var(--mm-graph-label)' }} textAnchor="middle">{axisNames?.y || 'y'}</text>
+-        {/* Ends left of the y axis and sits below the x axis at any text size (TOOL-11). */}
+-        {/* Where it goes depends on the numbers beside it: on a phone the "-1"
+-            under the axis was drawn through it (PH02, planeTextScale.js). */}
+-        {originVisible && originSpot && !originUnderLabel ? <text x={originSpot.x} y={originSpot.y} textAnchor={originSpot.anchor} fontSize={svgFont(10)} style={{ fill: 'var(--mm-graph-axis)' }}>0</text> : null}
+-
+         {xTicks.filter((x) => x !== 0).map((x) => (
+-          <g key={`tx${x}`}>
+-            <line x1={sx(x)} x2={sx(x)} y1={axisY - 4} y2={axisY + 4} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+-            <text x={sx(x)} y={axisY + baselineBelowAxis(svgFont(11), 17, 6)} textAnchor="middle" fontSize={svgFont(11)} style={{ fill: 'var(--mm-graph-label)' }}>{tidy(x)}</text>
+-          </g>
++          <line key={`tx${x}`} x1={sx(x)} x2={sx(x)} y1={axisY - 4} y2={axisY + 4} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+         ))}
+         {yTicks.filter((y) => y !== 0).map((y) => (
+-          <g key={`ty${y}`}>
+-            <line x1={axisX - 4} x2={axisX + 4} y1={sy(y)} y2={sy(y)} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+-            <text x={axisX - 9} y={sy(y) + 4} textAnchor="end" fontSize={svgFont(11)} style={{ fill: 'var(--mm-graph-label)' }}>{tidy(y)}</text>
+-          </g>
++          <line key={`ty${y}`} x1={axisX - 4} x2={axisX + 4} y1={sy(y)} y2={sy(y)} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+         ))}
+ 
+         <g clipPath={plotClip}>
+@@ -1102,6 +1091,20 @@ export default function CoordinatePlane({
+         })}
+         </g>
+ 
++        {/* The axes' numbers, after the curves and lines and under the points: a curve
++            passing a number stops at its edge (the board's colour, as a point's label)
++            instead of being drawn through it (WCAG 1.4.3, 2026-12-11). Same places as before. */}
++        {/* Ends left of the y axis and sits below the x axis at any text size (TOOL-11). */}
++        {/* Where it goes depends on the numbers beside it: on a phone the "-1"
++            under the axis was drawn through it (PH02, planeTextScale.js). */}
++        {originVisible && originSpot && !originUnderLabel ? <text x={originSpot.x} y={originSpot.y} textAnchor={originSpot.anchor} fontSize={svgFont(10)} style={{ ...POINT_LABEL_STYLE, fill: 'var(--mm-graph-axis)' }}>0</text> : null}
++        {xTicks.filter((x) => x !== 0).map((x) => (
++          <text key={`nx${x}`} x={sx(x)} y={axisY + baselineBelowAxis(svgFont(11), 17, 6)} textAnchor="middle" fontSize={svgFont(11)} style={POINT_LABEL_STYLE}>{tidy(x)}</text>
++        ))}
++        {yTicks.filter((y) => y !== 0).map((y) => (
++          <text key={`ny${y}`} x={axisX - 9} y={sy(y) + 4} textAnchor="end" fontSize={svgFont(11)} style={POINT_LABEL_STYLE}>{tidy(y)}</text>
++        ))}
++
+         {/* Preview crosshair: the student sees exactly where the click lands
+             before committing to it. */}
+         {preview && chip ? (
+-- 
+2.43.0
+

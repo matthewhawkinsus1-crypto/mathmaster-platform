@@ -193,7 +193,7 @@ Options:
 
 ### 4b. The server-side advisories, fixed (lock files only)
 
-On the owner's go-ahead (read in the lead's transcript: "Lets take you recommendation on all open questions", 2026-12-10, 19:11 UTC), in the document's order, in `functions/` and `functions-path-admin/` only: `@grpc/grpc-js` 1.14.4 to 1.14.7 (`d7239e95`); `body-parser` to 1.20.9 and `proxy-addr` 2.0.7 to 2.0.8 (in `ebe4c418`); `node-forge` 1.4.4, `@fastify/busboy` 3.2.7, `websocket-driver` 0.8.3 (in `995e06a5`). Every group passed every gate and the four emulator suites (rules 309, district guard 6 then 7, backfill 2, export and purge 3) before it was pushed; `@google-cloud/firestore` 7.11.6 and `firebase-admin` 12.7.0 never moved. Critical/high before and after: `functions/` 2/4 to 0/0, `functions-path-admin/` 2/3 to 0/0, the web app 1/5 unchanged (needs the major `firebase` 13; not touched). The nightly record is lowered to match, and the advisories document says what is closed and what remains.
+On the owner's go-ahead (read in the lead's transcript: "Lets take you recommendation on all open questions", 2026-12-10, 19:11 UTC), in the document's order, in `functions/` and `functions-path-admin/` only: `@grpc/grpc-js` 1.14.4 to 1.14.7 (`d7239e95`; see the 2026-12-11 note below on the test it broke); `body-parser` to 1.20.9 and `proxy-addr` 2.0.7 to 2.0.8 (in `ebe4c418`); `node-forge` 1.4.4, `@fastify/busboy` 3.2.7, `websocket-driver` 0.8.3 (in `995e06a5`). Every group passed every gate and the four emulator suites (rules 309, district guard 6 then 7, backfill 2, export and purge 3) before it was pushed; `@google-cloud/firestore` 7.11.6 and `firebase-admin` 12.7.0 never moved. Critical/high before and after: `functions/` 2/4 to 0/0, `functions-path-admin/` 2/3 to 0/0, the web app 1/5 unchanged (needs the major `firebase` 13; not touched). The nightly record is lowered to match, and the advisories document says what is closed and what remains.
 
 ### 4c. The web app's remaining advisories and Firebase 13 (assessed, nothing upgraded)
 
@@ -222,6 +222,26 @@ Asked by the lead under the owner's standing words (read in the lead's transcrip
 - **The current district before its record is written.** `districtAllowsSignIn` answers `allowed: false`, code `no-record`. I agree that this is right: the reader reports what is in the database, and it is the caller's switch, off today, that keeps it from mattering. One addition: the step that proposes turning `refuseInactiveDistrict` on should first check, in the same release, that `listActiveDistrictIds()` includes the current district and that `districtAllowsSignIn` answers `active` for it. Then the switch can never be turned on in front of a missing or malformed record. A read that fails, with the switch on, should refuse the sign-in with a "try again" message (the database being unreachable stops a sign-in anyway).
 - **Whether the purge's "can people still sign in" check can use this reader as it is.** It can call it (`districtRecordsFor(db)` with the purge's own database). But while `refuseInactiveDistrict` is off, `code: 'ended'` says only what a sign-in *would* be told: nothing refuses anyone yet. So the purge must keep its own record check (`purgeAllowedByRecord`: `ended`, `endedAt`, retention passed), which needs dates the reader does not judge. It may add the reader's answer as a second check only once the switch is on in the deployed functions. The 60-second cache does not matter to a purge, which runs days after the contract ends, in a process of its own.
 - **A per-district pass never runs on a record that is not valid** (the lead's change, 2026-12-10). `listActiveDistrictIds()` now answers only districts marked `active` whose record names the id it is filed under and passes `districtRecordProblems`, the same check `districtAllowsSignIn` uses. It also rechecks the status it read, in case a record changed after the query. `listDistrictRecordProblems()` answers the ones left out, each as `{ id, code, reason, problems }`, for a scheduled job to log and never to act on. It costs one query plus each district's two documents, through the same cache, and a failed read part-way through is never kept. Unit tests: 12 (four more mutations, each red: the malformed record listed, the id check dropped, a failed read swallowed, the status not rechecked). Emulator: the malformed record marked active is left out and reported (the "listed" mutation turns it red).
+
+### The gates this lane runs (the lead's standing rule, 2026-12-11)
+
+From 2026-12-11 a lane's gates include **every `npm run` step in `.github/workflows/full-platform-suite.yml`**:
+- the steps already run before: lint, both builds, the first-load budget, the four shards, the tools tests and both functions manifests;
+- **every emulator suite** in that file;
+- the audits and validations: `audit:theme-colors`, `audit:answer-acceptance`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `validate:authoring-v5`, `release:path:verify`.
+
+The four shards run in a checkout whose installed packages match CI's shard job: `npm ci` in the root, `functions/` and `functions-path-admin/`. No clock fakes in emulator suites, and no test that skips itself by the time of day.
+
+**What this rule caught here, 2026-12-11.** Run on `deeda522`, everything passed except `test:challenge-finish`, which failed 7 of 642. The same 7 failed on the lead's `7192f48e`, and the suite passed on `origin/main`. The cause was this lane's `@grpc/grpc-js` patch meeting a test that faked `Date.now` around a real write: from 1.14.6 the library computes a call's deadline against that clock, and the write failed at once (`DEADLINE_EXCEEDED`). The record of the cause, the same file run on the same code (`deeda522`) with each version:
+
+| `@grpc/grpc-js` | `liveChallengeServerSweep.test.mjs` |
+| --- | --- |
+| 1.14.4 | 31 of 31 pass |
+| 1.14.5 | 31 of 31 pass |
+| 1.14.6 | 24 of 31 (7 fail) |
+| 1.14.7 | 24 of 31 (7 fail) |
+
+**Decided by the lead:** 1.14.7 stays, and the test was fixed instead (export lane `8925bf727`; `tests/platform/integrationClockFakes.test.mjs` refuses a new clock fake). A pin to 1.14.5 was made here and dropped before it was pushed. This lane's `test:challenge-finish` goes green once it merges the spine that carries that fix.
 
 ## Needs the owner
 

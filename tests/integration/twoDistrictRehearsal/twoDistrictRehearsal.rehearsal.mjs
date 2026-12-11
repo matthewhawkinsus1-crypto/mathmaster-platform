@@ -49,6 +49,7 @@ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileDa
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
+import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
@@ -142,7 +143,7 @@ const countAll = () => {
   const file = path.join(newOut('completeness'), 'completeness.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const run = tool('scripts/backfill-district.mjs', ['--count-all', '--project', PROJECT, '--district', A, '--out', file]);
-  return { ...run, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
+  return { ...run, file, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
 };
 /** The collections A's count says still hold records with no district. */
 const leftWithoutDistrict = (report) => report.collections.filter((entry) => entry.none > 0).map((entry) => entry.collection);
@@ -441,19 +442,33 @@ test('2e. the reader: the district\'s record read back, listed as active, and al
 
 /* ---- 3. a second district ----------------------------------------------- */
 
-test('3a. district B\'s record: the real script refuses a district the checked-in profile file does not have; the library writes it when handed a profile', async () => {
-  const dry = tool('scripts/write-district-record.mjs', ['--district', B]);
-  assert.notEqual(dry.status, 0, 'GAP: the record script cannot make a record for a new district');
-  assert.match(dry.stderr, new RegExp(`No district profile for "${B}"`));
+test('3a. district B\'s record, by the real script from a profile file (gap 4, closed): refused while A is not complete (gap 8), then written', async () => {
+  // The program's own list does not have B, and the built-in route still says so.
+  const builtIn = tool('scripts/write-district-record.mjs', ['--district', B]);
+  assert.notEqual(builtIn.status, 0);
+  assert.match(builtIn.stderr, new RegExp(`No district profile for "${B}"`));
+  // Gap 4, closed: B's profile from a file. The dry run prints the two documents, a fingerprint and that the record is inert.
+  const profileFile = path.join(newOut('profile-b'), 'profile.json');
+  fs.mkdirSync(path.dirname(profileFile), { recursive: true });
+  fs.writeFileSync(profileFile, JSON.stringify({ id: B, name: recordOfB().name, shortName: recordOfB().shortName, state: recordOfB().state }, null, 2));
+  const dry = tool('scripts/write-district-record.mjs', ['--profile', profileFile]);
+  assert.equal(dry.status, 0, dry.stderr);
+  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  assert.match(dry.stdout, /INERT[\s\S]*knownDistrictsFromRecords/);
+  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--plan', fingerprint, ...extra]);
 
-  // Gap 8, closed: B's record (through the same library the script uses) is refused while A is not complete.
-  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
+  // Gap 8, closed: B's record is refused while A is not complete.
+  const refused = writeB();
+  assert.equal(refused.status, 1, refused.stdout);
+  assert.match(refused.stderr, /Another district already has a record[\s\S]*No completeness report was given/);
   const first = countAll();
   const left = leftWithoutDistrict(first.report);
   if (left.length) {
     // A is not complete yet: the report says where, and the writer refuses it.
     assert.equal(first.status, 1, first.stdout);
-    await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: first.report }), /Records without a district remain/);
+    const notYet = writeB(['--completeness', first.file]);
+    assert.equal(notYet.status, 1, notYet.stdout);
+    assert.match(notYet.stderr, /Records without a district remain/);
     for (const collection of left) {
       const out = newOut(`backfill-${collection}`);
       const run = tool('scripts/backfill-district.mjs', ['--execute', '--project', PROJECT, '--district', A, '--collection', collection, '--operator', 'Rehearsal Operator',
@@ -464,13 +479,15 @@ test('3a. district B\'s record: the real script refuses a district the checked-i
   const complete = countAll();
   assert.equal(complete.status, 0, complete.stdout);
   assert.equal(complete.report.withoutDistrict, 0);
-  // With A complete, counted in this project in the last 30 minutes: written.
-  const written = await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report });
-  assert.equal(written.outcome, 'written');
+  // With A complete, counted in this project in the last 30 minutes: written, by the script, as the profile file says.
+  const written = writeB(['--completeness', complete.file]);
+  assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
+  assert.match(written.stdout, /"outcome": "written"/);
+  assert.deepEqual(await data(`districts/${B}`), districtRecordFromProfile(recordOfB()).record);
   const records = reader();
   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
-  saw('3a record B', { script: 'refused: no district profile', library: 'refused until A is complete (gap 8 closed), then written', leftInA: left, readerActive: [B, A].sort() });
+  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
 test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s sound record is no stop, and B\'s records would be counted and left); the claims tool still refuses', async () => {
@@ -529,7 +546,23 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
   assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
   assert.deepEqual(account, {});
+  // With the request's district on (piece 3, through the test hook), the PIN sign-in reads the roster record first and
+  // refuses B before writing anything: gap 15 closed behind the switch.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  let pinOn;
+  let writtenOn;
+  try {
+    const beforeOn = await everything();
+    pinOn = await pinSignIn('student-b-pin-on', B_STUDENTS[1]);
+    const afterOn = await everything();
+    writtenOn = Object.keys(afterOn).filter((docPath) => JSON.stringify(afterOn[docPath]) !== JSON.stringify(beforeOn[docPath]));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  assert.deepEqual(pinOn.refusal, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
+  assert.deepEqual(writtenOn, [], 'with the request\'s district on, the refused PIN sign-in wrote nothing');
   saw('3d B signs in, claims on', {
+    pinWithRequestDistrictOn: { refused: pinOn.refusal.message, written: writtenOn },
     teacher: teacher.refusal.message, student: student.refusal.message, pinStudent: pin.refusal.message,
     pinWritesBeforeRefusal: Object.fromEntries(written.map((docPath) => [docPath.split('/')[0], after[docPath]?.[DISTRICT_FIELD] ?? null])),
     pinAccount: account === null ? 'not created' : account,
