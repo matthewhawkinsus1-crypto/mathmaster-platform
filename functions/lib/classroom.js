@@ -184,7 +184,7 @@ async function saveTeacherTokens(tokens, teacherUid, { googleAccountEmail } = {}
       lastError: null,
       ...(googleAccountEmail !== undefined ? { googleAccountEmail: googleAccountEmail || null } : {}),
       updatedAt: new Date().toISOString(),
-    }),
+    }, { stored: existing }),
     { merge: true }
   );
 }
@@ -222,7 +222,7 @@ async function migrateLegacyTokensToTeacher(db, teacherUid) {
       stamp(legacyRef, {
         migratedToUid: teacherUid,
         migratedAt: new Date().toISOString(),
-      }),
+      }, { stored: legacy }),
       { merge: true }
     );
     return tokens;

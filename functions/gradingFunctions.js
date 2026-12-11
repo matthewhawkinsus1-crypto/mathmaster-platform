@@ -3938,7 +3938,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
       issued: null,
       updatedAt: FieldValue.serverTimestamp(),
       updatedByUid: request.auth.uid,
-    }), { merge: true });
+    }, { stored: existing }), { merge: true });
   });
   return { classId: authority.classId, sections, capabilities };
 });
@@ -4067,7 +4067,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
       targetsCheckedAt: FieldValue.serverTimestamp(),
       targetsCheckedBy: publishedBy === "schedule" ? "schedule" : "teacher",
       ...(anyChange ? { targetsPublishedAt: FieldValue.serverTimestamp() } : {}),
-    }), { merge: true }),
+    }, { stored: classState }), { merge: true }),
     // The record of raises given, so a grade a rule raised is never lowered
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
@@ -4252,7 +4252,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
     const selection = await db.runTransaction(async (transaction) => {
       const existing = (await transaction.get(ref)).data() || {};
       if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-      transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+      transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
       transaction.update(ref, { sendOnce: sendOnce ? teamsSyncPlain(sendOnce) : null });
       return existing.selection;
     });
@@ -4265,7 +4265,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     transaction.update(ref, { selection: teamsSyncPlain(saved) });
   });
   logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
@@ -4312,7 +4312,7 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
     const next = input(() => module.applyTeamsMakeupRuleRequest(existing, asked, {
       classId: authority.classId, titles, by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // Both maps are replaced whole, so a cleared make-up is gone, not merged back.
     transaction.update(ref, { makeupRules: teamsSyncPlain(next.makeupRules), makeups: teamsSyncPlain(next.makeups) });
     return { state: { ...existing, makeupRules: next.makeupRules, makeups: next.makeups }, effect: asked.rule ? asked.rule.effect : "cleared" };
@@ -4354,7 +4354,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
       // The class's own stored capability, never the request's.
       extraCreditWrites: module.teamsExtraCreditWritesOn(existing.capabilities),
     }));
-    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.
     transaction.update(ref, { routes: teamsSyncPlain(next) });
     // Answered as they are in force (teamsRoutesInForce), as Grade Export reads them.
@@ -4385,7 +4385,7 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
     const next = teamsSyncInput(module, () => module.applyTeamsCategoryRequest(existing.categories, asked, {
       by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // The whole map is replaced, so a cleared choice is gone, not merged back.
     transaction.update(ref, { categories: teamsSyncPlain(next) });
     return next;
@@ -4423,7 +4423,7 @@ exports.setTeamsSyncPracticePass = onCall(async (request) => {
     transaction.set(ref, stamp(ref, {
       classId: authority.classId, ...asked, practicePassUpdatedAt: at, practicePassUpdatedBy: authority.email,
       updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }), { merge: true });
+    }, { stored: existing }), { merge: true });
     return { ...existing, ...asked, practicePassUpdatedAt: at };
   });
   logger.info("TEAMS sync Practice Pass", { classId: authority.classId, by: authority.email, grade: asked.practicePassGrade || null, limit: asked.practicePassLimit ?? null });
@@ -4470,7 +4470,7 @@ exports.teamsSyncStep = onCall(async (request) => {
       // read (names and dates), so Grade Export can match lessons to them
       // before any sync.
       if (result.teamsColumns) {
-        transaction.set(classRef, stamp(classRef, { updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+        transaction.set(classRef, stamp(classRef, { updatedAt: FieldValue.serverTimestamp() }, { stored: classState }), { merge: true });
         transaction.update(classRef, { teamsColumns: teamsSyncPlain(result.teamsColumns) });
       }
       return result.response;
@@ -4488,7 +4488,7 @@ exports.teamsSyncStep = onCall(async (request) => {
         capabilities: result.classState.capabilities,
       }),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: classState }), { merge: true });
     // Replaced whole, not merged: a lesson section that no longer writes to a
     // TEAMS assignment must drop out of the map, and what one step recorded
     // (a choice of lessons) must not outlive it in the next one's.
@@ -4855,7 +4855,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       });
       // Nothing is written when no lesson could be taken.
       if (applied.results.some((result) => result.ok)) {
-        transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+        transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
         transaction.update(ref, { removals: teamsSyncPlain(applied.removals) });
       }
       return applied;
@@ -4874,7 +4874,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       by: authority.email, at: new Date().toISOString(),
     }));
     // The whole map is replaced, so a restored lesson's entry is gone, not merged back.
-    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }), { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     transaction.update(ref, { removals: teamsSyncPlain(next) });
     return next;
   });
@@ -4907,7 +4907,7 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
     const at = new Date().toISOString();
     transaction.set(ref, stamp(ref, {
       classId: authority.classId, matchesReviewedAt: at, matchesReviewedBy: authority.email, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }), { merge: true });
+    }, { stored: existing }), { merge: true });
     // The whole map is replaced: a lesson set back to "a new TEAMS assignment" loses its match.
     transaction.update(ref, { matches: teamsSyncPlain(matches) });
     return { matches, matchesReviewedAt: at };

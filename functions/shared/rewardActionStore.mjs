@@ -608,7 +608,7 @@ export async function undoPracticePassRedemption(db, {
     };
     transaction.set(redemptionRef, stamp(redemptionRef, next));
     if (teamsClassSnap.exists && undoneAssignment && studentId) {
-      transaction.set(teamsClassRef, stamp(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }), { merge: true });
+      transaction.set(teamsClassRef, stamp(teamsClassRef, { passUndone: { [`${classId}__${undoneAssignment}`]: { [studentId]: at } } }, { stored: teamsClassSnap }), { merge: true });
     }
     return { outcome: 'undone', redemptionId: id, redemption: next };
   });

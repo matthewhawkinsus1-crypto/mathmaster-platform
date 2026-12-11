@@ -185,7 +185,7 @@ async function queueFamilyMessages({ db, teacherEmail, classId, classData = {}, 
         history: [...(previous.history || []), { state: "queued", atMs: nowMs, by: teacher }].slice(-messages.FAMILY_MESSAGE_LIMITS.historyMax),
       };
       const ref = db.collection(MESSAGES).doc(messageId);
-      if (plan.action === "update") transaction.set(ref, stamp(ref, record), { merge: true });
+      if (plan.action === "update") transaction.set(ref, stamp(ref, record, { stored: previous }), { merge: true });
       else transaction.create(ref, stamp(ref, record));
       return { studentId, status: plan.action === "update" && previous.state === "queued" ? "updated" : "queued", messageId, sequence: plan.sequence };
     });

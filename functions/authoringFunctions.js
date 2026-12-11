@@ -132,7 +132,7 @@ async function reserveAssignmentAiUsage(db, teacherUid) {
       dayCount: dayCount + 1,
       lastStartedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: snapshot }), { merge: true });
 
     return { dayKey, dayCount: dayCount + 1 };
   });
@@ -163,7 +163,7 @@ async function refundAssignmentAiUsage(db, teacherUid, dayKey) {
       transaction.set(ref, districtStamp(ref, {
         dayCount: dayCount - 1,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: snapshot }), { merge: true });
     });
   } catch (error) {
     // A failed refund must never replace the real provider error the teacher
@@ -1945,7 +1945,7 @@ async function holdCourseTestClocks(db, assignmentId) {
       if (Object.keys(change).length) {
         transaction.set(doc.ref, districtStamp(doc.ref, {
           ...change, autoFinalizeAt: secureExam.autoFinalizeAtFor({ ...session, ...change }, now), updatedAt: now,
-        }), { merge: true });
+        }, { stored: sessionSnapshot }), { merge: true });
       }
     })));
 }

@@ -139,6 +139,15 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
 - The rehearsal's step 3d now checks that with the switch on, B's refused PIN sign-in writes nothing (gap 15, closed behind the switch).
 - Cost with the switch on: one alias read and one roster read before the sign-in's own. A student with no alias yet also costs a roster scan, which the sign-in already does once.
 
+## Piece 4: the stamp checks the stored record (gap 7)
+
+- `stampDistrict(place, record, district, { stored })`, and so every `stamp(ref, data, { stored })`, takes the record already stored when the writer holds it: a snapshot, existing or not, or its data. With stamping on, a stored record that names **another** district is refused: "That record belongs to another district." A stored record with no district (every record before the backfill), one of this district, or nothing stored is not refused. With stamping off nothing is checked and the record comes back untouched, so nothing changes today.
+- **Every stamped write with a merge was surveyed: 157 in all.**
+  - **107 hand in the record they already hold.** The variable at each site was found by reading the enclosing function, and the insertions were checked to be each stamp call's last argument.
+  - **50 hold none and are listed, not given a read** (`tests/platform/districtStampStored.test.mjs`, which fails on any new merge write that does neither). Of the 50, 20 write records under another record (live challenge player rows and summaries, a student's progress records), which the stamp never stamps. The other 30 are district records the writer has not read, mostly settings and audit records written whole by their owner, and a few roster writes in bulk. **They are the lead's to decide.**
+- **Rehearsal step 3e turned round:** B's teacher, signing in with no label and stamping on, is refused, and the staff record still says B.
+- **Not covered, for the lead:** a stamped set **without** a merge on a record that exists also replaces its stored district. There are 186 stamped sets without a merge; many create new records, but not all.
+
 ## The administrator's own record (the lead's question, 2026-12-11)
 
 - The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.
