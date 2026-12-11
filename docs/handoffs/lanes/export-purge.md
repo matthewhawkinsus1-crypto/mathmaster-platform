@@ -302,6 +302,11 @@ Continued by a successor session (2026-12-10).
 
     **Four new exceptions to the role-refusal rule (item 28), FINDINGS for the lead, input first:** `resolveStudentPersistenceHold`, `sweepStudentResponseCheckpoints`, `getStudentPersistenceRecoveryReport` and `applyWorkspaceDraftRecovery`. Each refuses an empty input as `invalid-argument` before it asks who is calling. A caller with no sign-in learns only that the input is wanted; nothing is read first. Their tables show it as `I` across all eleven callers.
 
+    **Two spine tests met the wrap in the merge of 9787e5553 (shards 2 and 4); both fixed without loosening, mutation-checked:**
+    - `teamsSyncCapabilitiesKept` evaluates callables cut from the module with stand-ins. It now reads them without the wrapper as well as the stamp (`withoutDistrictWiring`: the handler as written).
+    - `sharedSettingsStep3`'s self-check required some settings readers to be still outside the wrapper. With grading and testCycle wrapped, all 49 are inside. It now asserts every one is wrapped. It proves the reading tells the two kinds apart by taking the wrapper off each declaration, which must then read as unwrapped. Red when a reader is unwrapped, and when the reading is made blind.
+    - The settings switch `readDistrictSettings` is still off. Every reader being wrapped is one of its two conditions.
+
     **Corrected in the proof:** the input for `requestMyTeamsSend` named the item `itemKey`. The callable reads `key`, so that input only ever reached "not found". It now names `key`. Its table is unchanged, because there is still no published target in that world.
 
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
