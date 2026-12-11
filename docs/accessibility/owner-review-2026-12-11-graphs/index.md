@@ -1,6 +1,13 @@
 # Numbers on graphs: the fixes, before and after (11 December 2026)
 
-**Nothing on this page has changed in MathMaster.** The fixes below are built and tested on a separate copy and wait
+**Update, 11 December 2026: you said yes** ("I approve all of your recommendations", 12:28 UTC, to a question naming
+A with the edge, B, C and a further phone fix). A (with the edge), B and C are now made on the accessibility work branch,
+exactly as shown below. The phone fix for three question types (Multiple answers, the older Graphing question, Graph
+story) is built next and comes back with its own before-and-after page. **Graph and scenario match still needs a
+person to look** (see the end). The changes reach teachers and students only when that branch is released. The rest of
+this page is kept as it was when you decided.
+
+*As written before your decision:* **Nothing on this page has changed in MathMaster.** The fixes below are built and tested on a separate copy and wait
 for your yes. Each is numbered so you can answer each on its own. They follow the listing you approved on
 11 December ([graphs.md](../owner-review-2026-12-11/graphs.md)).
 
@@ -106,13 +113,14 @@ the photographs of numbers inside it were not reliable. A person should open **G
 
 Then the same on a laptop for the "4" and "7" on the first graph's axis. Fix B already moves this question's "0".
 
-## For the engineer who applies a yes
+## For the engineer: what was applied
 
-Two commits on a local branch (`local/graphs-prepared`), not pushed, kept here as patches in `prepared-fixes/`:
-A and C together (`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`GraphDisplay.jsx`). They apply with `git am` on `096b6d60`,
-and on the lane head `f5510c51`, where they give exactly the tested tree `52cc89aa` (checked).
+Two commits on `claude/lane-accessibility`, after merging the spine at `6abb336d`: A and C together
+(`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`GraphDisplay.jsx`). Their patches are in
+`prepared-fixes/`, exported from the applied commits. The code is the same as the version tested before the owner's
+answer (`52cc89aa`); only the commit messages changed.
 
-Gates on both together, on `f5510c51` (`52cc89aa`): every `run:` step of `.github/workflows/full-platform-suite.yml`, 45 steps,
+Gates before the answer, on `f5510c51` (`52cc89aa`): every `run:` step of `.github/workflows/full-platform-suite.yml`, 45 steps,
 in a checkout installed as CI's jobs install it. 44 exit 0: the four platform shards (20,709 tests, 20,706 pass, 0 fail,
 3 skipped), all 19 emulator suites, rules, release and seed checks, every audit (theme colours included), authoring
 validation, build, first-load budget ("within baseline"), build:firebase and lint.
@@ -120,3 +128,5 @@ validation, build, first-load budget ("within baseline"), build:firebase and lin
 own CI (`e8a51b19`, run 48714136782) fails the same six, and the seventh ("a Next Round that lands after…") failed once on the spine
 too; `functions/` and `tests/integration/` are untouched here. The cause is the test's clock fake. The lead
 reports it fixed in the export lane, coming in a later merge.
+
+The gates on the applied head are in the lane's status file.

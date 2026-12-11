@@ -380,3 +380,13 @@ contrasts identical, light and dark). This lane's gate script now reads the step
 (every `run:` line, the shard step run for 1/4 to 4/4), so a step added to the workflow is run without a change here.
 Gate results reported before this rule (lint, builds, budget, shards) were true but narrower; the graph patches
 (`local/graphs-prepared`) are re-run under it before the owner's answer.
+
+## 2026-12-11: graph number fixes A, B and C applied (owner's yes, 12:28 UTC)
+
+The owner answered "I approve all of your recommendations" to the lead's question naming A with the edge, B, C and a
+further phone fix (checked in the lead's transcript). Spine `6abb336d` merged first (a fast-forward), then two commits:
+A and C (`CoordinatePlane.jsx`, `InteractiveGraphWorkspace.jsx`), then B (`GraphDisplay.jsx`). Their `src/` change is
+identical to the version gated before the answer (`52cc89aa`). The patch files no longer say "not approved"; the three
+review pages carry an update line and keep the rest as the record of what the owner was shown. Still open: the phone
+fix for Multiple answers, the older Graphing question and Graph story (built next, its own commit and proof); Graph and
+scenario match needs a person to look (not done). Gates on the applied head: below once run.

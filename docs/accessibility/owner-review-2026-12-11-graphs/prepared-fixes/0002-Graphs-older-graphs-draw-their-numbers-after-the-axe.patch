@@ -1,8 +1,13 @@
-From af0ebde1402711933002e52d27baabf77cca45c7 Mon Sep 17 00:00:00 2001
+From f5170a6aef57429f4ea4507cf86eb0101207742a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 11 Dec 2026 05:40:45 +0000
-Subject: [PATCH 2/2] PREPARED, NOT APPROVED: GraphDisplay numbers drawn after
- the axes, the x axis's 0 at the origin's corner (fix B)
+Date: Fri, 11 Dec 2026 12:29:58 +0000
+Subject: [PATCH 2/2] Graphs: older graphs draw their numbers after the axes,
+ the x axis's 0 at the origin's corner (owner-approved fix B)
+
+GraphDisplay (6 older question types): the axis numbers are drawn after the two axis
+lines, and the x axis's 0 moves into the corner where the axes cross (x = axis - 10,
+anchor middle). Every line, point, shading and click target is unchanged. Approved by
+the owner 2026-12-11 12:28 UTC.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
 ---
