@@ -71,11 +71,26 @@ export const DISTRICT_TENANCY = Object.freeze({
    */
   requestDistrictFromAccount: false,
   /**
-   * A district is known when its record is active, as well as when it is in
-   * the checked-in list (the design's "known"). Off: only the list. Consulted
-   * from the design's piece 5; until then it changes nothing.
+   * A district is known when its record is active and valid, as well as when
+   * it is in the checked-in list (the design's "known", piece 5). The request
+   * wrapper reads the active records (functions/lib/districtRecords.js, kept a
+   * minute) and hands their profiles to districtProfileOf. A district in the
+   * checked-in list keeps the list's profile. Off: only the list, and nothing
+   * is read.
    */
   knownDistrictsFromRecords: false,
+  /**
+   * Refuse a district whose record says it is not active (being set up,
+   * suspended, ended): at sign-in (functions/lib/districtClaims.js, before any
+   * claim is set or token minted) and at the request wrapper (before the
+   * handler). A district with no record, or a record that is not valid, is not
+   * refused by this switch; a read that fails keeps the last answer, and an
+   * instance that never had one allows (functions/lib/districtRequest.js,
+   * gap 12). Moved here from functions/lib/districtRecords.js. Off: nothing is
+   * read. Turning it on is the owner's go-ahead, with the current district's
+   * record checked active in the same release.
+   */
+  refuseInactiveDistrict: false,
   /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
   readDistrictSettings: false,
   /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
@@ -110,9 +125,9 @@ export const districtTenancy = () => switchesForTest || DISTRICT_TENANCY;
  * whether a district id is known, for the caller's district, an account's
  * district, the feature switches and family outreach. Today a district is
  * known when it is in the checked-in list (districtProfileData.mjs); an id
- * that is not throws, and is never read as another district. The design's
- * piece 5 adds the districts whose records are active, behind
- * `knownDistrictsFromRecords`.
+ * that is not throws, and is never read as another district. With
+ * `knownDistrictsFromRecords` on, a district whose record is active and
+ * valid is known as well (the design's piece 5; setDistrictRecordProfiles).
  */
 let profilesForTest = null;
 
@@ -127,9 +142,36 @@ export const standInDistrictProfilesForTest = (data) => {
   return () => { profilesForTest = null; };
 };
 
-export const districtProfileOf = (districtId) => (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))
-  ? resolveDistrictProfile({ districtId, data: profilesForTest })
-  : resolveDistrictProfile({ districtId }));
+/**
+ * The profiles of the districts whose records are active, by id, as the
+ * request wrapper last read them; null before any read. Consulted only while
+ * knownDistrictsFromRecords is on.
+ */
+let profilesFromRecords = null;
+
+/**
+ * The request wrapper hands in the active records' profiles ({ id: profile },
+ * each built and validated by buildDistrictProfile) after each read. Anything
+ * not a plain object is taken as none.
+ */
+export const setDistrictRecordProfiles = (profiles) => {
+  profilesFromRecords = profiles && typeof profiles === 'object' ? Object.freeze({ ...profiles }) : null;
+};
+
+const fromRecords = (districtId) => (districtTenancy().knownDistrictsFromRecords && profilesFromRecords
+  && Object.hasOwn(profilesFromRecords, String(districtId)) ? profilesFromRecords[String(districtId)] : null);
+
+export const districtProfileOf = (districtId) => {
+  if (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))) return resolveDistrictProfile({ districtId, data: profilesForTest });
+  try {
+    return resolveDistrictProfile({ districtId });
+  } catch (error) {
+    // Not in the checked-in list: a district whose record is active, with the switch on; else the list's refusal.
+    const found = fromRecords(districtId);
+    if (found) return found;
+    throw error;
+  }
+};
 
 /**
  * The district a signed-in caller belongs to. `auth` is a callable's
