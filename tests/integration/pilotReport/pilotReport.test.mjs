@@ -118,6 +118,9 @@ test('the report for a made-up district comes back with the numbers worked out b
   writes.push(...student('moved', 'alg-b', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))], trackers: { 'lesson-1': answered } }));
   // A joiner in B: first answer ever in week 3.
   writes.push(...student('joiner', 'alg-b', { answersAt: [inWeek(WEEKS[2]), inWeek(WEEKS[3])] }));
+  // The joiner's record was made in week 3 (createStudentAccount stamps createdAt); b0's long before the pilot.
+  writes[writes.findIndex(([ref]) => ref.path === 'grades/joiner')][1].createdAt = Timestamp.fromMillis(inWeek(WEEKS[2], 0));
+  writes[writes.findIndex(([ref]) => ref.path === 'grades/b0')][1].createdAt = Timestamp.fromMillis(BEFORE_PILOT);
   // The small group: 4 students, all active.
   for (let i = 0; i < 4; i += 1) writes.push(...student(`t${i}`, 'tiny', { answersAt: WEEKS.map((week) => inWeek(week)), trackers: { 'lesson-2': answered } }));
   // A student of another class, active: never read.
@@ -140,6 +143,10 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(input.students.joiner.firstAnswerWeek, WEEKS[2]);
   assert.equal(input.students.a0.firstAnswerWeek, '2026-12-07');
   assert.equal(input.students.a10.firstAnswerWeek, null);
+  assert.equal(input.students.joiner.recordCreatedWeek, WEEKS[2], 'the week the record was made, from createdAt');
+  assert.equal(input.students.b0.recordCreatedWeek, '2026-12-07');
+  assert.equal(input.students.a0.recordCreatedWeek, null, 'a record with no date');
+  assert.equal(report.joinerRule, 'firstAnswer', 'the default until the owner answers');
 
   // Class A: 12 enrolled every week, 10 active: 0.833 each week, so every week at or above 80%.
   const a = report.class['alg-a'];

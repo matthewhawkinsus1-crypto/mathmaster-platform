@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
+  COMPLETION_STATE, DEFAULT_JOINER_RULE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, JOINER_RULES, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
   buildPilotReport, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
@@ -128,18 +128,34 @@ test('joiners count from the week of their first answer; a student whose first a
   assert.deepEqual(buildPilotReport({ pilot: { weeks: WEEKS }, ...withoutLeaver }).class.a.enrolledByWeek, [10, 10, 11, 11]);
 });
 
-test('THE DECIDED JOINER RULE, AND ITS KNOWN COST: a student enrolled from the start whose first answer is in week 2 counts from week 2', () => {
-  // Decision 3 (owner, 2026-12-11): count from the later of week 1 and the first answer. The roster keeps no join
-  // date, so a slow starter looks like a joiner and leaves week 1's denominator, which lifts week 1's share. Here,
-  // 10 of 12 answer in week 1 and 2 first answer in week 2: week 1 reads 10 of 10, not 10 of 12. Reported to the
-  // lead with a proposed fix (count from the week the student's record was created); this test changes with it.
+test('THE JOINER RULE, both ways, on a class where 10 of 12 answer in week 1 and 2 first answer in week 2 (enrolled from the start)', () => {
+  // 'firstAnswer' (decision 3, the default until the owner answers): the two slow starters look like joiners and
+  // leave week 1's denominator, so week 1 reads 10 of 10. 'recordCreated' (the fix put to the owner): their records
+  // were made before the pilot, so they count from week 1 and week 1 reads 10 of 12, as it was.
   const made = merge(makeClass('a', 12, {
     firstAnswerWeek: (i) => (i < 10 ? '2026-12-07' : WEEKS[1]),
     activeFor: (i) => (i < 10 ? WEEKS : WEEKS.slice(1)),
   }));
-  const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class.a;
-  assert.deepEqual(version.enrolledByWeek, [10, 12, 12, 12]);
-  assert.deepEqual(version.activeShareByWeek, [1, 1, 1, 1]);
+  Object.values(made.students).forEach((student) => { student.recordCreatedWeek = '2026-08-17'; });
+  const firstAnswer = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  assert.equal(firstAnswer.joinerRule, DEFAULT_JOINER_RULE);
+  assert.equal(DEFAULT_JOINER_RULE, JOINER_RULES.FIRST_ANSWER);
+  assert.deepEqual(firstAnswer.class.a.enrolledByWeek, [10, 12, 12, 12]);
+  assert.deepEqual(firstAnswer.class.a.activeShareByWeek, [1, 1, 1, 1]);
+  const recordCreated = buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: JOINER_RULES.RECORD_CREATED }, ...made });
+  assert.equal(recordCreated.joinerRule, 'recordCreated');
+  assert.deepEqual(recordCreated.class.a.enrolledByWeek, [12, 12, 12, 12]);
+  assert.deepEqual(recordCreated.class.a.activeShareByWeek, [0.833, 1, 1, 1]);
+});
+
+test('the recordCreated rule still counts a real joiner from the week their record was made, and a record with no date from week 1', () => {
+  const made = merge(makeClass('a', 12));
+  made.students['a-student-0'].recordCreatedWeek = WEEKS[2];
+  made.students['a-student-0'].activeWeeks = WEEKS.slice(2);
+  made.students['a-student-1'].recordCreatedWeek = null;
+  const version = buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: 'recordCreated' }, ...made }).class.a;
+  assert.deepEqual(version.enrolledByWeek, [11, 11, 12, 12]);
+  assert.throws(() => buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: 'whenever' }, ...made }), /Unknown joiner rule/);
 });
 
 test('completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment', () => {

@@ -27,10 +27,17 @@
 //     if the server recorded at least one answered question from them that
 //     week. The gatherer (functions/lib/pilotReportGatherer.js) works that out.
 //   - A student COUNTS in a class from the later of the pilot's first week and
-//     the week of their first recorded answer. A student with no answer at all
-//     counts from the first week: an enrolled student who never used
-//     MathMaster is in the denominator. A student who has left the class is
-//     not on its roster and is in no week.
+//     the week their JOINER RULE gives (pilot.joinerRule, JOINER_RULES):
+//       'firstAnswer'    (as decided, the default) the week of their first
+//                        recorded answer. Known cost: an enrolled student who
+//                        first answers in week 2 looks like a joiner, leaves
+//                        week 1's denominator and lifts week 1's share.
+//       'recordCreated'  (the fix put to the owner, 2026-12-11) the week their
+//                        student record was created; a record with no date
+//                        counts from week 1.
+//     Either way a student with neither counts from the first week: an
+//     enrolled student who never used MathMaster is in the denominator. A
+//     student who has left the class is not on its roster and is in no week.
 //   - An assignment is COMPLETE for a student as the gradebook says
 //     (src/platform/teacher/assignmentProgress.js studentAssignmentProgress),
 //     worked out here from the shared rules (assignmentCompletionState):
@@ -48,6 +55,10 @@ export const HIDDEN_SHARE = 'too few to show';
 export const SMALL_COUNT = 5;
 export const SMALL_GROUP = 10;
 export const DEFAULT_WEEKLY_TARGET = 0.8;
+
+/** When a student starts counting in a class (see above). The default stays 'firstAnswer' until the owner answers. */
+export const JOINER_RULES = Object.freeze({ FIRST_ANSWER: 'firstAnswer', RECORD_CREATED: 'recordCreated' });
+export const DEFAULT_JOINER_RULE = JOINER_RULES.FIRST_ANSWER;
 
 /** The class version: these fields, and no others. */
 export const PILOT_CLASS_FIELDS = Object.freeze([
@@ -221,10 +232,10 @@ const median = (values) => {
 /**
  * The input, as the gatherer builds it (every field required unless said):
  *
- *   pilot        { weeks: [weekKey], target? }   (pilotWeeks gives the weeks)
+ *   pilot        { weeks: [weekKey], target?, joinerRule? }   (pilotWeeks gives the weeks)
  *   classes      [{ classId, course, name?, teachers: [email] }]
  *   memberships  [{ studentId, classId }]        (a student may be in several)
- *   students     { [studentId]: { name?, firstAnswerWeek: weekKey|null,
+ *   students     { [studentId]: { name?, firstAnswerWeek: weekKey|null, recordCreatedWeek: weekKey|null,
  *                  activeWeeks: [weekKey], grading: { the three counts } } }
  *   assignments  [{ assignmentId, classIds: [classId] }]   (counted ones only)
  *   completion   { [studentId]: { [assignmentId]: COMPLETION_STATE } }
@@ -249,9 +260,12 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     });
   });
 
+  const joinerRule = text(pilot.joinerRule) || DEFAULT_JOINER_RULE;
+  if (!Object.values(JOINER_RULES).includes(joinerRule)) throw new Error(`Unknown joiner rule "${joinerRule}".`);
+  const joinWeekField = joinerRule === JOINER_RULES.RECORD_CREATED ? 'recordCreatedWeek' : 'firstAnswerWeek';
   const startWeekOf = (studentId) => {
-    const first = text(students[studentId]?.firstAnswerWeek);
-    return first && first > firstWeek ? first : firstWeek;
+    const joined = text(students[studentId]?.[joinWeekField]);
+    return joined && joined > firstWeek ? joined : firstWeek;
   };
   const enrolledIn = (studentId, week) => week >= startWeekOf(studentId);
   const activeIn = (studentId, week) => (students[studentId]?.activeWeeks || []).includes(week);
@@ -341,5 +355,5 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     return [field, wholeNumbers[field]];
   }));
 
-  return { firstWeek, lastWeek, teacher: teacherVersions, class: classVersions, pilot: pilotVersion };
+  return { firstWeek, lastWeek, joinerRule, teacher: teacherVersions, class: classVersions, pilot: pilotVersion };
 };

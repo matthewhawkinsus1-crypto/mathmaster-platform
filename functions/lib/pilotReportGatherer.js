@@ -181,6 +181,8 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
     students[studentId] = {
       name: nameOf(record),
       firstAnswerWeek: firstAt === null ? null : calc.weekKeyOf(firstAt, { timeZone }),
+      // createStudentAccount stamps createdAt; an older record has none (it then counts from week 1).
+      recordCreatedWeek: millisOf(record.createdAt) === null ? null : calc.weekKeyOf(millisOf(record.createdAt), { timeZone }),
       activeWeeks,
       grading: { answersGradedAutomatically, gradesSentToGradebook, gradesChangedByHand },
     };
@@ -191,7 +193,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
   });
 
   const input = {
-    pilot: { weeks, target: pilot.target },
+    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule },
     classes,
     memberships,
     students,
