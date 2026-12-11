@@ -1,0 +1,63 @@
+From af0ebde1402711933002e52d27baabf77cca45c7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 05:40:45 +0000
+Subject: [PATCH 2/2] PREPARED, NOT APPROVED: GraphDisplay numbers drawn after
+ the axes, the x axis's 0 at the origin's corner (fix B)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
+---
+ src/GraphDisplay.jsx | 24 ++++++++++++++----------
+ 1 file changed, 14 insertions(+), 10 deletions(-)
+
+diff --git a/src/GraphDisplay.jsx b/src/GraphDisplay.jsx
+index 71a7789d..51259a2d 100644
+--- a/src/GraphDisplay.jsx
++++ b/src/GraphDisplay.jsx
+@@ -619,11 +619,6 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
+           return (
+             <g key={`x-${tick}`}>
+               <line x1={x} y1={PADDING} x2={x} y2={PADDING + innerHeight} stroke="var(--mm-graph-grid)" data-mm-plane-part="grid" />
+-              {showXTickLabels && (
+-                <text x={x} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)">
+-                  {tick}
+-                </text>
+-              )}
+             </g>
+           );
+         })}
+@@ -633,11 +628,6 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
+           return (
+             <g key={`y-${tick}`}>
+               <line x1={plotLeft} y1={y} x2={plotLeft + innerWidth} y2={y} stroke="var(--mm-graph-grid)" data-mm-plane-part="grid" />
+-              {showYTickLabels && tick !== 0 && (
+-                <text x={axisY - 9} y={y + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)">
+-                  {tick}
+-                </text>
+-              )}
+             </g>
+           );
+         })}
+@@ -659,6 +649,20 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
+         <line x1={plotLeft} y1={axisX} x2={plotLeft + innerWidth} y2={axisX} stroke={xAxisActive ? '#174ea6' : 'var(--mm-graph-axis)'} strokeWidth={xAxisActive ? '4' : '2'} data-mm-plane-part={xAxisActive ? 'cursor' : 'axis'} />
+         <line x1={axisY} y1={PADDING} x2={axisY} y2={PADDING + innerHeight} stroke={yAxisActive ? '#9334e6' : 'var(--mm-graph-axis)'} strokeWidth={yAxisActive ? '4' : '2'} data-mm-plane-part={yAxisActive ? 'cursor' : 'axis'} />
+ 
++        {/* The axes' numbers after the axes, so no axis is drawn through one (WCAG 1.4.3, 2026-12-11). The
++            x axis's "0" sits where the axes cross, below the x axis and just left of the y axis, the corner of
++            the origin itself, as the shared plane draws it; the y axis has no "0" of its own. */}
++        {showXTickLabels && xTicks.map((tick) => (
++          <text key={`xn-${tick}`} x={tick === 0 ? axisY - 10 : toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)">
++            {tick}
++          </text>
++        ))}
++        {showYTickLabels && yTicks.filter((tick) => tick !== 0).map((tick) => (
++          <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)">
++            {tick}
++          </text>
++        ))}
++
+         {showHighlightX && (
+           <line
+             x1={toScreenX(highlightX)}
+-- 
+2.43.0
+
