@@ -167,6 +167,8 @@ export function passbackFirestore(seed = {}) {
     store,
     reads,
     writes,
+    // What a run touched, as the request-wrapper proof counts it (wrappedFunctionsHarness.mjs runOnce).
+    get touches() { return { reads: reads.length, writes: writes.length }; },
     doc: ref,
     collection: (name) => query(name),
     // A write batch: its writes are applied in order when it is committed.
