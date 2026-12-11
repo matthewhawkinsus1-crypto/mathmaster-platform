@@ -13,8 +13,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { TOUCH_DOC } from '../../scripts/lib/touchedBeforeRefusingDoc.mjs';
 import {
-  CALLERS, TOUCH_DOC, TOUCH_FILE, audienceOf, kindOf, spliceDoc, touchDocSection, touchFindings, touchRegressions,
+  CALLERS, TOUCH_FILE, audienceOf, kindOf, spliceDoc, touchDocSection, touchFindings, touchRegressions,
 } from '../integration/callableIsolation/touchedBeforeRefusing.mjs';
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');

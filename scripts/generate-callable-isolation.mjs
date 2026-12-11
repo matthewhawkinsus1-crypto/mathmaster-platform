@@ -28,8 +28,9 @@ await import('../tests/integration/callableIsolation/networkGuard.mjs');
 const { CALLABLES } = await import('../tests/integration/callableIsolation/callableIsolationCases.mjs');
 const { TABLE_FILE, summarize, summaryLines, tableDifferences, tableOf } = await import('../tests/integration/callableIsolation/callableIsolationTable.mjs');
 const { runCallableIsolation } = await import('../tests/integration/callableIsolation/callableIsolationRunner.mjs');
+const { TOUCH_DOC } = await import('./lib/touchedBeforeRefusingDoc.mjs');
 const {
-  TOUCH_DOC, TOUCH_FILE, spliceDoc, touchDocSection, touchImprovements, touchRegressions, touchTableOf,
+  TOUCH_FILE, spliceDoc, touchDocSection, touchImprovements, touchRegressions, touchTableOf,
 } = await import('../tests/integration/callableIsolation/touchedBeforeRefusing.mjs');
 
 const run = await runCallableIsolation({ cases: CALLABLES, onCallable: (name, ms) => console.error(`  ${name}: ${ms} ms`) });

@@ -11,7 +11,6 @@
 // listed apart.
 
 export const TOUCH_FILE = 'tests/integration/callableIsolation/touchedBeforeRefusing.expected.json';
-export const TOUCH_DOC = 'docs/plans/2026-12-11-touched-before-refusing.md';
 export const CALLERS = Object.freeze(['signedOut', 'teacher', 'student', 'administrator', 'ownerTeacher', 'ownerStudent']);
 const WHO = Object.freeze({
   signedOut: 'signed out',
@@ -188,6 +187,6 @@ export const DOC_END = '<!-- generated:touched-before-refusing:end -->';
 export const spliceDoc = (doc, section) => {
   const start = doc.indexOf(DOC_START);
   const end = doc.indexOf(DOC_END);
-  if (start < 0 || end < start) throw new Error(`${TOUCH_DOC} has no generated part (${DOC_START} ... ${DOC_END}).`);
+  if (start < 0 || end < start) throw new Error(`The doc has no generated part (${DOC_START} ... ${DOC_END}).`);
   return `${doc.slice(0, start + DOC_START.length)}\n${section}\n${doc.slice(end)}`;
 };
