@@ -74,6 +74,13 @@ export const WRAPPED = Object.freeze([
   'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setStudentAssignmentControls',
   'setStudentClass', 'setStudentName', 'setStudentSisId', 'setTeacherAccess', 'studentSignIn',
   'unlinkStudentAccount',
+  // functions/liveChallengeFunctions.js: twenty-seven callables and two scheduled jobs.
+  'advanceLiveChallenge', 'calibrateLiveChallengeClock', 'cancelLiveChallenge', 'closeLiveChallengeRound', 'closeOverdueLiveChallengeRounds',
+  'createChallengeDryRun', 'createLiveChallenge', 'discardChallengeDryRun', 'ensureLiveChallengeFinalStandings', 'finishLiveChallenge',
+  'getGraphFeatureRushRound', 'getLineGraphRound', 'getLiveChallengeHostRoster', 'getLiveChallengeMatchRecap', 'gradeChallengeDryRunResponse',
+  'joinLiveChallenge', 'previewGraphFeatureRush', 'previewInequalityRush', 'previewLineGraph', 'previewSystemsRush', 'publishLiveChallengeStandings',
+  'reportLiveChallengeProgress', 'retryLiveChallengeAchievementJobs', 'startLiveChallenge', 'submitGraphFeatureRushAttempts',
+  'submitLineGraphAttempts', 'submitLiveChallengeResponse', 'swapChallengeDryRunRound', 'updateLiveChallengePacing',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -124,9 +131,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 116 },
+    callable: { functions: 242, wrapped: 143 },
     event: { functions: 8, wrapped: 5 },
-    schedule: { functions: 14, wrapped: 8 },
+    schedule: { functions: 14, wrapped: 10 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
