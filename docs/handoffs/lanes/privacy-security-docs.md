@@ -3,9 +3,11 @@
 Branch `claude/lane-privacy-security-docs`, cut from `claude/district-platform-phase2`.
 This lane writes documents (under `docs/commercial/` and `docs/security/`) and read-only scripts. It changes no program code.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 Continued by a successor session from 2026-12-10 (taken over at commit bc7d8940).
+
+**Gates (standing rule from the lead, relayed 2026-12-11 07:42 UTC, after draft pull request #777's checks caught failures the lanes' gates did not run).** A commit that adds or changes a script or a test runs, before it is pushed, every `npm run` step of `.github/workflows/full-platform-suite.yml`: the four platform shards; every emulator suite (`test:rules`, `test:live-challenge-launch:emulator`, `test:challenge-finish`, `test:path-release:emulator`, the identity, account-merge, district export-purge, backfill, settings-copy, end-mark, backfill-undo, guard and records suites, and the rest the workflow lists); `release:path:verify`, `validate:authoring-v5`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `audit:theme-colors`, `audit:answer-acceptance`; both builds and lint. The shards run in a checkout whose installed packages match what the workflow's shard job installs (`functions/` and `functions-path-admin/` included). No clock fakes in emulator suites, and no test that skips itself by the time of day. A commit of documents alone runs the document tests (as before).
 
 ## Found: needs the lead's attention
 
