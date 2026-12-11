@@ -207,7 +207,7 @@ test('the correct answer is shown as the choice the student would recognise, nev
 });
 
 test('finalize, the timer and a proctor force-submit end a session the same way', () => {
-  const finalize = region(functionsIndex, 'exports.finalizeSecureExam = onCall(', '/** Teacher-only live monitor summaries.', 'finalize');
+  const finalize = topLevelDeclaration(functionsIndex, 'exports.finalizeSecureExam');
   assert.match(finalize, /await finalizeSecureSessionInTransaction\(transaction, ref, session, \{/);
   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
   assert.match(proctor, /if \(action === "forceSubmit"\) updated = \{ \.\.\.\(await finalizeSecureSessionInTransaction\(transaction, ref, updated, \{ status: "force_submitted", now \}\)\)/);

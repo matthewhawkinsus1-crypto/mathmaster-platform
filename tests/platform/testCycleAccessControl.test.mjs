@@ -94,12 +94,7 @@ test('the Tests & Exams list hands a course test to its assignment card', () => 
 });
 
 test('releasing a course test requires the teacher of record for that class; a practice test, its creator or a teacher of the student', () => {
-  const guard = region(
-    functionsIndex,
-    'async function secureExamProctorScope(',
-    'async function courseTestSessionIsCurrent(',
-    'proctor guard',
-  );
+  const guard = topLevelDeclaration(functionsIndex, 'function secureExamProctorScope');
   assert.match(guard, /if \(secureExam\.isCourseTestSession\(session\)\) \{/);
   assert.match(guard, /if \(!classId \|\| !ownedClassIds\.has\(classId\)\) \{/);
   assert.match(guard, /if \(!teachesStudent && String\(session\.createdBy \|\| ""\) !== String\(teacherUid\)\) \{/);
@@ -184,12 +179,7 @@ test('a completed cycle opens the released secure review it advertises', () => {
   const enter = region(card, 'const enter = ', '};', 'enter');
   assert.match(enter, /if \(card\.reviewExamSessionId\) return setMode\('review'\);/);
   // The server names which session that review is of.
-  const payload = region(
-    functionsIndex,
-    'exports.getStudentTestCycle = onCall(',
-    'function studentVisibleCorrectionPlan(',
-    'getStudentTestCycle',
-  );
+  const payload = topLevelDeclaration(functionsIndex, 'exports.getStudentTestCycle');
   assert.match(payload, /reviewExamSessionId: record\.retest\.state === shared\.record\.SESSION_STATE\.RELEASED/);
 });
 
@@ -218,12 +208,7 @@ test('reset names the session it is throwing away', () => {
 });
 
 test('a reset that clears a released score is recorded in the grade history', () => {
-  const action = region(
-    functionsIndex,
-    'exports.teacherTestCycleAction = onCall(',
-    'exports.listTeacherTestCycleRecords',
-    'teacherTestCycleAction',
-  );
+  const action = topLevelDeclaration(functionsIndex, 'exports.teacherTestCycleAction');
   assert.match(action, /appendTestCycleGradeHistory/);
   assert.match(action, /GRADE_HISTORY_REASON\.TEACHER_OVERRIDE/);
   assert.match(action, /Teacher reset the secure \$\{stage\} session/);

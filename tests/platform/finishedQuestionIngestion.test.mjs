@@ -24,7 +24,7 @@ import * as ingestion from '../../functions/shared/submissionIngestion.mjs';
 import { buildSubmissionEnvelope, normalizeSubmissionEnvelope } from '../../functions/shared/submissionEnvelope.mjs';
 import { SUBMISSION_DISPOSITION } from '../../functions/shared/studentSubmissionDisposition.mjs';
 import { getQuestionCredit, normalizeQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
-import { executableSource, region } from './helpers/sourceContract.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 import {
   DAY,
   checkSort,
@@ -42,7 +42,7 @@ import {
   teacherWarmup,
   at,
 } from './helpers/warmupServerLifecycle.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const { buildIngestedAttempt, questionIsFinal } = ingestion;
 
@@ -206,12 +206,7 @@ test('questionIsFinal is the attempt policy\'s own rule', () => {
 
 // ingestOneSubmission cannot be imported here (Admin SDK at module scope);
 // the emulator suite runs it. This pins its handling of `built.final`.
-const ingestBody = executableSource(region(
-  functionsBackendSource(),
-  'async function ingestOneSubmission({ db, studentId, envelope, now',
-  'exports.ingestStudentSubmissions = onCall(async (request) => {',
-  'ingestOneSubmission',
-));
+const ingestBody = executableSource(topLevelDeclaration(functionsBackendSource(), 'function ingestOneSubmission'));
 
 test('ingestOneSubmission retires a final delivery before any canonical write, with a receipt and nothing else', () => {
   const build = ingestBody.indexOf('ingestion.buildIngestedAttempt(');

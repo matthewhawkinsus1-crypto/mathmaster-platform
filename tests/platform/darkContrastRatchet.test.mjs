@@ -66,12 +66,14 @@ test('every dark failure the baseline accepts is colour contrast, and says why',
 });
 
 // The identity palettes wait for the owner (docs/handoffs/NOVEMBER_BUILD_2026-11.md, section 5, "Identity colours in
-// dark"): a key accepted for one says so, by the item's name and the palettes it names. Today's are the Complex Plane
-// Lab's readouts; neither of the two the item names is drawn in a certified scene (no scene opens a student's skill
-// card, and Representation Match colours its group labels only once a card is placed).
+// dark"): a key accepted for one says so, by the item's name and the palettes it names. The Complex Plane Lab's
+// readouts were such keys until the owner's yes of 2026-12-10 gave them the dark theme's own colours (7.9:1 and 6.7:1;
+// its red and green 7.0:1 and 6.9:1): axe now decides none of them fails, and none may come back. Neither palette the
+// item names is drawn in a certified scene (no scene opens a student's skill card, and Representation Match colours
+// its group labels only once a card is placed).
 test('a dark failure accepted as an identity palette names the owner item it waits on', () => {
+  assert.deepEqual(Object.keys(BASELINE.counts).filter((key) => /complexPlaneLab/.test(key)), [], 'the Complex Plane Lab readouts pass in the dark theme: no key accepts them');
   const identity = Object.entries(BASELINE.reasons).filter(([, why]) => /identity colours in dark/i.test(why || ''));
-  assert.ok(identity.length > 0, 'the baseline holds the identity palettes by name');
   for (const [key, why] of identity) {
     assert.match(why, /^Owner item: identity colours in dark \(docs\/handoffs\/NOVEMBER_BUILD_2026-11\.md, section 5\)\./, `${key}: the item it waits on`);
     assert.match(why, /SkillDetailCardModal\.jsx/, `${key}: and the palettes that item names`);
