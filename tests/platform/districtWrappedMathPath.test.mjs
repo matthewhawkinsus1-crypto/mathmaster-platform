@@ -21,6 +21,8 @@ const { Timestamp } = require('../../functions/node_modules/firebase-admin/lib/f
 
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const WEEK = '2026-11-30';
+// The week before WEEK: at the proof's clock it is the one that has just closed, the only week "sync now" publishes.
+const CLOSED_WEEK = '2026-11-23';
 const MATH_PATH = { file: 'mathPathFunctions.js', nowMs: NOW, fresh: true };
 const STUDENTS = {
   'student of the class': studentAccount('u-ada'),
@@ -56,7 +58,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     ['getTeacherWeeklyPathCompletions', { 'the class this week': { classId: 'c1', weekKey: WEEK }, 'no week': { classId: 'c1' } }, at(BASE)],
     ['getWeeklyPathClassroomSync', { 'the class': { classId: 'c1' }, 'no class': {} }, at(BASE)],
     ['setWeeklyPathClassroomSync', { 'turn it on': { classId: 'c1', enabled: true, maxPoints: 100 }, 'no class': {} }, at(BASE)],
-    ['runWeeklyPathClassroomSyncNow', { 'the class this week': { classId: 'c1', weekKey: WEEK }, 'no class': {} }, at(BASE)],
+    ['runWeeklyPathClassroomSyncNow', { 'the class, the week just closed': { classId: 'c1', weekKey: CLOSED_WEEK }, 'the class, the open week': { classId: 'c1', weekKey: WEEK }, 'no class': {} }, at(BASE)],
     ['setStudentPathIntervention', { 'a TEKS for the student': { studentId: 'u-ada', teksCode: 'A.2A' }, 'no student': {} }, at(BASE)],
     ['startMyMathPathSession', { practice: { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, 'an unknown kind': { sessionKind: 'explode' } }, at(BASE)],
     ['issueNextQuestion', { 'the session': { sessionId }, 'no session': {} }, at(started.seed)],
@@ -95,7 +97,8 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     getTeacherWeeklyPathCompletions: { 'the class this week': 'U P P A A A P A A P P', 'no week': 'U P P I I I P I I P P' },
     getWeeklyPathClassroomSync: { 'the class': 'U P P A P A P A P P P', 'no class': 'I I I I I I I I I I I' },
     setWeeklyPathClassroomSync: { 'turn it on': 'U P P A P A P A P P P', 'no class': 'I I I I I I I I I I I' },
-    runWeeklyPathClassroomSyncNow: { 'the class this week': 'U P P A P A P A P P P', 'no class': 'I I I I I I I I I I I' },
+    // Publishing is for the week just closed; the open week is refused for everyone who gets that far (F), on any day.
+    runWeeklyPathClassroomSyncNow: { 'the class, the week just closed': 'U P P A P A P A P P P', 'the class, the open week': 'U P P F P F P F P P P', 'no class': 'I I I I I I I I I I I' },
     setStudentPathIntervention: { 'a TEKS for the student': 'U P P A P A P A P P P', 'no student': 'U P P I I I I I I P P' },
     startMyMathPathSession: { practice: 'U P P P P P P P P A A', 'an unknown kind': 'U P P P P P P P P I I' },
     issueNextQuestion: { 'the session': 'U P P P P P P P P A A', 'no session': 'U P P P P P P P P I I' },
@@ -216,7 +219,7 @@ test('mathPathFunctions: every writer, driven to a write, wrapped, behaves exact
   assert.ok(synced.outcome.answered);
   const linked = { ...synced.seed, 'classroomCourseMappings/m1': { classId: 'c1', courseId: 'course-1', teacherUid: uidOf('teacher') } };
   await prove('setWeeklyPathClassroomSync', CALLERS.teacher, { classId: 'c1', enabled: false, maxPoints: 100 }, linked);
-  const now = await compareCase(MATH_PATH, 'runWeeklyPathClassroomSyncNow', { data: { classId: 'c1', weekKey: WEEK }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, () => documentDb(linked), callerRequest('runWeeklyPathClassroomSyncNow', CALLERS.teacher), 'runWeeklyPathClassroomSyncNow, a linked class');
+  const now = await compareCase(MATH_PATH, 'runWeeklyPathClassroomSyncNow', { data: { classId: 'c1', weekKey: CLOSED_WEEK }, auth: CALLERS.teacher, rawRequest: { headers: {} } }, () => documentDb(linked), callerRequest('runWeeklyPathClassroomSyncNow', CALLERS.teacher), 'runWeeklyPathClassroomSyncNow, a linked class');
   const job = await compareCase(MATH_PATH, 'publishWeeklyPathGrades', { scheduleTime: '2026-12-04T15:00:00.000Z' }, () => documentDb(linked), { district: CURRENT, name: 'publishWeeklyPathGrades', unknownDistrict: false }, 'publishWeeklyPathGrades, a linked class');
   const NOT_CONNECTED = 'Google Classroom is not connected yet. Connect the teacher account first.';
   assert.deepEqual([now, job].map((ran) => JSON.stringify(ran.outcome).includes(NOT_CONNECTED) || JSON.stringify(ran.logged).includes(NOT_CONNECTED)), [true, true]);
