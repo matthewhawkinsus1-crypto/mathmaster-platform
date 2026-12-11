@@ -35,6 +35,7 @@
  */
 
 const logger = require("firebase-functions/logger");
+const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity } = require("./districtGuard");
 
 const DISTRICT_FIELD = "district";
@@ -85,17 +86,50 @@ function withCallerDistrict(name, handler) {
         unknownDistrict = true;
       }
     }
-    return runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
+    // A district refusal from a writer that stamps without going through districtStampFor (the shared
+    // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare
+    // "INTERNAL". No such refusal arises with the tenancy switches as shipped; every other error is the
+    // handler's own object, unchanged. Not awaited here: an await would add this function to the stack of
+    // every error a handler logs, and the wrapper adds none (tests/platform/helpers/wrappedFunctionsProof.mjs).
+    const asRefusal = (error) => {
+      if (error?.name === "DistrictTenancyError" && loaded.DistrictTenancyError && error instanceof loaded.DistrictTenancyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      throw error;
+    };
+    let answer;
+    try {
+      answer = runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
+    } catch (error) {
+      // A handler that throws before it returns a promise.
+      return asRefusal(error);
+    }
+    return Promise.resolve(answer).catch(asRefusal);
   };
 }
 
 /**
  * The caller's own record, read only when requestDistrictFromAccount is on and
  * the sign-in carries no label; undefined otherwise (no read at all). A record
- * that does not exist is null. Kept for ACCOUNT_RECORD_CACHE_MS per sign-in.
+ * that does not exist is null. Kept for ACCOUNT_RECORD_CACHE_MS per record, and
+ * at most ACCOUNT_RECORD_CACHE_LIMIT records per server instance (the oldest
+ * is dropped first), so a long-lived instance does not grow without limit.
+ *
+ * "No record" is kept like any answer, on purpose: a caller with no record of
+ * their own is decided as one with no district (the current district, or
+ * refused once claimRequired is on), and a record created in that minute is
+ * seen when the minute is over. A teacher cannot use the platform before
+ * their staff record exists (isAuthorizedTeacher reads it), so the minute
+ * matters only for a record created while its owner is already signed in.
  */
 const ACCOUNT_RECORD_CACHE_MS = 60 * 1000;
+const ACCOUNT_RECORD_CACHE_LIMIT = 5000;
 const accountRecords = new Map();
+/** Keep one answer; a Map keeps insertion order, so the first key is the oldest kept. */
+const keepAccountRecord = (path, record) => {
+  while (accountRecords.size >= ACCOUNT_RECORD_CACHE_LIMIT) accountRecords.delete(accountRecords.keys().next().value);
+  accountRecords.set(path, { record, expiresAt: Date.now() + ACCOUNT_RECORD_CACHE_MS });
+};
 let readAccountRecord = async (path) => {
   const { getFirestore } = require("firebase-admin/firestore");
   const snapshot = await getFirestore().doc(path).get();
@@ -109,9 +143,12 @@ async function accountRecordFor(loaded, auth) {
   const kept = accountRecords.get(path);
   if (kept && Date.now() < kept.expiresAt) return kept.record;
   const record = await readAccountRecord(path);
-  accountRecords.set(path, { record, expiresAt: Date.now() + ACCOUNT_RECORD_CACHE_MS });
+  keepAccountRecord(path, record);
   return record;
 }
+
+/** TESTS ONLY: how many callers' records are kept now. */
+const accountRecordsKeptForTest = () => accountRecords.size;
 
 /** TESTS ONLY: read callers' own records with `reader(path)` (and forget what was kept) until the returned function is called. */
 function standInAccountRecordReaderForTest(reader) {
@@ -198,7 +235,9 @@ function withEachDistrict(name, listDistricts, handler) {
 }
 
 module.exports = {
+  ACCOUNT_RECORD_CACHE_LIMIT,
   ACCOUNT_RECORD_CACHE_MS,
+  accountRecordsKeptForTest,
   currentDistrictRequest,
   standInAccountRecordReaderForTest,
   withCallerDistrict,

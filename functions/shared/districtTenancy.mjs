@@ -76,6 +76,10 @@ export const DISTRICT_TENANCY = Object.freeze({
    * from the design's piece 5; until then it changes nothing.
    */
   knownDistrictsFromRecords: false,
+  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
+  readDistrictSettings: false,
+  /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
+  dualWriteDistrictSettings: false,
 });
 
 export class DistrictTenancyError extends Error {
@@ -102,6 +106,32 @@ export const standInDistrictTenancyForTest = (switches) => {
 export const districtTenancy = () => switchesForTest || DISTRICT_TENANCY;
 
 /**
+ * THE PROFILE OF A DISTRICT THE PLATFORM KNOWS: the one place that answers
+ * whether a district id is known, for the caller's district, an account's
+ * district, the feature switches and family outreach. Today a district is
+ * known when it is in the checked-in list (districtProfileData.mjs); an id
+ * that is not throws, and is never read as another district. The design's
+ * piece 5 adds the districts whose records are active, behind
+ * `knownDistrictsFromRecords`.
+ */
+let profilesForTest = null;
+
+/**
+ * TESTS ONLY: districts known as well as the checked-in list, as profile
+ * data in the list's own form ({ id: overrides }), until the returned
+ * function is called. A test stands a second district in this way; nothing in
+ * the program can.
+ */
+export const standInDistrictProfilesForTest = (data) => {
+  profilesForTest = data && typeof data === 'object' ? { ...data } : null;
+  return () => { profilesForTest = null; };
+};
+
+export const districtProfileOf = (districtId) => (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))
+  ? resolveDistrictProfile({ districtId, data: profilesForTest })
+  : resolveDistrictProfile({ districtId }));
+
+/**
  * The district a signed-in caller belongs to. `auth` is a callable's
  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
  * claim. A claim that names no district the platform has is refused: it is
@@ -115,7 +145,7 @@ export const callerDistrictId = (auth = null) => {
   }
   try {
     if (typeof claim !== 'string') throw new Error('not text');
-    return resolveDistrictProfile({ districtId: claim }).id;
+    return districtProfileOf(claim).id;
   } catch {
     throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   }
@@ -136,7 +166,7 @@ export const accountDistrictId = (record = null) => {
   }
   try {
     if (typeof found !== 'string') throw new Error('not text');
-    return resolveDistrictProfile({ districtId: found }).id;
+    return districtProfileOf(found).id;
   } catch {
     throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   }
@@ -298,6 +328,8 @@ export const accountRecordPathFor = (auth = null) => {
 
 /** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(ref, record))`. */
 export const districtStamper = (auth = null) => {
-  const districtId = callerDistrictId(auth);
+  // The request's district (requestDistrict): with requestDistrictFromAccount off, callerDistrictId(auth)
+  // exactly. So every writer, the ones handed no caller included, asks the one answer.
+  const districtId = requestDistrict(auth);
   return (place, record) => stampDistrict(place, record, districtId);
 };
