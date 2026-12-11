@@ -223,6 +223,10 @@ test('ten grades and ten assignments are backfilled: the district added and noth
     assert.equal(result.status, 0, `${collection}\n${result.stdout}\n${result.stderr}`);
     assert.match(result.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
     assert.deepEqual(reportOf(out).counters, { seen: 10, stamped: 10, alreadyStamped: 0, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 }, collection);
+    // Findings 10 and 11: the stamped list and the journal name every record (student ids, teacher emails): the operator's alone.
+    assert.equal(fs.statSync(out).mode & 0o777, 0o700, `${collection}: the directory`);
+    for (const file of fs.readdirSync(out)) assert.equal(fs.statSync(path.join(out, file)).mode & 0o777, 0o600, `${collection}: ${file}`);
+    assert.ok(fs.readdirSync(out).includes('backfill-stamped.jsonl'));
   }
 
   // 3. From the database.

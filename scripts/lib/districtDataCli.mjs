@@ -2,8 +2,11 @@
 // command line strictly, and opening the database only when told to.
 
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * The command line, strictly: `flags` take no value, `values` take one, and
@@ -189,6 +192,44 @@ export const openAdminServices = (project, bucketName) => openServices(project, 
  * Storage was not declared and cannot be reached.
  */
 export const openAccountsAndDatabase = (project) => openServices(project, ['firestore', 'auth']);
+
+/**
+ * FILES THAT NAME STUDENTS AND STAFF (operator tools safety audit, findings
+ * 10 and 11). The journals, lists, exports, plans and certificates these
+ * tools write hold student ids and teacher emails. So every tool that writes
+ * one:
+ *   - keeps what it creates private to its owner (keepOutputPrivate: a umask
+ *     of 077, so directories are 0700 and files 0600, whatever the shell's
+ *     umask), set before anything is written;
+ *   - refuses an output place inside this repository (outsideRepositoryProblem),
+ *     where a file could be committed and pushed.
+ */
+export const REPOSITORY_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
+
+export const keepOutputPrivate = () => process.umask(0o077);
+
+/** The real place a path would be, following links through the part of it that exists. */
+const realPlace = (target) => {
+  const absolute = path.resolve(target);
+  const rest = [];
+  let existing = absolute;
+  while (!fs.existsSync(existing)) {
+    rest.unshift(path.basename(existing));
+    const parent = path.dirname(existing);
+    if (parent === existing) break;
+    existing = parent;
+  }
+  return path.join(fs.realpathSync(existing), ...rest);
+};
+
+/** A sentence when `target` is inside this repository (links followed), or ''. */
+export const outsideRepositoryProblem = (target, flag = '--out', root = REPOSITORY_ROOT) => {
+  if (typeof target !== 'string' || !target) return '';
+  const place = realPlace(target);
+  const repository = fs.realpathSync(root);
+  const inside = place === repository || place.startsWith(`${repository}${path.sep}`);
+  return inside ? `${flag} ${target} is inside the repository (${repository}). What this tool writes names students and staff: write it outside the repository, where it cannot be committed.` : '';
+};
 
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {

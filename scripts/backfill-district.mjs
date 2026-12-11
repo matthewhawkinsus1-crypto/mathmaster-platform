@@ -33,7 +33,7 @@ import fs from 'node:fs';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
@@ -48,6 +48,9 @@ const count = args.flags.has('--count');
 const countAll = args.flags.has('--count-all');
 const project = args.values['--project'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 const wholeNumber = (name) => {
   const text = args.values[name];
   if (text === undefined) return null;

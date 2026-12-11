@@ -37,7 +37,7 @@
  * again with --resume: it finishes what it planned and nothing new.
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { decideBackend, machineUser, openAdminServices, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -46,6 +46,9 @@ const args = readArguments(process.argv.slice(2), {
 });
 const execute = args.flags.has('--execute');
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out: this step is for ONE district.');
 if (!args.values['--export']) problems.push('--export <export-directory> is needed: it is what proves which accounts and files are the district\'s.');
 if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
@@ -117,7 +120,8 @@ try {
   console.log(`Certificate: ${args.values['--out']}/${ACCOUNT_CERTIFICATE_TEXT_FILE} (and .json)`);
   if (!certificate.complete) {
     console.error('\nNOT COMPLETE: these are still there:');
-    certificate.remaining.forEach((entry) => console.error(`  ${entry}`));
+    // Finding 11: a count here; which accounts and files, only in the certificate (0600).
+    console.error(`  ${certificate.remaining.length} account(s) or file(s): listed in ${args.values['--out']}/${ACCOUNT_CERTIFICATE_TEXT_FILE}.`);
     process.exit(1);
   }
 } catch (error) {

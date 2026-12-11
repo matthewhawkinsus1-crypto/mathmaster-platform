@@ -312,7 +312,7 @@ export const purgeDistrictData = async ({
     const lines = new Map();
     manifest.collections.forEach((entry) => readExportFile(path.join(exportDir, exportFileFor(entry.collection))).forEach((record) => lines.set(record.path, sha256(`${record.line}\n`))));
     const strangers = [...found.entries()].filter(([documentPath, digest]) => lines.get(documentPath) !== digest).map(([documentPath]) => documentPath).sort();
-    if (strangers.length) reasons.push(`The database holds ${strangers.length} record(s) that are not in the export, or changed since it (first: ${strangers.slice(0, 5).join(', ')}). Nothing is deleted that was not exported.`);
+    if (strangers.length) reasons.push(`The database holds ${strangers.length} record(s) that are not in the export, or changed since it. Nothing is deleted that was not exported.`);
   } else {
     walked.collections.forEach((entry) => {
       const before = exported.get(entry.collection);

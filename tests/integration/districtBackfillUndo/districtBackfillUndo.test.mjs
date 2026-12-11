@@ -272,6 +272,10 @@ test('a backfill run leaves the list of what it stamped; the undo takes the fiel
     const report = undoReportOf(out);
     assert.deepEqual([report.counters.removed, report.counters.changedSince, report.counters.couldNotBeRemoved], [removed, 10 - removed, 0]);
     assert.deepEqual(report.left.map((entry) => entry.path).sort(), SAVED_AGAIN.filter((documentPath) => documentPath.startsWith(`${collection}/`)).sort());
+    // Finding 11: the records left are named only in the report (0600); the terminal has their count and why.
+    assert.match(result.stdout, new RegExp(`left: ${10 - removed} record\\(s\\): `));
+    report.left.forEach((entry) => assert.ok(!(result.stdout + result.stderr).includes(entry.path.split('/')[1]), `${entry.path} is not on the terminal`));
+    assert.equal(fs.statSync(path.join(out, 'backfill-undo-report.json')).mode & 0o777, 0o600);
   }
   const after = await everything();
   assert.deepEqual(Object.keys(after).sort(), Object.keys(original).sort(), 'no document appeared or went');

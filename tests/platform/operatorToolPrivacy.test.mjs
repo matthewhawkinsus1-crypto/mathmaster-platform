@@ -1,0 +1,84 @@
+// WHAT THE OPERATOR TOOLS WRITE NAMES STUDENTS AND STAFF (operator tools
+// safety audit, findings 10 and 11; scripts/lib/districtDataCli.mjs
+// keepOutputPrivate, outsideRepositoryProblem):
+//
+//   - every tool that writes an --out refuses a place inside this repository,
+//     before anything is opened or written, links followed;
+//   - each sets its own umask to 077 before writing, so what it creates is
+//     its owner's alone whatever the shell's umask (the emulator suites check
+//     the modes of what the real tools wrote);
+//   - the names of the files that hold identifiers are ignored by git.
+//
+// No database: every refusal here comes before anything opens.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { REPOSITORY_ROOT, outsideRepositoryProblem } from '../../scripts/lib/districtDataCli.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
+
+/** Each tool that writes an --out, with arguments that reach its checks. */
+const WRITERS = {
+  'backfill-district.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--i-understand-this-writes'],
+  'undo-district-backfill.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--collection', 'grades', '--operator', 'O', '--i-understand-this-writes'],
+  'backfill-district-claims.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--operator', 'O', '--i-understand-this-writes'],
+  'export-district-data.mjs': ['--district', 'd', '--execute', '--project', 'demo-x'],
+  'purge-district-data.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--i-understand-this-deletes', '--operator', 'O'],
+  'purge-district-accounts.mjs': ['--district', 'd', '--export', 'e', '--execute', '--project', 'demo-x', '--bucket', 'demo-x.appspot.com', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'O'],
+  'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O'],
+  'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
+  'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+  'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+};
+
+test('every tool that writes an --out refuses one inside the repository, before anything opens or is written', () => {
+  const inside = path.join(repoRoot, 'district-run-made-up');
+  const linked = fs.mkdtempSync(path.join(os.tmpdir(), 'link-into-repo-'));
+  fs.symlinkSync(repoRoot, path.join(linked, 'repo'));
+  try {
+    for (const [tool, args] of Object.entries(WRITERS)) {
+      for (const out of [inside, path.join(linked, 'repo', 'district-run-made-up'), 'district-run-made-up/nested']) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', out], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${out}`);
+        assert.match(run.stderr, /is inside the repository .*write it outside the repository, where it cannot be committed\./, `${tool} ${out}\n${run.stderr}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+        assert.equal(fs.existsSync(inside), false, `${tool} wrote nothing`);
+      }
+    }
+  } finally {
+    fs.rmSync(linked, { recursive: true, force: true });
+  }
+});
+
+test('outsideRepositoryProblem: inside (links followed), the repository itself, and a sibling with the same prefix', () => {
+  assert.equal(REPOSITORY_ROOT, fs.realpathSync(repoRoot));
+  assert.match(outsideRepositoryProblem(repoRoot), /is inside the repository/);
+  assert.match(outsideRepositoryProblem(path.join(repoRoot, 'a', 'b', 'c')), /is inside the repository/);
+  assert.equal(outsideRepositoryProblem(`${repoRoot}-elsewhere/run`), '', 'a sibling directory whose name starts the same is outside');
+  assert.equal(outsideRepositoryProblem(path.join(os.tmpdir(), 'district-run')), '');
+  assert.equal(outsideRepositoryProblem(''), '');
+  assert.equal(outsideRepositoryProblem(undefined), '');
+  assert.match(outsideRepositoryProblem(path.join(os.tmpdir(), 'x'), '--out', os.tmpdir()), /inside the repository/, 'against the root it is given');
+  assert.match(outsideRepositoryProblem('relative/run'), /inside the repository/, 'a relative path is read from the working directory, here the repository');
+});
+
+test('each writing tool keeps what it writes private before it writes, and the identifying file names are ignored by git', () => {
+  for (const tool of Object.keys(WRITERS)) {
+    const source = fs.readFileSync(path.join(repoRoot, 'scripts', tool), 'utf8');
+    assert.match(source, /keepOutputPrivate\(\);/, `${tool} sets its umask`);
+  }
+  const umask = spawnSync(process.execPath, ['--input-type=module', '-e', `import { keepOutputPrivate } from './scripts/lib/districtDataCli.mjs'; process.umask(0o022); keepOutputPrivate(); console.log(process.umask().toString(8));`], { cwd: repoRoot, encoding: 'utf8' });
+  assert.equal(umask.stdout.trim(), '77');
+  for (const name of ['backfill-stamped.jsonl', 'backfill-journal.json', 'claims-backfill-journal.json', 'purge-journal.json', 'not-deleted-changed-since-export.txt',
+    'deletion-certificate.md', 'account-purge-journal.json', 'account-purge-plan.json', 'account-deletion-certificate.md', 'backfill-undo-report.json']) {
+    // check-ignore exits non-zero (and execFileSync throws) when the path is not ignored.
+    assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '--no-index', '-q', `some-run/${name}`], { cwd: repoRoot, stdio: 'ignore' }), name);
+  }
+});

@@ -47,7 +47,7 @@ import { ROSTER_REPORT_SCOPES, describeRosterReport, planRosterReport } from '..
 import { MERGED_INTO_FIELD } from '../functions/shared/studentDistrictId.mjs';
 // The tenancy inventory sits beside the tests until the server reads it (its own header says why).
 import { tenancyScopeOf } from '../tests/platform/tenancy/tenancyInventory.mjs';
-import { openDatabase } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, openDatabase, outsideRepositoryProblem } from './lib/districtDataCli.mjs';
 
 export const REPORT_VERSION = 1;
 export const PAGE_SIZE = 500;
@@ -155,6 +155,13 @@ const main = async () => {
   const args = process.argv.slice(2);
   const valueOf = (flag) => { const index = args.indexOf(flag); return index >= 0 ? args[index + 1] ?? '' : null; };
   const folder = valueOf('--folder');
+  // Findings 10 and 11: --out names students; private, and never inside the repository.
+  keepOutputPrivate();
+  const outProblem = outsideRepositoryProblem(valueOf('--out'));
+  if (outProblem) {
+    console.error(outProblem);
+    process.exit(2);
+  }
   if (!folder) {
     console.error('Usage: node scripts/report-roster-file.mjs --folder <dir> [--district <id>] [--project <project-id> [--today YYYY-MM-DD] [--scope teachers|all] [--out <file.json>]]');
     process.exit(2);

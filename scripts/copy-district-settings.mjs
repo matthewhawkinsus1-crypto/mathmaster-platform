@@ -23,7 +23,7 @@
  */
 import path from 'node:path';
 
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, WrittenButReportFailed, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
 } from './lib/districtSettingsCopy.mjs';
@@ -36,6 +36,9 @@ const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
 const district = args.values['--district'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (district) {
   try { settingsCopyDocuments(district); } catch (error) { problems.push(error.message); }
 }

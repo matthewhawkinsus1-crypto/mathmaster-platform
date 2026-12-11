@@ -333,7 +333,7 @@ export const purgeDistrictAccounts = async ({
     const plannedBefore = new Set([...(journal.accounts ?? []), ...(journal.files ?? [])]);
     const strangers = [...plannedAccounts, ...plannedFiles].filter((name) => !plannedBefore.has(name));
     if (strangers.length) {
-      throw new DistrictAccountPurgeRefused([`${strangers.length} account(s) or file(s) are provably the district's now but were not planned when the run began (first: ${strangers.slice(0, 5).join(', ')}). Nothing is deleted that was not planned; export the district again and start a new run.`]);
+      throw new DistrictAccountPurgeRefused([`${strangers.length} account(s) or file(s) are provably the district's now but were not planned when the run began. Nothing is deleted that was not planned; export the district again and start a new run.`]);
     }
   }
 

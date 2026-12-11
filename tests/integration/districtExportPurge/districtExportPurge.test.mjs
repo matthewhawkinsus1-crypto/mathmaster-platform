@@ -105,6 +105,11 @@ test('two stamped districts: one is exported and purged; the other and the platf
   // Exactly the district's records: none of the other district's, none of the platform's.
   assert.deepEqual(Object.keys(records).sort(), Object.keys(north).sort());
   assert.deepEqual([manifest.district, manifest.project, manifest.ownership, manifest.complete, manifest.backend], ['north-test', PROJECT, 'stamped', true, 'emulator']);
+  // Findings 10 and 11: an export holds whole records: its owner's alone, whatever the shell's umask.
+  assert.equal(fs.statSync(exportDir).mode & 0o777, 0o700, 'the export directory');
+  assert.equal(fs.statSync(path.join(exportDir, 'collections')).mode & 0o777, 0o700);
+  assert.equal(fs.statSync(path.join(exportDir, exportFileFor('grades'))).mode & 0o777, 0o600, 'a collection file');
+  assert.equal(fs.statSync(path.join(exportDir, 'manifest.json')).mode & 0o777, 0o600);
   assert.deepEqual(await everything(), seeded, 'the export wrote nothing to the database');
   // What the records hold is what the database holds, with the database's own value kinds written out.
   Object.keys(north).forEach((place) => assert.deepEqual(records[place].data, seeded[place], place));
@@ -165,6 +170,8 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.equal(purged.status, 0, purged.stdout + purged.stderr);
   const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
   assert.deepEqual([certificate.district, certificate.complete, certificate.deleted.documents, certificate.remaining], ['north-test', true, Object.keys(north).length - 2, []]);
+  for (const file of [CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE, 'purge-journal.json']) assert.equal(fs.statSync(path.join(certificateDir, file)).mode & 0o777, 0o600, file);
+  assert.equal(fs.statSync(certificateDir).mode & 0o777, 0o700);
   assert.match(certificate.operator, /^Test Operator/);
   assert.match(fs.readFileSync(path.join(certificateDir, CERTIFICATE_TEXT_FILE), 'utf8'), /All database records of the district "north-test"/);
 

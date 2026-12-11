@@ -362,7 +362,8 @@ test('a resume refuses an account the export now proves that the interrupted run
   const authBefore = services.auth.dump();
   await assert.rejects(run(services, exportDir, { outDir, resume: true }), (error) => {
     assert.ok(error instanceof DistrictAccountPurgeRefused);
-    assert.match(error.reasons.join('\n'), /were not planned when the run began \(first: student:STU-2\)/);
+    assert.match(error.reasons.join('\n'), /1 account\(s\) or file\(s\) are provably the district's now but were not planned when the run began\. Nothing is deleted/);
+    assert.doesNotMatch(error.reasons.join('\n'), /STU-2/, 'the refusal is printed: it names no student (finding 11)');
     return true;
   });
   assert.deepEqual(services.auth.dump(), authBefore);

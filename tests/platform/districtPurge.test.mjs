@@ -376,7 +376,8 @@ test('a purge that is cut off leaves a journal, and is finished only with --resu
   await refused(db, await exportOf(otherDb), { outDir, resume: true }, /different district, project or export/);
   await refused(db, exportDir, { outDir: newDirectory('elsewhere'), resume: true }, /no purge journal/);
   db.put('grades/stu-new', { name: 'Written after the purge began' });
-  await refused(db, exportDir, { outDir, resume: true }, /1 record\(s\) that are not in the export, or changed since it \(first: grades\/stu-new\)/);
+  await refused(db, exportDir, { outDir, resume: true }, /1 record\(s\) that are not in the export, or changed since it\. Nothing is deleted that was not exported\./);
+  await assert.rejects(purge(db, exportDir, { outDir, resume: true }), (error) => !error.reasons.join('\n').includes('stu-new'), 'the refusal is printed: it names no student (finding 11)');
   db.documents.delete('grades/stu-new');
   const survivor = db.paths().find((place) => DISTRICT_PATHS.includes(place));
   const original = db.dump()[survivor];

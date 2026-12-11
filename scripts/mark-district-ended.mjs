@@ -20,7 +20,7 @@
  */
 import fs from 'node:fs';
 
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DistrictEndMarkRefused, WrittenButReceiptFailed, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -32,6 +32,9 @@ const undo = args.flags.has('--undo');
 const project = args.values['--project'] ?? '';
 const district = args.values['--district'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!district) problems.push('--district <id> is needed, typed out.');
 if (undo && !args.values['--receipt']) problems.push('--undo needs --receipt <the receipt.json the mark wrote>.');

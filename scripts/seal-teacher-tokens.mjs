@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { decideBackend, machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
 
 const SEAL_RECEIPT_FILE = 'seal-receipt.json';
@@ -50,6 +50,9 @@ const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
 const outDir = args.values['--out'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!args.values['--key-id']) problems.push('--key-id <id> is needed: the id of the key records are sealed under.');
 if (execute) {
