@@ -619,11 +619,6 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
           return (
             <g key={`x-${tick}`}>
               <line x1={x} y1={PADDING} x2={x} y2={PADDING + innerHeight} stroke="var(--mm-graph-grid)" data-mm-plane-part="grid" />
-              {showXTickLabels && (
-                <text x={x} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)">
-                  {tick}
-                </text>
-              )}
             </g>
           );
         })}
@@ -633,11 +628,6 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
           return (
             <g key={`y-${tick}`}>
               <line x1={plotLeft} y1={y} x2={plotLeft + innerWidth} y2={y} stroke="var(--mm-graph-grid)" data-mm-plane-part="grid" />
-              {showYTickLabels && tick !== 0 && (
-                <text x={axisY - 9} y={y + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)">
-                  {tick}
-                </text>
-              )}
             </g>
           );
         })}
@@ -658,6 +648,20 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
         ))}
         <line x1={plotLeft} y1={axisX} x2={plotLeft + innerWidth} y2={axisX} stroke={xAxisActive ? '#174ea6' : 'var(--mm-graph-axis)'} strokeWidth={xAxisActive ? '4' : '2'} data-mm-plane-part={xAxisActive ? 'cursor' : 'axis'} />
         <line x1={axisY} y1={PADDING} x2={axisY} y2={PADDING + innerHeight} stroke={yAxisActive ? '#9334e6' : 'var(--mm-graph-axis)'} strokeWidth={yAxisActive ? '4' : '2'} data-mm-plane-part={yAxisActive ? 'cursor' : 'axis'} />
+
+        {/* The axes' numbers after the axes, so no axis is drawn through one (WCAG 1.4.3, 2026-12-11). The
+            x axis's "0" sits where the axes cross, below the x axis and just left of the y axis, the corner of
+            the origin itself, as the shared plane draws it; the y axis has no "0" of its own. */}
+        {showXTickLabels && xTicks.map((tick) => (
+          <text key={`xn-${tick}`} x={tick === 0 ? axisY - 10 : toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)">
+            {tick}
+          </text>
+        ))}
+        {showYTickLabels && yTicks.filter((tick) => tick !== 0).map((tick) => (
+          <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)">
+            {tick}
+          </text>
+        ))}
 
         {showHighlightX && (
           <line
