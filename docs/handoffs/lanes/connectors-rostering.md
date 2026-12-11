@@ -260,7 +260,11 @@ Every command below was run against the emulators with a made-up `demo-` project
    ```
    Right when it lists every collection with `0 without a district`, and ends `COMPLETE: no record without a district in any collection.` and `Report: <file> (fingerprint …)`. It then exits with 0. Otherwise it ends `NOT COMPLETE: N records without a district.`, and the lines above say where. Runbook G asks for this file, under 30 minutes old.
 
-**Check it worked.** Step 2 again says `0 carry none`. The report says COMPLETE. A teacher's class list is unchanged.
+**Check it worked.** Step 2 again says `0 carry none`. The report says COMPLETE. A teacher's class list is unchanged. Then the readiness report (reads only; it has no `--execute`):
+   ```
+   node scripts/district-readiness.mjs --district tx-desoto --project <the live project id> --completeness <the file from step 5>
+   ```
+   Right when every `3. backfill <collection>` line says `READY` with `every record carries a district`, and `3. completeness report` names the report's age. It ends `READY: no line is not ready.` and exits with 0 only once the settings copy and the account labels are done as well. Until then, the lines that say `NOT READY` say what is left, by number. Lines `5.` (the switches) and `7.` (the rules flag) are `NOTED`, not judged. Line 5 is the code in the checkout you ran it from, NOT what is deployed. The report prints counts only: no names, ids or emails.
 
 **Undo a run** (its own go-ahead). Only with stamping **off** (the previous build released): with it on, the tool refuses, because the field would come straight back at each record's next save.
 1. **The dry run** (reads only), read by a second person:
@@ -313,7 +317,14 @@ Every command below was run against the emulators with a made-up `demo-` project
 3. **Make the server know the district.** **NO TOOL YET (gap 5).**
 4. **Its people and classes.** **NO TOOL YET (gap 6).** The administrator's tools put every record in the administrator's own district (rehearsal step 3c).
 
-**Check it worked, when built.** The district's teacher and student sign in, and their labels say the new district (rehearsal step 3d, turned round).
+**Check it worked.** The readiness report (reads only; it has no `--execute`), for the new district from its profile file, and for the current district:
+   ```
+   node scripts/district-readiness.mjs --profile <the profile file> --project <the live project id>
+   node scripts/district-readiness.mjs --district tx-desoto --project <the live project id> --completeness <the file from step 1>
+   ```
+   - **For the new district, today:** every line says `READY` except `8. known to the server`, which says `NOT READY` and `the server knows a district only from the program's own list until it learns districts from records (knownDistrictsFromRecords)`. The report ends `NOT READY: 1 line not ready.` and exits with 1. That is the expected answer until step 3 exists: the record is in place, and nothing yet serves the district (rehearsal step 3b2). Any other line that says `NOT READY` is a real problem. `0. profile file` says `the file is a sound profile`, and `1. record` says `the record exists, is valid and is active`.
+   - **For the current district:** it must still end `READY: no line is not ready.` and exit with 0. `2. other record <new id>` says `READY` and `valid`.
+   - **When steps 3 and 4 are built:** the new district's report must end `READY`. Then its teacher and student sign in, and their labels say the new district (rehearsal step 3d, turned round).
 
 **Undo.** Runbook H. Deleting the record alone is not an undo (constraint 7).
 
@@ -335,6 +346,12 @@ Text only; nothing here edits `docs/plans/2026-12-11-district-go-ahead-runbooks-
 > 4. Purge its records: `scripts/purge-district-data.mjs` (dry run, then `--execute`); keep the certificate.
 > 5. Purge its sign-in accounts and stored files: `scripts/purge-district-accounts.mjs` (dry run, then `--execute`); keep the certificate. (Practice it first in the emulators: `npm run test:district-export-purge:emulator` does it end to end.)
 > 6. Only then delete its two records by hand: `districts/<id>/settings/policy`, then `districts/<id>`.
+> 7. **Check it worked** (reads only): the readiness report, for the ended district, then for the current one:
+>    ```
+>    node scripts/district-readiness.mjs --district <the ended id> --project <the live project id>
+>    node scripts/district-readiness.mjs --district tx-desoto --project <the live project id>
+>    ```
+>    For the ended district, `1. record` says `no record for "<the ended id>"`, and both `6. accounts` lines start `0 carry the district's label`. Its report says NOT READY, which is right: the district is gone. For the current district, the report has no `2. other record <the ended id>` line. It ends `READY: no line is not ready.` and exits with 0.
 >
 > **Deleting the record is never the undo for adding a district** while the district has other records: its people and classes stay, and the current district's backfill stops at the first of them. The undo of a new district is this runbook.
 
