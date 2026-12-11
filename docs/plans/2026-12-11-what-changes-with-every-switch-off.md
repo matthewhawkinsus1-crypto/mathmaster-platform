@@ -26,11 +26,11 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 70 |
-| (b) behind a switch that is off, or loaded by nothing | 114 |
+| (b) behind a switch that is off, or loaded by nothing | 133 |
 | (c) no behaviour change for today's district | 378 |
 | (d) a fix | 83 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 645 |
+| Total, `functions/` and `src/` | 664 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -170,7 +170,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | --- | --- | --- | --- | --- | --- | --- |
 | `functions/accountsFunctions.js` | M |  | 19 |  |  |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
-| `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
+| `functions/classroomFunctions.js` | M |  | 4 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
 | `functions/classroomSectionForceEntry.js` | M |  |  |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 1 | 19 |  |  |
@@ -198,12 +198,14 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/latePassFacts.js` | M |  |  | 3 |  |  |
 | `functions/lib/latePassSteps.js` | M |  | 1 | 3 |  |  |
 | `functions/lib/outsideIdStore.js` | A |  | 1 |  |  |  |
+| `functions/lib/pilotReportGatherer.js` | A |  | 1 |  |  |  |
 | `functions/lib/retroactiveAccommodation.js` | M |  |  |  |  |  |
 | `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
 | `functions/lib/schoolStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
+| `functions/lib/testCycleAnswersHold.js` | M |  | 1 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  | 2 |  |  |  |
 | `functions/lib/weeklyPathServerPlan.js` | M |  | 2 |  |  |  |
@@ -232,6 +234,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/shared/latePassStore.mjs` | M |  | 5 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  |  |  |  |  |
 | `functions/shared/outsideIds.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/pilotReport.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/rewardActionStore.mjs` | M |  | 3 | 1 |  |  |
 | `functions/shared/rewardGrantStore.mjs` | M |  |  |  |  |  |
 | `functions/shared/rolePolicy.mjs` | M | 1 |  | 1 |  |  |
@@ -246,9 +249,11 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/shared/studentAssignmentOverrideStore.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/studentSignInKey.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/teamsGradebookProfile.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/testCyclePolicy.mjs` | M |  | 3 |  |  |  |
+| `functions/shared/testCycleStages.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/tokenSealing.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/weeklyPathGrade.mjs` | M |  |  |  | 1 |  |
-| `functions/testCycleFunctions.js` | M | 3 | 2 | 1 |  |  |
+| `functions/testCycleFunctions.js` | M | 3 | 9 | 1 |  |  |
 | `src/App.jsx` | M |  |  | 6 |  |  |
 | `src/AssignmentIntakeBase.jsx` | M |  |  | 2 | 3 |  |
 | `src/AssignmentLibraryBase.jsx` | M | 5 |  |  | 1 |  |
@@ -310,6 +315,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `src/platform/gradeTransfer/gradeExportDistrict.js` | A |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferModel.js` | M |  |  | 4 |  |  |
 | `src/platform/gradeTransfer/gradeTransferPackage.js` | M |  |  | 2 |  |  |
+| `src/platform/gradeTransfer/gradeTransferProjection.js` | M |  | 2 |  |  |  |
 | `src/platform/grades/responseDetailStore.js` | M |  |  | 2 |  |  |
 | `src/platform/path/pathStore.js` | M |  |  | 7 |  |  |
 | `src/platform/supportEvidence/supportEvidenceStore.js` | M |  |  | 3 |  |  |

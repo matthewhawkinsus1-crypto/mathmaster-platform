@@ -189,5 +189,7 @@ test('the current district is not this district: it keeps every place and every 
   const current = resolveDistrictProfile();
   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], true, feature);
+  // Every switch it had on 2026-12-10 stays on; one added since (pilotReport, 2026-12-11) ships off for it.
+  const hadOn = ['gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices', 'familyMessaging', 'disciplineTracker', 'lmsSync', 'aiAssist'];
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature] === true, hadOn.includes(feature), feature);
 });

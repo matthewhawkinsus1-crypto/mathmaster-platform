@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "1f376beb",
+ "head": "6f26d8e1b",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -350,6 +350,12 @@
     "at": "+441,12",
     "box": "b",
     "what": "oauthCallback settles the district from the OAuth state it already read; off, returns null and reads nothing, so the 403 branch cannot be reached"
+   },
+   {
+    "key": "6a6ce09483be0218",
+    "at": "+3182,3",
+    "box": "b",
+    "what": "Classroom grade trigger skips a test cycle whose policy says gradebook \"none\" (set only with the pilotReport switch on)"
    }
   ],
   "functions/classroomSectionEntry.js": [
@@ -1242,6 +1248,14 @@
     "what": "outside-ids store: loaded by nothing; OUTSIDE_ID_SWITCHES.lookup false; round 30: a school link only when SCHOOL_SWITCHES.records is on; outsideIdStore.test.mjs"
    }
   ],
+  "functions/lib/pilotReportGatherer.js": [
+   {
+    "key": "9331448ffbdc6ebd",
+    "at": "+1,206 (added)",
+    "box": "b",
+    "what": "pilot report gatherer: loaded by nothing"
+   }
+  ],
   "functions/lib/schoolStore.js": [
    {
     "key": "5189d301558aa3b0",
@@ -1308,6 +1322,14 @@
     "at": "+108",
     "box": "b",
     "what": "gradingPeriods read through getSharedSetting"
+   }
+  ],
+  "functions/lib/testCycleAnswersHold.js": [
+   {
+    "key": "7a70a62f3b5be36a",
+    "at": "+87,4",
+    "box": "b",
+    "what": "answers wait for the teacher only when the policy says answersHold \"teacher\" (set only with the pilotReport switch on)"
    }
   ],
   "functions/lib/weeklyPathClassroom.js": [
@@ -2088,18 +2110,18 @@
   ],
   "functions/shared/districtFeatureGate.mjs": [
    {
-    "key": "8722d230d346d801",
-    "at": "+1,157 (added)",
+    "key": "ae0c1dfe24f95883",
+    "at": "+1,162 (added)",
     "box": "c",
-    "what": "server feature-switch table and check"
+    "what": "server feature-switch table and check; pilotReport listed with no function"
    }
   ],
   "functions/shared/districtFeatures.mjs": [
    {
-    "key": "a1568fe3638c4afa",
-    "at": "+31,9",
+    "key": "8102c6d183713601",
+    "at": "+31,15",
     "box": "c",
-    "what": "new feature switches lmsSync and aiAssist"
+    "what": "new feature switches lmsSync, aiAssist and pilotReport (pilotReport off for every district)"
    }
   ],
   "functions/shared/districtProfile.mjs": [
@@ -2294,6 +2316,14 @@
     "what": "pure outside-id key, entry and index helpers"
    }
   ],
+  "functions/shared/pilotReport.mjs": [
+   {
+    "key": "b005596137b3e89d",
+    "at": "+1,359 (added)",
+    "box": "b",
+    "what": "pilot report calculation: loaded only by the gatherer, which nothing loads"
+   }
+  ],
   "functions/shared/rewardActionStore.mjs": [
    {
     "key": "fb8a8ef1bd988971",
@@ -2368,10 +2398,10 @@
   ],
   "functions/shared/rosterMembership.mjs": [
    {
-    "key": "09d9f7fd7ab0d400",
-    "at": "+1,31 (added)",
+    "key": "4957a88eb5cd4286",
+    "at": "+1,51 (added)",
     "box": "c",
-    "what": "pure helpers: a student's classes and a class's teachers as lists of at most one"
+    "what": "pure helpers: a student's classes, a class's teachers, and the roster query filters, as lists"
    }
   ],
   "functions/shared/rosterReport.mjs": [
@@ -2434,6 +2464,46 @@
     "what": "copies of TEAMS adapter id, modes, capabilities for the catalog"
    }
   ],
+  "functions/shared/testCyclePolicy.mjs": [
+   {
+    "key": "aa35263c3d7bda38",
+    "at": "+64,33",
+    "box": "b",
+    "what": "test-cycle check options (gradebook, answersHold, followUp): carried only when set, set only with the pilotReport switch on"
+   },
+   {
+    "key": "291082a39098e3b2",
+    "at": "+173,3",
+    "box": "b",
+    "what": "test-cycle check options (gradebook, answersHold, followUp): carried only when set, set only with the pilotReport switch on"
+   },
+   {
+    "key": "143f738ea5f74be4",
+    "at": "+253,7",
+    "box": "b",
+    "what": "test-cycle check options (gradebook, answersHold, followUp): carried only when set, set only with the pilotReport switch on"
+   }
+  ],
+  "functions/shared/testCycleStages.mjs": [
+   {
+    "key": "8857d99951217104",
+    "at": "+53",
+    "box": "b",
+    "what": "effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"
+   },
+   {
+    "key": "92269e503da98dac",
+    "at": "+126",
+    "box": "b",
+    "what": "effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"
+   },
+   {
+    "key": "f47141598abf9308",
+    "at": "+487",
+    "box": "b",
+    "what": "effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"
+   }
+  ],
   "functions/shared/tokenSealing.mjs": [
    {
     "key": "ca38c4328a97146a",
@@ -2486,6 +2556,48 @@
     "at": "+4731,3",
     "box": "a",
     "what": "requireTeacher first"
+   },
+   {
+    "key": "dec81c08ca2d8c10",
+    "at": "+50",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "37e1aa67729b11ef",
+    "at": "+1687,23",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "272ccd45188aabe3",
+    "at": "+1731",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "37f7bea50e542490",
+    "at": "+4526,24",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "de085077557cc5fa",
+    "at": "+4557,3",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "4e365ab84c87d99d",
+    "at": "+4561",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
+   },
+   {
+    "key": "1a88caec05bb93ac",
+    "at": "+4563,3",
+    "box": "b",
+    "what": "updateTestCyclePolicy accepts the check options only with the pilotReport switch on; the projection drops its grades only for gradebook \"none\""
    }
   ],
   "src/App.jsx": [
@@ -3740,10 +3852,10 @@
   ],
   "src/platform/district/districtLaterScreens.js": [
    {
-    "key": "aa672418ab6c5ed3",
-    "at": "+1,52 (added)",
+    "key": "321f3c4dc30e8f82",
+    "at": "+1,56 (added)",
     "box": "c",
-    "what": "later-loaded screen gate for AI build/repair"
+    "what": "later-loaded screen gate for AI build/repair, and the pilot report screen (off)"
    }
   ],
   "src/platform/district/districtProfile.js": [
@@ -3826,6 +3938,20 @@
     "at": "+22,2",
     "box": "c",
     "what": "manifest and file bodies use the options"
+   }
+  ],
+  "src/platform/gradeTransfer/gradeTransferProjection.js": [
+   {
+    "key": "d1889e1357853592",
+    "at": "+109,4",
+    "box": "b",
+    "what": "Grade Transfer and TEAMS leave out a test cycle whose policy says gradebook \"none\" (set only with the pilotReport switch on)"
+   },
+   {
+    "key": "6bcff8580caaf9e9",
+    "at": "+144,3",
+    "box": "b",
+    "what": "Grade Transfer and TEAMS leave out a test cycle whose policy says gradebook \"none\" (set only with the pilotReport switch on)"
    }
   ],
   "src/platform/grades/responseDetailStore.js": [
