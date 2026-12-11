@@ -111,6 +111,8 @@ The moments an entry is written, in the order they will be built:
 
 **A rule for every writer:** a link is made only to a record of ours that exists and carries the same district. The store reads our record in the same transaction and refuses otherwise. That is what stops a link in one district pointing at another district's student even before the server guard is on.
 
+**Added by the lead, 2026-12-11 (fail closed):** a record of ours that carries NO district (every record before the backfill) is refused for linking too ("that record has no district yet"), so the lookup cannot be used before the backfill is complete; the readiness report's backfill lines (`scripts/district-readiness.mjs`) are the check. Only the kinds that have a record today can be linked: a student (`grades/{id}`), a teacher (`teacherDirectory/{email}`, Q4) and a class (`classes/{id}`); every other kind is refused ("no record of ours of kind X exists yet") until its record exists. Built in `functions/lib/outsideIdStore.js`, behind its switch `OUTSIDE_ID_SWITCHES.lookup`, off.
+
 ## O5. Making, correcting and removing a link, and what is logged
 
 | Act | What happens to the entry | When it is used |
@@ -163,7 +165,9 @@ An entry is born carrying `district`, because the district is one of its four pa
 2. `permanentlyDeleteStudent`, run through the harness that runs callables as written, on a stand-in database holding a student and two entries pointing at them (and one pointing at another student): afterwards the student's two entries are gone and the other is untouched.
 3. `combineStudentAccounts`, the same way: afterwards the absorbed account's entries point at the surviving account, each with one audit line naming the key, and no entry points at the absorbed account.
 
-Because step 1 turns the test on by itself the day a writer appears, a change that adds a writer without teaching the two functions fails the suite. The test is written now as part of this design and built in that change; it is mutation-checked there (break either function's handling: red).
+Because step 1 turns the test on by itself the day a writer appears, a change that adds a writer without teaching the two functions fails the suite.
+
+**The trigger, narrowed (decided by the lead, 2026-12-11):** the store (`functions/lib/outsideIdStore.js`) is built ahead of any caller, and it names `outsideIds`, so "any backend file that names it" would turn the test on, and red, before anything writes an entry, while O8 keeps both live functions unchanged until then. The test therefore turns on when **another backend file calls the store's write (`linkOutsideId`), or the lookup switch is on**. It passes today and says why; the day either happens it is red until both functions handle entries. The test is written now as part of this design and built in that change; it is mutation-checked there (break either function's handling: red).
 - **Backups** follow the owner's decision of 2026-12-10 (gone by day 60) like everything else.
 
 ## O9. Which ids a roster export carries

@@ -826,7 +826,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     keyedBy: 'fingerprint (SHA-256) of the district, the system, the kind and the outside id',
     studentData: ['ids'],
     other: 'a teacher\'s email as the record a teacher\'s entry points at, until teachers get their own ids',
-    readFrom: 'firestore.rules',
+    readFrom: 'functions/lib/outsideIdStore.js (loaded by nothing yet), firestore.rules',
     confirmed: true,
   },
   parentContactLogs: {
