@@ -47,6 +47,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/migrate-integrity-override-notes.mjs': 'refuses',
   'scripts/pay-late-pass-bonus.mjs': 'refuses',
   'scripts/probe-live-challenge-standings-fanout.mjs': 'refuses',
+  'scripts/profile-live-challenge-standings.mjs': 'emulator',
   'scripts/purge-district-accounts.mjs': 'refuses',
   'scripts/purge-district-data.mjs': 'refuses',
   // An offline dry run from the lesson file, which writes its report under
@@ -78,7 +79,7 @@ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file
 // LOADING THE ADMIN SDK, as text: any call whose argument is the package's name
 // (require, a createRequire'd function such as functionsRequire, a dynamic
 // import), or a static import from it.
-const LOADS_ADMIN = /\(\s*['"]firebase-admin(?:\/[\w-]+)?['"]\s*\)|\bfrom\s+['"]firebase-admin(?:\/[\w-]+)?['"]/;
+const LOADS_ADMIN = /\(\s*['"]firebase-admin(?:\/[\w-]+)?['"]\s*\)|\bfrom\s+['"]firebase-admin(?:\/[\w-]+)?['"]|['"`][^'"`\n]*node_modules\/firebase-admin(?:\/[\w-]+)?['"`]/;
 const IMPORTS_LIB = /(?:from\s+|import\s*\(\s*|require\(\s*)['"]\.\/lib\/([\w.-]+)['"]/g;
 const scriptsIn = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
   .filter((entry) => entry.isFile() && /\.(?:mjs|js|cjs)$/.test(entry.name))
@@ -129,6 +130,7 @@ test('what counts as loading the Admin SDK', () => {
   assert.equal(loads("const { getFirestore } = await import('firebase-admin/firestore');"), true, 'a dynamic import');
   assert.equal(loads("const admin = require('firebase-admin');"), true, 'a require');
   assert.equal(loads("const { getAuth } = functionsRequire('firebase-admin/auth');"), true, "a createRequire'd function");
+  assert.equal(loads("const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));"), true, 'a require by its path in node_modules');
   assert.equal(loads("// firebase-admin is the functions' SDK"), false, 'a mention is not a load');
   assert.equal(loads("const packages = ['firebase-admin', 'firebase-functions'];"), false, 'a name in a list is not a load');
 });
