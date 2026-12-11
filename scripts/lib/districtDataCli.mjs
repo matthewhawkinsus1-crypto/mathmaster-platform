@@ -6,22 +6,26 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 
 /**
- * The command line, strictly: `flags` take no value, `values` take one. An
+ * The command line, strictly: `flags` take no value, `values` take one, and
+ * `repeated` take one each time they are given (collected in a list). An
  * argument this script does not know stops it (exit 2): a mistyped
  * `--execute` must never quietly become something else.
  */
-export const readArguments = (argv, { flags = [], values = [] } = {}) => {
-  const found = { flags: new Set(), values: {}, problems: [] };
+export const readArguments = (argv, { flags = [], values = [], repeated = [] } = {}) => {
+  const found = { flags: new Set(), values: {}, lists: Object.fromEntries(repeated.map((name) => [name, []])), problems: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (flags.includes(argument)) {
       found.flags.add(argument);
-    } else if (values.includes(argument)) {
+    } else if (values.includes(argument) || repeated.includes(argument)) {
       const value = argv[index + 1];
       if (value === undefined || value.startsWith('--')) found.problems.push(`${argument} needs a value.`);
       else {
-        if (Object.hasOwn(found.values, argument)) found.problems.push(`${argument} was given twice.`);
-        found.values[argument] = value;
+        if (repeated.includes(argument)) found.lists[argument].push(value);
+        else {
+          if (Object.hasOwn(found.values, argument)) found.problems.push(`${argument} was given twice.`);
+          found.values[argument] = value;
+        }
         index += 1;
       }
     } else {

@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import {
-  BACKEND_SERVICES, EMULATOR_VARIABLES, adminServicesAreEmulated, decideBackend, isLoopbackHost, openAccountsAndDatabase, openAdminServices, openDatabase, openServices,
+  BACKEND_SERVICES, EMULATOR_VARIABLES, adminServicesAreEmulated, decideBackend, isLoopbackHost, openAccountsAndDatabase, openAdminServices, openDatabase, openServices, readArguments,
 } from '../../scripts/lib/districtDataCli.mjs';
 
 const ALL = { FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9187', FIRESTORE_EMULATOR_HOST: '127.0.0.1:8187', FIREBASE_STORAGE_EMULATOR_HOST: '127.0.0.1:9197' };
@@ -133,4 +133,14 @@ test('no tool builds its own app: they all open through the one decision', () =>
     const text = readFileSync(new URL(`../../scripts/${tool}.mjs`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /initializeApp\(|applicationDefault\(/, `${tool} opens nothing by itself`);
   }
+});
+
+test('readArguments: a repeated value is collected; an unknown argument or a single value given twice is a problem', () => {
+  const read = readArguments(['--alias', 'a', '--execute', '--alias', 'b', '--project', 'p'], { flags: ['--execute'], values: ['--project'], repeated: ['--alias'] });
+  assert.deepEqual([[...read.flags], read.values, read.lists, read.problems], [['--execute'], { '--project': 'p' }, { '--alias': ['a', 'b'] }, []]);
+  assert.deepEqual(readArguments([], { repeated: ['--alias'] }).lists, { '--alias': [] });
+  assert.deepEqual(readArguments(['--exectue'], { flags: ['--execute'] }).problems, ['Unknown argument "--exectue".']);
+  assert.deepEqual(readArguments(['--project', 'a', '--project', 'b'], { values: ['--project'] }).problems, ['--project was given twice.']);
+  assert.deepEqual(readArguments(['--alias'], { repeated: ['--alias'] }).problems, ['--alias needs a value.']);
+  assert.deepEqual(readArguments(['--alias', '--execute'], { flags: ['--execute'], repeated: ['--alias'] }).problems, ['--alias needs a value.']);
 });

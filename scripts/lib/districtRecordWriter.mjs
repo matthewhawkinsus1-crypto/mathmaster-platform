@@ -27,6 +27,8 @@
 //
 // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
 
+import { createHash } from 'node:crypto';
+
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
@@ -45,6 +47,18 @@ export const districtRecordWrites = (profile, options = {}) => {
     { path: `${DISTRICT_RECORDS_COLLECTION}/${record.id}/${DISTRICT_SETTINGS_SUBCOLLECTION}/${DISTRICT_SETTINGS_DOC}`, data: settings },
   ];
 };
+
+/**
+ * The plan fingerprint of a record from the program's own list: 16 hex
+ * characters over the exact documents the dry run printed (the record, with
+ * its id and aliases, and its settings). The write is made only with this
+ * typed back, so what is written is what was read (operator tools safety
+ * audit, finding 8).
+ */
+export const recordPlanFingerprint = (writes) => createHash('sha256')
+  .update(JSON.stringify({ writes: writes.map((write) => ({ path: write.path, data: write.data })) }))
+  .digest('hex')
+  .slice(0, 16);
 
 export const writeDistrictRecord = async ({
   db = null, profile, options = {}, execute = false, project = '', completeness = null, currentDistrict = null, now = () => new Date(),

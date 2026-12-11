@@ -286,16 +286,30 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
 test('2a. runbook step 12: the district\'s record, dry run then --execute with the real script; a second run is "unchanged"; nothing a teacher sees moves', async () => {
   const dry = tool('scripts/write-district-record.mjs', []);
   assert.equal(dry.status, 0, dry.stderr);
-  const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nDry run')));
+  const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nPLAN FINGERPRINT')));
   assert.deepEqual(printed.writes.map((write) => write.path), [`districts/${A}`, `districts/${A}/settings/policy`]);
   assert.deepEqual([printed.writes[0].data.status, printed.writes[0].data.retention.purgeAfterEndDays, printed.writes[0].data.staffAccess.mode], ['active', 30, 'audited']);
   assert.equal(await data(`districts/${A}`), null, 'the dry run wrote nothing');
+  const plan = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  // Audit finding 8: a mistyped --execute is refused (never a quiet dry run), and --execute needs the project twice and the plan.
+  const mistyped = tool('scripts/write-district-record.mjs', ['--exectue', '--project', PROJECT]);
+  assert.equal(mistyped.status, 2, mistyped.stdout);
+  assert.match(mistyped.stderr, /Unknown argument "--exectue"/);
+  for (const [extra, refusal] of [[['--plan', plan], /needs --confirm-project/], [['--confirm-project', PROJECT], /needs --plan/], [['--confirm-project', `${PROJECT}x`, '--plan', plan], /needs --confirm-project/]]) {
+    const short = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, ...extra]);
+    assert.equal(short.status, 2, short.stdout);
+    assert.match(short.stderr, refusal);
+  }
+  const wrongPlan = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', '0000000000000000']);
+  assert.equal(wrongPlan.status, 1, wrongPlan.stdout);
+  assert.match(wrongPlan.stderr, /--plan does not match what would be written now/);
+  assert.equal(await data(`districts/${A}`), null, 'none of them wrote anything');
 
-  const run = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT]);
+  const run = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan]);
   assert.equal(run.status, 0, run.stderr);
   assert.equal(JSON.parse(run.stdout).outcome, 'written');
   assert.deepEqual(await data(`districts/${A}`), printed.writes[0].data, 'the record is the dry run\'s, exactly');
-  const again = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT]);
+  const again = tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan]);
   assert.equal(JSON.parse(again.stdout).outcome, 'unchanged');
 
   assert.deepEqual(visibleClasses(await S.teacherA.call('listClasses', {})), S.classesToday, 'the teacher\'s class list is as it was');
@@ -455,7 +469,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   assert.equal(dry.status, 0, dry.stderr);
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
   assert.match(dry.stdout, /INERT[\s\S]*knownDistrictsFromRecords/);
-  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--plan', fingerprint, ...extra]);
+  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint, ...extra]);
 
   // Gap 8, closed: B's record is refused while A is not complete.
   const refused = writeB();

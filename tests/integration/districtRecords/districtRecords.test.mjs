@@ -137,13 +137,13 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
   // Other districts have records here: the current one's completeness report, counted now (gap 8).
   const completenessFile = path.join(work, 'completeness.json');
   fs.writeFileSync(completenessFile, JSON.stringify(await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT })));
-  const execute = (extra) => script(['--profile', profileFile, '--execute', '--project', PROJECT, '--completeness', completenessFile, ...extra]);
+  const execute = (extra) => script(['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--completeness', completenessFile, ...extra]);
 
   // A file changed after its dry run: the old fingerprint is refused, and nothing is written.
   fs.writeFileSync(profileFile, JSON.stringify({ ...sound, name: `${sound.name}, changed` }));
   const stale = execute(['--plan', fingerprint]);
   assert.equal(stale.status, 1, stale.stdout);
-  assert.match(stale.stderr, /does not match: the file or the aliases changed since/);
+  assert.match(stale.stderr, /--plan does not match what would be written now: the file or the aliases changed since the dry run/);
   assert.deepEqual(await everything(), before, 'nothing written');
   fs.copyFileSync(fixture, profileFile);
 
