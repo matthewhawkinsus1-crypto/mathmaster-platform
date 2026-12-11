@@ -22,6 +22,11 @@
  * reportClientCrashes, managePlatformHealthReporting) accepts such a sign-in,
  * and one that does refuses it after its own role check.
  *
+ * ONE EXCEPTION, BEHIND A SWITCH THAT IS OFF: with refuseInactiveDistrict on,
+ * a caller whose district's record says it is not active (being set up,
+ * suspended, ended) is refused before the handler runs (gap 12;
+ * refuseInactiveDistrictOf below). Off: nothing is read and nothing refused.
+ *
  *   withCallerDistrict(name, handler)                  a callable (onCall): the caller's district
  *   withRecordDistrict(name, handler)                  a document trigger: the record's district
  *   withEachDistrict(name, listDistricts, handler)     a scheduled job: once per district, in turn
@@ -48,8 +53,40 @@ const loadTenancy = async () => {
     // handler runs, so inside any wrapped request requestDistrict() can find it.
     tenancy.useRequestContextForDistrict(currentRequestIdentity);
   }
+  // Switch off: nothing is read, required or awaited here.
+  if (tenancy.districtTenancy().knownDistrictsFromRecords) await refreshKnownDistricts(tenancy);
   return tenancy;
 };
+
+/**
+ * THE DISTRICTS KNOWN FROM THEIR RECORDS (piece 5 of
+ * docs/plans/2026-12-11-callers-district-design.md), with
+ * knownDistrictsFromRecords on: before each wrapped request decides anything,
+ * the active records' profiles (functions/lib/districtRecords.js, which keeps
+ * its answer a minute per server instance) are handed to districtProfileOf.
+ * A read that fails keeps the last answer this instance had, and is logged; an
+ * instance that has never read one knows only the checked-in list, so a
+ * district from a record is refused rather than read as another.
+ */
+let readActiveDistrictProfiles = async () => require("./districtRecords").activeDistrictProfiles();
+async function refreshKnownDistricts(loaded) {
+  try {
+    loaded.setDistrictRecordProfiles(await readActiveDistrictProfiles());
+  } catch (error) {
+    logger.warn("District records could not be read; the districts known before are kept.", { message: String(error?.message ?? error).slice(0, 300) });
+  }
+}
+
+/** TESTS ONLY: read the active records' profiles with `reader()` (and forget the last answer) until the returned function is called. */
+function standInDistrictRecordProfilesForTest(reader) {
+  const original = readActiveDistrictProfiles;
+  readActiveDistrictProfiles = reader;
+  if (tenancy) tenancy.setDistrictRecordProfiles(null);
+  return () => {
+    readActiveDistrictProfiles = original;
+    if (tenancy) tenancy.setDistrictRecordProfiles(null);
+  };
+}
 const loadProfiles = async () => {
   if (!profiles) profiles = await import("../shared/districtProfile.mjs");
   return profiles;
@@ -85,6 +122,11 @@ function withCallerDistrict(name, handler) {
         district = null;
         unknownDistrict = true;
       }
+    }
+    // Gap 12, behind refuseInactiveDistrict (off: no read, no await): the district this request is in, or the one
+    // its label names when the platform does not know it, refused when its record says it is not active.
+    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
+      throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
     }
     // A district refusal from a writer that stamps without going through districtStampFor (the shared
     // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare
@@ -189,6 +231,65 @@ async function settleRequestDistrictFromRecord(record) {
   return district;
 }
 
+/**
+ * A DISTRICT WHOSE RECORD SAYS IT IS NOT ACTIVE (gap 12), with
+ * refuseInactiveDistrict on. The record's answer (functions/lib/districtRecords.js
+ * districtAllowsSignIn, kept a minute per server instance) refuses only when
+ * the record exists and says the district is being set up, suspended or
+ * ended. A district with no record, or a record that is not valid, is not
+ * refused by this switch: whether a district is known at all is
+ * knownDistrictsFromRecords' and claimRequired's job. A read that fails keeps
+ * the last answer for that district, and is logged; an instance that has
+ * never had an answer allows, so an outage cannot lock a district out. The
+ * refusal names no status.
+ */
+const INACTIVE_DISTRICT_REFUSAL = "Your district cannot use MathMaster right now. Please contact your school.";
+const INACTIVE_ANSWERS = new Set(["setup", "suspended", "ended"]);
+const DISTRICT_ANSWER_LIMIT = 1000;
+const districtAnswers = new Map();
+let readDistrictAnswer = async (district) => require("./districtRecords").districtAllowsSignIn(district);
+const labelOf = (auth) => {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  return typeof claim === "string" && claim !== "" ? claim : null;
+};
+async function districtIsInactive(district) {
+  if (typeof district !== "string" || district === "") return false;
+  try {
+    const { code } = await readDistrictAnswer(district);
+    if (!districtAnswers.has(district) && districtAnswers.size >= DISTRICT_ANSWER_LIMIT) districtAnswers.delete(districtAnswers.keys().next().value);
+    districtAnswers.set(district, code);
+  } catch (error) {
+    logger.warn("A district's record could not be read; its last answer is kept.", { district, message: String(error?.message ?? error).slice(0, 300) });
+  }
+  return INACTIVE_ANSWERS.has(districtAnswers.get(district));
+}
+
+/**
+ * The sign-in's half (functions/lib/districtClaims.js, before any claims are
+ * set or any sign-in token is minted): the district the account's own record
+ * names, else the label it carries, else the current district. Refused as the
+ * wrapper refuses. Switch off: nothing.
+ */
+async function refuseInactiveSignIn(claims, record = null) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().refuseInactiveDistrict) return;
+  // Claims being cleared (an empty object) are not a sign-in.
+  if (!claims || typeof claims !== "object" || Object.keys(claims).length === 0) return;
+  const recorded = record?.[DISTRICT_FIELD];
+  const named = typeof recorded === "string" && recorded !== ""
+    ? recorded
+    : (typeof claims[DISTRICT_FIELD] === "string" && claims[DISTRICT_FIELD] !== "" ? claims[DISTRICT_FIELD] : (await loadProfiles()).resolveDistrictProfile().id);
+  if (await districtIsInactive(named)) throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+}
+
+/** TESTS ONLY: answer whether a district may sign in with `reader(district)` (and forget what was kept) until the returned function is called. */
+function standInDistrictAnswerReaderForTest(reader) {
+  const original = readDistrictAnswer;
+  readDistrictAnswer = reader;
+  districtAnswers.clear();
+  return () => { readDistrictAnswer = original; districtAnswers.clear(); };
+}
+
 /** The `district` on a document snapshot (or anything with data()), or undefined. */
 const districtOn = (snapshot) => {
   try {
@@ -269,10 +370,14 @@ module.exports = {
   ACCOUNT_RECORD_CACHE_LIMIT,
   ACCOUNT_RECORD_CACHE_MS,
   accountRecordsKeptForTest,
+  INACTIVE_DISTRICT_REFUSAL,
   currentDistrictRequest,
+  refuseInactiveSignIn,
   requestDistrictFromAccountOn,
   settleRequestDistrictFromRecord,
   standInAccountRecordReaderForTest,
+  standInDistrictAnswerReaderForTest,
+  standInDistrictRecordProfilesForTest,
   withCallerDistrict,
   withEachDistrict,
   withRecordDistrict,

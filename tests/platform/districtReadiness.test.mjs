@@ -33,7 +33,7 @@ const READY_FACTS = () => ({
   others: [],
   completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
-  switches: { tenancy: { stampNewWrites: false, claimRequired: true }, records: { refuseInactiveDistrict: false }, outsideIds: { lookup: false } },
+  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false }, outsideIds: { lookup: false } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
@@ -120,7 +120,7 @@ test('5 and 7. without --expect, the switches and the rules flag are noted, not 
   const lines = readinessLines(facts);
   const switches = topic(lines, 'switches (this checkout)');
   assert.equal(switches.status, 'noted');
-  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on. DISTRICT_RECORD_SWITCHES: refuseInactiveDistrict off. OUTSIDE_ID_SWITCHES: lookup off. This is the code in this checkout, NOT what is deployed.');
+  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off. OUTSIDE_ID_SWITCHES: lookup off. This is the code in this checkout, NOT what is deployed.');
   assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why], ['noted', 'platformFlags/districtTenancy.enforced is true']);
   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
 });
@@ -134,7 +134,7 @@ test('5 and 7. with --expect, each named switch and the rules flag are judged ag
     ['not ready', 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
   assert.deepEqual([topic(lines, 'switch claimRequired (this checkout)').status, topic(lines, 'switch claimRequired (this checkout)').why],
     ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
-  assert.equal(topic(lines, 'switch refuseInactiveDistrict (this checkout)').status, 'ready', 'a record switch is judged too');
+  assert.equal(topic(lines, 'switch refuseInactiveDistrict (this checkout)').status, 'ready', 'refuseInactiveDistrict, a tenancy switch since piece 5, is judged too');
   facts.expect.lookup = true;
   assert.deepEqual([topic(readinessLines(facts), 'switch lookup (this checkout)').status, topic(readinessLines(facts), 'switch lookup (this checkout)').why],
     ['not ready', 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.'], 'the outside-ids lookup\'s switch is judged too');
@@ -161,7 +161,8 @@ test('5 and 7. with --expect, each named switch and the rules flag are judged ag
 });
 
 test('--expect: this checkout\'s switch names and enforced, true or false, one value each; anything else is a problem', () => {
-  assert.deepEqual(EXPECTABLE_NAMES, [...Object.keys(DISTRICT_TENANCY), 'refuseInactiveDistrict', 'lookup', 'enforced']);
+  assert.deepEqual(EXPECTABLE_NAMES, [...Object.keys(DISTRICT_TENANCY), 'lookup', 'enforced']);
+  assert.ok(EXPECTABLE_NAMES.includes('refuseInactiveDistrict'), 'still expectable, now as a tenancy switch');
   assert.deepEqual(readExpectations(['stampNewWrites=true', 'enforced=false', 'stampNewWrites=true']),
     { expect: { stampNewWrites: true, enforced: false }, problems: [] });
   assert.deepEqual(readExpectations([]), { expect: {}, problems: [] });
