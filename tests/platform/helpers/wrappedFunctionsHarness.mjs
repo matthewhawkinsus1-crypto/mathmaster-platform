@@ -189,7 +189,7 @@ const keepingTypes = (value) => {
  * it failed with, the database after (via `dump`), the log, and whose
  * request was running each time it opened the database or logged.
  */
-export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null, users = {} }) {
+export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null, users = {}, firstDraw = 0 }) {
   // The same clock (Date.now and new Date()), the same "random" ids and the
   // same random numbers on both sides; console lines are kept with the log.
   const RealDate = Date;
@@ -224,6 +224,10 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
   try {
     state.db = await makeDb();
+    // Where this run's "random" ids start: 0, or (a chain of steps, each its
+    // own run) a number taken from the database it starts from, so one step's
+    // ids never overwrite another's. The same on both sides.
+    drawn = typeof firstDraw === 'function' ? firstDraw(state.db) : firstDraw;
     state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
@@ -267,6 +271,8 @@ const copyOf = (value) => {
   return value;
 };
 const segmentsOf = (field) => (Array.isArray(field?.segments) ? [...field.segments] : String(field).split('.'));
+/** A field of stored data by name, dotted path or FieldPath, as a query reads one. */
+const valueAt = (data, field) => segmentsOf(field).reduce((value, key) => (value == null ? undefined : value[key]), data);
 const setAt = (data, segments, value) => {
   const out = { ...data };
   if (segments.length === 1) out[segments[0]] = copyOf(value);
@@ -327,7 +333,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       if (!OPS[op]) throw new TypeError(`where('${field}', '${op}') is not modelled`);
       return query(name, [...filters, { field, op, value }], max, order);
     },
-    orderBy: (field) => query(name, filters, max, String(field)),
+    orderBy: (field) => query(name, filters, max, Array.isArray(field?.segments) ? field.segments.join('.') : String(field)),
     // The whole document is returned: both sides alike, which is all the proof needs.
     select: () => query(name, filters, max, order),
     limit: (n) => query(name, filters, n, order),
@@ -335,8 +341,8 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       read();
       const paths = [...store.keys()].sort()
         .filter((docPath) => inCollection(name, docPath))
-        .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
-      if (order && order !== '__name__') paths.sort((left, right) => (store.get(left)[order] < store.get(right)[order] ? -1 : store.get(left)[order] > store.get(right)[order] ? 1 : 0));
+        .filter((docPath) => filters.every(({ field, op, value }) => valueAt(store.get(docPath), field) !== undefined && OPS[op](valueAt(store.get(docPath), field), value)));
+      if (order && order !== '__name__') paths.sort((left, right) => (valueAt(store.get(left), order) < valueAt(store.get(right), order) ? -1 : valueAt(store.get(left), order) > valueAt(store.get(right), order) ? 1 : 0));
       const docs = paths.slice(0, max).map(snapshotOf);
       // A query snapshot carries the time it was read at, as Firestore's does.
       return { docs, size: docs.length, empty: docs.length === 0, readTime: realFirestore.Timestamp.fromMillis(Date.now()) };

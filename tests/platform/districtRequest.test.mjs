@@ -190,7 +190,7 @@ test('two requests at once are kept apart; a nested call keeps the outer request
 });
 
 /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js'];
+const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js'];
 
 test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];

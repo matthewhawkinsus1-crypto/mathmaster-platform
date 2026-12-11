@@ -223,6 +223,47 @@ Continued by a successor session (2026-12-10).
 
     `tests/platform/roleRefusalRule.test.mjs` checks the rule itself: who must be refused, the three kinds, `null` as a touch, staleness, and every exception naming a deployed callable with its reason.
 
+29. **`testCycleFunctions.js` under the wrapper** (32 callables and `finalizeAbandonedSecureExams`; the lead's go of 2026-12-11).
+
+    **Before wrapping.**
+    - Stop conditions checked first: none tripped. No `onRequest`, no two-argument handler, nothing reads `rawRequest` or `acceptsStreaming`, and no other function calls one of these.
+    - The swallows were looked for first, as for live challenge. The module was wrapped in a scratch worktree and the standing check run over the whole suite there. The only finding was the known checker false positive (`persistenceV3.test.mjs:489`). Wrapping testCycle adds none.
+    - Taking the wrapper out gives back the module byte for byte.
+    - In total, 220 of 267 functions are wrapped.
+
+    **The proof**, in `tests/platform/districtWrappedTestCycle.test.mjs`, starts every case from states the platform builds itself, from the certification fixture:
+    - the teacher opens the class's sessions;
+    - Ada's Review is waived;
+    - she sits the Test, answering from each prompt as a browser would: 13 of 25 right, 52%;
+    - she submits it, the teacher releases it, and her Corrections open;
+    - a correction question is issued;
+    - a preview is made, and a bulk operation is run.
+
+    **What it shows.**
+    - All 32 callables behave identically for the nine callers, Ada, and Ada with an unknown district. Their tables are pinned.
+    - **The job:** it ends a Test left open past its time (`time_expired`). With nothing due it records its legacy sweep's progress. The database's own error passes through.
+    - **Every writer reaches a write.** `getStudentTestCycle` writes only for a student who missed the class's Test day. That case is driven: the district's bell schedule, the teacher setting the day, Ben's Review waived, and his card three days later, which gives a Retest stage and one new session.
+    - **The ten readers are pinned with reasons.**
+    - **Mutations, each red:**
+      - a callable, or the job, under another name;
+      - a callable left unwrapped;
+      - the wrapper refusing an unknown district;
+      - the missed-Test card writing no Retest.
+
+    **The role-refusal rule (item 28) found two more FINDINGS:** `previewTestCycleSecureItems` and `gradeTestCyclePreviewItem` read the assignment before asking who is calling, then refuse a caller with no sign-in. They are excepted, as findings for the lead.
+
+    **Two harness changes.**
+    - **`firstDraw`:** a spec can start each run's "random" ids from where its database stands. In a chain of steps, each its own run, ids no longer restart at 1 and overwrite one another. Before this, 25 issued questions collapsed into one and the Test scored 0%. Only specs that ask for it change; every pinned id elsewhere stays.
+    - **`documentDb` reads dotted field paths and FieldPath objects** in `where` and `orderBy`. `attachTestCycleContract` asks for sessions by `courseTest.assignmentId`, which the fake could never match. No other proof's pinned outcome changed.
+
+    **The standing rule (the lead, relayed by the watchdog, 2026-12-11), followed from this commit:**
+    - A lane's gates include every `npm run` step in `.github/workflows/full-platform-suite.yml`:
+      - the 18 emulator suites;
+      - `audit:theme-colors`, `audit:answer-acceptance`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `validate:authoring-v5` and `release:path:verify`.
+    - The four shards pass in a checkout whose installed packages match CI's shard job: root packages, plus `npm --prefix functions ci`, and no `functions-path-admin/node_modules`. The shard worktree's link to that folder was removed on 2026-12-11; shards 2 and 4 then passed on de09cf99f.
+    - No clock fakes in emulator suites (item 26 and its guard).
+    - No test that skips itself by the time of day. `dolExtraTimeServer`'s four tests still do, pending the lead's choice of a fix (item 27).
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked

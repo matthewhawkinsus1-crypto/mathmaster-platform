@@ -10,6 +10,7 @@ const { districtStampFor } = require("./lib/districtStamp");
 const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
@@ -161,7 +162,7 @@ function projectedSecureExamTime(session, multiplier) {
 }
 
 /** Teacher action: create a server-owned session for a rostered student. */
-exports.createSecureExamSession = onCall(async (request) => {
+exports.createSecureExamSession = onCall(withCallerDistrict("createSecureExamSession", async (request) => {
   const teacherUid = await requireTeacher(request);
   const studentId = String(request.data?.studentId || "").trim();
   const examType = String(request.data?.examType || "").trim();
@@ -236,10 +237,10 @@ exports.createSecureExamSession = onCall(async (request) => {
   const districtStamp = await districtStampFor(request.auth);
   await ref.set(districtStamp(ref, session));
   return { success: true, session: secureExam.publicSession(session, { teacher: true }) };
-});
+}));
 
 /** Student action: start or resume only their teacher-created session. */
-exports.startSecureExamSession = onCall(async (request) => {
+exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSession", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const db = getFirestore();
@@ -315,10 +316,10 @@ exports.startSecureExamSession = onCall(async (request) => {
   }
   await syncTestCycleSessionState(db, session);
   return { success: true, session: secureExam.publicSession(session) };
-});
+}));
 
 /** Student dashboard: discover only the caller's assigned secure sessions. */
-exports.listStudentSecureExamSessions = onCall(async (request) => {
+exports.listStudentSecureExamSessions = onCall(withCallerDistrict("listStudentSecureExamSessions", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const [snapshot, timeMultiplier] = await Promise.all([
@@ -334,7 +335,7 @@ exports.listStudentSecureExamSessions = onCall(async (request) => {
     })
     .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   return { sessions };
-});
+}));
 
 /*
  * COURSE-TEST SESSIONS A STUDENT SHOULD NO LONGER BE SHOWN.
@@ -379,7 +380,7 @@ async function staleCourseTestSessionIds(db, studentId, sessions) {
 }
 
 /** Student review: released correctness, answers and worked solutions. */
-exports.getStudentSecureExamReview = onCall(async (request) => {
+exports.getStudentSecureExamReview = onCall(withCallerDistrict("getStudentSecureExamReview", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const snapshot = await getFirestore().collection("examSessions").doc(examSessionId).get();
@@ -449,7 +450,7 @@ exports.getStudentSecureExamReview = onCall(async (request) => {
     readItems: (ids) => secureExamItems.readIssuedItems(snapshot.ref, ids),
   });
   return { success: true, review: reviewWithSteps };
-});
+}));
 const TEST_CYCLE_ACTION_OPTIONS = Object.freeze({ memory: "512MiB", timeoutSeconds: 120 });
 const TEST_CYCLE_SWEEP_OPTIONS = Object.freeze({ memory: "512MiB", timeoutSeconds: 300 });
 
@@ -570,7 +571,7 @@ async function courseAnswersHeld(db, shared, assignmentId, stage, known = {}) {
  * confirms the new list, rather than opening the answers to a student nobody
  * was told about.
  */
-exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("releaseTestCycleAnswers", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -592,7 +593,7 @@ exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
     [stage]: { releasedAt: Date.now(), releasedBy: teacherUid, coveredKeys: stillTestingKeys },
   }), { merge: true });
   return { success: true, stage, covered: stillTestingKeys.length };
-});
+}));
 
 /** Where a navigation request may go, or the student-facing refusal. */
 function secureExamTarget(session, position, closeModule) {
@@ -674,7 +675,7 @@ async function buildSimulationExamItem({ examSessionId, session, position, runti
  * Expected answers never leave Functions, and nothing here says whether any
  * saved answer is right.
  */
-exports.issueSecureExamQuestion = onCall(async (request) => {
+exports.issueSecureExamQuestion = onCall(withCallerDistrict("issueSecureExamQuestion", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const requestedPosition = request.data?.position;
@@ -775,7 +776,7 @@ exports.issueSecureExamQuestion = onCall(async (request) => {
     draftResponse: recorded ? null : secureItems.publicDraft(outcome.itemData.draftResponse),
     session: secureExam.publicSession(outcome.next),
   };
-});
+}));
 
 /*
  * A secure response or draft, as the server will store it.
@@ -839,7 +840,7 @@ async function readWritableExamItem(transaction, sessionRef, upgrade, questionIn
  * review; it may be sent alone (no `responsePayload`) without touching the
  * saved answer. Nothing is graded here.
  */
-exports.saveSecureExamDraft = onCall(async (request) => {
+exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const questionInstanceId = String(request.data?.questionInstanceId || "").trim();
@@ -894,7 +895,7 @@ exports.saveSecureExamDraft = onCall(async (request) => {
   // when the answered count actually moved, not on every keystroke.
   if (outcome.answeredChanged && secureExam.isCourseTestSession(outcome.next)) await syncTestCycleSessionState(db, outcome.next);
   return { success: true, recorded: outcome.stale !== true, ...(outcome.stale ? { stale: true } : {}), navigation: secureExam.publicSession(outcome.next).navigation, answeredQuestions: secureExamNavigation.answeredCount(outcome.next) };
-});
+}));
 
 /*
  * RELEASE A PRACTICE TEST'S RESULTS THE MOMENT IT IS FINISHED.
@@ -928,7 +929,7 @@ async function autoReleaseSecureSession(db, session) {
  * can finish its test. The item is graded now, its result held, and it can no
  * longer be edited. Correctness stays server-only.
  */
-exports.submitSecureExamResponse = onCall(async (request) => {
+exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamResponse", async (request) => {
   // Started now, awaited just before the grading transaction: its cold import
   // overlaps the reads before it and never holds the session (secureExamItems.loadMissEvidence; it never rejects).
   const missEvidenceReady = secureExamItems.loadMissEvidence();
@@ -1009,14 +1010,14 @@ exports.submitSecureExamResponse = onCall(async (request) => {
   }
   if (afterSnapshot.exists && result?.needsNextQuestion === false) await autoReleaseSecureSession(db, afterSnapshot.data());
   return result;
-});
+}));
 
 /*
  * Student-observed browser integrity events are idempotent and can only lock.
  * The response says how many events the session has and where the lock is, so
  * the screen can warn BEFORE the event that pauses the test.
  */
-exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
+exports.recordSecureExamIntegrityEvent = onCall(withCallerDistrict("recordSecureExamIntegrityEvent", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const eventId = String(request.data?.eventId || "").trim();
@@ -1048,7 +1049,7 @@ exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
       warning: status === "in_progress" && count === threshold - 1,
     };
   });
-});
+}));
 
 /*
  * FINALIZE A SESSION INSIDE THE CALLER'S TRANSACTION: grade every open item.
@@ -1068,7 +1069,7 @@ async function finalizeSecureSessionInTransaction(transaction, ref, session, { s
 }
 
 /** Student submit / verified timer autosubmit. */
-exports.finalizeSecureExam = onCall(async (request) => {
+exports.finalizeSecureExam = onCall(withCallerDistrict("finalizeSecureExam", async (request) => {
   // Started now, awaited just before the grading transaction: its cold import
   // overlaps the reads before it and never holds the session (secureExamItems.loadMissEvidence; it never rejects).
   const missEvidenceReady = secureExamItems.loadMissEvidence();
@@ -1124,7 +1125,7 @@ exports.finalizeSecureExam = onCall(async (request) => {
   await syncTestCycleSessionState(db, next);
   const released = await autoReleaseSecureSession(db, next);
   return { success: true, session: secureExam.publicSession(released || next) };
-});
+}));
 
 /*
  * AN EXPIRED, ABANDONED TIMED TEST IS FINISHED BY THE SERVER.
@@ -1282,12 +1283,12 @@ exports.finalizeAbandonedSecureExams = onSchedule({
   // Server infrastructure, private like the other schedulers: the global
   // public invoker exists for client callables only.
   invoker: "private",
-}, async () => {
+}, withEachDistrict("finalizeAbandonedSecureExams", undefined, async () => {
   await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now());
-});
+}));
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */
-exports.listProctorExamSessions = onCall(async (request) => {
+exports.listProctorExamSessions = onCall(withCallerDistrict("listProctorExamSessions", async (request) => {
   const teacherUid = await requireTeacher(request);
   const examType = String(request.data?.examType || "").trim();
   const db = getFirestore();
@@ -1355,7 +1356,7 @@ exports.listProctorExamSessions = onCall(async (request) => {
         return teachesStudent(session) ? row : withoutExtendedTime(row);
       }),
   };
-});
+}));
 
 function releasedExamEvidence(session, response) {
   const alignmentKeys = (response.alignmentKeys || []).map(mathPath.canonicalAlignmentKey).filter(Boolean);
@@ -1407,7 +1408,7 @@ function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, ex
 }
 
 /** Authenticated proctor controls replace the insecure client-side PIN draft. */
-exports.proctorExamAction = onCall(async (request) => {
+exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async (request) => {
   // A force-submit grades inside its transaction: the diagnosis it may record
   // starts loading now and is awaited just before (secureExamItems.loadMissEvidence;
   // it never rejects). No other action grades, so no other action loads it.
@@ -1490,7 +1491,7 @@ exports.proctorExamAction = onCall(async (request) => {
   const settled = action === "forceSubmit" ? (await autoReleaseSecureSession(db, next)) || next : next;
   const row = secureExam.publicSession(settled, { teacher: true });
   return { success: true, session: scope.teachesStudent ? row : withoutExtendedTime(row) };
-});
+}));
 const TEST_CYCLE_MAX_BATCH_STUDENTS = 200;
 
 function testCycleRecordKey(assignmentId, studentId) {
@@ -2290,7 +2291,7 @@ async function ensureMissedTestRetestIfDue(db, {
 }
 
 /** Teacher action: open secure Test sessions for a whole class at once. */
-exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (request) => {
+exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("assignTestCycleSessions", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -2430,7 +2431,7 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
     students: created,
     preflight: { errors: preflight.errors, warnings: preflight.warnings, checks: preflight.checks },
   };
-});
+}));
 
 /**
  * Teacher preflight, callable on its own so authoring can block publication.
@@ -2439,14 +2440,14 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
  * standards and coverage, which is exactly what a secure Test keeps out of
  * students' hands and is not another teacher's business either.
  */
-exports.preflightTestCycleAssignment = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.preflightTestCycleAssignment = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("preflightTestCycleAssignment", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   const { result } = await runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved });
   return { success: true, preflight: result };
-});
+}));
 
 /*
  * A TEST CYCLE CANDIDATE BUILT IN THE BROWSER, CHECKED BEFORE ANYTHING IS READ FOR IT.
@@ -2498,7 +2499,7 @@ async function assertTestCycleCandidateAllowed(request, db, candidate, shared) {
 }
 
 /** Authoritative pre-save gate used only for Test Cycle candidates. */
-exports.preflightTestCycleCandidate = onCall(async (request) => {
+exports.preflightTestCycleCandidate = onCall(withCallerDistrict("preflightTestCycleCandidate", async (request) => {
   await requireTeacher(request);
   const assignment = request.data?.assignment;
   if (!assignment || typeof assignment !== "object" || Array.isArray(assignment)) {
@@ -2521,7 +2522,7 @@ exports.preflightTestCycleCandidate = onCall(async (request) => {
     secureReferenceResolved: resolution.secureReferenceResolved,
   });
   return { success: true, testCycle: true, preflight: result };
-});
+}));
 
 /**
  * What the student is told about timing and tools before they start.
@@ -2554,7 +2555,7 @@ function testCycleDeliveryFacts(blueprint, { timeMultiplier = 1 } = {}) {
  * actually in the Corrections stage, so a student who has submitted a test and
  * is waiting for release cannot infer their result from the payload.
  */
-exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getStudentTestCycle", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   // A READ-ONLY LOOK, for Tests & Exams listing a Test whose session is not
@@ -2721,7 +2722,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) 
     // and it does not change what unlocks it (reviewProgress does that).
     reviewBySkill: await testCycleLib.reviewProgressBySkill(assignment, tracker, { targets: blueprint?.targets }),
   };
-});
+}));
 
 /*
  * The blueprint's skills for the student card. The rules live in
@@ -2845,7 +2846,7 @@ async function assertFollowUpWindowOpen(db, shared, { assignment, policy, record
  * parallel family is preferred, so a correction cannot become "here is the
  * question you got wrong, with the answer".
  */
-exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
+exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestCycleCorrectionQuestion", async (request) => {
   const { studentId } = requireStudent(request);
   const correctionId = String(request.data?.correctionId || "").trim();
   if (!correctionId) throw new HttpsError("invalid-argument", "A correctionId is required.");
@@ -2966,7 +2967,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
     secure: false,
     passingScore: policy.passingScore,
   };
-});
+}));
 
 /**
  * Grade one correction response and, when the plan finishes, open the Retest.
@@ -2982,7 +2983,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
  * A wrong answer now keeps the question open until it is answered correctly or
  * its attempts are used, and only then is a fresh parallel item issued.
  */
-exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
+exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTestCycleCorrectionResponse", async (request) => {
   const { studentId } = requireStudent(request);
   const correctionId = String(request.data?.correctionId || "").trim();
   const questionInstanceId = String(request.data?.questionInstanceId || "").trim();
@@ -3137,7 +3138,7 @@ exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
     progress,
     retestOpened: Boolean(retest),
   };
-});
+}));
 
 /**
  * Build and open this student's secure Retest.
@@ -3261,7 +3262,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
 }
 
 /** Teacher overrides. Each one is an explicit decision, recorded as such. */
-exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("teacherTestCycleAction", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -3405,7 +3406,7 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
     stage: persisted.stage,
     retestOpened: Boolean(retest),
   };
-});
+}));
 
 /*
  * ONE ROW PER STUDENT, AND A STUDENT WHO HAS NOT STARTED IS STILL A ROW.
@@ -3691,7 +3692,7 @@ function schoolTodayKey(shared, now) {
 }
 
 /** Teacher gradebook: the canonical record for every student on this cycle. */
-exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, async (request) => {
+exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("listTeacherTestCycleRecords", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -3901,7 +3902,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, async (re
       }];
     }))),
   };
-});
+}));
 
 /*
  * ONE ROW'S FEWER-QUESTIONS FACTS (TC15), for the teacher of record only.
@@ -4016,7 +4017,7 @@ async function retestMistakesFor(db, { studentId, assignmentId, policy, blueprin
 }
 
 /** Teacher inspection of a generated correction or retest plan. */
-exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTeacherTestCyclePlans", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -4057,7 +4058,7 @@ exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, async (requ
     // What the Retest showed, once it is turned in (TC02).
     retestMistakes: await retestMistakesFor(db, { studentId, assignmentId, policy, blueprint, record, retestPlan }),
   };
-});
+}));
 
 /**
  * The Test Cycle side of releasing secure feedback.
@@ -4425,7 +4426,7 @@ async function buildCourseTestExamItem(db, { session, runtimeMode = "secureTest"
 // authority — not a client write any signed-in teacher could make.
 
 /** Release every submitted, current secure session of one stage in one action. */
-exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (request) => {
+exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("releaseTestCycleResults", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -4463,7 +4464,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
     }
   }
   return { success: true, assignmentId, stage, released: released.length, releasedStudentIds: released, skipped };
-});
+}));
 
 /*
  * THE TEACHER'S RETEST POLICY, CHANGED THROUGH ONE DOOR.
@@ -4474,7 +4475,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
  * only, validated, normalized, refused once the change would contradict
  * results already released (see `testCyclePolicyLocks`), and audited.
  */
-exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCyclePolicy", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const ref = assignmentSnapshot.ref;
@@ -4566,7 +4567,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request
     changes,
     policy: shared.grade.describeTestCycleGradePolicy(normalized),
   };
-});
+}));
 
 /*
  * SEE THE SECURE TEST EXACTLY AS A STUDENT WILL — WITHOUT A STUDENT.
@@ -4631,7 +4632,7 @@ async function loadTestCycleCandidate(db, candidate, request) {
   return { assignmentId: `candidate-${digest}`, assignment: candidate, policy, blueprint, shared };
 }
 
-exports.previewTestCycleSecureItems = onCall(async (request) => {
+exports.previewTestCycleSecureItems = onCall(withCallerDistrict("previewTestCycleSecureItems", async (request) => {
   const db = getFirestore();
   let teacherUid;
   let loaded;
@@ -4749,9 +4750,9 @@ exports.previewTestCycleSecureItems = onCall(async (request) => {
     // Stated, so a screen cannot imply otherwise.
     writes: "none",
   };
-});
+}));
 
-exports.gradeTestCyclePreviewItem = onCall(async (request) => {
+exports.gradeTestCyclePreviewItem = onCall(withCallerDistrict("gradeTestCyclePreviewItem", async (request) => {
   const db = getFirestore();
   const decoded = decodePreviewItem(request.data?.previewItemId);
   if (!(decoded?.a || decoded?.c === 1) || !decoded?.f || !decoded?.s) throw new HttpsError("invalid-argument", "That preview item is not valid.");
@@ -4796,7 +4797,7 @@ exports.gradeTestCyclePreviewItem = onCall(async (request) => {
     detail: grading.rejected ? grading.detail : null,
     writes: "none",
   };
-});
+}));
 
 /*
  * ATTACH (OR REPLACE) A TEST CYCLE'S CONTRACT — BEFORE ANY STUDENT HAS A TEST.
@@ -4816,7 +4817,7 @@ exports.gradeTestCyclePreviewItem = onCall(async (request) => {
  * students' "equivalent" Tests different tests. Policy-only changes after that
  * point go through `updateTestCyclePolicy`, which has its own locks.
  */
-exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("attachTestCycleContract", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
   const ref = snapshot.ref;
@@ -4871,7 +4872,7 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
     updatedAt: new Date(now).toISOString(),
   });
   return { success: true, assignmentId: ref.id, attached: true, preflight: { warnings: result.warnings, checks: result.checks } };
-});
+}));
 
 
 // --- Secure Test Cycle: audience, class-time windows, class-wide operations --
@@ -4918,7 +4919,7 @@ const cleanIdList = (value, limit) => [...new Set((Array.isArray(value) ? value 
  * assigned class the teacher names (`sitsWithClassId`), or in a window opened
  * for them.
  */
-exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAudience", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5066,7 +5067,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
     },
     audienceClassIds: classIdsAfter,
   };
-});
+}));
 
 /*
  * WHEN THE TEST IS OPEN — SET, EXTENDED OR REOPENED BY THE TEACHER OF RECORD.
@@ -5093,7 +5094,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
  */
 const TEST_WINDOW_MAX_SPAN_MS = 21 * 24 * 60 * 60 * 1000;
 
-exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5362,7 +5363,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (r
     return next;
   });
   return { success: true, assignmentId, action, testAvailability: stored, notes };
-});
+}));
 
 /*
  * A TEACHER SETS A STUDENT'S RECORDED GRADE BY HAND — AND SAYS FROM WHAT.
@@ -5378,7 +5379,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (r
  * Google Classroom follows the recorded grade on the same grade item, and — as
  * for every Test Cycle grade — is never lowered automatically.
  */
-exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("adjustTestCycleGrade", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5448,7 +5449,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request)
     source,
     reason: state.reason,
   };
-});
+}));
 
 /*
  * FEWER TEST QUESTIONS FOR ONE STUDENT — THE TEACHER CHOOSES (TC15).
@@ -5469,7 +5470,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request)
  * plan it would have had, minus the excused questions — every other question
  * exactly as it was.
  */
-exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("setTestCycleReducedItems", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5598,7 +5599,7 @@ exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, async (requ
     testQuestions: choice.testQuestions,
     label: rules.describeReducedItemsChoice(choice),
   };
-});
+}));
 
 /*
  * ONE STUDENT'S STEP OF A CLASS-WIDE OPERATION.
@@ -5727,7 +5728,7 @@ const BULK_LEASE_MS = 60 * 1000;
  * The operation document is also the audit record: who asked, when, for which
  * action, and what happened for every student.
  */
-exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("runTestCycleBulkAction", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5827,10 +5828,10 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
     await release();
   }
   return { success: true, busy: false, ...bulk.bulkOperationView(operation) };
-});
+}));
 
 /** A class-wide operation's progress and per-student account, for its teacher. */
-exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTestCycleOperation", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5845,4 +5846,4 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request
     busy: Number(operation.lease?.until) > Date.now(),
     ...shared.bulk.bulkOperationView(operation),
   };
-});
+}));

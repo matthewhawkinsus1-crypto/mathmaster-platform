@@ -12,6 +12,8 @@
 //   pick      which object holds the functions (default: the exports)
 //   fetch     the network, stood in for (default: refused)
 //   users     the sign-in accounts Firebase Auth starts with (a stand-in that records every call)
+//   firstDraw where each run's "random" ids start: a number, or a function of
+//             its database (a chain whose steps make ids: so none overwrites another's)
 
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
@@ -87,7 +89,7 @@ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? o
 export const compareCase = async (spec, name, input, setup, expected, where, { dump = dumpStore, extra = null } = {}) => {
   dump ??= dumpStore;
   const modules = modulesOf(spec);
-  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {} };
+  const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
   const wrapped = await runOnce(modules.wrapped, name, input, options);
   const wrappedExtra = extra ? extra() : null;
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
@@ -168,6 +170,8 @@ export const ROLE_REFUSAL_EXCEPTIONS = Object.freeze({
   commitRecoveryContentUpgrade: { allows: ['touches first', 'input first'], reason: READS_FIRST },
   previewTeacherQuestionRepair: { allows: ['touches first', 'input first'], reason: READS_FIRST },
   commitTeacherQuestionRepair: { allows: ['touches first', 'input first'], reason: READS_FIRST },
+  previewTestCycleSecureItems: { allows: ['touches first'], reason: 'FINDING: it reads the assignment before asking who is calling (it previews a stored Test or a draft one)' },
+  gradeTestCyclePreviewItem: { allows: ['touches first', 'input first'], reason: 'FINDING: it reads the previewed item\'s assignment before asking who is calling (and refuses a missing item first, touching nothing)' },
   ...Object.fromEntries([
     'startLiveChallenge', 'cancelLiveChallenge', 'getLiveChallengeHostRoster', 'updateLiveChallengePacing', 'closeLiveChallengeRound',
     'advanceLiveChallenge', 'finishLiveChallenge', 'ensureLiveChallengeFinalStandings', 'publishLiveChallengeStandings',
@@ -245,7 +249,7 @@ export const tableOf = (inputs, outcomes, extraCallers = {}) => Object.fromEntri
 export const stateAfter = async (spec, name, request, seed) => {
   let database = null;
   const ran = await runOnce(modulesOf(spec).wrapped, name, request, {
-    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {},
+    makeDb: () => { database = documentDb(seed); return database; }, dump: (db) => db.dump(), nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0,
   });
   // The state as stored (dates kept), for the next step to start from.
   return { outcome: ran.outcome, seed: database.snapshot() };
