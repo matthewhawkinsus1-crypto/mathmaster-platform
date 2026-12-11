@@ -11,6 +11,7 @@ const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const liveSpotlight = require("./lib/liveSpotlight");
 const studentSessionSummary = require("./lib/studentSessionSummary");
 const { deployProvenance } = require("./lib/deployProvenance");
@@ -149,7 +150,9 @@ exports.expireStaleStudentPresence = onSchedule({
 }, withEachDistrict("expireStaleStudentPresence", undefined, async () => {
   const db = getFirestore();
   const cutoff = Date.now() - PRESENCE_STALE_AFTER_MS;
-  const stale = await db.collection("presence")
+  // With scopeJobWalks on, this district's students only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const stale = await (walkDistrict ? db.collection("presence").where("district", "==", walkDistrict) : db.collection("presence"))
     .where("updatedAt", "<", cutoff)
     .limit(500)
     .get();
