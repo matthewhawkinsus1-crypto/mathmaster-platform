@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "cf0bc676",
+ "head": "e787e5ea",
  "base": "f1d410d1",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1008,10 +1008,10 @@
   ],
   "functions/lib/districtStamp.js": [
    {
-    "key": "6348a294fcdff464",
-    "at": "+1,43 (added)",
+    "key": "0055c22b037e26ec",
+    "at": "+1,44 (added)",
     "box": "b",
-    "what": "CommonJS wrapper for districtStamper"
+    "what": "CommonJS wrapper for districtStamper; passes the stamp's `options` ({ stored }) through (spine 63a8a01b); stampNewWrites OFF"
    }
   ],
   "functions/lib/familyMessageOutbox.js": [
@@ -2120,10 +2120,10 @@
   ],
   "functions/shared/districtTenancy.mjs": [
    {
-    "key": "671daa6a87979d24",
-    "at": "+1,335 (added)",
+    "key": "be046db028ef6851",
+    "at": "+1,357 (added)",
     "box": "b",
-    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched)"
+    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored } and refuses a stored record of another district, after the stampNewWrites check (OFF: returns the record)"
    }
   ],
   "functions/shared/familyOutreachDistrict.mjs": [
