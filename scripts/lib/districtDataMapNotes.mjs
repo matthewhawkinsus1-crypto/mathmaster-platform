@@ -34,6 +34,7 @@ export const RETENTION_NOTES = Object.freeze({
   askTeacherQuestions: 'Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions).',
   districts: 'Kept after the district\'s data is deleted: it is the platform\'s record that the district existed and that its contract ended.',
   'districts/settings': 'The policy settings are kept with the district\'s record; anything else here is deleted with the district\'s data.',
+  'districts/status': 'Deleted with the district\'s data (a purge keeps only the district\'s record and its policy settings).',
   liveSpotlightFrames: 'Deleted automatically when they expire; a scheduled job checks every five minutes (deleteExpiredStudentSpotlightFrames).',
   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
@@ -370,6 +371,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: [],
     other: '',
     readFrom: 'functions/shared/districtRecord.mjs',
+    confirmed: true,
+  },
+  'districts/status': {
+    holds: 'A district\'s own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES). Written by the server only; no copy has been written yet.',
+    keyedBy: 'fixed names (disciplineForm, familyMessaging, teamsNotices)',
+    studentData: ['ids'],
+    other: 'The family messaging copy, in test mode, lists the district student ids of the test students.',
+    readFrom: 'functions/shared/sharedSettingsDocs.mjs',
     confirmed: true,
   },
   disciplineStatus: {
