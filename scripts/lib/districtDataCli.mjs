@@ -266,8 +266,27 @@ export const writableByOthersProblem = (target, flag = '--out') => {
   return mode & 0o022 ? `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.` : '';
 };
 
-/** Every reason an --out may not be used: inside the repository, or writable by others. '' when it may. */
-export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag);
+/**
+ * A sentence when the directory an --out is (or will be) made in can be written
+ * by others WITHOUT the sticky bit, or ''. In such a directory anyone can rename
+ * or replace what is in it, a private --out included (the re-check of c64d500b).
+ * The directory is the --out's parent, or, for one not made yet, the nearest
+ * part of its path that exists. /tmp (mode 1777) is writable by all but sticky:
+ * only an entry's owner may remove it, so it may be used.
+ */
+export const openParentProblem = (target, flag = '--out') => {
+  if (typeof target !== 'string' || !target) return '';
+  let place = path.resolve(target);
+  if (fs.existsSync(place)) place = path.dirname(place);
+  while (!fs.existsSync(place) && path.dirname(place) !== place) place = path.dirname(place);
+  const mode = fs.statSync(place).mode & 0o7777;
+  return mode & 0o022 && !(mode & 0o1000)
+    ? `${flag} ${target} is in ${place}, which others can write to without the sticky bit (mode ${mode.toString(8).padStart(4, '0')}): anyone could rename or replace what this writes there. What this tool writes names students and staff: give a directory under one only you can write to.`
+    : '';
+};
+
+/** Every reason an --out may not be used: inside the repository, writable by others, or in a place others can change. '' when it may. */
+export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag) || openParentProblem(target, flag);
 
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {

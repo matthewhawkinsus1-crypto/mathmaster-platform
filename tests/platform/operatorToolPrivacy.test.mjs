@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPOSITORY_ROOT, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
+import { REPOSITORY_ROOT, openParentProblem, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
@@ -123,4 +123,35 @@ test('an existing --out that others can write to is refused by every writing too
     fs.rmSync(own, { recursive: true, force: true });
   }
   assert.equal(writableByOthersProblem(path.join(os.tmpdir(), 'does-not-exist-yet')), '', 'a new place is created private');
+});
+
+test('a NEW --out in a directory others can write to without the sticky bit is refused by every writing tool, before anything opens (the re-check of c64d500b)', () => {
+  for (const mode of [0o777, 0o775, 0o757]) {
+    const open = fs.mkdtempSync(path.join(os.tmpdir(), 'open-parent-'));
+    fs.chmodSync(open, mode);
+    for (const target of [path.join(open, 'new-out'), path.join(open, 'deeper', 'new-out')]) {
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${mode.toString(8)}`);
+        assert.match(run.stderr, new RegExp(`which others can write to without the sticky bit \\(mode 0${mode.toString(8)}\\)`), `${tool}\n${run.stderr}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+        assert.deepEqual(fs.readdirSync(open), [], `${tool} made nothing there`);
+      }
+    }
+    // An existing --out that is the owner's alone, in such a directory, is refused the same way: it can be renamed away.
+    const inside = path.join(open, 'own');
+    fs.mkdirSync(inside, { mode: 0o700 });
+    assert.match(openParentProblem(inside), /without the sticky bit/);
+    fs.rmSync(open, { recursive: true, force: true });
+  }
+  // Writable by all but sticky (as /tmp is): allowed past this check; so is a directory only its owner can write.
+  for (const mode of [0o1777, 0o1775, 0o755, 0o700]) {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'parent-'));
+    fs.chmodSync(parent, mode);
+    assert.equal(openParentProblem(path.join(parent, 'new-out')), '', mode.toString(8));
+    assert.equal(openParentProblem(path.join(parent, 'a', 'b')), '', `${mode.toString(8)}, deeper`);
+    fs.chmodSync(parent, 0o700);
+    fs.rmSync(parent, { recursive: true, force: true });
+  }
+  assert.equal(openParentProblem(os.tmpdir()), '', 'the system temporary directory\'s own parent');
 });
