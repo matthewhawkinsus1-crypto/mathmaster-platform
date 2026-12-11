@@ -36,6 +36,13 @@ import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/share
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
 export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
+/** The write was committed; only its receipt could not be completed. Never reported as "nothing was written". */
+export class WrittenButReceiptFailed extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'WrittenButReceiptFailed';
+  }
+}
 export const END_MARK_RECEIPT_TEXT_FILE = 'district-end-receipt.md';
 export const END_MARK_RECEIPT_KIND = 'mathmaster-district-end-mark';
 export const END_MARK_ACTIONS = Object.freeze(['end', 'undo']);
@@ -112,6 +119,7 @@ export const planUndo = ({ project, district, found, receipt }) => {
   if (!receipt || receipt.kind !== END_MARK_RECEIPT_KIND || receipt.action !== 'end') {
     reasons.push('The receipt is not one this tool wrote when it marked a district ended (--receipt).');
   } else {
+    if (receipt.status === 'not-written') reasons.push('The receipt says its mark was NOT written: there is nothing to undo.');
     if (receipt.project !== project || receipt.district !== district) reasons.push(`The receipt is for the district "${receipt.district}" of the project "${receipt.project}".`);
     if (!DISTRICT_STATUSES.includes(receipt.before?.status) || receipt.before.status === 'ended') reasons.push('The receipt does not say what the district was before it was marked ended.');
   }
@@ -173,24 +181,49 @@ export const applyPlan = async ({
   if (reasons.length) throw new DistrictEndMarkRefused(reasons);
 
   const paths = districtPaths(district);
-  const plan = await db.runTransaction(async (transaction) => {
-    const found = await readDistrict(db, district, transaction);
-    const worked = action === 'end' ? planEnd({ project, district, found, endedAt, today }) : planUndo({ project, district, found, receipt });
-    if (worked.reasons.length) throw new DistrictEndMarkRefused(worked.reasons);
-    if (worked.fingerprint !== fingerprint) {
-      throw new DistrictEndMarkRefused([`The plan fingerprint is ${worked.fingerprint}, not ${fingerprint}: the record is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
-    }
-    // Exactly the two fields; an endedAt of null is written as null.
-    transaction.update(db.doc(paths.record), { status: worked.after.status, endedAt: worked.after.endedAt ?? null });
-    return worked;
+  // THE RECEIPT EXISTS BEFORE THE WRITE (operator tools safety audit, finding 7): the plan is read and checked once
+  // outside the transaction, its receipt written as "pending", and only then written (checked again inside). A run
+  // cut off after the commit still leaves a receipt with what the record was, so the undo is always possible.
+  const read = action === 'end'
+    ? planEnd({ project, district, found: await readDistrict(db, district), endedAt, today })
+    : planUndo({ project, district, found: await readDistrict(db, district), receipt });
+  if (read.reasons.length) throw new DistrictEndMarkRefused(read.reasons);
+  if (read.fingerprint !== fingerprint) {
+    throw new DistrictEndMarkRefused([`The plan fingerprint is ${read.fingerprint}, not ${fingerprint}: the record is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
+  }
+  const receiptFile = path.join(outDir, END_MARK_RECEIPT_FILE);
+  const receiptOf = (status, extra = {}) => ({
+    kind: END_MARK_RECEIPT_KIND, schemaVersion: 1, status, action, project, district, operator, tool,
+    at: now().toISOString(), fingerprint: read.fingerprint, before: read.before, after: read.after, ...extra,
   });
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('pending'), null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+  let plan;
+  try {
+    plan = await db.runTransaction(async (transaction) => {
+      const found = await readDistrict(db, district, transaction);
+      const worked = action === 'end' ? planEnd({ project, district, found, endedAt, today }) : planUndo({ project, district, found, receipt });
+      if (worked.reasons.length) throw new DistrictEndMarkRefused(worked.reasons);
+      if (worked.fingerprint !== fingerprint) {
+        throw new DistrictEndMarkRefused([`The plan fingerprint is ${worked.fingerprint}, not ${fingerprint}: the record is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
+      }
+      // Exactly the two fields; an endedAt of null is written as null.
+      transaction.update(db.doc(paths.record), { status: worked.after.status, endedAt: worked.after.endedAt ?? null });
+      return worked;
+    });
+  } catch (error) {
+    // Not committed: the receipt says so, and the refusal or failure is passed on as it was.
+    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('not-written', { failure: error.message }), null, 2)}\n`, { mode: 0o600 });
+    throw error;
+  }
 
-  const written = {
-    kind: END_MARK_RECEIPT_KIND, schemaVersion: 1, action, project, district, operator, tool,
-    at: now().toISOString(), fingerprint: plan.fingerprint, before: plan.before, after: plan.after,
-  };
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, END_MARK_RECEIPT_FILE), `${JSON.stringify(written, null, 2)}\n`, { flag: 'wx' });
-  fs.writeFileSync(path.join(outDir, END_MARK_RECEIPT_TEXT_FILE), receiptText(written), { flag: 'wx' });
+  // Committed. Whatever fails from here on, the record WAS written: said so, never "nothing was written".
+  const written = receiptOf('written', { fingerprint: plan.fingerprint, before: plan.before, after: plan.after });
+  try {
+    fs.writeFileSync(path.join(outDir, END_MARK_RECEIPT_TEXT_FILE), receiptText(written), { flag: 'wx', mode: 0o600 });
+    fs.writeFileSync(receiptFile, `${JSON.stringify(written, null, 2)}\n`, { mode: 0o600 });
+  } catch (error) {
+    throw new WrittenButReceiptFailed(`The record WAS written (status ${plan.before.status} -> ${plan.after.status}), but its receipt could not be completed: ${error.message}. The receipt in ${outDir} still says "pending" and holds what the record was before, which is what the undo needs.`);
+  }
   return written;
 };

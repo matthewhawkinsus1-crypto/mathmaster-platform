@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 
 import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { DistrictEndMarkRefused, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
+import { DistrictEndMarkRefused, WrittenButReceiptFailed, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--undo', '--i-understand-this-writes'],
@@ -86,6 +86,10 @@ try {
   if (error instanceof DistrictEndMarkRefused) {
     console.error('REFUSED. Nothing was written.');
     error.reasons.forEach((reason) => console.error(`  - ${reason}`));
+    process.exit(1);
+  }
+  if (error instanceof WrittenButReceiptFailed) {
+    console.error(`WRITTEN. ${error.message}`);
     process.exit(1);
   }
   console.error(`Stopped: ${error.message}`);

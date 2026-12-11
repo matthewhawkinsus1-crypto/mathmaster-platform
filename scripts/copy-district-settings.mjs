@@ -25,7 +25,7 @@ import path from 'node:path';
 
 import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
-  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
+  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, WrittenButReportFailed, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
 } from './lib/districtSettingsCopy.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -92,7 +92,11 @@ try {
     error.reasons.forEach((reason) => console.error(`  - ${reason}`));
     process.exit(1);
   }
+  if (error instanceof WrittenButReportFailed) {
+    console.error(`WRITTEN. ${error.message}`);
+    process.exit(1);
+  }
   console.error(`Stopped: ${error.message}`);
-  console.error('The copy is one transaction: if it stopped, nothing was written. Run the dry run again.');
+  console.error('The copy is one transaction and it did not commit: nothing was written. Run the dry run again.');
   process.exit(1);
 }

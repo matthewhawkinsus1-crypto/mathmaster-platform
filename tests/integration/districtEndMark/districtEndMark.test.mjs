@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
-import { END_MARK_RECEIPT_FILE, END_MARK_RECEIPT_TEXT_FILE } from '../../../scripts/lib/districtEndMark.mjs';
+import { END_MARK_RECEIPT_FILE, END_MARK_RECEIPT_TEXT_FILE, WrittenButReceiptFailed, applyPlan } from '../../../scripts/lib/districtEndMark.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -174,4 +174,57 @@ test('the undo: from the receipt, the two fields back as they were and nothing e
   const twice = script(undoArgs());
   assert.equal(twice.status, 1);
   assert.match(twice.stderr, /no longer what the mark made it/);
+});
+
+test('the receipt exists before the write: a failure after the commit says WRITTEN and the pending receipt still undoes it; a failure before it says not written (audit finding 7)', async () => {
+  assert.deepEqual(await everything(), start, 'from where the undo left it');
+  const fingerprint = fingerprintOf(script(markArgs()));
+  const mark = (dbToUse, outDir) => applyPlan({
+    db: dbToUse, action: 'end', project: PROJECT, district: LEAVING, endedAt: ENDED_ON, operator: 'Test Operator', outDir, confirmWrites: true, fingerprint,
+  });
+  // A failure after the commit: the receipt's text file cannot be written.
+  const out = newDir('post-commit');
+  let pendingSeen = null;
+  const breaksAfterCommit = new Proxy(db, {
+    get(target, property) {
+      if (property === 'runTransaction') {
+        return async (work) => {
+          pendingSeen = JSON.parse(fs.readFileSync(path.join(out, END_MARK_RECEIPT_FILE), 'utf8')).status;
+          const answer = await target.runTransaction(work);
+          fs.writeFileSync(path.join(out, END_MARK_RECEIPT_TEXT_FILE), 'in the way');
+          return answer;
+        };
+      }
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  await assert.rejects(mark(breaksAfterCommit, out), (error) => error instanceof WrittenButReceiptFailed && /The record WAS written \(status active -> ended\)/.test(error.message));
+  assert.equal(pendingSeen, 'pending', 'the receipt was there, pending, before the write');
+  assert.equal((await db.doc(`districts/${LEAVING}`).get()).data().status, 'ended', 'it was written');
+  const pending = JSON.parse(fs.readFileSync(path.join(out, END_MARK_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([pending.status, pending.before, pending.after], ['pending', { status: 'active', endedAt: null }, { status: 'ended', endedAt: ENDED_ON }]);
+  assert.equal(fs.statSync(path.join(out, END_MARK_RECEIPT_FILE)).mode & 0o777, 0o600);
+  // The pending receipt is enough for the undo.
+  const undoArgs = (extra = []) => ['--undo', '--receipt', path.join(out, END_MARK_RECEIPT_FILE), '--project', PROJECT, '--district', LEAVING, ...extra];
+  const undo = script(undoArgs(writes(fingerprintOf(script(undoArgs())), newDir('undo-pending'))));
+  assert.equal(undo.status, 0, `${undo.stdout}\n${undo.stderr}`);
+  assert.deepEqual(await everything(), start);
+
+  // A failure before the commit: nothing is written, and the receipt says so; the undo refuses it.
+  const failed = newDir('not-committed');
+  const breaksBefore = new Proxy(db, {
+    get(target, property) {
+      if (property === 'runTransaction') return async () => { throw new Error('the connection was lost'); };
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  await assert.rejects(mark(breaksBefore, failed), /the connection was lost/);
+  assert.deepEqual(await everything(), start, 'nothing was written');
+  const notWritten = JSON.parse(fs.readFileSync(path.join(failed, END_MARK_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([notWritten.status, notWritten.failure], ['not-written', 'the connection was lost']);
+  const refusedUndo = script(['--undo', '--receipt', path.join(failed, END_MARK_RECEIPT_FILE), '--project', PROJECT, '--district', LEAVING]);
+  assert.equal(refusedUndo.status, 1);
+  assert.match(refusedUndo.stderr, /The receipt says its mark was NOT written: there is nothing to undo\./);
 });

@@ -441,7 +441,7 @@ test('an export read from the other backend is never the proof for deleting (aud
 });
 
 test('--bucket must be the project\'s own unless every service is the emulator, refused before anything opens (audit finding 5)', () => {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/EMULATOR_HOST$/.test(name)));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
   const tool = (args, extra = {}) => spawnSync(process.execPath, ['scripts/purge-district-accounts.mjs', '--district', CURRENT, '--export', 'no-such-export', '--execute',
     '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Pat', '--out', 'no-such-out', ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...env, ...extra } });
   for (const bucket of ['another-project.appspot.com', 'mathmaster-live.appspot.com.evil.test', 'mathmaster-live', 'gs://mathmaster-live.appspot.com']) {
