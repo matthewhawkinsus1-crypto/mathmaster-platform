@@ -65,7 +65,7 @@ Other students cannot see your child's grades or work. In class games a student 
 
 **When you use AI to build or repair an assignment**
 
-- MathMaster sends your plan, the question and whatever you type in the note to an outside AI service (OpenAI, or Google's Gemini for Honors repairs).
+- MathMaster sends your plan, the question and whatever you type in the note to an outside AI service (today OpenAI, or Google's Gemini for Honors repairs; Claude, from Anthropic, is planned to replace both).
 - **Do not type a student's name, ID, grades, accommodations or anything about a particular student into those boxes.** MathMaster does not check what you type.
 - The same applies when you use "copy request" and paste into an AI tool of your own. Follow your district's rules about outside AI tools.
 
@@ -98,6 +98,6 @@ For the reviewer, not for publication.
 | AI receives lesson content only | same, section 3; `tests/platform/assignmentAiStudentDataBoundary.test.mjs` |
 | Read-aloud and translation | `src/platform/language/speechText.js:2393-2399`; `src/platform/language/translationProviders.js:26-29` |
 | Any teacher can read all assignments and keys | tenancy design, section 1.3 B |
-| One student can be deleted | `functions/accountsFunctions.js:2636` |
+| One student can be deleted | `functions/accountsFunctions.js:2637` |
 
 *For counsel (sources read 2026-12-10):* the rights paragraph follows FERPA's structure, in which a parent's right to inspect and seek amendment of education records is exercised through the school (34 CFR 99.10, 99.20). Texas Education Code §32.1021 directs the Texas Education Agency to adopt standards that include parental consent for a student's use of software applications; the agency issued them by letter on 2023-11-30. Whether and how that reaches this product is for counsel and the district. The federal children's privacy rule's notice requirements (16 CFR 312.4, and the retention notice in 312.10) should be checked against the final wording of this page if students under 13 use the platform.

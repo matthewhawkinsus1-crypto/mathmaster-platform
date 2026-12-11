@@ -12,7 +12,7 @@ import {
   pathToolIdOf,
 } from '../../functions/shared/liveChallenge.mjs';
 import { getChallengeMode, normalizeModeConfig } from '../../functions/shared/liveChallengeModes.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const functionsIndex = functionsBackendSource();
@@ -97,7 +97,7 @@ test('every callable that draws questions honours the style', () => {
   });
 
   // The planner that draws from the bank applies it to every draw.
-  const planners = region(functionsIndex, 'const LIVE_CHALLENGE_QUESTION_PLANNERS', 'function liveChallengeQuestionPlanner(', 'question planners');
+  const planners = topLevelDeclaration(functionsIndex, 'LIVE_CHALLENGE_QUESTION_PLANNERS');
   assert.match(planners, /loadChallengeCandidates\(db, \{\s*courseId, standardCode, questionStyle: modeConfig\.questionStyle,[^}]*\}\)/);
   // Inside the swap's own argument object, not merely somewhere after it.
   assert.match(planners, /loadChallengeCandidates\(db, \{[^}]*questionStyle: dryRun\.questionStyle,[^}]*\}\)/);

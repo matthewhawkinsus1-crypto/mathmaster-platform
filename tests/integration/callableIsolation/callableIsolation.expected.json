@@ -1221,10 +1221,10 @@
         "studentId"
       ],
       "teacher": {
-        "outcome": "accepted",
+        "outcome": "refused: permission-denied",
         "readA": false,
-        "dependsOnA": true,
-        "wroteA": true,
+        "dependsOnA": false,
+        "wroteA": false,
         "namedA": false,
         "wroteOther": false,
         "outside": 0
@@ -1265,7 +1265,7 @@
         "wroteOther": false,
         "outside": 0
       },
-      "class": "crossDistrictByNonAdmin"
+      "class": "onlyAdministrator"
     },
     "createStudentAccount": {
       "module": "accountsFunctions.js",

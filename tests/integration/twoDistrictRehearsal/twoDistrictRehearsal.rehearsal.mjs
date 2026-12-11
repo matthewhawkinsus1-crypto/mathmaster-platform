@@ -38,7 +38,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
 import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/firestore';
 
 import {
@@ -54,6 +54,7 @@ import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.m
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor } = requireFunctions('./lib/districtRecords.js');
 const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
+const authLib = requireFunctions('./lib/auth.js');
 
 const PROJECT = process.env.GCLOUD_PROJECT;
 const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
@@ -162,6 +163,28 @@ const signInAgain = async (label, email) => {
  * A session's claims; `refresh` as the app's hourly refresh does. A connection the Auth emulator
  * closed between two steps (its keep-alive is short) is a transport failure and is retried; nothing else is.
  */
+/** A student's PIN, stored as the server stores one (studentCredentials, hashed). */
+const PIN = '2468';
+const credentialFor = (studentId, extra = {}) => ({ studentIdKey: studentId, ...authLib.hashPasscode(PIN), resetRequired: false, ...extra });
+/**
+ * A PIN sign-in, as the app does it: studentSignIn (no sign-in yet) answers with a token the server
+ * minted, and the browser signs in with it. Its claims are the token's.
+ */
+const pinSignIn = async (label, studentId) => {
+  const client = browser(label);
+  let answer;
+  try {
+    answer = await client.call('studentSignIn', { studentId, passcode: PIN });
+  } catch (error) {
+    return { ...client, refusal: { code: String(error?.code || ''), message: String(error?.message || error) } };
+  }
+  // The claims inside the token the server minted (the session's own, which win over the account's while it lasts).
+  const minted = JSON.parse(Buffer.from(answer.token.split('.')[1], 'base64url').toString('utf8')).claims ?? {};
+  const credential = await signInWithCustomToken(client.auth, answer.token);
+  const { claims } = await credential.user.getIdTokenResult();
+  return { ...client, user: credential.user, claims, minted, refusal: null };
+};
+
 const tokenClaims = async (user, refresh = true) => {
   for (let attempt = 1; ; attempt += 1) {
     try {
@@ -231,6 +254,12 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
   S.teacherA = await signedIn({ label: 'teacher-a', email: PEOPLE.teacherA });
   S.studentA = await signedIn({ label: 'student-a', email: PEOPLE.studentA });
   S.admin = await signedIn({ label: 'admin', email: ROOT_ADMIN_EMAIL });
+  // Two students sign in with an ID and PIN, as most students do every day. Their PINs, as stored today.
+  await db.doc(`studentCredentials/${A_STUDENTS[1]}`).set(credentialFor(A_STUDENTS[1]));
+  await db.doc(`studentCredentials/${A_STUDENTS[2]}`).set(credentialFor(A_STUDENTS[2]));
+  S.pinA = await pinSignIn('student-a-pin', A_STUDENTS[2]);
+  assert.equal(S.pinA.refusal, null, JSON.stringify(S.pinA.refusal));
+  assert.deepEqual([S.pinA.claims.role, S.pinA.claims.studentId, S.pinA.claims[DISTRICT_FIELD]], ['student', A_STUDENTS[2], undefined]);
   assert.deepEqual([S.teacherA.claims.role, S.teacherA.claims[DISTRICT_FIELD]], ['teacher', undefined]);
   assert.deepEqual([S.studentA.claims.role, S.studentA.claims.studentId, S.studentA.claims[DISTRICT_FIELD]], ['student', A_STUDENTS[0], undefined]);
   S.classesToday = visibleClasses(await S.teacherA.call('listClasses', {}));
@@ -238,7 +267,7 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
 
   const all = await everything();
   assert.deepEqual(Object.entries(all).filter(([, record]) => DISTRICT_FIELD in record).map(([docPath]) => docPath), [], 'no record carries a district');
-  saw('1 today', { records: Object.keys(all).length, withDistrict: 0, teacherClaims: S.teacherA.claims.role, studentClaims: S.studentA.claims.role });
+  saw('1 today', { records: Object.keys(all).length, withDistrict: 0, teacherClaims: S.teacherA.claims.role, studentClaims: S.studentA.claims.role, pinStudentClaims: S.pinA.claims.role });
 });
 
 /* ---- 2. forward: the runbooks' steps, in order --------------------------- */
@@ -316,6 +345,14 @@ test('2c. the backfill: refused with stamping off; then each collection with the
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /Stamping of new records is off/);
 
+  // The plan, as an operator reads it first: no database opened; the two collections with triggers after the rest,
+  // the nine the browser rewrites whole last.
+  const plan = tool('scripts/backfill-district.mjs', []);
+  assert.equal(plan.status, 0, plan.stderr);
+  const planned = [...plan.stdout.matchAll(/^ {2}(\w+) +batches of/gm)].map((match) => match[1]);
+  const at = (name) => planned.indexOf(name);
+  assert.ok(at('classes') < at('assignments') && at('assignments') < at('grades') && at('grades') < at('presence'), planned.join(' '));
+  assert.match(plan.stdout, /Stamping of new records is OFF/, 'the plan reads the checkout\'s switch, not the test hook');
   const count = tool('scripts/backfill-district.mjs', ['--count', '--project', PROJECT, '--collection', 'grades', '--district', A]);
   assert.equal(count.status, 0, count.stderr);
   assert.match(count.stdout, /grades: 4 records; 1 already carry the district, 3 carry none, 0 carry another district/);
@@ -361,9 +398,24 @@ test('2d. the sign-in claim: switch on; a new sign-in receives it; the claims to
   assert.equal(counters.alreadyThisDistrict >= 1, true, 'the teacher who signed in again already had it');
   assert.equal(counters.claimed >= 1, true, 'the student who did not sign in again was given it');
   assert.equal((await tokenClaims(S.studentA.auth.currentUser))[DISTRICT_FIELD], A, 'the open session carries the district after its next refresh');
+  // The PIN student's session from step 1: its token was minted with no district; its account now has one.
+  assert.equal((await tokenClaims(S.pinA.user))[DISTRICT_FIELD], A, 'an open PIN session carries the district after its next refresh');
   const adminClaims = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims;
   S.adminDistrict = adminClaims[DISTRICT_FIELD] ?? null;
-  saw('2d claims', { newSignIn: A, claimsToolCounters: counters, openSessionAfterRefresh: A, administratorGiven: S.adminDistrict });
+  saw('2d claims', { newSignIn: A, claimsToolCounters: counters, openSessionAfterRefresh: A, openPinSessionAfterRefresh: A, administratorGiven: S.adminDistrict });
+});
+
+test('2d2. the PIN sign-in with the label on: the token the server mints carries the district, and so does the account', async () => {
+  const before = await everything();
+  S.pinA2 = await pinSignIn('student-a-pin-2', A_STUDENTS[1]);
+  assert.equal(S.pinA2.refusal, null, JSON.stringify(S.pinA2.refusal));
+  assert.equal(S.pinA2.minted[DISTRICT_FIELD], A, 'the token the server minted carries the district');
+  assert.equal(S.pinA2.claims[DISTRICT_FIELD], A, 'and so does the session');
+  assert.equal((await adminAuth.getUser(`student:${A_STUDENTS[1]}`)).customClaims[DISTRICT_FIELD], A, 'and the account');
+  const after = await everything();
+  const added = Object.keys(after).filter((docPath) => TOP_LEVEL(docPath) && !Object.hasOwn(before, docPath));
+  added.forEach((docPath) => assert.equal(after[docPath][DISTRICT_FIELD], A, `${docPath}, written by the sign-in, carries the district`));
+  saw('2d2 PIN sign-in, label on', { token: A, account: A, recordsWrittenBySignIn: added.map((docPath) => docPath.split('/')[0]) });
 });
 
 test('2e. the reader: the district\'s record read back, listed as active, and allowed to sign in', async () => {
@@ -447,6 +499,7 @@ test('3c. onboarding B through the administrator\'s own tools: the teacher, the 
   batch.set(db.doc(`teacherDirectory/${PEOPLE.teacherB}`), { email: PEOPLE.teacherB, active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
   batch.set(db.doc(`classes/${B_CLASS}`), { name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: PEOPLE.teacherB, [DISTRICT_FIELD]: B });
   batch.set(db.doc(`studentDirectory/${PEOPLE.studentB}`), { email: PEOPLE.studentB, studentId: B_STUDENTS[0], [DISTRICT_FIELD]: B });
+  batch.set(db.doc(`studentCredentials/${B_STUDENTS[1]}`), credentialFor(B_STUDENTS[1], { [DISTRICT_FIELD]: B }));
   B_STUDENTS.forEach((id) => batch.set(db.doc(`grades/${id}`), {
     firstName: 'Bea', lastName: `Example${id}`, displayName: `Bea Example${id}`, status: 'active', classId: B_CLASS, classPeriod: '1', assignedTeacherEmail: PEOPLE.teacherB, [DISTRICT_FIELD]: B,
   }));
@@ -461,7 +514,21 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   assert.deepEqual(teacher.refusal, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
   assert.deepEqual(student.refusal, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
   assert.equal(teacher.claims.role, undefined, 'no role, so no screen');
-  saw('3d B signs in, claims on', { teacher: teacher.refusal.message, student: student.refusal.message });
+  // The PIN sign-in of a B student: refused at the token, after the server has written what it writes on the way.
+  const before = await everything();
+  const pin = await pinSignIn('student-b-pin', B_STUDENTS[1]);
+  assert.deepEqual(pin.refusal, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
+  const after = await everything();
+  const written = Object.keys(after).filter((docPath) => TOP_LEVEL(docPath) && JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
+  const account = await adminAuth.getUser(`student:${B_STUDENTS[1]}`).then((user) => user.customClaims ?? {}, () => null);
+  // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
+  assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
+  assert.deepEqual(account, {});
+  saw('3d B signs in, claims on', {
+    teacher: teacher.refusal.message, student: student.refusal.message, pinStudent: pin.refusal.message,
+    pinWritesBeforeRefusal: Object.fromEntries(written.map((docPath) => [docPath.split('/')[0], after[docPath]?.[DISTRICT_FIELD] ?? null])),
+    pinAccount: account === null ? 'not created' : account,
+  });
 });
 
 test('3e. with the claim switch off and stamping on, B\'s teacher signs in, and the sign-in MOVES their own staff record into district A', async () => {
@@ -542,13 +609,74 @@ test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the b
   assert.equal(run.status, 1);
   assert.deepEqual([run.report.outcome, run.report.stoppedAt], ['stopped', `classes/${B_CLASS}`]);
   saw('5a undo B', { active: [A], backfillForA: `${run.report.outcome} at ${run.report.stoppedAt}` });
-  // B's records removed by hand, as the purge tool would (it is not part of this rehearsal).
-  const batch = db.batch();
-  [`teacherDirectory/${PEOPLE.teacherB}`, 'teacherDirectory/teacher.b2@rehearsal-b.test', `classes/${B_CLASS}`, `studentDirectory/${PEOPLE.studentB}`, ...B_STUDENTS.map((id) => `grades/${id}`)]
-    .forEach((docPath) => batch.delete(db.doc(docPath)));
-  await batch.commit();
+});
+
+test('5a2. ending B with the real tools: marked ended, exported, checked, purged; then its record deleted; A\'s backfill then completes', async () => {
+  // B's record written again (through the library, as 3a did: gap 4), then marked ended with the real tool
+  // (scripts/mark-district-ended.mjs, gap 17): a dry run that prints a fingerprint, then the write with it typed back.
+  const endedAt = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+  const markEnded = () => {
+    const dryMark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt]);
+    assert.equal(dryMark.status, 0, dryMark.stderr);
+    const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
+    const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
+      '--execute', '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
+    assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
+  };
+  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
+  markEnded();
+  assert.deepEqual([(await data(`districts/${B}`)).status, (await data(`districts/${B}`)).endedAt], ['ended', endedAt]);
+  const exportB = () => {
+    const dir = newOut('export-b');
+    return { dir, run: tool('scripts/export-district-data.mjs', ['--district', B, '--execute', '--project', PROJECT, '--out', dir, '--operator', 'Rehearsal Operator']) };
+  };
+  // MEASURED: B's export is not complete while ANY record of the database has no district. A's PIN credentials and an
+  // alias were never backfilled here (2c did five collections), so the export, and with it the purge, refuses.
+  const first = exportB();
+  assert.equal(first.run.status, 1);
+  assert.match(first.run.stdout + first.run.stderr, /THIS EXPORT IS NOT COMPLETE/);
+  assert.match(first.run.stdout + first.run.stderr, /studentAliases: 1 record/);
+  assert.match(first.run.stdout + first.run.stderr, /studentCredentials: 2 record/);
+  // And A's backfill of those collections refuses while B's record exists (3b). The only way out: B's record deleted,
+  // A's backfill run, B's record written again. Even then the credentials run stops at B's first record (B5): it got
+  // A's two only because their ids sort before B's.
+  await db.recursiveDelete(db.doc(`districts/${B}`));
+  const credentials = backfill('studentCredentials');
+  assert.deepEqual([credentials.report.outcome, credentials.report.stoppedAt, credentials.report.counters.stamped], ['stopped', `studentCredentials/${B_STUDENTS[1]}`, 2]);
+  const aliases = backfill('studentAliases');
+  assert.equal(aliases.report.outcome, 'complete', aliases.stderr);
+  assert.equal((await writeDistrictRecord({ db, profile: recordOfB(), execute: true })).outcome, 'written');
+  markEnded();
+  const { dir: exportDir, run: exported } = exportB();
+  assert.equal(exported.status, 0, `${exported.stdout}\n${exported.stderr}`);
+  const verified = tool('scripts/verify-district-export.mjs', [exportDir]);
+  assert.equal(verified.status, 0, `${verified.stdout}\n${verified.stderr}`);
+  const dry = tool('scripts/purge-district-data.mjs', ['--district', B, '--export', exportDir]);
+  assert.equal(dry.status, 0, `${dry.stdout}\n${dry.stderr}`);
+  const accountsDry = tool('scripts/purge-district-accounts.mjs', ['--district', B, '--export', exportDir]);
+  assert.equal(accountsDry.status, 0, `${accountsDry.stdout}\n${accountsDry.stderr}`);
+  const before = await everything();
+  const purged = tool('scripts/purge-district-data.mjs', ['--district', B, '--export', exportDir, '--execute', '--project', PROJECT,
+    '--i-understand-this-deletes', '--operator', 'Rehearsal Operator', '--out', newOut('certificate-b')]);
+  assert.equal(purged.status, 0, `${purged.stdout}\n${purged.stderr}`);
+  const after = await everything();
+  const deleted = Object.keys(before).filter((docPath) => !Object.hasOwn(after, docPath));
+  // Every record that said B is gone, and nothing that said A or nothing.
+  deleted.forEach((docPath) => assert.ok(!TOP_LEVEL(docPath) || before[docPath][DISTRICT_FIELD] === B || docPath.startsWith('districts/'), `${docPath} was deleted`));
+  const leftOfB = Object.keys(after).filter((docPath) => after[docPath][DISTRICT_FIELD] === B);
+  assert.deepEqual(leftOfB, [], 'no record saying B is left');
+  // MEASURED: what the purge cannot see, because it does not say B: the alias the refused PIN sign-in wrote into A (3d).
+  assert.equal(after[`studentAliases/${B_STUDENTS[1]}`]?.[DISTRICT_FIELD], A);
+  const accountsLeft = (await adminAuth.listUsers(1000)).users.filter((user) => (user.email ?? '').endsWith('rehearsal-b.test') || user.uid === `student:${B_STUDENTS[1]}`).length;
+  // The record goes last (the record's own undo), and A's backfill now runs to the end.
+  await db.recursiveDelete(db.doc(`districts/${B}`));
   const clean = backfill('classes');
   assert.equal(clean.status, 0, clean.stderr);
+  saw('5a2 end B with the tools', {
+    deletedTopLevel: deleted.filter(TOP_LEVEL).length, deletedUnder: deleted.filter((docPath) => !TOP_LEVEL(docPath)).length,
+    firstExport: 'not complete: studentAliases 1, studentCredentials 2 without a district', wayOut: 'record deleted, A backfilled (credentials stopped at B), record rewritten and marked ended again with the tool', markedEndedWith: 'scripts/mark-district-ended.mjs',
+    leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsLeft: accountsLeft, backfillForA: clean.report.outcome,
+  });
 });
 
 test('5b. undo the claim: switch off; labels already given stay on the accounts and the sessions', async () => {
@@ -557,7 +685,14 @@ test('5b. undo the claim: switch off; labels already given stay on the accounts 
   assert.equal(again.refusal, null);
   assert.equal(again.claims[DISTRICT_FIELD], A, 'the label stays (the runbook says so: "labels already written are ignored")');
   assert.equal((await tokenClaims(S.studentA.auth.currentUser))[DISTRICT_FIELD], A);
-  saw('5b undo claims', { teacherLabelAfterSwitchOff: A, studentLabel: A, toolToRemoveLabels: 'none' });
+  // A PIN student signs in again with the switch off: the server mints a token, and sets the account's claims, without the label.
+  const pin = await pinSignIn('student-a-pin-3', A_STUDENTS[1]);
+  assert.equal(pin.refusal, null);
+  const pinToken = pin.minted[DISTRICT_FIELD] ?? null;
+  assert.equal(pin.claims[DISTRICT_FIELD] ?? null, null, 'nor does the new session');
+  const pinAccount = (await adminAuth.getUser(`student:${A_STUDENTS[1]}`)).customClaims[DISTRICT_FIELD] ?? null;
+  assert.deepEqual({ pinToken, pinAccount }, { pinToken: null, pinAccount: null }, 'MEASURED: a PIN sign-in after the switch is off removes the label from the account and the new session');
+  saw('5b undo claims', { teacherLabelAfterSwitchOff: A, studentLabel: A, pinSignInAfterSwitchOff: { token: pinToken, account: pinAccount }, toolToRemoveLabels: 'none' });
 });
 
 test('5c. undo the backfill: the design says "delete the field from the records a report lists"; the report lists no record', async () => {
