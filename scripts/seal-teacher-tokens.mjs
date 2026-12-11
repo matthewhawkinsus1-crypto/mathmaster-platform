@@ -39,7 +39,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { deploymentVouches } from './lib/deploymentVouches.mjs';
 import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
 
@@ -56,7 +56,7 @@ const outDir = args.values['--out'] ?? '';
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
 keepOutputPrivate();
-if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!args.values['--key-id']) problems.push('--key-id <id> is needed: the id of the key records are sealed under.');
 if (execute) {

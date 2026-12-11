@@ -237,6 +237,21 @@ export const outsideRepositoryProblem = (target, flag = '--out', root = REPOSITO
   return inside ? `${flag} ${target} is inside the repository (${repository}). What this tool writes names students and staff: write it outside the repository, where it cannot be committed.` : '';
 };
 
+/**
+ * A sentence when an --out that already exists can be written by anyone but
+ * its owner (group- or world-writable), or ''. Such a place is refused, never
+ * chmodded: it is someone's directory (the audit's R10). A place that does
+ * not exist yet is created private (keepOutputPrivate).
+ */
+export const writableByOthersProblem = (target, flag = '--out') => {
+  if (typeof target !== 'string' || !target || !fs.existsSync(target)) return '';
+  const mode = fs.statSync(target).mode & 0o777;
+  return mode & 0o022 ? `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.` : '';
+};
+
+/** Every reason an --out may not be used: inside the repository, or writable by others. '' when it may. */
+export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag);
+
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {
   let gitSha = '';
