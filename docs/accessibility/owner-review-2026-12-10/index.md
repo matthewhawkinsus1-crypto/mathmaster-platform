@@ -73,15 +73,16 @@ on). No real student or teacher appears in them.
 
 ---
 
-## For the engineer who applies a yes
+## For the engineer: what was applied
 
-Each change is one commit, prepared on 2026-12-10 and kept here as a patch, because it was not to be pushed:
+The owner approved these on 2026-12-10 at 22:31 UTC, and they are applied on the lane branch. Each change was one
+commit, prepared on 2026-12-10 before that approval, and is kept here as a patch:
 
 | Item | Patch | What it touches |
 | --- | --- | --- |
-| 9 | `prepared-fixes/0001-…red-an….patch` | `src/tools/complexPlane/ComplexPlaneLab.jsx`, its test |
-| 6 | `prepared-fixes/0002-…mastery-matrix….patch` | `src/TexasStandardsDashboard.jsx`, `scripts/accessibility-baseline.json` (its one key comes out), its test |
-| 8 | `prepared-fixes/0003-…new-teacher-view-at-200….patch` | `teacherNext.css`, `teamsFailureNotices.css`, `LiveChallengeTeacher.jsx`, `AssignmentLibraryBase.jsx`, `AttendanceHistoryPanel.jsx`, `TexasStandardsDashboard.jsx`, its tests |
+| 9 | `prepared-fixes/0001-APPROVED-AND-APPLIED-…red-an….patch` | `src/tools/complexPlane/ComplexPlaneLab.jsx`, its test |
+| 6 | `prepared-fixes/0002-APPROVED-AND-APPLIED-…mastery-matrix….patch` | `src/TexasStandardsDashboard.jsx`, `scripts/accessibility-baseline.json` (its one key comes out), its test |
+| 8 | `prepared-fixes/0003-APPROVED-AND-APPLIED-…new-teacher-view-at-200….patch` | `teacherNext.css`, `teamsFailureNotices.css`, `LiveChallengeTeacher.jsx`, `AssignmentLibraryBase.jsx`, `AttendanceHistoryPanel.jsx`, `TexasStandardsDashboard.jsx`, its tests |
 
 They apply in that order on `claude/lane-accessibility` at `d05e4443` (`git am`). Item 8's patch touches
 `TexasStandardsDashboard.jsx` after item 6's: to take 8 without 6, apply 6's hunks to that file by hand or ask for a

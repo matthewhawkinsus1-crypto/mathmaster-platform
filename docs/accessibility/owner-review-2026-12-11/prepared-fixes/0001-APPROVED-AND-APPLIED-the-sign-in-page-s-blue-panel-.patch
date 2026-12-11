@@ -1,7 +1,7 @@
 From 9bf9dcfcb4fc284c46a014bbf30a6070ed5bc38e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 02:38:17 +0000
-Subject: [PATCH] PREPARED, NOT APPROVED: the sign-in page's blue panel
+Subject: [PATCH] APPROVED AND APPLIED: the sign-in page's blue panel
  readable (owner review 2026-12-11, item 1)
 
 Before: on the sign-in page's blue panel (laptop and wider; both sign-ins),
