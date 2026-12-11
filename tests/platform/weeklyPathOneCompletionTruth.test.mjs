@@ -96,11 +96,11 @@ test('teacher table, Classroom publisher and the student callable all use the sh
   assert.doesNotMatch(teacher, /status\s*!==\s*"completed"/, 'the teacher table must not keep its own completion rule');
   assert.match(teacher, /weeklyCompletionWindow\(weekKey\)/);
 
-  const classroom = region(source, 'async function loadWeeklyPathClassWeek', 'async function runWeeklyPathClassroomSync', 'classroom loader');
+  const classroom = topLevelDeclaration(source, 'function loadWeeklyPathClassWeek');
   assert.match(classroom, /weeklyCompletion\.completionFromPathSession\(/);
   assert.doesNotMatch(classroom, /status\s*!==\s*"completed"/);
 
-  const student = region(source, 'exports.getMyWeeklyPathCompletions', 'exports.getTeacherWeeklyPathCompletions', 'student callable');
+  const student = topLevelDeclaration(source, 'exports.getMyWeeklyPathCompletions');
   assert.match(student, /requireStudent\(request\)/, 'a student reads only their own sessions');
   assert.match(student, /\.where\("studentId", "==", studentId\)/);
   assert.match(student, /collectWeeklyPathSessions\(/);

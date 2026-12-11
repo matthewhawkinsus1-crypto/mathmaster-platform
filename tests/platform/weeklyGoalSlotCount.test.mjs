@@ -21,7 +21,7 @@ import {
 import { buildTeacherWeeklyView, buildWeeklyGoal } from '../../src/platform/path/weeklyPathGoal.js';
 import { PURPOSE } from '../../src/platform/path/recommendationV2.js';
 import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -34,7 +34,8 @@ const { syncWeeklyPathClassWeek } = require('../../functions/lib/weeklyPathSync.
 // then only forwards to it), that module is what the callable runs, so that is
 // what gets tested: the invariant is about the frozen week, not about a file.
 const functionsSource = functionsBackendSource();
-const frameworkSource = region(functionsSource, 'const PATH_ASSESSMENT_FRAMEWORKS = ', 'function pathQuestionMatchesFramework', 'framework normalizer');
+// The set and the normalizer that reads it: their two declarations.
+const frameworkSource = `${topLevelDeclaration(functionsSource, 'PATH_ASSESSMENT_FRAMEWORKS')}\n${topLevelDeclaration(functionsSource, 'function normalizePathAssessmentFramework')}`;
 const normalizePathAssessmentFramework = new Function(`${frameworkSource}\nreturn normalizePathAssessmentFramework;`)();
 class HttpsError extends Error {
   constructor(code, message) {

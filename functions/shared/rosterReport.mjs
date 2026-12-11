@@ -278,6 +278,20 @@ export const planRosterReport = ({ snapshot, problems: sourceProblems = [], reco
         classSourcedId: rosterClass.sourcedId, classId: match.classId, primary: teaching.primary?.sourcedId ?? null, others: teaching.others.map((entry) => entry.sourcedId),
       });
     }
+    // No teacher, said by a roster whose enrollments came in full (a list of changes only says nothing of who
+    // still teaches), and news: the class is new, or ours has a teacher the roster no longer names.
+    const oursHasTeacher = Boolean(match.classId && classById.get(match.classId).teachers.length);
+    if (teaching.how === 'no-teacher' && modes.enrollments === 'bulk' && (!match.classId || oursHasTeacher)) {
+      find('class-has-no-teacher', `The roster class "${rosterClass.title}" has no teacher in the roster today. No teacher of record can be named for it. (By default the report looks only at classes a MathMaster teacher teaches or that are linked, so a class with no teacher is found only when it is linked, or with every class looked at.)`, {
+        classSourcedId: rosterClass.sourcedId, classId: match.classId,
+      });
+    }
+    // A teacher the roster gives no email, and no link names: nothing says whether they are one of ours.
+    [teaching.primary, ...teaching.others].filter((entry) => entry && !entry.teacher && !entry.email).forEach((entry) => {
+      find('roster-teacher-has-no-email', `A teacher of the roster class "${rosterClass.title}" has no email in the roster and no link, so MathMaster cannot tell whether they are one of its teachers.`, {
+        classSourcedId: rosterClass.sourcedId, classId: match.classId, userSourcedId: entry.sourcedId,
+      });
+    });
     if (match.classId && teaching.primary) {
       const ours = classById.get(match.classId).teachers.find((entry) => entry.primary)?.email || null;
       const theirs = teaching.primary.teacher || teaching.primary.email || null;

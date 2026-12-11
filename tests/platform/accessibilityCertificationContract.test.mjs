@@ -391,6 +391,12 @@ test('the run walks a screen that asks for it by Tab, counts what it finds into 
   assert.match(scene, /await auditKeyboardReach\(page,/);
   assert.match(scene, /mergeNormalized\(axe, keyboard\)/, 'the findings join axe\'s counts');
   assert.match(scene, /compare\(baselineCounts, audit\.counts,/, 'the verdict is of the merged counts');
+  // WCAG 1.4.10 (2026-12-11): the page itself never wider than the screen, on every scene at both sizes, measured
+  // before the walk moves anything, and counted into the same verdict.
+  assert.match(scene, /const wide = await page\.evaluate\(pageWiderThanScreen\);[\s\S]*if \(scope\.keyboard\)/, 'the page width is read before the Tab walk');
+  assert.match(scene, /const audit = sideways \? \{ \.\.\.walked, \.\.\.mergeNormalized\(walked, sideways\) \} : walked;/, 'a page wider than the screen joins the counts');
+  assert.match(source, /export const PAGE_WIDER_RULE = 'mm-page-wider-than-screen';/);
+  assert.match(source, /if \(width <= screen \+ 1\) return null;/, 'wider than the screen by more than a pixel is a finding');
   assert.match(scene, /unreachable\.push\([^)]*the Tab walk failed/, 'a walk that failed leaves the scene unreached, which fails the run');
   const walker = executableSource(readFileSync(new URL('../browser/accessibilityKeyboardReach.mjs', import.meta.url), 'utf8'));
   const finish = region(walker, 'if (!stops.length) throw new Error(', 'if (!completed && !trap)', 'the end of the walk');

@@ -8,7 +8,7 @@ import {
 import { buildSecureIssuancePlan } from '../../functions/shared/testCycleIssuance.mjs';
 import { TEST_CYCLE_STAGE, resolveTestCycleStage } from '../../functions/shared/testCycleStages.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 
@@ -137,17 +137,13 @@ test('an emptied secure stage is not a wildcard', () => {
   // THE DEFECT: a reset CLEARS the stage's session id, and "no current session"
   // was read as "anything is current" — so the one session that passed the
   // check was the superseded one the reset had just thrown away.
-  const guard = region(
-    functionsIndex,
-    'async function courseTestSessionIsCurrent(',
-    '/** Teacher action: open secure Test sessions',
-    'courseTestSessionIsCurrent',
-  );
+  const guard = topLevelDeclaration(functionsIndex, 'function courseTestSessionIsCurrent');
   // The rule lives in `recordStageSessionIsCurrent`, shared with callers that
   // already hold the record: a current session must EXIST and match exactly.
   assert.match(guard, /return recordStageSessionIsCurrent\(shared, record, session\);/);
-  assert.match(guard, /Boolean\(currentSessionId\) && String\(currentSessionId\) === String\(session\?\.examSessionId \|\| ""\)/);
-  assert.doesNotMatch(executableSource(guard), /!currentSessionId \|\|/, 'an empty stage must not readmit anything');
+  const rule = topLevelDeclaration(functionsIndex, 'function recordStageSessionIsCurrent');
+  assert.match(rule, /Boolean\(currentSessionId\) && String\(currentSessionId\) === String\(session\?\.examSessionId \|\| ""\)/);
+  assert.doesNotMatch(executableSource(`${guard}\n${rule}`), /!currentSessionId \|\|/, 'an empty stage must not readmit anything');
 
   const entry = region(
     functionsIndex,
@@ -169,12 +165,7 @@ test('resetting the Retest leaves a usable Retest behind', () => {
   // THE DEFECT: Reset Test minted its replacement inline, Reset Retest cleared
   // the session id and stopped — so the student sat at "retest pending" with
   // nothing behind it, the same trap waiving corrections used to be.
-  const action = region(
-    functionsIndex,
-    'exports.teacherTestCycleAction = onCall(',
-    'exports.listTeacherTestCycleRecords',
-    'teacherTestCycleAction',
-  );
+  const action = topLevelDeclaration(functionsIndex, 'exports.teacherTestCycleAction');
   assert.match(action, /const resetRetest = action === "resetSecureSession"/);
   assert.match(action, /\|\| resetRetest\) \{\n\s*retest = await ensureRetestSession/);
 });

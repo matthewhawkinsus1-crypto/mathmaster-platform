@@ -18,7 +18,7 @@ import { ACTIVITY_POLICIES, ACTIVITY_ROLES } from '../../src/platform/policies/a
 import { assertCapability, componentSource, region } from './helpers/sourceContract.mjs';
 import { teacherActionsForRow } from '../../src/platform/teacher/testCycleTeacherRows.js';
 import { appAndTeacherWorkspaceSource, appFactorySource } from './helpers/appScreens.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 const controls = componentSource('src/components/teacher/TestCycleControls.jsx');
@@ -212,7 +212,7 @@ test('authoritative manifest preflight runs before assignment save and Classroom
   const publication = region(functionsIndex, 'async function publishAssignmentBatch(', 'exports.publishAssignmentToClassrooms', 'Classroom publication');
   assert.match(publication, /loadTestCycleAssignment\(db, assignmentId, \{ allowInvalid: true \}\)/);
   assert.match(publication, /cyclePreflight\.blocked/);
-  const candidate = region(functionsIndex, 'exports.preflightTestCycleCandidate = onCall(', '/**\n * The student\'s single card.', 'candidate preflight');
+  const candidate = topLevelDeclaration(functionsIndex, 'exports.preflightTestCycleCandidate');
   assert.match(candidate, /resolveSecureTestBlueprint/);
   assert.match(candidate, /runTestCyclePreflight/);
 });

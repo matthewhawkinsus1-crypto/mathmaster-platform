@@ -171,6 +171,33 @@ exports.createSecureExamSession = onCall(async (request) => {
   const db = getFirestore();
   const student = await db.collection("grades").doc(studentId).get();
   if (!student.exists || studentId === "test_connection") throw new HttpsError("not-found", "That student is not on the roster.");
+  /*
+   * ONLY THIS STUDENT'S TEACHER SETS THEM A PRACTICE TEST: their assigned
+   * (roster) teacher, the teacher of record of their class, or the root
+   * administrator. "Teaches this student" is decided exactly as the Student
+   * Case Review's evidence decides it (shared/caseReviewEvidence.mjs
+   * authorizeCaseEvidenceCaller, used by loadStudentCaseEvidence and
+   * loadStudentConductEvidence), with the same root administrator test.
+   * Before this, any teacher could set any rostered student a practice test,
+   * which then appeared in the student's list and wrote evidence to their
+   * record (docs/plans/2026-12-11-server-enforcement-work-list.md, "true today,
+   * in one district").
+   */
+  const email = callerEmail(request);
+  const studentRecord = student.data() || {};
+  const studentClassId = String(studentRecord.classId || "").trim();
+  const classSnapshot = studentClassId && !studentClassId.includes("/") ? await db.collection(CLASS_COLLECTION).doc(studentClassId).get() : null;
+  const { authorizeCaseEvidenceCaller } = await import("./shared/caseReviewEvidence.mjs");
+  const decision = authorizeCaseEvidenceCaller({
+    callerEmail: email,
+    callerRole: request.auth?.token?.role,
+    isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email),
+    student: studentRecord,
+    classRecord: classSnapshot?.exists ? classSnapshot.data() || {} : null,
+  });
+  if (!decision.allowed) {
+    throw new HttpsError("permission-denied", "Only this student's teacher can set them a practice test.");
+  }
   const requestedCount = Number(request.data?.questionCount);
   const requiredQuestions = Number.isInteger(requestedCount) && requestedCount > 0
     ? Math.min(policy.totalQuestions, requestedCount)

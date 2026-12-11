@@ -675,3 +675,62 @@ test('end to end through the connector: a made-up district on `roster-file` hand
   assert.deepEqual(report.classesNotInRoster.map((entry) => entry.classId), ['mm-alg1-p5']);
   assert.deepEqual([report.mode, report.writes], ['report', 0]);
 });
+
+// Two things that need a person (the lead, 2026-12-11): a class the roster gives no teacher, and a teacher
+// the roster gives no email. Each is a finding that names the class, never the person. Invented people only.
+const ALG1_5_LINK = () => link('class', 'class-alg1-5', { kind: 'class', id: 'mm-alg1-p5' });
+const withoutTeacherOf = (classSourcedId) => school((made) => { made.enrollments = made.enrollments.filter((entry) => !(entry.classSourcedId === classSourcedId && entry.role === 'teacher')); });
+
+test('a class the roster gives no teacher is a finding, on the class, when the class is looked at', () => {
+  const linked = reportOf(withoutTeacherOf('class-alg1-5'), { links: [ALG1_5_LINK()] });
+  const found = linked.findings.filter((finding) => finding.code === 'class-has-no-teacher');
+  assert.deepEqual(found.map(({ classSourcedId, classId }) => ({ classSourcedId, classId })), [{ classSourcedId: 'class-alg1-5', classId: 'mm-alg1-p5' }]);
+  assert.match(found[0].message, /"Algebra I - 5" has no teacher in the roster today/);
+  assert.match(found[0].message, /only when it is linked, or with every class looked at/, 'the finding says the default scope does not look at an unlinked class');
+  assert.equal(linked.classes.find((line) => line.classSourcedId === 'class-alg1-5').primaryTeacherHow, 'no-teacher');
+  assert.deepEqual(linked.teacherChanges.filter((change) => change.classSourcedId === 'class-alg1-5'), [], 'no teacher is not a change of teacher');
+  // Every class has one today, so nothing is found.
+  assert.ok(!codes(reportOf(northMiddleSchool(), { scope: 'all' })).includes('class-has-no-teacher'));
+  // By default only the classes our teachers teach, or that are linked, are looked at: an unlinked class with
+  // no teacher is left out, and counted as left out.
+  const unlinked = reportOf(withoutTeacherOf('class-alg1-5'));
+  assert.ok(!codes(unlinked).includes('class-has-no-teacher'));
+  assert.equal(unlinked.counts.leftOut.classesWithNoMathMasterTeacher, reportOf().counts.leftOut.classesWithNoMathMasterTeacher + 1);
+  assert.deepEqual(reportOf(withoutTeacherOf('class-alg1-5'), { scope: 'all' }).findings.filter((finding) => finding.code === 'class-has-no-teacher').map((finding) => finding.classSourcedId), ['class-alg1-5']);
+  // A roster of changes only says nothing of who still teaches: no finding.
+  assert.ok(!codes(reportOf(withoutTeacherOf('class-alg1-5'), { links: [ALG1_5_LINK()], bundle: { modes: { enrollments: 'delta' } } })).includes('class-has-no-teacher'));
+  // Not news: our class has no teacher either.
+  const unstaffed = northMiddleSchoolRecords();
+  unstaffed.classes.find((entry) => entry.classId === 'mm-alg1-p5').teacherOfRecord = null;
+  assert.ok(!codes(reportOf(withoutTeacherOf('class-alg1-5'), { links: [ALG1_5_LINK()], records: unstaffed })).includes('class-has-no-teacher'));
+  // A new class with no teacher is news.
+  const newClass = reportOf(school((made) => {
+    made.classes.push(rosterClass('class-geo-7', 'Geometry - 7', '7'));
+    made.users.push(student('u-2001', '2001', 'Tamsin', 'Orrel'));
+    made.enrollments.push(enrolled('u-2001', 'class-geo-7'));
+  }), { scope: 'all' });
+  assert.deepEqual(newClass.findings.filter((finding) => finding.code === 'class-has-no-teacher').map(({ classSourcedId, classId }) => [classSourcedId, classId]), [['class-geo-7', null]]);
+});
+
+test('a teacher the roster gives no email, and no link names, is a finding on each class they teach', () => {
+  const made = school((roster) => {
+    roster.users.push(teacher('t-noemail', '', 'Quill', 'Varden'));
+    roster.enrollments = roster.enrollments.filter((entry) => !(entry.classSourcedId === 'class-alg1-5' && entry.role === 'teacher'));
+    roster.enrollments.push(teaches('t-noemail', 'class-alg1-5'));
+  });
+  const report = reportOf(made, { links: [ALG1_5_LINK()] });
+  const found = report.findings.filter((finding) => finding.code === 'roster-teacher-has-no-email');
+  assert.deepEqual(found.map(({ classSourcedId, classId, userSourcedId }) => ({ classSourcedId, classId, userSourcedId })), [{ classSourcedId: 'class-alg1-5', classId: 'mm-alg1-p5', userSourcedId: 't-noemail' }]);
+  assert.doesNotMatch(found[0].message, /Quill|Varden/, 'the finding names the class, never the person');
+  // The same teacher as a second, not primary, teacher of a class is found too.
+  const second = reportOf(school((roster) => {
+    roster.users.push(teacher('t-noemail', '', 'Quill', 'Varden'));
+    roster.enrollments.push(teaches('t-noemail', 'class-alg1-3', 'false'));
+  }));
+  assert.deepEqual(second.findings.filter((finding) => finding.code === 'roster-teacher-has-no-email').map((finding) => [finding.classSourcedId, finding.userSourcedId]), [['class-alg1-3', 't-noemail']]);
+  // A teacher with no email whom a link names is one of ours: nothing to decide.
+  const linkedTeacher = reportOf(made, { links: [ALG1_5_LINK(), link('user', 't-noemail', { kind: 'teacher', id: 'sam.okafor@example.test' })] });
+  assert.ok(!codes(linkedTeacher).includes('roster-teacher-has-no-email'));
+  // Every teacher has an email today.
+  assert.ok(!codes(reportOf(northMiddleSchool(), { scope: 'all' })).includes('roster-teacher-has-no-email'));
+});

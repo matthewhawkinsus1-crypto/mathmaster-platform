@@ -7,7 +7,7 @@ import { buildStudentAssignmentsCenter } from '../../src/platform/student/studen
 import { buildTestCycleGradeState } from '../../functions/shared/testCycleGrade.mjs';
 import { assertCapability, componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { appHookSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 const gradeCenter = componentSource('src/components/student/StudentGradeCenter.jsx');
@@ -125,12 +125,7 @@ test('the breakdown component computes nothing of its own', () => {
 });
 
 test('the teacher gradebook reads the same record, with the same five numbers', () => {
-  const teacherRows = region(
-    functionsIndex,
-    'exports.listTeacherTestCycleRecords = onCall(',
-    'exports.getTeacherTestCyclePlans',
-    'listTeacherTestCycleRecords',
-  );
+  const teacherRows = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
   assert.match(teacherRows, /recordGradeState\(record, policy\)/);
   for (const field of ['originalTestGrade', 'rawRetestGrade', 'retestCappedContribution', 'maxRecordedGrade', 'recordedGrade']) {
     assert.match(teacherRows, new RegExp(`${field}: grade\\.${field}`), `${field} must come from the canonical grade state`);
@@ -163,7 +158,7 @@ test('the browser never writes a recorded Test Cycle grade', () => {
 test('the grade projection is written only by the secure release path', () => {
   // One writer: the record and its projection are set together, inside the
   // transaction every record change goes through.
-  const writer = region(functionsIndex, 'function writeTestCycleRecord(', 'async function mutateTestCycleRecord(', 'writeTestCycleRecord');
+  const writer = topLevelDeclaration(functionsIndex, 'function writeTestCycleRecord');
   assert.match(writer, /new FieldPath\("testCycleGrades", normalized\.assignmentId\)/);
   assert.match(writer, /recordGradeState\(normalized, policy\)/);
   assert.match(writer, /transaction\.update\(/);
