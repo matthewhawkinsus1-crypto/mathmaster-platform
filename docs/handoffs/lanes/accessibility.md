@@ -242,7 +242,21 @@ Gates at `d79bcbc6` (separate worktree): lint 0; build 0; build:firebase 0; firs
 studentHome 705,767, teacherHome 820,593; ceilings 142,995 / 709,627 / 828,676, the baseline not raised); shards
 20,589 tests, 20,586 pass, 0 fail, 3 skipped (5,188 / 5,064 / 5,265 / 5,072). The ratchet on the new teacher view (the
 CI job's `ONLY=` list, 33 screens × laptop and phone): passed, every screen 0 rules and 0 nodes, the mastery screen
-on a phone included, against the empty baseline.
+on a phone included, against the empty baseline. 200% text and target size on the new view's 33 screens at `d79bcbc6`
+(`studentShellLargeText.mjs --teacher --check=text,targetsize`, pointed at the new view by a local edit, not
+committed): 200% text passes on every screen, laptop and phone; target size passes on 65 of 66, the exception still
+Failure notices on a phone (two boxes measured 260 × 23 px, as before the fix). Looked into on 2026-12-10 and found to be a measuring artefact, not a small target: the check measures a tick box by its name label (a tap on the name ticks it too), which is 260 × 23 px at default text; the box itself is 20 × 20. Both have room around them (the WCAG spacing exception). The check reads the page at one scroll position, where the first two rows sit under the phone's fixed bottom bar, so the bar's "Grading" button counts as their neighbour. With the list scrolled into view, the same check passes all three (3 under 24 px, 3 passing by spacing, 0 failing); at 200% text the names are 93 px tall and none is under 24. Code left as it is. Then, at the lead's
+request, the check itself was corrected (`447e9c27`, `tests/browser/support/targetSize.mjs`): a target pinned to the
+screen carries the page's scroll range, and a page target passes against it when some scroll position shows it whole
+with nothing pinned in its circle; same-layer neighbours, a pinned target itself and a page target no scroll position
+shows whole are judged as before. Six unit tests in `keyboardSweepTargetSize.test.mjs`, a browser check on four
+fixture pages (`tests/browser/targetSizePinnedBar.mjs`, not in CI: the lead's call), six deliberate breaks each red
+(the collector's own break only in the browser check). Measured with it at that commit: new view 66 of 66 readings
+pass (Failure notices phone: 3 under 24, 3 by spacing, 0 crowded); classic view 146 of 146 (253 under 24, all by
+spacing). ACR 2.5.8 Teacher: Supports. Gates at `447e9c27` (spine `7192f48e` merged first): lint 0, build 0, build:firebase 0,
+budget 0 (signIn 136,841 / studentHome 705,774 / teacherHome 820,610), shards 20,595 tests, 20,592 pass, 0 fail,
+3 skipped. The audit
+and the draft ACR now say items 6, 8 and 9 are done (ACR: 1.4.4 Teacher and 2.4.7 Teacher now Supports).
 
 What the prepared versions measured (before they were applied, at `a21bb125`):
 
@@ -254,7 +268,7 @@ What the prepared versions measured (before they were applied, at `a21bb125`):
   buttons wrap; 24px minimum on Live Challenge's sliders, the Library tree's buttons, "Show history", the TEKS views'
   buttons, the class selector, a matrix name, the notice subject box. Measured after: 200% text passes on all 33
   screens (laptop and phone), and target size on all but one: **Failure notices' three tick boxes on a phone still
-  measure 260 × 23 px in the large-text runner, though the stylesheet sets 20 × 20; not understood yet, not fixed.**
+  measure 260 × 23 px in the large-text runner, though the stylesheet sets 20 × 20; explained since, see below: a measuring artefact.**
   At 100% text, screenshots identical. 9 breaks red.
 
 ## Needs the owner
