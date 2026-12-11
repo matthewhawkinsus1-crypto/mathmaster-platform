@@ -174,6 +174,15 @@ const settle = async (run) => {
   }
 };
 
+/** A copy of stored data that keeps dates, timestamps and other class instances as they are. */
+const keepingTypes = (value) => {
+  if (Array.isArray(value)) return value.map(keepingTypes);
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, keepingTypes(inner)]));
+  }
+  return value;
+};
+
 /**
  * Runs exports[name].run(input) on one side with a fresh database from
  * `makeDb`, the clock fixed at `nowMs`. Returns what it answered or the error
@@ -181,10 +190,10 @@ const settle = async (run) => {
  * request was running each time it opened the database or logged.
  */
 export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null, users = {} }) {
-  // The same clock (Date.now and new Date()) and the same "random" ids on
-  // both sides; console lines are kept with the log.
+  // The same clock (Date.now and new Date()), the same "random" ids and the
+  // same random numbers on both sides; console lines are kept with the log.
   const RealDate = Date;
-  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, console: { ...console }, fetch: globalThis.fetch };
+  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, randomInt: crypto.randomInt, mathRandom: Math.random, console: { ...console }, fetch: globalThis.fetch };
   // Nothing leaves the test: the network is a stand-in the test gives (and records), or refused.
   globalThis.fetch = fetchStandIn ?? (async (url) => { throw new Error(`no network in this proof (${String(url).slice(0, 80)})`); });
   let drawn = 0;
@@ -199,6 +208,17 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
   };
   crypto.randomUUID = () => { drawn += 1; return `00000000-0000-4000-8000-${String(drawn).padStart(12, '0')}`; };
   crypto.randomBytes = (size) => { drawn += 1; return Buffer.alloc(size, drawn); };
+  // Shuffles and samples draw the same numbers on both sides: one sequence a
+  // run starts afresh (a fixed linear congruential generator).
+  let sequence = 12345;
+  const next = () => { sequence = (sequence * 1103515245 + 12345) % 2147483648; return sequence / 2147483648; };
+  Math.random = next;
+  crypto.randomInt = (min, max, callback) => {
+    const [low, high, done] = typeof max === 'number' ? [min, max, callback] : [0, min, max];
+    const value = low + Math.floor(next() * (high - low));
+    if (typeof done === 'function') { done(null, value); return undefined; }
+    return value;
+  };
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
   try {
     state.db = await makeDb();
@@ -220,7 +240,8 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     const authWrites = state.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).length;
     return { outcome, after, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
-    Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
+    Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes, randomInt: real.randomInt });
+    Math.random = real.mathRandom;
     Object.assign(console, real.console);
     globalThis.fetch = real.fetch;
     globalThis.Date = RealDate;
@@ -296,7 +317,8 @@ export function documentDb(seed = {}, { failing = false } = {}) {
         .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
       if (order && order !== '__name__') paths.sort((left, right) => (store.get(left)[order] < store.get(right)[order] ? -1 : store.get(left)[order] > store.get(right)[order] ? 1 : 0));
       const docs = paths.slice(0, max).map(snapshotOf);
-      return { docs, size: docs.length, empty: docs.length === 0 };
+      // A query snapshot carries the time it was read at, as Firestore's does.
+      return { docs, size: docs.length, empty: docs.length === 0, readTime: realFirestore.Timestamp.fromMillis(Date.now()) };
     },
     get: async () => query(name, filters, max, order).run(),
     count: () => ({ get: async () => { const { size } = query(name, filters, max, order).run(); return { data: () => ({ count: size }) }; } }),
@@ -384,5 +406,9 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       return result;
     },
     dump: () => [...store.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([docPath, data]) => [docPath, JSON.parse(JSON.stringify(data))]),
+    // The documents as stored, for the next step of a chain to start from: a
+    // date stays a date, a timestamp a timestamp (dump writes them as text,
+    // which a range query on them would not match).
+    snapshot: () => Object.fromEntries([...store.entries()].map(([docPath, data]) => [docPath, keepingTypes(data)])),
   };
 }

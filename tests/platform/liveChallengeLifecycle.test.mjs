@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const serverSource = functionsBackendSource();
 const teacherSource = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8');
@@ -13,9 +13,7 @@ const executableSource = (source) => source
 
 test('active-session recovery is atomic with the pointer, room, and private-state reads', () => {
   const code = executableSource(serverSource);
-  const start = code.indexOf('async function recoverTeacherActiveChallenge');
-  const end = code.indexOf('async function requireOwnedChallenge', start);
-  const recovery = code.slice(start, end);
+  const recovery = topLevelDeclaration(code, 'function recoverTeacherActiveChallenge');
   assert.match(recovery, /runTransaction/);
   assert.match(recovery, /transaction\.get\(activePointerRef\)/);
   assert.match(recovery, /transaction\.get\(roomRef\)/);
