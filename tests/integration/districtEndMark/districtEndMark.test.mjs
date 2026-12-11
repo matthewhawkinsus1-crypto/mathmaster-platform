@@ -21,7 +21,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { END_MARK_RECEIPT_FILE, END_MARK_RECEIPT_TEXT_FILE } from '../../../scripts/lib/districtEndMark.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
@@ -79,7 +80,10 @@ test.before(async () => {
   assert.equal(response.status, 200);
   for (const id of [LEAVING, STAYING]) {
     const profile = buildDistrictProfile(id, { name: `End Mark ${id}`, shortName: id, state: 'TX' });
-    assert.equal((await writeDistrictRecord({ db, profile, execute: true })).outcome, 'written');
+    // A second district's record is written only with the current district complete (gap 8): this database holds
+    // no district's records yet, so a report counted on it now says so.
+    const completeness = await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT });
+    assert.equal((await writeDistrictRecord({ db, profile, execute: true, project: PROJECT, completeness })).outcome, 'written');
   }
   await db.doc('classes/end-mark-class').set({ name: 'A class', district: LEAVING });
   start = await everything();
