@@ -61,9 +61,9 @@ test('integrated assignment AI gates CCMR mutation on one explicit teacher reque
 });
 
 test('Honors V5 has a dedicated Gemini callable with teacher auth, shared quota, and audit logging', () => {
-  const start = functionsEntry.indexOf('exports.authorHonorsAssignmentWithGemini');
-  assert.ok(start >= 0, 'dedicated Gemini Honors callable must exist');
-  const block = functionsEntry.slice(start, start + 7000);
+  assert.ok(functionsEntry.includes('exports.authorHonorsAssignmentWithGemini'), 'dedicated Gemini Honors callable must exist');
+  // Its whole declaration (a 7,000-character window ran past a 6,459-character function).
+  const block = topLevelDeclaration(functionsEntry, 'exports.authorHonorsAssignmentWithGemini');
   assert.match(block, /secrets:\s*HONORS_ASSIGNMENT_AI_SECRETS/);
   assert.match(block, /request\.auth\?\.uid/);
   assert.match(block, /# MathMaster Honors-depth repair/);
