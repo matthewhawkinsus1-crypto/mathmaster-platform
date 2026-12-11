@@ -58,8 +58,7 @@ import {
   planIdentityRepair,
   safeStudentIdKey,
 } from '../../scripts/student-identity-repair.mjs';
-import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const authLib = require('../../functions/lib/auth.js');
@@ -211,7 +210,7 @@ const topLevelFunction = (name) => {
 };
 
 const runServerCallable = async (name, { db, request }) => {
-  const statement = `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+  const statement = topLevelDeclaration(SERVER, `exports.${name}`);
   const collaborators = {
     onCall: (handler) => handler,
     HttpsError,

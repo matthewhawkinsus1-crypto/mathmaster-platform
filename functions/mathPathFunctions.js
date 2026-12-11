@@ -13,6 +13,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
@@ -190,7 +191,7 @@ async function pathSelection() {
  * handshake reports the server release, secure-bank count, and canonical
  * coverage documents only; no question or answer payload is returned.
  */
-exports.getPathRuntimeStatus = onCall(async (request) => {
+exports.getPathRuntimeStatus = onCall(withCallerDistrict("getPathRuntimeStatus", async (request) => {
   await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -232,7 +233,7 @@ exports.getPathRuntimeStatus = onCall(async (request) => {
     courseIds: PATH_COURSE_IDS,
     coverage,
   };
-});
+}));
 
 /**
  * Legacy compatibility endpoint.
@@ -241,14 +242,14 @@ exports.getPathRuntimeStatus = onCall(async (request) => {
  * endpoint as an explicit retirement message is safer than deleting it while
  * an older browser may still have the action cached.
  */
-exports.promoteQuestionToPathBank = onCall(async (request) => {
+exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionToPathBank", async (request) => {
   await requireTeacher(request);
   throw new HttpsError(
     "failed-precondition",
     "Assignment-to-Path promotion has been retired. My Math Path coverage is built only from the secure Path bank and canonical standards. Use Administration → My Math Path content coverage to manage bank content.",
     { reason: "assignment-path-promotion-retired" },
   );
-});
+}));
 
 /**
  * Validate and optionally write one complete Path-bank seed package.
@@ -372,7 +373,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
  * before any write. `dryRun` supports the client's package-wide two-pass check
  * when a custom package is larger than one callable chunk.
  */
-exports.seedPathQuestionBank = onCall(async (request) => {
+exports.seedPathQuestionBank = onCall(withCallerDistrict("seedPathQuestionBank", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const dryRun = request.data?.dryRun === true;
@@ -396,7 +397,7 @@ exports.seedPathQuestionBank = onCall(async (request) => {
     }
   }
   return processPathSeedImport({ db, actor, items, dryRun });
-});
+}));
 
 const BUILT_IN_PATH_SEED_MARKER = "mathmaster-built-in-path-bank";
 const LEGACY_BUILT_IN_PATH_SEED_SOURCE = "MathMaster curated starter coverage";
@@ -572,7 +573,7 @@ async function livePathSkillIsLaunchable(db, targetAlignmentKey) {
  * the root-admin callable can ask the server to install it, and the client gets
  * counts/status back rather than the seed contents.
  */
-exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
+exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("initializeStarterPathQuestionBank", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -668,7 +669,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
     updatedBy: actor.uid,
   }));
   return { ...seed, phase: "complete", removedSuperseded, coverage, tsia2PathBankRelease, assessmentContentReleases: pendingReleases };
-});
+}));
 
 /**
  * Root-admin refresh for built-in COURSE Path content on an existing installation.
@@ -677,7 +678,7 @@ exports.initializeStarterPathQuestionBank = onCall({ timeoutSeconds: 540, memory
  * frameworks are deliberately excluded so this operation cannot disturb
  * Digital SAT, ACT, TSIA2, or ASVAB releases.
  */
-exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
+exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshBuiltInCoursePathBank", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let items;
@@ -709,7 +710,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
     release: PATH_RUNTIME_RELEASE,
   });
   return { ...seed, phase: "complete", removedSuperseded, coverage, release: PATH_RUNTIME_RELEASE };
-});
+}));
 
 /**
  * Root-admin ASVAB release refresh.
@@ -717,7 +718,7 @@ exports.refreshBuiltInCoursePathBank = onCall({ timeoutSeconds: 540, memory: "1G
  * ASVAB stays independent from the coordinated SAT/ACT/TSIA2 package, but is
  * tracked in the same release manifest so stale sessions cannot mix releases.
  */
-exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
+exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedAsvabPathBank", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let items;
@@ -802,7 +803,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
     manifestStatus: activeManifest.status,
     removedSuperseded,
   };
-});
+}));
 
 /**
  * Root-admin coordinated assessment-bank refresh.
@@ -813,7 +814,7 @@ exports.refreshReleasedAsvabPathBank = onCall({ timeoutSeconds: 540, memory: "1G
  * activated only after all writes and selective cleanup finish. A failure in
  * between therefore leaves assessment issuance held rather than mixed.
  */
-exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1GiB" }, async (request) => {
+exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1GiB" }, withCallerDistrict("refreshReleasedCcmrPathBanks", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let items;
@@ -928,10 +929,10 @@ exports.refreshReleasedCcmrPathBanks = onCall({ timeoutSeconds: 540, memory: "1G
     removedSuperseded,
     tsia2PathBankRelease,
   };
-});
+}));
 
 /** Remove a promoted question from the Path bank without touching the assignment. */
-exports.withdrawQuestionFromPathBank = onCall(async (request) => {
+exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuestionFromPathBank", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const bankId = String(request.data?.bankId || "").trim();
@@ -955,7 +956,7 @@ exports.withdrawQuestionFromPathBank = onCall(async (request) => {
   await db.collection("pathQuestionBank").doc(bankId).set(stamp("pathQuestionBank", { active: false, withdrawnAt: Date.now() }), { merge: true });
   await rebuildStoredPathCoverage(db);
   return { bankId, active: false };
-});
+}));
 
 /**
  * Recompute the coverage index from the secure Path bank.
@@ -963,20 +964,20 @@ exports.withdrawQuestionFromPathBank = onCall(async (request) => {
  * This is a global administrative operation, not a teacher-assignment mapping.
  * The server owns the course-standard list through the canonical Texas registry.
  */
-exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invoker: "public" }, async (request) => {
+exports.rebuildPathCoverage = onCall({ timeoutSeconds: 540, memory: "1GiB", invoker: "public" }, withCallerDistrict("rebuildPathCoverage", async (request) => {
   await requireRootAdmin(request);
   const db = getFirestore();
   const requestedCourses = Array.isArray(request.data?.courses) ? request.data.courses : [];
   const courses = requestedCourses.length ? requestedCourses : PATH_COURSE_IDS;
   return rebuildStoredPathCoverage(db, { courses });
-});
+}));
 
 /**
  * Root-admin targeted diagnostic for a standard that will not launch.
  * Returns counts and validation reasons only — never prompts, expected answers,
  * generator parameters, or private grading definitions.
  */
-exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, async (request) => {
+exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, withCallerDistrict("diagnosePathSkill", async (request) => {
   await requireRootAdmin(request);
   const db = getFirestore();
   const targetAlignmentKey = mathPath.canonicalAlignmentKey(request.data?.targetAlignmentKey);
@@ -1043,7 +1044,7 @@ exports.diagnosePathSkill = onCall({ timeoutSeconds: 120, memory: "512MiB" }, as
     rejectionSummary: summarizePathRejections(rejected),
     rejected: rejected.slice(0, 80),
   };
-});
+}));
 
 // Phase 5D: secure My Math Path production seam
 // ---------------------------------------------------------------------------
@@ -1234,12 +1235,12 @@ async function loadCoursePathPassProgress(db, studentId, { limit = 400 } = {}) {
 }
 
 /** Student-safe completion/pass summary for the Path cards. */
-exports.getMyMathPathSkillProgress = onCall((request) => withPathCallableDiagnostics("getMyMathPathSkillProgress", async () => {
+exports.getMyMathPathSkillProgress = onCall(withCallerDistrict("getMyMathPathSkillProgress", (request) => withPathCallableDiagnostics("getMyMathPathSkillProgress", async () => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const progress = await loadCoursePathPassProgress(db, studentId);
   return { success: true, ...progress };
-}));
+})));
 
 const WEEKLY_PATH_GOAL_SNAPSHOTS = "weeklyPathGoalSnapshots";
 
@@ -1274,7 +1275,7 @@ async function sanitizeWeeklyPathGoalProposal(goal = {}, { studentId, classRecor
 }
 
 /** Freeze the student's proposed autonomous week exactly once. */
-exports.resolveWeeklyPathGoalSnapshot = onCall(async (request) => {
+exports.resolveWeeklyPathGoalSnapshot = onCall(withCallerDistrict("resolveWeeklyPathGoalSnapshot", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const studentSnapshot = await db.collection("grades").doc(studentId).get();
@@ -1304,7 +1305,7 @@ exports.resolveWeeklyPathGoalSnapshot = onCall(async (request) => {
     return next;
   });
   return { success: true, goal: assigned };
-});
+}));
 
 /**
  * Read this student's already-frozen weekly commitment without creating or
@@ -1312,7 +1313,7 @@ exports.resolveWeeklyPathGoalSnapshot = onCall(async (request) => {
  * Returning only the caller's own snapshot keeps the same student isolation as
  * the session runtime and exposes no answer payloads.
  */
-exports.getStudentWeeklyPathGoalSnapshot = onCall(async (request) => {
+exports.getStudentWeeklyPathGoalSnapshot = onCall(withCallerDistrict("getStudentWeeklyPathGoalSnapshot", async (request) => {
   const { studentId } = requireStudent(request);
   const weekKey = String(request.data?.weekKey || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey) || !Number.isFinite(Date.parse(`${weekKey}T00:00:00Z`))) {
@@ -1321,7 +1322,7 @@ exports.getStudentWeeklyPathGoalSnapshot = onCall(async (request) => {
   const db = getFirestore();
   const snapshot = await db.collection(WEEKLY_PATH_GOAL_SNAPSHOTS).doc(`${studentId}__${weekKey}`).get();
   return { success: true, goal: snapshot.exists ? snapshot.data() : null };
-});
+}));
 
 /**
  * The student's own recent weeks of Path: each frozen weekly goal graded by the
@@ -1330,7 +1331,7 @@ exports.getStudentWeeklyPathGoalSnapshot = onCall(async (request) => {
  * read is addressed by the caller's own studentId — goal ids are computed, not
  * scanned — and nothing in request.data can widen it. Aggregate facts only.
  */
-exports.getMyWeeklyPathHistory = onCall((request) => withPathCallableDiagnostics("getMyWeeklyPathHistory", async () => {
+exports.getMyWeeklyPathHistory = onCall(withCallerDistrict("getMyWeeklyPathHistory", (request) => withPathCallableDiagnostics("getMyWeeklyPathHistory", async () => {
   const { studentId } = requireStudent(request);
   const { loadWeeklyPathHistory } = require("./lib/weeklyPathHistory");
   const history = await loadWeeklyPathHistory(getFirestore(), {
@@ -1340,7 +1341,7 @@ exports.getMyWeeklyPathHistory = onCall((request) => withPathCallableDiagnostics
     goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS,
   });
   return { success: true, ...history };
-}));
+})));
 
 /**
  * The student's own weekly Path completions, counted by the SAME rule the
@@ -1349,7 +1350,7 @@ exports.getMyWeeklyPathHistory = onCall((request) => withPathCallableDiagnostics
  * student's unfinished sessions for this week's slots so the panel can offer
  * Resume. Only the caller's own sessions; aggregate facts only, no payloads.
  */
-exports.getMyWeeklyPathCompletions = onCall((request) => withPathCallableDiagnostics("getMyWeeklyPathCompletions", async () => {
+exports.getMyWeeklyPathCompletions = onCall(withCallerDistrict("getMyWeeklyPathCompletions", (request) => withPathCallableDiagnostics("getMyWeeklyPathCompletions", async () => {
   const { studentId } = requireStudent(request);
   const weekKey = String(request.data?.weekKey || "").trim();
   const weeklyCompletion = await import("./shared/weeklyPathCompletion.mjs");
@@ -1393,7 +1394,7 @@ exports.getMyWeeklyPathCompletions = onCall((request) => withPathCallableDiagnos
     displayTeks: mathPath.displayAlignmentKey,
   });
   return { success: true, weekKey, completions, inProgress, truncated };
-}));
+})));
 
 /**
  * Save the signed-in student's own CCMR plan: the tests they are preparing for
@@ -1402,7 +1403,7 @@ exports.getMyWeeklyPathCompletions = onCall((request) => withPathCallableDiagnos
  * in shared/ccmrPlan.mjs; this reads the roster row for the authorization
  * context and writes once, inside a transaction, only when something changed.
  */
-exports.setMyCcmrPlan = onCall((request) => withPathCallableDiagnostics("setMyCcmrPlan", async () => {
+exports.setMyCcmrPlan = onCall(withCallerDistrict("setMyCcmrPlan", (request) => withPathCallableDiagnostics("setMyCcmrPlan", async () => {
   const { studentId } = requireStudent(request);
   const ccmrPlan = await import("./shared/ccmrPlan.mjs");
   const validated = ccmrPlan.validateCcmrPlanInput(request.data, { now: Date.now() });
@@ -1424,7 +1425,7 @@ exports.setMyCcmrPlan = onCall((request) => withPathCallableDiagnostics("setMyCc
     return record;
   });
   return { success: true, plan: ccmrPlan.publicCcmrPlan(saved) };
-}));
+})));
 
 /**
  * Teacher-only weekly Path progress for one real class.
@@ -1434,7 +1435,7 @@ exports.setMyCcmrPlan = onCall((request) => withPathCallableDiagnostics("setMyCc
  * current-question payload. This callable therefore returns only completed
  * session IDs, timestamps, target TEKS and aggregate accuracy.
  */
-exports.getTeacherWeeklyPathCompletions = onCall(async (request) => {
+exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherWeeklyPathCompletions", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const classId = String(request.data?.classId || "").trim();
@@ -1526,7 +1527,7 @@ exports.getTeacherWeeklyPathCompletions = onCall(async (request) => {
   // on this screen are incomplete, and the screen has to be able to say so
   // instead of presenting a short count as fact.
   return { classId, weekKey, byStudentId, goalsByStudentId, truncated };
-});
+}));
 
 // --- Weekly Path in Google Classroom ---------------------------------------
 //
@@ -1540,7 +1541,7 @@ const WEEKLY_PATH_CLASSROOM_CONFIG = "weeklyPathClassroomConfig";
 const WEEKLY_PATH_CLASSROOM_SYNCS = "weeklyPathClassroomSyncs";
 const WEEKLY_PATH_DEFAULT_MAX_POINTS = 100;
 
-exports.getWeeklyPathClassroomSync = onCall(async (request) => {
+exports.getWeeklyPathClassroomSync = onCall(withCallerDistrict("getWeeklyPathClassroomSync", async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
   // A teacher in a district with no LMS is told so before the class is read.
@@ -1556,9 +1557,9 @@ exports.getWeeklyPathClassroomSync = onCall(async (request) => {
     updatedAt: serializableDate(config?.updatedAt),
     updatedByEmail: config?.updatedByEmail || null,
   };
-});
+}));
 
-exports.setWeeklyPathClassroomSync = onCall(async (request) => {
+exports.setWeeklyPathClassroomSync = onCall(withCallerDistrict("setWeeklyPathClassroomSync", async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
   // A teacher in a district with no LMS is told so before the class is read.
@@ -1584,7 +1585,7 @@ exports.setWeeklyPathClassroomSync = onCall(async (request) => {
 
   logger.info("Weekly Path Classroom publishing setting changed", { classId, enabled, maxPoints });
   return { classId, enabled, maxPoints };
-});
+}));
 
 /**
  * Everything one class-week needs, read once.
@@ -1661,6 +1662,21 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
 }
 
 /**
+ * The week the weekly Path publishes to Google Classroom: the one that has just
+ * closed. The Monday job runs three days into the new week at most, so "three
+ * days ago" is inside the week that just ended. Shared by the job and by a
+ * teacher's "sync now", so the two can never publish different weeks: each
+ * Monday the week that just closed is published, and no earlier week is ever
+ * sent (the owner, 2026-12-10: "publishing from the coming week only").
+ */
+async function closedWeeklyPathWeekKey(now = Date.now()) {
+  // weekKeyFor is the one the student's week was built with — a second
+  // definition here would let the job grade a week nobody was ever assigned.
+  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
+  return weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+}
+
+/**
  * Run one class-week end to end.
  *
  * Shared by the scheduled job and the teacher's manual "run now", so the thing
@@ -1686,7 +1702,7 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const publishedByStudentId = priorSnapshot.exists ? (priorSnapshot.data()?.publishedByStudentId || {}) : {};
 
   const data = await loadWeeklyPathClassWeek(db, { classId, weekKey });
-  const classroom = await classroomLib.getClassroomClient(teacherUid);
+  const classroom = await classroomLib().getClassroomClient(teacherUid);
   const { gradeWeeklyGoal } = await import("./shared/weeklyPathGrade.mjs");
 
   const report = await weeklyPathSync.syncWeeklyPathClassWeek({
@@ -1707,8 +1723,8 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     dryRun,
     gradeWeeklyGoal,
     logger,
-    findCourseWork: (course, marker) => classroomLib.findCourseWorkByPublicationMarker(classroom, course, marker),
-    createCourseWork: (course, work) => classroomLib.createCourseWork(classroom, {
+    findCourseWork: (course, marker) => classroomLib().findCourseWorkByPublicationMarker(classroom, course, marker),
+    createCourseWork: (course, work) => classroomLib().createCourseWork(classroom, {
       courseId: course,
       title: work.title,
       description: work.description,
@@ -1716,9 +1732,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
       maxPoints: work.maxPoints,
       materials: [],
     }),
-    findSubmission: (args) => classroomLib.findSubmissionForStudent(classroom, args),
-    patchGrade: (args) => classroomLib.patchGrade(classroom, args),
-    returnSubmission: (args) => classroomLib.returnSubmission(classroom, args),
+    findSubmission: (args) => classroomLib().findSubmissionForStudent(classroom, args),
+    patchGrade: (args) => classroomLib().patchGrade(classroom, args),
+    returnSubmission: (args) => classroomLib().returnSubmission(classroom, args),
   });
   const stamp = await districtStampFor();
 
@@ -1746,7 +1762,7 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
   secrets: GOOGLE_API_SECRETS,
   timeoutSeconds: 300,
   memory: "512MiB",
-}, async (request) => {
+}, withCallerDistrict("runWeeklyPathClassroomSyncNow", async (request) => {
   const classId = String(request.data?.classId || "").trim();
   if (!classId) throw new HttpsError("invalid-argument", "classId is required.");
   // A teacher in a district with no LMS is told so before the class is read.
@@ -1757,12 +1773,18 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
   if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) {
     throw new HttpsError("invalid-argument", "weekKey must be YYYY-MM-DD.");
   }
+  // Only the preview may look at any week. Publishing is for the week that has
+  // just closed, the same one the Monday job publishes: never an earlier week
+  // (no catch-up) and never the open one (an incomplete grade).
+  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey()) {
+    throw new HttpsError("failed-precondition", "Weekly Path grades are published only for the week that has just closed. Preview any week; publish this one on Monday.");
+  }
   return runWeeklyPathClassroomSync({
     classId,
     weekKey,
     dryRun: request.data?.dryRun === true,
   });
-});
+}));
 
 /**
  * Students' questions to their teachers, and the answers, are kept one school
@@ -1776,7 +1798,7 @@ exports.expireAskTeacherQuestions = onSchedule({
   timeoutSeconds: 300,
   memory: "512MiB",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("expireAskTeacherQuestions", undefined, async () => {
   const db = getFirestore();
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
   const cutoff = new Date(Date.now() - lifecycle.ASK_TEACHER_RETENTION_MS);
@@ -1793,7 +1815,7 @@ exports.expireAskTeacherQuestions = onSchedule({
     if (expired.size < 400) break;
   }
   logger.info("Ask my teacher questions past their retention removed", { removed });
-});
+}));
 
 /**
  * Monday morning, after the week closes at midnight Sunday night.
@@ -1810,7 +1832,7 @@ exports.publishWeeklyPathGrades = onSchedule({
   timeoutSeconds: 540,
   memory: "512MiB",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const enabledClasses = await db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true).get();
@@ -1819,12 +1841,9 @@ exports.publishWeeklyPathGrades = onSchedule({
     return;
   }
 
-  // The week that just ended, not the one starting now. Derived with the same
-  // weekKeyFor the student's week was built with — a second definition here
-  // would let the job grade a week nobody was ever assigned.
+  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey).
   const now = Date.now();
-  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  const weekKey = weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+  const weekKey = await closedWeeklyPathWeekKey(now);
   logger.info("Weekly Path grade publishing starting", { weekKey, classes: enabledClasses.size });
 
   for (const classDoc of enabledClasses.docs) {
@@ -1843,7 +1862,7 @@ exports.publishWeeklyPathGrades = onSchedule({
       });
     }
   }
-});
+}));
 
 /**
  * One teacher can temporarily lift ONE student's current TEKS into the front of
@@ -1855,7 +1874,7 @@ exports.publishWeeklyPathGrades = onSchedule({
  * studentSupportEvents; the student-readable intervention doc contains only the
  * instructional action.
  */
-exports.setStudentPathIntervention = onCall(async (request) => {
+exports.setStudentPathIntervention = onCall(withCallerDistrict("setStudentPathIntervention", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1944,10 +1963,10 @@ exports.setStudentPathIntervention = onCall(async (request) => {
   }));
 
   return { success: true, intervention };
-});
+}));
 
 /** Start or resume one server-owned learning-path session for a TEKS target. */
-exports.startMyMathPathSession = onCall((request) => withPathCallableDiagnostics("startMyMathPathSession", async () => {
+exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSession", (request) => withPathCallableDiagnostics("startMyMathPathSession", async () => {
   const { studentId } = requireStudent(request);
   let targetAlignmentKey = mathPath.canonicalAlignmentKey(request.data?.targetAlignmentKey);
   if (!targetAlignmentKey) throw new HttpsError("invalid-argument", "targetAlignmentKey is required.");
@@ -2353,10 +2372,10 @@ exports.startMyMathPathSession = onCall((request) => withPathCallableDiagnostics
   });
 
   return { success: true, session: publicPathSession(session) };
-}));
+})));
 
 /** Issue only a sanitized question payload. Expected answers remain server-side. */
-exports.issueNextQuestion = onCall((request) => withPathCallableDiagnostics("issueNextQuestion", async () => {
+exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (request) => withPathCallableDiagnostics("issueNextQuestion", async () => {
   const { studentId } = requireStudent(request);
   const sessionId = String(request.data?.sessionId || "").trim();
   if (!sessionId) throw new HttpsError("invalid-argument", "sessionId is required.");
@@ -2829,14 +2848,14 @@ exports.issueNextQuestion = onCall((request) => withPathCallableDiagnostics("iss
   // Either branch of the transaction yields the stored (already sanitized)
   // item, so the re-send keeps its ids: `issued: true`.
   return { questionInstance: mathPath.buildSanitizedQuestion(issuedQuestion, { questionInstanceId: issuedQuestion.questionInstanceId, attemptsAllowed: issuedQuestion.attemptsAllowed, attemptsUsed: issuedQuestion.attemptsUsed, toolPayload: mathPath.storedToolPayload(issuedQuestion), issued: true }) };
-}));
+})));
 
 /**
  * Grade a path response on the server and append immutable evidence in the same
  * transaction. submissionId is a real idempotency key, so a network retry can
  * safely repeat the request without creating a second attempt.
  */
-exports.submitPathResponse = onCall((request) => withPathCallableDiagnostics("submitPathResponse", async () => {
+exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (request) => withPathCallableDiagnostics("submitPathResponse", async () => {
   const { studentId } = requireStudent(request);
   const sessionId = String(request.data?.sessionId || "").trim();
   const questionInstanceId = String(request.data?.questionInstanceId || "").trim();
@@ -3229,7 +3248,7 @@ exports.submitPathResponse = onCall((request) => withPathCallableDiagnostics("su
   });
 
   return transactionResult.result;
-}));
+})));
 
 /**
  * The end-of-session recap: the questions the student missed or got partly
@@ -3239,14 +3258,14 @@ exports.submitPathResponse = onCall((request) => withPathCallableDiagnostics("su
  * here can reveal anything while an item can still be answered. Rules:
  * functions/shared/pathSessionRecap.mjs.
  */
-exports.getMyPathSessionRecap = onCall((request) => withPathCallableDiagnostics("getMyPathSessionRecap", async () => {
+exports.getMyPathSessionRecap = onCall(withCallerDistrict("getMyPathSessionRecap", (request) => withPathCallableDiagnostics("getMyPathSessionRecap", async () => {
   const { studentId } = requireStudent(request);
   const sessionId = String(request.data?.sessionId || "").trim();
   if (!sessionId || sessionId.length > 180) throw new HttpsError("invalid-argument", "sessionId is required.");
   const loaded = await pathSessionRecap.loadMyPathSessionRecap(getFirestore(), { studentId, sessionId });
   if (loaded.refused) throw new HttpsError(loaded.refused.code, loaded.refused.message);
   return { success: true, sessionId, ...loaded.recap };
-}));
+})));
 
 // Phase 6A: DOK 3/4 modeling labs are graded from a teacher-authored private
 // definition. The browser submits only student telemetry; it never supplies the
@@ -3269,7 +3288,7 @@ function modelingLabPublicEvaluation(evaluation, { revealModelAccuracy }) {
   return { ...evaluation, rubricBreakdown, modelAccuracyWithheld: true };
 }
 
-exports.submitModelingLab = onCall(async (request) => {
+exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const labId = String(request.data?.labId || "").trim();
@@ -3403,13 +3422,13 @@ exports.submitModelingLab = onCall(async (request) => {
     return publicResult;
   });
   return result;
-});
+}));
 
 // Immutable evidence drives the Phase 5A mastery wheel. A separate idempotency
 // marker prevents a retried Firestore trigger from counting the same event twice.
 exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
   { document: "grades/{studentId}/evidenceEvents/{eventId}" },
-  async (event) => {
+  withRecordDistrict("updateMyMathPathMasteryFromEvidence", async (event) => {
     const snapshot = event.data;
     if (!snapshot?.exists) return;
     const evidence = snapshot.data() || {};
@@ -3491,13 +3510,13 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
       if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument));
       transaction.set(applicationRef, stamp(applicationRef, { studentId, eventKey, appliedAt: Date.now() }));
     });
-  },
+  }),
 );
 
 exports.hydrateAssignmentCcmr = onCall({
   timeoutSeconds: 60,
   memory: "1GiB",
-}, async (request) => {
+}, withCallerDistrict("hydrateAssignmentCcmr", async (request) => {
   const teacherUid = await requireTeacher(request);
   const assignment = request.data?.assignment;
   if (!assignment || typeof assignment !== "object" || Array.isArray(assignment)) {
@@ -3541,4 +3560,4 @@ exports.hydrateAssignmentCcmr = onCall({
     });
     throw new HttpsError("internal", "MathMaster could not prepare audited CCMR Practice for this assignment.");
   }
-});
+}));

@@ -7,6 +7,7 @@
 const { getFirestore } = require("firebase-admin/firestore");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict } = require("./lib/districtRequest");
 const { runtimeIncludedQuestionIndicesForSection, runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
 const authLib = require("./lib/auth");
 const {
@@ -55,7 +56,7 @@ async function loadClassPointsActors(transaction, db, { classId, studentId }) {
  * Reusing a requestId for a materially different award is rejected outright
  * rather than silently satisfied from the first call's result.
  */
-exports.awardClassPoints = onCall(async (request) => {
+exports.awardClassPoints = onCall(withCallerDistrict("awardClassPoints", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) {
@@ -197,7 +198,7 @@ exports.awardClassPoints = onCall(async (request) => {
       replay: false,
     };
   });
-});
+}));
 
 /**
  * Reverse a previously-issued Class Points award with a compensating,
@@ -207,7 +208,7 @@ exports.awardClassPoints = onCall(async (request) => {
  * can never be reversed twice. Only a live, un-reversed `teacherAward` may be
  * targeted; see `isReversibleAward`.
  */
-exports.reverseClassPointAward = onCall(async (request) => {
+exports.reverseClassPointAward = onCall(withCallerDistrict("reverseClassPointAward", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) {
@@ -324,7 +325,7 @@ exports.reverseClassPointAward = onCall(async (request) => {
       replay: false,
     };
   });
-});
+}));
 
 /**
  * Redeem a Practice Pass: spend 100 Class Points to excuse the Practice
@@ -397,7 +398,7 @@ async function practicePassStoreInput(request, studentId, { check }) {
   };
 }
 
-exports.redeemPracticePass = onCall(async (request) => {
+exports.redeemPracticePass = onCall(withCallerDistrict("redeemPracticePass", async (request) => {
   const { studentId } = requireStudent(request);
   const input = await practicePassStoreInput(request, studentId, { check: false });
   const store = await rewardActionStore();
@@ -406,7 +407,7 @@ exports.redeemPracticePass = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));
 
 /**
  * "Can I use a Practice Pass here, and what will it do?" The wallet asks this
@@ -416,7 +417,7 @@ exports.redeemPracticePass = onCall(async (request) => {
  * own callable, so a browser that asks an older server gets "not found" and
  * never a use.
  */
-exports.checkPracticePassUse = onCall(async (request) => {
+exports.checkPracticePassUse = onCall(withCallerDistrict("checkPracticePassUse", async (request) => {
   const { studentId } = requireStudent(request);
   const input = await practicePassStoreInput(request, studentId, { check: true });
   const store = await rewardActionStore();
@@ -425,7 +426,7 @@ exports.checkPracticePassUse = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));
 
 // ---------------------------------------------------------------------------
 // Reward actions a teacher takes on one student's rewards. Each is one
@@ -459,7 +460,7 @@ async function rewardTeacher(request) {
 }
 
 /** A teacher gives one student a Practice Pass or a badge. */
-exports.awardRewardGrant = onCall(async (request) => {
+exports.awardRewardGrant = onCall(withCallerDistrict("awardRewardGrant", async (request) => {
   const teacher = await rewardTeacher(request);
   const data = request.data || {};
   const store = await rewardActionStore();
@@ -477,10 +478,10 @@ exports.awardRewardGrant = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));
 
 /** A teacher takes back an unused reward, with a reason the student sees. */
-exports.revokeRewardGrant = onCall(async (request) => {
+exports.revokeRewardGrant = onCall(withCallerDistrict("revokeRewardGrant", async (request) => {
   const teacher = await rewardTeacher(request);
   const store = await rewardActionStore();
   try {
@@ -492,10 +493,10 @@ exports.revokeRewardGrant = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));
 
 /** A teacher undoes a Practice Pass use: Practice is required again and the pass or points come back. */
-exports.undoPracticePassRedemption = onCall(async (request) => {
+exports.undoPracticePassRedemption = onCall(withCallerDistrict("undoPracticePassRedemption", async (request) => {
   const teacher = await rewardTeacher(request);
   const store = await rewardActionStore();
   try {
@@ -507,7 +508,7 @@ exports.undoPracticePassRedemption = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));
 
 // ---------------------------------------------------------------------------
 // THE LATE PASS (docs/plans/2026-12-04-late-pass.md, phase 2): a student
@@ -559,13 +560,13 @@ async function runLatePass(request, { check }) {
 }
 
 /** What a Late Pass would do on one assignment, for the confirm step. Writes nothing. */
-exports.checkLatePassUse = onCall((request) => runLatePass(request, { check: true }));
+exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", (request) => runLatePass(request, { check: true })));
 
 /** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
-exports.useLatePass = onCall((request) => runLatePass(request, { check: false }));
+exports.useLatePass = onCall(withCallerDistrict("useLatePass", (request) => runLatePass(request, { check: false })));
 
 /** A teacher undoes a Late Pass use: the pass comes back; work done in the window stands. */
-exports.undoLatePassUse = onCall(async (request) => {
+exports.undoLatePassUse = onCall(withCallerDistrict("undoLatePassUse", async (request) => {
   const teacher = await rewardTeacher(request);
   const store = await latePassStore();
   try {
@@ -577,7 +578,7 @@ exports.undoLatePassUse = onCall(async (request) => {
   } catch (error) {
     throw translateLatePassError(error);
   }
-});
+}));
 
 /**
  * A teacher allows a Late Pass on one assignment for one student although the
@@ -586,7 +587,7 @@ exports.undoLatePassUse = onCall(async (request) => {
  * lifts only that lock and is recorded (who, when). The student still spends
  * their own pass: nothing is reopened here.
  */
-exports.allowLatePassAfterSolutions = onCall(async (request) => {
+exports.allowLatePassAfterSolutions = onCall(withCallerDistrict("allowLatePassAfterSolutions", async (request) => {
   const teacher = await rewardTeacher(request);
   const data = request.data || {};
   const store = await latePassStore();
@@ -600,14 +601,14 @@ exports.allowLatePassAfterSolutions = onCall(async (request) => {
   } catch (error) {
     throw translateLatePassError(error);
   }
-});
+}));
 
 /**
  * A teacher saves the class's Late Pass settings (plan phase 4, Q8): on or
  * off, how many open at once, how many a week. The class's teacher of record
  * only, checked in the store. Not sold for Class Points (owner, 2026-12-04).
  */
-exports.setLatePassClassPolicy = onCall(async (request) => {
+exports.setLatePassClassPolicy = onCall(withCallerDistrict("setLatePassClassPolicy", async (request) => {
   const teacher = await rewardTeacher(request);
   const data = request.data || {};
   const store = await latePassStore();
@@ -623,10 +624,10 @@ exports.setLatePassClassPolicy = onCall(async (request) => {
   } catch (error) {
     throw translateLatePassError(error);
   }
-});
+}));
 
 /** The gradebook's class line: Late Passes used this marking period, and how many were finished in time. */
-exports.getLatePassClassSummary = onCall(async (request) => {
+exports.getLatePassClassSummary = onCall(withCallerDistrict("getLatePassClassSummary", async (request) => {
   const teacher = await rewardTeacher(request);
   const store = await latePassStore();
   try {
@@ -634,7 +635,7 @@ exports.getLatePassClassSummary = onCall(async (request) => {
   } catch (error) {
     throw translateLatePassError(error);
   }
-});
+}));
 
 /**
  * Everything a teacher needs to understand ONE student's rewards in one class,
@@ -647,15 +648,15 @@ exports.getLatePassClassSummary = onCall(async (request) => {
 // GROWTH, EFFORT AND MASTERY REWARDS: the signed-in student's own records are
 // re-derived server-side and each award is delivered exactly once
 // (functions/lib/growthRewards.js, functions/shared/growthRewardRules.mjs).
-exports.syncStudentGrowthRewards = onCall((request) => require("./lib/growthRewards").syncStudentGrowthRewardsHandler(request));
+exports.syncStudentGrowthRewards = onCall(withCallerDistrict("syncStudentGrowthRewards", (request) => require("./lib/growthRewards").syncStudentGrowthRewardsHandler(request)));
 
 // CLASS REWARDS: a teacher's non-academic redeemables, bought with Class Points
 // (functions/lib/classRewardStore.js, functions/shared/classRewardCatalog.mjs).
-exports.saveClassRewardCatalog = onCall((request) => require("./lib/classRewardStore").saveClassRewardCatalogHandler(request));
-exports.redeemClassReward = onCall((request) => require("./lib/classRewardStore").redeemClassRewardHandler(request));
-exports.resolveClassRewardRequest = onCall((request) => require("./lib/classRewardStore").resolveClassRewardRequestHandler(request));
+exports.saveClassRewardCatalog = onCall(withCallerDistrict("saveClassRewardCatalog", (request) => require("./lib/classRewardStore").saveClassRewardCatalogHandler(request)));
+exports.redeemClassReward = onCall(withCallerDistrict("redeemClassReward", (request) => require("./lib/classRewardStore").redeemClassRewardHandler(request)));
+exports.resolveClassRewardRequest = onCall(withCallerDistrict("resolveClassRewardRequest", (request) => require("./lib/classRewardStore").resolveClassRewardRequestHandler(request)));
 
-exports.getStudentRewards = onCall(async (request) => {
+exports.getStudentRewards = onCall(withCallerDistrict("getStudentRewards", async (request) => {
   const teacher = await rewardTeacher(request);
   const store = await rewardActionStore();
   try {
@@ -667,4 +668,4 @@ exports.getStudentRewards = onCall(async (request) => {
   } catch (error) {
     throw translateRewardActionError(error);
   }
-});
+}));

@@ -20,7 +20,7 @@ import { CORRECTION_MISS_DIAGNOSIS_TOOLS, diagnoseCorrectionMiss } from '../../f
 import { buildAttemptSupportPayload } from '../../functions/shared/pathSolutionSupport.mjs';
 import { buildMisconceptionEvidence } from '../../functions/shared/misconceptionCodes.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(new URL('../../functions/index.js', import.meta.url));
 const mathPath = require('./lib/mathPath');
@@ -162,7 +162,7 @@ test('(b) what the student is told: authored answer message, then the diagnosis,
 });
 
 test('(b) the corrections callable diagnoses a miss from the stored item and hands it to the support payload', () => {
-  const submit = region(functionsIndex, 'exports.submitTestCycleCorrectionResponse = onCall(', '\n});\n', 'corrections submit');
+  const submit = topLevelDeclaration(functionsIndex, 'exports.submitTestCycleCorrectionResponse');
   assert.match(submit, /\n\s*const diagnosis = grading\.isCorrect === true \? null : await correctionMissDiagnosisFor\(openForGrading, grading, request\.data\?\.responsePayload\);/);
   const support = region(submit, 'const support = await mathPath.attemptSupport({', '});', 'attempt support');
   assert.match(support, /\n\s*diagnosis,\n/);
