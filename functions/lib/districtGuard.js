@@ -34,7 +34,10 @@
  *
  * WHAT IT COUNTS, per request (see `emptySummary`). A record of a district's
  * collection (classify says so) read at the top level: sameDistrict,
- * otherDistrict, unstamped, or missing. A record under a parent:
+ * otherDistrict, unstamped, or missing; or notSelected, when the read's own
+ * projection (a query's select(), getAll's fieldMask) leaves the district
+ * field out, so the record comes back without it whatever it holds (the
+ * lead's decision of 2026-12-11, docs/plans/2026-12-11-jobs-walk-their-own-district.md). A record under a parent:
  * parentChecked or parentUnchecked, by whether its top-level ancestor was
  * read in this request. A write: writeAfterRead or blindWrite by the same
  * rule; a create apart, as created. Everything else: notADistricts.
@@ -138,8 +141,25 @@ const safely = (work) => {
   }
 };
 
+/**
+ * Whether a read's own projection leaves the district field out: a query's
+ * select() (the library keeps it as `_queryOptions.projection.fields`, each
+ * a `{ fieldPath }`; select() with nothing keeps only `__name__`), or the
+ * `fieldMask` of getAll's last argument (names or FieldPaths). `target` is the
+ * query a Query.get runs on, or what a transaction's get was given.
+ */
+const fieldName = (field) => (typeof field === "string" ? field : String(field?.formattedName ?? field?.fieldPath ?? field));
+const leavesOutDistrict = (target, args) => {
+  const projection = target?._queryOptions?.projection;
+  if (projection && Array.isArray(projection.fields)) return !projection.fields.some((field) => fieldName(field) === DISTRICT_FIELD);
+  const last = args[args.length - 1];
+  const mask = last && typeof last === "object" && !("path" in last) ? last.fieldMask : undefined;
+  if (Array.isArray(mask)) return !mask.some((field) => fieldName(field) === DISTRICT_FIELD);
+  return false;
+};
+
 /** One document read. `snapshot` is a DocumentSnapshot (or anything with ref, exists and get). */
-const observeDocument = (context, snapshot) => {
+const observeDocument = (context, snapshot, masked = false) => {
   const segments = segmentsOf(snapshot?.ref?.path);
   if (segments.length < 2) return;
   const { summary } = context;
@@ -161,19 +181,23 @@ const observeDocument = (context, snapshot) => {
     bump(summary.reads.byCollection, segments[0], "missing");
     return;
   }
+  if (masked) {
+    bump(summary.reads.byCollection, segments[0], "notSelected");
+    return;
+  }
   const held = snapshot.get(DISTRICT_FIELD);
   bump(summary.reads.byCollection, segments[0], held === undefined || held === null ? "unstamped" : held === summary.district ? "sameDistrict" : "otherDistrict");
 };
 
 /** A read's result: a DocumentSnapshot, a QuerySnapshot, or an array of DocumentSnapshots. */
-const observeRead = (result) => {
+const observeRead = (result, masked = false) => {
   const context = storage.getStore();
   const snapshots = Array.isArray(result) ? result : Array.isArray(result?.docs) ? result.docs : result ? [result] : [];
   if (!context) {
     outside.reads += snapshots.length;
     return;
   }
-  snapshots.forEach((snapshot) => safely(() => observeDocument(context, snapshot)));
+  snapshots.forEach((snapshot) => safely(() => observeDocument(context, snapshot, masked)));
 };
 
 const observeWrite = (kind, ref) => {
@@ -262,10 +286,12 @@ function installDistrictGuard({ firestore, classify, aggregateQuery } = {}) {
 /** Every method the guard attaches to, through `replace`. */
 function attachAll(replace) {
   READS.forEach(([className, method]) => replace(className, method, (original) => function guardedRead(...args) {
+    let masked = false;
+    safely(() => { masked = leavesOutDistrict(className === "Query" ? this : args[0], args); });
     const result = original.apply(this, args);
     if (!result || typeof result.then !== "function") return result;
     return result.then((value) => {
-      safely(() => observeRead(value));
+      safely(() => observeRead(value, masked));
       return value;
     });
   }));
