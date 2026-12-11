@@ -12,7 +12,7 @@ Line numbers are those of the day of writing and will drift; the function named 
 
 1. **All student records are stored in one place: Google's Firebase / Google Cloud**, in the platform's own project. Nothing else stores them.
 2. **No advertising, analytics, tracking or error-reporting service receives anything.** The code contains none. Google Analytics is configured with an id but is never switched on (`src/firebaseApp.js:36-39`; the browser loads only Firebase's sign-in, functions and database modules). Crash counts go to the platform's own database, with no student identity (`functions/shared/crashReport.mjs:13-31`).
-3. **AI: two providers are used, for teachers writing assignments. No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
+3. **AI: two providers are used today, for teachers writing assignments, and Claude (Anthropic) is planned to replace both (owner's direction, 2026-12-11; not built, section 3). No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
 4. **Student data does leave the platform in five ways, all to systems the district itself already uses, and all started by a teacher:**
    - grades and assignments to **Google Classroom**, through the teacher's own Google account;
    - grades to the **district gradebook** (TEAMS), typed in by a browser extension in the teacher's own signed-in tab;
@@ -46,7 +46,7 @@ flowchart LR
   P -->|"scores and family messages, typed by the extension in the teacher's own signed-in tab; the servers never contact these systems"| DG["District gradebook and messaging system"]
   DG -->|"attendance and gradebook averages, read the same way"| P
   P -->|"a filled-in email draft"| OL["The teacher's own school mailbox"]
-  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers: OpenAI and Google Gemini"]
+  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers today: OpenAI and Google Gemini (planned: Claude, from Anthropic)"]
 ```
 
 Two things the picture cannot show (conclusion 3): the AI text is not screened, so a teacher's own note goes as typed; and the AI arrow exists only in a district whose `aiAssist` switch is on.
@@ -75,14 +75,23 @@ These are not vendors the platform chose. They are the district's own systems; t
 
 ## 3. AI used for writing assignments (the part that matters most)
 
+**Planned: Claude (Anthropic) replaces OpenAI and Gemini.** By the owner's direction of 2026-12-11 (02:18 UTC), recorded as `owner-decisions.md` question 46, MathMaster is replacing OpenAI and Google Gemini with Claude, from Anthropic, for the platform's own AI calls and direct integrations. **Not built:** today the code still calls OpenAI and Gemini (the table below, `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`), and nothing in `functions/` or `src/` calls Anthropic. Until the change ships, this section describes what runs; the agreement and the questionnaire name what runs, with Anthropic as the planned replacement. When it ships:
+
+- **What is sent should not change**, only where it goes: the same lesson plan, questions and teacher's typed note, built in the teacher's browser, with no student record from the program ("What is sent", below). Re-read that section against the new code on the day; the outbound-services scanner (section 7) will show the new service and the removal of the old two.
+- **The district switch `aiAssist` stays the one way to turn it off**, for the new provider as for the old.
+- **Anthropic's terms, as Anthropic's own pages state them (read 2026-12-11; FOR COUNSEL, to be confirmed against the Commercial Terms and the data processing addendum the account accepts):** inputs and outputs of its commercial products, the API included, are not used to train its models by default, unless the customer reports feedback or opts in ([privacy.claude.com, "Is my data used for model training?"](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)); under the commercial terms Anthropic acts as a processor for the customer ([privacy.claude.com, "Does Anthropic act as a data processor or controller?"](https://privacy.claude.com/en/articles/9267385-does-anthropic-act-as-a-data-processor-or-controller)). **Retention is not settled by those pages:** Anthropic's pages describe a standard retention period for API data and a zero-data-retention arrangement for eligible accounts and models, and they do not all say the same thing about the default ([docs.anthropic.com, "API and data retention"](https://docs.anthropic.com/en/docs/build-with-claude/zero-data-retention)). The owner confirms which arrangement the account has and keeps a dated copy (question 25, now for the Anthropic account).
+- **The copy-and-paste route** (below) is not affected: it names ChatGPT, Claude and Gemini as tools a teacher may choose, and MathMaster sends nothing on that route.
+- **OpenAI's Codex** still reviews code on GitHub. It sees only the repository, never the platform's data (section 4).
+
+
 | Scanner id | Provider | Used for | Who can start it |
 | --- | --- | --- | --- |
-| `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher in a district whose `aiAssist` switch is on (`requireTeacher` and `requireDistrictFeature("aiAssist")`, `functions/authoringFunctions.js:254-256`), limited per teacher per day. |
-| `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:211-213`). | Any signed-in teacher in a district whose `aiAssist` switch is on (`functions/entry.js:201-207`), same limits. |
+| `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher in a district whose `aiAssist` switch is on (`requireTeacher` and `requireDistrictFeature("aiAssist")`, `functions/authoringFunctions.js:255-257`), limited per teacher per day. |
+| `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:212-214`). | Any signed-in teacher in a district whose `aiAssist` switch is on (`functions/entry.js:202-208`), same limits. |
 
 ### What is sent
 
-Exactly one piece of text per request, built in the teacher's browser and passed through the server unchanged (`functions/authoringFunctions.js:328` and `:343`; `functions/entry.js:209`). There are five places that build it:
+Exactly one piece of text per request, built in the teacher's browser and passed through the server unchanged (`functions/authoringFunctions.js:329` and `:344`; `functions/entry.js:210`). There are five places that build it:
 
 | Screen | What the text contains | Built by |
 | --- | --- | --- |
@@ -100,7 +109,7 @@ Nothing else goes with it: no teacher name or email, no user id, no class, no sc
 - None of the five builders reads a roster, a grade, a response or a support profile. They take the plan or the assignment's content.
 - The server functions that call the providers read no student collection at all. A test asserts this for the repair function and asserts that a roster, a student id, an IEP flag and a grade sitting next to an assignment in memory do not appear in the request (`tests/platform/assignmentAiStudentDataBoundary.test.mjs`).
 - Each request tells the model not to produce student ids, accommodations, IEP / 504 / EB information, grades or attempts (`questionRepairRequest.js:50`; `LessonPreflightModal.jsx:1171`).
-- What the platform keeps about each AI call is counts and status only: who asked, when, how long the text was, the provider's status. Not the text (`functions/authoringFunctions.js:177-178`, `:281-295`).
+- What the platform keeps about each AI call is counts and status only: who asked, when, how long the text was, the provider's status. Not the text (`functions/authoringFunctions.js:178-179`, `:282-296`).
 
 **By a person: yes, it is possible, and nothing stops it today.**
 - The teacher's free-text boxes (the plan's directions, the repair note) go to the provider as typed. A teacher who writes "make this easier for [a student's name], who has an IEP" has sent that sentence.
@@ -116,7 +125,7 @@ Nothing else goes with it: no teacher name or email, no user id, no class, no sc
 
 ### Can a district turn AI off?
 
-**Yes, since 2026-12-10.** AI assistance is the district switch `aiAssist` (`functions/shared/districtFeatures.mjs:39`). Like every switch it is off unless a district's profile turns it on; it is on for the current district (`functions/shared/districtProfileData.mjs:159`). With it off, all three AI functions refuse after checking who is calling and before anything is read, reserved or sent (`functions/authoringFunctions.js:256`, `functions/entry.js:207`), and the screens do not draw the controls that call them. One switch turns off both providers together.
+**Yes, since 2026-12-10.** AI assistance is the district switch `aiAssist` (`functions/shared/districtFeatures.mjs:39`). Like every switch it is off unless a district's profile turns it on; it is on for the current district (`functions/shared/districtProfileData.mjs:159`). With it off, all three AI functions refuse after checking who is calling and before anything is read, reserved or sent (`functions/authoringFunctions.js:257`, `functions/entry.js:208`), and the screens do not draw the controls that call them. One switch turns off both providers together.
 
 What stays with AI off: the buttons that only copy a request to the teacher's clipboard, for the teacher to paste into an AI tool of their own. MathMaster sends nothing in that case. Whether those buttons should also go for a district that declines AI is an owner's question (`owner-decisions.md`, question 28).
 
@@ -130,6 +139,16 @@ What stays with AI off: the buttons that only copy a request to the teacher's cl
 | Calculators, graphing, math entry, PDFs | Libraries that run inside the page (MathLive, JSXGraph, mathjs, html2canvas). They contact nothing. | script output, "Other packages" |
 | Links to College Board, ACT, ASVAB pages | Citations in test-preparation content. Nothing is sent unless a person clicks a link. | `src/platform/ccmr/assessmentStandardReferences.js:28-40` |
 | Source code and build tooling (GitHub, the npm registry) | Hold the program's code, never production data. The repository's rules forbid real student data in it. | `AGENTS.md` |
+
+### Tools that see only the code
+
+These work on the repository on GitHub and never receive the platform's data: no student, teacher or district record, and no production access. They are not processors of district data, and they are listed here so a reviewer can see the line drawn.
+
+- **OpenAI's Codex** reviews pull requests (the GitHub account `chatgpt-codex-connector[bot]`: 99 of the latest 200 review and pull-request comments, read 2026-12-11). It stays after the switch to Claude.
+- **StackBlitz's Bolt** also comments on pull requests (`bolt-new-by-stackblitz[bot]`, 38 of the latest 100 pull-request comments, read 2026-12-11).
+- **Claude Code sessions** (Anthropic) write and review code on branches of the repository. Their working rule is no production data and no secret (`AGENTS.md`; each lane's brief).
+
+The rule that keeps them code-only is the repository's own: no secret, no real person's data and nothing from production is committed (`AGENTS.md`). The test data in the repository is made up.
 
 ## 5. What the repository cannot tell us (the owner needs to find out and record)
 
