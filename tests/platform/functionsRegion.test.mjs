@@ -5,6 +5,7 @@
 // removed from either setGlobalOptions, set differently in the two, or
 // overridden on one function fails here.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,12 +14,18 @@ import { functionsManifest } from '../../scripts/functions-manifest.mjs';
 import { DEFAULT_FUNCTIONS_REGION } from '../../scripts/lib/releasePlan.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+// The platform shards install only the root's and functions' packages: the
+// path-admin codebase is then loaded with the functions' (the same
+// firebase-functions and firebase-admin majors), as CI's shard job has them.
+const loadCodebase = (codebase) => functionsManifest(path.join(repoRoot, codebase), {
+  packagesFrom: existsSync(path.join(repoRoot, codebase, 'node_modules')) ? null : path.join(repoRoot, 'functions/node_modules'),
+});
 const CODEBASES = ['functions', 'functions-path-admin'];
 
 test('every function of both codebases states one region, us-central1, the same in both', () => {
   const regions = {};
   for (const codebase of CODEBASES) {
-    const manifest = functionsManifest(path.join(repoRoot, codebase));
+    const manifest = loadCodebase(codebase);
     const names = Object.keys(manifest);
     assert.ok(names.length >= (codebase === 'functions' ? 200 : 4), `${codebase}: ${names.length} functions were read`);
     const stated = Object.fromEntries(names.map((name) => [name, JSON.stringify(manifest[name].endpoint?.region ?? null)]));

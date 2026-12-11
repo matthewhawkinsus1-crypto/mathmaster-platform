@@ -61,9 +61,15 @@ for (const name of Object.keys(exported).sort()) {
 process.stdout.write(JSON.stringify(out));
 `;
 
-/** { name: { endpoint, requiredAPIs, trigger } } for the codebase in `codebaseDir`. */
-export const functionsManifest = (codebaseDir) => {
-  const run = spawnSync(process.execPath, ['-e', DUMP, path.resolve(codebaseDir)], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+/**
+ * { name: { endpoint, requiredAPIs, trigger } } for the codebase in `codebaseDir`.
+ * `packagesFrom`: a node_modules to resolve its packages from when its own is
+ * not installed (the platform shards install only the root's and functions'),
+ * passed to the child as NODE_PATH; the codebase's own, when present, wins.
+ */
+export const functionsManifest = (codebaseDir, { packagesFrom = null } = {}) => {
+  const env = packagesFrom ? { ...process.env, NODE_PATH: [packagesFrom, process.env.NODE_PATH].filter(Boolean).join(path.delimiter) } : process.env;
+  const run = spawnSync(process.execPath, ['-e', DUMP, path.resolve(codebaseDir)], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env });
   if (run.status !== 0) throw new Error(`${codebaseDir} did not load:\n${run.stderr}`);
   return JSON.parse(run.stdout);
 };

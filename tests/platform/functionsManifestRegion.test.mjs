@@ -6,6 +6,7 @@
 // and a REAL move to another region, of one function or of all, still fails
 // the compare, which is what the gate step `--compare origin/main` is for.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,12 @@ import { fileURLToPath } from 'node:url';
 import { asDeployed, cliDefaultRegion, compareManifests, functionsManifest } from '../../scripts/functions-manifest.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+// The platform shards install only the root's and functions' packages: the
+// path-admin codebase is then loaded with the functions' (the same
+// firebase-functions and firebase-admin majors), as CI's shard job has them.
+const loadCodebase = (codebase) => functionsManifest(path.join(repoRoot, codebase), {
+  packagesFrom: existsSync(path.join(repoRoot, codebase, 'node_modules')) ? null : path.join(repoRoot, 'functions/node_modules'),
+});
 
 const fn = ({ region, triggerRegions, memory = 512 } = {}) => ({
   endpoint: { platform: 'gcfv2', availableMemoryMb: memory, callableTrigger: {}, ...(region === undefined ? {} : { region }) },
@@ -49,7 +56,7 @@ test('stating the default region is no change; a real move, of one function or o
 
 test('on the real codebases: stating us-central1 on every function is no change, and moving one is', () => {
   for (const codebase of ['functions', 'functions-path-admin']) {
-    const today = functionsManifest(path.join(repoRoot, codebase));
+    const today = loadCodebase(codebase);
     const names = Object.keys(today);
     assert.ok(names.length >= (codebase === 'functions' ? 200 : 4), `${codebase}: ${names.length} functions`);
     const options = { defaultRegion: 'us-central1' };
