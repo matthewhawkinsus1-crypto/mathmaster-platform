@@ -61,6 +61,20 @@ export const GRADE_REPLACEMENT = Object.freeze({
   AVERAGE_IF_HIGHER_CAPPED: 'averageIfHigherCapped',
 });
 export const GRADE_REPLACEMENT_RULES = Object.freeze(Object.values(GRADE_REPLACEMENT));
+
+/*
+ * WHERE A TEST CYCLE'S GRADE GOES (the pilot results report's start and end
+ * checks: docs/plans/2026-12-11-pilot-results-report-design.md, decided by the
+ * owner 2026-12-11). Absent, the grade goes where every test cycle's goes: the
+ * gradebook, Google Classroom, the district gradebook, Grade Transfer. "none":
+ * the result is still recorded (testCycleRecords, the student's own test card)
+ * but reaches none of those. Set only through updateTestCyclePolicy, and only
+ * while the district's `pilotReport` switch is on. The normalized policy
+ * carries `gradebook` only when it is "none", so every other policy keeps the
+ * shape it has always had.
+ */
+export const TEST_CYCLE_GRADEBOOK_NONE = 'none';
+export const testCycleKeepsOutOfGradebook = (policy) => clean(policy?.gradebook) === TEST_CYCLE_GRADEBOOK_NONE;
 export const DEFAULT_GRADE_REPLACEMENT = GRADE_REPLACEMENT.REPLACE_IF_HIGHER_CAPPED;
 export const RETEST_STRATEGIES = Object.freeze(['performanceTargetedParallel', 'anchorOnly']);
 
@@ -137,6 +151,7 @@ export const normalizeTestCyclePolicy = (policy) => {
   return Object.freeze({
     mode: TEST_CYCLE_MODE,
     passingScore: clampPercent(policy.passingScore, DEFAULT_PASSING_SCORE),
+    ...(testCycleKeepsOutOfGradebook(policy) ? { gradebook: TEST_CYCLE_GRADEBOOK_NONE } : {}),
     ...(isObject(policy.externalAssessment) ? {
       externalAssessment: Object.freeze({ source: clean(policy.externalAssessment.source).slice(0, 80) || 'External assessment' }),
     } : {}),

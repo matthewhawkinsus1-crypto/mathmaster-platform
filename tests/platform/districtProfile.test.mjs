@@ -222,9 +222,19 @@ test('every checked-in district profile is valid, and stores only overrides', ()
 
 /* ----------------------------------------------- the current district today */
 
-test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+// The eight optional features the current district had on 2026-12-10, every one it had then. A switch added
+// since (pilotReport, 2026-12-11) ships OFF for it: nothing it sees changes until the owner turns one on.
+const CURRENT_DISTRICT_FEATURES_ON = Object.freeze([
+  'gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices', 'familyMessaging', 'disciplineTracker', 'lmsSync', 'aiAssist',
+]);
+
+test('the current district has everything it has today: every optional feature it had stays on, a newer one ships off, its gradebook, messaging and LMS named', () => {
   const profile = resolveDistrictProfile();
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureOn(feature, profile), true, `${feature} stays on`);
+  for (const feature of CURRENT_DISTRICT_FEATURES_ON) assert.equal(districtFeatureOn(feature, profile), true, `${feature} stays on`);
+  for (const feature of DISTRICT_FEATURE_IDS.filter((id) => !CURRENT_DISTRICT_FEATURES_ON.includes(id))) {
+    assert.equal(districtFeatureOn(feature, profile), false, `${feature} is newer than the current district's switches and ships off`);
+  }
+  assert.ok(DISTRICT_FEATURE_IDS.includes('pilotReport'));
   assert.equal(districtConnectorId('gradebook', profile), 'frontline-teams');
   assert.equal(districtConnectorId('messaging', profile), 'schoolstatus');
   assert.equal(districtConnectorId('lms', profile), 'google-classroom');

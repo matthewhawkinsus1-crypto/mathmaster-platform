@@ -106,6 +106,10 @@ const aggregateSectionUnits = (sectionUnits) => {
  * teacher's clicks (gradeTransferUnitsJob.js) instead of all at once: with 7
  * classes of 36 lessons the whole pass took 0.6 s on the teacher's Chromebook.
  */
+/** A test cycle whose policy keeps it out of the gradebook (testCyclePolicy.mjs testCycleKeepsOutOfGradebook, read inline: no import on this path). */
+const keptOutOfGradebook = (assignment) => String(assignment?.assessmentPolicy?.mode || '') === 'testCycle'
+  && String(assignment?.assessmentPolicy?.gradebook || '').trim() === 'none';
+
 export const createGradeTransferProjection = ({
   classes = [], assignments = [], students = [], teacherEmail = '', isRootAdmin = false,
   snapshots = [], practicePasses = new Set(), resolveStudentFinalDeadline = resolveStudentFinalDeadlineFromAssignment,
@@ -137,6 +141,9 @@ export const createGradeTransferProjection = ({
   };
   const pairs = authorizedClasses.flatMap((classRecord) => assignments
     .filter((assignment) => assignmentIsForStudent(assignment, { classId: classRecord.classId, classPeriod: classRecord.period }))
+    // A test cycle kept out of the gradebook (`gradebook: "none"`, the pilot report's start and end checks:
+    // functions/shared/testCyclePolicy.mjs) is in no grade file and no district gradebook, its Review included.
+    .filter((assignment) => !keptOutOfGradebook(assignment))
     .map((assignment) => ({ classRecord, assignment })));
   const projectPair = ({ classRecord, assignment }) => {
     const eligible = gradeTransferRoster({ students, classes: authorizedClasses, classId: classRecord.classId });

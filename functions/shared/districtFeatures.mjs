@@ -37,6 +37,12 @@ export const DISTRICT_FEATURES = Object.freeze({
   // lists every outside service. Pasting in a lesson a teacher wrote with a
   // tool of their own is not this; that is the ordinary import, and core.
   aiAssist: Object.freeze({ requires: null, label: 'AI-assisted lesson authoring and repair' }),
+  // The pilot results report and the test-cycle options it needs
+  // (docs/plans/2026-12-11-pilot-results-report-design.md, decided by the owner
+  // 2026-12-11). Off for every district, the current one included, until one is
+  // turned on; whether it is product, pilot-only or paid is the owner's, and each
+  // answer is this switch.
+  pilotReport: Object.freeze({ requires: null, label: 'Pilot results report' }),
 });
 export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
 

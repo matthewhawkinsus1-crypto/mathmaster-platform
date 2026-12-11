@@ -163,7 +163,9 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s 
   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
   for (const feature of DISTRICT_FEATURE_IDS) {
     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
-    assert.equal(registry.featureAvailable(feature, teams), true, `${feature} stays for the current district`);
+    // The eight the current district had on 2026-12-10 stay; a switch added since (pilotReport) ships off.
+    const hadOn = ['gradebookSync', 'studentGradebookView', 'attendanceMirror', 'failureNotices', 'familyMessaging', 'disciplineTracker', 'lmsSync', 'aiAssist'];
+    assert.equal(registry.featureAvailable(feature, teams), hadOn.includes(feature), `${feature} ${hadOn.includes(feature) ? 'stays for' : 'ships off for'} the current district`);
   }
   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
 });

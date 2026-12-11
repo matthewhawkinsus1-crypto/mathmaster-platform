@@ -28,8 +28,11 @@ test('a later-loaded screen follows its switch, for the current district it is t
   assert.ok(Object.keys(LATER_DISTRICT_SCREENS).length >= 2);
   for (const [screen, feature] of Object.entries(LATER_DISTRICT_SCREENS)) {
     assert.ok(DISTRICT_FEATURES[feature], `${screen} names a real switch`);
-    assert.equal(laterScreenOn(screen), true, `${screen} exists for the current district: nothing it sees changes`);
-    assert.equal(laterScreenOn(screen, current), true);
+    // A screen of a switch the current district had (2026-12-10) is there; one of a newer switch (pilotReport) is
+    // not: either way nothing it sees changes.
+    const hadIt = feature !== 'pilotReport';
+    assert.equal(laterScreenOn(screen), hadIt, `${screen} ${hadIt ? 'exists' : 'does not exist'} for the current district: nothing it sees changes`);
+    assert.equal(laterScreenOn(screen, current), hadIt);
     assert.equal(laterScreenOn(screen, plain), false, `${screen} is not offered to a district without ${feature}`);
     const only = buildDistrictProfile('one-switch', { features: { [feature]: true } });
     assert.equal(laterScreenOn(screen, only), true, `${screen} needs ${feature} and nothing else`);

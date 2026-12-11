@@ -3181,6 +3181,9 @@ exports.syncGradeToClassroom = onDocumentWritten(
        */
       const testCycleProjection = afterData.testCycleGrades?.[assignmentId] || null;
       const isTestCycleAssignment = String(assignment?.assessmentPolicy?.mode || "") === "testCycle";
+      // A test cycle kept out of the gradebook (`gradebook: "none"`, the pilot report's start and end checks:
+      // functions/shared/testCyclePolicy.mjs) posts nothing to Classroom, not even a teacher's override.
+      if (isTestCycleAssignment && String(assignment?.assessmentPolicy?.gradebook || "").trim() === "none") continue;
       const authoritativeOverrides = afterTeacherOverrides[assignmentId] || {};
       const assignmentGradeOverride = activeAssignmentGradeOverride(authoritativeOverrides);
       if (isTestCycleAssignment && !testCycleProjection && !assignmentGradeOverride) continue;

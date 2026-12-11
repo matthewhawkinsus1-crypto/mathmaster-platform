@@ -49,6 +49,11 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // Attendance is read by the gradebook connector's own step (teamsSyncStep):
   // it has no function of its own.
   attendanceMirror: Object.freeze([]),
+  // The pilot results report has no function yet: adding its callable is the
+  // owner's (the gatherer, functions/lib/pilotReportGatherer.js, is loaded by
+  // nothing). Its test-cycle options are checked inside updateTestCyclePolicy,
+  // which is not the switch's own function.
+  pilotReport: Object.freeze([]),
   failureNotices: Object.freeze([
     'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault',
     'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
