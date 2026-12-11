@@ -73,7 +73,6 @@
     "swallow tests/platform/warmupChallengeCreditWiring.test.mjs joinLiveChallenge",
     "swallow tests/platform/warmupChallengeServerLink.test.mjs createLiveChallenge",
     "swallow tests/platform/weeklyGoalSlotCount.test.mjs PATH_ASSESSMENT_FRAMEWORKS",
-    "swallow tests/platform/weeklyPathClassroomWiring.test.mjs runWeeklyPathClassroomSync",
     "swallow tests/platform/weeklyPathOneCompletionTruth.test.mjs getMyWeeklyPathCompletions",
     "swallow tests/tools/stepAlgebraStepCredit.test.mjs storedAlgebraStepPartialCredit"
   ]

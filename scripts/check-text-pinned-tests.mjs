@@ -4,7 +4,7 @@
  * (docs/plans/2026-12-10-text-pinned-tests-audit.md, "The standing check").
  * A tool for people and for a release condition; not part of the required gate.
  *
- *   node scripts/check-text-pinned-tests.mjs [--tree <checkout>] [--baseline <file>] [--jobs <n>] [--only <test,…>] [--json]
+ *   node scripts/check-text-pinned-tests.mjs [--tree <checkout>] [--baseline <file>] [--backend <dir,…>] [--jobs <n>] [--only <test,…>] [--json]
  *   node scripts/check-text-pinned-tests.mjs --write-baseline [--tree <checkout>] [--baseline <file>]
  *
  * Runs every test under <checkout>/tests that may read backend text
@@ -23,8 +23,10 @@
  * an existing baseline. It writes a new one only where none exists.
  *
  * Defaults: --tree is this checkout, --baseline is
- * scripts/text-pinned-baseline.json in this checkout, --jobs is the number of
- * processors. Exit 2 on a usage error.
+ * scripts/text-pinned-baseline.json in this checkout, --backend is
+ * functions,functions-path-admin (the folders whose text is the backend's, read
+ * as written; a vendor/ folder, a copy made at deploy, is skipped), --jobs is
+ * the number of processors. Exit 2 on a usage error.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -42,19 +44,21 @@ const option = (name, fallback = null) => {
   return at === -1 ? fallback : args[at + 1];
 };
 const usage = (message) => {
-  process.stderr.write(`${message}\nUsage: node scripts/check-text-pinned-tests.mjs [--tree <checkout>] [--baseline <file>] [--jobs <n>] [--only <test,…>] [--json] [--write-baseline]\n`);
+  process.stderr.write(`${message}\nUsage: node scripts/check-text-pinned-tests.mjs [--tree <checkout>] [--baseline <file>] [--backend <dir,…>] [--jobs <n>] [--only <test,…>] [--json] [--write-baseline]\n`);
   process.exit(2);
 };
 
 const tree = path.resolve(option('--tree', ROOT));
 const baselineFile = path.resolve(option('--baseline', path.join(ROOT, 'scripts', 'text-pinned-baseline.json')));
 const jobs = Number(option('--jobs', os.availableParallelism?.() ?? os.cpus().length));
+const backend = String(option('--backend', 'functions,functions-path-admin')).split(',').map((dir) => dir.trim()).filter(Boolean);
 if (!existsSync(path.join(tree, 'functions'))) usage(`${tree} has no functions/`);
 if (!Number.isInteger(jobs) || jobs < 1) usage('--jobs takes a whole number, 1 or more');
+if (!backend.length) usage('--backend names at least one folder');
 
 /** The source of every backend file in the tree, as written. */
 const backendText = (dir) => readdirSync(dir, { withFileTypes: true }).map((entry) => {
-  if (entry.name === 'node_modules' || entry.name.startsWith('.')) return '';
+  if (entry.name === 'node_modules' || entry.name === 'vendor' || entry.name.startsWith('.')) return '';
   const full = path.join(dir, entry.name);
   if (entry.isDirectory()) return backendText(full);
   return /\.(?:js|mjs|cjs)$/.test(entry.name) ? readFileSync(full, 'utf8') : '';
@@ -69,10 +73,10 @@ const readBaseline = () => {
 
 const only = option('--only');
 const tests = only ? only.split(',').filter(Boolean) : testsThatMayReadBackend(tree);
-const written = backendText(path.join(tree, 'functions'));
+const written = backend.filter((dir) => existsSync(path.join(tree, dir))).map((dir) => backendText(path.join(tree, dir))).join('\n');
 const wrappedNames = wrappedNamesIn(written);
 const unwrappedText = withoutWrapper(written);
-const results = await measureTree({ tree, tests, jobs, onProgress: flag('--json') ? () => {} : (done, all) => { if (done % 50 === 0 || done === all) process.stderr.write(`${done}/${all}\n`); } });
+const results = await measureTree({ tree, tests, jobs, env: { TEXT_PINNED_BACKEND: backend.join(',') }, onProgress: flag('--json') ? () => {} : (done, all) => { if (done % 50 === 0 || done === all) process.stderr.write(`${done}/${all}\n`); } });
 const findings = findingsOf(results, { wrappedNames, unwrappedText });
 const baseline = readBaseline();
 
