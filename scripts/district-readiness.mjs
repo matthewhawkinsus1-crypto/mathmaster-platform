@@ -6,6 +6,9 @@
  *   node scripts/district-readiness.mjs --profile <file> --project <project-id>      # a district named by its profile file (gap 4)
  *   ... --completeness <file>     # judge a completeness report handed in (its age included) instead of counting now
  *   ... --json                    # the report as JSON
+ *   ... --expect <name>=<true|false>   # repeatable: judge a switch of this checkout, or `enforced` (the
+ *                                      # rules' flag), against what the runbook step expects; without it
+ *                                      # lines 5 and 7 are only noted. An unknown name is refused (exit 2).
  *
  * One line per thing a district needs (scripts/lib/districtReadiness.mjs says
  * which module answers each): READY, NOT READY with why, or NOTED (the
@@ -21,7 +24,7 @@ import fs from 'node:fs';
 
 import { openAccountsAndDatabase } from './lib/districtDataCli.mjs';
 import { readDistrictProfileFile } from './lib/districtProfileFile.mjs';
-import { gatherReadiness, readinessReport, readinessText } from './lib/districtReadiness.mjs';
+import { gatherReadiness, readExpectations, readinessReport, readinessText } from './lib/districtReadiness.mjs';
 
 const args = process.argv.slice(2);
 const valuesOf = (flag) => args.flatMap((arg, index) => (arg === flag && args[index + 1] ? [args[index + 1]] : []));
@@ -36,6 +39,8 @@ let district = valuesOf('--district')[0] ?? null;
 if (!project) refuse('--project <project-id> is needed, typed out: the tool reads that project.');
 if (profileFile && district) refuse('Give --district <id> or --profile <file>, not both.');
 if (!profileFile && !district) refuse('Give --district <id> or --profile <file>.');
+const { expect, problems: expectProblems } = readExpectations(valuesOf('--expect'));
+if (expectProblems.length) refuse(expectProblems.join('\n'));
 
 let profileProblems = null;
 if (profileFile) {
@@ -67,6 +72,6 @@ if (completenessFile) {
 }
 
 const { db, auth } = openAccountsAndDatabase(project);
-const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems }));
+const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect }));
 process.stdout.write(args.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : readinessText(report));
 process.exit(report.ready ? 0 : 1);
