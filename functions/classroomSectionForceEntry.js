@@ -245,7 +245,7 @@ async function forceOneSection({
       update.forcedRepostedFromCourseworkId = priorCourseworkId;
     }
 
-    await publicationRef.set(stamp(publicationRef, update), { merge: true });
+    await publicationRef.set(stamp(publicationRef, update, { stored: publicationSnapshot }), { merge: true });
 
     return {
       courseId,

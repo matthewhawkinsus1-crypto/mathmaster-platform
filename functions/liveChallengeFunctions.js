@@ -763,7 +763,7 @@ async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
       roundToken: null,
       finishedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: activeRoom }), { merge: true });
     transaction.delete(activePointerRef);
     return { action: "retire", roomId };
   });
@@ -1380,7 +1380,7 @@ exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRu
     patch.roundQuestions = roundQuestions;
   }
   const districtStamp = await districtStampFor(request.auth);
-  await ref.set(districtStamp(ref, patch), { merge: true });
+  await ref.set(districtStamp(ref, patch, { stored: dryRun }), { merge: true });
 
   return {
     roundIndex,
@@ -1495,7 +1495,7 @@ function lifecycleHttpsError(plan) {
  */
 function refuseLiveChallengeRoundCommand(transaction, { districtStamp, roomRef, room, plan }) {
   if (plan?.readiness === "extended_time" && room?.extendedTimeInPlay !== true) {
-    transaction.set(roomRef, districtStamp(roomRef, { extendedTimeInPlay: true, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+    transaction.set(roomRef, districtStamp(roomRef, { extendedTimeInPlay: true, updatedAt: FieldValue.serverTimestamp() }, { stored: room }), { merge: true });
     return { refused: plan };
   }
   throw lifecycleHttpsError(plan);
@@ -1654,7 +1654,7 @@ function applyLiveChallengeRoundOpening(transaction, { districtStamp,
     // no deadline, when it first asks whether the host is still there (N73).
     serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueAfterOpeningMs({ endsAtMs: timer.endsAtMs, startsAtMs: timer.startsAtMs })),
     updatedAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: privateState }), { merge: true });
   transaction.set(roomRef, districtStamp(roomRef, {
     status: lifecycle.SESSION_STATUS.RUNNING,
     roundState: lifecycle.ROUND_STATE.OPEN,
@@ -1680,7 +1680,7 @@ function applyLiveChallengeRoundOpening(transaction, { districtStamp,
     pausedAt: null,
     pausedRemainingMs: null,
     updatedAt: FieldValue.serverTimestamp(),
-  }), { merge: true });
+  }, { stored: room }), { merge: true });
 
   return {
     currentQuestion: opening.currentQuestion,
@@ -2023,7 +2023,7 @@ function applyLiveChallengeSolutionReveals(transaction, { districtStamp, engine,
     }));
   });
   const revealed = [...new Set([...already.map(Number), ...fresh])].sort((a, b) => a - b);
-  transaction.set(roomRef, districtStamp(roomRef, { revealedSolutionRounds: revealed }), { merge: true });
+  transaction.set(roomRef, districtStamp(roomRef, { revealedSolutionRounds: revealed }, { stored: room }), { merge: true });
   return revealed;
 }
 
@@ -2170,9 +2170,9 @@ function applyLiveChallengeMatchFinalization(transaction, { districtStamp,
     // The room shows only the recognitions that name no struggle (the full
     // list stays on the server-only result, for rewards and each recap).
     ...(finished ? { recognitions: engine.recognitions.classVisibleRecognitions(recognitions, { warmup: Boolean(room.assignmentId) }) } : {}),
-  }), { merge: true });
+  }, { stored: room }), { merge: true });
   // A terminal match is never swept again.
-  transaction.set(privateRef, districtStamp(privateRef, { ...terminal, serverSweepDueAt: null }), { merge: true });
+  transaction.set(privateRef, districtStamp(privateRef, { ...terminal, serverSweepDueAt: null }, { stored: privateState }), { merge: true });
   if (pointsHere) transaction.delete(pointerRef);
   // THE RECAP: a finished match publishes every solution it held. Nothing can
   // be answered any more. A cancelled match publishes nothing.
@@ -2221,7 +2221,7 @@ async function updateLiveChallengeInvitesForRoom(db, { roomId, studentIds = [], 
     await db.runTransaction(async (transaction) => {
       const snapshots = await transaction.getAll(...refs);
       snapshots.forEach((snapshot) => {
-        if (snapshot.exists && snapshot.data()?.roomId === roomId) transaction.set(snapshot.ref, districtStamp(snapshot.ref, fields), { merge: true });
+        if (snapshot.exists && snapshot.data()?.roomId === roomId) transaction.set(snapshot.ref, districtStamp(snapshot.ref, fields, { stored: snapshot }), { merge: true });
       });
     });
   }
@@ -2615,7 +2615,7 @@ async function runLiveChallengeFinalizationEffects(db, roomId) {
       effectsAbandoned: state.abandoned,
       effectsAttempts: attempts,
       effectsUpdatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: latest }), { merge: true });
     return { effects: merged, effectsPending: state.pending };
   });
 }
@@ -2681,7 +2681,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
         roundToken: null,
         finishedAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: roomSnapshot }), { merge: true });
       if (pointsHere) transaction.delete(pointerRef);
       return { staleCancelled: true };
     }
@@ -2702,7 +2702,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
     applyLiveChallengeMatchFinalization(transaction, { districtStamp,
       engine, db, roomRef, privateRef, pointerRef, pointsHere, room: currentRoom, privateState, players, status, nowMs,
     });
-    if (endedBy) transaction.set(roomRef, districtStamp(roomRef, { endedBy }), { merge: true });
+    if (endedBy) transaction.set(roomRef, districtStamp(roomRef, { endedBy }, { stored: roomSnapshot }), { merge: true });
     return { finalized: true };
   });
 
@@ -2835,7 +2835,7 @@ exports.joinLiveChallenge = onCall(withCallerDistrict("joinLiveChallenge", async
       // The name their screen shows them as: the one on the board.
       alias: seat.alias,
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: inviteSnapshot }), { merge: true });
     return { playerKey: player.playerKey, rejoined: player.joined === true, timeMultiplier };
   });
 
@@ -3136,14 +3136,14 @@ async function closeLiveChallengeRoundForRoom(db, { roomRef, expected, force = f
       phase: "results",
       roundClosedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: roomSnapshot }), { merge: true });
     transaction.set(privateRef, districtStamp(privateRef, {
       roundState: lifecycle.ROUND_STATE.CLOSED,
       // Results nobody moves on from, with no host screen heard, end the
       // game (liveChallengeServerSweep.mjs).
       serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueAfterCloseMs({ nowMs })),
       updatedAt: FieldValue.serverTimestamp(),
-    }), { merge: true });
+    }, { stored: latestPrivate }), { merge: true });
     return { roundResult: engine.results.publicRoundSummary(roundResult) };
   });
   if (outcome.refused) throw lifecycleHttpsError(outcome.refused);
@@ -3939,7 +3939,7 @@ exports.updateLiveChallengePacing = onCall(withCallerDistrict("updateLiveChallen
   }
   const roundClosingThreshold = challenge.normalizeRoundClosingThreshold(request.data?.roundClosingThreshold);
   const districtStamp = await districtStampFor(request.auth);
-  await roomRef.set(districtStamp(roomRef, { roundClosingThreshold, updatedAt: FieldValue.serverTimestamp() }), { merge: true });
+  await roomRef.set(districtStamp(roomRef, { roundClosingThreshold, updatedAt: FieldValue.serverTimestamp() }, { stored: room }), { merge: true });
   if (room.status === challenge.LIVE_CHALLENGE_STATUS.RUNNING) {
     await maybeCompressLiveChallengeRoundAfterThreshold(db, {
       roomRef,
@@ -4977,7 +4977,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: roomDoc }), { merge: true });
       continue;
     }
 
@@ -4990,7 +4990,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: roomDoc }), { merge: true });
       continue;
     }
 
@@ -5012,7 +5012,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }), { merge: true });
+      }, { stored: roomDoc }), { merge: true });
     } catch (error) {
       logger.error("liveChallenge.classPoints.recoveryRoom.failed", {
         roomId: roomDoc.id,

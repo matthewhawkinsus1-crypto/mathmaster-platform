@@ -349,3 +349,35 @@ test('family outreach\'s own profile function: off, the same for every caller; w
     restore();
   }
 });
+
+// PIECE 4 (gap 7): a writer that holds the stored record hands it to the stamp, and a stored record of
+// ANOTHER district is refused; a stored record with no district is never "another".
+
+test('the stamp and the stored record: off, nothing is checked; on, another district\'s stored record is refused, and no district, this district or nothing stored are not', async () => {
+  const snapshotOf = (data) => ({ exists: data !== null, data: () => (data === null ? undefined : data) });
+  const place = 'teacherDirectory/t@example.test';
+  const write = { active: true };
+  const stamped = { active: true, [DISTRICT_FIELD]: CURRENT };
+  const refused = { refused: 'permission-denied: That record belongs to another district.' };
+  const cases = {
+    'another district, as a snapshot': [snapshotOf({ [DISTRICT_FIELD]: 'district-elsewhere' }), refused],
+    'another district, as its data': [{ [DISTRICT_FIELD]: 'district-elsewhere' }, refused],
+    'this district': [snapshotOf({ [DISTRICT_FIELD]: CURRENT }), { district: stamped }],
+    'no district (every record before the backfill)': [snapshotOf({ active: false }), { district: stamped }],
+    'a district of null': [{ [DISTRICT_FIELD]: null }, { district: stamped }],
+    'not stored (a snapshot that does not exist)': [snapshotOf(null), { district: stamped }],
+    'nothing held (null)': [null, { district: stamped }],
+  };
+  await withSwitches({ stampNewWrites: true }, () => {
+    for (const [label, [stored, expected]] of Object.entries(cases)) {
+      const got = outcome(() => stampDistrict(place, write, CURRENT, { stored }));
+      assert.deepEqual('district' in got ? { district: got.district } : got, expected, label);
+      assert.deepEqual(outcome(() => districtStamper(null)(place, write, { stored })), 'district' in expected ? { district: stamped } : expected, `${label}, through districtStamper`);
+    }
+    assert.deepEqual(stampDistrict(place, write, CURRENT), stamped, 'no stored record handed in: as before, no check');
+  });
+  // Off (as shipped): the record itself, whatever is stored.
+  for (const [label, [stored]] of Object.entries(cases)) {
+    assert.equal(stampDistrict(place, write, CURRENT, { stored }), write, `${label}, switch off`);
+  }
+});
