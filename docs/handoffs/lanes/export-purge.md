@@ -351,6 +351,31 @@ Continued by a successor session (2026-12-10).
 
     **Mutation-checked:** the wrapper stopping at the first failed district; every pass entered as the first district; one job (presence) made per-district; the guard not counting another district. Each is red.
 
+32. **The three http functions** (the lead's decision of 2026-12-11: A).
+
+    **`oauthCallback` is wrapped.** This is the one http function that writes. Google sends the teacher's browser back here, with no sign-in. Its district is known only once it reads the OAuth state, which `getGoogleAuthUrl` stamped with the teacher's district.
+    - **The wrapper.** It lives in a new file, `functions/lib/districtHttpRequest.js` (`withRequestBeforeSignIn`), built on the guard's `runWithDistrictRequest`; `districtRequest.js` and `districtGuard.js` are untouched. It runs the handler at once, in the same tick, as a request of district null. Nothing is awaited.
+    - **The settle.** Right after the state check, `settleRequestDistrictFromRecord(stateData)` (piece 3's rule, through `districtSignIn.js`) decides the district. It works from the data the transaction already read: no second read.
+    - **With `requestDistrictFromAccount` on:**
+      - the tokens are written in the state's district;
+      - a state naming a district the platform does not have is refused with 403 "This account is not assigned to a district." before the code goes to Google;
+      - the state is still used up. The transaction deletes it before anything is decided, as it does an expired state today: a state is single-use whatever the outcome, so a refusal cannot be retried with it.
+    - **Off:** nothing is decided and nothing more is read.
+    - **Unwrap:** taking the wrapper out gives the module back as before, plus exactly the settle block (12 lines) and its require. `withoutDistrictRequest` now knows the http wrapper's require and call.
+    - **The proof**, `tests/platform/districtWrappedOAuthCallback.test.mjs`:
+      - Switches as shipped, seven cases: a good state; an expired state; no such state; Google's `error=`; a badly shaped state; a state naming an unknown district; a state with no district.
+      - In each case, wrapped and unwrapped give the same database, response, log, sign-in calls and Google calls, and the same read, write and call counts. Every touch is made as a request of `oauthCallback` with district null.
+      - Switch on: a district-B state writes the tokens stamped B, where unwrapped they were stamped A, which was the finding. The unknown district is refused with no Google call and the state gone. A state with no district goes to the current district.
+    - **Mutations, each red:** the settle removed; settled before the state is read; settled after the token exchange; the wrapper left off; the wrapper under another name.
+
+    **`resolveLaunchToken` and `resolveClassroomSectionLaunchToken` stay unwrapped, with their reason:**
+    - They decrypt a Classroom link's token and redirect, before anyone signs in. They read nothing, write nothing, and call no sign-in service.
+    - `UNWRAPPED_BY_DESIGN` in the coverage test names them with that reason. The coverage test now asserts that the functions outside the wrapper are exactly those two; `claimRequired` cannot refuse them, since they never ask for a district.
+    - `tests/platform/launchRedirectsTouchNothing.test.mjs` pins it: their code names no database, sign-in service, stamp or wrapper. Run against a database that fails every read, the redirect is unchanged and nothing is read, written, called or fetched. Red when a redirect reads a record.
+    - **Coverage: 265 of 267 wrapped; 2 unwrapped with reasons.**
+
+    **A later design item (the lead's note).** The two redirects send every student to the one app base URL. If districts ever get their own hosts, the link's token will have to carry the district, and that is a design change, not a wrapper. It belongs with the scheduled-jobs and hosting design.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
