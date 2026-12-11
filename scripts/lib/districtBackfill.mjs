@@ -35,6 +35,7 @@
 //
 // EVERY RUN THAT WRITES ends with a report (B12): JSON and a short text.
 
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -55,6 +56,17 @@ export const BACKFILL_JOURNAL_FILE = 'backfill-journal.json';
 export const BACKFILL_REPORT_FILE = 'backfill-report.json';
 export const BACKFILL_REPORT_TEXT_FILE = 'backfill-report.md';
 export const BACKFILL_REPORT_KIND = 'mathmaster-district-backfill-report';
+/**
+ * WHAT A RUN STAMPED, so it can be undone (docs/plans/2026-12-11-backfill-undo-note.md): one JSON line per
+ * record, written before its batch (`{"path", "intent": true}`) and after its write (`{"path", "stampedAt"}`,
+ * the write's own time as "<seconds>.<nanoseconds>"). Paths and times only. Its line count and SHA-256 are in
+ * the report; scripts/undo-district-backfill.mjs reads it.
+ */
+export const BACKFILL_STAMPED_LIST_FILE = 'backfill-stamped.jsonl';
+/** A write's time, exactly, as the list holds it: "<seconds>.<nanoseconds, nine digits>". null when not told. */
+export const writeTimeText = (time) => (time && Number.isInteger(time.seconds) && Number.isInteger(time.nanoseconds)
+  ? `${time.seconds}.${String(time.nanoseconds).padStart(9, '0')}`
+  : null);
 
 /**
  * The district collections the browser rewrites whole at a fixed id (B8): a
@@ -209,6 +221,7 @@ const reportText = (report) => [
   `- Started: ${report.startedAt}${report.resumed ? ' (resumed)' : ''}`,
   `- Finished: ${report.completedAt}`,
   `- Batches of ${report.pacing.batchSize}, ${report.pacing.pauseMs} ms apart`,
+  `- What was stamped: ${report.stampedList.file}, ${report.stampedList.lines} lines, SHA-256 ${report.stampedList.sha256} (scripts/undo-district-backfill.mjs reads it; it holds document ids: keep and destroy it as an export)`,
   '',
   '| Counter | Records |',
   '| --- | ---: |',
@@ -276,6 +289,14 @@ export const backfillCollection = async ({
     fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   };
   writeJournal();
+  // The list of what was stamped: appended and flushed to disk before the journal moves on.
+  const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
+  const listHandle = fs.openSync(listFile, 'a');
+  const list = (entries) => {
+    if (!entries.length) return;
+    fs.writeSync(listHandle, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+    fs.fsyncSync(listHandle);
+  };
 
   /** One record: stamped, already, gone, or not stampable. Another district's stops the run. */
   const stampOne = async (doc, reread = false) => {
@@ -286,8 +307,9 @@ export const backfillCollection = async ({
     }
     if (value !== undefined) throw new DistrictBackfillStopped(doc.ref.path, value);
     try {
-      await doc.ref.update({ [DISTRICT_FIELD]: district }, { lastUpdateTime: doc.updateTime });
+      const written = await doc.ref.update({ [DISTRICT_FIELD]: district }, { lastUpdateTime: doc.updateTime });
       counters.stamped += 1;
+      list([{ path: doc.ref.path, stampedAt: writeTimeText(written?.writeTime) }]);
     } catch (error) {
       if (FAILED_PRECONDITION.has(error?.code)) {
         if (reread) {
@@ -319,6 +341,7 @@ export const backfillCollection = async ({
     for (;;) {
       // eslint-disable-next-line no-await-in-loop
       const docs = await pageOf(db, collection, { cursor, limit: pacing.batchSize, documentId });
+      list(docs.filter((doc) => doc.data()?.[DISTRICT_FIELD] === undefined).map((doc) => ({ path: doc.ref.path, intent: true })));
       for (const doc of docs) {
         counters.seen += 1;
         // eslint-disable-next-line no-await-in-loop
@@ -336,13 +359,17 @@ export const backfillCollection = async ({
     outcome = 'stopped';
     stoppedAt = error.path;
     writeJournal();
+  } finally {
+    fs.closeSync(listHandle);
   }
+  const listText = fs.readFileSync(listFile, 'utf8');
 
   const report = {
     kind: BACKFILL_REPORT_KIND, schemaVersion: 1, outcome, stoppedAt,
     project, district, collection, operator, tool, pacing,
     startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
     counters: { ...counters }, couldNotBeStamped,
+    stampedList: { file: BACKFILL_STAMPED_LIST_FILE, lines: listText ? listText.split('\n').length - 1 : 0, sha256: createHash('sha256').update(listText).digest('hex') },
   };
   fs.writeFileSync(path.join(outDir, BACKFILL_REPORT_FILE), `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   fs.writeFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), reportText(report), { flag: 'wx' });

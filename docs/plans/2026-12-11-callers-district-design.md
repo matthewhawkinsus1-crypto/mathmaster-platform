@@ -81,6 +81,30 @@ Gap 7's stored-record check needs no switch. With one district it can never refu
 4. Before G writes the second district's record: turn on `claimRequired`, once runbook E's count has been zero for a school day.
 5. Runbook F (rules and enforcement) reads the same `requestDistrict()`.
 
+## Rule 5, staff entering another district: options only (the lead, 2026-12-11: build nothing yet)
+
+Its shape depends on the owner's decision on staff access (decision 40: only through a deliberate, audited path; `approvalRequired` or `audited` on each district's record).
+
+| | a. A district chosen per request | b. A session entered for a time | c. A separate staff account per district |
+|---|---|---|---|
+| How | The administrator's tools take `enteredDistrict` on each call. The wrapper checks it against the active records, writes one audit line in that district, and the request is in that district. | A server call "enter district X for N minutes" writes an entry record (and, in `approvalRequired` mode, waits for the district admin's yes). The wrapper reads it once per request, and the request is in X until it ends. | Staff sign in with an account labelled for one district. |
+| Audit | One line per call. | One line per entry, plus the guard's counts per request. | The account itself. |
+| `approvalRequired` | Hard: an approval per call. | Natural: the approval is for the entry. | Natural: the district creates the account. |
+| Cost | No read (the record list is cached). | One read per request, cached. | None. |
+| Browser | Every administrator screen sends the district. | One "enter" screen. | A second sign-in. |
+
+**Leaning: b.** It fits both modes of decision 40, keeps one audit record per visit, and the screens change in one place. It is not built until the owner decides staff access.
+
+## Piece 1, built (2026-12-11)
+
+- `requestDistrict(auth)` and `decideRequestDistrict` live in `districtTenancy.mjs`, with the switches `requestDistrictFromAccount` and `knownDistrictsFromRecords`, both off. `staffEnteredDistrict` is not declared: per the lead, nothing is built for rule 5.
+- Every wrapper loads the tenancy module and tells it where the request is kept. `withCallerDistrict` makes the one decision, reading the caller's own record only when the switch is on and the sign-in has no label, kept for a minute per sign-in.
+- Off, every answer is `callerDistrictId(auth)`, for the nine callers of the wrapped-function proofs, a PIN student, a trigger and a job, inside each wrapper and outside, with no read (`tests/platform/districtRequestDistrict.test.mjs`).
+- Outside a wrapped request, with `claimRequired` on, the answer is **refused**. `tests/platform/districtRequestCoverage.test.mjs` prints how many functions are not yet wrapped (138 at this commit) and fails if `claimRequired` is on while any is left.
+- The context was checked against the real database library (`tests/integration/districtGuard/requestDistrictContext.test.mjs`). It survives awaits, a transaction's every attempt including a retried one, batched writes, Promise.all, setTimeout, setImmediate, BulkWriter callbacks, an event listener and a nested wrapped call, with two requests at once.
+- Where it is lost: work started before the request (a timer set outside any request) runs as no request, with today's answer. No callable is known to do that; the stamp sites will be checked for it in piece 2.
+- One thing to watch from piece 2 on: the request is registered in the tenancy module when a wrapper first loads it, which every wrapper now does before its handler runs.
+
 ## Open for the owner
 
 Who the platform administrator is, and the shape of the audited "entered district" (decision 40).

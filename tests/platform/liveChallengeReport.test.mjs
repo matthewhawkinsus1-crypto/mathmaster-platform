@@ -10,7 +10,7 @@ import {
 } from '../../functions/shared/liveChallengeReport.mjs';
 import { watchReportUntilWritten } from '../../src/platform/liveChallenge/challengeReportWatch.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 // functions/index.js names the backend: index.js and the modules it loads.
 const codeOf = (path) => (path === 'functions/index.js' ? functionsBackendSource() : readFileSync(path, 'utf8'))
@@ -152,7 +152,9 @@ test('the report is written before the state it reads is deleted', () => {
   // the report is built from that. Private state is deleted last.
   const source = codeOf('functions/index.js');
   // The writer and the classic report it stores (classicChallengeReportFromResult, beside it).
-  const writer = regionOf(source, 'async function writeLiveChallengeReportFromResult', 'async function writeWarmupCreditFromResult');
+  const writerAndReport = topLevelDeclarationsBetween(source, 'function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult');
+  assert.deepEqual(writerAndReport.map(({ name }) => name), ['function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult']);
+  const writer = writerAndReport.map(({ text }) => text).join('\n');
   assert.match(writer, /const report = await classicChallengeReportFromResult\(result\);/);
   assert.match(writer, /const players = Array\.isArray\(result\.standings\) \? result\.standings : \[\]/);
   assert.match(writer, /roundStandards: result\.roundStandards/);
@@ -190,7 +192,9 @@ test('every answer is counted, not only the misses', () => {
   // submission; they are now derived from the player records, but the report
   // must still receive both.
   const source = codeOf('functions/index.js');
-  const writer = regionOf(source, 'async function writeLiveChallengeReportFromResult', 'async function writeWarmupCreditFromResult');
+  const writerAndReport = topLevelDeclarationsBetween(source, 'function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult');
+  assert.deepEqual(writerAndReport.map(({ name }) => name), ['function writeLiveChallengeReportFromResult', 'function classicChallengeReportFromResult']);
+  const writer = writerAndReport.map(({ text }) => text).join('\n');
   assert.match(writer, /const report = await classicChallengeReportFromResult\(result\);/, 'the classic report, beside the writer');
   // The answered count is the denominator the report builder actually reads.
   assert.match(writer, /answeredCounts: derivedTallies\.roundAnswers/);
