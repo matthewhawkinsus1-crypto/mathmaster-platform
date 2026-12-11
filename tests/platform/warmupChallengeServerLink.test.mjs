@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { normalizeWarmupChallengeConfig } from '../../functions/shared/warmupChallenge.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const source = functionsBackendSource();
 
@@ -17,12 +17,8 @@ const codeOf = (text) => text
 
 const code = codeOf(source);
 
-const createLiveChallengeBody = () => {
-  const start = code.indexOf('exports.createLiveChallenge');
-  assert.ok(start > -1, 'createLiveChallenge must exist');
-  const end = code.indexOf('exports.', start + 20);
-  return code.slice(start, end === -1 ? undefined : end);
-};
+// The callable's whole declaration (the next "exports." took in the helpers after it).
+const createLiveChallengeBody = () => topLevelDeclaration(code, 'exports.createLiveChallenge');
 
 test('a room may be linked to an assignment', () => {
   assert.match(createLiveChallengeBody(), /assignmentId/);

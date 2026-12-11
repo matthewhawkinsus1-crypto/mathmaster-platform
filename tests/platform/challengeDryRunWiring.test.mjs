@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const teacher = read('../../src/components/liveChallenge/LiveChallengeTeacher.jsx');
@@ -130,13 +130,18 @@ test('the dry-run callables write nothing but the dry-run document', () => {
   // The whole safety claim of this feature — no room, no invite, no player, no
   // report, no mastery evidence, no grade — rests on this block touching one
   // collection. Reading the bank is expected; writing anywhere else is not.
-  const start = functionsIndex.indexOf('async function requireOwnedDryRun(');
-  // The block ends with the discard callable; whatever the file places after it
-  // is not part of the dry run.
-  const discard = functionsIndex.indexOf('exports.discardChallengeDryRun = onCall', start);
-  const end = functionsIndex.indexOf('\n});', discard) + '\n});'.length;
-  assert.ok(start > 0 && discard > start && end > discard, 'the dry-run block must be locatable');
-  const block = functionsIndex.slice(start, end);
+  // The block, by name: the owner check and the four dry-run callables, each
+  // whole. A function added among them is a change to this claim, so it fails
+  // here until it is named.
+  const dryRun = topLevelDeclarationsBetween(functionsIndex, 'function requireOwnedDryRun', 'exports.discardChallengeDryRun');
+  assert.deepEqual(dryRun.map(({ name }) => name), [
+    'function requireOwnedDryRun',
+    'exports.createChallengeDryRun',
+    'exports.swapChallengeDryRunRound',
+    'exports.gradeChallengeDryRunResponse',
+    'exports.discardChallengeDryRun',
+  ], 'the dry-run block');
+  const block = dryRun.map(({ text }) => text).join('\n');
 
   for (const forbidden of [
     'LIVE_CHALLENGE_ROOMS',
@@ -159,12 +164,16 @@ test('the dry-run callables write nothing but the dry-run document', () => {
 
   // Choosing and swapping questions is delegated to the question planners a
   // real room uses too. They may read the bank; they must never write.
-  const plannersStart = functionsIndex.indexOf('const LIVE_CHALLENGE_QUESTION_PLANNERS');
-  const plannersEnd = functionsIndex.indexOf('function liveChallengeQuestionPlanner(', plannersStart);
-  assert.ok(plannersStart > 0 && plannersEnd > plannersStart, 'the question planners must be locatable');
+  // The planners, by name (the shared one, the three rush planners, the line
+  // graph planner with its helpers, and the generated-question table).
+  const plannerDeclarations = topLevelDeclarationsBetween(functionsIndex, 'LIVE_CHALLENGE_QUESTION_PLANNERS', 'GENERATED_QUESTION_PLANNERS');
+  assert.deepEqual(plannerDeclarations.map(({ name }) => name), [
+    'LIVE_CHALLENGE_QUESTION_PLANNERS', 'GRAPH_FEATURE_RUSH_PLANNER', 'INEQUALITY_RUSH_PLANNER', 'SYSTEMS_RUSH_PLANNER',
+    'lineGraphRoundPrompt', 'lineGraphSharesRounds', 'sharedLineItem', 'LINE_GRAPH_PLANNER', 'GENERATED_QUESTION_PLANNERS',
+  ], 'the question planners');
   assert.match(block, /liveChallengeQuestionPlanner\(mode\)\.plan\(/, 'create plans through the shared planner');
   assert.match(block, /liveChallengeQuestionPlanner\(mode\)\.swap\(/, 'swap draws through the shared planner');
-  const planners = functionsIndex.slice(plannersStart, plannersEnd);
+  const planners = plannerDeclarations.map(({ text }) => text).join('\n');
   assert.deepEqual(planners.match(/\.(set|update|add|create|delete)\(/g) || [], [], 'the question planners only read');
 });
 
