@@ -217,31 +217,31 @@ A set without a merge replaces the whole stored record; with stamping on it give
 | authoringFunctions.js:1717 | new id | `assignmentVersionEvents/{auto}` | .doc() auto id |
 | authoringFunctions.js:2085 | listed, named | `assignmentDeletionLog/{assignmentId}` | deleted assignment id |
 | classroomFunctions.js:405 | new id | `oauthStates/{state}` | crypto.randomBytes(16) hex |
-| gradingFunctions.js:366 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
-| gradingFunctions.js:391 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
-| gradingFunctions.js:704 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
-| gradingFunctions.js:751 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
-| gradingFunctions.js:853 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
-| gradingFunctions.js:917 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
-| gradingFunctions.js:940 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
-| gradingFunctions.js:958 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
-| gradingFunctions.js:1341 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/misconceptionEvidence/{eventKey}` | kind/student/assignment/section/opportunity/item/fingerprint key |
-| gradingFunctions.js:1541 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2107 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2234 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2248 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2252 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2467 | handed in (`overrideSnap`) | `studentAssignmentOverrides/{studentId+assignmentId}` | studentId + assignmentId |
-| gradingFunctions.js:2468 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{assignmentId}__r{revision}` | assignmentId + next revision from stored override |
-| gradingFunctions.js:2471 | new id | `grades/{studentId}/attendanceExtensionGrants/{autoId}` | .doc() auto id |
-| gradingFunctions.js:2640 | handed in (`previousSnapshot`) | `studentDevicePersistenceReports/{studentId}__{deviceId}` | studentId + deviceId |
-| gradingFunctions.js:2929 | listed, named | `studentPersistenceResolutions/{studentId+assignmentId}` | studentId + assignmentId |
-| gradingFunctions.js:3840 | handed in (`existing`) | `gradeTransferSnapshots/{transferId}` | client-supplied transferId |
-| gradingFunctions.js:4060 | listed, bulk; read outside the transaction that writes | `teamsSyncTargets/{classId}~{hash(classId/key)}` | classId + target key |
-| gradingFunctions.js:4151 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/mirror/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
-| gradingFunctions.js:4173 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/gradebook/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
-| gradingFunctions.js:4483 | listed, named | `teamsSyncLedger/{classId}~{hash(classId/key)}` | classId + ledger key |
-| gradingFunctions.js:4812 | under `teamsSyncClasses/{classId}`; parent held: outside-transaction | `teamsSyncClasses/{classId}/reportCard/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| gradingFunctions.js:367 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
+| gradingFunctions.js:392 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
+| gradingFunctions.js:705 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:752 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:854 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:918 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/responseInspectionEvidence/{assignmentId}__q{index}` | assignmentId + questionIndex |
+| gradingFunctions.js:941 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/evidenceEvents/{eventKey}` | stable hash of student/assignment/question/variant + attempt number |
+| gradingFunctions.js:959 | handed in (`receiptSnapshot`) | `studentSubmissionReceipts/{studentId}__{actionId}` | studentId + client actionId |
+| gradingFunctions.js:1342 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/misconceptionEvidence/{eventKey}` | kind/student/assignment/section/opportunity/item/fingerprint key |
+| gradingFunctions.js:1542 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2108 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2235 | new id | `grades/{studentId}/gradeOverrideAudits/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2249 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2253 | new id | `studentSupportEvents/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2468 | handed in (`overrideSnap`) | `studentAssignmentOverrides/{studentId+assignmentId}` | studentId + assignmentId |
+| gradingFunctions.js:2469 | under `grades/{studentId}`; parent held: same-transaction | `grades/{studentId}/assignmentOverrideEvents/{assignmentId}__r{revision}` | assignmentId + next revision from stored override |
+| gradingFunctions.js:2472 | new id | `grades/{studentId}/attendanceExtensionGrants/{autoId}` | .doc() auto id |
+| gradingFunctions.js:2641 | handed in (`previousSnapshot`) | `studentDevicePersistenceReports/{studentId}__{deviceId}` | studentId + deviceId |
+| gradingFunctions.js:2930 | listed, named | `studentPersistenceResolutions/{studentId+assignmentId}` | studentId + assignmentId |
+| gradingFunctions.js:3841 | handed in (`existing`) | `gradeTransferSnapshots/{transferId}` | client-supplied transferId |
+| gradingFunctions.js:4061 | listed, bulk; read outside the transaction that writes | `teamsSyncTargets/{classId}~{hash(classId/key)}` | classId + target key |
+| gradingFunctions.js:4152 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/mirror/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| gradingFunctions.js:4174 | under `teamsSyncClasses/{classId}`; parent held: caller-only | `teamsSyncClasses/{classId}/gradebook/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
+| gradingFunctions.js:4484 | listed, named | `teamsSyncLedger/{classId}~{hash(classId/key)}` | classId + ledger key |
+| gradingFunctions.js:4813 | under `teamsSyncClasses/{classId}`; parent held: outside-transaction | `teamsSyncClasses/{classId}/reportCard/{classId}~{hash(classId/sectionRef)}` | classId + sectionRef |
 | lib/assignmentKeyShadow.js:164 | listed, noCaller; field-masked read: transaction.getAll(keysRef, { fieldMask: VERSION_FIELDS }) omits district | `assignmentKeys/{assignmentId}` | assignment id |
 | lib/auth.js:185 | handed in (`snapshot`) | `authThrottle/{key}` | throttle key (student id) |
 | lib/classRewardStore.js:133 | handed in (`catalogSnap`) | `classRewardCatalogs/{classId}` | class id |
