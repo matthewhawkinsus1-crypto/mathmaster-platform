@@ -96,6 +96,12 @@ Continued by a successor session (2026-12-10).
     - the record district read from `before` first, or from `after` only;
     - the wrapper refusing an unknown district.
 
+    **The standing check on this head (0e181f69c, the spine merged): one finding, a checker false positive, with the audit lane.**
+    - The finding: `tests/platform/persistenceV3.test.mjs:489`, includes `'syncGradeToClassroom'`.
+    - Why it is false: that search runs over the client sources (`src/`) and passes when the name is absent there, since the function is a trigger, not browser-callable. Wrapping changes nothing for it. The checker sees the quoted name in its backend text at `functions/shared/districtConnectorCatalog.mjs:286`.
+    - The lead's ruling (2026-12-11): the test is not bent, and a false positive does not go into the baseline. The audit lane teaches the checker, and classroom is not merged onto the spine until the check exits 0.
+    - Otherwise, 46 of the 75 baseline findings are gone, leaving 29. The audit lane writes the baseline.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
