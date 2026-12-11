@@ -394,3 +394,20 @@ scenario match needs a person to look (not done).
 Gates on `7fac7cd9` (every `run:` step of full-platform-suite.yml, 47 steps with the spine's three new ones, CI's
 install): all 47 exit 0. Shards 20,782 tests, 20,779 pass, 0 fail, 3 skipped; challenge-finish 643 of 643 (the spine's
 clock fix); first-load budget within baseline; theme-colours audit, lint, both builds pass.
+
+## 2026-12-11: the phone fix for the older graph picture (owner's yes, 12:28 UTC)
+
+One commit (`src/GraphDisplay.jsx` and a new test, `tests/platform/graphNumbersOverLines.test.mjs`). The test fails on
+the code before, without the edge, and with the numbers drawn over the points. The axis numbers are drawn after
+every plotted line, curve and segment, under points and endpoints, with fix A's edge. Proof (before and after, all 47
+question types, laptop and phone):
+- Shapes, number boxes and click targets: identical on 45 of 45 graphs.
+- Text-hidden pictures: identical on 44 of 45. Graph story on a phone differs on 19 pixels of the arrowhead's smoothed
+  edge, each by at most 18 of 765, the same on every run.
+- Numbers with a line touching their digits: Multiple answers 14 to 0, older Graphing 19 to 0, Graph story 10 to 0.
+  The other three types the picture draws are 0 to 0, apart from the axis letter "y" on Graph and scenario match,
+  which is unchanged and still waits for a person's look.
+- First-load content identical with names masked (sizes −1, −20, −28 bytes).
+- Theme-colours audit passes.
+
+Page: `docs/accessibility/owner-review-2026-12-11-phone-fix/index.md`.
