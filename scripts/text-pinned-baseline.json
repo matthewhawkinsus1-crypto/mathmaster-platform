@@ -1,8 +1,6 @@
 {
   "about": "Findings of scripts/check-text-pinned-tests.mjs that are known and not yet fixed. May only go down.",
   "findings": [
-    "swallow tests/platform/adminAuthority.test.mjs listClassroomStudents",
-    "swallow tests/platform/algebraStepCreditAndRuntimeFixes.test.mjs retryClassroomGradeSync",
     "swallow tests/platform/assignmentAiStudentDataBoundary.test.mjs repairAssignmentQuestionWithAI",
     "swallow tests/platform/assignmentContentUpgradeServer.test.mjs commitAssignmentContentUpgrade",
     "swallow tests/platform/assignmentContentUpgradeServer.test.mjs contentUpgradeAlreadyCurrent",
@@ -10,9 +8,6 @@
     "swallow tests/platform/assignmentContentUpgradeServer.test.mjs contentUpgradeGradeQueries",
     "swallow tests/platform/assignmentIntegratedAiWiring.test.mjs repairAssignmentQuestionWithAI",
     "swallow tests/platform/ccmrSessionRuntimeWiring.test.mjs initializeStarterPathQuestionBank",
-    "swallow tests/platform/classroomDeletedAssignmentRepair.test.mjs publishOneCourse",
-    "swallow tests/platform/classroomDeletedAssignmentRepair.test.mjs repairClassroomAssignmentPublications",
-    "swallow tests/platform/classroomProgressGradePassback.test.mjs patchGrade",
     "swallow tests/platform/firstLoadTeacherWorkspace.test.mjs openQuestionEditor",
     "swallow tests/platform/graphOutcomePolicy.test.mjs checkedGraphReference",
     "swallow tests/platform/latePassSteps.test.mjs getClassTeamsOutlook",
