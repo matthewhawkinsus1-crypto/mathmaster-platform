@@ -1037,22 +1037,11 @@ export default function CoordinatePlane({
 
         <text x={width - pad + 6} y={axisY + 4} fontSize={svgFont(13)} fontWeight="700" style={{ fill: 'var(--mm-graph-label)' }}>{axisNames?.x || 'x'}</text>
         <text x={axisX - 4} y={pad - 10} fontSize={svgFont(13)} fontWeight="700" style={{ fill: 'var(--mm-graph-label)' }} textAnchor="middle">{axisNames?.y || 'y'}</text>
-        {/* Ends left of the y axis and sits below the x axis at any text size (TOOL-11). */}
-        {/* Where it goes depends on the numbers beside it: on a phone the "-1"
-            under the axis was drawn through it (PH02, planeTextScale.js). */}
-        {originVisible && originSpot && !originUnderLabel ? <text x={originSpot.x} y={originSpot.y} textAnchor={originSpot.anchor} fontSize={svgFont(10)} style={{ fill: 'var(--mm-graph-axis)' }}>0</text> : null}
-
         {xTicks.filter((x) => x !== 0).map((x) => (
-          <g key={`tx${x}`}>
-            <line x1={sx(x)} x2={sx(x)} y1={axisY - 4} y2={axisY + 4} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
-            <text x={sx(x)} y={axisY + baselineBelowAxis(svgFont(11), 17, 6)} textAnchor="middle" fontSize={svgFont(11)} style={{ fill: 'var(--mm-graph-label)' }}>{tidy(x)}</text>
-          </g>
+          <line key={`tx${x}`} x1={sx(x)} x2={sx(x)} y1={axisY - 4} y2={axisY + 4} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
         ))}
         {yTicks.filter((y) => y !== 0).map((y) => (
-          <g key={`ty${y}`}>
-            <line x1={axisX - 4} x2={axisX + 4} y1={sy(y)} y2={sy(y)} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
-            <text x={axisX - 9} y={sy(y) + 4} textAnchor="end" fontSize={svgFont(11)} style={{ fill: 'var(--mm-graph-label)' }}>{tidy(y)}</text>
-          </g>
+          <line key={`ty${y}`} x1={axisX - 4} x2={axisX + 4} y1={sy(y)} y2={sy(y)} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
         ))}
 
         <g clipPath={plotClip}>
@@ -1101,6 +1090,20 @@ export default function CoordinatePlane({
           );
         })}
         </g>
+
+        {/* The axes' numbers, after the curves and lines and under the points: a curve
+            passing a number stops at its edge (the board's colour, as a point's label)
+            instead of being drawn through it (WCAG 1.4.3, 2026-12-11). Same places as before. */}
+        {/* Ends left of the y axis and sits below the x axis at any text size (TOOL-11). */}
+        {/* Where it goes depends on the numbers beside it: on a phone the "-1"
+            under the axis was drawn through it (PH02, planeTextScale.js). */}
+        {originVisible && originSpot && !originUnderLabel ? <text x={originSpot.x} y={originSpot.y} textAnchor={originSpot.anchor} fontSize={svgFont(10)} style={{ ...POINT_LABEL_STYLE, fill: 'var(--mm-graph-axis)' }}>0</text> : null}
+        {xTicks.filter((x) => x !== 0).map((x) => (
+          <text key={`nx${x}`} x={sx(x)} y={axisY + baselineBelowAxis(svgFont(11), 17, 6)} textAnchor="middle" fontSize={svgFont(11)} style={POINT_LABEL_STYLE}>{tidy(x)}</text>
+        ))}
+        {yTicks.filter((y) => y !== 0).map((y) => (
+          <text key={`ny${y}`} x={axisX - 9} y={sy(y) + 4} textAnchor="end" fontSize={svgFont(11)} style={POINT_LABEL_STYLE}>{tidy(y)}</text>
+        ))}
 
         {/* Preview crosshair: the student sees exactly where the click lands
             before committing to it. */}

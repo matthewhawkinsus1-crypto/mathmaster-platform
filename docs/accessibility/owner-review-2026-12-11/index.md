@@ -1,6 +1,10 @@
 # Student screens: what still falls short, and what to do about it (11 December 2026)
 
-**Nothing on this page has changed in MathMaster.** One change below is built and tested and waits for your yes; the
+**Update, 11 December 2026:** you said yes to item 1 (04:39 UTC) and it is made on the accessibility work branch; you
+approved item 2's listing, and later its fixes A, B and C (12:28 UTC, see
+[the graph fixes page](../owner-review-2026-12-11-graphs/index.md)). The rest of this page is kept as it was when you decided.
+
+*As written before your decision:* **Nothing on this page has changed in MathMaster.** One change below is built and tested and waits for your yes; the
 others are findings with a recommendation. Each is numbered so you can answer each one on its own.
 
 The pictures come from the test copy of MathMaster. No real student or teacher appears in them.
@@ -101,7 +105,8 @@ to 1. The low figure came from a shading elsewhere in the card that the words do
   controls, 4.1.3 announcements) are about other things and are not touched by this page; most need a person with a
   screen reader to settle.
 
-## For the engineer who applies a yes
+## For the engineer: what was applied
 
-Item 1 is one commit, prepared on 2026-12-11 and kept as a patch here (`prepared-fixes/0001-*.patch`), because it was
-not to be pushed. It changes `src/LoginScreen.css` only (four values). Gates on it (local branch `local/student-prepared`, 9bf9dcfc, on 947da944): lint, both builds and the first-load budget pass; 20,596 platform tests, 20,593 pass, 0 fail, 3 skipped. The patch applies with `git am` on 947da944.
+The owner approved item 1 on 2026-12-11 at 04:39 UTC. It is applied on the lane branch as `6a42aaa5`, and `4c72f240` later
+replaced its white colour literals with `inherit` (same computed colours). It was one commit, prepared on 2026-12-11, and is
+kept as a patch here (`prepared-fixes/0001-APPROVED-AND-APPLIED-*.patch`). It changes `src/LoginScreen.css` only (four values). Gates on it (local branch `local/student-prepared`, 9bf9dcfc, on 947da944): lint, both builds and the first-load budget pass; 20,596 platform tests, 20,593 pass, 0 fail, 3 skipped. The patch applies with `git am` on 947da944.
