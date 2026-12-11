@@ -393,6 +393,41 @@ Continued by a successor session (2026-12-10).
     - **Mutations, each red:** job 1's filter removed; job 2's match walk unscoped; job 2's room walk unscoped. Both jobs' `shipped` and `twoDistricts` rows are unmoved.
     - **For the release ledger, indexes so far:** none.
 
+35. **Every scoped walk is built** (one job per commit, worst crossing first, on `scopeJobWalks`, off). With the switch off, every walk, lease and cursor is today's: the suite's `shipped` and `twoDistricts` rows did not move, except where noted below. With it on, every job's `scoped` row holds: no pass reads, writes or wrongly stamps the other district, and each pass does its own district's work. `NOT_YET_SCOPED` is now empty.
+
+    | # | Job | Scoped (switch on) | Index for the release ledger |
+    | --- | --- | --- | --- |
+    | 1 | `queueClassroomGradeCheckpoints` | link scan `["district", pass]`; links' fields, assignments' mask, audience read name `district` | none expected (equalities, document-id order): **confirm on a real project** |
+    | 2 | `retryLiveChallengeAchievementJobs` | match effects, achievement jobs, recovery rooms each `where district`; neither pass fails now | none (equalities, `in`) |
+    | 3 | `submitDisciplineFormsOnSchedule` | the scheduled run hands its district to the batch; sending and pending walks `where district`; students' mask names it; a teacher's Send now unchanged | none (equalities) |
+    | 4 | `publishWeeklyPathGrades` | enabled-classes walk `where district`; Classroom called for its own class only (2 calls a pass, was 4) | none (equalities) |
+    | 5 | `publishTeamsSyncTargetsOnSchedule` | linked-classes walk `where district`; roster read names it | none (single field) |
+    | 6 | `finalizeStudentResponseCheckpoints` | due and unhinted walks start from `where district` | **`studentResponseCheckpoints (district, status, candidateFinalizeAt)`** |
+    | 7 | `drainClassroomPushQueue` | due-push walk `where district`; **lease per district** (`classroomPushQueueState/drain-{district}`, the current district keeps `drain`); publications' read names it | **`classroomPushQueue (district, notBefore)`** |
+    | 8 | `finalizeAbandonedSecureExams` | due walk and old-session sweep `where district`; **sweep cursor per district** (`…Deadlines-{district}`, the current district keeps today's) | **`examSessions (district, autoFinalizeAt)`**; the sweep expected none: **confirm** |
+    | 9 | `closeOverdueLiveChallengeRounds` | due-game walk `where district`, selecting it | **`liveChallengePrivate (district, serverSweepDueAt)`** |
+    | 10 | `expireStaleStudentPresence` | `where district` | **`presence (district, updatedAt)`** |
+    | 11 | `deleteExpiredStudentSpotlightFrames` | `where district` | **`liveSpotlightFrames (district, expiresAt)`** |
+    | 12 | `expireAskTeacherQuestions` | `where district` | **`askTeacherQuestions (district, updatedAt)`** |
+    | 13 | `queueClassroomSectionGradeCheckpoints` | as 1 (not measured: no section work in the suite's world) | as 1 |
+    | — | `prunePlatformHealth` | runs once, as the current district, whatever the districts (platform records) | — |
+
+    **All indexes are ascending and all are in `firestore.indexes.json`:** six new composites. They are harmless unused and deploy with a release. Three walks are expected to need none and must be confirmed on a real project before the switch goes on (1, 13, and 8's sweep).
+
+    **Changes to pinned rows, with the reason:**
+    - `closeOverdueLiveChallengeRounds`: the suite now stamps `liveChallengePrivate` as the platform's writers do (the fixture wrote no district). So the guard sees the shipped and two-district B pass read the other district's private record too: a truer measure, not a behaviour change.
+    - `prunePlatformHealth`: one pass, where it had two.
+
+    **Text pins that named the old query text** now name the exact scoped form, each still requiring the original:
+    - `classroomProgressGradePassback` (the link scan);
+    - `disciplineCallables` (the scheduled call);
+    - `secureExamAutoFinalize` (the scheduler's call);
+    - `liveChallengeServerSweep` (the sweep's selection).
+
+    **The helper** is `functions/lib/jobWalkScope.js`, with its own test, and named in `WRAPPING_MODULES`.
+
+    **Mutations, each red:** every job's filter removed (1 to 12); the drain lease shared; the exam cursor shared (red only once the suite pinned each district's own singletons: no old session in the world to cross on); prune per district.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
