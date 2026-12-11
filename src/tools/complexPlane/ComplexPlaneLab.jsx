@@ -33,7 +33,9 @@ const hintProps = (onAction, hints) => ({ hints, onHintUsed: () => onAction?.('H
 // blue and purple (its primary and accent: 7.9:1 and 6.7:1), arrows and points with them so each still matches its
 // readout. The owner's yes, 2026-12-10. The light theme keeps its colours. Plain colours, chosen here, because the plane
 // sets them as SVG attributes.
-export const DARK_PLANE_COLORS = Object.freeze({ '#1a73e8': '#8ab4f8', '#8a3ffc': '#c58af9' });
+// The red and green two modes add for a second value and a result (3.5:1 and 2.8:1 on the dark surface) take the theme's
+// own danger and success (7.0:1 and 6.9:1) the same way, on the owner's yes (owner-review-2026-12-10, item 9).
+export const DARK_PLANE_COLORS = Object.freeze({ '#1a73e8': '#8ab4f8', '#8a3ffc': '#c58af9', '#d93025': '#f28b82', '#137333': '#5bb974' });
 export const planeColor = (color, theme) => (theme === 'dark' && DARK_PLANE_COLORS[color]) || color;
 // The page's theme, followed as it changes: theme/mathMasterTheme.js installMathMasterTheme sets data-theme on <html>.
 // Read here, not through that module, which would bring one more of its functions into the first load.

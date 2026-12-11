@@ -30,7 +30,7 @@
 | **Cloud Run functions** (the server code; formerly Cloud Functions, second generation, which the code uses: `firebase-functions/v2`) | 267 functions: 242 called from the browser, 14 on a timer, 8 woken by a database change, 3 web addresses. Billed per call and per second of memory and processor time. None is kept running when idle (no minimum instances is set anywhere in `functions/`). | Services "Cloud Run" and "Cloud Run functions"; also "Cloud Build" and "Artifact Registry" for each release | cloud.google.com/run/pricing (the page cloud.google.com/functions/pricing points there for this generation) |
 | **Cloud Scheduler** | The 14 timed jobs (section 2.4). | Service "Cloud Scheduler" | cloud.google.com/scheduler/pricing |
 | **Firebase Hosting** | The web app's files, downloaded by every browser. Billed by storage and data sent. | Firebase "Hosting" | firebase.google.com/pricing |
-| **Firebase Authentication** | Every sign-in: Google sign-in for teachers and students, and the ID-and-PIN sign-in, which creates a Firebase sign-in account through a custom token (`functions/functionsCommon.js:602`). | Firebase "Authentication" (or "Identity Platform" if it was upgraded) | firebase.google.com/pricing |
+| **Firebase Authentication** | Every sign-in: Google sign-in for teachers and students, and the ID-and-PIN sign-in, which creates a Firebase sign-in account through a custom token (`functions/functionsCommon.js:603`). | Firebase "Authentication" (or "Identity Platform" if it was upgraded) | firebase.google.com/pricing |
 | **Cloud Storage** | One use only: the lesson-notes PDF a teacher attaches in Google Classroom (`storeLessonNotesPdf`, `functions/classroomFunctions.js:1080`; up to 8 MiB each, `:1109`). Nothing deletes these files. | Service "Cloud Storage" | cloud.google.com/storage/pricing |
 | **Secret Manager** | Five secrets, read when a function that needs one starts (`functions/lib/config.js:3-7`). | Service "Secret Manager" | cloud.google.com/secret-manager/pricing |
 | **Cloud Logging** | Server logs. | Service "Cloud Logging" | cloud.google.com/stackdriver/pricing |
@@ -59,9 +59,9 @@ These are counts of what the program does, with where it does it. They are not m
 
 ### 2.3 One graded answer
 
-One answer goes to one function, `ingestStudentSubmissions` (`functions/gradingFunctions.js:1048`), one call per answer (`src/services/submissionIngestionService.js:95-96`). It writes **3 to 6 records** in one transaction (`functions/gradingFunctions.js:587-997`): the grade record, a receipt, an evidence event, and sometimes a response record, a checkpoint and a detail record. Around it: up to two status reports (`src/platform/persistence/deviceReportCoordinator.js:59-71`) and the activity write above.
+One answer goes to one function, `ingestStudentSubmissions` (`functions/gradingFunctions.js:1049`), one call per answer (`src/services/submissionIngestionService.js:95-96`). It writes **3 to 6 records** in one transaction (`functions/gradingFunctions.js:588-998`): the grade record, a receipt, an evidence event, and sometimes a response record, a checkpoint and a detail record. Around it: up to two status reports (`src/platform/persistence/deviceReportCoordinator.js:59-71`) and the activity write above.
 
-Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3409`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
+Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3410`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
 
 ### 2.4 Things that run on a timer, whatever the use
 
@@ -69,28 +69,28 @@ Fourteen scheduled jobs. Each run is one function run and usually a few database
 
 | Job | How often | Where |
 | --- | --- | --- |
-| `finalizeStudentResponseCheckpoints` | every minute | `functions/gradingFunctions.js:408` |
-| `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3284` |
+| `finalizeStudentResponseCheckpoints` | every minute | `functions/gradingFunctions.js:409` |
+| `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3285` |
 | `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1535` |
 | `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4025` |
 | `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1402` |
 | `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:143` |
 | `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:183` |
-| `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1251` |
-| `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:441` |
-| `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4923` |
-| `publishTeamsSyncTargetsOnSchedule` | every 30 minutes, 06:00 to 22:00 Central | `functions/gradingFunctions.js:4117` |
-| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1772` |
+| `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1252` |
+| `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:442` |
+| `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4924` |
+| `publishTeamsSyncTargetsOnSchedule` | every 30 minutes, 06:00 to 22:00 Central | `functions/gradingFunctions.js:4118` |
+| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1773` |
 | `prunePlatformHealth` | daily, 03:41 Central | `functions/platformFunctions.js:66` |
-| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1805` |
+| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1806` |
 
 In a 30-day month: the three every-minute jobs run 3 × 60 × 24 × 30 = 129,600 times; the five every-5-minute jobs 5 × 12 × 24 × 30 = 43,200 times; the others about 6,000 together. **Total: about 179,000 scheduled runs a month**, most of which find nothing to do. These jobs run once for the whole platform, not once per district, so with more districts they become a smaller share of each district's cost.
 
 ### 2.5 AI
 
-- At most **50 AI builds per teacher per day**, across both providers together, at least 12 seconds apart (`functions/authoringFunctions.js:99-101`; the Honors path shares the same count, `functions/entry.js:216-243`).
+- At most **50 AI builds per teacher per day**, across both providers together, at least 12 seconds apart (`functions/authoringFunctions.js:100-102`; the Honors path shares the same count, `functions/entry.js:216-243`).
 - Each answer from the AI is capped at 30,000 output tokens (`functions/lib/assignmentAi.js:9`; `functions/lib/geminiAssignmentAi.js:54`), and each request at 240,000 characters (`functions/lib/assignmentAi.js:8`).
-- Each call writes one audit record with its size (`functions/authoringFunctions.js:290`), so the platform's own records can show how many AI calls a month there were.
+- Each call writes one audit record with its size (`functions/authoringFunctions.js:291`), so the platform's own records can show how many AI calls a month there were.
 
 ## 3. One month's real cost, read from the consoles
 
