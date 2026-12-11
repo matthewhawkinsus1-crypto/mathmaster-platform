@@ -1,8 +1,9 @@
 // "No advertising, no tracking code" (docs/commercial/2026-12-11-site-claims-ledger.md,
 // PRIVACY): no analytics, advertising or session-recording code is loaded by the
 // app, its pages, its functions or its browser extensions, and none is a dependency.
-// The Firebase web config still carries an Analytics measurement id; it is inert
-// only while nothing imports firebase/analytics, which is what this pins.
+// The Firebase web config carries no Analytics measurement id either (it was
+// removed on 2026-12-11, unused): a measurement id is tracking configuration
+// waiting for a script, so one coming back fails here.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ export const TRACKING = [
   /['"]firebase\/(?:analytics|performance)['"]/,
   /\bgetAnalytics\s*\(|\bgetPerformance\s*\(/,
   /\bgtag\s*\(|googletagmanager\.com|google-analytics\.com|doubleclick\.net|googlesyndication\.com/,
+  /\bmeasurementId\b|['"`]G-[A-Z0-9]{8,12}['"`]/,
   /['"]@sentry\/|logrocket|hotjar|mixpanel|posthog|amplitude|fullstory|segment\.(?:io|com)|clarity\.ms|connect\.facebook\.net/i,
 ];
 
@@ -38,7 +40,9 @@ test('what counts as tracking code', () => {
   assert.equal(trackingIn('<script async src="https://www.googletagmanager.com/gtag/js?id=G-X"></script>').length, 1);
   assert.equal(trackingIn("import * as Sentry from '@sentry/react';").length, 1);
   assert.deepEqual(trackingIn("import { getFirestore } from 'firebase/firestore';"), []);
-  assert.deepEqual(trackingIn("const config = { measurementId: 'G-X' };"), [], 'an inert config value is not tracking');
+  assert.equal(trackingIn("const config = { appId: '1:2:web:3', measurementId: 'G-3Y2XFPJB9Z' };").length, 1, 'an Analytics measurement id is tracking configuration');
+  assert.equal(trackingIn("gtag('config', 'G-ABCDEF1234');").length, 2);
+  assert.deepEqual(trackingIn("const config = { appId: '1:769892730653:web:1d5a85', storageBucket: 'x.firebasestorage.app' };"), [], 'the rest of the Firebase config is not tracking');
 });
 
 test('no shipped file loads analytics, advertising or session-recording code', () => {
