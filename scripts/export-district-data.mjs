@@ -22,7 +22,7 @@
  * What the files are and what they do not hold: docs/commercial/data-export-and-deletion.md
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { exportDistrictData } from './lib/districtExport.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -34,6 +34,9 @@ const district = args.values['--district'] ?? '';
 const project = args.values['--project'] ?? '';
 const outDir = args.values['--out'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!district) problems.push('--district <id> is needed, typed out: the export is of ONE district.');
 if (execute && !project) problems.push('--execute needs --project <project-id>, typed out.');
 if (execute && !outDir) problems.push('--execute needs --out <new-directory>, typed out.');
@@ -45,13 +48,13 @@ if (problems.length) {
 
 try {
   const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
-  if (opened.emulator) console.log(`Using the Firestore EMULATOR at ${opened.emulator}, not a real project.`);
   const result = await exportDistrictData({
     db: opened.db, district, project, outDir, execute,
     assumeSingleDistrict: args.flags.has('--assume-single-district'),
     currentDistrictId: resolveDistrictProfile().id,
     operator: [args.values['--operator'], machineUser()].filter(Boolean).join(' / '),
     tool: toolVersion('scripts/export-district-data.mjs'),
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
   });
   if (!result.executed) {
     const { plan } = result;

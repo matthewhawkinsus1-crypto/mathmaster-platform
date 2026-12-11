@@ -98,6 +98,11 @@ test('a run is read only with its report, and only when the list is the one the 
   refusedWith(noList, /list .* is missing/);
   refusedWith(runDirectory(['not json']), /Line 1 of the list cannot be read/);
   refusedWith(runDirectory([{ path: 'classes/a', stampedAt: 'yesterday' }]), /Line 1/);
+  // Finding 13: only <collection>/<id> of the run's own collection; nothing deeper, nothing else, no way up.
+  for (const bad of ['grades/a', 'classes', 'classes/a/sub/b', '/classes/a', 'classes/..', 'classes/.', '../classes/a', 'classes/a/', 'districts/x']) {
+    refusedWith(runDirectory([{ path: bad, stampedAt: '1.000000000' }]), /Line 1 of the list cannot be read/);
+  }
+  assert.deepEqual(readRunForUndo(runDirectory([{ path: 'classes/teacher@example.test', stampedAt: '1.000000000' }])).stamped.map((entry) => entry.path), ['classes/teacher@example.test'], 'an id may be an email');
 });
 
 test('the run\'s project, district and collection must be typed; removing needs stamping off and every part typed', () => {

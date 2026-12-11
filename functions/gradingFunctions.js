@@ -711,7 +711,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: decision.disposition,
@@ -758,7 +758,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-        }));
+        }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
           disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
@@ -860,7 +860,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
@@ -971,7 +971,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: receiptSnapshot }));
 
     return {
       actionId: envelope.actionId,
@@ -1538,7 +1538,8 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), stamp(gradeRef.collection("gradeOverrideAudits").doc(), {
+      const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
+      transaction.set(auditRef, stamp(auditRef, {
         scope: "sectionRecovery",
         sectionRole: section,
         assignmentId,
@@ -2464,10 +2465,11 @@ exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStuden
       nowMs: grantedAtMs,
       storageMode,
     });
-    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnap }));
     transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(grantsRef.doc(), stamp(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() }));
+    const grantRef = grantsRef.doc();
+    transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
@@ -2663,7 +2665,7 @@ exports.reportStudentDeviceQueue = onCall(withCallerDistrict("reportStudentDevic
       // Tuesday".
       firstReportedAt: previousData.firstReportedAt || FieldValue.serverTimestamp(),
       reportedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: previousSnapshot }));
     return {
       applied: true,
       reason: null,
@@ -3836,7 +3838,7 @@ exports.persistGradeTransferSnapshot = onCall(withCallerDistrict("persistGradeTr
       }
       return;
     }
-    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }));
+    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }, { stored: existing }));
   });
   return { transferId };
 }));
@@ -4058,7 +4060,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const writes = [
     ...changed.map((target) => (batch) => batch.set(
       db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)),
-      stamp("teamsSyncTargets", { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
+      stamp(db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)), { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
     )),
     ...removed.map((entry) => (batch) => batch.delete(entry.ref)),
     (batch) => batch.set(classRef, stamp(classRef, {
@@ -4479,7 +4481,7 @@ exports.teamsSyncStep = onCall(withCallerDistrict("teamsSyncStep", async (reques
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
-    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp("teamsSyncLedger", {
+    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
       classId: authority.classId, key, entry: teamsSyncPlain(result.ledger[key]), updatedAt: FieldValue.serverTimestamp(),
     })));
     transaction.set(classRef, stamp(classRef, {

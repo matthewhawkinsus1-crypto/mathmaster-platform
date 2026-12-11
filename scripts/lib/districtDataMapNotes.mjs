@@ -997,6 +997,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'firestore.rules, functions/shared/rewardGrants.mjs',
     confirmed: true,
   },
+  schools: {
+    holds: 'The district\'s schools: each one\'s name, short name, the state\'s campus number and the grades it serves. No people.',
+    keyedBy: 'platform-made id (sch- and 12 letters and digits); the state\'s campus number is a field, never the key',
+    studentData: [],
+    other: '',
+    readFrom: 'firestore.rules',
+    confirmed: true,
+  },
   secureTestManifests: {
     holds: 'The private blueprint of one secure test (question families and issuance settings). Only read by current server code.',
     keyedBy: 'manifest id',

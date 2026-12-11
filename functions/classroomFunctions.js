@@ -7,6 +7,8 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
+const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
@@ -402,7 +404,7 @@ exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDis
   const db = getFirestore();
   const state = crypto.randomBytes(16).toString("hex");
   const stamp = await districtStampFor(request.auth);
-  await db.doc(`oauthStates/${state}`).set(stamp("oauthStates", {
+  await db.doc(`oauthStates/${state}`).set(stamp(db.doc(`oauthStates/${state}`), {
     createdAt: FieldValue.serverTimestamp(),
     expiresAt: Date.now() + 10 * 60 * 1000,
     createdBy: teacherUid,
@@ -410,7 +412,7 @@ exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDis
   return { url: classroomLib().buildAuthUrl(state) };
 }));
 
-exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, res) => {
+exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, withRequestBeforeSignIn("oauthCallback", async (req, res) => {
   const { code, state, error } = req.query;
   const appBaseUrl = readStudentAppBaseUrl();
 
@@ -441,6 +443,18 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, r
     res.status(400).send("Invalid or expired OAuth state.");
     return;
   }
+  // The teacher's district: the state record's own (getGoogleAuthUrl stamped it with the teacher's
+  // district), from the record the transaction above read. With requestDistrictFromAccount on, the
+  // tokens are written in that district, and a state naming a district the platform does not have is
+  // refused here, before Google is called (the state is already used up, as any state is once read).
+  // Off, nothing is decided and nothing more is read.
+  try {
+    await settleRequestDistrictFromRecord(stateData);
+  } catch (refusal) {
+    if (!(refusal instanceof HttpsError)) throw refusal;
+    res.status(403).send(refusal.message);
+    return;
+  }
 
   try {
     const tokens = await classroomLib().exchangeCodeForTokens(String(code));
@@ -458,7 +472,7 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, r
     logger.error("OAuth token exchange failed", err);
     res.redirect(302, `${appBaseUrl}?classroomError=token_exchange_failed`);
   }
-});
+}));
 
 exports.getClassroomConnectionStatus = onCall(
   { secrets: GOOGLE_API_SECRETS },

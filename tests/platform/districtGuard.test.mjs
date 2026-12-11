@@ -278,8 +278,9 @@ test('its classify is the writers\' own rule, and its field is the district fiel
 
 // LOADED, NEVER INSTALLED. Since the first functions were wrapped
 // (functions/lib/districtRequest.js), the guard MODULE is loaded at start by
-// the wrapper, and only by it: that creates its AsyncLocalStorage and patches
-// nothing. Attaching it to the database library is installDistrictGuard, and
+// the wrappers, and only by them (since 2026-12-11 also the http function's,
+// functions/lib/districtHttpRequest.js): that creates its AsyncLocalStorage and
+// patches nothing. Attaching it to the database library is installDistrictGuard, and
 // nothing under functions/ calls it.
 const codeFilesUnder = (directory, found = []) => {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -291,7 +292,7 @@ const codeFilesUnder = (directory, found = []) => {
   return found;
 };
 
-test('LOADED, NEVER INSTALLED: only the request wrapper requires the guard, and nothing under functions/ calls installDistrictGuard', () => {
+test('LOADED, NEVER INSTALLED: only the request wrappers require the guard, and nothing under functions/ calls installDistrictGuard', () => {
   const requiring = [];
   const installing = [];
   for (const full of codeFilesUnder(path.join(repoRoot, 'functions'))) {
@@ -301,19 +302,20 @@ test('LOADED, NEVER INSTALLED: only the request wrapper requires the guard, and 
     if (/districtGuard/.test(code)) requiring.push(path.relative(repoRoot, full));
     if (/installDistrictGuard/.test(code)) installing.push(path.relative(repoRoot, full));
   }
-  assert.deepEqual(requiring, ['functions/lib/districtRequest.js'], 'the wrapper alone loads it');
+  assert.deepEqual(requiring.sort(), ['functions/lib/districtHttpRequest.js', 'functions/lib/districtRequest.js'], 'the two wrappers alone load it');
   assert.deepEqual(installing, [], 'attaching the guard is a later step, the lead\'s decision');
 });
 
-test('LOADED, NEVER INSTALLED: loading the guard and the wrapper changes nothing in the database library', () => {
+test('LOADED, NEVER INSTALLED: loading the guard and the wrappers changes nothing in the database library', () => {
   const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
   const library = functionsRequire('@google-cloud/firestore');
   const aggregate = new library.Firestore({ projectId: 'demo-not-used' }).collection('x').count().constructor;
   const classes = { Firestore: library.Firestore, Query: library.Query, Transaction: library.Transaction, WriteBatch: library.WriteBatch, AggregateQuery: aggregate };
   const methods = () => Object.fromEntries(Object.entries(classes).flatMap(([name, Class]) => Object.getOwnPropertyNames(Class.prototype).map((key) => [`${name}.${key}`, Object.getOwnPropertyDescriptor(Class.prototype, key).value ?? Object.getOwnPropertyDescriptor(Class.prototype, key).get])));
   const before = methods();
-  for (const file of ['functions/lib/districtGuard.js', 'functions/lib/districtRequest.js']) delete functionsRequire.cache[path.join(repoRoot, file)];
+  for (const file of ['functions/lib/districtGuard.js', 'functions/lib/districtRequest.js', 'functions/lib/districtHttpRequest.js']) delete functionsRequire.cache[path.join(repoRoot, file)];
   functionsRequire('./lib/districtRequest.js');
+  functionsRequire('./lib/districtHttpRequest.js');
   const after = methods();
   assert.deepEqual(Object.keys(after), Object.keys(before));
   for (const key of Object.keys(before)) assert.equal(after[key], before[key], `${key} is the library's own`);

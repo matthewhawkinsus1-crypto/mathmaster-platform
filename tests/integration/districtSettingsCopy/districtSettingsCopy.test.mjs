@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
-import { SETTINGS_COPY_REPORT_FILE } from '../../../scripts/lib/districtSettingsCopy.mjs';
+import { SETTINGS_COPY_REPORT_FILE, SETTINGS_COPY_REPORT_TEXT_FILE, WrittenButReportFailed, copySettings } from '../../../scripts/lib/districtSettingsCopy.mjs';
 import { isEmulatorOnlyProject, seedEmulator, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -199,6 +199,8 @@ test('a fingerprint from before a change is refused, with nothing written', asyn
   assert.equal(run.status, 1);
   assert.match(run.stderr, /not as the dry run read them/);
   assert.deepEqual(await everything(), before);
+  assert.equal(run.report, null, 'refused before the pending report: no report is left');
+  assert.equal(fs.existsSync(run.out), false, 'not even its directory');
 });
 
 test('a missing shared document is "no source", and its copy is never created', async () => {
@@ -224,4 +226,41 @@ test('a second district\'s record, or a project typed differently the second tim
   assert.equal(mistyped.status, 2);
   assert.match(mistyped.stderr, /--confirm-project must repeat --project exactly/);
   assert.deepEqual(await everything(), before);
+});
+
+test('the report exists before the write: a failure after the commit says WRITTEN, one before it says not written (audit finding 7)', async () => {
+  await seed();
+  const { fingerprint } = dryRun();
+  const copy = (dbToUse, outDir) => copySettings({
+    db: dbToUse, district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: fingerprint, operator: 'Test Operator', outDir,
+  });
+  const wrapping = (runTransaction) => new Proxy(db, {
+    get(target, property) {
+      if (property === 'runTransaction') return (work) => runTransaction(target, work);
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  // Before the commit: the transaction fails; nothing is written, and the report says so.
+  const before = await everything();
+  const failed = newDirectory();
+  await assert.rejects(copy(wrapping(async () => { throw new Error('the connection was lost'); }), failed), /the connection was lost/);
+  assert.deepEqual(await everything(), before, 'nothing was written');
+  const notWritten = JSON.parse(fs.readFileSync(path.join(failed, SETTINGS_COPY_REPORT_FILE), 'utf8'));
+  assert.deepEqual([notWritten.outcome, notWritten.why], ['not written', 'the connection was lost']);
+  // After the commit: the report's text file cannot be written. The copy WAS made, and the error says so.
+  const out = newDirectory();
+  let pendingSeen = null;
+  await assert.rejects(copy(wrapping(async (target, work) => {
+    pendingSeen = JSON.parse(fs.readFileSync(path.join(out, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome;
+    const answer = await target.runTransaction(work);
+    fs.writeFileSync(path.join(out, SETTINGS_COPY_REPORT_TEXT_FILE), 'in the way');
+    return answer;
+  }), out), (error) => error instanceof WrittenButReportFailed && /The copy WAS written \(10 document\(s\) copied or overwritten\)/.test(error.message));
+  assert.equal(pendingSeen, 'pending', 'the report was there, pending, before the write');
+  const after = await everything();
+  NAMES.forEach((name) => assert.deepEqual(after[copyPath(name)], before[sharedPath(name)], name));
+  const report = JSON.parse(fs.readFileSync(path.join(out, SETTINGS_COPY_REPORT_FILE), 'utf8'));
+  assert.equal(report.outcome, 'pending', 'the report still says pending, as the error says');
+  assert.equal(fs.statSync(path.join(out, SETTINGS_COPY_REPORT_FILE)).mode & 0o777, 0o600);
 });

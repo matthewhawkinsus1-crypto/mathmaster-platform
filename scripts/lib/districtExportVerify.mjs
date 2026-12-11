@@ -35,6 +35,9 @@ const filesUnder = (directory, prefix = '') => fs.readdirSync(directory, { withF
 }).sort();
 
 /** The records of one export file: [{ path, id, createTime, updateTime, data }], with each line's text. Throws on a line that is not a record. */
+/** A collection path as the export writes it: collection names (letters, digits, _ and -), joined by "/". */
+const COLLECTION_NAME = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/;
+
 export const readExportFile = (file) => {
   const text = fs.readFileSync(file, 'utf8');
   if (text !== '' && !text.endsWith('\n')) throw new Error('the file does not end with a complete line (it was cut off)');
@@ -86,6 +89,11 @@ export const verifyDistrictExport = (directory) => {
     const name = isRecord(entry) && typeof entry.collection === 'string' ? entry.collection : '';
     if (!name || !isCount(entry.documents) || !isCount(entry.bytes) || typeof entry.sha256 !== 'string') {
       say(`A collection entry of the manifest is malformed: ${JSON.stringify(entry)}.`);
+      return;
+    }
+    // A collection name, segment by segment, never a way out of the export's directory (operator tools safety audit, finding 13).
+    if (!COLLECTION_NAME.test(name)) {
+      say(`"${name}" is not a collection name the export writes: nothing is read from it.`);
       return;
     }
     if (entry.file !== exportFileFor(name)) say(`${name}: the manifest names the file "${entry.file}", which is not where that collection is written.`);

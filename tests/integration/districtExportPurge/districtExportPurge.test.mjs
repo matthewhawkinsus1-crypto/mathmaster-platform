@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DEFAULT_PURGE_AFTER_END_DAYS } from '../../../functions/shared/districtRecord.mjs';
 import { encodeFirestoreValue, exportFileFor } from '../../../scripts/lib/districtExport.mjs';
-import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE } from '../../../scripts/lib/districtPurge.mjs';
+import { CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE, PURGE_CHANGED_FILE, purgeDistrictData } from '../../../scripts/lib/districtPurge.mjs';
 import { readExportFile } from '../../../scripts/lib/districtExportVerify.mjs';
 import { UNLISTED_SUBCOLLECTION, isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture, testDistrictRecord } from '../../../scripts/lib/districtTestFixture.mjs';
 import { TENANCY_COLLECTIONS } from '../../platform/tenancy/tenancyInventory.mjs';
@@ -97,14 +97,19 @@ test('two stamped districts: one is exported and purged; the other and the platf
   const exportDir = newDirectory('export');
   const exported = script('export-district-data.mjs', ['--district', 'north-test', '--execute', '--project', PROJECT, '--out', exportDir, '--operator', 'Test Operator']);
   assert.equal(exported.status, 0, exported.stdout + exported.stderr);
-  assert.match(exported.stdout, /Using the Firestore EMULATOR/);
+  assert.match(exported.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
   const verified = script('verify-district-export.mjs', [exportDir]);
   assert.equal(verified.status, 0, verified.stdout + verified.stderr);
 
   const { manifest, records } = exportedRecords(exportDir);
   // Exactly the district's records: none of the other district's, none of the platform's.
   assert.deepEqual(Object.keys(records).sort(), Object.keys(north).sort());
-  assert.deepEqual([manifest.district, manifest.project, manifest.ownership, manifest.complete], ['north-test', PROJECT, 'stamped', true]);
+  assert.deepEqual([manifest.district, manifest.project, manifest.ownership, manifest.complete, manifest.backend], ['north-test', PROJECT, 'stamped', true, 'emulator']);
+  // Findings 10 and 11: an export holds whole records: its owner's alone, whatever the shell's umask.
+  assert.equal(fs.statSync(exportDir).mode & 0o777, 0o700, 'the export directory');
+  assert.equal(fs.statSync(path.join(exportDir, 'collections')).mode & 0o777, 0o700);
+  assert.equal(fs.statSync(path.join(exportDir, exportFileFor('grades'))).mode & 0o777, 0o600, 'a collection file');
+  assert.equal(fs.statSync(path.join(exportDir, 'manifest.json')).mode & 0o777, 0o600);
   assert.deepEqual(await everything(), seeded, 'the export wrote nothing to the database');
   // What the records hold is what the database holds, with the database's own value kinds written out.
   Object.keys(north).forEach((place) => assert.deepEqual(records[place].data, seeded[place], place));
@@ -165,6 +170,8 @@ test('two stamped districts: one is exported and purged; the other and the platf
   assert.equal(purged.status, 0, purged.stdout + purged.stderr);
   const certificate = JSON.parse(fs.readFileSync(path.join(certificateDir, CERTIFICATE_FILE), 'utf8'));
   assert.deepEqual([certificate.district, certificate.complete, certificate.deleted.documents, certificate.remaining], ['north-test', true, Object.keys(north).length - 2, []]);
+  for (const file of [CERTIFICATE_FILE, CERTIFICATE_TEXT_FILE, 'purge-journal.json']) assert.equal(fs.statSync(path.join(certificateDir, file)).mode & 0o777, 0o600, file);
+  assert.equal(fs.statSync(certificateDir).mode & 0o777, 0o700);
   assert.match(certificate.operator, /^Test Operator/);
   assert.match(fs.readFileSync(path.join(certificateDir, CERTIFICATE_TEXT_FILE), 'utf8'), /All database records of the district "north-test"/);
 
@@ -229,4 +236,63 @@ test('one district, records not yet stamped (as they are today): assumed, export
 test('the seeder writes only to the emulator', async () => {
   await assert.rejects(seedEmulator(db, { 'grades/x': {} }, { project: PROJECT, environment: {} }), /only against the local emulator/);
   await assert.rejects(seedEmulator(db, { 'grades/x': {} }, { project: 'mathmaster-live' }), /only on a "demo-" project/);
+});
+
+test('a record changed between the check and its delete is NOT deleted: refused, counted, listed for the operator only (audit finding 4)', async () => {
+  await clearDatabase();
+  const south = testDistrictFixture({ district: 'south-test', students: 3, values });
+  await seedEmulator(db, { ...south, ...platformFixture({ values }) }, { project: PROJECT });
+  await db.doc('districts/south-test').set(testDistrictRecord('south-test', { status: 'ended', endedAt: daysAgo(100) }).record);
+  const exportDir = newDirectory('export');
+  assert.equal(script('export-district-data.mjs', ['--district', 'south-test', '--execute', '--project', PROJECT, '--out', exportDir]).status, 0);
+  const { records } = exportedRecords(exportDir);
+  const CHANGED = 'grades/south-test-stu-1';
+  const GONE = 'grades/south-test-stu-2';
+  assert.ok(records[CHANGED] && records[GONE], 'both were exported');
+  // The race the check cannot see: just before the first delete is committed, a teacher's change lands on
+  // one record (the database has passed the purge's comparison with the export), and another is already gone.
+  let meddled = false;
+  const racing = new Proxy(db, {
+    get(target, property) {
+      if (property === 'batch') {
+        return () => {
+          const batch = target.batch();
+          const commit = batch.commit.bind(batch);
+          batch.commit = async () => {
+            if (!meddled) {
+              meddled = true;
+              await target.doc(CHANGED).update({ changedAfterExport: 'a late grade' });
+              await target.doc(GONE).delete();
+            }
+            return commit();
+          };
+          return batch;
+        };
+      }
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const outDir = newDirectory('certificate');
+  const result = await purgeDistrictData({
+    db: racing, district: 'south-test', project: PROJECT, exportDir, outDir, execute: true, confirmDeletes: true, operator: 'Test Operator',
+  });
+  assert.ok(meddled, 'the change landed after the check, before the deletes');
+  // The changed record is still there, with its change; nothing else of the district is.
+  const left = await db.doc(CHANGED).get();
+  assert.equal(left.exists, true, 'a record changed after the export is never deleted');
+  assert.equal(left.data().changedAfterExport, 'a late grade');
+  const after = await everything();
+  const districtLeft = Object.keys(after).filter((place) => Object.hasOwn(south, place) && !place.startsWith('districts/south-test'));
+  assert.deepEqual(districtLeft.filter((place) => !place.startsWith(`${CHANGED}/`)), [CHANGED], 'only the changed record (and what is under it) is left');
+  // Counted and reported: the certificate says incomplete, and how many; the paths are only in the operator's 0600 file.
+  const { certificate } = result;
+  assert.equal(result.outcome, 'purged-incomplete');
+  assert.deepEqual([certificate.complete, certificate.notDeletedChangedSinceExport], [false, 1], 'the gone record is not counted as changed');
+  assert.equal(certificate.deleted.documents, Object.keys(records).length - 2 - 1, 'the count deleted does not include the one left');
+  const listed = path.join(outDir, PURGE_CHANGED_FILE);
+  assert.equal(fs.readFileSync(listed, 'utf8'), `${CHANGED}\n`);
+  assert.equal(fs.statSync(listed).mode & 0o777, 0o600);
+  assert.match(fs.readFileSync(path.join(outDir, CERTIFICATE_TEXT_FILE), 'utf8'), /1 record\(s\) changed after the export and were NOT deleted, so no change was lost unexported/);
+  assert.ok(!JSON.stringify(certificate).includes('south-test-stu-1'), 'the certificate names no student');
 });

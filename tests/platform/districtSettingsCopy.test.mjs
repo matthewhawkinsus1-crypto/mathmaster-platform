@@ -18,7 +18,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_NAMES, SharedSettingsError, districtSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { differingFields, documentHash, settingsCopyDocuments, typedProblems } from '../../scripts/lib/districtSettingsCopy.mjs';
+import { differingFields, documentHash, readSettingsCopyPlan, settingsCopyDocuments, typedProblems } from '../../scripts/lib/districtSettingsCopy.mjs';
 import { DISTRICT_SETTINGS_DOCS, PLATFORM_SETTINGS_DOCS } from './tenancy/tenancyInventory.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -127,4 +127,13 @@ test('a command missing any part reads nothing and writes nothing (exit 2)', () 
     assert.match(run.stderr, reason, args.join(' '));
     assert.doesNotMatch(run.stdout, /DRY RUN|EMULATOR|COPIED/);
   }
+});
+
+test('the plan fingerprint holds the project: the same documents, read for another project, are another plan (audit finding 12)', async () => {
+  const snapshot = (data) => ({ exists: data !== null, data: () => data });
+  const db = { doc: (place) => ({ path: place }), getAll: async (...refs) => refs.map((ref) => snapshot(ref.path.startsWith('settings/') ? { made: 'up' } : null)) };
+  const one = await readSettingsCopyPlan({ db, district: 'made-up-isd', project: 'demo-a' });
+  assert.match(one.fingerprint, /^[0-9a-f]{64}$/);
+  assert.equal((await readSettingsCopyPlan({ db, district: 'made-up-isd', project: 'demo-a' })).fingerprint, one.fingerprint, 'the same project, the same plan');
+  assert.notEqual((await readSettingsCopyPlan({ db, district: 'made-up-isd', project: 'demo-b' })).fingerprint, one.fingerprint, 'another project, another plan');
 });

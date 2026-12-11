@@ -193,6 +193,7 @@
     "/presence/{studentId} get,list: checked",
     "/rewardGrants/{grantId} create,update,delete: nobody",
     "/rewardGrants/{grantId} get,list: checked",
+    "/schools/{schoolId} get,list,create,update,delete: nobody",
     "/secureTestManifests/{docId} get,list,create,update,delete: nobody",
     "/settings/{docId} create,update,delete: reviewed",
     "/settings/{docId} get,list: reviewed",
