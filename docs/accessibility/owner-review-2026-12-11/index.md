@@ -21,6 +21,8 @@ is behind it (text over a gradient, a picture, or lines), a second tool measured
 
 ## 1. The sign-in page's blue panel
 
+**Approved on 11 December and applied** (`6a42aaa5`), exactly as shown below.
+
 | Today | After |
 | --- | --- |
 | ![Today: the blue panel](1-signin-before.png) | ![After: the same panel, a slightly deeper blue at the top left, the small text full white](1-signin-after.png) |
@@ -43,6 +45,9 @@ is behind it (text over a gradient, a picture, or lines), a second tool measured
 - **Recommendation: yes.**
 
 ## 2. Numbers on graphs
+
+**Approved on 11 December: the listing is done, in [graphs.md](graphs.md)** (which graphs a line really crosses, one
+picture per graph in light and dark, what draws each, and the smallest fix). Nothing on a graph has changed.
 
 ![Today: a graph in the Graphing question](2-graph-today.png)
 
