@@ -129,6 +129,16 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
   - With the request's district on, a B teacher with no label is judged by B through their own record, and gets B's outreach profile (B's own time zone). Outside any request, they get today's answer.
 - `familyOutreach.js` exports `districtProfile`, so its tests can reach the function itself.
 
+## Piece 3: the PIN sign-in decides before any write
+
+- With `requestDistrictFromAccount` on, `studentSignIn` first finds the roster record the typed ID names: the alias if there is one, else a case-insensitive match on the roster, else the ID as typed. It reads that record's district and settles the request's district from it, before the throttle count, the credential, the alias or the sign-in account is written.
+- A record naming a district the platform does not know is refused there ("not assigned to a district"), having written nothing. With no roster record, there is nothing to decide from, and the sign-in refuses such an ID itself further on, as today.
+- Everything the sign-in writes afterwards is stamped with the settled district: the PIN, the alias and the count of wrong PINs. The district guard gained `settleRequestDistrict(district)`: a request that began with no district takes one, once. The two helpers are reached through a small module of their own, `functions/lib/districtSignIn.js`, so the backend's text with the wrapper taken out stays as it was.
+- Off: the database and sign-in-service calls, recorded in order for five cases (first time with the class code, again with the PIN, a wrong PIN, not on the roster, not on the roster with the class code), are exactly those recorded from the code before this piece. They are pinned in `tests/platform/studentSignInDistrict.test.mjs`.
+- On: the decision's reads come first and write nothing, and then the very calls of before follow. An unknown district is refused with nothing written and no sign-in account touched. Through the stand-in, B's PIN, alias and wrong-PIN count are stamped B.
+- The rehearsal's step 3d now checks that with the switch on, B's refused PIN sign-in writes nothing (gap 15, closed behind the switch).
+- Cost with the switch on: one alias read and one roster read before the sign-in's own. A student with no alias yet also costs a roster scan, which the sign-in already does once.
+
 ## The administrator's own record (the lead's question, 2026-12-11)
 
 - The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.

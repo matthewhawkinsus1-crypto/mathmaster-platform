@@ -46,6 +46,10 @@ const IDENTITY_WRAPPERS = Object.freeze({
   withCallerDistrict: (name, handler) => handler,
   withRecordDistrict: (name, handler) => handler,
   withEachDistrict: (name, list, handler) => handler,
+  // The PIN sign-in's decision from the roster record (piece 3 of the callers' district design) is
+  // behind requestDistrictFromAccount; as it was before the wrapper, it is off and settles nothing.
+  requestDistrictFromAccountOn: async () => false,
+  settleRequestDistrictFromRecord: async () => null,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
