@@ -15,7 +15,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 // the real firestore.rules. The rules-enforcement draft closes it: with its
 // switch on (platformFlags/districtTenancy.enforced), an update may not change
 // a record's district. The draft is its own file, which nothing deploys
-// (docs/plans/drafts/firestore.rules.district-draft; firebase.json names
+// (firestore.rules.district-draft; firebase.json names
 // firestore.rules only). A DRAFT FOR REVIEW (docs/plans/2026-12-10-rules-enforcement-draft.md).
 //
 // Synthetic identities only. Own projectId: node --test runs rules suites in
@@ -39,7 +39,7 @@ const membership = { classId: 'class-a', classPeriod: 'Period 1', assignedTeache
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: PROJECT,
-    firestore: { rules: await readFile(new URL('../../docs/plans/drafts/firestore.rules.district-draft', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
+    firestore: { rules: await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
   });
   await env.clearFirestore();
   await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });

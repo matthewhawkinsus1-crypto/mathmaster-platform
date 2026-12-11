@@ -1,7 +1,7 @@
 // THE RULES DRAFT ACCOUNTS FOR EVERY `allow` OF THE REAL RULES (no emulator).
 //
 // The district check is a draft kept in its own file,
-// docs/plans/drafts/firestore.rules.district-draft, which nothing deploys
+// firestore.rules.district-draft, which nothing deploys
 // (firebase.json names firestore.rules only), until its prerequisites are met
 // (docs/plans/2026-12-10-rules-enforcement-draft.md). The real firestore.rules
 // keep moving under it. This fails, naming the statement, when the real rules
@@ -21,7 +21,7 @@ import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from './tenancy/tenancyInventory.
 import { draftManifest } from './helpers/districtCheckCoverage.mjs';
 
 const RULES_TEXT = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
-const DRAFT_TEXT = readFileSync(new URL('../../docs/plans/drafts/firestore.rules.district-draft', import.meta.url), 'utf8');
+const DRAFT_TEXT = readFileSync(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
 const HELD = JSON.parse(readFileSync(new URL('./districtRulesDraft.manifest.json', import.meta.url), 'utf8')).statements;
 const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
 const PROCEDURE = 'follow "Carrying the draft onto newer rules" in docs/plans/2026-12-10-rules-enforcement-draft.md, then run node scripts/district-rules-draft-manifest.mjs --write';
