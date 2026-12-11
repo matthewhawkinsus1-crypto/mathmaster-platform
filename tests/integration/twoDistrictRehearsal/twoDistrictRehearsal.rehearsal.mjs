@@ -123,7 +123,7 @@ const backfill = (collection, { stamping = true, district = A } = {}) => {
     '--out', out, '--i-understand-this-writes', '--batch-size', '50', '--pause-ms', '0',
   ], stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {});
   const reportFile = path.join(out, BACKFILL_REPORT_FILE);
-  return { ...run, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
+  return { ...run, out, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
 };
 const claimsBackfill = ({ execute = true } = {}) => {
   const out = newOut('claims');
@@ -375,6 +375,7 @@ test('2c. the backfill: refused with stamping off; then each collection with the
     assert.equal(run.status, 0, `${collection}\n${run.stdout}\n${run.stderr}`);
     assert.match(run.stdout, /Using the Firestore EMULATOR/);
     reports[collection] = run.report.counters;
+    if (collection === 'classes') S.classesBackfillOut = run.out;
   }
   assert.deepEqual(reports.grades, { seen: 4, stamped: 3, alreadyStamped: 1, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 });
   assert.deepEqual(reports.classes, { seen: 3, stamped: 1, alreadyStamped: 2, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 }, 'the classes the server wrote after stamping was on are counted as already stamped');
@@ -644,6 +645,34 @@ test('4c. a district marked suspended is still served: the reader says no, and n
   saw('4c suspended', { reader: 'suspended, not allowed', listClasses: 'still answered' });
 });
 
+test('4d. a B teacher gives a B student a reward, written by a shared store that is handed no caller: stamped A today; with the request\'s district on, refused until B is known', async () => {
+  // B's teacher, signed in as today's sign-in leaves them after 3e: role teacher, no label. Their staff record says B.
+  const client = browser('teacher-b-plain');
+  await signInWithEmailAndPassword(client.auth, PEOPLE.teacherB, PASSWORD);
+  assert.equal((await tokenClaims(client.auth.currentUser))[DISTRICT_FIELD], undefined);
+  assert.equal(await districtOf(`teacherDirectory/${PEOPLE.teacherB}`), B);
+  const award = (session, studentId, classId, requestId) => session.call('awardRewardGrant', { studentId, classId, rewardCode: 'practicePass', requestId });
+  const grantDistrict = async (answer) => districtOf(`rewardGrants/${answer.grantId}`);
+
+  // Today (every switch of the chain on, the request's district off): the store stamps the current district.
+  const today = await award(client, B_STUDENTS[0], B_CLASS, 'reh-4d-today');
+  assert.equal(await grantDistrict(today), A, 'MEASURED: B\'s reward is stamped district A');
+
+  // The request's district on (piece 2, through the test hook): the wrapper reads the teacher's own record, says B,
+  // and B is not a district the server knows yet (piece 5), so the write is refused rather than put in A.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  try {
+    const refused = await refusalOf(award(client, B_STUDENTS[0], B_CLASS, 'reh-4d-on'));
+    assert.deepEqual(refused, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
+    // Control: A's teacher, with A's label, gives A's student a reward: stamped A.
+    const control = await award(S.teacherA3, A_STUDENTS[0], A_CLASS, 'reh-4d-control');
+    assert.equal(await grantDistrict(control), A);
+    saw('4d reward through a shared store', { today: A, requestDistrictOn: refused.message, controlA: A });
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+});
+
 /* ---- 5. backward: each undo as the runbooks state it --------------------- */
 
 test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the backfill stops at B\'s first record', async () => {
@@ -754,22 +783,35 @@ test('5b. undo the claim: switch off; labels already given stay on the accounts 
   saw('5b undo claims', { teacherLabelAfterSwitchOff: A, studentLabel: A, pinSignInAfterSwitchOff: { token: pinToken, account: pinAccount }, toolToRemoveLabels: 'none' });
 });
 
-test('5c. undo the backfill: the design says "delete the field from the records a report lists"; the report lists no record', async () => {
-  const report = S.gradesReport;
-  const listsRecords = Object.values(report).some((value) => Array.isArray(value) && value.some((entry) => typeof entry === 'string' || typeof entry?.path === 'string'));
-  assert.equal(listsRecords, false, 'GAP: the report holds counters, not the records it stamped');
-  // And on a record, a backfilled stamp and a writer's stamp are the same field with the same value.
-  assert.deepEqual([await districtOf(`classes/${A_CLASS}`), await districtOf(`classes/${S.newClassA}`)], [A, A]);
-  saw('5c undo backfill', { reportKeys: Object.keys(report).sort(), recordsListed: 0, backfilledAndWriterStampsDistinguishable: false });
-});
-
-test('5d. undo stamping: switch off; new records carry no district; old stamps stay', async () => {
+test('5c. undo stamping: switch off; new records carry no district; old stamps stay', async () => {
   switches(null);
   const made = await S.admin.call('saveClass', { name: 'Algebra I, period 3', period: '3', teacherOfRecord: PEOPLE.teacherA });
   const id = made.classId ?? made.class?.id ?? made.id;
   assert.equal(await districtOf(`classes/${id}`), null);
   assert.equal(await districtOf(`classes/${S.newClassA}`), A);
-  saw('5d undo stamping', { newRecord: null, earlierStamp: A });
+  saw('5c undo stamping', { newRecord: null, earlierStamp: A });
+});
+
+test('5d. undo the backfill with its own tool, after stamping is off as its runbook says: the class the backfill stamped loses the field; the class the server stamped keeps it; nothing else moves (gap 10, closed)', async () => {
+  // The run of 2c that stamped A's class lists what it stamped beside its report (the connectors lane, dd506e8e).
+  const report = JSON.parse(fs.readFileSync(path.join(S.classesBackfillOut, BACKFILL_REPORT_FILE), 'utf8'));
+  assert.equal(report.stampedList?.lines >= 1, true, `the report names its list of stamped records: ${JSON.stringify(report.stampedList)}`);
+  const args = ['--from', S.classesBackfillOut, '--project', PROJECT, '--district', A, '--collection', 'classes'];
+  const before = await everything();
+  const dry = tool('scripts/undo-district-backfill.mjs', args);
+  assert.equal(dry.status, 0, `${dry.stdout}\n${dry.stderr}`);
+  assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
+  const run = tool('scripts/undo-district-backfill.mjs', ['--execute', ...args, '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator',
+    '--out', newOut('undo-classes'), '--i-understand-this-writes', '--pause-ms', '0']);
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  const after = await everything();
+  const changed = Object.keys(after).filter((docPath) => JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath]));
+  assert.deepEqual(changed, [`classes/${A_CLASS}`], 'only the record the backfill stamped');
+  const { [DISTRICT_FIELD]: removed, ...rest } = before[`classes/${A_CLASS}`];
+  assert.equal(removed, A);
+  assert.deepEqual(after[`classes/${A_CLASS}`], rest, 'it lost the field and nothing else');
+  assert.equal(await districtOf(`classes/${S.newClassA}`), A, 'the class the server stamped when it was made keeps its stamp');
+  saw('5d undo backfill', { tool: 'scripts/undo-district-backfill.mjs', lostTheField: [`classes/${A_CLASS}`], keptWriterStamp: `classes/${S.newClassA}` });
 });
 
 test('5e. undo the record: delete it; the reader finds none; teachers and students are served as before', async () => {

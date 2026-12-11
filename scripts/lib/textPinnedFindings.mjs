@@ -13,7 +13,8 @@
 //              wrapper wraps; every search there found nothing; and the same search
 //              finds it in the backend with the wrapper taken out. The wrapper is
 //              what it fails on. (A search that finds nothing either way, such as
-//              the first half of an `a || b`, is not one.)
+//              the first half of an `a || b`, is not one; nor is one the test
+//              reads as an absence: `!x.includes(…)`, `=== -1`, `, false)`.)
 //              Key: "unmatched <test file> <name> <what was searched for>".
 //
 // A test that failed, or left no record, cannot be judged: it is reported as
@@ -94,6 +95,57 @@ export const searchFinds = (searched, text) => {
   }
 };
 
+/**
+ * Whether the search at `line`:`column` (1-based, as a stack frame gives it,
+ * pointing at the method: `includes`, `indexOf`, `test`, `exec`…) is read as
+ * an ABSENCE in the test's own text: negated (`!source.includes(x)`), or its
+ * result compared with "not found" (`=== -1`, `< 0`, `=== false`, `!== true`,
+ * or `assert.equal(<it>, -1)` / `assert.equal(<it>, false)`). Such a search is
+ * meant to find nothing: it is not an unmatched find.
+ */
+export const isAbsenceForm = (text, line, column) => {
+  const source = String(text ?? '');
+  const lines = source.split('\n');
+  if (!Number.isInteger(line) || line < 1 || line > lines.length) return false;
+  const at = lines.slice(0, line - 1).reduce((sum, row) => sum + row.length + 1, 0) + (column - 1);
+  // The call's own brackets: the method name, then "(".
+  let open = at;
+  while (open < source.length && /[\w$]/.test(source[open])) open += 1;
+  if (source[open] !== '(') return false;
+  const close = closingOf(source, open);
+  if (close === -1) return false;
+  // The receiver, back from the "." before the method: names, dots, closed brackets, a regex literal.
+  let start = at - 1;
+  if (source[start] !== '.') return false;
+  start -= 1;
+  while (start >= 0) {
+    const char = source[start];
+    if (/[\w$.]/.test(char)) { start -= 1; continue; }
+    if (char === ')' || char === ']') {
+      let depth = 0;
+      for (; start >= 0; start -= 1) {
+        if (source[start] === ')' || source[start] === ']') depth += 1;
+        else if (source[start] === '(' || source[start] === '[') { depth -= 1; if (depth === 0) break; }
+      }
+      start -= 1;
+      continue;
+    }
+    if (char === '/' && start > 0) {
+      let back = start - 1;
+      while (back >= 0 && !(source[back] === '/' && source[back - 1] !== '\\')) back -= 1;
+      if (back < 0) break;
+      start = back - 1;
+      continue;
+    }
+    break;
+  }
+  let before = start;
+  while (before >= 0 && /\s/.test(source[before])) before -= 1;
+  if (source[before] === '!' && source[before + 1] !== '=') return true;
+  const after = source.slice(close + 1, close + 200);
+  return /^\s*(?:={2,3}\s*(?:-1|false)\b|<\s*0\b|!={1,2}\s*true\b|,\s*(?:-1|false)\s*[,)])/.test(after);
+};
+
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The wrapped names that `what` (a needle, or a pattern's source) names as a whole word. */
 export const wrappedNamesNamed = (what, names) => [...names].filter((name) => new RegExp(`(?:^|[^\\w$])${escapeRegExp(name)}(?:[^\\w$]|$)`).test(String(what ?? ''))).sort();
@@ -103,7 +155,7 @@ export const wrappedNamesNamed = (what, names) => [...names].filter((name) => ne
  * tree's wrapped names and its backend text with the wrapper taken out
  * (withoutWrapper): { key, kind, test, name?, detail }[], sorted by key.
  */
-export const findingsOf = (results, { wrappedNames, unwrappedText }) => {
+export const findingsOf = (results, { wrappedNames, unwrappedText, testSource = () => null }) => {
   const findings = new Map();
   const add = (finding) => { if (!findings.has(finding.key)) findings.set(finding.key, finding); };
   for (const result of results) {
@@ -124,7 +176,8 @@ export const findingsOf = (results, { wrappedNames, unwrappedText }) => {
       }
       if (SEARCHES.has(place.op) && place.times > 0) {
         const id = `${place.op} ${place.what}`;
-        const seen = searches.get(id) || { op: place.op, what: place.what, searched: place.searched, site: place.site, times: 0, foundTimes: 0 };
+        const seen = searches.get(id) || { op: place.op, what: place.what, searched: place.searched, site: place.site, sites: [], times: 0, foundTimes: 0 };
+        seen.sites.push(place.site);
         seen.times += place.times;
         seen.foundTimes += place.foundTimes;
         searches.set(id, seen);
@@ -134,6 +187,12 @@ export const findingsOf = (results, { wrappedNames, unwrappedText }) => {
       if (search.foundTimes > 0) continue;
       // Nothing found either way: not the wrapper's doing.
       if (!searchFinds(search.searched, unwrappedText)) continue;
+      // Meant to find nothing: the test reads the search as an absence.
+      const text = testSource(result.file);
+      if (text && search.sites.some((site) => {
+        const [, line, column] = String(site).match(/:(\d+):(\d+)$/) || [];
+        return isAbsenceForm(text, Number(line), Number(column));
+      })) continue;
       for (const name of wrappedNamesNamed(search.what, wrappedNames)) {
         add({ key: `unmatched ${result.file} ${name} ${search.what}`, kind: 'unmatched', test: result.file, name, site: search.site,
           detail: `${search.op} ${search.what} names the wrapped function ${name}: found nothing in ${search.times} search(es), and finds it with the wrapper taken out` });

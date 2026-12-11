@@ -46,6 +46,7 @@ import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { withClassTestDay, withFollowUpClose } from '../../functions/shared/testCycleAvailability.mjs';
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
+import { withinOneSchoolDay } from './support/schoolDay.mjs';
 
 const PREFIX = 'stcw_';
 const PERIOD_A = 'STCW Period A';
@@ -188,7 +189,17 @@ const putPeriodOnBellSchedule = async (dateKeys) => {
   await db.collection('settings').doc('classSchedule').set({ modifiedSchedules }, { merge: true });
 };
 
+// Every "today" here (the bell schedule seeded below, the Test day set to
+// today, a window open now until 11:59 PM) must be the server's today too, for
+// the whole run. Begun in the last minutes of a Chicago day, the run would
+// cross midnight, or reach the 23:59 end of the day's periods, partway: so it
+// waits for the next day first, on the real clock (support/schoolDay.mjs).
+// The run takes well under a minute; five are allowed, plus the period's last
+// minute.
+const SUITE_RUN_MS = 5 * 60_000 + 60_000;
+
 before(async () => {
+  await withinOneSchoolDay(SUITE_RUN_MS);
   await Promise.all(families().map(({ id: familyId, ...fields }) => db.collection('pathQuestionBank').doc(familyId).set(fields)));
   const classes = [
     [CLASS_A, PERIOD_A, TEACHER_EMAIL],

@@ -12,9 +12,9 @@
  * when, compared with the baseline:
  *   - a test cuts a piece that starts at a top-level declaration and runs on
  *     into the next one ("swallow"), or
- *   - a test's search for something naming a function the district request
- *     wrapper wraps found nothing, and finds it with the wrapper taken out
- *     ("unmatched"),
+ *   - a test's search of backend text for something naming a function the
+ *     district request wrapper wraps found nothing, finds it with the wrapper
+ *     taken out, and is not read as an absence by the test ("unmatched"),
  * that the baseline does not hold; or when a test fails or leaves no record
  * ("unmeasured": it cannot be judged). Findings the baseline holds and no
  * longer occur are reported; lower the baseline with --write-baseline.
@@ -77,7 +77,10 @@ const written = backend.filter((dir) => existsSync(path.join(tree, dir))).map((d
 const wrappedNames = wrappedNamesIn(written);
 const unwrappedText = withoutWrapper(written);
 const results = await measureTree({ tree, tests, jobs, env: { TEXT_PINNED_BACKEND: backend.join(',') }, onProgress: flag('--json') ? () => {} : (done, all) => { if (done % 50 === 0 || done === all) process.stderr.write(`${done}/${all}\n`); } });
-const findings = findingsOf(results, { wrappedNames, unwrappedText });
+const testSource = (file) => {
+  try { return readFileSync(path.join(tree, file), 'utf8'); } catch { return null; }
+};
+const findings = findingsOf(results, { wrappedNames, unwrappedText, testSource });
 const baseline = readBaseline();
 
 if (flag('--write-baseline')) {

@@ -6,6 +6,7 @@
 
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
@@ -283,7 +284,7 @@ function resolveClassroomGradeStage({ assignment, progress, releaseSignal, nowVa
  * code is what proves the person holding the Google account belongs in that
  * class period.
  */
-exports.linkGoogleAccount = onCall(async (request) => {
+exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Sign in first.");
   }
@@ -391,11 +392,11 @@ exports.linkGoogleAccount = onCall(async (request) => {
   await authLib.clearThrottle(db, throttleKey);
 
   return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
-});
+}));
 
 // --- OAuth connect flow -----------------------------------------------------
 
-exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("getGoogleAuthUrl", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
@@ -407,7 +408,7 @@ exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, async (reques
     createdBy: teacherUid,
   }));
   return { url: classroomLib().buildAuthUrl(state) };
-});
+}));
 
 exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, res) => {
   const { code, state, error } = req.query;
@@ -461,16 +462,16 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, r
 
 exports.getClassroomConnectionStatus = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("getClassroomConnectionStatus", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     return classroomLib().getConnectionHealth(teacherUid);
-  }
+  })
 );
 
 exports.getGoogleClassroomDiagnostics = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("getGoogleClassroomDiagnostics", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const problems = [];
@@ -549,26 +550,26 @@ exports.getGoogleClassroomDiagnostics = onCall(
     }
 
     return { ok: problems.length === 0, problems, checks };
-  }
+  })
 );
 
 // --- Courses and course-specific roster links -------------------------------
 
-exports.listGoogleCourses = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.listGoogleCourses = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("listGoogleCourses", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   return { courses: await classroomLib().listCourses(classroom) };
-});
+}));
 
-exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("listClassroomStudents", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const { courseId } = request.data || {};
   if (!courseId) throw new HttpsError("invalid-argument", "courseId is required.");
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   return { students: await classroomLib().listStudents(classroom, String(courseId)) };
-});
+}));
 
 function classroomMappingDocumentId(teacherUid, courseId) {
   return crypto
@@ -657,7 +658,7 @@ function classroomMappingResponse(doc) {
   };
 }
 
-exports.listClassroomCourseMappings = onCall(async (request) => {
+exports.listClassroomCourseMappings = onCall(withCallerDistrict("listClassroomCourseMappings", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   try {
@@ -683,9 +684,9 @@ exports.listClassroomCourseMappings = onCall(async (request) => {
       },
     );
   }
-});
+}));
 
-exports.saveClassroomCourseMapping = onCall(async (request) => {
+exports.saveClassroomCourseMapping = onCall(withCallerDistrict("saveClassroomCourseMapping", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const teacherEmail = callerEmail(request);
@@ -726,9 +727,9 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
     { merge: true }
   );
   return { saved: true, mappingId: id };
-});
+}));
 
-exports.listClassroomRosterLinks = onCall(async (request) => {
+exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRosterLinks", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const courseId = String(request.data?.courseId || "").trim();
@@ -759,7 +760,7 @@ exports.listClassroomRosterLinks = onCall(async (request) => {
         name: identity.acceptStudentName(entry.name, entry) || null,
       })),
   };
-});
+}));
 
 /**
  * The Google identity a Classroom link copies onto grades/{studentId} and onto
@@ -790,7 +791,7 @@ function classroomGoogleIdentityFields(
   return fields;
 }
 
-exports.linkStudentToClassroom = onCall(async (request) => {
+exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassroom", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, studentId, googleUserId, email, name, classId } = request.data || {};
@@ -857,9 +858,9 @@ exports.linkStudentToClassroom = onCall(async (request) => {
     classId: effectiveClassId,
     studentId: cleanStudentId,
   };
-});
+}));
 
-exports.linkClassroomRosterBatch = onCall(async (request) => {
+exports.linkClassroomRosterBatch = onCall(withCallerDistrict("linkClassroomRosterBatch", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, classId, links } = request.data || {};
@@ -1018,11 +1019,11 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
   }
   if (prepared.length || linksBeingReplaced.size) await batch.commit();
   return { linked: prepared.length, replaced: linksBeingReplaced.size };
-});
+}));
 
 exports.ensureClassroomTopics = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("ensureClassroomTopics", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const courseIds = [...new Set((Array.isArray(request.data?.courseIds) ? request.data.courseIds : []).map(String).filter(Boolean))];
@@ -1074,10 +1075,10 @@ exports.ensureClassroomTopics = onCall(
       }
     }
     return { results };
-  }
+  })
 );
 
-exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("storeLessonNotesPdf", async (request) => {
   // The notes PDF is kept for publishing to the district's LMS. (Whose
   // assignment it is, is checked below, once the assignment is read.)
   await requireTeacher(request);
@@ -1203,11 +1204,11 @@ exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, async (req
   }
   await assignmentRef.update(...updateArgs);
   return { ...asset, driveAsset, driveStatus };
-});
+}));
 
 exports.publishClassroomMaterial = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("publishClassroomMaterial", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const { title, description, topicName, materialKey } = request.data || {};
@@ -1305,7 +1306,7 @@ exports.publishClassroomMaterial = onCall(
       }
     }
     return { results };
-  }
+  })
 );
 
 // --- Multi-course publication ----------------------------------------------
@@ -1705,7 +1706,7 @@ async function publishAssignmentBatch(request) {
 
 exports.publishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  publishAssignmentBatch
+  withCallerDistrict("publishAssignmentToClassrooms", publishAssignmentBatch)
 );
 
 // --- Updating already-published posts ---------------------------------------
@@ -1853,7 +1854,7 @@ async function updateAssignmentClassroomPublications(request) {
 
 exports.updateAssignmentClassroomPublications = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  updateAssignmentClassroomPublications
+  withCallerDistrict("updateAssignmentClassroomPublications", updateAssignmentClassroomPublications)
 );
 
 
@@ -1861,7 +1862,7 @@ exports.updateAssignmentClassroomPublications = onCall(
 // Backward-compatible one-course callable used by older frontends.
 exports.publishAssignmentToClassroom = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("publishAssignmentToClassroom", async (request) => {
     const batch = await publishAssignmentBatch(request);
     const result = batch.results[0];
     if (!result || result.status === "failed") {
@@ -1874,7 +1875,7 @@ exports.publishAssignmentToClassroom = onCall(
       assignmentId: batch.assignmentId,
       ...result,
     };
-  }
+  })
 );
 
 function classroomDeleteAlreadyGone(error) {
@@ -1942,7 +1943,7 @@ async function queueRepostedAssignmentGrades({
 // are queued for passback to the new submissions.
 exports.repairClassroomAssignmentPublications = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("repairClassroomAssignmentPublications", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
@@ -2286,7 +2287,7 @@ exports.repairClassroomAssignmentPublications = onCall(
         ignoredPriorDestinations,
       },
     };
-  }
+  })
 );
 
 // Explicit teacher override: create a NEW Google Classroom assignment post in
@@ -2296,7 +2297,7 @@ exports.repairClassroomAssignmentPublications = onCall(
 // unchanged; grade passback is repointed to the new CourseWork id.
 exports.forceRepublishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("forceRepublishAssignmentToClassrooms", async (request) => {
     const teacherUid = await requireTeacher(request);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const forceRequestId = String(request.data?.forceRequestId || crypto.randomUUID()).trim();
@@ -2568,7 +2569,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
         queuedGrades: results.reduce((total, item) => total + Number(item.queuedGrades || 0), 0),
       },
     };
-  }
+  })
 );
 
 // Read the live Google Classroom roster and the live coursework audience.
@@ -2576,7 +2577,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
 // ALL_STUDENTS through Classroom's modifyAssignees endpoint.
 exports.inspectClassroomPublication = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("inspectClassroomPublication", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
@@ -2675,12 +2676,12 @@ exports.inspectClassroomPublication = onCall(
         failed: results.filter((item) => ["failed", "mismatched"].includes(item.status)).length,
       },
     };
-  }
+  })
 );
 
 exports.removeAssignmentClassroomPackage = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("removeAssignmentClassroomPackage", async (request) => {
     const teacherUid = await requireTeacher(request);
     await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
@@ -2807,7 +2808,7 @@ exports.removeAssignmentClassroomPackage = onCall(
         ).length,
       },
     };
-  }
+  })
 );
 
 /*
@@ -2827,7 +2828,7 @@ async function readOwnClassroomLinks(db, teacherUid, callable, options = {}) {
   return read.docs;
 }
 
-exports.listPublishedAssignments = onCall(async (request) => {
+exports.listPublishedAssignments = onCall(withCallerDistrict("listPublishedAssignments", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
@@ -2839,7 +2840,7 @@ exports.listPublishedAssignments = onCall(async (request) => {
       return bDate - aDate;
     });
   return { links };
-});
+}));
 
 // --- Student launch link resolution ----------------------------------------
 
@@ -2862,7 +2863,7 @@ exports.resolveLaunchToken = onRequest(
   }
 );
 
-exports.getAssignmentByLaunchId = onCall(async (request) => {
+exports.getAssignmentByLaunchId = onCall(withCallerDistrict("getAssignmentByLaunchId", async (request) => {
   const { assignmentId } = request.data || {};
   // Called before sign-in (the launch preview), so the id is one assignment
   // document id and nothing else: a path with a slash would name a document
@@ -2879,7 +2880,7 @@ exports.getAssignmentByLaunchId = onCall(async (request) => {
     title,
     dueAt: serializableDate(dueAt || dueDate || null),
   };
-});
+}));
 
 // --- Grade passback to every published course -------------------------------
 
@@ -2898,7 +2899,7 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   );
 }
 
-exports.listClassroomGradeSyncs = onCall(async (request) => {
+exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
@@ -2944,9 +2945,9 @@ exports.listClassroomGradeSyncs = onCall(async (request) => {
     logger.warn("The grade passback monitor read a teacher's reconcile runs up to its limit", { teacherUid, runs: reconcile.runs.length });
   }
   return { syncs, pushQueue: { waiting: waiting.length }, reconcileRuns: reconcile.runs };
-});
+}));
 
-exports.retryClassroomGradeSync = onCall(async (request) => {
+exports.retryClassroomGradeSync = onCall(withCallerDistrict("retryClassroomGradeSync", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const { publicationId, studentId, assignmentId } = request.data || {};
@@ -2998,14 +2999,14 @@ exports.retryClassroomGradeSync = onCall(async (request) => {
     source: "teacher-retry",
   });
   return { queued: true };
-});
+}));
 
 // "Retry all eligible failures": every failed push this teacher owns, queued
 // in one call. The browser used to call retryClassroomGradeSync once for each
 // failed row it had been sent (any 500 rows), and every call went to Google
 // at once: on Oct 14, 2026, 208 of them became about 2,000 Classroom requests
 // in 70 seconds against a limit of 600 a minute.
-exports.retryAllClassroomGradeSyncs = onCall(async (request) => {
+exports.retryAllClassroomGradeSyncs = onCall(withCallerDistrict("retryAllClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
@@ -3060,7 +3061,7 @@ exports.retryAllClassroomGradeSyncs = onCall(async (request) => {
     });
   }
   return { failedRows, queued, assignments: studentsByAssignment.size };
-});
+}));
 
 exports.syncGradeToClassroom = onDocumentWritten(
   {
@@ -3068,7 +3069,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
     secrets: GOOGLE_API_SECRETS,
     ...CLASSROOM_GRADE_TRIGGER_CAPACITY,
   },
-  async (event) => {
+  withRecordDistrict("syncGradeToClassroom", async (event) => {
     const after = event.data?.after;
     if (!after || !after.exists) return;
 
@@ -3928,7 +3929,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
         }
       }
     }
-  }
+  })
 );
 
 // Quiz/Test grade writes happen as students work, but the central activity
@@ -3937,7 +3938,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
 // who has this assignment so Classroom passback happens exactly then.
 exports.queueReleasedAssessmentGrades = onDocumentWritten(
   { document: "assignments/{assignmentId}" },
-  async (event) => {
+  withRecordDistrict("queueReleasedAssessmentGrades", async (event) => {
     const after = event.data?.after;
     if (!after || !after.exists) return;
     const assignment = after.data() || {};
@@ -3964,7 +3965,7 @@ exports.queueReleasedAssessmentGrades = onDocumentWritten(
       source: "assessment-release",
     });
     logger.info(`Queued released assessment grade passback for ${targets.length} student record(s) on assignment ${assignmentId}.`);
-  }
+  })
 );
 
 const CLASSROOM_GRADE_CHECKPOINT_COLLECTION = "classroomGradeCheckpointState";
@@ -4025,7 +4026,7 @@ async function queueClassroomGradeSignalForAudience({
 exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("queueClassroomGradeCheckpoints", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
@@ -4235,4 +4236,4 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: classroomAssignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
-});
+}));
