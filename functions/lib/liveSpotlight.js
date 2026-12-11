@@ -13,8 +13,10 @@ function expiredSpotlightFrame(frame, nowMs = Date.now()) {
   return expiresAt !== null && expiresAt <= nowMs;
 }
 
-async function deleteExpiredSpotlightFrames(db, { now = new Date(), limit = SPOTLIGHT_CLEANUP_BATCH_SIZE } = {}) {
-  const snapshot = await db.collection(SPOTLIGHT_FRAME_COLLECTION)
+async function deleteExpiredSpotlightFrames(db, { now = new Date(), limit = SPOTLIGHT_CLEANUP_BATCH_SIZE, walkDistrict = null } = {}) {
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's frames only (the jobs design, decision 1).
+  const frames = walkDistrict ? db.collection(SPOTLIGHT_FRAME_COLLECTION).where("district", "==", walkDistrict) : db.collection(SPOTLIGHT_FRAME_COLLECTION);
+  const snapshot = await frames
     .where("expiresAt", "<=", now)
     .limit(limit)
     .get();

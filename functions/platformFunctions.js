@@ -187,6 +187,6 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, withEachDistrict("deleteExpiredStudentSpotlightFrames", undefined, async () => {
-  const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore());
+  const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));

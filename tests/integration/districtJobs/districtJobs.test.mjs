@@ -548,7 +548,7 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * A job on neither list is scoped.
  */
 const NOT_YET_SCOPED = new Set([
-  'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
+  'expireAskTeacherQuestions',
 ]);
 // Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
 // work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
