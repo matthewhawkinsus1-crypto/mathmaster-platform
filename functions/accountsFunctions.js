@@ -9,6 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -281,6 +282,16 @@ const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no lon
  * rather than stranding the student's history in a near-duplicate record. The
  * result is cached as an alias, so the scan happens at most once per student.
  */
+/** The roster id a sign-in key names, read only: the alias when there is one, else a case-insensitive match, else the id typed. */
+async function readCanonicalStudentId(db, key, typedId) {
+  const alias = await db.collection(authLib.ALIAS_COLLECTION).doc(key).get();
+  const cached = alias.exists ? alias.data()?.studentId : null;
+  if (cached) return cached;
+  const roster = await db.collection("grades").select().get();
+  const match = roster.docs.find((rosterDoc) => rosterDoc.id.trim().toUpperCase() === key);
+  return match ? match.id : typedId;
+}
+
 async function resolveCanonicalStudentId(db, key, typedId) {
   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(key);
   const alias = await aliasRef.get();
@@ -401,6 +412,14 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
   }
 
   const passcode = String(request.data?.passcode ?? "").trim();
+  // With requestDistrictFromAccount on, the sign-in is in the district of the student's own roster
+  // record, decided before it writes anything (a record of a district the platform does not know is
+  // refused here). Off, this reads nothing, and the sign-in runs exactly as before.
+  if (await requestDistrictFromAccountOn()) {
+    const roster = await readStudentRosterPresence(db, await readCanonicalStudentId(db, key, typedId));
+    // No roster record: nothing to decide from; the sign-in refuses such an ID itself, further on.
+    if (roster.exists) await settleRequestDistrictFromRecord(roster);
+  }
   const throttleKey = `student_${key}`;
   const throttle = await authLib.checkThrottle(db, throttleKey);
   if (throttle.locked) {

@@ -130,6 +130,7 @@ These cannot hurt the current district at any runbook step, unless a line below 
 - Built now? **Yes, behind a switch, off.** Off, nothing is logged. On, the server's log grows by one line per request without a label, which is not visible to anyone using the platform.
 
 **15. A sign-in that is refused can still write first, in the wrong district.** B's student signed in with ID and PIN. Before refusing ("not assigned to a district"), the server wrote the student's alias record, stamped district A, and made a sign-in account with no claims (step 3d). The purge of B then could not find the alias, because it says A (step 5a2).
+- **Closed behind `requestDistrictFromAccount`** (piece 3 of the callers' district design): with the switch on, the PIN sign-in reads the roster record first and refuses an unknown district before writing anything; rehearsal step 3d checks it.
 - Today's district: no. With one district nobody is refused this way.
 - Smallest change: in `studentSignIn` (`functions/accountsFunctions.js`), work out the account's label (`signInClaimsFor(claims, record)`) as soon as the roster record is read, before the alias, the credential or the account is written.
 - Proof: rehearsal step 3d turned round: after the refused sign-in, nothing new is in the database or the sign-in service.
