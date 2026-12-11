@@ -18,7 +18,7 @@ import {
 import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
@@ -413,7 +413,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                         // In this course only, as the matrix's columns are.
                         const recordCount = serverRecordCodes(serverRecords, [student.id], (code) => getTexasStandard(code)?.courseId === selectedCourseId).length;
                         return !Object.keys(courseProfile?.teks || {}).length && recordCount > 0
-                          ? <div data-record-only style={{ marginTop: 3, color: 'var(--mm-primary-text)', fontWeight: 700, fontSize: 'calc(11 * var(--mm-px))' }}>No assignment evidence · {SERVER_RECORD_LABEL} on {recordCount} {recordCount === 1 ? 'standard' : 'standards'}</div>
+                          ? <div data-record-only style={{ marginTop: 3, color: 'var(--mm-primary-text)', fontWeight: 700, fontSize: 'calc(11 * var(--mm-px))' }}>No assignment evidence · {SERVER_RECORD_NAME} on {recordCount} {recordCount === 1 ? 'standard' : 'standards'}</div>
                           : null;
                       })()}</td>
                       <td style={{ padding: '10px', textAlign: 'center' }}><PerformanceBadge performance={courseProfile?.overall?.performance} /></td>
@@ -424,7 +424,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                           {courseProfile?.teks?.[code] ? <><div style={{ fontWeight: 900 }}>{pct(courseProfile.teks[code].score)}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(10 * var(--mm-px))' }}>{courseProfile.teks[code].performance?.shortLabel}</div></> : '—'}
                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
                           {serverRecordFor(serverRecords, student.id, code) && (
-                            <div data-mathmaster-record title={`${SERVER_RECORD_LABEL} (${SERVER_RECORD_SOURCES}): ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
+                            <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
                               Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
                             </div>
                           )}
@@ -466,7 +466,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                   return codes.length ? (
                     <div data-mathmaster-record-card>
                       <h4 style={{ margin: '12px 0 4px' }}>{SERVER_RECORD_LABEL}</h4>
-                      <p style={{ margin: '0 0 6px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{SERVER_RECORD_SOURCES}; never combined with the evidence above.</p>
+                      <p style={{ margin: '0 0 6px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>It can differ from the evidence above because it counts more kinds of work.</p>
                       <div style={{ display: 'grid', gap: '6px' }}>
                         {codes.map((code) => {
                           const entry = serverRecordFor(serverRecords, selectedStudent.id, code);

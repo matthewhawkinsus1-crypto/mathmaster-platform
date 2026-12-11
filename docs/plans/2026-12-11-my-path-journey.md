@@ -36,15 +36,15 @@ Two more students cover the weeks after:
 ## Findings, ranked by what a district judging a pilot on usage and growth would see
 
 **F4. BUILT (the owner, 2026-12-11: "show My Path work on the TEKS dashboard and its exports"): My Path work never reached the teacher's TEKS dashboard or its exports.**
-- *What is shown:* the server's per-TEKS mastery (`studentMasteryProfiles`) as the **MathMaster record**, its own labelled source beside the assignment evidence. The assignment numbers are computed exactly as before and the record is never folded into them (`src/platform/mastery/serverMasteryRecord.js`, `src/TexasStandardsDashboard.jsx`):
-  - a note above the matrix: "MathMaster record: what the server keeps from My Path practice, released Test answers and graded assignment work. Shown beside the assignment evidence, never combined with it.";
+- *What is shown:* the server's per-TEKS mastery (`studentMasteryProfiles`) as the **MathMaster record (My Path, released tests, graded assignment evidence)**, labelled exactly as what it is: the server's combined record (the lead, 2026-12-11). It is its own labelled source beside the assignment evidence. The assignment numbers are computed exactly as before and the record is never folded into them (`src/platform/mastery/serverMasteryRecord.js`, `src/TexasStandardsDashboard.jsx`):
+  - a note above the matrix: "MathMaster record (My Path, released tests, graded assignment evidence): the server's combined record. It can differ from the assignment column because it counts more kinds of work, and it is never combined with it.";
   - in each cell, under the assignment number, its own line, "Record 78% · Developing";
   - the record's standards in this course join the matrix's columns;
   - a student with record and no assignment evidence reads "No assignment evidence · MathMaster record on 1 standard", not an empty row;
   - the selected student's card lists the record under its own heading;
   - the exports:
-    - the TEKS CSV gains "MathMaster record estimate / status / items" columns, plus rows for standards only the record holds;
-    - the matrix CSV gains "<code> (MathMaster record)" columns;
+    - the TEKS CSV gains three columns headed with the full label ("… estimate", "… status", "… items"), appended after every existing column and replacing none, so a teacher's saved spreadsheet formulas still point at the same columns; plus rows for standards only the record holds;
+    - the matrix CSV gains "<code> (MathMaster record (My Path, released tests, graded assignment evidence))" columns, after every existing column;
     - the full JSON gains a `mathMasterRecord` section `{ label, sources, byStudentId }`.
 - *What the record holds:* every evidence event the server receives: My Path practice, **released Test Cycle answers** (`functions/testCycleFunctions.js:1395`) and graded assignment evidence (`functions/gradingFunctions.js:393, 942`). It keeps no per-answer source, so it is labelled as all three, never as "Path".
   - Before, the dashboard had neither the Path nor the Test answers. Test grades live in `testCycleGrades`, not in `gradesByAssignment`.
@@ -76,6 +76,12 @@ Two more students cover the weeks after:
 - *As a district record:* it lives on `pathSessions`, which is already stamped, in the tenancy inventory, exported and purged per district, and on the student-deletion list (`functions/lib/admin.js:9`, by `studentId`). So it is no new collection. The data map names the fields (`scripts/lib/districtDataMapNotes.mjs`, `docs/commercial/data-map.md`).
 - *Held by:*
   - `tests/platform/pathActiveTime.test.mjs`: the rule, the bound, the switch off and its stand-in, and the source of the write;
+  - the suite's forging browser (the lead, 2026-12-11):
+    - a claim of 10 hours on a session started an hour ago is held to 900;
+    - the same claim 40 seconds after the start is held to the real 40;
+    - a negative claim keeps 0;
+    - a repeated submission with a new claim adds nothing;
+    - a claim after the session completed is refused (no open question) and adds nothing;
   - the suite:
     - switch off: the session holds no active time;
     - switch on: 30 claimed is kept;

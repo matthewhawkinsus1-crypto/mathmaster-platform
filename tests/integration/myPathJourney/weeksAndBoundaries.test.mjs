@@ -169,3 +169,36 @@ test('active time on My Path, with its switch on: counted per session and per we
     putBack();
   }
 });
+
+test('a forging browser cannot add active time it did not have (F7; the lead, 2026-12-11)', async () => {
+  await h.emptyProject();
+  const forger = { id: 'jw-forger' };
+  await h.writeAll(h.classWorld([forger]));
+  const putBack = h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: true });
+  try {
+    const goal = (await h.freezeWeek(forger.id)).goal;
+    const slot = (i) => ({ weekKey: goal.weekKey, weeklySlotKey: goal.sessions[i].weeklySlotKey });
+    const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
+    const seconds = async (sessionId) => (await h.db.collection('pathSessions').doc(sessionId).get()).data().activeSeconds;
+    // Claims ten hours on a session started an hour ago: held to fifteen minutes, then nothing more for the instant after.
+    const tenHours = await h.workSession(forger.id, { ...slot(0), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(3600000) });
+    assert.equal(tenHours.session.activeSeconds, 900);
+    // Claims ten hours on a session started forty seconds ago: held to the real forty seconds (or a second more).
+    const recent = await h.workSession(forger.id, { ...slot(1), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(40000) });
+    assert.ok(recent.session.activeSeconds >= 40 && recent.session.activeSeconds <= 41, String(recent.session.activeSeconds));
+    // Claims a negative number: nothing.
+    const negative = await h.workSession(forger.id, { ...slot(2), answers: Array(8).fill(true), activeSecondsPerAnswer: -500, beforeAnswers: startedAgo(600000) });
+    assert.equal(negative.session.activeSeconds, 0);
+    // Repeats an accepted submission with a new claim: nothing added.
+    const repeat = await h.asStudent(forger.id, 'submitPathResponse', { sessionId: tenHours.sessionId, questionInstanceId: 'any', submissionId: tenHours.results[0].submitted.submissionId, responsePayload: { responses: {} }, activeSeconds: 36000 });
+    assert.equal(repeat.refused ?? null, null);
+    assert.equal(await seconds(tenHours.sessionId), 900);
+    // Claims after the session completed: refused (no open question), nothing added.
+    await h.db.collection('pathSessions').doc(tenHours.sessionId).update({ activeCountedAt: Date.now() - 3600000 });
+    const after = await h.asStudent(forger.id, 'submitPathResponse', { sessionId: tenHours.sessionId, questionInstanceId: 'any', submissionId: 'forged-after-completion', responsePayload: { responses: {} }, activeSeconds: 36000 });
+    assert.equal(after.refused, 'failed-precondition');
+    assert.equal(await seconds(tenHours.sessionId), 900);
+  } finally {
+    putBack();
+  }
+});

@@ -13,9 +13,12 @@
  *
  * Pure: the dashboard and the tests read the same rows.
  */
-export const SERVER_RECORD_LABEL = 'MathMaster record';
-export const SERVER_RECORD_SOURCES = 'My Path practice, released Test answers and graded assignment work';
-export const SERVER_RECORD_NOTE = `${SERVER_RECORD_LABEL}: what the server keeps from ${SERVER_RECORD_SOURCES}. Shown beside the assignment evidence, never combined with it.`;
+// The short name, for a cell and a marker; the label, exactly what it is, for headings, notes and every export header
+// (the lead, 2026-12-11: "the server's combined record (My Path, released tests, graded assignment evidence)").
+export const SERVER_RECORD_NAME = 'MathMaster record';
+export const SERVER_RECORD_SOURCES = 'My Path, released tests, graded assignment evidence';
+export const SERVER_RECORD_LABEL = `${SERVER_RECORD_NAME} (${SERVER_RECORD_SOURCES})`;
+export const SERVER_RECORD_NOTE = `${SERVER_RECORD_LABEL}: the server's combined record. It can differ from the assignment column because it counts more kinds of work, and it is never combined with it.`;
 
 const num = (value) => (Number.isFinite(Number(value)) && value !== null && value !== '' ? Number(value) : null);
 

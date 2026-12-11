@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
+  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES, serverRecordCellText, serverRecordCodes,
   serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from '../../src/platform/mastery/serverMasteryRecord.js';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -28,9 +28,15 @@ test('the record per student and standard, from the server\'s profiles; a profil
   assert.equal(serverRecordCellText(serverRecordFor(records, 'S1', 'A.5A')), '78% · Developing');
   assert.deepEqual(serverRecordExportCells(serverRecordFor(records, 'S1', 'A.5A')), [78, 'Developing', 6]);
   assert.deepEqual(serverRecordExportCells(null), ['', '', '']);
-  assert.equal(SERVER_RECORD_LABEL, 'MathMaster record');
-  assert.equal(SERVER_RECORD_SOURCES, 'My Path practice, released Test answers and graded assignment work');
-  assert.deepEqual([...SERVER_RECORD_EXPORT_HEADERS], ['MathMaster record estimate', 'MathMaster record status', 'MathMaster record items']);
+  // Labelled exactly as what it is (the lead, 2026-12-11), in every heading and export header.
+  assert.equal(SERVER_RECORD_LABEL, 'MathMaster record (My Path, released tests, graded assignment evidence)');
+  assert.equal(SERVER_RECORD_SOURCES, 'My Path, released tests, graded assignment evidence');
+  assert.match(SERVER_RECORD_NOTE, /It can differ from the assignment column because it counts more kinds of work/);
+  assert.deepEqual([...SERVER_RECORD_EXPORT_HEADERS], [
+    'MathMaster record (My Path, released tests, graded assignment evidence) estimate',
+    'MathMaster record (My Path, released tests, graded assignment evidence) status',
+    'MathMaster record (My Path, released tests, graded assignment evidence) items',
+  ]);
 });
 
 test('the dashboard loads the record itself, with the rules\' own query, and shows it apart from the assignment evidence', () => {
@@ -40,10 +46,12 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
   assert.match(dashboard, /loadServerMastery = fetchTeacherServerMastery/);
   // Its own line in each cell, under the assignment number; the record-only student named; its own card section.
   assert.match(dashboard, /data-mathmaster-record title=/);
-  assert.match(dashboard, /No assignment evidence · \{SERVER_RECORD_LABEL\} on \{recordCount\}/);
+  assert.match(dashboard, /No assignment evidence · \{SERVER_RECORD_NAME\} on \{recordCount\}/);
   assert.match(dashboard, /data-mathmaster-record-card/);
   // The three exports carry it, each as its own columns or section.
-  assert.match(dashboard, /'Modified Evidence Items', \.\.\.SERVER_RECORD_EXPORT_HEADERS\]/);
+  // Appended after every existing column, never replacing one, so a saved spreadsheet's formulas still point right.
+  assert.match(dashboard, /'Recommended Band', 'Modified Evidence Items', \.\.\.SERVER_RECORD_EXPORT_HEADERS\]/);
+  assert.match(dashboard, /'Recommended Band', \.\.\.codes, \.\.\.recordCodes\.map/);
   assert.match(dashboard, /recordCodes\.map\(\(code\) => `\$\{code\} \(\$\{SERVER_RECORD_LABEL\}\)`\)/);
   assert.match(dashboard, /mathMasterRecord: \{\s*label: SERVER_RECORD_LABEL,\s*sources: SERVER_RECORD_SOURCES,/);
   // The assignment evidence is computed exactly as before: the record never enters buildClassMasteryProfiles.
