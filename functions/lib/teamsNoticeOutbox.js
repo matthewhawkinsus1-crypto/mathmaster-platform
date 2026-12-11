@@ -34,7 +34,7 @@
  */
 
 const crypto = require("node:crypto");
-const { sharedSettingRef } = require("./sharedSettings");
+const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
 
 let sharedModules = null;
@@ -73,11 +73,11 @@ const teamsSyncDocId = (classId, key) => `${classId}~${crypto.createHash("sha256
 const teamsGradebookCopyRef = (db, classId, sectionRef) => db.collection("teamsSyncClasses").doc(classId).collection("gradebook").doc(teamsSyncDocId(classId, sectionRef));
 
 const jobIdFor = ({ batchId, sectionRef }) => crypto.createHash("sha256").update(`${batchId}|${sectionRef}`).digest("hex").slice(0, 32);
-// The document, through the shared settings accessor; SWITCH_PATH stays the place the district stamp is told.
-const switchRef = (db) => sharedSettingRef(db, "teamsNotices");
+// The document is read and written through the shared settings accessor (a district's own copy once the
+// settings move's switches are on); SWITCH_PATH stays the place the district stamp is told.
 
 async function readSwitch(db) {
-  const snapshot = await (await switchRef(db)).get();
+  const snapshot = await getSharedSetting(db, "teamsNotices");
   return snapshot.exists ? snapshot.data() || {} : {};
 }
 
@@ -87,7 +87,7 @@ async function setTeamsNoticeSwitch({ db, mode, byEmail, nowMs }) {
   const clean = notices.validateTeamsNoticeSwitch({ mode });
   const record = { mode: clean.mode, updatedAtMs: nowMs, updatedByEmail: lower(byEmail) };
   const stamp = await districtStampFor();
-  await (await switchRef(db)).set(stamp(SWITCH_PATH[0], record));
+  await setSharedSetting(db, "teamsNotices", stamp(SWITCH_PATH[0], record));
   return { mode: clean.mode, updatedAtMs: nowMs };
 }
 
@@ -339,7 +339,7 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownJob(db, transaction, teacher, jobId);
-    const switchSnap = await transaction.get(await switchRef(db));
+    const switchSnap = await txGetSharedSetting(db, transaction, "teamsNotices");
     // The switch is read again: it may have been turned off since the claim.
     const settings = switchSnap.exists ? switchSnap.data() : {};
     const blocked = (stored.students || []).map((student) => notices.teamsNoticeGate(settings, student.sis)).find((gate) => !gate.allowed);
@@ -403,7 +403,7 @@ async function resolveTeamsNotice({ db, teacherEmail, jobId, action, acknowledge
     let classJobs = [];
     if (action === "requeue") {
       // The switch is read inside the transaction, as start reads it.
-      const switchSnap = await transaction.get(await switchRef(db));
+      const switchSnap = await txGetSharedSetting(db, transaction, "teamsNotices");
       const settings = switchSnap.exists ? switchSnap.data() : {};
       const blocked = (stored.students || []).map((student) => notices.teamsNoticeGate(settings, student.sis)).find((gate) => !gate.allowed);
       if (blocked) throw new notices.TeamsNoticeError(blocked.reason);

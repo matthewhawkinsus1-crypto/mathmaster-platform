@@ -5,6 +5,11 @@
  *   node scripts/write-district-record.mjs                      # the current district: print what would be written
  *   node scripts/write-district-record.mjs --district <id> --alias <name>
  *   node scripts/write-district-record.mjs --execute --project <project-id>
+ *   node scripts/write-district-record.mjs --district <id> --execute --project <project-id> --completeness <file>
+ *       # while ANOTHER district already has a record: only with a completeness
+ *       # report for the current district, from this project, under 30 minutes old
+ *       # (scripts/backfill-district.mjs --count-all), saying nothing is left
+ *       # without a district (gap 8 of the two-district rehearsal)
  *
  * WITHOUT --execute NOTHING IS READ OR WRITTEN: the two documents are printed.
  * --execute writes them once, and refuses if a record is already there and
@@ -13,6 +18,7 @@
  *
  * Writing the record changes nothing a district sees: nothing reads it yet.
  */
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
@@ -37,6 +43,22 @@ if (execute) {
   const { getFirestore } = functionsRequire('firebase-admin/firestore');
   db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
 }
-const result = await writeDistrictRecord({ db, profile, options, execute });
+const completenessFile = valuesOf('--completeness')[0] ?? null;
+let completeness = null;
+if (completenessFile) {
+  try {
+    completeness = JSON.parse(fs.readFileSync(completenessFile, 'utf8'));
+  } catch {
+    console.error(`--completeness ${completenessFile} cannot be read as a report.`);
+    process.exit(2);
+  }
+}
+let result;
+try {
+  result = await writeDistrictRecord({ db, profile, options, execute, project, completeness });
+} catch (error) {
+  console.error(`REFUSED. ${error.message}`);
+  process.exit(1);
+}
 console.log(JSON.stringify(result, null, 2));
 if (!execute) console.log('\nDry run: nothing was read or written. Add --execute --project <project-id> to write these two documents.');

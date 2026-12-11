@@ -32,7 +32,7 @@
  */
 
 const crypto = require("node:crypto");
-const { sharedSettingRef } = require("./sharedSettings");
+const { getSharedSetting, setSharedSetting, txGetSharedSetting } = require("./sharedSettings");
 const { districtStampFor } = require("./districtStamp");
 
 let sharedModules = null;
@@ -63,8 +63,8 @@ const messageIdFor = (messageKey, sequence) => `${crypto.createHash("sha256").up
 const contactIdFor = (messageId) => `familyMessage_${messageId}`;
 const shiftDateKey = (dateKey, days) => new Date(Date.parse(`${dateKey}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
-// The document, through the shared settings accessor; SETTINGS_PATH stays the place the district stamp is told.
-const settingsRef = (db) => sharedSettingRef(db, "familyMessaging");
+// The document is read and written through the shared settings accessor (a district's own copy once the
+// settings move's switches are on); SETTINGS_PATH stays the place the district stamp is told.
 // Any line break a browser, a paste or a phone can put in a text.
 const LINE_BREAK = /[\n\r\v\f\u0085\u2028\u2029]/;
 
@@ -80,7 +80,7 @@ const lookbackQuery = (db, messages, teacher, today) => db.collection(MESSAGES)
 
 async function readMessagingSettings(db) {
   const { messages } = await loadShared();
-  const snapshot = await (await settingsRef(db)).get();
+  const snapshot = await getSharedSetting(db, "familyMessaging");
   return messages.normalizeMessagingSettings(snapshot.exists ? snapshot.data() : {});
 }
 
@@ -88,7 +88,7 @@ async function saveMessagingSettings({ db, input, byEmail, nowMs }) {
   const { messages } = await loadShared();
   const settings = messages.validateMessagingSettingsInput(input);
   const stamp = await districtStampFor();
-  await (await settingsRef(db)).set(stamp(SETTINGS_PATH[0], { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }), { merge: true });
+  await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], { ...settings, updatedByEmail: lower(byEmail), updatedAtMs: nowMs }), { merge: true });
   return settings;
 }
 
@@ -374,7 +374,7 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
   const teacher = lower(teacherEmail);
   return db.runTransaction(async (transaction) => {
     const { ref, stored } = await ownMessage(db, transaction, teacher, messageId);
-    const settingsSnap = await transaction.get(await settingsRef(db));
+    const settingsSnap = await txGetSharedSetting(db, transaction, "familyMessaging");
     // The switch is read again: it may have been turned off since the claim.
     const gate = messages.messagingGate(settingsSnap.exists ? settingsSnap.data() : {}, stored.sisStudentId);
     if (!gate.allowed) throw new messages.FamilyMessageError(`Do not send: ${gate.reason}`);

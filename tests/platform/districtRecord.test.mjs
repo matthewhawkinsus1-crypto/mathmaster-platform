@@ -163,6 +163,8 @@ const fakeDb = (stored = {}) => {
   const log = { reads: [], created: [], commits: 0 };
   const db = {
     doc: (docPath) => ({ path: docPath, get: async () => { log.reads.push(docPath); return { exists: Object.hasOwn(stored, docPath), data: () => stored[docPath] }; } }),
+    // The records already there (the writer asks before writing a second district's: gap 8).
+    collection: (name) => ({ listDocuments: async () => Object.keys(stored).filter((docPath) => docPath.startsWith(`${name}/`) && docPath.split('/').length === 2).map((docPath) => ({ id: docPath.split('/')[1] })) }),
     batch: () => {
       const pending = [];
       return {
