@@ -159,6 +159,27 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
 - **Rehearsal step 3e turned round:** B's teacher, signing in with no label and stamping on, is refused, and the staff record still says B.
 - **Not covered, for the lead:** a stamped set **without** a merge on a record that exists also replaces its stored district. There are 186 stamped sets without a merge; many create new records, but not all.
 
+## Piece 5: a district known from its record (gap 5)
+
+- With `knownDistrictsFromRecords` on, the request wrapper (`functions/lib/districtRequest.js`, inside `loadTenancy`, which every wrapper and the PIN sign-in's helpers await first) asks the records reader for the active districts' profiles and hands them to `districtProfileOf` (`setDistrictRecordProfiles`). A district whose record is active and valid is then known: its people's labels and records are accepted, their writes are stamped with it, and the feature switches and family outreach judge it by its own profile.
+- The profiles come from `activeDistrictProfiles()`, new in `functions/lib/districtRecords.js`: the ids `listActiveDistrictIds()` gives, each built by `buildDistrictProfile` from `profileOverridesFromRecord`, the way the checked-in list's are. The reader keeps its answer a minute per server instance, so a request costs no read inside that minute; with the switch on, an instance costs one query and two document reads per active district each minute.
+- **A district in the checked-in list keeps the list's profile**, whatever its record says, so the current district is judged exactly as today even with the switch on. A record that is suspended, ended or still in setup is not known (it is not in the active list).
+- **A read that fails** keeps what the instance knew and is logged ("District records could not be read"). An instance that has never read knows only the list, so a district from a record is refused, never read as another.
+- **Off (as shipped):** the wrapper does not read, require or await anything new. The records reader stays unloaded (`tests/platform/districtKnownFromRecords.test.mjs` checks the module cache), and a district handed in is not consulted.
+- **Functions not yet under the wrapper** (109) do not refresh the list. Inside one, a district from a record is known only if this instance has already served a wrapped request with the switch on. Their callers' district is today's (`callerDistrictId`), as before.
+- `refuseInactiveDistrict` moved from `districtRecords.js` (`DISTRICT_RECORD_SWITCHES`, now gone) into `DISTRICT_TENANCY`, off.
+- **Gap 12, built behind `refuseInactiveDistrict`, off** (the lead's rules, 2026-12-11):
+  - **At sign-in:** `signInClaimsFor` asks before any claim is set or token minted.
+  - **At the wrapper:** `withCallerDistrict` asks before the handler runs.
+  - **What it refuses:** only a district whose record says "being set up", "suspended" or "ended". No record or an invalid record is not refused by this switch.
+  - **When a read fails:** the last answer for that district is kept. An instance that never had one allows.
+  - **The refusal names no status:** "Your district cannot use MathMaster right now. Please contact your school."
+  - **Cache:** at most 1000 districts' answers per instance, the oldest dropped.
+  - **Off:** nothing is read, required or awaited.
+  - **Proof:** rehearsal step 4c.
+- `tests/platform/districtRecords.test.mjs` held "no file requires the reader". It now holds that one line requires it, inside the reader the wrapper calls only with the switch on.
+- **Rehearsal step 4d now passes:** with B known from its record, B's teacher's Practice Pass for a B student is written and stamped B; A's control is still A.
+
 ## The administrator's own record (the lead's question, 2026-12-11)
 
 - The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.
