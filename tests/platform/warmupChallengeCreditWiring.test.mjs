@@ -8,7 +8,7 @@ import {
 } from '../../functions/shared/warmupChallenge.mjs';
 import { joinRoundFor } from '../../functions/shared/liveChallengeLifecycle.mjs';
 import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const source = functionsBackendSource();
 const code = source
@@ -17,19 +17,12 @@ const code = source
   .map((line) => line.replace(/\/\/.*$/, ''))
   .join('\n');
 
-const between = (startNeedle, endNeedle) => {
-  const start = code.indexOf(startNeedle);
-  assert.ok(start > -1, `could not find ${startNeedle}`);
-  const end = code.indexOf(endNeedle, start + startNeedle.length);
-  assert.ok(end > start, `could not find ${endNeedle}`);
-  return code.slice(start, end);
-};
 
 // The credit is written from the durable match result by its own effect,
 // after the finishing transaction has made the room terminal.
-const creditWriter = () => between('async function writeWarmupCreditFromResult', 'async function writeChallengeEvidenceFromResult');
-const finalizationEffects = () => between('async function runLiveChallengeFinalizationEffects', 'async function finalizeLiveChallengeMatch');
-const joinBody = () => between('exports.joinLiveChallenge', 'exports.calibrateLiveChallengeClock');
+const creditWriter = () => topLevelDeclaration(code, 'function writeWarmupCreditFromResult');
+const finalizationEffects = () => topLevelDeclaration(code, 'function runLiveChallengeFinalizationEffects');
+const joinBody = () => topLevelDeclaration(code, 'exports.joinLiveChallenge');
 
 /* ---------- the ordering that makes the numbers real ---------- */
 
@@ -54,7 +47,7 @@ test('a failed credit write cannot strand a room the teacher must end', () => {
   // The room is terminal before any effect runs; a failing effect is logged
   // and retried by the sweep, never thrown at the teacher.
   assert.match(finalizationEffects(), /catch \(error\) \{\s*outcomes\[name\] = "failed";\s*logger\.error\("liveChallenge\.finalization\.effect\.failed"/);
-  const finalize = between('async function finalizeLiveChallengeMatch', 'exports.joinLiveChallenge');
+  const finalize = topLevelDeclaration(code, 'function finalizeLiveChallengeMatch');
   assert.match(finalize, /await runLiveChallengeFinalizationEffects\(db, roomId\)\.catch\(/);
 });
 

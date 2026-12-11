@@ -22,7 +22,8 @@
 //
 // WHICH TEXT IS THE BACKEND'S: a string holding at least one line, 30
 // characters or longer once trimmed, that also appears in a file under the
-// functions/ of the tree the test runs in. Decided by content, not by
+// functions/ of the tree the test runs in (or under the folders named in
+// TEXT_PINNED_BACKEND, comma-separated, such as functions-path-admin). Decided by content, not by
 // following the string, because the helpers rebuild the text with template
 // strings, which cannot be followed. The decision is cached per string.
 //
@@ -39,7 +40,8 @@ const MIN_LINE = 30;
 const backendLines = new Set();
 const walk = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    // vendor/ holds a copy of functions/ code made at deploy time (functions-path-admin/.gitignore): not its own text.
+    if (entry.name === 'node_modules' || entry.name === 'vendor' || entry.name.startsWith('.')) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (/\.(?:js|mjs|cjs)$/.test(entry.name)) {
@@ -50,7 +52,10 @@ const walk = (dir) => {
     }
   }
 };
-walk(path.join(ROOT, 'functions'));
+// Which folders are the backend: TEXT_PINNED_BACKEND, a comma-separated list (default functions).
+for (const dir of String(process.env.TEXT_PINNED_BACKEND || 'functions').split(',').map((part) => part.trim()).filter(Boolean)) {
+  if (fs.existsSync(path.join(ROOT, dir))) walk(path.join(ROOT, dir));
+}
 
 // Keep the originals before anything is patched: the instrument itself must not record its own work.
 const S = String.prototype;

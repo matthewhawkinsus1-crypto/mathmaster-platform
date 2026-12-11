@@ -28,9 +28,7 @@ test('meaningful solver work is finalized at timeout without requiring a locally
 });
 
 test('the configured joined-student threshold compresses any longer timer to five seconds', () => {
-  const start = server.indexOf('async function maybeCompressLiveChallengeRoundAfterThreshold');
-  const end = server.indexOf('exports.submitLiveChallengeResponse', start);
-  const block = server.slice(start, end);
+  const block = topLevelDeclaration(server, 'function maybeCompressLiveChallengeRoundAfterThreshold');
   assert.match(block, /count\(\)\.get\(\)/);
   assert.match(block, /roundClosingDecision\(\{ joinedCount, answeredCount, threshold: roomAtCount\.roundClosingThreshold \}\)/);
   assert.match(block, /Date\.now\(\) \+ 5000/);
@@ -148,21 +146,20 @@ test('a round command that raced Finish is told the match finished, not that its
   // A finished match's effects delete its private state. A Next Round or a
   // Close press already on its way must still get "already finished" — the
   // answer the room gives — rather than a not-found error.
-  const callable = (name, nextName) => {
-    const start = server.indexOf(name);
-    assert.ok(start > 0, `${name} must be locatable`);
-    return server.slice(start, server.indexOf(nextName, start));
-  };
+  // The one callable named, whole (the next export was its end marker, and the helpers between came with it).
+  const callable = (name) => topLevelDeclaration(server, name.replace(/ = onCall$/, ''));
+  // Close does its work in closeLiveChallengeRoundForRoom (the callable calls it); Next Round in its callable.
+  assert.match(callable('exports.closeLiveChallengeRound = onCall'), /closeLiveChallengeRoundForRoom\(/);
   for (const block of [
-    callable('exports.closeLiveChallengeRound = onCall', 'exports.advanceLiveChallenge'),
-    callable('exports.advanceLiveChallenge = onCall', 'exports.finishLiveChallenge'),
+    topLevelDeclaration(server, 'function closeLiveChallengeRoundForRoom'),
+    callable('exports.advanceLiveChallenge = onCall'),
   ]) {
     const transaction = block.slice(block.indexOf('db.runTransaction'));
     const answered = transaction.indexOf('if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.ALREADY_APPLIED) return { alreadyApplied: true, room: currentRoom };');
     const required = transaction.indexOf('if (!latestPrivate.exists) throw new HttpsError("not-found"');
     assert.ok(answered > 0 && required > answered, 'the room answers before the private state is required');
   }
-  const advance = callable('exports.advanceLiveChallenge = onCall', 'exports.finishLiveChallenge');
+  const advance = callable('exports.advanceLiveChallenge = onCall');
   assert.doesNotMatch(advance.slice(0, advance.indexOf('db.runTransaction')), /private challenge state is missing/, 'the draft read is not the judge');
   // What the room answers: a finished match has already done what was asked.
   for (const command of ['advance', 'closeRound']) {

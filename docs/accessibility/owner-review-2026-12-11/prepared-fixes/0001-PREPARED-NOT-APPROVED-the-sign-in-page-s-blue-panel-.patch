@@ -1,0 +1,63 @@
+From 9bf9dcfcb4fc284c46a014bbf30a6070ed5bc38e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 02:38:17 +0000
+Subject: [PATCH] PREPARED, NOT APPROVED: the sign-in page's blue panel
+ readable (owner review 2026-12-11, item 1)
+
+Before: on the sign-in page's blue panel (laptop and wider; both sign-ins),
+the bullet points read 3.56:1 and the line under the headline 3.62:1 (4.5:1
+needed), and the MathMaster wordmark 2.99:1 (3:1 for large text), where the
+panel's bright top-left corner, its faint grid and the tick circles lighten
+the blue. After: the corner starts at #1f52c4 instead of #2f6bff, the two
+lines of text are full white instead of 86% and 90%, and the tick circles
+10% white instead of 18%. Measured after: wordmark 3.5:1, headline 4.46:1
+(large text), subhead 4.51:1, points 4.64:1; nothing on the panel fails.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
+---
+ src/LoginScreen.css | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/LoginScreen.css b/src/LoginScreen.css
+index a297371d..7ce924be 100644
+--- a/src/LoginScreen.css
++++ b/src/LoginScreen.css
+@@ -69,7 +69,7 @@
+   justify-content: center;
+   gap: 28px;
+   background:
+-    radial-gradient(120% 120% at 12% 8%, #2f6bff 0%, #1a56d6 42%, #123a95 100%);
++    radial-gradient(120% 120% at 12% 8%, #1f52c4 0%, #1a56d6 42%, #123a95 100%);
+   color: #ffffff;
+ }
+ 
+@@ -127,7 +127,7 @@
+   max-width: 46ch;
+   font-size: clamp(calc(15 * var(--mm-px)), calc(1.3vw * var(--mm-text-scale, 1)), calc(18 * var(--mm-px)));
+   line-height: 1.55;
+-  color: rgba(255, 255, 255, 0.86);
++  color: #ffffff;
+ }
+ 
+ .mm-login__points {
+@@ -145,7 +145,7 @@
+   gap: 11px;
+   font-size: calc(15 * var(--mm-px));
+   line-height: 1.45;
+-  color: rgba(255, 255, 255, 0.9);
++  color: #ffffff;
+ }
+ 
+ .mm-login__tick {
+@@ -156,7 +156,7 @@
+   display: grid;
+   place-items: center;
+   border-radius: 999px;
+-  background: rgba(255, 255, 255, 0.18);
++  background: rgba(255, 255, 255, 0.1);
+   font-size: calc(12 * var(--mm-px));
+   font-weight: 900;
+ }
+-- 
+2.43.0
+
