@@ -37,7 +37,7 @@
 
 ## Next
 
-Nothing queued: six designs, three guards (single-class, settings, and the sign-in key's tests), the index, the text-pinned tests audit and its standing check are done. Next on the lead's word: run the check on the export lane's head when it reports its fixes (the release condition for the wrapped functions). The fixes the audit recommends are the export lane's (it owns those tests); this lane changed no test. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
+Nothing queued: six designs, three guards (single-class, settings, and the sign-in key's tests), the index, the text-pinned tests audit and its standing check are done. Release check on the export lane's `809d61545` (2026-12-11): not clean, two new cuts past `loadWeeklyPathClassWeek` (no guarded mutation passes) and the older `getMyWeeklyPathCompletions` blind spot; recorded in the audit document. Next: re-run the check on the export lane's next head. The fixes the audit recommends are the export lane's (it owns those tests); this lane changed no test. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 
