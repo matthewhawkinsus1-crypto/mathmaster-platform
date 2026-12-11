@@ -1384,9 +1384,12 @@ exports.getStudentWeeklyPathGoalSnapshot = onCall(withCallerDistrict("getStudent
 exports.getMyWeeklyPathHistory = onCall(withCallerDistrict("getMyWeeklyPathHistory", (request) => withPathCallableDiagnostics("getMyWeeklyPathHistory", async () => {
   const { studentId } = requireStudent(request);
   const { loadWeeklyPathHistory } = require("./lib/weeklyPathHistory");
-  const history = await loadWeeklyPathHistory(getFirestore(), {
+  const db = getFirestore();
+  const studentRecord = await db.collection("grades").doc(studentId).get();
+  const history = await loadWeeklyPathHistory(db, {
     studentId,
     now: Date.now(),
+    weekStartsOn: await loadClassWeekStartsOn(db, studentRecord.data()?.classId),
     displayTeks: mathPath.displayAlignmentKey,
     goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS,
   });
@@ -1720,11 +1723,17 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
  * earlier week is ever sent (the owner, 2026-12-10: "publishing from the coming
  * week only").
  */
-async function closedWeeklyPathWeekKey(now = Date.now()) {
-  // Built on the weekKeyFor the student's week was built with: a second
-  // definition here would let the job grade a week nobody was ever assigned.
+/** The day a class's week starts, as its students' weeks were frozen with (weeklyPathFreezeInputs.js). */
+async function loadClassWeekStartsOn(db, classId) {
+  return require("./lib/weeklyPathFreezeInputs").loadClassWeekStartsOn(db, classId);
+}
+
+async function closedWeeklyPathWeekKey(now = Date.now(), weekStartsOn = 1) {
+  // Built on the weekKeyFor the student's week was built with, on the class's
+  // own week start: a second definition here would let the job grade a week
+  // nobody was ever assigned (a Sunday-start class's weeks are keyed by Sunday).
   const { closedWeekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  return closedWeekKeyFor(now);
+  return closedWeekKeyFor(now, weekStartsOn);
 }
 
 /**
@@ -1835,7 +1844,8 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
   // Only the preview may look at any week. Publishing is for the week that has
   // just closed, the same one the Monday job publishes: never an earlier week
   // (no catch-up) and never the open one (an incomplete grade).
-  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey()) {
+  const weekStartsOn = await loadClassWeekStartsOn(getFirestore(), classId);
+  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey(Date.now(), weekStartsOn)) {
     throw new HttpsError("failed-precondition", "Weekly Path grades are published only for the week that has just closed. Preview any week; publish this one on Monday.");
   }
   return runWeeklyPathClassroomSync({
@@ -1900,14 +1910,17 @@ exports.publishWeeklyPathGrades = onSchedule({
     return;
   }
 
-  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey).
+  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey),
+  // on each class's own week start.
   const now = Date.now();
-  const weekKey = await closedWeeklyPathWeekKey(now);
-  logger.info("Weekly Path grade publishing starting", { weekKey, classes: enabledClasses.size });
+  logger.info("Weekly Path grade publishing starting", { weekKey: await closedWeeklyPathWeekKey(now), classes: enabledClasses.size });
 
   for (const classDoc of enabledClasses.docs) {
     const classId = classDoc.id;
+    let weekKey = null;
     try {
+      // eslint-disable-next-line no-await-in-loop
+      weekKey = await closedWeeklyPathWeekKey(now, await loadClassWeekStartsOn(db, classId));
       // eslint-disable-next-line no-await-in-loop
       const report = await runWeeklyPathClassroomSync({ classId, weekKey, now });
       logger.info("Weekly Path grades published", {

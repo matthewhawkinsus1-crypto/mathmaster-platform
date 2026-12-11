@@ -112,3 +112,26 @@ test('the week\'s edges: Sunday midnight in Texas, the 2027 clock change, work a
   const graded = grade.gradeWeeklyGoal({ goal, completions: [{ status: 'completed', weekKey: '2026-12-07', weeklySlotKey: 'k1', teksCode: 'A.5A', completedAt: at('2026-12-14T06:10:00Z'), accuracy: 1 }], now: at('2026-12-14T07:00:00Z') });
   assert.deepEqual([graded.grade, graded.progress.completedOnTime, graded.progress.lateCompletions], [20, 0, 1]);
 });
+
+test('a class whose week starts on Sunday: its students\' weeks are published and have a history (F9)', async () => {
+  // No screen sets a Sunday start today (normalizeWeeklyGoalConfig defaults to Monday): proven here only.
+  await h.emptyProject();
+  const sunday = { id: 'jw-sunday', googleUserId: 'g-sunday' };
+  await h.writeAll(h.classWorld([sunday]));
+  await h.writeAll([['settings/weeklyPathGoals', { byClass: { [h.CLASS_ID]: { sessions: 3, selectionMode: 'automatic', dueDayOfWeek: 6, weekStartsOn: 0 } } }]]);
+  const goal = (await h.freezeWeek(sunday.id)).goal;
+  assert.equal(goal.weekKey, grade.weekKeyFor(Date.now(), 0), 'the week is frozen under its Sunday key');
+  assert.equal(new Date(`${goal.weekKey}T00:00:00Z`).getUTCDay(), 0);
+  for (let i = 0; i < 3; i += 1) await h.workSession(sunday.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[i].weeklySlotKey, answers: Array(8).fill(true) });
+  await h.moveWeekBack([sunday.id], 1);
+  const closed = grade.closedWeekKeyFor(Date.now(), 0);
+  // RIGHT (F9, fixed): sync now accepts the Sunday-start class's closed week and publishes it; it refused it, and
+  // the Monday job looked for a Monday week no student had.
+  const run = await h.asTeacher('runWeeklyPathClassroomSyncNow', { classId: h.CLASS_ID, weekKey: closed });
+  assert.deepEqual(run.results?.map((r) => [r.studentId, r.published, r.points]), [[sunday.id, true, 50]], JSON.stringify(run));
+  assert.equal((await h.asTeacher('runWeeklyPathClassroomSyncNow', { classId: h.CLASS_ID, weekKey: grade.closedWeekKeyFor(Date.now()) })).refused, 'failed-precondition', 'the Monday key is not this class\'s week');
+  const history = await h.asStudent(sunday.id, 'getMyWeeklyPathHistory', {});
+  assert.equal(history.currentWeekKey, grade.weekKeyFor(Date.now(), 0));
+  const week = history.weeks.find((w) => w.weekKey === closed);
+  assert.deepEqual([week.hasGoal, week.completed, week.grade, week.gradeSource], [true, 3, 100, 'classroom']);
+});

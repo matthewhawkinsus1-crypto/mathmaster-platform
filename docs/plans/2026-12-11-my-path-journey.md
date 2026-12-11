@@ -88,11 +88,13 @@ Two more students cover the weeks after:
 - *Where:* `functions/lib/weeklyPathSync.js:154` passes the stored POINTS as `alreadyPublishedScore`; `functions/lib/weeklyPathClassroom.js:152-153` compares it with the SCORE.
 - *Smallest fix:* compare the stored `score` with `score` (`alreadyPublishedScore: previous ? previous.score : null`), or points with points. This is the mutation the suite was proven with.
 
-**F9. A class whose week starts on Sunday would never be published, and its history would be empty. Latent: no screen sets it today.**
-- Snapshots are keyed by the class's `weekStartsOn` (`functions/lib/weeklyPathFreezeInputs.js:74-76`). But the publisher and sync-now take `closedWeekKeyFor(now)` with the Monday default (`functions/mathPathFunctions.js:1727`), and so does the history (`functions/shared/weeklyPathHistory.mjs:46, 183`).
-- No teacher screen writes `weekStartsOn`: `normalizeWeeklyGoalConfig` defaults it to Monday. So it is reachable only by an edited settings document.
-- Not driven, because the settings screen cannot produce it.
-- *Smallest fix:* pass the class's `weekStartsOn` to `closedWeekKeyFor` and the history.
+**F9. FIXED (the lead, 2026-12-11; latent: no screen sets a Sunday start): a class whose week starts on Sunday was never published, and its history was empty.**
+- Snapshots were keyed by the class's `weekStartsOn`, but the publisher, sync-now and the history named weeks with the Monday default.
+- Now one reading of the class's week start (`loadClassWeekStartsOn` and `weekStartsOnFromConfig` in `functions/lib/weeklyPathFreezeInputs.js`, the same rule the freeze uses) is passed to:
+  - `closedWeeklyPathWeekKey`, per class in the Monday job and in sync-now;
+  - `loadWeeklyPathHistory`, `recentWeeklyPathWeekKeys` and `buildWeeklyPathHistory` (including `shiftWeekKey`). The history reads the start from the student's own record, never from the request.
+- Held by `tests/platform/weeklyPathHistory.test.mjs` (Sunday keys, and none on the Monday default), the updated source pins (`weeklyPathClassroomWiring`, `weeklyPathHistory`, `weeklyPathSlotAuthority`, `weeklyPathSundayWeeks`), and the suite: a Sunday-start class freezes under its Sunday key, sync-now publishes its closed week (and refuses the Monday key), and its history shows the week.
+- Mutation: the publisher back on the Monday default turns the suite red.
 
 **F8. During a break the growth view calls the last practised week "this week", with no "no recent practice" note.**
 - *Measured* on a Wednesday two weeks into a winter break: the newest snapshot (the week before the break) is shown as "this week", against the student's first week. `noRecentPractice` is false, because it is only set when the newest snapshot is at or before four weeks back.

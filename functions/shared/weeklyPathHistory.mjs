@@ -42,10 +42,10 @@ const isWeekKey = (value) => {
 };
 
 /** This week and the ones before it, newest first. Deterministic: no scan. */
-export const recentWeeklyPathWeekKeys = (now = Date.now(), count = WEEKLY_PATH_HISTORY_WEEKS) => {
-  const current = weekKeyFor(now);
+export const recentWeeklyPathWeekKeys = (now = Date.now(), count = WEEKLY_PATH_HISTORY_WEEKS, weekStartsOn = 1) => {
+  const current = weekKeyFor(now, weekStartsOn);
   const total = Math.max(1, Math.min(52, Math.round(Number(count) || WEEKLY_PATH_HISTORY_WEEKS)));
-  return Array.from({ length: total }, (_, index) => shiftWeekKey(current, -index));
+  return Array.from({ length: total }, (_, index) => shiftWeekKey(current, -index, weekStartsOn));
 };
 
 /** One time range covering every listed week's completion window, or null. */
@@ -183,9 +183,11 @@ export const buildWeeklyPathHistory = ({
   truncated = false,
   // weekKey → what the Classroom publisher sent this student ({ score, points, at }).
   publishedByWeekKey = {},
+  // The day the class's week starts (0 = Sunday); its weeks are keyed by that day.
+  weekStartsOn = 1,
 } = {}) => {
-  const currentWeekKey = weekKeyFor(now);
-  const requested = Array.isArray(weekKeys) && weekKeys.length ? weekKeys : recentWeeklyPathWeekKeys(now);
+  const currentWeekKey = weekKeyFor(now, weekStartsOn);
+  const requested = Array.isArray(weekKeys) && weekKeys.length ? weekKeys : recentWeeklyPathWeekKeys(now, undefined, weekStartsOn);
   const keys = [...new Set(requested.filter(isWeekKey))]
     .filter((key) => key <= currentWeekKey)
     .sort((a, b) => b.localeCompare(a));
