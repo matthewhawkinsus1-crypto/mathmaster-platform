@@ -61,3 +61,24 @@ classroom-regrade-reports/
 
 # Recovery V2 migration dry-run and execution reports (scripts/recovery-v2-upgrade.mjs)
 recovery-reports/
+
+# What the district operator tools write names students and staff (operator
+# tools safety audit, findings 10 and 11). The tools refuse an --out inside
+# this repository; these names are a second guard if one is ever copied in.
+backfill-stamped.jsonl
+backfill-journal.json
+backfill-report.json
+backfill-report.md
+backfill-undo-report.json
+backfill-undo-report.md
+claims-backfill-journal.json
+claims-backfill-report.json
+claims-backfill-report.md
+purge-journal.json
+not-deleted-changed-since-export.txt
+deletion-certificate.json
+deletion-certificate.md
+account-purge-journal.json
+account-purge-plan.json
+account-deletion-certificate.json
+account-deletion-certificate.md

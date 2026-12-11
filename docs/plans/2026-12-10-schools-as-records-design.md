@@ -1,7 +1,7 @@
 # Schools as records
 
 **Date:** 2026-12-10
-**Status:** design, **decided by the lead, 2026-12-10** (S1, S2, S4 and S6 as below; the rest stands as recommended). Nothing here is built, no collection exists, no record carries a school. **Nothing in it changes what the current district sees.**
+**Status:** design, **decided by the lead, 2026-12-10** (S1, S2, S4 and S6 as below; the rest stands as recommended). **The first slice is built (2026-12-11, below): the collection's rules block, inventory entry and store, its switch OFF and nothing calling it.** No school record is written, no record carries a school. **Nothing in it changes what the current district sees.**
 
 ## Decided by the lead, 2026-12-10
 
@@ -10,6 +10,21 @@
 | S1 | `schools` is a **top-level collection of scope `district`**, stamped like any other; not under `districts/{id}` | The purge keeps `districts/{id}` and everything under it; a district's data should not need an exception to its deletion | Under the district's record: export and purge taught the new subcollection, and the purge's promise re-argued (about a day) |
 | S2, S4 | **Field names `school` (class, student) and `schools` (teacher); ids opaque, `sch-` and 12 lowercase letters and digits** | Pairs with `district` (R9); an id that means nothing never has to change | The state's campus number as the id (an outside id as our key, one state's numbering in our data); `schoolId` (a name unlike its partner `district`) |
 | S6 | **The stamping switch is not held for schools.** The decision log's "from the day stamping starts" is met in substance: every existing record needs a school pass anyway. **The school pass is its own run, after the district backfill, never folded into it, with its own go-ahead** | Holding stamping delays the owner's accepted step for a field nothing reads; folding the pass into the backfill changes a reviewed tool for a field nothing reads | Holding stamping: about four working days' delay to the first production step. Folding: half the trigger starts on `grades`, at the price of re-reviewing the backfill |
+## Decided by the lead, 2026-12-11 (the first slice: the store, nothing calling it)
+
+| # | Decision |
+| --- | --- |
+| S-Q1 | The store (`functions/lib/schoolStore.js`) reads one school, lists a district's, and creates one. **No rename and no close yet**: they come with their caller (a person or a roster, S3). |
+| S-Q2 | **The caller brings the id**, made beforehand by `newSchoolId()` (`functions/shared/schools.mjs`: `sch-` and 12 characters, each drawn evenly from the 36). A create at an id already held is refused, so a dry run can show the id, the write use the same one, and a retried write never makes a second school. |
+| S-Q3 | **A second school of the same district with the same non-empty state campus number is refused**, checked in the create's transaction. **The number is compared as text, exactly as given, and never interpreted**: no format, no state, no taking apart; the same digits written another way are another number. An empty number is never compared. Two districts may each hold the same number. |
+| S-Q4 | A new school's checks, in the pure module: name required, at most 100 characters; short name optional, at most 20; the state campus number text, at most 20, may be empty, no format checked; grades a list with no repeats from the rostering standard's codes (1EdTech OneRoster's grade levels, from the CEDS option set), may be empty; nothing is trimmed or cleaned (a value that would need it is refused); always created `active`. |
+| S-Q5 | **One audit line** (`adminAuditLog`, action `schoolCreated`) in the same transaction, through the stamp, naming the school's id and not its name. |
+| S-Q6 | **`SCHOOL_SWITCHES = { records: false }`** in the store; off, read returns null, list returns nothing and create refuses, reading nothing. The readiness report lists it and `--expect records=…` judges it. It may follow `refuseInactiveDistrict` into `DISTRICT_TENANCY` later. |
+| S-Q7 | **A school is a kind the outside-ids store may link to** (`school` → `schools`), with the same checks in the link's transaction (the school exists, carries a district, the same one), and **only while school records are on**: off, a link to a school is refused as a kind with no record, before anything is read (fails closed). |
+| S-Q8 | **Not in the first slice:** the dry-run script that writes the current district's schools (the campus list and the go-ahead are the owner's), the `school` / `schools` fields on classes, students and teachers (S6 step 3), and any callable. |
+
+**Where it lives:** `functions/shared/schools.mjs` (the checks), `functions/lib/schoolStore.js` (the store), `tests/rules/schoolsRules.test.mjs` (the rules block), `tests/platform/schools.test.mjs` and `tests/platform/schoolStore.test.mjs`, and the emulator suite `tests/integration/schools/` (`npm run test:schools:emulator`).
+
 **Reads with:** the decision log Q6 ("no campus admin in version 1, but every class and student carries its school from the day stamping starts") and Q10, Q12 (ids are labels; no state in logic); the tenancy design section 2.1 (which first proposed schools under the district's record); the outside-ids design of the same date (`2026-12-10-outside-ids-lookup-design.md`), whose O1 argument applies here too; the connectors design section 3.3 (a roster's `orgs` of type `school`).
 
 ## The question

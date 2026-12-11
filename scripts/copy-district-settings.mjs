@@ -23,9 +23,9 @@
  */
 import path from 'node:path';
 
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
-  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
+  COPY_STATUS, SETTINGS_COPY_REPORT_TEXT_FILE, SettingsCopyRefused, WrittenButReportFailed, copySettings, differenceLines, readSettingsCopyPlan, settingsCopyDocuments, typedProblems,
 } from './lib/districtSettingsCopy.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -36,6 +36,9 @@ const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
 const district = args.values['--district'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (district) {
   try { settingsCopyDocuments(district); } catch (error) { problems.push(error.message); }
 }
@@ -65,10 +68,9 @@ if (!execute && !project) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   if (!execute) {
-    const plan = await readSettingsCopyPlan({ db, district });
+    const plan = await readSettingsCopyPlan({ db, district, project });
     console.log(`DRY RUN. READ ONLY. Project ${project}, district ${district}.\n`);
     plan.entries.forEach((entry) => console.log(`  ${entry.status.padEnd(14)} ${entry.from.padEnd(36)} -> ${entry.to}\n  ${''.padEnd(14)} source ${entry.sourceHash ?? '(none)'}\n  ${''.padEnd(14)} copy   ${entry.targetHash ?? '(none)'}`));
     differenceLines(plan.entries).forEach((line) => console.log(`\n  DIFFERS: ${line}`));
@@ -93,7 +95,11 @@ try {
     error.reasons.forEach((reason) => console.error(`  - ${reason}`));
     process.exit(1);
   }
+  if (error instanceof WrittenButReportFailed) {
+    console.error(`WRITTEN. ${error.message}`);
+    process.exit(1);
+  }
   console.error(`Stopped: ${error.message}`);
-  console.error('The copy is one transaction: if it stopped, nothing was written. Run the dry run again.');
+  console.error('The copy is one transaction and it did not commit: nothing was written. Run the dry run again.');
   process.exit(1);
 }

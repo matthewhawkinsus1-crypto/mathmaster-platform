@@ -224,12 +224,12 @@ const readSimpleRoster = (name, source, system) => {
     }
 
     const known = users.get(studentId);
-    if (known && known.role !== 'student') { problems.push({ file: name, row: line, message: `Left out: "${studentId}" is a teacher's email in another row.`, dropped: true }); return; }
+    if (known && known.role !== 'student') { problems.push({ file: name, row: line, message: 'Left out: the student id in this row is a teacher\'s email in another row.', dropped: true }); return; }
     if (known && (fold(known.givenName) !== fold(value('firstName')) || fold(known.familyName) !== fold(value('lastName')))) {
-      problems.push({ file: name, row: line, message: `Student ${studentId} has another name in row ${known.row}; the first is kept.`, dropped: false });
+      problems.push({ file: name, row: line, message: `This row's student has another name in row ${known.row}; the first is kept.`, dropped: false });
     }
     if (!known) users.set(studentId, { row: line, role: 'student', sourcedId: studentId, identifier: studentId, givenName: value('firstName'), familyName: value('lastName'), enabledUser: true, roles: [{ role: 'student', roleType: 'primary', orgSourcedId: schoolSourcedId }] });
-    if (users.get(teacherEmail)?.role === 'student') { problems.push({ file: name, row: line, message: `Left out: the teacher "${teacherEmail}" is a student's number in another row.`, dropped: true }); return; }
+    if (users.get(teacherEmail)?.role === 'student') { problems.push({ file: name, row: line, message: 'Left out: the teacher\'s email in this row is a student\'s number in another row.', dropped: true }); return; }
     if (!users.has(teacherEmail)) users.set(teacherEmail, { row: line, role: 'teacher', sourcedId: teacherEmail, email: teacherEmail, enabledUser: true, roles: [{ role: 'teacher', roleType: 'primary', orgSourcedId: schoolSourcedId }] });
 
     const studentEnrollment = `${classSourcedId}|student|${studentId}`;

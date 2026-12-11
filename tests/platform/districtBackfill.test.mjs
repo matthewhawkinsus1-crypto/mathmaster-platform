@@ -122,7 +122,7 @@ test('B3: it refuses unless stamping of new records is on; the stand-in is for t
 
 test('B3: the real script, as shipped, refuses every --execute before it opens a database', () => {
   const out = newDirectory();
-  const full = ['--execute', '--project', PROJECT, '--district', CURRENT, '--collection', 'classes', '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
+  const full = ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT, '--collection', 'classes', '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
   const env = { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: '/nonexistent' };
   delete env.FIRESTORE_EMULATOR_HOST;
   delete env[EMULATOR_STAMPING_VARIABLE];
@@ -144,6 +144,7 @@ test('B3: the real script, as shipped, refuses every --execute before it opens a
     [['--count', '--execute', '--project', PROJECT, '--collection', 'classes'], /give one of them/],
     [['--resume'], /mean nothing without --execute/],
     [['--execte'], /Unknown argument/],
+    [full.filter((arg, index) => arg !== '--confirm-project' && full[index - 1] !== '--confirm-project'), /--execute needs --confirm-project <project-id>, the same project typed a second time/],
   ]) {
     const result2 = spawnSync(process.execPath, ['scripts/backfill-district.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env });
     assert.equal(result2.status, 2, args.join(' '));

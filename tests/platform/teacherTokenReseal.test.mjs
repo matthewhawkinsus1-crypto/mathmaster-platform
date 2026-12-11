@@ -15,6 +15,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -150,7 +153,44 @@ test('the command refuses, before opening anything, an unknown argument, a key t
     assert.match(result.stderr, message);
     assert.match(result.stderr, /Nothing was read or written/);
   }
+  // --execute needs the project twice, an operator and a new directory for its receipt.
+  for (const [argv, message] of [
+    [['--project', 'p', '--key-id', 'k', '--execute', '--i-understand-this-rewrites-tokens', '--operator', 'O', '--out', 'x'], /--execute needs --confirm-project <project-id>, the same project typed a second time/],
+    [['--project', 'p', '--confirm-project', 'q', '--key-id', 'k', '--execute', '--i-understand-this-rewrites-tokens', '--operator', 'O', '--out', 'x'], /--execute needs --confirm-project/],
+    [['--project', 'p', '--confirm-project', 'p', '--key-id', 'k', '--execute', '--i-understand-this-rewrites-tokens', '--out', 'x'], /--execute needs --operator/],
+    [['--project', 'p', '--confirm-project', 'p', '--key-id', 'k', '--execute', '--i-understand-this-rewrites-tokens', '--operator', 'O'], /--execute needs --out <new-directory> for the receipt/],
+    [['--project', 'p', '--confirm-project', 'p', '--key-id', 'k', '--execute', '--i-understand-this-rewrites-tokens', '--operator', 'O', '--out', root], /is not empty: give a new directory/],
+    [['--project', 'p', '--key-id', 'k', '--operator', 'O'], /--operator means nothing without --execute/],
+  ]) {
+    const result = run(argv, { TEACHER_TOKEN_SEALING_KEY: KEY });
+    assert.equal(result.status, 2, argv.join(' '));
+    assert.match(result.stderr, message, argv.join(' '));
+  }
   const badOld = run(['--project', 'p', '--key-id', 'k'], { TEACHER_TOKEN_SEALING_OLD_KEYS: 'not json' });
   assert.equal(badOld.status, 2);
   assert.match(badOld.stderr, /is not JSON/);
+});
+
+test('--execute is refused while SEAL_TEACHER_TOKENS is off, before anything is opened or written: sealed now, every teacher\'s Classroom connection would stop (audit finding 9)', () => {
+  const { SEAL_TEACHER_TOKENS } = createRequire(import.meta.url)('../../functions/lib/classroom.js');
+  assert.equal(SEAL_TEACHER_TOKENS, false, 'the switch is off as shipped');
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'seal-refused-'));
+  const out = path.join(work, 'receipt');
+  const run = (env) => spawnSync(process.execPath, ['scripts/seal-teacher-tokens.mjs', '--project', 'demo-seal', '--confirm-project', 'demo-seal', '--key-id', 'key-2',
+    '--operator', 'Made Up Operator', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'], { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH, TEACHER_TOKEN_SEALING_KEY: KEY, ...env } });
+  const off = run({});
+  assert.equal(off.status, 1, off.stdout + off.stderr);
+  assert.match(off.stderr, /^REFUSED\. Nothing was read or written\.\n {2}- Sealing teachers' tokens is switched off in this checkout \(SEAL_TEACHER_TOKENS in functions\/lib\/classroom\.js\)\. Sealed now, every sealed teacher's Google Classroom connection would stop/);
+  assert.doesNotMatch(off.stdout + off.stderr, /^Backend: /m, 'nothing was opened');
+  assert.equal(fs.existsSync(out), false, 'no receipt, no directory');
+  // The emulator stand-in is refused anywhere but the Firestore emulator with a demo- project.
+  for (const env of [{ SEAL_TEACHER_TOKENS_EMULATOR: 'on' }, { SEAL_TEACHER_TOKENS_EMULATOR: 'yes', FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' }]) {
+    const standIn = run(env);
+    assert.equal(standIn.status, 1, JSON.stringify(env));
+    assert.match(standIn.stderr, /SEAL_TEACHER_TOKENS_EMULATOR=on works only against the Firestore emulator with a demo- project/);
+    assert.equal(fs.existsSync(out), false);
+  }
+  const header = fs.readFileSync(path.join(root, 'scripts/seal-teacher-tokens.mjs'), 'utf8').split('*/')[0];
+  assert.match(header, /EVERY SEALED TEACHER'S\s+\*?\s*GOOGLE CLASSROOM CONNECTION STOPS/, 'the header says what happens');
+  fs.rmSync(work, { recursive: true, force: true });
 });
