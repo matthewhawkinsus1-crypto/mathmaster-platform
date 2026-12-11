@@ -29,12 +29,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
 import { BROWSER_WRITES_WHOLE } from '../../scripts/lib/districtBackfill.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { TENANCY_COLLECTIONS } from './tenancy/tenancyInventory.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+/**
+ * The one accessor for the shared settings documents (settings move, step 1). Its own setDoc writes wherever
+ * its caller names, so it is not read as a write itself: each writeSharedSetting(db, NAME, value, options) and
+ * each sharedSettingRef(db, NAME) is read at its call site, through SHARED_SETTINGS_DOCS.
+ */
+const SHARED_SETTINGS_ACCESSOR = 'src/platform/district/districtSettings.js';
 
 /**
  * Decided by reading: written whole, but only ever to a NEW record (a new id each time). Confirmed with the lead
@@ -216,6 +224,8 @@ const isDatabase = (text) => /^(db|database|firestore|store\.db|this\.db)$/.test
 const resolveReference = (file, text, before, depth = 0) => {
   if (depth > 6) throw new Error(`too deep: ${text}`);
   const expression = text.replace(/^await\s+/, '').trim();
+  const shared = /^sharedSettingRef\s*\(/.exec(expression);
+  if (shared) return sharedSettingReference(file, splitArguments(balanced(expression, expression.indexOf('('))), before);
   const call = /^(?:[\w$]+\.)?(doc|collection)\s*\(/.exec(expression);
   if (call) {
     const args = splitArguments(balanced(expression, expression.indexOf('(')));
@@ -271,6 +281,13 @@ const splitTernary = (text) => {
   }
   return null;
 };
+/** sharedSettingRef(db, NAME): the document SHARED_SETTINGS_DOCS names; a name it does not know cannot be read. */
+const sharedSettingReference = (file, args, before) => {
+  if (args.length !== 2 || !isDatabase(args[0])) throw new Error(`cannot read sharedSettingRef(${args.join(', ')})`);
+  const name = segmentOf(file, args[1], before);
+  if (!Object.hasOwn(SHARED_SETTINGS_DOCS, name)) throw new Error(`${args[1]} is not a shared settings document`);
+  return { segments: [...SHARED_SETTINGS_DOCS[name]], newId: false };
+};
 const resolveCollection = (file, text, before, depth) => {
   const resolved = resolveReference(file, text, before, depth);
   if (!resolved.collection) throw new Error(`${text} is not a collection`);
@@ -306,12 +323,16 @@ const findWholeWrites = () => {
   const found = [];
   const RECEIVER = /^(transaction|tx|txn|batch|[\w$]*Batch|writer|[\w$]*Writer)$/;
   for (const file of files) {
+    if (file === SHARED_SETTINGS_ACCESSOR) continue;
     const source = sourceOf(file);
-    for (const match of source.matchAll(/(?<![\w$])(?:([\w$]+)\.)?(setDoc|set)\s*\(/g)) {
+    for (const match of source.matchAll(/(?<![\w$])(?:([\w$]+)\.)?(setDoc|set|writeSharedSetting)\s*\(/g)) {
       const [, receiver, method] = match;
       if (method === 'set' && !(receiver && RECEIVER.test(receiver))) continue;
       if (method === 'setDoc' && receiver && receiver !== 'store') continue;
-      const args = splitArguments(balanced(source, match.index + match[0].length - 1) ?? '');
+      if (method === 'writeSharedSetting' && receiver) continue;
+      const all = splitArguments(balanced(source, match.index + match[0].length - 1) ?? '');
+      // writeSharedSetting(db, NAME, value, options) is setDoc(sharedSettingRef(db, NAME), value, options).
+      const args = method === 'writeSharedSetting' ? [`sharedSettingRef(${all.slice(0, 2).join(', ')})`, ...all.slice(2)] : all;
       if (args.length < 2) continue;
       const options = args[2] ?? '';
       if (/merge\s*:\s*true|mergeFields/.test(options)) continue;
@@ -369,11 +390,17 @@ test('the detector sees a whole write, a merge, a subcollection, a new id and a 
     export const d = () => setDoc(doc(collection(db, 'liveSpotlightRequests')), { x: 1 });
     export const e = (transaction) => transaction.set(thingRef(db, id), { x: 1 });
     export const f = () => setDoc(doc(db, 'settings', 'classSchedule'), {});
+    export const g = () => writeSharedSetting(db, 'classPacing', { x: 1 });
+    export const h = () => writeSharedSetting(db, 'classPacing', { x: 1 }, { merge: true });
+    export const i = () => setDoc(sharedSettingRef(db, 'disciplineForm'), { x: 1 });
+    export const j = () => writeSharedSetting(db, 'notASharedSetting', { x: 1 });
   `);
   files.push(file);
   try {
-    const mine = findWholeWrites().filter((entry) => entry.file === file).map((entry) => [entry.collection, entry.verdict]);
-    assert.deepEqual(mine, [['presence', 'whole'], ['grades/*/scratchpads', 'subcollection'], ['liveSpotlightRequests', 'new id'], ['walkthroughSessions', 'whole'], ['settings', 'not a district\'s']]);
+    const unresolved = findWholeWrites().filter((entry) => entry.file === file && entry.unresolved).map((entry) => entry.unresolved);
+    assert.deepEqual(unresolved, ["sharedSettingRef(db, 'notASharedSetting'): 'notASharedSetting' is not a shared settings document"]);
+    const mine = findWholeWrites().filter((entry) => entry.file === file && !entry.unresolved).map((entry) => [entry.collection, entry.verdict]);
+    assert.deepEqual(mine, [['presence', 'whole'], ['grades/*/scratchpads', 'subcollection'], ['liveSpotlightRequests', 'new id'], ['walkthroughSessions', 'whole'], ['settings', 'not a district\'s'], ['settings', 'not a district\'s'], ['disciplineStatus', 'not a district\'s']]);
   } finally {
     files.splice(files.indexOf(file), 1);
     fixtures.delete(file);

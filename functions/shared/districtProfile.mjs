@@ -105,6 +105,8 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     periodsPerDay: 8,
     // What the district calls a grading term.
     termName: 'marking period',
+    // What the district calls a class period ("Period 3" today; decision B4).
+    periodName: 'period',
     // What a FAMILY is told the gradebook is, in a message to them. Never the
     // name staff use for the system (that is gradebook.name).
     familyGradebookName: 'the gradebook',
@@ -282,6 +284,7 @@ export const districtProfileProblems = (profile) => {
   if (!Number.isInteger(settings.periodsPerDay) || settings.periodsPerDay < 1 || settings.periodsPerDay > 20) say('settings.periodsPerDay must be a whole number from 1 to 20.');
 
   if (typeof settings.termName !== 'string' || !settings.termName.trim() || settings.termName.length > 40) say('settings.termName must be text of 1 to 40 characters.');
+  if (typeof settings.periodName !== 'string' || !settings.periodName.trim() || settings.periodName.length > 40) say('settings.periodName must be text of 1 to 40 characters.');
   if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');

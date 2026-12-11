@@ -26,7 +26,7 @@
 4. **No independent security test** (penetration test) and no SOC 2 report.
 5. **Backups:** whether they are switched on, and for how long they are kept, is not recorded anywhere in the repository.
 6. **No written incident response plan in force**, no named security contact, no cyber insurance on record. Drafts are in `docs/security/policies/`.
-7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check of published advisories is built (`.github/workflows/dependency-advisories-nightly.yml`, `scripts/check-dependency-advisories.mjs`); it runs once it reaches the main branch, since scheduled jobs run only from there. Its findings are in `docs/security/dependency-advisories-2026-12-10.md`; the server patches were accepted by the owner (question 34) and are made, in the lock files only: `npm audit` now finds no high or critical advisory in either server codebase (`docs/security/dependency-advisories-2026-12-10.md`, "What was done"); the web app's six remain, all in code a browser never receives, until a major Firebase upgrade; the fixes reach the live system only through a release; GitHub's secret scanning is a repository setting and is the owner's yes or no (`owner-decisions.md` question 32).
+7. **No automated scanning of software dependencies** for known vulnerabilities in the build pipeline. A nightly check of published advisories is built (`.github/workflows/dependency-advisories-nightly.yml`, `scripts/check-dependency-advisories.mjs`); it runs once it reaches the main branch, since scheduled jobs run only from there. Its findings are in `docs/security/dependency-advisories-2026-12-10.md`; the server patches were accepted by the owner (question 34) and are made, in the lock files only: `npm audit` now finds no high or critical advisory in either server codebase (`docs/security/dependency-advisories-2026-12-10.md`, "What was done"); the web app's six remain, all in code a browser never receives, until a major Firebase upgrade; the fixes reach the live system only through a release; GitHub's secret scanning and push protection are a repository setting, approved by the owner on 2026-12-10 (`owner-decisions.md` question 32) and not yet switched on: planned.
 8. **Platform staff access:** today the administrator can read every record. "One district at a time, logged where the district can see it" is the decided direction (Q4) and is planned, not built.
 
 ---
@@ -62,7 +62,7 @@ Authorization comes from four claims on the signed-in person's token: `role` (te
 Two layers enforce them:
 
 1. **Database rules** (`firestore.rules`, about 2,600 lines), which Google applies to every read and write from a browser.
-2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:488-584`), and then any narrower condition (for example that the teacher teaches this student).
+2. **Server functions**, each of which begins by checking the caller (`requireTeacher`, `requireStudent`, `requireRootAdmin` in `functions/functionsCommon.js:489-585`), and then any narrower condition (for example that the teacher teaches this student).
 
 | Data | Student | Teacher | Administrator |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 7. What is logged and audited
 
-- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:649-659`). Server-only; a browser cannot read or alter it.
+- **Administrator actions** (adding or removing a teacher, changing a class or a student's teacher, permanent deletion, migrations) are written to `adminAuditLog` with who, what, the target and the time (`writeAdminAudit`, `functions/functionsCommon.js:650-660`). Server-only; a browser cannot read or alter it.
 - **Other records kept:** each AI authoring call (who, when, size, outcome; never the text), assignment deletions and repairs, merged student accounts, contacts with families, and changes to a student's learning path.
 - **Server logs** go to Google Cloud Logging. The code avoids putting assignment content or AI prompts in logs. Some log lines carry a student id for diagnosis. Log retention is Google's default unless changed in the console (**not recorded in the repository**).
 - **Not there:** a log of every sign-in that a district can view; sign-in events are in Firebase's own records, not in a district-facing report. A district's own view of its audit log is planned with district administration.
@@ -115,7 +115,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 
 ## 9. Deleting and exporting
 
-- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2634`).
+- **One student** can be permanently deleted by the administrator through a server function that removes the student's records across collections, revokes their sign-in and writes an audit entry; it requires typing an exact confirmation (`permanentlyDeleteStudent`, `functions/accountsFunctions.js:2636`).
 - **A whole district's export and deletion:** Built on 2026-12-10 as tools an operator runs, **never yet used on the live system**: `scripts/export-district-data.mjs` (reads only; one file per collection, with a manifest of counts and checksums) and `scripts/purge-district-data.mjs` (deletes; writes a deletion certificate). Both are dry runs unless told otherwise, and both are tested against a local test database (`npm run test:district-export-purge:emulator`). With one district they treat every record as that district's and say so in the manifest (`scripts/lib/districtExport.mjs:21-26`); a second district needs the district label on every record first. **Deleting sign-in accounts and stored files:** built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run. Decision Q11 (export on request, deletion after contract end) and the waiting period were accepted by the owner on 2026-12-10: deleted from live systems 30 days after the contract ends and from backups within 60 (the owner's answer of 2026-12-10, `owner-decisions.md` question 9; the tool's default is 30 days, `functions/shared/districtRecord.mjs:64`; decision log section 7; *the wording is for counsel*).
 
 ## 10. Known gaps, in order of importance
@@ -130,7 +130,7 @@ Rules are tested against Google's database emulator (`npm run test:rules`, 34 ru
 | 6 | No outside security test | Larger districts ask. | Buy one before or with the second district. |
 | 7 | AI free text is not screened | See the data-flows document, section 3. A district can turn AI off (`aiAssist`, built 2026-12-10). | Acceptable use guidance for teachers; a screen for names is not planned. |
 | 8 | Classroom tokens not separately encrypted | Database access in the console exposes them. | Sealing built, switched off; the key and the switch are go-ahead G8. |
-| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: built, runs nightly once on main. Server patches made (lock files; no high or critical left on the server), not yet released; the web app's remain (question 34). Secret scanning: owner's yes/no (question 32). App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
+| 9 | No dependency scanning; no App Check; no inactivity sign-out | Standard questionnaire items. | Dependency check: built, runs nightly once on main. Server patches made (lock files; no high or critical left on the server), not yet released; the web app's remain (six: 1 critical, 5 high, all in Firebase code a browser never receives, per `docs/security/web-app-firebase-upgrade-assessment.md`; Firebase 13 would clear them but needs Node 24 and about 11.5 KB more first load, so it is recommended with a planned move to Node 24, not on its own) (question 34). Secret scanning and push protection: approved by the owner (question 32), not yet switched on. App Check: planned with its own design, because switching it on can lock out old browser tabs and the gradebook extension. |
 
 ## 11. Legal notes (for counsel; sources read 2026-12-10)
 

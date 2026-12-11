@@ -228,16 +228,38 @@ Relayed by the lead and checked by this session in the previous lead session's t
 
 The lead asked for 1 and 6 after the ratchet work (item 8).
 
-## Prepared for the owner, not applied (2026-12-10, the lead's request)
+## Owner items 6, 8 and 9: applied (2026-12-10, after the owner's yes)
 
-Items 6, 8 and 9 below are built, tested and NOT in the product. `docs/accessibility/owner-review-2026-12-10/index.md`
-shows each before and after (test data only) in plain words; `prepared-fixes/` holds the three commits as patches
-(they were made on a local branch, `local/owner-prepared`, at `a21bb125`, which is not pushed and lives only in that
-session's container). They apply in order on `d05e4443` and give exactly the gated tree (checked).
+The owner accepted all of the lead's recommendations (the lead's session, 2026-12-10, 22:31 UTC: "I accept all of
+your recommendations"). The three prepared commits are applied on this branch, one commit each, after merging the
+spine at `491931bb` (a fast-forward): `650496a5` (item 9), `9884a778` (item 6), `d79bcbc6` (item 8). The change is
+exactly what the owner was shown: `git diff 491931bb d79bcbc6` equals `git diff d05e4443 a21bb125` (index lines
+aside), the patches in `docs/accessibility/owner-review-2026-12-10/prepared-fixes/`. The ratchet goes down in the
+item 6 commit: `scripts/accessibility-baseline.json` loses its only key
+(`teacher-new-grading/mastery|phone|mm-focus-obscured: 1`), so its counts are now empty.
 
-- **Gates on the three together** (`a21bb125`): lint 0; build 0; build:firebase 0; first-load budget 0 (signIn
-  136,839, studentHome 705,773, teacherHome 820,599); shards 20,552 tests, 20,549 pass, 0 fail, 3 skipped. First load,
-  commit id pinned: +2 / +27 / +37 bytes, all of it file names (content identical with hashes masked).
+Gates at `d79bcbc6` (separate worktree): lint 0; build 0; build:firebase 0; first-load budget 0 (signIn 136,843,
+studentHome 705,767, teacherHome 820,593; ceilings 142,995 / 709,627 / 828,676, the baseline not raised); shards
+20,589 tests, 20,586 pass, 0 fail, 3 skipped (5,188 / 5,064 / 5,265 / 5,072). The ratchet on the new teacher view (the
+CI job's `ONLY=` list, 33 screens × laptop and phone): passed, every screen 0 rules and 0 nodes, the mastery screen
+on a phone included, against the empty baseline. 200% text and target size on the new view's 33 screens at `d79bcbc6`
+(`studentShellLargeText.mjs --teacher --check=text,targetsize`, pointed at the new view by a local edit, not
+committed): 200% text passes on every screen, laptop and phone; target size passes on 65 of 66, the exception still
+Failure notices on a phone (two boxes measured 260 × 23 px, as before the fix). Looked into on 2026-12-10 and found to be a measuring artefact, not a small target: the check measures a tick box by its name label (a tap on the name ticks it too), which is 260 × 23 px at default text; the box itself is 20 × 20. Both have room around them (the WCAG spacing exception). The check reads the page at one scroll position, where the first two rows sit under the phone's fixed bottom bar, so the bar's "Grading" button counts as their neighbour. With the list scrolled into view, the same check passes all three (3 under 24 px, 3 passing by spacing, 0 failing); at 200% text the names are 93 px tall and none is under 24. Code left as it is. Then, at the lead's
+request, the check itself was corrected (`447e9c27`, `tests/browser/support/targetSize.mjs`): a target pinned to the
+screen carries the page's scroll range, and a page target passes against it when some scroll position shows it whole
+with nothing pinned in its circle; same-layer neighbours, a pinned target itself and a page target no scroll position
+shows whole are judged as before. Six unit tests in `keyboardSweepTargetSize.test.mjs`, a browser check on four
+fixture pages (`tests/browser/targetSizePinnedBar.mjs`, not in CI: the lead's call), six deliberate breaks each red
+(the collector's own break only in the browser check). Measured with it at that commit: new view 66 of 66 readings
+pass (Failure notices phone: 3 under 24, 3 by spacing, 0 crowded); classic view 146 of 146 (253 under 24, all by
+spacing). ACR 2.5.8 Teacher: Supports. Gates at `447e9c27` (spine `7192f48e` merged first): lint 0, build 0, build:firebase 0,
+budget 0 (signIn 136,841 / studentHome 705,774 / teacherHome 820,610), shards 20,595 tests, 20,592 pass, 0 fail,
+3 skipped. The audit
+and the draft ACR now say items 6, 8 and 9 are done (ACR: 1.4.4 Teacher and 2.4.7 Teacher now Supports).
+
+What the prepared versions measured (before they were applied, at `a21bb125`):
+
 - **Item 9:** the lab's red and green in the dark theme → #f28b82, #5bb974 (7.0:1, 6.9:1); light identical. 3 breaks red.
 - **Item 6:** the matrix and the card in a wrapping row (matrix basis 200px): identical on laptops in both views; on a
   phone the matrix takes the width. Certification of Grading after: nothing found; the baseline's key comes out. 3
@@ -246,7 +268,7 @@ session's container). They apply in order on `d05e4443` and give exactly the gat
   buttons wrap; 24px minimum on Live Challenge's sliders, the Library tree's buttons, "Show history", the TEKS views'
   buttons, the class selector, a matrix name, the notice subject box. Measured after: 200% text passes on all 33
   screens (laptop and phone), and target size on all but one: **Failure notices' three tick boxes on a phone still
-  measure 260 × 23 px in the large-text runner, though the stylesheet sets 20 × 20; not understood yet, not fixed.**
+  measure 260 × 23 px in the large-text runner, though the stylesheet sets 20 × 20; explained since, see below: a measuring artefact.**
   At 100% text, screenshots identical. 9 breaks red.
 
 ## Needs the owner
@@ -262,15 +284,16 @@ session's container). They apply in order on `d05e4443` and give exactly the gat
    screen-reader review; the October one stays as its evidence file.
 5. **A screen-reader review by a person, a reviewer's sign-off, and a contact address.** No script can supply these,
    and the draft must not be distributed without them.
-6. **The mastery table on a phone is squeezed out of sight** (new view, Grading → Mastery; the same component draws the
+6. ~~**The mastery table on a phone is squeezed out of sight**~~ (decided yes; applied, `9884a778`) (new view, Grading → Mastery; the same component draws the
    classic TEKS & Mastery screen, not measured there on a phone). Before: a 2 px table beside the student's card, ~28
    invisible keyboard stops. After: on a narrow screen the table gets its own full row above the card; laptops
    unchanged. Recommendation: approve.
 7. ~~A contrast-theme edge on the new view's "More".~~ **Decided: yes** (the owner, 2026-12-10, 17:38 UTC). Built in
    `4e17a2e4` (item 8).
-8. **The new teacher view at 200% text and for target size** (item 6 above): a rail that grows with the text, and the
+8. ~~**The new teacher view at 200% text and for target size**~~ (decided yes; applied, `d79bcbc6`; one tick-box
+   reading still open, above): a rail that grows with the text, and the
    five small controls at least 24 px. Recommendation: approve, one small change each, after item 6.
-9. **The Complex Plane Lab's red and green in the dark theme** (3.5:1 and 2.8:1; two modes). After: the theme's lighter
+9. ~~**The Complex Plane Lab's red and green in the dark theme**~~ (decided yes; applied, `650496a5`) (3.5:1 and 2.8:1; two modes). After: the theme's lighter
    red and green, as for blue and purple. Recommendation: approve.
 
 ## For the lead: the first-load budget already fails on the base branch

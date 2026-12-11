@@ -5,6 +5,15 @@
 // target's circle. `boxes` are what the sweep's in-page `targetBoxes()` returns,
 // all measured at one scroll position: { x, y, w, h, ... } in page pixels.
 //
+// A target on a fixed layer (a bar pinned to the screen, `fixed: true`, with the
+// page's scroll range in `view`) and a target in the page that scrolls under it
+// are not neighbours wherever one scroll position happens to put them: the page
+// target is judged where the reader can see it. It passes against the fixed
+// layer when some scroll position shows it whole with no fixed target in its
+// circle; if no scroll position shows it whole, it is judged where it was
+// measured. A pinned target itself, and targets on the same layer, are judged
+// where they were measured, as before.
+//
 // Read here: the spacing exception. Not read: an equivalent control elsewhere on
 // the page, a target the user agent sizes, a size that is essential. A target
 // listed under `failing` may still pass by one of those, so the list is what a
@@ -27,18 +36,43 @@ const boxInside = (inner, outer) => (
 
 const undersized = (box) => Math.min(box.w, box.h) < TARGET_MIN;
 
+// Does `other` crowd `box`, both where they are?
+const meets = (box, other) => {
+  if (other === box || boxInside(box, other) || boxInside(other, box)) return false;
+  const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  // Another target inside the 24px circle (radius 12) …
+  if (gapToBox(centre, other) < TARGET_MIN / 2) return true;
+  // … or another undersized target whose own circle meets this one (centres under 24 apart).
+  if (!undersized(other)) return false;
+  return Math.hypot(centre.x - (other.x + other.w / 2), centre.y - (other.y + other.h / 2)) < TARGET_MIN;
+};
+
+// The page's scroll positions, every pixel from the top to the end of its range.
+const scrollPositions = (view) => {
+  const out = [];
+  const end = Math.max(0, Math.floor(view.maxScrollY));
+  for (let s = 0; s <= end; s += 1) out.push(s);
+  return out;
+};
+
+// Where a fixed-layer target sits in the page at scroll position s.
+const fixedAt = (fixedBox, s) => ({ ...fixedBox, y: fixedBox.y - fixedBox.view.scrollY + s });
+
 export const smallTargetsOf = (boxes = []) => {
   const small = boxes.filter(undersized);
   const crowded = (box) => {
-    const centre = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-    return boxes.some((other) => {
-      if (other === box || boxInside(box, other) || boxInside(other, box)) return false;
-      // Another target inside the 24px circle (radius 12) …
-      if (gapToBox(centre, other) < TARGET_MIN / 2) return true;
-      // … or another undersized target whose own circle meets this one (centres under 24 apart).
-      if (!undersized(other)) return false;
-      return Math.hypot(centre.x - (other.x + other.w / 2), centre.y - (other.y + other.h / 2)) < TARGET_MIN;
-    });
+    const sameLayer = boxes.filter((other) => Boolean(other.fixed) === Boolean(box.fixed));
+    if (sameLayer.some((other) => meets(box, other))) return true;
+    const otherLayer = boxes.filter((other) => Boolean(other.fixed) !== Boolean(box.fixed));
+    if (!otherLayer.length) return false;
+    // A pinned target is judged where it was measured, as before: the page under it is whatever the reader scrolled to.
+    if (box.fixed) return otherLayer.some((other) => meets(box, other));
+    const { view } = otherLayer[0];
+    if (!view || otherLayer.some((other) => !other.view)) return otherLayer.some((other) => meets(box, other));
+    // A page target: judged at the scroll positions that show it whole.
+    const shown = scrollPositions(view).filter((s) => box.y >= s && box.y + box.h <= s + view.height);
+    if (!shown.length) return otherLayer.some((other) => meets(box, other));
+    return shown.every((s) => otherLayer.some((other) => meets(box, fixedAt(other, s))));
   };
   const failing = small.filter(crowded);
   const named = ({ id, tag, roleAttr, name, className, owners, w, h }) => ({ id, tag, roleAttr, name, className, owners, w, h });
@@ -117,6 +151,10 @@ export const collectTargetBoxes = ({ rootSelector = 'body' } = {}) => {
       if (label && drawn(label)) box = label;
     }
     const r = box.getBoundingClientRect();
+    let pinned = false;
+    for (let node = box; node && node !== document.documentElement; node = node.parentElement) {
+      if (getComputedStyle(node).position === 'fixed') { pinned = true; break; }
+    }
     // Left of or above the page: nobody can scroll there.
     if (r.right + scrollX <= 0 || r.bottom + scrollY <= 0) continue;
     index += 1;
@@ -132,6 +170,10 @@ export const collectTargetBoxes = ({ rootSelector = 'body' } = {}) => {
       y: Math.round((r.y + scrollY) * 10) / 10,
       w: Math.round(r.width * 10) / 10,
       h: Math.round(r.height * 10) / 10,
+      ...(pinned ? {
+        fixed: true,
+        view: { scrollY, maxScrollY: Math.max(0, document.documentElement.scrollHeight - innerHeight), height: innerHeight },
+      } : {}),
     });
   }
   return out;
