@@ -50,7 +50,7 @@
  * Pure by construction: no Firestore, no network, no React.
  */
 
-import { normalizeTeacherControls, normalizeTestCyclePolicy } from './testCyclePolicy.mjs';
+import { effectiveTeacherControls, normalizeTestCyclePolicy } from './testCyclePolicy.mjs';
 import { describeTestCycleGradePolicy } from './testCycleGrade.mjs';
 import { SESSION_STATE, normalizeTestCycleRecord, recordGradeState } from './testCycleRecord.mjs';
 import { ASSESSMENT_AVAILABILITY } from './assessmentAvailability.mjs';
@@ -123,7 +123,7 @@ const resolveEarnedStage = ({
   const resolved = normalizeTestCyclePolicy(policy);
   if (!resolved) return null;
   const normalized = normalizeTestCycleRecord(record);
-  const controls = normalizeTeacherControls(normalized.teacherControls);
+  const controls = effectiveTeacherControls(normalized.teacherControls, resolved);
   const grade = recordGradeState(normalized, resolved);
 
   const base = {
@@ -484,7 +484,7 @@ export const buildTestCyclePhaseStatus = ({ state = null, record = null } = {}) 
         reason: current === TEST_CYCLE_STAGE.REVIEW ? state.detail : !state?.canEnter && !finished ? state.detail : null },
     ];
   }
-  const controls = normalizeTeacherControls(normalized.teacherControls);
+  const controls = effectiveTeacherControls(normalized.teacherControls, state?.policy);
   const reviewComplete = normalized.review.complete === true || current !== TEST_CYCLE_STAGE.REVIEW;
   /*
    * A MISSED TEST: three of the four phases read differently. The Test was

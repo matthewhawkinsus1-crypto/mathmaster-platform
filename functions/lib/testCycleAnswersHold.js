@@ -84,7 +84,10 @@ function answersReleaseVerdict({ shared, policy, stage, assignmentId, release = 
   const explicit = Boolean(release?.releasedAt);
   const covered = coveredKeysOf(release);
   const heldFor = stillTestingRecords.filter((record) => !covered.has(answerCoverageKey(record))).map((record) => record.studentId);
-  return { released: heldFor.length === 0, explicit, releasedAt: release?.releasedAt || null, stillTesting, stillTestingKeys, heldFor };
+  // answersHold "teacher" (the pilot checks: functions/shared/testCyclePolicy.mjs): never open by themselves when
+  // nobody is left to sit the stage; only a teacher's release opens them.
+  const waitsForTeacher = Boolean(shared.policy?.testCycleAnswersWaitForTeacher?.(policy));
+  return { released: heldFor.length === 0 && (!waitsForTeacher || explicit), explicit, releasedAt: release?.releasedAt || null, stillTesting, stillTestingKeys, heldFor };
 }
 
 /**

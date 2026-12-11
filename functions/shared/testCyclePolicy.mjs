@@ -75,6 +75,25 @@ export const GRADE_REPLACEMENT_RULES = Object.freeze(Object.values(GRADE_REPLACE
  */
 export const TEST_CYCLE_GRADEBOOK_NONE = 'none';
 export const testCycleKeepsOutOfGradebook = (policy) => clean(policy?.gradebook) === TEST_CYCLE_GRADEBOOK_NONE;
+
+/*
+ * A CHECK, NOT A TEST (the same pilot checks, slice 4b). Two more options,
+ * each carried by the normalized policy only when set, each set only through
+ * updateTestCyclePolicy with the district's pilotReport switch on:
+ *
+ *   answersHold: "teacher"  the correct answers and worked solutions open only
+ *                           when the teacher releases them, never by themselves
+ *                           when the last student has sat the Test (the start
+ *                           check's solutions would give away the end check's
+ *                           question families).
+ *   followUp: "none"        no Corrections and no Retest, for every student, as
+ *                           if the teacher had waived Corrections and disabled
+ *                           the Retest for each (effectiveTeacherControls).
+ */
+export const TEST_CYCLE_ANSWERS_HOLD_TEACHER = 'teacher';
+export const TEST_CYCLE_FOLLOW_UP_NONE = 'none';
+export const testCycleAnswersWaitForTeacher = (policy) => clean(policy?.answersHold) === TEST_CYCLE_ANSWERS_HOLD_TEACHER;
+export const testCycleHasNoFollowUp = (policy) => clean(policy?.followUp) === TEST_CYCLE_FOLLOW_UP_NONE;
 export const DEFAULT_GRADE_REPLACEMENT = GRADE_REPLACEMENT.REPLACE_IF_HIGHER_CAPPED;
 export const RETEST_STRATEGIES = Object.freeze(['performanceTargetedParallel', 'anchorOnly']);
 
@@ -152,6 +171,8 @@ export const normalizeTestCyclePolicy = (policy) => {
     mode: TEST_CYCLE_MODE,
     passingScore: clampPercent(policy.passingScore, DEFAULT_PASSING_SCORE),
     ...(testCycleKeepsOutOfGradebook(policy) ? { gradebook: TEST_CYCLE_GRADEBOOK_NONE } : {}),
+    ...(testCycleAnswersWaitForTeacher(policy) ? { answersHold: TEST_CYCLE_ANSWERS_HOLD_TEACHER } : {}),
+    ...(testCycleHasNoFollowUp(policy) ? { followUp: TEST_CYCLE_FOLLOW_UP_NONE } : {}),
     ...(isObject(policy.externalAssessment) ? {
       externalAssessment: Object.freeze({ source: clean(policy.externalAssessment.source).slice(0, 80) || 'External assessment' }),
     } : {}),
@@ -227,6 +248,13 @@ export const normalizeTeacherControls = (controls) => {
     // A passing student never sees a retest unless a teacher says so out loud.
     retestAllowedAfterPass: source.retestAllowedAfterPass === true,
   });
+};
+
+/** A student's controls as the stage machine reads them: with followUp "none", Corrections waived and the Retest closed for everyone. */
+export const effectiveTeacherControls = (controls, policy) => {
+  const normalized = normalizeTeacherControls(controls);
+  if (!testCycleHasNoFollowUp(policy)) return normalized;
+  return Object.freeze({ ...normalized, correctionsWaived: true, retestDisabled: true, retestUnlocked: false, retestAllowedAfterPass: false });
 };
 
 export const TEACHER_CONTROL_ACTIONS = Object.freeze([

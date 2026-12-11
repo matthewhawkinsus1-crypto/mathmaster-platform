@@ -4554,16 +4554,26 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
   // Where the grade goes (the pilot report's start and end checks): "none" keeps it out of the gradebook,
   // "normal" puts it back. Only while the district's pilotReport switch is on, and only before any result
   // has been released: a released grade may already be in Classroom or a grade file.
-  if (requested.gradebook !== undefined) {
-    const value = String(requested.gradebook || "").trim();
-    if (!["none", "normal"].includes(value)) throw new HttpsError("invalid-argument", "Choose whether this test's grade goes to the gradebook.");
-    const current = shared.policy.testCycleKeepsOutOfGradebook(policy) ? "none" : "normal";
-    if (value !== current) {
-      await requireDistrictFeature("pilotReport", request.auth);
-      const released = records.docs.some((doc) => ["released"].includes(doc.data()?.test?.state) || ["released"].includes(doc.data()?.retest?.state));
-      if (released) refuse("gradebook", "Results of this test have already been released, so its grade may already be in the gradebook. Nothing was changed.");
-      changes.gradebook = value;
-    }
+  // The same for the check's other two options (testCyclePolicy.mjs): answers only on the teacher's release
+  // ("teacher" / "automatic"), and no Corrections or Retest ("none" / "normal").
+  const pilotOptions = [
+    ["gradebook", ["none", "normal"], "none", shared.policy.testCycleKeepsOutOfGradebook(policy), "Choose whether this test's grade goes to the gradebook.",
+      "Results of this test have already been released, so its grade may already be in the gradebook. Nothing was changed."],
+    ["answersHold", ["teacher", "automatic"], "teacher", shared.policy.testCycleAnswersWaitForTeacher(policy), "Choose when this test's answers open.",
+      "Results of this test have already been released. Nothing was changed."],
+    ["followUp", ["none", "normal"], "none", shared.policy.testCycleHasNoFollowUp(policy), "Choose whether this test has Corrections and a Retest.",
+      "Results of this test have already been released. Nothing was changed."],
+  ];
+  for (const [field, allowed, setValue, isSet, invalid, afterRelease] of pilotOptions) {
+    if (requested[field] === undefined) continue;
+    const value = String(requested[field] || "").trim();
+    if (!allowed.includes(value)) throw new HttpsError("invalid-argument", invalid);
+    if (value === (isSet ? setValue : allowed[1])) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await requireDistrictFeature("pilotReport", request.auth);
+    const released = records.docs.some((doc) => doc.data()?.test?.state === "released" || doc.data()?.retest?.state === "released");
+    if (released) refuse(field, afterRelease);
+    changes[field] = value;
   }
   if (!Object.keys(changes).length) {
     return { success: true, assignmentId, changed: false, policy: shared.grade.describeTestCycleGradePolicy(policy) };
@@ -4572,12 +4582,15 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
   // Written from the STORED policy so fields this screen does not edit (retest
   // shares, strategies, question count) survive exactly as authored.
   const stored = assignment.assessmentPolicy && typeof assignment.assessmentPolicy === "object" ? assignment.assessmentPolicy : { mode: "testCycle" };
-  const { gradebook: storedGradebook, ...storedWithoutGradebook } = stored;
-  const gradebookAfter = changes.gradebook !== undefined ? changes.gradebook : (storedGradebook === "none" ? "none" : null);
+  // Each check option is stored only when set; turning one back removes it, so the policy is as it was.
+  const { gradebook: storedGradebook, answersHold: storedAnswersHold, followUp: storedFollowUp, ...storedWithoutOptions } = stored;
+  const optionAfter = (field, stored, setValue) => (changes[field] !== undefined ? changes[field] : stored) === setValue;
   const nextPolicy = {
-    ...storedWithoutGradebook,
+    ...storedWithoutOptions,
     mode: "testCycle",
-    ...(gradebookAfter === "none" ? { gradebook: "none" } : {}),
+    ...(optionAfter("gradebook", storedGradebook, "none") ? { gradebook: "none" } : {}),
+    ...(optionAfter("answersHold", storedAnswersHold, "teacher") ? { answersHold: "teacher" } : {}),
+    ...(optionAfter("followUp", storedFollowUp, "none") ? { followUp: "none" } : {}),
     ...(changes.passingScore !== undefined ? { passingScore: changes.passingScore } : {}),
     review: { ...(stored.review || {}), ...(changes.reviewRequired !== undefined ? { required: changes.reviewRequired } : {}) },
     corrections: {
