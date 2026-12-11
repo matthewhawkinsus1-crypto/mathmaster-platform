@@ -62,7 +62,7 @@ These are counts of what the program does, with where it does it. They are not m
 
 One answer goes to one function, `ingestStudentSubmissions` (`functions/gradingFunctions.js:1049`), one call per answer (`src/services/submissionIngestionService.js:95-96`). It writes **3 to 6 records** in one transaction (`functions/gradingFunctions.js:588-998`): the grade record, a receipt, an evidence event, and sometimes a response record, a checkpoint and a detail record. Around it: up to two status reports (`src/platform/persistence/deviceReportCoordinator.js:59-71`) and the activity write above.
 
-Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3429`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
+Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3479`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
 
 ### 2.4 Things that run on a timer, whatever the use
 
@@ -71,19 +71,19 @@ Fourteen scheduled jobs. Each run is one function run and usually a few database
 | Job | How often | Where |
 | --- | --- | --- |
 | `finalizeStudentResponseCheckpoints` | every minute | `functions/gradingFunctions.js:409` |
-| `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3285` |
+| `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3286` |
 | `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1536` |
 | `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4025` |
 | `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1403` |
 | `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:143` |
 | `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:183` |
-| `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1252` |
+| `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1279` |
 | `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:443` |
-| `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4924` |
+| `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4925` |
 | `publishTeamsSyncTargetsOnSchedule` | every 30 minutes, 06:00 to 22:00 Central | `functions/gradingFunctions.js:4118` |
-| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1795` |
+| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1845` |
 | `prunePlatformHealth` | daily, 03:41 Central | `functions/platformFunctions.js:66` |
-| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1828` |
+| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1878` |
 
 In a 30-day month: the three every-minute jobs run 3 × 60 × 24 × 30 = 129,600 times; the five every-5-minute jobs 5 × 12 × 24 × 30 = 43,200 times; the others about 6,000 together. **Total: about 179,000 scheduled runs a month**, most of which find nothing to do. These jobs run once for the whole platform, not once per district, so with more districts they become a smaller share of each district's cost.
 

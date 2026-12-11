@@ -92,7 +92,7 @@ For the reviewer, not for publication.
 | Who can see a student's record | `firestore.rules:75-78`, `:99-115`, `:878` |
 | PIN stored scrambled | `functions/lib/auth.js:135-149` |
 | Screen images deleted automatically | `functions/platformFunctions.js:183` |
-| Game names and the top-few board | `functions/liveChallengeFunctions.js:993-1012`; `functions/shared/liveChallengePrivacy.mjs:1-19`; the teacher's name choice (code names by default; first name and last initial; first name; full name) `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374`; only the room's teacher and invited students can read the board (`firestore.rules:1642-1683`) |
+| Game names and the top-few board | `functions/liveChallengeFunctions.js:994-1013`; `functions/shared/liveChallengePrivacy.mjs:1-19`; the teacher's name choice (code names by default; first name and last initial; first name; full name) `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374`; only the room's teacher and invited students can read the board (`firestore.rules:1642-1683`) |
 | No camera, microphone or location | no such browser permission is requested anywhere in `src/` (searched 2026-12-10) |
 | Where data goes | `docs/commercial/subprocessors-and-data-flows.md` |
 | AI receives lesson content only | same, section 3; `tests/platform/assignmentAiStudentDataBoundary.test.mjs` |
