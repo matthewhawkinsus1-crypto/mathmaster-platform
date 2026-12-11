@@ -11,8 +11,11 @@
  * passback, until the release that can unseal them is live. There is no undo
  * in this tool: it never writes a plain token back. So --execute is REFUSED,
  * before anything is opened, while SEAL_TEACHER_TOKENS is false in this
- * checkout (operator tools safety audit, finding 9). Check that the live
- * release has it on, too: this checkout cannot see what is deployed.
+ * checkout (operator tools safety audit, finding 9). And against a live
+ * project, the live build (https://<project>.web.app/mathmaster-build.json)
+ * must name exactly this checkout's commit, or --execute is refused before
+ * anything opens: a checkout with the switch on that was never deployed is
+ * not a deployment that can unseal (the audit's R9).
  *
  *   node scripts/seal-teacher-tokens.mjs --project <project-id> --key-id <id>
  *       # DRY RUN: reads teacherIntegrations (googleTokens only) and counts
@@ -37,6 +40,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { deploymentVouches } from './lib/deploymentVouches.mjs';
 import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
 
 const SEAL_RECEIPT_FILE = 'seal-receipt.json';
@@ -95,6 +99,16 @@ if (execute) {
   if (problem || !on) {
     console.error('REFUSED. Nothing was read or written.');
     console.error(`  - ${problem ?? 'Sealing teachers\' tokens is switched off in this checkout (SEAL_TEACHER_TOKENS in functions/lib/classroom.js). Sealed now, every sealed teacher\'s Google Classroom connection would stop until a release that can unseal them is live. Turn the switch on, release it with its key, and run this from that release.'}`);
+    process.exit(1);
+  }
+}
+// R9: against a live project, the DEPLOYMENT must vouch that it is this checkout (whose switch was just read):
+// a checkout with the switch on that was never deployed would seal what the deployed functions cannot unseal.
+if (execute && decideBackend({ project, services: ['firestore'] }).backend === 'live') {
+  const vouched = await deploymentVouches({ project, headSha: toolVersion('seal-teacher-tokens').gitSha });
+  if (!vouched.vouches) {
+    console.error('REFUSED. Nothing was read or written.');
+    console.error(`  - ${vouched.problem}`);
     process.exit(1);
   }
 }
