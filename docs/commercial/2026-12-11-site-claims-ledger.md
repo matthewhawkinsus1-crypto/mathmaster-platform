@@ -140,6 +140,31 @@ node --input-type=module -e "import * as T from './functions/shared/texasStandar
 node -e "for(const f of ['digitalSAT','act','tsia2','asvab']){const d=require('./functions/seeds/pathQuestionBank/'+f+'_pathQuestionBank_seed.json').documents;console.log(f,d.length,d.filter(x=>x.active!==false).length)}"
 ```
 
+### Written, and what a student can get
+
+A family is served only while it is active: `active !== false` is the filter for course practice (`functions/shared/pathCoverage.mjs:71`, `:121`) and for CCMR (`functions/lib/ccmrAssignmentBank.js:72`). For each number the site prints, the honest one to quote is the right-hand column.
+
+| The site prints | Written (in the data) | A student can get it (active) | Quote |
+|---|---|---|---|
+| 272 Texas math expectations | 272 loaded | 225 content expectations with active practice (272 less 35 process, less the 12 personal financial literacy gaps) | "272 loaded; 225 with practice" |
+| 1,161 practice question families | 1,161 | 1,161 | 1,161 |
+| Algebra I 49 of 49, Algebra II 48 of 48, Grade 8 43 of 45, Grade 7 40 of 43, Grade 6 45 of 52 | (counted on active families) | the same | as printed |
+| SAT math 664 | **664** | **663** (one family, `mathmaster:sat:A.3H:ccmr-challenge-intersection-feasible-vertex`, is `active: false`) | **663** |
+| ACT math 136 | 136 | 136 | 136 |
+| TSIA2 math 200 | 200 | 200 | 200 |
+| ASVAB math 1,176 | 1,176 | 1,176 | 1,176 |
+| All Algebra II practice at DOK 2 or 3 | 240 families | 240 | as printed |
+
+One command prints both columns:
+
+```
+node --input-type=module -e "import * as T from './functions/shared/texasStandards.mjs'; import fs from 'fs'; const seed=(c)=>JSON.parse(fs.readFileSync('functions/seeds/pathQuestionBank/'+c+'_pathQuestionBank_seed.json')).documents; const C=['grade6','grade7','grade8','algebra1','algebra2']; let w=0,a=0,p=0; for(const c of C){const d=seed(c); w+=d.length; a+=d.filter(x=>x.active!==false).length; const t=new Set(d.filter(x=>x.active!==false).flatMap(x=>x.alignmentKeys.map(k=>k.replace(/^texas:/,'')))); p+=T.getTexasStandardsForCourse(c).filter(s=>s.classification!=='process'&&t.has(s.code)).length;} console.log('expectations loaded',T.ALL_TEXAS_MATH_STANDARDS.length,'| with practice',p); console.log('course families written',w,'| active',a); for(const c of ['digitalSAT','act','tsia2','asvab']){const d=seed(c); console.log(c,'written',d.length,'| active',d.filter(x=>x.active!==false).length)}"
+```
+
+Result on `f2d40398d`: `expectations loaded 272 | with practice 225`; `course families written 1161 | active 1161`; `digitalSAT written 664 | active 663`; `act 136 | 136`; `tsia2 200 | 200`; `asvab 1176 | 1176`.
+
+`tests/platform/siteClaimsStandards.test.mjs` pins the active column (`PUBLISHED.ccmrActiveFamilies`, and every course family active). It fails if a family goes inactive and the site still prints the old number.
+
 ## Tests added
 
 Both run in the platform shards (`tests/platform/`), so they are part of the required CI gate.
@@ -169,4 +194,4 @@ Reported, not fixed. Each is a product or owner decision.
 7. **AI prompts are not filtered for student data** (P6). A teacher's free text goes to the provider verbatim.
 8. **"Does not ship" has an override** (`MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI`), and a raw `firebase deploy` skips the check. Branch protection is not visible in the repository.
 9. **Live Challenge read-aloud is not recorded as support evidence** (`LiveChallengeStudent.jsx:615-623`).
-10. **One Digital SAT family is inactive**, so the site's 664 is one more than students can get.
+10. **One Digital SAT family is inactive**, so the site's 664 is one more than students can get. **Done on 2026-12-11:** "Written, and what a student can get" gives both numbers for every count; the site should quote 663.
