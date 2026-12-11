@@ -1,0 +1,269 @@
+/*
+ * WHAT IS IN PLACE FOR A DISTRICT, AND WHAT IS NOT (scripts/district-readiness.mjs).
+ *
+ * READS ONLY. Nothing here writes, and the tool has no --execute: a go-ahead
+ * runbook step can say "run this; every line must say ready".
+ *
+ * Each answer comes from the module that owns it, never re-worked here:
+ *   1. the district's record       the record reader (functions/lib/districtRecords.js) and districtRecordProblems
+ *   2. other districts' records    the same, for each other record
+ *   3. backfill completeness       the completeness count (scripts/lib/districtCompleteness.mjs), per collection,
+ *                                  with its age: a report handed in (--completeness) is judged by completenessProblems
+ *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs)
+ *   5. the switches                DISTRICT_TENANCY, DISTRICT_RECORD_SWITCHES and OUTSIDE_ID_SWITCHES (the outside-ids
+ *                                  lookup, functions/lib/outsideIdStore.js) as the CODE IN THIS CHECKOUT has them
+ *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
+ *                                  staff and students apart; COUNTS ONLY
+ *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
+ *   8. known to the server         the server's own decision for a sign-in labelled with the district
+ *                                  (callerDistrictId), as the CODE IN THIS CHECKOUT makes it: a district with a
+ *                                  record is still refused until the server learns districts from records
+ *                                  (knownDistrictsFromRecords, the rehearsal lane's piece 5)
+ *
+ * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+ * what a switch should be at a given step is the runbook's to say, and the tool
+ * holds no targets. `--expect name=value` (a switch's name, or `enforced` for
+ * the rules' flag; true or false) adds a judged line for that switch, or judges
+ * line 7. Line 6 says NOTED for a district with no accounts yet (a new district
+ * has none before rostering), and judges accounts lacking the label NOT READY
+ * only when `--expect issueDistrictClaim=true` is given; otherwise it notes
+ * them. Every other line is READY or NOT READY, with why. The report is ready
+ * only when no line is NOT READY.
+ *
+ * NO PERSON IN ANY OUTPUT: no names, ids or emails of staff or students, only
+ * counts. District ids, collection names and settings document names appear.
+ */
+
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId } from '../../functions/shared/districtTenancy.mjs';
+import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { countClaims } from './districtClaimsBackfill.mjs';
+import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+
+const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
+const districtRecords = functionsRequire('./lib/districtRecords.js');
+const outsideIdStore = functionsRequire('./lib/outsideIdStore.js');
+
+export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
+export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
+export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
+
+/** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
+export const EXPECTABLE_NAMES = Object.freeze([
+  ...Object.keys(DISTRICT_TENANCY),
+  ...Object.keys(districtRecords.DISTRICT_RECORD_SWITCHES),
+  ...Object.keys(outsideIdStore.OUTSIDE_ID_SWITCHES),
+  'enforced',
+]);
+
+/**
+ * `--expect name=value` strings into { expect: { name: boolean }, problems }.
+ * An unknown name, a value other than true or false, or one name given two
+ * values is a problem: the caller refuses the command.
+ */
+export const readExpectations = (given = []) => {
+  const expect = {};
+  const problems = [];
+  for (const text of given) {
+    const match = /^([A-Za-z][A-Za-z0-9]*)=(true|false)$/.exec(String(text));
+    if (!match) {
+      problems.push(`--expect ${text}: write it as name=true or name=false.`);
+      continue;
+    }
+    const [, name, value] = match;
+    if (!EXPECTABLE_NAMES.includes(name)) {
+      problems.push(`--expect ${text}: "${name}" is not a switch or flag this checkout has (${EXPECTABLE_NAMES.join(', ')}).`);
+      continue;
+    }
+    if (name in expect && expect[name] !== (value === 'true')) {
+      problems.push(`--expect ${name} is given both true and false.`);
+      continue;
+    }
+    expect[name] = value === 'true';
+  }
+  return { expect, problems };
+};
+
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const minutesOld = (countedAt, now) => Math.max(0, Math.round((now.getTime() - Date.parse(countedAt)) / 60000));
+
+/** An Admin Auth that lists only the accounts whose role claim is `role` (so countClaims counts one kind). */
+const accountsWithRole = (auth, role) => ({
+  listUsers: async (pageSize, pageToken) => {
+    const page = await auth.listUsers(pageSize, pageToken);
+    return { ...page, users: page.users.filter((user) => user?.customClaims?.role === role) };
+  },
+});
+
+/**
+ * READS ONLY: the facts each line is made from. `completeness` is a report handed in, or null to count now.
+ * `profileProblems` are a profile file's problems, when the district was named by one.
+ */
+export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date() }) => {
+  const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
+  const recordFacts = async (id) => {
+    const found = await reader.readDistrictRecord(id);
+    if (!found) return { id, found: false };
+    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
+  };
+  const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+  const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
+  const others = [];
+  for (const id of ids.filter((other) => other !== district)) others.push(await recordFacts(id)); // eslint-disable-line no-await-in-loop
+  const at = now();
+  const report = completeness ?? await countAllCollections({ db, district, project, now: () => at });
+  const completenessFacts = {
+    handedIn: Boolean(completeness),
+    report,
+    problems: completeness ? completenessProblems(completeness, { district, project, now: at }) : [],
+    minutesOld: minutesOld(report.countedAt, at),
+  };
+  const plan = await readSettingsCopyPlan({ db, district });
+  const accounts = {
+    staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
+    students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
+  };
+  const flag = await db.doc(RULES_FLAG_PATH).get();
+  let known;
+  try {
+    known = { known: callerDistrictId({ uid: 'readiness-check', token: { [DISTRICT_FIELD]: district } }) === district };
+  } catch (error) {
+    known = { known: false, reason: String(error?.message ?? error) };
+  }
+  return {
+    district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
+    settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
+    switches: { tenancy: { ...DISTRICT_TENANCY }, records: { ...districtRecords.DISTRICT_RECORD_SWITCHES }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES } },
+    accounts,
+    rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
+    known,
+  };
+};
+
+const line = (number, topic, status, why) => ({ number, topic, status, why });
+
+/** The lines, from the facts. Pure: the same facts give the same lines. */
+export const readinessLines = (facts) => {
+  const lines = [];
+  if (Array.isArray(facts.profileProblems)) {
+    lines.push(facts.profileProblems.length
+      ? line(0, 'profile file', READINESS.NOT_READY, `the file has ${plural(facts.profileProblems.length, 'problem')}: ${facts.profileProblems.join(' ')}`)
+      : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
+  }
+
+  // 1. The district's record.
+  const { record } = facts;
+  if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active'));
+
+  // 2. Other districts' records.
+  if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
+  for (const other of facts.others) {
+    if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
+    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
+    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
+  }
+
+  // 3. Backfill completeness, per collection, with the count's age.
+  const { completeness } = facts;
+  const age = completeness.handedIn
+    ? `the report handed in, counted ${plural(completeness.minutesOld, 'minute')} ago`
+    : 'counted now';
+  if (completeness.handedIn && completeness.problems.length) {
+    lines.push(line(3, 'completeness report', READINESS.NOT_READY, `${age}: ${completeness.problems.join(' ')}`));
+  }
+  for (const entry of completeness.report.collections ?? []) {
+    lines.push(entry.none
+      ? line(3, `backfill ${entry.collection}`, READINESS.NOT_READY, `${plural(entry.none, 'record')} without a district (${age})`)
+      : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})`));
+  }
+
+  // 4. The settings copy.
+  const waiting = facts.settings.filter((entry) => entry.status === COPY_STATUS.TO_COPY);
+  const differs = facts.settings.filter((entry) => entry.status === COPY_STATUS.DIFFERS);
+  if (!waiting.length && !differs.length) {
+    lines.push(line(4, 'settings copy', READINESS.READY, 'every settings document the program copies is there and equal to its source'));
+  } else {
+    const parts = [];
+    if (waiting.length) parts.push(`not copied: ${waiting.map((entry) => entry.name).join(', ')}`);
+    if (differs.length) parts.push(`differs from its source: ${differs.map((entry) => `${entry.name} (${entry.differingFields.join(', ') || 'its fields'})`).join(', ')}`);
+    lines.push(line(4, 'settings copy', READINESS.NOT_READY, parts.join('; ')));
+  }
+
+  // 5. The switches, as this checkout's code has them.
+  const switches = (values) => Object.entries(values).map(([name, value]) => `${name} ${value === true ? 'on' : value === false ? 'off' : JSON.stringify(value)}`).join(', ');
+  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. DISTRICT_RECORD_SWITCHES: ${switches(facts.switches.records)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. This is the code in this checkout, NOT what is deployed.`));
+  const expect = facts.expect ?? {};
+  const onOff = (value) => (value === true ? 'on' : value === false ? 'off' : JSON.stringify(value ?? null));
+  for (const [name, expected] of Object.entries(expect).filter(([name]) => name !== 'enforced')) {
+    const actual = [facts.switches.tenancy, facts.switches.records, facts.switches.outsideIds ?? {}].find((group) => name in group)?.[name];
+    lines.push(line(5, `switch ${name} (this checkout)`, actual === expected ? READINESS.READY : READINESS.NOT_READY,
+      `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
+  }
+
+  // 6. Accounts: counts only.
+  for (const [kind, counts] of Object.entries({ staff: facts.accounts.staff, students: facts.accounts.students })) {
+    const missing = counts.wouldClaim + counts.couldNotBeClaimed;
+    const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not; `
+      + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read`;
+    let status = READINESS.READY;
+    let note = '';
+    if (counts.alreadyThisDistrict + missing === 0) {
+      status = READINESS.NOTED;
+      note = 'no accounts yet: ';
+    } else if (missing && expect.issueDistrictClaim !== true) {
+      status = READINESS.NOTED;
+      note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
+    } else if (missing) {
+      status = READINESS.NOT_READY;
+    }
+    lines.push(line(6, `accounts: ${kind}`, status, `${note}${why}`));
+  }
+
+  // 7. The rules' district flag, read.
+  const flagSays = facts.rulesFlag.exists
+    ? `${RULES_FLAG_PATH}.enforced is ${JSON.stringify(facts.rulesFlag.enforced ?? null)}`
+    : `${RULES_FLAG_PATH} does not exist (the rules do not enforce districts)`;
+  if (typeof expect.enforced === 'boolean') {
+    const enforced = facts.rulesFlag.exists && facts.rulesFlag.enforced === true;
+    lines.push(line(7, 'rules flag', enforced === expect.enforced ? READINESS.READY : READINESS.NOT_READY, `${flagSays}, expected ${expect.enforced}`));
+  } else {
+    lines.push(line(7, 'rules flag', READINESS.NOTED, flagSays));
+  }
+
+  // 8. Known to the server (this checkout's code).
+  lines.push(facts.known?.known
+    ? line(8, 'known to the server', READINESS.READY, 'a sign-in labelled with this district is accepted by the server (this checkout\'s code)')
+    : line(8, 'known to the server', READINESS.NOT_READY, `a sign-in labelled with this district is refused by the server (this checkout's code: ${facts.known?.reason ?? 'not known'}); `
+      + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)'));
+  return lines;
+};
+
+/** The whole report: ready only when no line is NOT READY. */
+export const readinessReport = (facts) => {
+  const lines = readinessLines(facts);
+  return {
+    kind: READINESS_REPORT_KIND,
+    district: facts.district,
+    project: facts.project,
+    checkedAt: facts.checkedAt,
+    ready: !lines.some((entry) => entry.status === READINESS.NOT_READY),
+    lines,
+  };
+};
+
+/** The report as an operator reads it, one line each. */
+export const readinessText = (report) => [
+  `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
+  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
+  report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
+  '',
+].join('\n');
+
+export { COMPLETENESS_MAX_AGE_MS };

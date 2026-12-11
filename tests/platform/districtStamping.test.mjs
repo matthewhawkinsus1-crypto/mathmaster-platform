@@ -181,6 +181,7 @@ test('the district of a caller: their claim; with none, the current district unt
 const WIRED = Object.freeze({
   'functions/disciplineFunctions.js': ['disciplineIncidents', 'disciplineSettings'],
   'functions/lib/familyOutreach.js': ['familyOutreachSettings', 'parentContactLogs'],
+  'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],

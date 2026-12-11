@@ -1713,17 +1713,18 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
 
 /**
  * The week the weekly Path publishes to Google Classroom: the one that has just
- * closed. The Monday job runs three days into the new week at most, so "three
- * days ago" is inside the week that just ended. Shared by the job and by a
- * teacher's "sync now", so the two can never publish different weeks: each
- * Monday the week that just closed is published, and no earlier week is ever
- * sent (the owner, 2026-12-10: "publishing from the coming week only").
+ * closed, which is the week before the one it is now, on any day of the week
+ * (a teacher's "sync now" on a Thursday must not be handed the open week).
+ * Shared by the job and by a teacher's "sync now", so the two can never publish
+ * different weeks: each Monday the week that just closed is published, and no
+ * earlier week is ever sent (the owner, 2026-12-10: "publishing from the coming
+ * week only").
  */
 async function closedWeeklyPathWeekKey(now = Date.now()) {
-  // weekKeyFor is the one the student's week was built with — a second
+  // Built on the weekKeyFor the student's week was built with: a second
   // definition here would let the job grade a week nobody was ever assigned.
-  const { weekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  return weekKeyFor(now - 3 * 24 * 60 * 60 * 1000);
+  const { closedWeekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
+  return closedWeekKeyFor(now);
 }
 
 /**
