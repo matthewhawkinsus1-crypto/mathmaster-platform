@@ -161,6 +161,8 @@ cmp /tmp/branch.sha /tmp/base.sha
 
 ## Gate results
 
+**The gates, as of 2026-12-11 (the lead's standing rule, relayed by the watchdog):** EVERY `npm run` step of `.github/workflows/full-platform-suite.yml`, not only this lane's: lint, both builds, the first-load budget and the functions manifest; every emulator suite; the audits and validations (`audit:theme-colors`, `audit:answer-acceptance`, `audit:assignment-authoring-boundary`, `audit:legacy-assignment-source`, `validate:authoring-v5`, `release:path:verify`); and the four platform shards, run in a checkout whose installed packages match CI's shard job (the root's and `functions/`'s only: `functions-path-admin/node_modules` moved aside while they run). No clock fakes in emulator suites, and no test that skips itself by the time of day. The two-district rehearsal is run as well (the lead asked).
+
 On `74cc3a43` (settings step 1, server half; merged with `claude/district-platform-phase2` at `5bb250e0`), 2026-12-10:
 
 | Gate | Result |
