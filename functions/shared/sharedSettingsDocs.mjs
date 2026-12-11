@@ -115,24 +115,23 @@ export const districtSettingsPath = (district, name) => {
  * module by the server alone (functions/lib/sharedSettings.js binds it when it loads); the browser never binds
  * it. Unbound, or bound with both switches off, every operation below is exactly today's, call for call.
  *
- * With readDistrictSettings ON, for a request whose district is known and a document a district has a copy of
- * (DISTRICT_SETTINGS_PLACES; never serverGrading, the platform's):
+ * With readDistrictSettings ON, for a document a district has a copy of (DISTRICT_SETTINGS_PLACES; never
+ * serverGrading, the platform's), and the district the server names for the call (requestDistrict()):
  *   get / txGet   read the district's own copy (districtSettingsPath); a district with no copy yet reads the
  *                 shared document, and the fall-back is reported (onFallback: the district and the document's
  *                 name, never a person).
- * With dualWriteDistrictSettings ON, for the same request and document:
- *   set           writes the district's copy FIRST, and it must succeed: its failure is the write's failure,
- *                 and the shared document is not written. Then the shared document, with the same value and
- *                 options. A shared write that fails is reported (onSharedWriteFailed) and is NOT undone: the
- *                 district's copy stands, and the write answers as written.
- * No district known (outside a request, or a sign-in naming a district the platform does not have): the shared
- * document, as today, whatever the switches say.
+ * With dualWriteDistrictSettings ON, for the same document and district:
+ *   set           writes the district's copy and the shared document in ONE batch, with the same value and
+ *                 options: both or neither (the design's step 4). A failure is the write's failure, and leaves
+ *                 both as they were.
+ * The district is asked only when a switch is on for the call and the document has a district's copy.
  */
 let serverBinding = null;
 
 /**
- * THE SERVER ONLY (functions/lib/sharedSettings.js): `context()` answers, for the request now running,
- * { readDistrict, dualWrite, district, onFallback, onSharedWriteFailed }. Called with null, unbinds (tests).
+ * THE SERVER ONLY (functions/lib/sharedSettings.js): `context()` answers, per call,
+ * { readDistrict, dualWrite, district(), onFallback }; district() gives the district's id. Called with null,
+ * unbinds (tests).
  */
 export const bindSharedSettingsServer = (context) => {
   serverBinding = typeof context === 'function' ? context : null;
@@ -143,9 +142,9 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
   const [collection, id] = sharedSettingsPath(name);
   const shared = db.collection(collection).doc(id);
   const on = forWrite ? context?.dualWrite === true : context?.readDistrict === true;
-  if (!on || typeof context?.district !== 'string' || !Object.hasOwn(DISTRICT_SETTINGS_PLACES, name)) return { shared, own: null };
-  const [, district, place] = districtSettingsPath(context.district, name);
-  return { shared, own: db.collection('districts').doc(district).collection(place).doc(name) };
+  if (!on || !Object.hasOwn(DISTRICT_SETTINGS_PLACES, name)) return { shared, own: null };
+  const [, district, place] = districtSettingsPath(context.district(), name);
+  return { shared, own: db.collection('districts').doc(district).collection(place).doc(name), district };
 };
 
 /**
@@ -154,7 +153,8 @@ const placesFor = (db, name, context, { forWrite = false } = {}) => {
  *                                   server reads through it: tests/platform/sharedSettingsStep3.test.mjs)
  *   get(name)                       its snapshot, as ref(name).get()
  *   txGet(transaction, name)        its snapshot inside a transaction, as transaction.get(ref(name))
- *   set(name, value, opts)          ref(name).set(value), or .set(value, opts) when options are given
+ *   set(name, value, opts)          ref(name).set(value), or .set(value, opts) when options are given (with dual
+ *                                   write on: one batch of both, each set as that)
  * each as described at STEP 3 above.
  */
 export const sharedSettingsDocs = (db) => {
@@ -163,31 +163,27 @@ export const sharedSettingsDocs = (db) => {
     return db.collection(collection).doc(id);
   };
   const context = () => (serverBinding ? serverBinding() : null);
-  const fellBack = (current, name) => { if (typeof current?.onFallback === 'function') current.onFallback({ district: current.district, name }); };
   const read = async (name, readOne) => {
     const current = context();
-    const { shared, own } = placesFor(db, name, current);
+    const { shared, own, district } = placesFor(db, name, current);
     if (!own) return readOne(shared);
     const mine = await readOne(own);
     if (mine.exists) return mine;
-    fellBack(current, name);
+    if (typeof current.onFallback === 'function') current.onFallback({ district, name });
     return readOne(shared);
   };
-  const write = (reference, value, options) => (options === undefined ? reference.set(value) : reference.set(value, options));
+  const write = (writer, reference, value, options) => (options === undefined ? writer.set(reference, value) : writer.set(reference, value, options));
   return Object.freeze({
     ref,
     get: (name) => read(name, (reference) => reference.get()),
     txGet: (transaction, name) => read(name, (reference) => transaction.get(reference)),
     set: async (name, value, options) => {
-      const current = context();
-      const { shared, own } = placesFor(db, name, current, { forWrite: true });
-      if (!own) return write(shared, value, options);
-      const written = await write(own, value, options);
-      try {
-        await write(shared, value, options);
-      } catch (error) {
-        if (typeof current?.onSharedWriteFailed === 'function') current.onSharedWriteFailed({ district: current.district, name, error });
-      }
+      const { shared, own } = placesFor(db, name, context(), { forWrite: true });
+      if (!own) return options === undefined ? shared.set(value) : shared.set(value, options);
+      const batch = db.batch();
+      write(batch, own, value, options);
+      write(batch, shared, value, options);
+      const [written] = await batch.commit();
       return written;
     },
   });

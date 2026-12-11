@@ -3,16 +3,21 @@
 //
 // The server's own code (the shared settings wrapper, and the TEAMS-notice and family-texting modules that read
 // and write their switches through it), run inside a district's request (functions/lib/districtRequest.js),
-// against the real database software (the Firestore emulator) through the real Admin SDK:
+// the district named by requestDistrict() (functions/shared/districtTenancy.mjs), against the real database
+// software (the Firestore emulator) through the real Admin SDK:
 //
 //   1. the switches off (as shipped): district-a and district-b, each with its own copy, both read the shared
 //      document; a write reaches the shared document only;
-//   2. the read switch on (through the test hook): district-a and district-b, with different values, each read
-//      their own, in a plain read and inside a transaction; district-c, with no copy, reads the shared one;
-//      outside any request, the shared one;
+//   2. the read switch on (through the test hook, with requestDistrictFromAccount on): district-a and
+//      district-b, with different values, each read their own, in a plain read and inside a transaction;
+//      district-c, with no copy, reads the shared one;
 //   3. the dual-write switch on: a district's write reaches its own copy and the shared document, value for
-//      value; with it off, the shared document only and the district's copy is untouched;
-//   4. serverGrading is the platform's: never a district's, whatever the switches.
+//      value, in one batch; with it off, the shared document only and the district's copy is untouched;
+//   4. both or neither: a write whose district copy, or whose shared document, the database refuses leaves
+//      BOTH as they were;
+//   5. the three writes keep their merge or replace on each path: disciplineForm and familyMessaging merge
+//      (a field the write does not name is kept, in both places), teamsNotices replaces (it is not, in both);
+//   6. serverGrading is the platform's: never a district's, whatever the switches.
 //
 //   npm run test:district-settings-read:emulator
 //
@@ -38,11 +43,28 @@ const { getFirestore } = functionsRequire('firebase-admin/firestore');
 const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-settings-read-emulator-test'));
 const { getSharedSetting, txGetSharedSetting, setSharedSetting } = functionsRequire('./lib/sharedSettings.js');
 const { withRecordDistrict } = functionsRequire('./lib/districtRequest.js');
-const { readMessagingSettings } = functionsRequire('./lib/familyMessageOutbox.js');
+const { readMessagingSettings, saveMessagingSettings } = functionsRequire('./lib/familyMessageOutbox.js');
 const { setTeamsNoticeSwitch } = functionsRequire('./lib/teamsNoticeOutbox.js');
 
-const READ = { readDistrictSettings: true };
-const BOTH = { readDistrictSettings: true, dualWriteDistrictSettings: true };
+// requestDistrictFromAccount on: requestDistrict() names the request's district (off, it names the one current
+// district for every request, and two districts cannot be told apart).
+const READ = { readDistrictSettings: true, requestDistrictFromAccount: true };
+const BOTH = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+
+/**
+ * The database, except that one batch write, to `refusedPath`, goes instead to a document id the database
+ * refuses (`__refused__`, a reserved id): the batch reaches the database and is refused there, as a real failure.
+ */
+const refusingDb = (refusedPath) => ({
+  collection: (name) => db.collection(name),
+  batch: () => {
+    const batch = db.batch();
+    return {
+      set: (reference, ...args) => batch.set(reference.path === refusedPath ? reference.parent.doc('__refused__') : reference, ...args),
+      commit: () => batch.commit(),
+    };
+  },
+});
 
 const asDistrict = (district, run) => withRecordDistrict('districtSettingsReadTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
 const withSwitches = async (switches, run) => {
@@ -88,15 +110,13 @@ test('1. switches off: every district reads the shared document; a write reaches
   await db.doc('disciplineStatus/teamsNotices').set({ mode: 'off' });
 });
 
-test('2. read on: two districts with different values each read their own; a district with no copy, and no request, read the shared one', async () => {
+test('2. read on: two districts with different values each read their own; a district with no copy reads the shared one', async () => {
   const read = await withSwitches(READ, readAll);
   assert.deepEqual(read, [
     ['a', 'a', 'live', 'platform'],
     ['b', 'b', 'test', 'platform'],
     ['shared', 'shared', 'off', 'platform'],
   ]);
-  const outside = await withSwitches(READ, async () => (await getSharedSetting(db, 'classSchedule')).data().v);
-  assert.equal(outside, 'shared', 'outside any request: the shared document');
 });
 
 test('3. dual write on: a district\'s write reaches its copy and the shared document; off, the shared one only', async () => {
@@ -121,7 +141,58 @@ test('3. dual write on: a district\'s write reaches its copy and the shared docu
   assert.equal((await valueAt('districts/district-b/status/teamsNotices')).mode, 'on', 'the district\'s copy is not written');
 });
 
-test('4. serverGrading is never a district\'s', async () => {
+test('4. both or neither: a write the database refuses in either place leaves both as they were', async () => {
+  const own = 'districts/district-a/status/teamsNotices';
+  const shared = 'disciplineStatus/teamsNotices';
+  await db.doc(own).set({ mode: 'before-own' });
+  await db.doc(shared).set({ mode: 'before-shared' });
+  for (const refused of [own, shared]) {
+    // eslint-disable-next-line no-await-in-loop
+    await withSwitches(BOTH, () => asDistrict('district-a', () => assert.rejects(setSharedSetting(refusingDb(refused), 'teamsNotices', { mode: 'on' }), /reserved|INVALID_ARGUMENT/)));
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual([await valueAt(own), await valueAt(shared)], [{ mode: 'before-own' }, { mode: 'before-shared' }], `${refused} refused: neither written`);
+  }
+  // And the same database, refusing nothing, writes both: the refusal above was the only difference.
+  await withSwitches(BOTH, () => asDistrict('district-a', () => setSharedSetting(refusingDb('nowhere'), 'teamsNotices', { mode: 'on' })));
+  assert.deepEqual([await valueAt(own), await valueAt(shared)], [{ mode: 'on' }, { mode: 'on' }]);
+});
+
+test('5. each write merges or replaces as today, on both paths', async () => {
+  const places = {
+    disciplineForm: ['districts/district-b/status/disciplineForm', 'disciplineStatus/form'],
+    familyMessaging: ['districts/district-b/status/familyMessaging', 'disciplineStatus/familyMessaging'],
+    teamsNotices: ['districts/district-b/status/teamsNotices', 'disciplineStatus/teamsNotices'],
+  };
+  const seed = async () => {
+    for (const paths of Object.values(places)) for (const where of paths) await db.doc(where).set({ untouched: 'kept?' });
+  };
+  const write = () => asDistrict('district-b', async () => {
+    // As the server writes each: the discipline form's check with { merge: true } (lib/disciplineFormBatch.js),
+    // the family-texting settings by the real save (merge), the TEAMS switch by the real save (replace).
+    await setSharedSetting(db, 'disciplineForm', { ok: true }, { merge: true });
+    await saveMessagingSettings({ db, input: { mode: 'off' }, byEmail: 'root@example.test', nowMs: 3000 });
+    await setTeamsNoticeSwitch({ db, mode: 'off', byEmail: 'root@example.test', nowMs: 3000 });
+  });
+  const kept = async (where) => (await valueAt(where))?.untouched ?? null;
+  // Switches off: today's semantics on the shared document; the district's copies not written.
+  await seed();
+  await write();
+  assert.deepEqual(await Promise.all(Object.values(places).map(([, shared]) => kept(shared))), ['kept?', 'kept?', null], 'today: merge, merge, replace');
+  assert.deepEqual(await Promise.all(Object.values(places).map(([own]) => kept(own))), ['kept?', 'kept?', 'kept?'], 'the district\'s copies untouched');
+  // Dual write on: the same, on both paths.
+  await seed();
+  await withSwitches(BOTH, write);
+  for (const [name, paths] of Object.entries(places)) {
+    const expected = name === 'teamsNotices' ? null : 'kept?';
+    // eslint-disable-next-line no-await-in-loop
+    assert.deepEqual(await Promise.all(paths.map(kept)), [expected, expected], `${name}: the same on both paths`);
+    // eslint-disable-next-line no-await-in-loop
+    const [own, shared] = await Promise.all(paths.map(valueAt));
+    assert.deepEqual(own, shared, `${name}: value for value`);
+  }
+});
+
+test('6. serverGrading is never a district\'s', async () => {
   await withSwitches(BOTH, () => asDistrict('district-a', () => setSharedSetting(db, 'serverGrading', { v: 'platform-2' })));
   assert.deepEqual(await valueAt('settings/serverGrading'), { v: 'platform-2' });
   assert.deepEqual(await valueAt('districts/district-a/settings/serverGrading'), { v: 'never' }, 'not written');

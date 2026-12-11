@@ -7,13 +7,14 @@
 //     reading the server's code, and pinned) is RUN, the way that reference makes it, and its calls on the
 //     database are exactly today's, call for call and argument for argument, with the same answer: as shipped
 //     (the switches absent), with the switches set false, inside a district's request and outside one.
-//   - Switches on but no district known (outside a request, or a sign-in naming a district the platform does
-//     not have), and serverGrading always: today's calls again.
-//   - SWITCHES ON (through the test hook): a district's request reads its own copy; a district with no copy
-//     reads the shared document and the fall-back is logged (the district and the document, never a person);
-//     a write goes to the district's copy first, then the shared one; a failed district write is the write's
-//     failure and the shared one is not tried; a failed shared write is logged and not undone; two districts'
-//     requests at once each reach their own; each switch does only its own half.
+//   - serverGrading, whatever the switches: today's calls. The district is asked (requestDistrict()) only when
+//     a switch is on for the call: a sign-in the platform would refuse is not refused by a switch that is off.
+//   - SWITCHES ON (through the test hook): the district requestDistrict() names reads its own copy (with
+//     requestDistrictFromAccount off, the one current district for everyone; on, the request's district);
+//     a district with no copy reads the shared document and the fall-back is logged (the district and the
+//     document, never a person); a write is ONE batch of the district's copy and the shared document, both
+//     or neither (the design's step 4), with the very value and options; two districts' requests at once
+//     each reach their own; each switch does only its own half.
 //   - The stores that reach the shared module directly (latePassStore, rewardActionStore, myTeamsPassFacts)
 //     are loaded only after the server has bound it.
 
@@ -27,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -43,7 +45,7 @@ const logger = serverRequire('firebase-functions/logger');
  * Records every call and its arguments. `present(path)` says whether a document exists; `failSet(path)` gives
  * the error its write fails with, or nothing.
  */
-const recordingDb = ({ present = () => true, failSet = () => null } = {}) => {
+const recordingDb = ({ present = () => true, failSet = () => null, failCommit = null } = {}) => {
   const calls = [];
   const snap = (where) => ({ id: where.split('/').at(-1), exists: present(where), data: () => (present(where) ? { from: where } : undefined) });
   const collection = (where) => {
@@ -61,7 +63,18 @@ const recordingDb = ({ present = () => true, failSet = () => null } = {}) => {
     collection: (name) => collection(`${where}/${name}`),
   });
   const transaction = { get: (reference, ...args) => { calls.push(['tx.get', reference.path, args]); return Promise.resolve(snap(reference.path)); } };
-  return { calls, transaction, collection, reads: () => calls.filter(([kind]) => kind === 'get' || kind === 'tx.get' || kind === 'set') };
+  const batch = () => {
+    const pending = [];
+    calls.push(['batch']);
+    return {
+      set: (reference, ...args) => { calls.push(['batch.set', reference.path, args]); pending.push(reference.path); },
+      commit: () => {
+        calls.push(['commit', [...pending]]);
+        return failCommit ? Promise.reject(failCommit) : Promise.resolve(pending.map((where) => `wrote ${where}`));
+      },
+    };
+  };
+  return { calls, transaction, collection, batch, reads: () => calls.filter(([kind]) => ['get', 'tx.get', 'set', 'batch.set', 'commit'].includes(kind)) };
 };
 
 /** Today's calls for one reference, written out as the code read before the settings accessor (step 1). */
@@ -249,31 +262,35 @@ test('SWITCHES OFF: every server reference makes exactly today\'s calls and gets
   }
 });
 
-test('switches ON but no district known, and serverGrading always: today\'s calls', async () => {
+test('serverGrading, whatever the switches, makes today\'s calls; a switch that is off never asks the district', async () => {
   await wrapper.sharedSettingsBound();
-  const on = { readDistrictSettings: true, dualWriteDistrictSettings: true };
-  const conditions = [
-    ['outside any request', (run) => run()],
-    ['a sign-in naming a district the platform does not have', (run) => signedInTo('no-such-district', run)],
-  ];
-  for (const reference of serverReferences()) {
-    const cases = reference.name === 'serverGrading' ? [...conditions, ['serverGrading in a district\'s request', (run) => inDistrict('district-a', run)]] : conditions;
-    for (const [condition, around] of cases) {
+  const everything = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+  for (const reference of serverReferences().filter(({ name }) => name === 'serverGrading')) {
+    for (const [condition, around] of [['outside any request', (run) => run()], ['in a district\'s request', (run) => inDistrict('district-a', run)]]) {
       const db = recordingDb();
       // eslint-disable-next-line no-await-in-loop
-      const { lines, result: { args } } = await logged(() => withSwitches(on, () => around(() => runReference(reference, db))));
+      const { result: { args } } = await logged(() => withSwitches(everything, () => around(() => runReference(reference, db))));
       assert.deepEqual(db.calls, todaysCalls({ ...reference, args }), `${label(reference)}, ${condition}`);
-      assert.deepEqual(lines.info.concat(lines.error), [], 'nothing logged');
     }
   }
   assert.equal(Object.hasOwn(DISTRICT_SETTINGS_PLACES, 'serverGrading'), false, 'the platform\'s (P3)');
+  // A sign-in naming a district the platform does not have: requestDistrict() refuses it once
+  // requestDistrictFromAccount is on. A settings switch that is off for the call never asks, so nothing is refused.
+  for (const reference of serverReferences()) {
+    const offForThisCall = reference.op === 'set' ? { readDistrictSettings: true, requestDistrictFromAccount: true } : { dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+    const db = recordingDb();
+    // eslint-disable-next-line no-await-in-loop
+    const { result: { args } } = await logged(() => withSwitches(offForThisCall, () => signedInTo('no-such-district', () => runReference(reference, db))));
+    assert.deepEqual(db.calls, todaysCalls({ ...reference, args }), `${label(reference)}: not asked, not refused`);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------
 // Switches on: a district's own copy.
 // ---------------------------------------------------------------------------------------------------------
 
-const ON = { readDistrictSettings: true, dualWriteDistrictSettings: true };
+const ON = { readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true };
+const CURRENT = resolveDistrictProfile().id;
 
 test('READ ON: a district\'s request reads its own copy, and only that, when it has one', async () => {
   await wrapper.sharedSettingsBound();
@@ -291,6 +308,24 @@ test('READ ON: a district\'s request reads its own copy, and only that, when it 
   }
 });
 
+test('READ ON: the district is requestDistrict()\'s: the current district for everyone while requestDistrictFromAccount is off, and outside any request', async () => {
+  await wrapper.sharedSettingsBound();
+  const own = `districts/${CURRENT}/settings/classSchedule`;
+  const db = recordingDb();
+  const read = () => wrapper.getSharedSetting(db, 'classSchedule');
+  await withSwitches({ readDistrictSettings: true }, async () => {
+    await inDistrict('district-a', read);
+    await signedInTo('district-b', read);
+    await read();
+  });
+  await withSwitches(ON, read);
+  assert.deepEqual(db.reads(), [['get', own, []], ['get', own, []], ['get', own, []], ['get', own, []]]);
+  // requestDistrictFromAccount on: a sign-in naming a district the platform does not have is refused, and nothing is read.
+  const refused = recordingDb();
+  await withSwitches(ON, () => signedInTo('no-such-district', () => assert.rejects(wrapper.getSharedSetting(refused, 'classSchedule'), /not assigned to a district/)));
+  assert.deepEqual(refused.reads(), []);
+});
+
 test('READ ON: a district with no copy reads the shared document, and the fall-back is logged with the district and document only', async () => {
   await wrapper.sharedSettingsBound();
   const db = recordingDb({ present: (where) => !where.startsWith('districts/') });
@@ -304,9 +339,9 @@ test('READ ON: a district with no copy reads the shared document, and the fall-b
     ['tx.get', 'districts/district-b/status/familyMessaging', []], ['tx.get', 'disciplineStatus/familyMessaging', []],
   ], 'its own copy first, then the shared one');
   assert.deepEqual(lines.info.map(([, details]) => details), [
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'gradingPeriods', request: 'settingsStep3Test' },
-    { event: 'sharedSettingsFallback', district: 'district-b', document: 'familyMessaging', request: 'settingsStep3Test' },
-  ], 'the district, the document and the request\'s name: never a person');
+    { event: 'sharedSettingsFallback', district: 'district-b', document: 'gradingPeriods' },
+    { event: 'sharedSettingsFallback', district: 'district-b', document: 'familyMessaging' },
+  ], 'the district and the document: never a person');
 });
 
 test('two districts\' requests at once each read their own copy', async () => {
@@ -324,7 +359,7 @@ test('two districts\' requests at once each read their own copy', async () => {
   assert.deepEqual(b, ['districts/district-b/settings/classSchedule', 'districts/district-b/settings/courseProfiles']);
 });
 
-test('DUAL WRITE ON: the district\'s copy first, then the shared document, with the very value and options', async () => {
+test('DUAL WRITE ON: one batch of the district\'s copy and the shared document, with the very value and options', async () => {
   await wrapper.sharedSettingsBound();
   const value = { mode: 'live' };
   for (const [name, options, own, shared] of [
@@ -336,58 +371,44 @@ test('DUAL WRITE ON: the district\'s copy first, then the shared document, with 
     const args = options ? [value, options] : [value];
     // eslint-disable-next-line no-await-in-loop
     const answer = await withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, name, ...args)));
-    assert.equal(answer, `wrote ${own}`, 'the district\'s write is the answer');
-    assert.deepEqual(db.reads(), [['set', own, args], ['set', shared, args]], name);
+    assert.equal(answer, `wrote ${own}`, 'the district\'s write result is the answer');
+    assert.deepEqual(db.reads(), [['batch.set', own, args], ['batch.set', shared, args], ['commit', [own, shared]]], `${name}: one batch, nothing written alone`);
     const [first, second] = db.reads();
     assert.ok(first[2][0] === value && second[2][0] === value, 'the very value, both places');
     if (options) assert.ok(first[2][1] === options && second[2][1] === options, 'the very options, both places');
   }
 });
 
-test('DUAL WRITE ON: a failed district write is the write\'s failure, and the shared document is not written', async () => {
+test('DUAL WRITE ON: a failed batch is the write\'s failure, and nothing is written alone', async () => {
   await wrapper.sharedSettingsBound();
-  const refused = new Error('permission-denied');
-  const db = recordingDb({ failSet: (where) => (where.startsWith('districts/') ? refused : null) });
+  const refused = new Error('unavailable');
+  const db = recordingDb({ failCommit: refused });
   const { lines } = await logged(() => withSwitches(ON, () => inDistrict('district-a', () => assert.rejects(
     wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' }), (error) => error === refused,
   ))));
-  assert.deepEqual(db.reads(), [['set', 'districts/district-a/status/teamsNotices', [{ mode: 'off' }]]]);
+  assert.deepEqual(db.reads().filter(([kind]) => kind === 'set'), [], 'no write outside the batch');
   assert.deepEqual(lines.error, [], 'the caller has the error; nothing else is logged');
-});
-
-test('DUAL WRITE ON: a failed shared write is logged and not undone; the write answers as written', async () => {
-  await wrapper.sharedSettingsBound();
-  const db = recordingDb({ failSet: (where) => (where.startsWith('disciplineStatus/') ? new Error('unavailable') : null) });
-  const { lines, result } = await logged(() => withSwitches(ON, () => inDistrict('district-a', () => wrapper.setSharedSetting(db, 'familyMessaging', { on: true }, { merge: true }))));
-  assert.equal(result, 'wrote districts/district-a/status/familyMessaging');
-  assert.deepEqual(db.reads().map(([kind, where]) => [kind, where]), [['set', 'districts/district-a/status/familyMessaging'], ['set', 'disciplineStatus/familyMessaging']], 'nothing written back or deleted');
-  assert.deepEqual(lines.error.map(([, details]) => details), [{
-    event: 'sharedSettingsSharedWriteFailed', district: 'district-a', document: 'familyMessaging', request: 'settingsStep3Test', error: 'unavailable',
-  }]);
 });
 
 test('each switch does only its own half', async () => {
   await wrapper.sharedSettingsBound();
   const db = recordingDb();
-  await withSwitches({ readDistrictSettings: true, dualWriteDistrictSettings: false }, () => inDistrict('district-a', async () => {
+  await withSwitches({ readDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.setSharedSetting(db, 'teamsNotices', { mode: 'off' });
   }));
   assert.deepEqual(db.reads(), [['set', 'disciplineStatus/teamsNotices', [{ mode: 'off' }]]], 'read on, dual write off: the shared document only');
   const db2 = recordingDb();
-  await withSwitches({ readDistrictSettings: false, dualWriteDistrictSettings: true }, () => inDistrict('district-a', async () => {
+  await withSwitches({ dualWriteDistrictSettings: true, requestDistrictFromAccount: true }, () => inDistrict('district-a', async () => {
     await wrapper.getSharedSetting(db2, 'classSchedule');
     await wrapper.txGetSharedSetting(db2, db2.transaction, 'teamsNotices');
   }));
   assert.deepEqual(db2.reads(), [['get', 'settings/classSchedule', []], ['tx.get', 'disciplineStatus/teamsNotices', []]], 'dual write on, read off: reads the shared document');
 });
 
-test('the district of the request is learned in one place, from the request context', () => {
-  const { requestDistrictOf } = wrapper;
-  assert.equal(requestDistrictOf(null), null);
-  assert.equal(requestDistrictOf({ district: 'district-a', name: 'x', unknownDistrict: false }), 'district-a');
-  assert.equal(requestDistrictOf({ district: null, name: 'x', unknownDistrict: true }), null);
-  assert.equal(requestDistrictOf({ district: 'district-a', name: 'x', unknownDistrict: true }), null, 'an unknown district is never read as one');
-  assert.equal(requestDistrictOf({ district: '', name: 'x', unknownDistrict: false }), null);
+test('the settings module learns the district from requestDistrict() alone, and wraps nothing', () => {
+  const code = executableSource(readFileSync(path.join(root, 'functions/lib/sharedSettings.js'), 'utf8'));
+  assert.doesNotMatch(code, /districtRequest|districtGuard|withCallerDistrict|withRecordDistrict|withEachDistrict|callerDistrictId/);
+  assert.match(code, /requestDistrict\(\)/);
 });
 
 // ---------------------------------------------------------------------------------------------------------
@@ -444,7 +465,7 @@ test('loaded through its server loader, a store reads a district\'s own copy whe
       const { standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
       const { withRecordDistrict } = require(${JSON.stringify(path.join(root, 'functions/lib/districtRequest.js'))});
       const { sharedSettingsDocs } = await import(${JSON.stringify(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'))});
-      standInDistrictTenancyForTest({ readDistrictSettings: true });
+      standInDistrictTenancyForTest({ readDistrictSettings: true, requestDistrictFromAccount: true });
       const read = [];
       const db = { collection: (c) => ({ doc: (d) => ({ collection: (c2) => ({ doc: (d2) => ({ get: async () => { read.push([c, d, c2, d2].join('/')); return { exists: true, data: () => ({}) }; } }) }),
         get: async () => { read.push(c + '/' + d); return { exists: true, data: () => ({}) }; } }) }) };

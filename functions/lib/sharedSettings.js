@@ -14,38 +14,30 @@
  *
  * STEP 3 OF THE SETTINGS MOVE, THE SERVER'S HALF (sharedSettingsDocs.mjs says what it does). Loading the shared
  * module through here binds it to the server: whether DISTRICT_TENANCY.readDistrictSettings and
- * .dualWriteDistrictSettings are on (both OFF as shipped), the district of the request now running, and where a
- * fall-back to the shared document and a failed shared write are reported (the server log: the district and the
- * document's name, never a person; the design's P5). With both switches off nothing changes.
+ * .dualWriteDistrictSettings are on (both OFF as shipped), whose district a call is for, and where a fall-back
+ * to the shared document is reported (the server log: the district and the document's name, never a person; the
+ * design's P5). With both switches off nothing changes, and the district is never asked.
  */
 const logger = require("firebase-functions/logger");
-const { currentDistrictRequest } = require("./districtRequest");
 
 let loaded = null;
 let tenancyModule = null;
 
 /**
- * The district of the request now running, or null: outside a request, or a sign-in naming a district the
- * platform does not have. THE ONE PLACE this module learns it: the request context
- * (functions/lib/districtRequest.js), never worked out here.
+ * What the shared module is told, per call: the switches in force, and how to ask the district, which it asks
+ * only when a switch is on for that call. The district is requestDistrict()'s answer (functions/shared/
+ * districtTenancy.mjs), never worked out here: with requestDistrictFromAccount off, callerDistrictId() of no
+ * sign-in, the one current district; on, the district of the request now running. A sign-in naming a district
+ * the platform does not have is refused there, and so is the read or write.
  */
-function requestDistrictOf(request) {
-  return request && request.unknownDistrict !== true && typeof request.district === "string" && request.district ? request.district : null;
-}
-
-/** What the shared module is told, per call: the switches in force and whose request is running. */
 function serverContext() {
   const switches = tenancyModule.districtTenancy();
-  const request = currentDistrictRequest();
   return {
     readDistrict: switches.readDistrictSettings === true,
     dualWrite: switches.dualWriteDistrictSettings === true,
-    district: requestDistrictOf(request),
+    district: () => tenancyModule.requestDistrict(),
     onFallback: ({ district, name }) => logger.info("shared settings: the district has no copy, the shared document was read", {
-      event: "sharedSettingsFallback", district, document: name, request: request?.name ?? null,
-    }),
-    onSharedWriteFailed: ({ district, name, error }) => logger.error("shared settings: the district's copy was written, the shared document was not", {
-      event: "sharedSettingsSharedWriteFailed", district, document: name, request: request?.name ?? null, error: String(error?.message ?? error),
+      event: "sharedSettingsFallback", district, document: name,
     }),
   };
 }
@@ -81,4 +73,4 @@ async function sharedSettingRef(db, name) {
   return (await sharedSettings()).sharedSettingsDocs(db).ref(name);
 }
 
-module.exports = { getSharedSetting, txGetSharedSetting, setSharedSetting, sharedSettingRef, sharedSettingsBound, requestDistrictOf };
+module.exports = { getSharedSetting, txGetSharedSetting, setSharedSetting, sharedSettingRef, sharedSettingsBound };
