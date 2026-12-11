@@ -1537,7 +1537,8 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), stamp(gradeRef.collection("gradeOverrideAudits").doc(), {
+      const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
+      transaction.set(auditRef, stamp(auditRef, {
         scope: "sectionRecovery",
         sectionRole: section,
         assignmentId,
@@ -2466,7 +2467,8 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
     transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
     transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(grantsRef.doc(), stamp(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() }));
+    const grantRef = grantsRef.doc();
+    transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
