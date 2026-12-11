@@ -17,27 +17,28 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 ## The answer
 
-**One change is unexplained; everything else is accounted for.**
+**Nothing is unexplained.** One change was, until the lead decided it on 2026-12-11 (below); every other change was accounted for from the start.
 
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 61 |
 | (b) behind a switch that is off, or loaded by nothing | 96 |
 | (c) no behaviour change for today's district | 376 |
-| (d) a fix | 78 |
-| **(e) unexplained** | **1** |
+| (d) a fix | 79 |
+| **(e) unexplained** | **0** |
 | Total, `functions/` and `src/` | 612 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
-### The unexplained change
+### The one change that was unexplained, and how it was decided
 
-- **`functions/classroomFunctions.js`, `storeLessonNotesPdf`** (around line 1079 at `6abb336d`). `await requireTeacher(request)` is now its first statement, ahead of the input checks and the read of the assignment (with the `lmsSync` gate, which is on). On `main` the input was checked first and the caller only inside `assertTeacherMayManageAssignment`, after the assignment was read. A teacher sees nothing different. A signed-out or non-teacher caller now gets `unauthenticated` or `permission-denied` where it used to get `invalid-argument` (bad input) or `not-found` (no such assignment). Decision 49 approves exactly this ordering, but for eight named functions, and this is not one of them; nor is it in `tests/integration/callableBoundaries/refusedBeforeReading.test.mjs`. It came in with this lane's item 18 (commit `696841cb`, Google Classroom behind `lmsSync`), whose message does not mention it. Reported to the lead on 2026-12-11. Options: add it to decision 49's list and to that test, or move the teacher check back below the input checks and keep only the gate. Not changed here.
+- **`functions/classroomFunctions.js`, `storeLessonNotesPdf`** (around line 1079 at `6abb336d`). **Now (d):** the teacher check moved ahead of the input checks by commit `696841cb` without being named; kept by the lead on 2026-12-11 under the principle of decision 49; reported to the owner the same day.
+- What it is: `await requireTeacher(request)` is now the first statement, ahead of the input checks and the read of the assignment (with the `lmsSync` gate, which is on). On `main` the input was checked first and the caller only inside `assertTeacherMayManageAssignment`, after the assignment was read. A teacher sees nothing different. A signed-out or non-teacher caller now gets `unauthenticated` or `permission-denied` where it used to get `invalid-argument` (bad input) or `not-found` (no such assignment). Decision 49 approved exactly this ordering for eight named functions; this one came in with this lane's item 18 (Google Classroom behind `lmsSync`) without being named. The rules lane adds it to `tests/integration/callableBoundaries/refusedBeforeReading.test.mjs`.
 - Checked for the same pattern in every function that asks `requireDistrictFeature`: no other function's caller check moved ahead of anything it used to run first. The three weekly Path sync callables (`getWeeklyPathClassroomSync`, `setWeeklyPathClassroomSync`, `runWeeklyPathClassroomSyncNow`) add `requireTeacher` after the same input check, where `requireClassTeacher` refused a non-teacher before, so they are (c).
 
 ### Points the lead and the owner may want to weigh (classified, not unexplained)
 
-- **(d) accessibility fixes without an owner number.** The 78 (d) hunks are almost all accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e).
+- **(d) accessibility fixes without an owner number.** Of the 79 (d) hunks, 78 are accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e).
 - **The high-contrast outline** on the new view's "More" (`src/components/teacher/next/teacherNext.css`) has the owner's yes of 2026-12-10 ("yes add the high-contrast outline"), recorded in `docs/commercial/owner-decisions.md` and the accessibility lane's status, but no decision number. Filed (a).
 - **Visible owner-approved items (a):** decisions 1 and 39 (colours and 24-pixel controls, 200% text), 6 (Escape closes three dialogs and asks first when something was typed), 8 (a new district's default gradebook connector is the file export; today's district keeps TEAMS byte for byte), 34 (the server dependency patches), 35 (the mastery table on its own row on a phone), 38 (the weekly Path sync fixed, and sync-now refuses a week that has not closed), 43 (only a student's own staff set a practice test), 44 (only the platform administrator withdraws a bank question, with a shortfall check and an audit record), 47 (four sign-in panel colours), 49 (eight functions check the caller before reading).
 - **A timing difference no one sees:** the first time the Action Center opens in a session, its export-history request starts when its code arrives, not alongside it (commit `205d28cf`; `firstLoadTeacherCode.test.mjs`).
@@ -98,7 +99,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | --- | --- | --- | --- | --- | --- | --- |
 | `functions/accountsFunctions.js` | M |  | 17 |  |  |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
-| `functions/classroomFunctions.js` | M |  | 1 | 23 |  | 1 |
+| `functions/classroomFunctions.js` | M |  | 1 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
 | `functions/classroomSectionForceEntry.js` | M |  |  |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 1 | 19 |  |  |
@@ -692,7 +693,7 @@ Three files in the list have 0 residual hunks and get no rows: functions/shared/
 | functions/classroomFunctions.js | +791 | c | same as +398 | linkStudentToClassroom: lmsSync check |
 | functions/classroomFunctions.js | +859 | c | same as +398 | linkClassroomRosterBatch: lmsSync check |
 | functions/classroomFunctions.js | +1021 | c | same as +398 | ensureClassroomTopics: lmsSync check |
-| functions/classroomFunctions.js | +1075,4 | e | the lmsSync line is (c) (FG). The new `await requireTeacher(request)` at the top is not covered: decision 49 names eight other functions (tests/integration/callableBoundaries/refusedBeforeReading.test.mjs does not list storeLessonNotesPdf) | storeLessonNotesPdf: adds requireTeacher before input checks and the assignment read, plus the lmsSync check |
+| functions/classroomFunctions.js | +1075,4 | d | kept by the lead on 2026-12-11 under the principle of decision 49; reported to the owner the same day (the rules lane adds it to refusedBeforeReading.test.mjs) | storeLessonNotesPdf: the teacher check moved ahead of the input checks by commit 696841cb without being named |
 | functions/classroomFunctions.js | +1206 | c | same as +398 | publishClassroomMaterial: lmsSync check |
 | functions/classroomFunctions.js | +1566 | c | same as +398; FG "publishing an assignment: a teacher in a district with no LMS is refused before the assignment is read" | publishAssignmentBatch: lmsSync check |
 | functions/classroomFunctions.js | +1715 | c | same as +398 | updateAssignmentClassroomPublications: lmsSync check |
