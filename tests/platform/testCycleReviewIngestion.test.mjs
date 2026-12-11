@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 import { region } from './helpers/sourceContract.mjs';
 import { excludedAsSecureWork } from '../../functions/shared/submissionIngestion.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 
@@ -53,7 +53,7 @@ test('submission ingestion asks about the stored question, not the whole assignm
 });
 
 test('question progress and checkpoint finalization apply the same rule', () => {
-  const progress = region(functionsIndex, 'async function recordOneQuestionProgress(', 'exports.ingestStudentSubmissions = onCall(', 'recordOneQuestionProgress');
+  const progress = topLevelDeclaration(functionsIndex, 'function recordOneQuestionProgress');
   assert.match(progress, /secureAssignment: Boolean\(assignment && ingestion\.excludedAsSecureWork\(\{/);
   assert.match(progress, exclusionCall);
 

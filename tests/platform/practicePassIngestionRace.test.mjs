@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { region, executableSource } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 // The stale-tab/offline race: a student has a Practice response open or
 // queued locally, redeems a Practice Pass before that response becomes a
@@ -16,12 +16,7 @@ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 
 const source = functionsBackendSource();
 
-const ingestBody = executableSource(region(
-  source,
-  'async function ingestOneSubmission({ db, studentId, envelope, now',
-  'exports.ingestStudentSubmissions = onCall(async (request) => {',
-  'ingestOneSubmission',
-));
+const ingestBody = executableSource(topLevelDeclaration(source, 'function ingestOneSubmission'));
 
 const firstIndexOf = (haystack, needle, label) => {
   const index = haystack.indexOf(needle);

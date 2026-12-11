@@ -309,7 +309,7 @@ test("the scheduled sweep is private, runs every minute, and uses the console's 
   assert.match(scheduler, /schedule: "every 1 minutes"/);
   assert.match(scheduler, /invoker: "private"/);
   assert.match(scheduler, /sweepOverdueLiveChallengeRooms\(/);
-  const room = executableSource(region(index, 'async function sweepLiveChallengeRoom(', 'async function sweepOverdueLiveChallengeRooms(', 'one room'));
+  const room = executableSource(topLevelDeclaration(index, 'function sweepLiveChallengeRoom'));
   assert.match(room, /closeLiveChallengeRoundForRoom\(db, \{ roomRef, expected: plan\.expected \}\)/, 'the close, never forced');
   // The end is the console's own: Cancel Session for a lobby the sweep chose
   // to cancel (N73), End Game for anything else, through the one finalizer,
@@ -384,7 +384,7 @@ test('LC05, N73: a teacher who comes back to a game the server ended, or a lobby
     assert.equal(hostEndedNote(room), null, JSON.stringify(room));
   }
   // The finish and the cancel record exactly the value the console reads.
-  const room = executableSource(region(index, 'async function sweepLiveChallengeRoom(', 'async function sweepOverdueLiveChallengeRooms(', 'one room'));
+  const room = executableSource(topLevelDeclaration(index, 'function sweepLiveChallengeRoom'));
   assert.match(room, /endedBy: serverSweep\.HOST_AWAY_ENDED_BY,/);
   // And the console prints it in the finished game's panel and the cancelled one's.
   const teacher = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8');

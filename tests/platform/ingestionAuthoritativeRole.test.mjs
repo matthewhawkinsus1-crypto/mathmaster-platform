@@ -12,8 +12,8 @@ import {
   normalizeSubmissionEnvelope,
   resolveLiveSectionAccess,
 } from '../../functions/shared/submissionEnvelope.mjs';
-import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * THE ACTIVITY A SUBMISSION IS JUDGED UNDER IS ITS QUESTION'S.
@@ -149,12 +149,7 @@ test('an envelope naming a different role than its question is still held for a 
 
 test('ingestOneSubmission reads the section window and the DOL bucket under the judged role', () => {
   const source = functionsBackendSource();
-  const body = executableSource(region(
-    source,
-    'async function ingestOneSubmission({ db, studentId, envelope, now',
-    'exports.ingestStudentSubmissions = onCall(async (request) => {',
-    'ingestOneSubmission',
-  ));
+  const body = executableSource(topLevelDeclaration(source, 'function ingestOneSubmission'));
   assert.match(body, /const activityRole = ingestion\.withAuthoritativeActivityRole\(\{ envelope, question \}\)\?\.activityRole \|\| null;/);
   assert.match(body, /ingestion\.resolveLiveSectionAccess\(\{ assignment, activityRole, classId \}\)/);
   assert.match(body, /if \(activityRole === "dol" && dolIndices\.length\)/);
