@@ -102,6 +102,31 @@ Continued by a successor session (2026-12-10).
     - The lead's ruling (2026-12-11): the test is not bent, and a false positive does not go into the baseline. The audit lane teaches the checker, and classroom is not merged onto the spine until the check exits 0.
     - Otherwise, 46 of the 75 baseline findings are gone, leaving 29. The audit lane writes the baseline.
 
+25. **The CI failure on the spine (#777, e8a51b191): the challenge-finish suite, and which CI emulator steps my gates had not run.**
+
+    **Cause.** The failure was not in this lane's code. Spine commit d7239e958 moved `@grpc/grpc-js` from 1.14.4 to 1.14.7 in functions/.
+    - 1.14.7 measures a call's remaining time with `Date.now()`; 1.14.4 used `new Date()`.
+    - google-gax sets the deadline from `new Date()` plus 60 s.
+    - `liveChallengeServerSweep`'s `calibrateAMinuteLater` fakes `Date.now` 61 s ahead around a real call. The `hostHeardAt` update therefore fails at once with DEADLINE_EXCEEDED, which is caught and logged as `liveChallenge.hostHeard.failed`, and 6 tests fail.
+    - Proof: e8a51b191 with only grpc-js put back to 1.14.4 passes the sweep file 31/31.
+    - The fix was referred to the lead.
+
+    **From now on**, for any change under functions/, my gates include every emulator step of `.github/workflows/full-platform-suite.yml`. Before this, my gates ran four of them (district-export-purge, district-backfill, district-guard, district-records). These were not run:
+    - `test:challenge-finish`
+    - `test:live-challenge-launch:emulator`
+    - `test:rules`
+    - `test:path-release:emulator`
+    - `test:identity-repair:emulator`
+    - `test:account-merge:emulator`
+    - `test:district-settings-copy:emulator`
+    - `test:path-choice-report:emulator`
+    - `test:classroom-regrade-report:emulator`
+    - `test:line-graph-launch:emulator`
+    - `test:warmup-reopen:emulator`
+    - `test:secure-exam-auto-finalize`
+    - `test:callable-boundaries:emulator`
+    - `test:callable-isolation:emulator`
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
