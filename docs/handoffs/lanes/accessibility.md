@@ -410,4 +410,6 @@ question types, laptop and phone):
 - First-load content identical with names masked (sizes −1, −20, −28 bytes).
 - Theme-colours audit passes.
 
-Page: `docs/accessibility/owner-review-2026-12-11-phone-fix/index.md`.
+Page: `docs/accessibility/owner-review-2026-12-11-phone-fix/index.md`. The owner's yes named three question types; the
+fix reaches the six the older picture draws (one drawing order for one part, no per-type condition). The page shows
+the other three separately, and the lead holds the merge for the owner's answer on them.

@@ -1,9 +1,11 @@
 # Numbers on the older graphs: the phone fix, before and after (11 December 2026)
 
-You approved this fix on 11 December at 12:28 UTC ("I approve all of your recommendations", answering a question that
-named it), with fixes A, B and C ([the graph fixes page](../owner-review-2026-12-11-graphs/index.md)). As agreed, it
-was built and measured before going in. This page shows the result. It is on the accessibility lane only as its own
-commit, and it reaches teachers and students only when that branch is released.
+On 11 December at 12:28 UTC you approved this fix for three question types ("I approve all of your recommendations",
+answering a question that named it), together with fixes A, B and C
+([the graph fixes page](../owner-review-2026-12-11-graphs/index.md)). As agreed, it was built and measured before going
+in. This page shows the result. The fix also reaches three more question types, shown separately below, and **it is not
+merged until you answer for those three**. It is on the accessibility lane only, as its own commit, and reaches
+teachers and students only when that branch is released.
 
 The pictures come from the test copy of MathMaster. No real student or teacher appears in them.
 
@@ -14,8 +16,10 @@ the graph's own background colour. This is the same edge fix A gave the newer gr
 top. Nothing moves, and no number changes size or colour.
 
 You asked for three question types: **Multiple answers**, the older **Graphing** question and **Graph story**. The
-older graph picture is shared, so the change also reaches the other three question types it draws: **Context
-interpretation**, **Graph comparison** and **Graph and scenario match**. They are measured below too.
+older graph picture is one shared part, so the same change also reaches the three other question types it draws:
+**Context interpretation**, **Graph comparison** and **Graph and scenario match**. Those three are shown separately
+below, and **they need your own yes or no** before this goes further. Making the change for three types only would
+mean two drawing orders in one part, which is worse code, so the choice is the whole change or none of it.
 
 ![Enlarged, before and after: the older Graphing question on a phone, its "-8", "8", "20" and "-30"](zoom-phone-graphing.png)
 
@@ -25,24 +29,35 @@ Enlarged: the older Graphing question on a phone. Before (left), the grid lines 
 ## Numbers with a line touching their digits
 
 This counts every number where any line (a plotted line, a grid line, an axis or the border) is on the digits, shows
-through them, or touches them within one pixel. All six question types, laptop (1366×768) and phone (390×844), light
-theme:
+through them, or touches them within one pixel. Laptop is 1366×768 and phone 390×844, in the light theme.
+
+### The three question types you approved
 
 | Question type | Numbers measured | Before: laptop | Before: phone | After: laptop | After: phone |
 | --- | --- | --- | --- | --- | --- |
 | Multiple answers | 26 | 10 | 4 | **0** | **0** |
 | Graphing (older) | 32 | 13 | 6 | **0** | **0** |
 | Graph story | 32 | 7 | 3 | **0** | **0** |
+
+All three reach **none**.
+
+### The three other question types the change reaches (your yes or no)
+
+| Question type | Numbers measured | Before: laptop | Before: phone | After: laptop | After: phone |
+| --- | --- | --- | --- | --- | --- |
 | Context interpretation | 30 | 0 | 0 | 0 | 0 |
 | Graph comparison | 56 | 0 | 0 | 0 | 0 |
 | Graph and scenario match | 49 | 1 | 0 | 1 | 0 |
 
-The three question types you named reach **none**. The one reading left is the axis letter "y" (not a number) on
-Graph and scenario match on a laptop. It is the same before and after, and that question still needs **a person to look**,
-as listed on the graph fixes page. It is not marked done.
+- **What changes for them:** nothing moves. Their numbers get the same thin edge in the graph's background colour,
+  so a grid line or plotted line that comes close stops just short of a digit. No number in these three had a line
+  touching it to begin with, so for them the change does no measurable harm or good.
+- **Graph and scenario match:** the one reading is the axis letter "y" (not a number) on a laptop. It is the same
+  before and after. That question still needs **a person to look**, as listed on the graph fixes page, and is not
+  marked done.
 
-A stricter count, "digits painted over by something drawn on top of them", is also 0 after for all six question
-types, except that same "y".
+A stricter count, "digits painted over by something drawn on top of them", is also 0 after, for all six question
+types, apart from that same "y".
 
 ## What does not change
 
@@ -67,11 +82,18 @@ All 47 question types were measured, on a laptop and on a phone (45 graphs in al
 Each question type's first graph, before and after, at laptop and phone size, light and dark theme:
 `pictures/<question type>-<laptop|phone>-<light|dark>-<before|after>.png`.
 
+**The three you approved:**
+
 | Question type | Phone, light | Laptop, light |
 | --- | --- | --- |
 | Multiple answers | [before](pictures/multiAnswer-legacy-phone-light-before.png) · [after](pictures/multiAnswer-legacy-phone-light-after.png) | [before](pictures/multiAnswer-legacy-laptop-light-before.png) · [after](pictures/multiAnswer-legacy-laptop-light-after.png) |
 | Graphing (older) | [before](pictures/graphing-legacy-phone-light-before.png) · [after](pictures/graphing-legacy-phone-light-after.png) | [before](pictures/graphing-legacy-laptop-light-before.png) · [after](pictures/graphing-legacy-laptop-light-after.png) |
 | Graph story | [before](pictures/graphStory-legacy-phone-light-before.png) · [after](pictures/graphStory-legacy-phone-light-after.png) | [before](pictures/graphStory-legacy-laptop-light-before.png) · [after](pictures/graphStory-legacy-laptop-light-after.png) |
+
+**The three other question types the change reaches:**
+
+| Question type | Phone, light | Laptop, light |
+| --- | --- | --- |
 | Context interpretation | [before](pictures/contextInterpretation-legacy-phone-light-before.png) · [after](pictures/contextInterpretation-legacy-phone-light-after.png) | [before](pictures/contextInterpretation-legacy-laptop-light-before.png) · [after](pictures/contextInterpretation-legacy-laptop-light-after.png) |
 | Graph comparison | [before](pictures/graphComparison-legacy-phone-light-before.png) · [after](pictures/graphComparison-legacy-phone-light-after.png) | [before](pictures/graphComparison-legacy-laptop-light-before.png) · [after](pictures/graphComparison-legacy-laptop-light-after.png) |
 | Graph and scenario match | [before](pictures/graphScenarioMatch-legacy-phone-light-before.png) · [after](pictures/graphScenarioMatch-legacy-phone-light-after.png) | [before](pictures/graphScenarioMatch-legacy-laptop-light-before.png) · [after](pictures/graphScenarioMatch-legacy-laptop-light-after.png) |
