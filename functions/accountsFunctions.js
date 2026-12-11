@@ -1214,8 +1214,10 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
   const [existingClasses, profileSnapshot, roster] = await Promise.all([
     loadClasses(db),
     getSharedSetting(db, "courseProfiles"),
-    db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status").get(),
+    // `district` too: each roster record is handed to the stamp below as the record it stores.
+    db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status", "district").get(),
   ]);
+  const rosterById = new Map(roster.docs.map((studentDoc) => [studentDoc.id, studentDoc]));
 
   const students = roster.docs
     .filter((studentDoc) => studentDoc.id !== "test_connection")
@@ -1248,10 +1250,11 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
       const chunk = plan.studentUpdates.slice(index, index + 400);
       const batch = db.batch();
       chunk.forEach((update) => {
+        const storedStudent = rosterById.get(update.studentId);
         batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
           ...update.fields,
           updatedAt: FieldValue.serverTimestamp(),
-        }), { merge: true });
+        }, { stored: storedStudent }), { merge: true });
       });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
