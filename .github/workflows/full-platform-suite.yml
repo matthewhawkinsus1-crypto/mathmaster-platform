@@ -161,6 +161,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-backfill-undo:emulator
 
+      # The settings move, step 3 (the server's half), against Firestore: with
+      # its switches off every district reads the shared document; on, two
+      # districts read their own, one with no copy reads the shared one, and a
+      # write reaches the district's copy and the shared document.
+      - name: Certify the server's per-district settings reads against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-settings-read:emulator
+
       # Marking a district ended, and its undo, by the real script against
       # Firestore: a dry run that writes nothing and prints a plan fingerprint;
       # every refusal before a write; the mark changes status and endedAt on one
