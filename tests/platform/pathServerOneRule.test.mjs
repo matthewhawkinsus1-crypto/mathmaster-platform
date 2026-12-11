@@ -27,7 +27,7 @@ import { buildUnifiedMasteryProfiles } from '../../src/platform/mastery/unifiedM
 import { evaluateStudentRetentionSchedule } from '../../src/platform/retention/retentionScheduler.js';
 import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
 import { getSkillGraph, teksCodeFromSkillId } from '../../src/platform/path/skillGraph.js';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -254,7 +254,7 @@ const unexpected = (name) => () => { throw new Error(`${name} is not reached her
 const sharedImport = (specifier) => import(new URL(`../../functions/${String(specifier).replace(/^\.\//, '')}`, import.meta.url));
 
 const startCallable = (db, collaborators = {}) => {
-  const callable = `${region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n}));\n', 'startMyMathPathSession')}\n}));`
+  const callable = topLevelDeclaration(SERVER, 'exports.startMyMathPathSession')
     .replaceAll('import("./shared/', 'sharedImport("./shared/');
   const tools = `${region(SERVER, 'const WEEKLY_SLOT_TEKS_TOOLS = ', '\n});\n', 'weekly slot TEKS tools')}\n});`;
   const supplied = {
@@ -403,7 +403,7 @@ test('an open check that a new content release supersedes is replaced even when 
   // content release changes is superseded and replaced in the same
   // transaction; refusing the replacement as "not due" aborted that
   // transaction, so the old check was neither resumed nor replaced.
-  const callable = region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n}));\n', 'startMyMathPathSession');
+  const callable = topLevelDeclaration(SERVER, 'exports.startMyMathPathSession');
   const supersede = region(callable, 'pathContentRelease.supersedeSessionForContentRelease(', 'if (assessmentReleaseState.tracked && assessmentReleaseState.available === false)', 'the supersede branch');
   assert.match(supersede, /replacingOpenCheck = existing\.data\(\)\?\.sessionKind === "retentionProbe";/);
   assert.match(callable, /&& !openRetentionCheckDue && !replacingOpenCheck\) \{/);

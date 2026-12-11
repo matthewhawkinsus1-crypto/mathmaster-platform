@@ -203,7 +203,7 @@ test('the home window reads each student\'s own final close, the way ingestion r
   assert.match(own, /db\.getAll\(db\.collection\("grades"\)\.doc\(studentId\), \{ fieldMask: \["profile"\] \}\)/);
   assert.match(own, /return assignmentFinalCloseAt\(assignment, timeZone, studentId, profile, \{ privateOverride: own \}\);/);
   // The teacher's table reads every row's private record in one batch and hands it on.
-  const table = region(functionsIndex, 'exports.listTeacherTestCycleRecords = onCall(', '\n});\n', 'teacher table');
+  const table = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
   assert.match(table, /await privateOverridesFor\(db, assignmentId, \[\.\.\.gradeDataByStudent\.keys\(\)\]\)/);
   assert.match(table, /studentTestCycleSchedule\(db, shared, \{[^}]*privateOverride: privateOverrides\.get\(studentId\),\s*\}\)/);
 });

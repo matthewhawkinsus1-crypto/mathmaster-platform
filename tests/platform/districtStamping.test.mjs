@@ -514,7 +514,7 @@ test('a helper that takes the stamp as a parameter is given it by every one of i
 // withoutDistrictStamp). The contracts that read the backend as text read it
 // without the stamp, so a write still reads `transaction.set(ref, record)`.
 // That is safe only if taking the stamp out leaves exactly the rest: held here.
-const { withoutDistrictStamp, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
+const { withoutDistrictRequest, withoutDistrictStamp, functionsBackendSource, functionsBackendSourceAsWritten } = await import('./helpers/functionsBackendSource.mjs');
 
 test('with the stamp taken out a wired file names no stamp, and loses nothing else', () => {
   const sample = [
@@ -580,8 +580,9 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
     assert.equal(at, without.length, `${file}: the text without the stamp is not the written text with parts removed`);
     assert.ok(without.length < written.length && without.length > written.length * 0.9, file);
   }
-  // The helper hands contracts the text without the stamp, and keeps the text as written beside it.
-  assert.equal(functionsBackendSource(), withoutDistrictStamp(functionsBackendSourceAsWritten()));
+  // The helper hands contracts the text without the stamp (and without the request wrapper,
+  // tests/platform/districtRequestTextContracts.test.mjs), and keeps the text as written beside it.
+  assert.equal(functionsBackendSource(), withoutDistrictStamp(withoutDistrictRequest(functionsBackendSourceAsWritten())));
   assert.match(functionsBackendSourceAsWritten(), /districtStampFor/);
   assert.doesNotMatch(functionsBackendSource(), /districtStampFor/);
 });
