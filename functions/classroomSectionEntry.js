@@ -8,6 +8,7 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
@@ -1539,7 +1540,8 @@ const drainClassroomPushQueue = onSchedule({
   timeoutSeconds: 120,
 }, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
-  const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore());
+  // With scopeJobWalks on, this district's pushes, under its own lease (the jobs design, decision 1).
+  const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.due) logger.info("Classroom push queue", result);
 }));
 

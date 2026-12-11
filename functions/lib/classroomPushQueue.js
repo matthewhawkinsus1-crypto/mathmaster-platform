@@ -213,9 +213,21 @@ function releaseSignalFor(entry, releasedAt) {
   return { ...signal, ...runFields(entry) };
 }
 
+/**
+ * The drain's lease. One for the whole platform, as shipped; with scopeJobWalks
+ * on, one per district (the jobs design, decision 1): a run's first district
+ * would otherwise hold the lease when the next district's pass asks. The
+ * current district keeps today's id.
+ */
+async function drainLeasePath(walkDistrict) {
+  if (!walkDistrict) return CLASSROOM_PUSH_DRAIN_LEASE;
+  const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
+  return walkDistrict === resolveDistrictProfile().id ? CLASSROOM_PUSH_DRAIN_LEASE : `${CLASSROOM_PUSH_DRAIN_LEASE}-${walkDistrict}`;
+}
+
 // Scheduler runs can overlap if one is slow; the second one then does nothing.
-async function acquireDrainLease(db, nowMs, leaseMs = 55_000) {
-  const ref = db.doc(CLASSROOM_PUSH_DRAIN_LEASE);
+async function acquireDrainLease(db, nowMs, leaseMs = 55_000, walkDistrict = null) {
+  const ref = db.doc(await drainLeasePath(walkDistrict));
   const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
@@ -226,15 +238,17 @@ async function acquireDrainLease(db, nowMs, leaseMs = 55_000) {
   });
 }
 
-async function drainClassroomPushQueue(db, { nowMs = Date.now() } = {}) {
+async function drainClassroomPushQueue(db, { nowMs = Date.now(), walkDistrict = null } = {}) {
   const empty = { due: 0, released: 0, held: 0, missingGradeRecords: 0, requestsByTeacher: {} };
-  const snapshot = await db.collection(CLASSROOM_PUSH_QUEUE)
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's pushes only (the jobs design, decision 1).
+  const queue = walkDistrict ? db.collection(CLASSROOM_PUSH_QUEUE).where("district", "==", walkDistrict) : db.collection(CLASSROOM_PUSH_QUEUE);
+  const snapshot = await queue
     .where("notBefore", "<=", Timestamp.fromMillis(nowMs))
     .orderBy("notBefore")
     .limit(QUEUE_READ_LIMIT)
     .get();
   if (snapshot.empty) return empty;
-  if (!(await acquireDrainLease(db, nowMs))) return { ...empty, due: snapshot.size, skipped: "another run holds the lease" };
+  if (!(await acquireDrainLease(db, nowMs, undefined, walkDistrict))) return { ...empty, due: snapshot.size, skipped: "another run holds the lease" };
 
   const entries = snapshot.docs.map((doc) => ({ ref: doc.ref, ...doc.data() }));
   const costByAssignment = new Map();
@@ -242,7 +256,7 @@ async function drainClassroomPushQueue(db, { nowMs = Date.now() } = {}) {
     // eslint-disable-next-line no-await-in-loop
     const publications = await db.collection("classroomLinks")
       .where("assignmentId", "==", assignmentId)
-      .select("status", "courseworkId", "publicationKind", "gradePassbackEnabled", "sectionGradePassbackEnabled", "teacherUid")
+      .select(...["status", "courseworkId", "publicationKind", "gradePassbackEnabled", "sectionGradePassbackEnabled", "teacherUid"], ...(walkDistrict ? ["district"] : []))
       .get();
     costByAssignment.set(assignmentId, classroomRequestsPerStudent(publications.docs.map((doc) => doc.data() || {})));
   }
