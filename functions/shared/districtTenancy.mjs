@@ -76,6 +76,10 @@ export const DISTRICT_TENANCY = Object.freeze({
    * from the design's piece 5; until then it changes nothing.
    */
   knownDistrictsFromRecords: false,
+  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
+  readDistrictSettings: false,
+  /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
+  dualWriteDistrictSettings: false,
 });
 
 export class DistrictTenancyError extends Error {

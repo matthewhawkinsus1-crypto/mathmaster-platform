@@ -114,6 +114,11 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
 - Rehearsal step 4d. A B teacher gives a B student a Practice Pass through `awardRewardGrant` (whose store is handed no caller). Today it is stamped A. With the request's district on, it is refused ("not assigned to a district") until B is known (piece 5), when it is stamped B.
 - Two readers of the caller's district are not stamps and still ask `callerDistrictId`: the feature switches (`districtFeatureGate.mjs`) and family outreach (`familyOutreach.js`). Both are outside the files this piece may change; the lead decides.
 
+### Piece 2, second commit (after the spine at e8a51b19)
+
+- Two switches for the connectors lane's settings move, both off, added as given: `readDistrictSettings` and `dualWriteDistrictSettings`. The frozen switch list in `districtStamping.test.mjs` has them. That lane will call `requestDistrict()` from `functions/lib/sharedSettings.js`; its signature is unchanged (`requestDistrict(auth = null)`).
+- After the spine's newly wrapped modules (live challenge and others), 109 functions are not yet under the wrapper (callable 99, event 3, schedule 4, https 3).
+
 ## The administrator's own record (the lead's question, 2026-12-11)
 
 - The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.

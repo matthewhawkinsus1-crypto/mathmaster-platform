@@ -52,7 +52,18 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **Check it worked.** Run step 2 again: "0 carry none". The report in the `--out` directory says COMPLETE, with counters. A teacher's class list is unchanged.
 
-**Undo.** **NO TOOL YET (gap 10).** The report lists counts, not the records it stamped, and a stamp the backfill wrote looks the same as one the server wrote. Until the backfill is changed, a backfill cannot be undone record by record. Nothing reads the field until enforcement, so leaving it is harmless.
+**Keep the run's directory.** Each run leaves, beside its report, `backfill-stamped.jsonl`: the path of every record it stamped and the exact time of each write. It holds document ids (for `grades`, student numbers): keep it, and destroy it, as you would an export. Do not mail it or attach it to a ticket. Delete it once the district is enforced and an undo is no longer wanted.
+
+**Undo** (its own go-ahead; text from the connectors lane, which built the tool, `dd506e8e`). Only with stamping of new records **off**: with it on, the tool refuses, because the field would come straight back at each record's next save. Dry run first, read by a second person:
+```
+node scripts/undo-district-backfill.mjs --from <the run's directory> --project <the live project id> --district <id> --collection <name>
+```
+For each record the run stamped, it says whether it would lose the field, or is gone, no longer this district's, or saved since. Then:
+```
+node scripts/undo-district-backfill.mjs --execute --from <the run's directory> --project <id> --confirm-project <the same id> \
+  --district <id> --collection <name> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+```
+It takes `district` off a record only when the record still names this district and has not been saved since the backfill's own write, as one conditional write per record. Every other record keeps the field and is listed in the undo's report, with why: a record saved since may have been stamped on purpose. It refuses a list that is not the one the run's report describes. A run cut off mid-batch leaves records whose stamp cannot be proven to be the backfill's: they are listed, never touched. Run again, it removes nothing. A run from before this list was kept cannot be undone this way. Rehearsed (step 5d, after stamping was turned off): the class the backfill stamped lost the field and nothing else; the class the server stamped kept it. The rehearsal also passed `--pause-ms 0`.
 
 **What can go wrong.**
 - It refuses, and writes nothing, when: stamping is off; there is no district record, or it is not "active"; another district's record exists; the collection is not one the server stamps; or the collection is one the browser rewrites whole, without `--browser-carries-district`.

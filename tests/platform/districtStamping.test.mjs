@@ -50,7 +50,11 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // `requestDistrictFromAccount` and `knownDistrictsFromRecords` (which district a request is in:
   // docs/plans/2026-12-11-callers-district-design.md) are off too; their own test is
   // tests/platform/districtRequestDistrict.test.mjs.
-  const OFF = { stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false };
+  // `readDistrictSettings` and `dualWriteDistrictSettings` (the settings move, the connectors lane's) are off too.
+  const OFF = {
+    stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
+    readDistrictSettings: false, dualWriteDistrictSettings: false,
+  };
   assert.deepEqual(DISTRICT_TENANCY, OFF);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));
   assert.equal(districtTenancy(), DISTRICT_TENANCY);
