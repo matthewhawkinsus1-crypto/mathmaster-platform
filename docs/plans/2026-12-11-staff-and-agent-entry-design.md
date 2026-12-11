@@ -1,6 +1,6 @@
 # How people and AI agents reach a district: a page to decide from
 
-**Date:** 2026-12-11. **Status:** design only. Nothing here is built, and nothing changes for the current district.
+**Date:** 2026-12-11. **Status:** design, **decided by the owner on 2026-12-11**: all ten recommendations in section 5 accepted as written ("Let's accept the recommendations", relayed to the lead with the owner's Allow at 12:53 UTC). Nothing here is built, and nothing changes for the current district. Decision 9 (Google Cloud data-access audit logs on for the database; the console owner role held to one account) is being done by the owner by hand.
 **Asked by the owner** (2026-12-11): how staff enter a district, for both kinds of "staff": live people, and AI agents.
 **Builds on, and does not reopen:** `2026-12-10-roles-and-staff-access-design.md` (the mechanism: one callable, `enterDistrict`; a short-lived sign-in for one tab; it ends by itself; the entry is written to the district's own log) and the owner's answers there: no standing access; one district at a time; visible to the district; a district may require its approval for each entry; the platform's master account becomes company-owned with a hardware key before any second district.
 
@@ -149,4 +149,4 @@ Nothing in the first three rows is visible to the current district until the own
 | 9 | Switch on Google's data-access audit logs for the database and hold the console owner role to the company account | Yes, now; it is independent of everything else | Console reads leave no trace |
 | 10 | Start a new district on a person reading its mail (option C), then turn the liaison on | Yes | Liaison from day one |
 
-**Staff access to student data, contracts and which features exist are the owner's alone.** This page recommends; it decides nothing.
+**Decided by the owner, 2026-12-11: decisions 1 to 10, each as recommended in the table above.** Building any of it is separate work in the order of section 4; the paperwork of decision 8 still needs the provider's terms confirmed and a lawyer's read.
