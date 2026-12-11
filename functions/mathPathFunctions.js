@@ -1854,10 +1854,13 @@ exports.expireAskTeacherQuestions = onSchedule({
   const db = getFirestore();
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
   const cutoff = new Date(Date.now() - lifecycle.ASK_TEACHER_RETENTION_MS);
+  // With scopeJobWalks on, this district's questions only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const questions = walkDistrict ? db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("district", "==", walkDistrict) : db.collection(lifecycle.ASK_TEACHER_COLLECTION);
   let removed = 0;
   for (let round = 0; round < 10; round += 1) {
     // eslint-disable-next-line no-await-in-loop
-    const expired = await db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("updatedAt", "<", cutoff).limit(400).get();
+    const expired = await questions.where("updatedAt", "<", cutoff).limit(400).get();
     if (expired.empty) break;
     const batch = db.batch();
     expired.docs.forEach((entry) => batch.delete(entry.ref));

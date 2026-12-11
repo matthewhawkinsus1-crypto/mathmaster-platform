@@ -547,9 +547,7 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * failure, the finding); scoping it takes it off the list in the same commit, and its row then holds.
  * A job on neither list is scoped.
  */
-const NOT_YET_SCOPED = new Set([
-  'expireAskTeacherQuestions',
-]);
+const NOT_YET_SCOPED = new Set([]);
 // Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
 // work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
 const NOTHING_TO_CROSS = Object.freeze({
