@@ -53,6 +53,7 @@ const NOT_HELD = Object.freeze({
   "functions/lib/classroom.js :: teacherRef": { count: 1, kind: 'none' },
   "functions/lib/classroom.js :: getFirestore().doc(integrationDoc(teacherUid))": { count: 1, kind: 'none' },
   "functions/lib/classroomStudentCheckpoints.js :: stateRef": { count: 1, kind: 'none' },
+  "functions/lib/disciplineFormBatch.js :: \"disciplineStatus\"": { count: 1, kind: 'none' },
   "functions/lib/familyMessageOutbox.js :: SETTINGS_PATH[0]": { count: 1, kind: 'none' },
   "functions/lib/familyMessageOutbox.js :: guard": { count: 2, kind: 'none' },
   "functions/lib/familyOutreach.js :: SETTINGS": { count: 1, kind: 'none' },
@@ -62,6 +63,7 @@ const NOT_HELD = Object.freeze({
   "functions/liveChallengeFunctions.js :: privateRef.collection(\"players\").doc(player.studentId)": { count: 2, kind: 'under' },
   "functions/liveChallengeFunctions.js :: liveChallengePlayerSummaryRef(roomRef, engine, item.studentId)": { count: 2, kind: 'under' },
   "functions/liveChallengeFunctions.js :: \"grades\"": { count: 1, kind: 'none' },
+  "functions/liveChallengeFunctions.js :: diagnosticsRef": { count: 1, kind: 'under' },
   "functions/liveChallengeFunctions.js :: privatePlayerRef": { count: 5, kind: 'under' },
   "functions/liveChallengeFunctions.js :: publicPlayerRef": { count: 3, kind: 'under' },
   "functions/mathPathFunctions.js :: WEEKLY_PATH_CLASSROOM_CONFIG": { count: 1, kind: 'none' },
@@ -111,14 +113,22 @@ const firstArgument = (args) => {
   return args;
 };
 
+/**
+ * The calls that write a record with set's options: a reference's or a
+ * transaction's or batch's `.set(`, and the shared settings documents'
+ * `setSharedSetting(db, name, value, options)` (functions/lib/sharedSettings.js),
+ * which hands its options to a `.set(` this reader cannot see from the caller.
+ */
+const SET_CALL = /\.set\(|\bsetSharedSetting\(/g;
+
 /** Every stamped set with a merge in the backend: { file, ref, handsStored }. */
 export const mergeWrites = (sources = Object.fromEntries(files().map((file) => [file, executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'))]))) => {
   const writes = [];
   for (const [file, code] of Object.entries(sources)) {
-    for (const match of code.matchAll(/\.set\(/g)) {
+    for (const match of code.matchAll(SET_CALL)) {
       const end = closing(code, match.index + match[0].length);
       const call = code.slice(match.index, end);
-      if (!/\b(?:stamp|districtStamp|memberStamp)\s*\(/.test(call) || !/merge:\s*true/.test(call)) continue;
+      if (!/\b(?:stamp|districtStamp|memberStamp)\s*\(/.test(call) || !/merge:\s*true|mergeFields:/.test(call)) continue;
       // Named by the place the stamp is given (its first argument): the record written.
       const stampAt = call.search(/\b(?:stamp|districtStamp|memberStamp)\s*\(/);
       const stampArgs = call.slice(call.indexOf('(', stampAt) + 1);
@@ -153,5 +163,21 @@ test('the scan sees a merge write, one that hands in what it holds, and is not f
   assert.deepEqual(mergeWrites(sources), [
     { file: 'made-up.js', ref: 'ref', handsStored: false },
     { file: 'made-up.js', ref: 'ref', handsStored: true },
+  ]);
+});
+
+test('the scan sees a merge write that goes through setSharedSetting or names mergeFields, and one without a merge is not counted', () => {
+  const sources = {
+    'made-up.js': [
+      'await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], { a: 1 }), { merge: true });',
+      'await setSharedSetting(db, "familyMessaging", stamp(SETTINGS_PATH[0], { a: 1 }, { stored: snapshot }), { merge: true });',
+      'await setSharedSetting(db, "teamsNotices", stamp(SWITCH_PATH[0], record));',
+      'transaction.set(diagnosticsRef, districtStamp(diagnosticsRef, fields), { mergeFields: Object.keys(fields) });',
+    ].join('\n'),
+  };
+  assert.deepEqual(mergeWrites(sources), [
+    { file: 'made-up.js', ref: 'SETTINGS_PATH[0]', handsStored: false },
+    { file: 'made-up.js', ref: 'SETTINGS_PATH[0]', handsStored: true },
+    { file: 'made-up.js', ref: 'diagnosticsRef', handsStored: false },
   ]);
 });
