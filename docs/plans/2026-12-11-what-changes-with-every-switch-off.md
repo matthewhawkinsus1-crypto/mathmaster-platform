@@ -6,7 +6,7 @@
 **Re-checked:** spine `63a8a01b` (2026-12-11): the request wrapper around Test Cycle is taken out like every other, so it adds no hunk; two new files changed (`districtStamp.js`, `districtTenancy.mjs`: the stored-record check behind `stampNewWrites`), both still (b). Counts unchanged.
 **Re-checked:** round verify/merge-28 (2026-12-11), merged onto this lane in the lead's order: spine `bf3363e29`, `04ad5ad1` (accessibility A, B, C), export-purge `4560cee56`, two-district rehearsal `ecc0b5096`, rostering designs `7b1274409`, rules matrix `ed77899cd`, report-a-question design `2d00488ee`. 19 new hunks, 3 rewritten: nine (a) graph numbers (decision 50), two (d) the closed-week fix (decision 38), eight (b) the outside-ids store (loaded by nothing, its switch off) and the stamp being handed the record it stores. A new switch, `OUTSIDE_ID_SWITCHES.lookup`, off. None unexplained.
 **Re-checked:** round verify/merge-29 (2026-12-11), merged onto this lane after the spine `8dc7e47e4`, in the lead's order: two-district rehearsal `d08ad021` (piece 5, districts known from their records; gap 12, `refuseInactiveDistrict` moved into `DISTRICT_TENANCY`), export-purge `dba19fdf7` (tests and one CI step), rostering designs `a37704605` (documents and a test). Five whole new files rewritten, all still (b); counts unchanged. `DISTRICT_RECORD_SWITCHES` is gone: its one switch is now `DISTRICT_TENANCY.refuseInactiveDistrict`, still off. None unexplained.
-**Re-checked:** round verify/merge-30 (2026-12-11), merged onto this lane after the spine `f2d40398d`, in the lead's order: connectors and rostering `f0302fe6d` (operator-tool fixes, school records slice 1), two-district rehearsal `30fda8ce6` (stamped writes hand in the stored record), export-purge `65f59d40c` (`oauthCallback` under a request wrapper), rostering designs `5f10ef744`, report-a-question design `2f19d9574`; the lead's runbook commit `829993d93` is a document and outside this ledger. 642 hunks: the school store and its rules (b), the stamp being handed stored records (b), `oauthCallback` settling its district from the record it read (b: `requestDistrictFromAccount` off), two references named before their writes (c), three roster-file messages that no longer quote an id (c). A new switch, `SCHOOL_SWITCHES.records`, off. None unexplained.
+**Re-checked:** round verify/merge-30 (2026-12-11), merged onto this lane after the spine `f2d40398d`, in the lead's order: connectors and rostering `f0302fe6d` (operator-tool fixes, school records slice 1), two-district rehearsal `30fda8ce6` (stamped writes hand in the stored record), export-purge `65f59d40c` (`oauthCallback` under a request wrapper), the lead's weekly Path sync fix `67c5300e5` (applied here from the lead's patch, byte for byte), rostering designs `5f10ef744`, report-a-question design `2f19d9574`; the lead's runbook commit `829993d93` is a document and outside this ledger. 645 hunks: the sync fix is (d) under decision 38; the school store and its rules (b), the stamp being handed stored records (b), `oauthCallback` settling its district from the record it read (b: `requestDistrictFromAccount` off), two references named before their writes (c), three roster-file messages that no longer quote an id (c). A new switch, `SCHOOL_SWITCHES.records`, off. None unexplained.
 **Held by:** `tests/platform/switchLedger.test.mjs`, which fails when a switch appears in the code without a row in "The switches" below, when a row says the wrong state, or when a row names a switch the code no longer has.
 
 ## The question
@@ -28,9 +28,9 @@ With every switch as shipped, does today's district get exactly what `main` give
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
 | (c) no behaviour change for today's district | 378 |
-| (d) a fix | 80 |
+| (d) a fix | 83 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 642 |
+| Total, `functions/` and `src/` | 645 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -42,7 +42,7 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
 
 ### Points the lead and the owner may want to weigh (classified, not unexplained)
 
-- **(d) accessibility fixes without an owner number.** Of the 80 (d) hunks, 74 are accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e). The other six are the weekly Path sync repair (five, decision 38) and `storeLessonNotesPdf` (one, above).
+- **(d) accessibility fixes without an owner number.** Of the 83 (d) hunks, 74 are accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e). The other nine are the weekly Path sync repair (eight, decision 38, three of them from round 30: "already published" decided in the post's own points) and `storeLessonNotesPdf` (one, above).
 - **The high-contrast outline** on the new view's "More" (`src/components/teacher/next/teacherNext.css`) has the owner's yes of 2026-12-10 ("yes add the high-contrast outline"), recorded in `docs/commercial/owner-decisions.md` and the accessibility lane's status, but no decision number. Filed (a).
 - **Visible owner-approved items (a):** decisions 1 and 39 (colours and 24-pixel controls, 200% text), 6 (Escape closes three dialogs and asks first when something was typed), 8 (a new district's default gradebook connector is the file export; today's district keeps TEAMS byte for byte), 34 (the server dependency patches), 35 (the mastery table on its own row on a phone), 38 (the weekly Path sync fixed, and sync-now refuses a week that has not closed), 43 (only a student's own staff set a practice test), 44 (only the platform administrator withdraws a bank question, with a shortfall check and an audit record), 47 (four sign-in panel colours), 49 (eight functions check the caller before reading), 50 (graph numbers drawn on top of curves and axes).
 - **A timing difference no one sees:** the first time the Action Center opens in a session, its export-history request starts when its code arrives, not alongside it (commit `205d28cf`; `firstLoadTeacherCode.test.mjs`).
@@ -78,7 +78,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
 
 **Fixes a person could notice, filed (d)**
-- The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make.
+- The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make, and, on a Classroom post not out of 100 points, a re-run no longer rewrites a grade already published and returns the work to the student each time.
 - A keyboard user:
   - the new teacher view's account menu closes when focus moves out of it;
   - a control that gets focus scrolls clear of the top bar and the side rail.
@@ -136,7 +136,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 
 ## What a deploy of this branch changes besides code
 
-With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) and round 29 (`28432ee1`: functions manifest identical for both codebases; no deployed config changed) and round 30 (`efef9179`: functions manifest identical for both codebases, `oauthCallback` included; `firestore.rules` gains the closed `schools` block; nothing else deployed changed) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
+With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) and round 29 (`28432ee1`: functions manifest identical for both codebases; no deployed config changed) and round 30 (`1f376beb`: functions manifest identical for both codebases, `oauthCallback` included; `firestore.rules` gains the closed `schools` block; nothing else deployed changed) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
 
 | What | Changes? | Evidence | By hand on merge day? |
 | --- | --- | --- | --- |
@@ -157,9 +157,9 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 ## How the hunks were counted
 
-- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29; 155 at round 30.
+- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29; 157 at round 30.
 - **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
-- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29, 642 at round 30.
+- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29, 645 at round 30.
 - **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in `docs/plans/switch-ledger-classes.json` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--table` prints the "Per file" table below; `--write-pending` adds the hunks without a box to the record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone. `switchLedger.test.mjs` holds the record and this document to the same counts.
 - **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
 
@@ -203,8 +203,10 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  | 2 |  |  |  |
 | `functions/lib/weeklyPathServerPlan.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathSync.js` | M |  |  |  | 1 |  |
 | `functions/liveChallengeFunctions.js` | M |  |  |  |  |  |
 | `functions/mathPathFunctions.js` | M | 6 | 3 | 7 | 4 |  |
 | `functions/package-lock.json` | M | 13 |  |  |  |  |
@@ -1146,7 +1148,7 @@ Counts for this round: 5 rewritten, b before and after, e 0. 628 hunks in all, a
 
 ### Round 30 (verify/merge-30)
 
-At `efef9179`. Rows that replace an earlier row of the same file say so by being here; whole new files are one hunk each.
+At `1f376beb`. Rows that replace an earlier row of the same file say so by being here; whole new files are one hunk each.
 
 | File | head lines | Box | Evidence | What |
 | --- | --- | --- | --- | --- |
@@ -1162,5 +1164,6 @@ At `efef9179`. Rows that replace an earlier row of the same file say so by being
 | functions/lib/schoolStore.js | +1,162 (added) | b | loaded by nothing but the outside-ids store; `SCHOOL_SWITCHES.records` off; `schoolStore.test.mjs` | the school records store (new) |
 | functions/shared/schools.mjs | +1,134 (added) | b | loaded only by the school store; `schools.test.mjs` | school record rules, pure (new) |
 | functions/shared/rosterFile.mjs | +1,280 (added) | c | today's district has no rostering connector | three problem messages no longer quote a student id or a teacher's email (operator-facing) |
+| functions/lib/weeklyPathClassroom.js, functions/lib/weeklyPathSync.js | (the lead's `67c5300e5`) | d | decision 38; `weeklyPathSync.test.mjs` "a second run changes nothing when the post is not out of 100 points" (in the lead's commit) | "already published" is decided in the post's own points: on a post not out of 100 points, every re-run rewrote the grade and returned the submission |
 
-Counts: a 70, b 114, c 378, d 80, e 0 (642 hunks).
+Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).

@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "efef9179",
+ "head": "1f376beb",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1310,6 +1310,20 @@
     "what": "gradingPeriods read through getSharedSetting"
    }
   ],
+  "functions/lib/weeklyPathClassroom.js": [
+   {
+    "key": "420b1a54499d268a",
+    "at": "+129,6",
+    "box": "d",
+    "what": "weeklyPathPublishDecision takes points and alreadyPublishedPoints (decision 38: already published is decided in the post own points)"
+   },
+   {
+    "key": "bb8a6bbbff2b6212",
+    "at": "+158,8",
+    "box": "d",
+    "what": "already published compared in points when both are known, else by score as before (decision 38; on a post not out of 100 every re-run rewrote the grade)"
+   }
+  ],
   "functions/lib/weeklyPathFreezeInputs.js": [
    {
     "key": "dcb33859755189a4",
@@ -1336,6 +1350,14 @@
     "at": "+265,2",
     "box": "b",
     "what": "classPacing/skillOverrides read through getSharedSetting"
+   }
+  ],
+  "functions/lib/weeklyPathSync.js": [
+   {
+    "key": "82af22aa624bf9d2",
+    "at": "+154,2",
+    "box": "d",
+    "what": "the sync hands the decision the points it would write and the points written last time (decision 38)"
    }
   ],
   "functions/mathPathFunctions.js": [
