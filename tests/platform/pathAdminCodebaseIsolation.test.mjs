@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import Module, { createRequire } from 'node:module';
 import test from 'node:test';
 
 import { syncPathAdminRuntime, vendorDrift, vendoredFilePairs } from '../../scripts/sync-path-admin-runtime.mjs';
@@ -117,12 +117,18 @@ test('path-admin defines only new V2 names, so it can take nothing from the defa
 });
 
 // Each callable, RUN: it refuses everyone but the root administrator before it
-// reads or calls anything, and lets the administrator through. What a handler
-// reaches (the release engine, its store, the database) is stood in for by a
-// recorder that notes every property read and call, so a gate that is missing,
-// commented out, not awaited, placed after a read, or that refuses no one is
-// seen by what it did, not by how its text reads.
+// reads or calls anything, and lets the administrator through. Everything the
+// entry and its handlers require from outside this repository's own source is
+// stood in for, so the test needs no installed packages (CI's platform shards
+// install none for functions-path-admin): the Firebase SDK (onCall,
+// HttpsError, options, the app) by minimal stand-ins, and what a handler
+// reaches (the release engine, its store, the database) by recorders that note
+// every property read and call. A gate that is missing, commented out, not
+// awaited, placed after a read, or that refuses no one is seen by what it did,
+// not by how its text reads. lib/authorization.js and lib/runtime.js are the
+// real ones.
 const PATH_ADMIN_CALLABLES = ['getCoursePathReleaseJobV2', 'getCoursePathReleaseStatusV2', 'publishCoursePathReleaseV2', 'resumeCoursePathReleaseV2'];
+const PATH_ADMIN_DIR = path.dirname(require.resolve('../../functions-path-admin/index.js'));
 const loadPathAdminWithRecorders = () => {
   const touched = [];
   const recorder = (label) => new Proxy(function recorded() {}, {
@@ -136,28 +142,49 @@ const loadPathAdminWithRecorders = () => {
       return recorder(`${label}()`);
     },
   });
-  const entry = require.resolve('../../functions-path-admin/index.js');
+  class HttpsError extends Error {
+    constructor(code, message) {
+      super(message);
+      this.code = code;
+    }
+  }
+  const onCall = (optionsOrHandler, maybeHandler) => {
+    const handler = typeof optionsOrHandler === 'function' ? optionsOrHandler : maybeHandler;
+    const callable = (request) => handler(request);
+    callable.run = (request) => handler(request);
+    return callable;
+  };
   const standIns = {
+    'firebase-functions/v2/https': { onCall, HttpsError },
+    'firebase-functions/v2/options': { setGlobalOptions: () => {} },
+    'firebase-admin/app': { initializeApp: () => ({}), getApps: () => [] },
+    'firebase-admin/firestore': { getFirestore: () => { touched.push('getFirestore()'); return recorder('db'); } },
     './lib/releaseService': recorder('releaseService'),
     './lib/releaseStore': recorder('releaseStore'),
-    'firebase-admin/firestore': { getFirestore: () => { touched.push('getFirestore()'); return recorder('db'); } },
   };
-  const saved = new Map();
-  for (const [request, exported] of Object.entries(standIns)) {
-    const file = require.resolve(request, { paths: [path.dirname(entry)] });
-    saved.set(file, require.cache[file]);
-    require.cache[file] = { id: file, filename: file, loaded: true, exports: exported };
-  }
-  saved.set(entry, require.cache[entry]);
-  delete require.cache[entry];
-  const callables = require(entry);
+  // Answered for files under functions-path-admin only, without resolving them from disk.
+  const load = Module._load;
+  Module._load = function loadWithStandIns(request, parent, ...rest) {
+    if (Object.hasOwn(standIns, request) && parent?.filename?.startsWith(`${PATH_ADMIN_DIR}${path.sep}`)) return standIns[request];
+    return Reflect.apply(load, this, [request, parent, ...rest]);
+  };
+  // This codebase's own modules load afresh, against the stand-ins, and are put back after.
+  const own = Object.keys(require.cache).filter((file) => file.startsWith(`${PATH_ADMIN_DIR}${path.sep}`) && !file.includes(`${path.sep}node_modules${path.sep}`));
+  const saved = new Map(own.map((file) => [file, require.cache[file]]));
+  own.forEach((file) => delete require.cache[file]);
   const restore = () => {
-    for (const [file, module] of saved) {
-      if (module) require.cache[file] = module;
-      else delete require.cache[file];
-    }
+    Module._load = load;
+    Object.keys(require.cache)
+      .filter((file) => file.startsWith(`${PATH_ADMIN_DIR}${path.sep}`) && !file.includes(`${path.sep}node_modules${path.sep}`))
+      .forEach((file) => delete require.cache[file]);
+    for (const [file, module] of saved) require.cache[file] = module;
   };
-  return { callables, touched, restore };
+  try {
+    return { callables: require(path.join(PATH_ADMIN_DIR, 'index.js')), touched, restore };
+  } catch (error) {
+    restore();
+    throw error;
+  }
 };
 
 test('every path-admin callable refuses everyone but the root administrator, before it reads anything, and lets the administrator through', async () => {
