@@ -324,6 +324,46 @@ The emulator tests under `tests/integration/pathRelease` may catch P10. They can
 - **Two are new: the two `loadWeeklyPathClassWeek` cuts from the release check, now on the spine.** The check exits 1 here until the export lane's fix for them lands. The baseline is not raised for them.
 - `functions-path-admin` adds no finding. Its one test that pieces its source, the gate test, splits rather than cuts, and the check does not judge a piece made by `split`. P8 passes for that reason. Proposal 3 replaces that test.
 
+## A false positive, fixed (2026-12-11)
+
+The export lane found it on its classroom wrap. `persistenceV3.test.mjs:489` checks every function the browser names against the IAM verifier. It searches each file under `src/` for a function's quoted name, `'syncGradeToClassroom'`, and the answer may be no. Once `syncGradeToClassroom` was wrapped, the check called that search "unmatched", for two reasons:
+- Several `src/` files are copies of shared backend modules, line for line, so the instrument took their text for backend text by content.
+- The quoted name is in the backend (`districtConnectorCatalog.mjs`), so the search would "find it with the wrapper taken out".
+
+I reproduced it in scratch by wrapping `syncGradeToClassroom` by hand on this branch. Two changes:
+
+1. **Where the text came from.** The instrument now notes every string a test reads from a file outside the backend folders: `fs.readFileSync` and `fs/promises` `readFile`, named imports included (`syncBuiltinESMExports`). It never counts such a string as backend text, whatever lines it shares with the backend. With that, the reproduction gives no finding. Content still decides for strings the helpers build, which are read from backend files and then rebuilt.
+2. **Absences.** A search the test reads as an absence is meant to find nothing, so it is no longer an unmatched find. The check reads the test file at the search's line and column. It counts as an absence when the search is:
+   - negated: `!source.includes(…)`, `!/…/.test(…)`;
+   - compared with "not found": `=== -1`, `< 0`, `=== false`, `!== true`;
+   - asserted equal to `-1` or `false`: `assert.equal(<search>, false)`, also across lines.
+
+**Fixtures:**
+- a browser file (`src/clientCopy.js`) that copies a backend line, searched for a wrapped name it does not hold;
+- a test that asserts a wrapped function is not written in its old shape, in two forms (`!source.includes(…)`, `assert.equal(/…/.test(source), false)`);
+- the earlier test that searches backend text for the wrapped function in its unwrapped shape, by pattern and by text. It is still flagged, twice.
+
+**Mutations:** eight more, each red:
+- browser text judged by content;
+- reads never noted;
+- named `fs` imports not patched;
+- the absence skip removed;
+- negation not an absence;
+- `, false)` not an absence;
+- `=== -1` not an absence;
+- a receiver with dots not followed.
+
+That makes 41 of 41 for the check.
+
+**On this branch** (the spine's `7f113f9d6`, which holds the export lane's `8f83223fd`), both codebases: exit 0. 438 test files, 129 wrapped names, 45 findings, none new, none unmeasured. **The baseline is now 45** (`--write-baseline`, which refuses to raise it).
+
+The export lane's own run on that head counted 48 with the earlier instrument. The three not counted now are cuts of browser files that the content rule had taken for backend text:
+- `studentJourneyUi:18` (`FieldItem`, `src/components/question/RichQuestionRuntime.jsx`);
+- `studentWorkRecovery:720` (`removeIfCurrentTransaction`, `src/platform/performance/durableActionOutbox.js`);
+- `testCycleSecureRuntimeUnification:57` (`InstructionalSupport`, `RichQuestionRuntime.jsx`).
+
+They are outside the check's scope, which is backend text.
+
 ## How to run the audit again
 
 ```sh

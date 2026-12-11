@@ -6,7 +6,9 @@
 // search for the wrapped function finds nothing only because of the wrapper,
 // one that fails, and one that only imports from functions/; and a second
 // codebase (functions-path-admin) read by one test through a fixed window that
-// runs past its first callable.
+// runs past its first callable; a browser file that copies a backend line,
+// searched for a wrapped name it does not hold; and a test that asserts a
+// wrapped function is NOT written in its old shape.
 // See docs/plans/2026-12-10-text-pinned-tests-audit.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +17,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { againstBaseline, findingsOf, searchFinds, withoutWrapper, wrappedNamesIn, wrappedNamesNamed } from '../../scripts/lib/textPinnedFindings.mjs';
+import { againstBaseline, findingsOf, isAbsenceForm, searchFinds, withoutWrapper, wrappedNamesIn, wrappedNamesNamed } from '../../scripts/lib/textPinnedFindings.mjs';
 import { testsThatMayReadBackend } from '../../scripts/lib/textPinnedRun.mjs';
 
 const FIXTURE = path.resolve('tests/platform/fixtures/textPinnedCheck');
@@ -121,7 +123,7 @@ test('the baseline may only go down: a new finding or an unmeasured test fails; 
 
 test('the tests it runs: every test that may read backend text, none under a fixtures folder', () => {
   // tests/importsOnly.test.mjs imports a module under functions/ and reads no text of it: not run.
-  assert.deepEqual(testsThatMayReadBackend(FIXTURE), ['tests/adminWindow.test.mjs', 'tests/fails.test.mjs', 'tests/good.test.mjs', 'tests/swallow.test.mjs', 'tests/unmatched.test.mjs']);
+  assert.deepEqual(testsThatMayReadBackend(FIXTURE), ['tests/absence.test.mjs', 'tests/adminWindow.test.mjs', 'tests/clientProbe.test.mjs', 'tests/fails.test.mjs', 'tests/good.test.mjs', 'tests/swallow.test.mjs', 'tests/unmatched.test.mjs']);
   assert.ok(testsThatMayReadBackend(path.resolve('.')).includes('tests/platform/pathAdminCodebaseIsolation.test.mjs'), 'a test that reads functions-path-admin/ is run');
   const here = testsThatMayReadBackend(path.resolve('.'));
   assert.ok(here.includes('tests/platform/rewardsWiring.test.mjs'));
@@ -138,6 +140,35 @@ test('on the fixtures: the sound test gives nothing; the cut that runs on, the s
   assert.equal(report.wrapped, 2);
   assert.deepEqual(report.findings.map((finding) => finding.key), [ADMIN_WINDOW, SWALLOW, UNMATCHED, UNMATCHED_TEXT, 'unmeasured tests/fails.test.mjs']);
   assert.equal(report.findings.some((finding) => finding.test === 'tests/good.test.mjs'), false);
+});
+
+test('a search read as an absence: negated, or compared with not found', () => {
+  const at = (line, method) => [line, 1, line.indexOf(`${method}(`) + 1];
+  const absent = (line, method) => isAbsenceForm(...at(line, method));
+  assert.equal(absent("assert.ok(!source.includes('x'));", 'includes'), true);
+  assert.equal(absent("assert.ok(!read('a').includes('x'));", 'includes'), true);
+  assert.equal(absent("assert.ok(!fixture.server.text.includes('x'));", 'includes'), true, 'a receiver with dots');
+  assert.equal(absent("assert.ok(!/exports\\.x/.test(source));", 'test'), true);
+  assert.equal(absent("assert.equal(source.indexOf('x'), -1);", 'indexOf'), true);
+  assert.equal(absent("if (source.indexOf('x') === -1) fail();", 'indexOf'), true);
+  assert.equal(absent("assert.ok(source.indexOf('x') < 0);", 'indexOf'), true);
+  assert.equal(absent("assert.equal(/exports\\.x/.test(source), false);", 'test'), true);
+  assert.equal(absent("assert.ok(source.includes('x') !== true);", 'includes'), true);
+  assert.equal(absent("assert.ok(source.includes('x'));", 'includes'), false);
+  assert.equal(absent("const at = source.indexOf('x');", 'indexOf'), false);
+  assert.equal(absent("assert.ok(source.indexOf('x') !== -1);", 'indexOf'), false);
+  assert.equal(absent("const found = /exports\\.x/.exec(source);", 'exec'), false);
+  assert.equal(isAbsenceForm('assert.equal(\n  source.includes(\'x\'),\n  false,\n);', 2, 10), true, 'across lines');
+  assert.equal(isAbsenceForm("source.includes('x')", 9, 1), false, 'no such line');
+});
+
+test('browser text and absences are not unmatched finds; a search of backend text that fails on the wrapper still is', () => {
+  const run = (...tests) => checkJson('--only', tests.join(','), '--baseline', path.join(scratch(), 'none.json')).report.findings.map((finding) => finding.key);
+  // src/clientCopy.js holds a backend line, and the backend holds 'wrappedOne' quoted: the browser's text is still not the backend's.
+  assert.deepEqual(run('tests/clientProbe.test.mjs'), []);
+  // !source.includes(…) and assert.equal(/…/.test(source), false): meant to find nothing.
+  assert.deepEqual(run('tests/absence.test.mjs'), []);
+  assert.deepEqual(run('tests/absence.test.mjs', 'tests/clientProbe.test.mjs', 'tests/unmatched.test.mjs'), [UNMATCHED, UNMATCHED_TEXT]);
 });
 
 test('the backend is both codebases unless --backend says otherwise', () => {
