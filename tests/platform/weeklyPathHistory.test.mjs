@@ -396,6 +396,19 @@ test('a closed week shows the grade Classroom was sent, not a recomputation that
   assert.equal(JSON.stringify(history).includes('"score":12'), false, 'another student\'s published grade never leaves the server');
 });
 
+test('a grade the teacher has since changed in Classroom says so, keeping what MathMaster sent (F6)', async () => {
+  const goal = frozenGoal(LAST_WEEK);
+  const sentAt = goal.dueAt + 7 * 3600000;
+  const db = fakeDb({
+    goals: { [`S1__${LAST_WEEK}`]: goal },
+    sessions: [completed(goal, 1, monday(LAST_WEEK) + DAY)],
+    syncs: { [`class-a__${LAST_WEEK}`]: { publishedByStudentId: { S1: { points: 85, score: 85, at: sentAt, teacherChangedAt: sentAt + DAY } } } },
+  });
+  const week = (await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display })).weeks.find((entry) => entry.weekKey === LAST_WEEK);
+  assert.deepEqual([week.score, week.gradeSource, week.passing, week.publishedAt], [85, 'classroomChangedByTeacher', null, sentAt]);
+  // docs/plans/2026-12-11-my-path-journey.md, F6: it read 'classroom' as if the 85 still stood.
+});
+
 test('a closed week Classroom was never sent shows the MathMaster grade, and says so', async () => {
   const goal = frozenGoal(LAST_WEEK);
   const db = fakeDb({ goals: { [`S1__${LAST_WEEK}`]: goal }, sessions: [completed(goal, 1, monday(LAST_WEEK) + DAY)] });

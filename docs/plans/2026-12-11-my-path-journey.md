@@ -75,10 +75,12 @@ Two more students cover the weeks after:
   - the panel recomputes with the browser's `now` (`src/platform/path/weeklyPathGoal.js:449-453`).
 - *Smallest fix:* grade a closed week as of its publish time. Pass the publish time as `now` and count only completions up to it, in the panel and the history alike. Or show the panel's number as "changed since sent".
 
-**F6. After a teacher changes a weekly grade in Classroom, the student's history still shows the old grade as "Sent to Google Classroom".**
-- *Measured:* the teacher typed 30 of 50 over the published 50. The Monday job correctly left it alone. The student's history still shows 100, "Sent to Google Classroom".
-- *Where:* `functions/shared/weeklyPathHistory.mjs:111, 130-133` shows the last score MathMaster sent; the sync already detects the edit (`functions/lib/weeklyPathSync.js:143-146`).
-- *Smallest fix:* when the sync finds a teacher's edit, record it on the sync record (for example `teacherEdited: true`), and have the history say "Changed by your teacher in Classroom" instead of repeating the old score.
+**F6. FIXED (the lead, 2026-12-11): after a teacher changed a published grade in Classroom, the student's history still showed the old grade as "Sent to Google Classroom".**
+- When a sync run sees the teacher's change, it now records `teacherChangedAt` on MathMaster's record of that send. The score and points stay what was sent (`functions/mathPathFunctions.js`).
+- The history passes it through (`functions/lib/weeklyPathHistory.js`) and gives the week `gradeSource: 'classroomChangedByTeacher'`, with no passing mark (`functions/shared/weeklyPathHistory.mjs`).
+- The student reads the sent number with: "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." (`src/platform/mastery/progressPresentation.js`). No number is invented.
+- Held by `tests/platform/weeklyPathHistory.test.mjs`, `myMathPathProgress.test.mjs` and the suite: the teacher types 30 of 50, the Monday job records it, and the history says so.
+- Mutation: with the recording off, the suite turns red.
 
 **F3. With Classroom points other than 100, every re-run writes every weekly grade again and returns every submission again.**
 - *Measured* (maxPoints 50): a second sync-now made 12 Google writes (patch and return for 6 students). The Monday job then re-patched 5.

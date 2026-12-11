@@ -109,6 +109,9 @@ export const summarizeWeeklyPathWeek = ({
   const graded = gradeWeeklyGoal({ goal, completions, now });
   const dueAt = Number(goal.dueAt) || null;
   const publishedScore = published && Number.isFinite(Number(published.score)) ? Number(published.score) : null;
+  // Sent, and since changed by the teacher in Classroom (the sync saw the edit):
+  // the score is still what MathMaster sent, and the source says it was changed.
+  const teacherChanged = publishedScore !== null && Number.isFinite(Number(published?.teacherChangedAt));
   // Closed exactly when the grade is final. A goal frozen without a due date
   // never freezes its grade, so it closes with its calendar week instead. And
   // no week stays open past its completion window, whatever due date it was
@@ -129,9 +132,10 @@ export const summarizeWeeklyPathWeek = ({
     // week is closed, the MathMaster weekly grade.
     grade: publishedScore ?? (closed ? graded.grade : null),
     score: publishedScore ?? (closed ? graded.grade : null),
-    gradeSource: publishedScore !== null ? 'classroom' : (closed ? 'mathmaster' : null),
+    gradeSource: teacherChanged ? 'classroomChangedByTeacher' : publishedScore !== null ? 'classroom' : (closed ? 'mathmaster' : null),
     publishedAt: publishedScore !== null ? (Number(published?.at) || null) : null,
-    passing: publishedScore !== null
+    // The teacher's own grade is not ours to judge: no passing mark is given for it.
+    passing: teacherChanged ? null : publishedScore !== null
       ? publishedScore >= Number(graded.policy?.passingGrade ?? 0)
       : (closed ? graded.passing : null),
     dueAt,

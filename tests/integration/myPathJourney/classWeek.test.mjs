@@ -193,10 +193,13 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   assert.equal(third.results.find((r) => r.studentId === S.linkedLater.id).reason, 'a_teacher_already_graded_this_in_classroom');
   assert.equal(h.classroomGradeOf(work.id, 'g-later').assignedGrade, 35);
 
-  // FINDING F6: the student's history still shows 100, "Sent to Google Classroom", where Classroom now holds the
-  // teacher's 30 of 50.
+  // RIGHT (F6, fixed): the Monday job saw the teacher's 30 of 50 and recorded it; the student's history keeps what
+  // MathMaster sent (100) and says the teacher has since changed it. It said "classroom" as if 100 still stood.
   const history = (await h.asStudent(S.meets.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === closed);
-  assert.deepEqual([history.grade, history.gradeSource], [100, 'classroom'], 'FINDING F6 pinned');
+  assert.deepEqual([history.grade, history.gradeSource, history.passing], [100, 'classroomChangedByTeacher', null]);
+  const sync = (await h.db.collection('weeklyPathClassroomSyncs').doc(`${h.CLASS_ID}__${closed}`).get()).data();
+  assert.equal(Number.isFinite(sync.publishedByStudentId[S.meets.id].teacherChangedAt), true);
+  assert.equal(sync.publishedByStudentId[S.meets.id].points, 50, 'what MathMaster sent is kept');
   // RIGHT: for every published student the history shows the score sent, and the absent one MathMaster's own.
   const absentHistory = (await h.asStudent(S.absent.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === closed);
   assert.deepEqual([absentHistory.grade, absentHistory.gradeSource], [46.67, 'mathmaster']);

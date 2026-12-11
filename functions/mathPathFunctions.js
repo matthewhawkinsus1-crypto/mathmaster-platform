@@ -1794,6 +1794,14 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     report.results.filter((entry) => entry.published).forEach((entry) => {
       nextPublished[entry.studentId] = { points: entry.points, score: entry.score, at: Date.now() };
     });
+    // The teacher has since changed a grade MathMaster sent: kept on our record
+    // of that send (the score stays what we sent; the teacher's is in Classroom),
+    // so the student's history can say so instead of repeating our number.
+    report.results
+      .filter((entry) => entry.reason === "a_teacher_already_changed_this_grade_in_classroom" && nextPublished[entry.studentId])
+      .forEach((entry) => {
+        nextPublished[entry.studentId] = { ...nextPublished[entry.studentId], teacherChangedAt: nextPublished[entry.studentId].teacherChangedAt || Date.now() };
+      });
     await db.collection(WEEKLY_PATH_CLASSROOM_SYNCS).doc(syncId).set(stamp(WEEKLY_PATH_CLASSROOM_SYNCS, {
       classId,
       weekKey,
