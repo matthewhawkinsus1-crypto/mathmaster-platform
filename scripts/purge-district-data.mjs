@@ -76,6 +76,7 @@ try {
     console.error('\nNOT COMPLETE: records of the district are still in the database:');
     certificate.remaining.forEach((entry) => console.error(`  ${entry.collection}: ${entry.documents}`));
     certificate.remainingNotes.forEach((note) => console.error(`  ${note}`));
+    if (certificate.notDeletedChangedSinceExport) console.error(`  ${certificate.notDeletedChangedSinceExport} record(s) changed after the export and were not deleted (listed in the --out directory, not here). Export the district again and purge with the new export.`);
     process.exit(1);
   }
 } catch (error) {

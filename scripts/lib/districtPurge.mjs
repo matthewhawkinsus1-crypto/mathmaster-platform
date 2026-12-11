@@ -46,6 +46,7 @@
 // complete.
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
@@ -58,9 +59,26 @@ import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs
 export const DISTRICT_DELETION_CERTIFICATE_KIND = 'mathmaster-district-deletion-certificate';
 export const DISTRICT_DELETION_CERTIFICATE_VERSION = 1;
 export const PURGE_JOURNAL_FILE = 'purge-journal.json';
+/** The records left because they changed after the export, one path a line (student ids and teacher emails: never printed). */
+export const PURGE_CHANGED_FILE = 'not-deleted-changed-since-export.txt';
 export const CERTIFICATE_FILE = 'deletion-certificate.json';
 export const CERTIFICATE_TEXT_FILE = 'deletion-certificate.md';
 const DELETE_BATCH = 250;
+
+/**
+ * The exported update time ("2026-12-11T08:00:00.123456789Z", as
+ * districtExport.mjs timestampText writes it) as { seconds, nanoseconds },
+ * or null when the line has none or it cannot be read.
+ */
+export const exportedUpdateTime = (text) => {
+  const match = typeof text === 'string' ? /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.(\d{9})Z$/.exec(text) : null;
+  if (!match) return null;
+  const milliseconds = Date.parse(`${match[1]}Z`);
+  return Number.isFinite(milliseconds) ? { seconds: milliseconds / 1000, nanoseconds: Number(match[2]) } : null;
+};
+
+const adminTimestamp = () => createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-admin/firestore').Timestamp;
+const failedPrecondition = (error) => error?.code === 9 || error?.code === 'failed-precondition' || /FAILED_PRECONDITION/.test(String(error?.message));
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A purge that was refused. `reasons` is every reason found, as sentences. */
@@ -194,6 +212,7 @@ const certificateText = (certificate) => [
   '## Still in the database',
   '',
   ...(certificate.remaining.length ? certificate.remaining.map((entry) => `- ${entry.collection}: ${entry.documents} record(s)`) : ['Nothing of this district\'s. The database was read again after the deletes to check.']),
+  ...(certificate.notDeletedChangedSinceExport ? [`- ${certificate.notDeletedChangedSinceExport} record(s) changed after the export and were NOT deleted, so no change was lost unexported (listed, for the operator only, in ${PURGE_CHANGED_FILE}). Export the district again and purge with the new export.`] : []),
   '',
   '## Not deleted by this tool',
   '',
@@ -213,7 +232,7 @@ const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSy
 
 export const purgeDistrictData = async ({
   db = null, district, project = '', exportDir = '', outDir = '', execute = false, confirmDeletes = false, operator = '',
-  assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {},
+  assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null,
 } = {}) => {
   if (!isText(district)) throw new DistrictPurgeRefused(['A district id is needed, typed out: the purge is of ONE district.']);
   if (!isText(exportDir)) throw new DistrictPurgeRefused(['A completed export of the district is needed (its directory). Nothing is deleted that was not exported first.']);
@@ -306,19 +325,52 @@ export const purgeDistrictData = async ({
   if (!resume) {
     fs.writeFileSync(journalFile, `${JSON.stringify({ district, project, manifestSha256, operator, startedAt: startedAt.toISOString(), verifiedAgainstExport: true }, null, 2)}\n`, { flag: 'wx' });
   }
+  // EACH DELETE CARRIES THE EXPORTED RECORD'S UPDATE TIME AS A PRECONDITION
+  // (operator tools safety audit, finding 4): a record changed after the
+  // export (between the check above and its batch) is not deleted, so no
+  // change is ever lost unexported. Such a record is refused, counted, and
+  // named in the journal (never on the terminal); the certificate says the
+  // purge is incomplete and the district is exported again.
+  const Timestamp = timestampClass ?? adminTimestamp();
   const kept = new Set(keptByPurge(district).map((entry) => entry.path));
-  for (const entry of manifest.collections) {
-    const paths = readExportFile(path.join(exportDir, exportFileFor(entry.collection))).map((record) => record.path).filter((documentPath) => !kept.has(documentPath));
-    for (let start = 0; start < paths.length; start += DELETE_BATCH) {
-      const batch = db.batch();
-      paths.slice(start, start + DELETE_BATCH).forEach((documentPath) => {
-        // Checked once more at the point of deleting: nothing reaches a delete without passing this.
-        const problem = purgePathProblem(documentPath, district, inventory);
-        if (problem) throw new Error(`Stopped before deleting: ${problem}`);
-        batch.delete(db.doc(documentPath));
-      });
+  const changedSinceExport = [];
+  const deleteOne = async (record) => {
+    const batch = db.batch();
+    batch.delete(db.doc(record.path), { lastUpdateTime: new Timestamp(record.updateTime.seconds, record.updateTime.nanoseconds) });
+    try {
       await batch.commit();
+    } catch (error) {
+      if (!failedPrecondition(error)) throw error;
+      // Gone already (a purge cut off and resumed) is not a change; still there and different is.
+      if ((await db.doc(record.path).get()).exists) changedSinceExport.push(record.path);
     }
+  };
+  for (const entry of manifest.collections) {
+    const records = readExportFile(path.join(exportDir, exportFileFor(entry.collection)))
+      .filter((record) => !kept.has(record.path))
+      .map((record) => ({ path: record.path, updateTime: exportedUpdateTime(record.updateTime) }));
+    records.filter((record) => !record.updateTime).forEach((record) => changedSinceExport.push(record.path));
+    const deletable = records.filter((record) => record.updateTime);
+    for (let start = 0; start < deletable.length; start += DELETE_BATCH) {
+      const slice = deletable.slice(start, start + DELETE_BATCH);
+      const batch = db.batch();
+      slice.forEach((record) => {
+        // Checked once more at the point of deleting: nothing reaches a delete without passing this.
+        const problem = purgePathProblem(record.path, district, inventory);
+        if (problem) throw new Error(`Stopped before deleting: ${problem}`);
+        batch.delete(db.doc(record.path), { lastUpdateTime: new Timestamp(record.updateTime.seconds, record.updateTime.nanoseconds) });
+      });
+      try {
+        await batch.commit();
+      } catch (error) {
+        if (!failedPrecondition(error)) throw error;
+        // One record of the batch changed (or is gone): the batch deleted nothing. One at a time, each with its own precondition.
+        for (const record of slice) await deleteOne(record); // eslint-disable-line no-await-in-loop
+      }
+    }
+  }
+  if (changedSinceExport.length) {
+    fs.writeFileSync(path.join(outDir, PURGE_CHANGED_FILE), `${changedSinceExport.sort().join('\n')}\n`, { flag: 'wx', mode: 0o600 });
   }
 
   // ---- Read the database again: is anything of the district's still there? ----
@@ -330,7 +382,7 @@ export const purgeDistrictData = async ({
   });
   const remaining = after.collections.map((entry) => ({ collection: entry.collection, documents: entry.documents - Math.min(entry.documents, keptCount.get(entry.collection) ?? 0) })).filter((entry) => entry.documents > 0);
   const deletedPlan = purgePlan(manifest, district);
-  const complete = remaining.length === 0 && after.complete;
+  const complete = remaining.length === 0 && after.complete && changedSinceExport.length === 0;
   const certificate = {
     kind: DISTRICT_DELETION_CERTIFICATE_KIND,
     schemaVersion: DISTRICT_DELETION_CERTIFICATE_VERSION,
@@ -344,10 +396,11 @@ export const purgeDistrictData = async ({
     complete,
     record: { status: 'ended', endedAt: allowed.endedAt, purgeAfterEndDays: allowed.purgeAfterEndDays, purgeAllowedFrom: allowed.purgeAllowedFrom },
     export: { manifestSha256, completedAt: manifest.completedAt, documents: manifest.totals.documents, ownership: manifest.ownership, assumeSingleDistrict: manifest.assumeSingleDistrict === true },
-    deleted: { documents: deletedPlan.documents, collections: deletedPlan.collections },
+    deleted: { documents: deletedPlan.documents - changedSinceExport.length, collections: deletedPlan.collections },
     kept: deletedPlan.kept,
     remaining,
     remainingNotes: after.incompleteBecause,
+    notDeletedChangedSinceExport: changedSinceExport.length,
     notDeleted: NOT_COVERED_BY_EXPORT,
   };
   certificate.certificateSha256 = certificateChecksum(certificate);
