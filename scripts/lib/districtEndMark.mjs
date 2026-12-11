@@ -230,14 +230,18 @@ export const applyPlan = async ({
   } catch (error) {
     // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5): a commit can land and still answer
     // DEADLINE_EXCEEDED. A refusal raised inside the transaction is certain (nothing was committed); anything else
-    // is settled by reading the record again: what the mark makes it, "written"; anything else, "not-written"; not
-    // readable, "unknown". Never "not-written" unread.
+    // is settled by reading the record again: exactly what the mark makes it, "written"; exactly what it was
+    // before, "not-written"; anything else (someone else changed it), or not readable, "unknown". Never
+    // "not-written" unless the record is read and found as it was (the re-check of c64d500b).
     let status = 'not-written';
+    let unreadable = false;
     if (!(error instanceof DistrictEndMarkRefused)) {
       try {
-        status = same(fieldsOf((await readDistrict(db, district)).record), read.after) ? 'written' : 'not-written';
+        const now = fieldsOf((await readDistrict(db, district)).record);
+        status = same(now, read.after) ? 'written' : same(now, read.before) ? 'not-written' : 'unknown';
       } catch {
         status = 'unknown';
+        unreadable = true;
       }
     }
     fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message }), null, 2)}\n`, { mode: 0o600 });
@@ -245,7 +249,7 @@ export const applyPlan = async ({
       throw new WrittenDespiteAnError(`The record WAS written (status ${read.before.status} -> ${read.after.status}): the commit answered "${error.message}", and reading the record again shows the change. The receipt says "written", and the undo works from it.`);
     }
     if (status === 'unknown') {
-      throw new OutcomeUnknown(`It is not known whether the record was written: the commit answered "${error.message}", and the record could not be read again. The receipt says "unknown". Read the record (the dry run does) before doing anything else.`);
+      throw new OutcomeUnknown(`It is not known whether the record was written: the commit answered "${error.message}", and ${unreadable ? 'the record could not be read again' : 'reading it again finds it neither as it was nor as the mark makes it (something else changed it)'}. The receipt says "unknown". Read the record (the dry run does) before doing anything else.`);
     }
     throw error;
   }

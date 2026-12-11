@@ -261,6 +261,16 @@ test('an ambiguous commit is never recorded as not written: it commits and then 
   await assert.rejects(mark(wrap({ runTransaction: () => async () => { throw deadline(); } }), notCommitted), /DEADLINE_EXCEEDED/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(notCommitted, END_MARK_RECEIPT_FILE), 'utf8')).status, 'not-written');
   assert.deepEqual(await everything(), start);
+  // The re-check of c64d500b: does not commit, answers DEADLINE_EXCEEDED, and something ELSE changes the record
+  // before it is read again (neither as it was nor as the mark makes it): "unknown", never "not-written".
+  const recordRef = db.doc(`districts/${LEAVING}`);
+  const asItWas = (await recordRef.get()).data();
+  const changedMeanwhile = newDir('ambiguous-changed-meanwhile');
+  const othersWrite = wrap({ runTransaction: (target) => async () => { await target.doc(`districts/${LEAVING}`).update({ endedAt: '2026-01-02' }); throw deadline(); } });
+  await assert.rejects(mark(othersWrite, changedMeanwhile), (error) => error instanceof OutcomeUnknown && /neither as it was nor as the mark makes it/.test(error.message));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(changedMeanwhile, END_MARK_RECEIPT_FILE), 'utf8')).status, 'unknown');
+  await recordRef.set(asItWas);
+  assert.deepEqual(await everything(), start);
   // Commits, answers DEADLINE_EXCEEDED, and the record cannot be read again: "unknown", and the undo explains.
   const unreadable = newDir('ambiguous-unknown');
   let committed = false;

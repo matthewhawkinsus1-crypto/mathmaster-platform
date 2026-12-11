@@ -63,6 +63,14 @@ export const recordPlanFingerprint = (writes, project = '') => createHash('sha25
   .digest('hex')
   .slice(0, 16);
 
+/** A refusal, made before anything was committed: certain that nothing was written. */
+export class DistrictRecordRefused extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'DistrictRecordRefused';
+  }
+}
+
 export const writeDistrictRecord = async ({
   db = null, profile, options = {}, execute = false, project = '', completeness = null, currentDistrict = null, now = () => new Date(),
 } = {}) => {
@@ -77,7 +85,7 @@ export const writeDistrictRecord = async ({
       ? completenessProblems(completeness, { district: current, project, now: now() })
       : ['No completeness report was given (--completeness <file>, written by scripts/backfill-district.mjs --count-all).'];
     if (problems.length) {
-      throw new Error(`Another district already has a record (${others.join(', ')}). The record of "${profile.id}" is written only once the current district "${current}" is complete in every collection:\n  - ${problems.join('\n  - ')}`);
+      throw new DistrictRecordRefused(`Another district already has a record (${others.join(', ')}). The record of "${profile.id}" is written only once the current district "${current}" is complete in every collection:\n  - ${problems.join('\n  - ')}`);
     }
   }
   const refs = writes.map((write) => db.doc(write.path));
@@ -92,7 +100,7 @@ export const writeDistrictRecord = async ({
   }
   if (existing.every((data, index) => data !== null && same(data, writes[index].data))) return { executed: true, outcome: 'unchanged', writes: [] };
   const differs = writes.filter((write, index) => !same(existing[index], write.data)).map((write) => write.path);
-  throw new Error(`A record is already there and differs from the profile (${differs.join(', ')}). This script never overwrites a district's record.`);
+  throw new DistrictRecordRefused(`A record is already there and differs from the profile (${differs.join(', ')}). This script never overwrites a district's record.`);
 };
 
 /** The receipt a write leaves in its --out directory. */
@@ -127,19 +135,27 @@ export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now 
   try {
     result = await writeDistrictRecord({ ...write, execute: true, now });
   } catch (error) {
-    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5): the two documents are read again.
-    // Both exactly what was to be written: "written"; not readable: "unknown"; otherwise "not written".
+    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5). A refusal is certain: "not written".
+    // Anything else, the two documents are read again: both exactly what was to be written, "written"; both still
+    // absent, as they were before the write (it only ever creates), "not written"; anything else, or not readable,
+    // "unknown" (the re-check of c64d500b).
     let status = 'not written';
-    try {
-      const writes = districtRecordWrites(write.profile, write.options ?? {});
-      const found = await Promise.all(writes.map((entry) => write.db.doc(entry.path).get()));
-      if (found.every((snapshot, index) => snapshot.exists && JSON.stringify(snapshot.data()) === JSON.stringify(writes[index].data))) status = 'written';
-    } catch {
-      status = 'unknown';
+    let unreadable = false;
+    if (!(error instanceof DistrictRecordRefused)) {
+      try {
+        const writes = districtRecordWrites(write.profile, write.options ?? {});
+        const found = await Promise.all(writes.map((entry) => write.db.doc(entry.path).get()));
+        if (found.every((snapshot, index) => snapshot.exists && JSON.stringify(snapshot.data()) === JSON.stringify(writes[index].data))) status = 'written';
+        else if (found.every((snapshot) => !snapshot.exists)) status = 'not written';
+        else status = 'unknown';
+      } catch {
+        status = 'unknown';
+        unreadable = true;
+      }
     }
     save({ status, finishedAt: now().toISOString(), why: error.message });
     if (status === 'written') throw new RecordWrittenButReceiptFailed(`The record WAS written: the write answered "${error.message}", and reading it again shows both documents. The receipt says "written".`);
-    if (status === 'unknown') throw new RecordWrittenButReceiptFailed(`It is NOT KNOWN whether the record was written: the write answered "${error.message}", and it could not be read again. The receipt says "unknown". Run the dry run before anything else.`);
+    if (status === 'unknown') throw new RecordWrittenButReceiptFailed(`It is NOT KNOWN whether the record was written: the write answered "${error.message}", and ${unreadable ? 'it could not be read again' : 'reading it again finds it neither written nor absent'}. The receipt says "unknown". Run the dry run before anything else.`);
     throw error;
   }
   try {

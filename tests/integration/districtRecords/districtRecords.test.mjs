@@ -268,5 +268,49 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: blind, db: ambiguous(true), profile: profileOf('receipt-fifth-isd'), project: PROJECT, completeness, fields }),
     (error) => error instanceof RecordWrittenButReceiptFailed && /It is NOT KNOWN whether the record was written/.test(error.message));
   assert.equal(read(blind).status, 'unknown');
+  // The re-check of c64d500b: not committed, DEADLINE_EXCEEDED, and something ELSE creates one of the two documents
+  // before they are read again (neither written nor absent): "unknown", never "not written".
+  const othersWrite = new Proxy(db, {
+    get(target, property) {
+      if (property === 'batch') {
+        return () => {
+          const batch = target.batch();
+          batch.commit = async () => { await target.doc('districts/receipt-sixth-isd').set({ madeUp: 'by someone else' }); throw deadline(); };
+          return batch;
+        };
+      }
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  // Not committed, DEADLINE_EXCEEDED, and both documents still absent, as they were: read again, "not written".
+  const neverLanded = new Proxy(db, {
+    get(target, property) {
+      if (property === 'batch') {
+        return () => {
+          const batch = target.batch();
+          batch.commit = async () => { throw deadline(); };
+          return batch;
+        };
+      }
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const notLanded = path.join(work, 'ambiguous-not-written');
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: notLanded, db: neverLanded, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }), /DEADLINE_EXCEEDED/);
+  assert.equal(read(notLanded).status, 'not written');
+  assert.equal((await db.doc('districts/receipt-sixth-isd').get()).exists, false);
+  const meanwhile = path.join(work, 'ambiguous-changed-meanwhile');
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: meanwhile, db: othersWrite, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }),
+    (error) => error instanceof RecordWrittenButReceiptFailed && /neither written nor absent/.test(error.message));
+  assert.equal(read(meanwhile).status, 'unknown');
+  await db.doc('districts/receipt-sixth-isd').delete();
+  // A refusal is certain: "not written", whatever the documents now hold.
+  const refusedOut = path.join(work, 'refused-certain');
+  await db.doc('districts/receipt-sixth-isd').set({ madeUp: 'differs from the profile' });
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: refusedOut, db, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }), /A record is already there and differs/);
+  assert.equal(read(refusedOut).status, 'not written');
+  await db.doc('districts/receipt-sixth-isd').delete();
   fs.rmSync(work, { recursive: true, force: true });
 });

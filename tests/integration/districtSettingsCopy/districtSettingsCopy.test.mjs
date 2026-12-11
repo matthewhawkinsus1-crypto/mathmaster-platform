@@ -291,6 +291,15 @@ test('an ambiguous commit is never recorded as not written: the copies are read 
   const notCommitted = newDirectory();
   await assert.rejects(copySettings({ db: wrap({ runTransaction: () => async () => { throw deadline(); } }), district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: again, operator: 'Test Operator', outDir: notCommitted }), /DEADLINE_EXCEEDED/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(notCommitted, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'not written');
+  // The re-check of c64d500b: not committed, DEADLINE_EXCEEDED, and something ELSE writes one of the copies before
+  // they are read again (none copied, but not all as they were): "unknown", never "not written".
+  const meanwhile = newDirectory();
+  await assert.rejects(copySettings({
+    db: wrap({ runTransaction: (target) => async () => { await target.doc(copyPath(NAMES[0])).set({ madeUp: 'by someone else' }); throw deadline(); } }),
+    district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: again, operator: 'Test Operator', outDir: meanwhile,
+  }), (error) => error instanceof WrittenButReportFailed && /neither all copied nor all as they were/.test(error.message));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(meanwhile, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'unknown');
+  await db.doc(copyPath(NAMES[0])).delete();
   // Commits, and the copies cannot be read again: "unknown".
   const blindOut = newDirectory();
   let committed = false;
