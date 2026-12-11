@@ -79,11 +79,12 @@ async function testStudentIds(db) {
 
 const STUDENT_FIELDS = ["classId", "sisStudentId", "firstName", "lastName", "displayName", "googleName", "name", "profile"];
 
-async function studentsFor(db, studentIds) {
+async function studentsFor(db, studentIds, walkDistrict = null) {
   const ids = [...new Set(studentIds.filter(Boolean))];
   if (!ids.length) return new Map();
   const refs = ids.map((id) => db.collection("grades").doc(id));
-  const snapshots = await db.getAll(...refs, { fieldMask: STUDENT_FIELDS });
+  // (Scoped, the district is named too, so the read can be counted as this district's.)
+  const snapshots = await db.getAll(...refs, { fieldMask: walkDistrict ? [...STUDENT_FIELDS, "district"] : STUDENT_FIELDS });
   return new Map(snapshots.filter((entry) => entry.exists).map((entry) => [entry.id, entry.data() || {}]));
 }
 
@@ -125,6 +126,9 @@ async function transition(db, incidentIds, { from, update }) {
  */
 async function submitDisciplineForms({
   db, now = Date.now(), scope = {}, force = false, fetchImpl = globalThis.fetch, delayMs = DEFAULT_DELAY_MS, logger = console, districtForm = undefined,
+  // The scheduled job's own district, when scopeJobWalks is on (the jobs design, decision 1): only its
+  // violations are walked. Null (as shipped, and for a teacher's Send now): every one, as before.
+  walkDistrict = null,
 }) {
   const summary = { submitted: [], waiting: [], blocked: [], retry: [], failed: [], unknown: [], testOnly: [], formProblems: [] };
   const theForm = districtForm === undefined ? await districtDisciplineForm() : districtForm;
@@ -133,13 +137,14 @@ async function submitDisciplineForms({
 
   // A group stuck in `sending` (the function stopped mid-post) cannot be known
   // to have been recorded or not: it becomes `unknown`, for the teacher.
-  const stuck = await db.collection("disciplineIncidents").where("form.state", "==", "sending").get();
+  const incidents = walkDistrict ? db.collection("disciplineIncidents").where("district", "==", walkDistrict) : db.collection("disciplineIncidents");
+  const stuck = await incidents.where("form.state", "==", "sending").get();
   const stale = stuck.docs.filter((entry) => now - Number(entry.data()?.form?.attemptAtMs || 0) > SENDING_STALE_MS).map((entry) => entry.id);
   if (stale.length) {
     await transition(db, stale, { from: ["sending"], update: () => ({ state: "unknown", reason: "The send was interrupted. It may or may not have been recorded." }) });
   }
 
-  const pending = (await db.collection("disciplineIncidents").where("form.state", "==", "pending").get()).docs
+  const pending = (await incidents.where("form.state", "==", "pending").get()).docs
     .map((entry) => ({ id: entry.id, ...entry.data() }))
     .filter((incident) => !shared.isVoidedIncident(incident))
     .filter((incident) => !scope.teacherEmail || incident.teacherOfRecord === scope.teacherEmail)
@@ -148,7 +153,7 @@ async function submitDisciplineForms({
   if (!pending.length) return summary;
 
   const [studentsById, classesById, scheduleSnapshot] = await Promise.all([
-    studentsFor(db, pending.map((incident) => incident.studentId)),
+    studentsFor(db, pending.map((incident) => incident.studentId), walkDistrict),
     classesFor(db, pending.map((incident) => incident.classId)),
     getSharedSetting(db, "classSchedule"),
   ]);
