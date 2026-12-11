@@ -1,0 +1,7287 @@
+{
+  "about": "Every driven callable of the callable isolation baseline, and every caller it refused: how many database reads, writes and Auth calls the functions made during the refused call (so before the refusal), and what they were, with ids replaced ({caller}: the caller's own uid, email or student id; {id}, {value}, {other}: anyone else's). Counted at the database client's funnel to the emulator (Firestore.prototype.request and requestStream) and at the admin Auth methods: tests/integration/callableIsolation/touchCounter.mjs. audience: who the callable is for, from its control (the administrator's tools; else district A's teacher and/or student reaching success). kind: signedOut; role (a student on a callable for teachers, a teacher on one for the administrator or for students only); relationship (a caller of the right role refused for whose records they are: out of the proposal's scope). Generated: node scripts/generate-callable-isolation.mjs --write (inside the emulators). Do not edit by hand. The test fails when any refused call touches more than this, or something this does not list.",
+  "callables": {
+    "adjustTestCycleGrade": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "advanceLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "advanceSectionRecovery": {
+      "module": "gradingFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 9,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{caller}",
+            "get settings/classSchedule",
+            "get studentAssignmentOverrides/{id}",
+            "query grades/{caller}/evidenceEvents where source.assignmentId EQUAL {value}",
+            "query grades/{caller}/misconceptionEvidence where source.assignmentId EQUAL {value}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "allowLatePassAfterSolutions": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}",
+            "get grades/{id}/latePassSolutionUnlocks/{id}",
+            "get grades/{id}/reviewMyWorkOpens/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "applyStudentAttendanceExtension": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 5,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}",
+            "get platformFlags/assignmentOverrideStorage",
+            "get studentAssignmentOverrides/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "applyWorkspaceDraftRecovery": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "assignStudentToTeacher": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "assignTestCycleSessions": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "attachTestCycleContract": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "awardClassPoints": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classPointAccounts/{id}",
+            "get classPointIdempotencyKeys/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "awardRewardGrant": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}",
+            "get rewardGrants/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "calibrateLiveChallengeClock": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher or student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "cancelLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "checkLatePassUse": {
+      "module": "rewardsFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "checkPracticePassUse": {
+      "module": "rewardsFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "closeLiveChallengeRound": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "combineStudentAccounts": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "commitAssignmentContentUpgrade": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "commitRecoveryContentUpgrade": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "commitTeacherQuestionRepair": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "configureLiveChallengeExperience": {
+      "module": "entry.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "confirmGradeTransferUploaded": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get gradeTransferSnapshots/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "createLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get liveChallengeTeacherActive/{caller}",
+            "query grades where assignedTeacherEmail EQUAL {caller}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "createSecureExamSession": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "createStudentAccount": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "discardChallengeDryRun": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeDryRuns/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "ensureClassroomTopics": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "ensureLiveChallengeFinalStandings": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}"
+          ]
+        }
+      }
+    },
+    "familyMessageOutbox": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get familyMessages/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get familyMessages/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "familyOutreach": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "finalizeSecureExam": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "finishLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "forceRepublishAssignmentToClassrooms": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getAssignmentByLaunchId": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher or student",
+      "refused": {}
+    },
+    "getAssignmentEvidenceSummary": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getClassTeamsOutlook": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getGraphFeatureRushRound": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getLatePassClassSummary": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get settings/gradingPeriods"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getLineGraphRound": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getLiveChallengeExperience": {
+      "module": "entry.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getLiveChallengeHostRoster": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getLiveChallengeMatchRecap": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeMatchResults/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getMyPathSessionRecap": {
+      "module": "mathPathFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get pathSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getStudentPersistenceRecoveryReport": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getStudentRewards": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getStudentSecureExamReview": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getStudentTeamsGrades": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getStudentTestCycle": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get grades/{caller}",
+            "get testCycleRecords/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getTeacherTestCyclePlans": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getTeacherWeeklyPathCompletions": {
+      "module": "mathPathFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getTeamsSyncMirror": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getTeamsSyncState": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getTestCycleOperation": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "getWeeklyPathClassroomSync": {
+      "module": "mathPathFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "gradeTestCyclePreviewItem": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "ingestStudentSubmissions": {
+      "module": "gradingFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "inspectClassroomPublication": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "inspectStudentResponse": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "issueClassJoinCode": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "issueNextQuestion": {
+      "module": "mathPathFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get pathSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "issueSecureExamQuestion": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "issueTestCycleCorrectionQuestion": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get testCycleCorrectionPlans/{id}",
+            "get testCycleRecords/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "joinLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get grades/{caller}",
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "linkClassroomRosterBatch": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "linkStudentToClassroom": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listClasses": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listClassJoinCodes": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listDisciplineIncidents": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listGradeTransferState": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listSignInAccess": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listTeacherTestCycleRecords": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "listTeamsNotices": {
+      "module": "parentNoticeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "loadMyReviewWork": {
+      "module": "gradingFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get grades/{caller}",
+            "get studentAssignmentOverrides/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "loadStudentCaseEvidence": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "loadStudentConductEvidence": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "manageAssignmentLifecycle": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "overrideStudentAssignmentGrade": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "overrideStudentResponseGrade": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}",
+            "get grades/{id}/responseInspectionEvidence/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "permanentlyDeleteStudent": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "persistGradeTransferSnapshot": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "postTeamsReportCards": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "preflightTestCycleAssignment": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "prepareTeamsNotices": {
+      "module": "parentNoticeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "previewAssignmentContentUpgrade": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "previewRecoveryContentUpgrade": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "previewTeacherQuestionRepair": {
+      "module": "authoringFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "previewTestCycleSecureItems": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}"
+          ]
+        }
+      }
+    },
+    "proctorExamAction": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}",
+            "get grades/{id}",
+            "query classes where teacherOfRecord EQUAL {caller}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "publishAssignmentToClassroom": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: internal",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: internal",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classroomCourseMappings/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "publishAssignmentToClassrooms": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "publishClassroomMaterial": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "publishLiveChallengeStandings": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "publishTeamsSyncTargets": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "queueFamilyMessages": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "queueTeamsNotices": {
+      "module": "parentNoticeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "reconcileAssignmentActivityProjection": {
+      "module": "gradingFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "reconcileClassroomSectionGrades": {
+      "module": "classroomSectionEntry.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "query classroomLinks where assignmentId EQUAL {value}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "query classroomLinks where assignmentId EQUAL {value}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "recordClosedPractice": {
+      "module": "gradingFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get grades/{caller}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "recordDisciplineIncident": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "recordPrincipalReportSent": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "recordSecureExamIntegrityEvent": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examIntegrityEvents/{id}",
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "redeemPracticePass": {
+      "module": "rewardsFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 11,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classPointAccounts/{id}",
+            "get classPointRewardRedemptions/{id}",
+            "get classes/{id}",
+            "get grades/{caller}",
+            "get latePassUses/{id}",
+            "get settings/gradingPeriods",
+            "get studentAssignmentOverrides/{id}",
+            "get teamsSyncClasses/{id}",
+            "query classPointRewardRedemptions where studentId EQUAL {caller} and classId EQUAL {value}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "releaseTestCycleAnswers": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "releaseTestCycleResults": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "removeAssignmentClassroomPackage": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "repairClassroomAssignmentPublications": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "reportLiveChallengeProgress": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resetStudentPasscode": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveClassRewardRequest": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classRewardRequests/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveDisciplineFormState": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get disciplineIncidents/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveFamilyMessage": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get familyMessages/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get familyMessages/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveHeldSectionRecovery": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 7,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}",
+            "get settings/classSchedule",
+            "get studentAssignmentOverrides/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveStudentPersistenceHold": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "resolveTeamsNotice": {
+      "module": "parentNoticeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get teamsNoticeJobs/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get teamsNoticeJobs/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "retryClassroomGradeSync": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get classroomLinks/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "reverseClassPointAward": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 5,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classPointAccounts/{id}",
+            "get classPointTransactions/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "reviewRetroactiveAccommodation": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "revokeRewardGrant": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}",
+            "get rewardGrants/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "runTestCycleBulkAction": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "runWeeklyPathClassroomSyncNow": {
+      "module": "mathPathFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "saveClass": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "saveClassRewardCatalog": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classRewardCatalogs/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "saveClassroomCourseMapping": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "saveSecureExamDraft": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setAssignmentRepairerAccess": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setClassStatus": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setDisciplineIncidentDetail": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get disciplineIncidents/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setLatePassClassPolicy": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get latePassClassPolicies/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentAccountStatus": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentAssignmentControls": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 5,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}",
+            "get grades/{id}",
+            "get platformFlags/assignmentOverrideStorage",
+            "get studentAssignmentOverrides/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentClass": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentName": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentPathIntervention": {
+      "module": "mathPathFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setStudentSisId": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeacherAccess": {
+      "module": "accountsFunctions.js",
+      "audience": "administrator",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsLongGameNotices": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncCategory": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncMakeup": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncMakeupRule": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncMatches": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncPracticePass": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncRemoval": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncRoute": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncSections": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTeamsSyncSelection": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setTestCycleReducedItems": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "setWeeklyPathClassroomSync": {
+      "module": "mathPathFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "startLiveChallenge": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "startSecureExamSession": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "studentSignIn": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher or student",
+      "refused": {}
+    },
+    "submitDisciplineFormsNow": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitGraphFeatureRushAttempts": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitLineGraphAttempts": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 4,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeInvites/{caller}",
+            "get liveChallengePrivate/{id}",
+            "get liveChallengePrivate/{id}/players/{caller}",
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitModelingLab": {
+      "module": "mathPathFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 5,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get grades/{caller}",
+            "get modelingLabDefinitions/{id}",
+            "get modelingLabSubmissions/{id}",
+            "get studentAssignmentOverrides/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitPathResponse": {
+      "module": "mathPathFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 11,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{caller}",
+            "get pathCoverage/{id}",
+            "get pathSessions/{id}",
+            "get pathSubmissions/{id}",
+            "get studentMasteryProfiles/{caller}",
+            "get studentRetentionSchedules/{caller}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitSecureExamResponse": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get examSessions/{id}",
+            "get examSubmissions/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "submitTestCycleCorrectionResponse": {
+      "module": "testCycleFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: not-found",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get testCycleCorrectionPlans/{id}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "swapChallengeDryRunRound": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeDryRuns/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "sweepStudentResponseCheckpoints": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "teacherTestCycleAction": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "teamsNoticeOutbox": {
+      "module": "parentNoticeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get teamsNoticeJobs/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get teamsNoticeJobs/{id}"
+          ]
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "teamsSyncStep": {
+      "module": "gradingFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "undoLatePassUse": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}",
+            "get latePassUses/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "undoPracticePassRedemption": {
+      "module": "rewardsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 3,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classPointRewardRedemptions/{id}",
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "unlinkStudentAccount": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get grades/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "updateAssignmentClassroomPublications": {
+      "module": "classroomFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "updateLiveChallengePacing": {
+      "module": "liveChallengeFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 1,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get liveChallengeRooms/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "updateTestCycleAudience": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "updateTestCycleAvailability": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "updateTestCyclePolicy": {
+      "module": "testCycleFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classes/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "useLatePass": {
+      "module": "rewardsFunctions.js",
+      "audience": "student",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 18,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get assignments/{id}",
+            "get classPointRewardRedemptions/{id}",
+            "get classes/{id}",
+            "get grades/{caller}",
+            "get grades/{caller}/reviewMyWorkOpens/{id}",
+            "get latePassClassPolicies/{id}",
+            "get latePassUses/{id}",
+            "get platformFlags/assignmentOverrideStorage",
+            "get settings/gradingPeriods",
+            "get studentAssignmentOverrides/{id}",
+            "get teamsSyncClasses/{id}",
+            "query latePassUses where studentId EQUAL {caller} and classId EQUAL {value}",
+            "query rewardGrants where studentId EQUAL {caller} and classId EQUAL {value} and rewardCode EQUAL {value} and status EQUAL {value}",
+            "query studentSupportEvents where classId EQUAL {value} and kind EQUAL {value}"
+          ]
+        },
+        "administrator": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
+    "voidDisciplineIncident": {
+      "module": "disciplineFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get disciplineIncidents/{id}"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    }
+  }
+}

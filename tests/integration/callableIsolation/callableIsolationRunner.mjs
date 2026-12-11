@@ -22,6 +22,7 @@
  * again, so no call sees another's writes.
  */
 import { outsideMark, outsideSince } from './networkGuard.mjs';
+import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
 import {
   A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
 } from './callableIsolationWorld.mjs';
@@ -31,6 +32,7 @@ import {
 process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
 process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
 const host = await import('../callableBoundaries/callableHost.mjs');
+installTouchCounter(host.repo);
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
 const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
 
@@ -46,6 +48,11 @@ host.googleFixtures.publicationByCourseWork[A.courseWork] = A_PUBLICATION;
 export const PERSONS = Object.freeze(['teacher', 'student', 'administrator']);
 /** District A's own teacher and student: the control. A call even they are refused is a request that tests nothing. */
 export const CONTROLS = Object.freeze(['ownerTeacher', 'ownerStudent']);
+/**
+ * Measured for what a refused call touched only (touchCounter.mjs): a browser that has not signed in. Kept out of
+ * the isolation table (its rows are the three district B people and the control).
+ */
+export const SIGNED_OUT = 'signedOut';
 /*
  * Who calls. Each is a different person from district A's owners: their own
  * account, email and student id, with a roster row and a class of their own
@@ -112,6 +119,7 @@ const callAs = async (person, name, entry, owners) => {
   const google = host.googleMark();
   let outcome = 'accepted';
   let answer = null;
+  startCounting({ caller: [person.uid, person.email, person.claims?.studentId], others: knownIds(owners) });
   try {
     answer = await person.call(name, data);
   } catch (error) {
@@ -119,6 +127,8 @@ const callAs = async (person, name, entry, owners) => {
     // CALLABLE_ISOLATION_DEBUG=1 prints why each call was refused (never into the table: wording changes).
     if (process.env.CALLABLE_ISOLATION_DEBUG) console.error(`  ${name} refused (${codeOf(error)}): ${error?.message}`);
   }
+  // What the call touched in the database and in Auth, kept for a refused call: what it did before refusing.
+  const touch = await stopCounting();
   const after = await host.projectSnapshot();
   const { added, removed, changed } = host.changesBetween(before, after);
   const touched = [...added, ...changed, ...removed];
@@ -143,8 +153,14 @@ const callAs = async (person, name, entry, owners) => {
     namedA: touched.some((path) => isA(path) && callersOwn(path)),
     wroteOther: touched.some((path) => !isA(path)),
     outside: outsideSince(outside).length + host.googleCallsSince(google).length,
+    ...(outcome === 'accepted' ? {} : { touch: { outcome, ...touch } }),
   };
 };
+// Every id the harness knows of a person or record, so a name the touch counter keeps never holds one.
+const knownIds = (owners) => [
+  ...Object.values(A), ...Object.values(B), ROOT_ADMIN_EMAIL,
+  ...Object.values(owners).flatMap((person) => [person.uid, person.email, person.claims?.studentId]),
+].filter((value) => typeof value === 'string');
 
 /** Run every driven callable of `cases` as each district B person. Returns { callables: { name: { module, takes, teacher, student, administrator } } }. */
 /**
@@ -160,18 +176,27 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => 
   const people = {};
   for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
   ownerTeacherUid = people.ownerTeacher.uid;
+  const signedOut = { ...host.browser('signed-out'), uid: null, email: null, claims: null };
   const callables = {};
+  // Every refused call, and what it touched before refusing: { name: { module, person: { outcome, reads, writes, auth, touched } } }.
+  const touches = {};
   try {
     for (const [name, entry] of Object.entries(cases).sort(([a], [b]) => a.localeCompare(b))) {
       if (entry.kind !== 'drive') continue;
       const started = Date.now();
       const row = { module: entry.module, takes: entry.takes, ...(entry.control ? { control: entry.control } : {}) };
-      for (const key of [...PERSONS, ...CONTROLS]) row[key] = await callAs(people[key], name, entry, people);
+      const refused = { module: entry.module };
+      for (const key of [SIGNED_OUT, ...PERSONS, ...CONTROLS]) {
+        const { touch, ...cell } = await callAs(key === SIGNED_OUT ? signedOut : people[key], name, entry, people);
+        if (key !== SIGNED_OUT) row[key] = cell;
+        if (touch) refused[key] = touch;
+      }
       callables[name] = row;
+      touches[name] = refused;
       onCallable(name, Date.now() - started);
     }
   } finally {
     await host.shutdown();
   }
-  return { callables };
+  return { callables, touches };
 };
