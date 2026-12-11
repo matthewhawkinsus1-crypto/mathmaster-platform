@@ -58,6 +58,7 @@
     "/disciplineStatus/{statusId} get,list,create,update,delete: nobody",
     "/districts/{districtId} get,list,create,update,delete: nobody",
     "/districts/{districtId}/settings/{settingId} get,list,create,update,delete: nobody",
+    "/districts/{districtId}/status/{statusId} get,list,create,update,delete: nobody",
     "/examIntegrityEvents/{docId} get,list,create,update,delete: nobody",
     "/examQuestionBank/{questionId} get,list,create,update,delete: checked",
     "/examSessions/{docId} get,list,create,update,delete: nobody",
