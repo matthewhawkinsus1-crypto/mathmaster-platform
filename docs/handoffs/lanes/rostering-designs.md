@@ -29,11 +29,13 @@
 
 | 11 | **The lead's decisions on the roles design** (R1 to R6, recorded in it), and **a one-page index of every design of 2026-12-10** on the spine: what each decides, what is built, what it waits for, in reading order | `docs/plans/2026-12-10-roles-and-staff-access-design.md`, `docs/plans/2026-12-10-designs-index.md` |
 
+| 12 | **An audit of the tests that find backend code by its text**, asked by the lead on 2026-12-10, measured rather than read: 306 tests listed by a parser, each run with an instrument in five trees (main, unwrapped, spine, the export lane's wrapping on the spine, the export lane's head), and every flagged test confirmed by mutation. On the spine: rolePolicy blind to `managePlatformHealthReporting`. With the export lane's wrapping: rewardsWiring, rolePolicy, secureExamPauseClock and testCycleClassSittingsWiring blind; on its head, after its fixes: rewardsWiring line 30, liveChallengeServerSweep and askTeacherLifecycle blind. Recommendation: find functions by declaration (d), harness (b) for three kinds of claim, no wrapper strip (a), no more re-pinned markers (c) | `docs/plans/2026-12-10-text-pinned-tests-audit.md`, `scripts/audit-text-pinned-tests.mjs`, `scripts/lib/textPinnedTests.mjs`, `scripts/lib/textPinnedInstrument.mjs` |
+
 **Gates before each push:** `npm ci`, `npm run lint`, `node --test tests/platform/ciPlan.test.mjs tests/platform/outboundServices.test.mjs tests/platform/districtDataMap.test.mjs`. Results are in the commit's push report to the lead.
 
 ## Next
 
-Nothing queued: six designs, three guards (single-class, settings, and the sign-in key's tests) and the index are done. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
+Nothing queued: six designs, three guards (single-class, settings, and the sign-in key's tests), the index and the text-pinned tests audit are done. The fixes the audit recommends are the export lane's (it owns those tests); this lane changed no test. The lead tells the lanes before either ratchet merges; #755 and the settings ratchet must be reconciled by whichever merges second. The lead merges the designs with the next spine merge, and the guard only after telling the lanes. Each design's "Order of work" says what is built first; none of it is this lane's unless handed over.
 
 ## Needs the lead
 

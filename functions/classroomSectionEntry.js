@@ -7,6 +7,7 @@ const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https")
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
@@ -421,7 +422,7 @@ async function queueGradeSignalForAssignmentAudience({
   });
 }
 
-const reconcileClassroomSectionGrades = onCall(async (request) => {
+const reconcileClassroomSectionGrades = onCall(withCallerDistrict("reconcileClassroomSectionGrades", async (request) => {
   const teacherUid = requireTeacher(request);
   await requireDistrictFeature("lmsSync", request.auth);
   const assignmentId = String(request.data?.assignmentId || "").trim();
@@ -488,7 +489,7 @@ const reconcileClassroomSectionGrades = onCall(async (request) => {
     runId: run.runId,
     reconciliationVersion: CLASSROOM_SECTION_GRADE_RECONCILIATION_VERSION,
   };
-});
+}));
 
 async function publishAssignmentSectionsHandler(request) {
   const teacherUid = requireTeacher(request);
@@ -668,7 +669,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
     secrets: GOOGLE_API_SECRETS,
     ...CLASSROOM_GRADE_TRIGGER_CAPACITY,
   },
-  async (event) => {
+  withRecordDistrict("syncSectionGradeToClassroom", async (event) => {
     const after = event.data?.after;
     if (!after?.exists) return;
     const afterData = after.data() || {};
@@ -1397,7 +1398,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
       await reportRun();
     }
   }
-);
+));
 
 const queueClassroomSectionGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
@@ -1405,7 +1406,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // A catch-up flags several whole classes. A run cut off at the 60 s default
   // carries on without CPU and overlaps the next one (Oct 14, 2026).
   timeoutSeconds: 300,
-}, async () => {
+}, withEachDistrict("queueClassroomSectionGradeCheckpoints", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
@@ -1529,18 +1530,18 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: assignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
-});
+}));
 
 // Releases queued Classroom grade pushes a minute's worth at a time.
 const drainClassroomPushQueue = onSchedule({
   schedule: "every 1 minutes",
   invoker: "private",
   timeoutSeconds: 120,
-}, async () => {
+}, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore());
   if (result.due) logger.info("Classroom push queue", result);
-});
+}));
 
 module.exports = {
   publishAssignmentSectionsHandler,

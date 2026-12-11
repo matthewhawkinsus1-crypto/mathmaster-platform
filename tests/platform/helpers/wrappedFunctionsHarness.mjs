@@ -28,6 +28,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const functionsRoot = path.join(repoRoot, 'functions');
 const functionsRequire = createRequire(path.join(functionsRoot, 'index.js'));
 const realFirestore = functionsRequire('firebase-admin/firestore');
+const realApp = functionsRequire('firebase-admin/app');
+const realAuth = functionsRequire('firebase-admin/auth');
+// functions/index.js initialises the app as it loads; each side loads it again.
+const APP = { ...realApp, initializeApp: (...args) => (realApp.getApps().length ? realApp.getApp() : realApp.initializeApp(...args)) };
 
 export const SERVER_TIME = 'SERVER_TIME';
 const FIELD_VALUE = Object.freeze({
@@ -44,8 +48,46 @@ const IDENTITY_WRAPPERS = Object.freeze({
   withEachDistrict: (name, list, handler) => handler,
 });
 
-/** The state a run sees: its database and its log. Swapped per run. */
-const state = { db: null, logs: [] };
+/** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
+const state = { db: null, logs: [], auth: null };
+
+/**
+ * Firebase Auth, stood in for: accounts by uid, and every call recorded with
+ * its arguments, so the two sides' tokens minted and claims written can be
+ * compared byte for byte. A minted token is the uid and claims it was made
+ * from (no key signs anything here).
+ */
+export function fakeAdminAuth(users = {}) {
+  const accounts = new Map(Object.entries(users).map(([uid, user]) => [uid, { uid, customClaims: {}, disabled: false, ...structuredClone(user) }]));
+  const calls = [];
+  const record = (method, ...args) => { calls.push([method, ...JSON.parse(JSON.stringify(args))]); };
+  const notFound = (what) => Object.assign(new Error(`There is no user record corresponding to the provided identifier (${what}).`), { code: 'auth/user-not-found' });
+  const userOf = (uid) => { if (!accounts.has(uid)) throw notFound(uid); return structuredClone(accounts.get(uid)); };
+  return {
+    calls,
+    accounts,
+    getUser: async (uid) => { record('getUser', uid); return userOf(uid); },
+    getUserByEmail: async (email) => {
+      record('getUserByEmail', email);
+      const found = [...accounts.values()].find((user) => user.email === email);
+      if (!found) throw notFound(email);
+      return structuredClone(found);
+    },
+    createUser: async (properties = {}) => {
+      record('createUser', properties);
+      const uid = properties.uid ?? `user-${accounts.size + 1}`;
+      if (accounts.has(uid)) throw Object.assign(new Error('The user with the provided uid already exists.'), { code: 'auth/uid-already-exists' });
+      accounts.set(uid, { uid, customClaims: {}, disabled: false, ...properties });
+      return structuredClone(accounts.get(uid));
+    },
+    updateUser: async (uid, properties = {}) => { record('updateUser', uid, properties); const user = userOf(uid); accounts.set(uid, { ...user, ...properties }); return structuredClone(accounts.get(uid)); },
+    setCustomUserClaims: async (uid, claims) => { record('setCustomUserClaims', uid, claims); const user = userOf(uid); accounts.set(uid, { ...user, customClaims: claims ?? {} }); },
+    createCustomToken: async (uid, claims) => { record('createCustomToken', uid, claims ?? null); return `custom-token:${uid}:${JSON.stringify(claims ?? null)}`; },
+    revokeRefreshTokens: async (uid) => { record('revokeRefreshTokens', uid); userOf(uid); },
+    deleteUser: async (uid) => { record('deleteUser', uid); userOf(uid); accounts.delete(uid); },
+    listUsers: async (max = 1000, pageToken = undefined) => { record('listUsers', max, pageToken ?? null); return { users: [...accounts.values()].map((user) => structuredClone(user)), pageToken: undefined }; },
+  };
+}
 /** Whose request was running each time the function opened the database or logged (null outside one). */
 const seen = [];
 // eslint-disable-next-line no-use-before-define
@@ -61,31 +103,55 @@ const LOGGER = Object.freeze(Object.fromEntries(['debug', 'info', 'log', 'warn',
 const SHARED = new Set(['lib/districtGuard.js', 'lib/districtRequest.js'].map((file) => path.join(functionsRoot, file)));
 const ownModule = (file) => file.startsWith(functionsRoot + path.sep) && !file.includes(`${path.sep}node_modules${path.sep}`) && !SHARED.has(file);
 
-/** Requires `file` with the database and the logger stood in for (and, unwrapped, the wrapper). */
-const requireWithStandIns = (file, { wrapped }) => {
+/**
+ * Requires `file` with the database and the logger stood in for (and,
+ * unwrapped, the wrapper). `realFieldValue`: keep firebase-admin's FieldValue
+ * (for a test database that reads its sentinels). `standIns`: modules of
+ * functions/ replaced, by the path they are required as (e.g.
+ * "./lib/classroom"), each a function given the real module.
+ */
+const installStandIns = (options) => {
+  const { wrapped, realFieldValue = false, standIns = {} } = options;
   const originalLoad = Module._load;
+  const standInFor = (request) => Object.keys(standIns).find((key) => request === key || request === `${key}.js`);
   Module._load = function load(request, parent, isMain) {
-    if (request === 'firebase-admin/firestore') return { ...realFirestore, getFirestore: () => { note(); return state.db; }, FieldValue: FIELD_VALUE };
+    if (request === 'firebase-admin/firestore') return { ...realFirestore, getFirestore: () => { note(); return state.db; }, ...(!realFieldValue && { FieldValue: FIELD_VALUE }) };
     if (request === 'firebase-functions/logger') return LOGGER;
+    if (request === 'firebase-admin/app') return APP;
+    if (request === 'firebase-admin/auth') return { ...realAuth, getAuth: () => state.auth };
     if (!wrapped && parent && ownModule(parent.filename) && /(^|\/)districtRequest(\.js)?$/.test(request)) return IDENTITY_WRAPPERS;
+    const standIn = parent && ownModule(parent.filename) ? standInFor(request) : undefined;
+    if (standIn) return standIns[standIn](originalLoad.call(this, request, parent, isMain));
     return originalLoad.call(this, request, parent, isMain);
   };
+  return () => { Module._load = originalLoad; };
+};
+/** A require with the stand-ins in force while it loads. */
+const requireWithStandIns = (file, options) => {
+  const restore = installStandIns(options);
   try {
     return functionsRequire(file);
   } finally {
-    Module._load = originalLoad;
+    restore();
   }
 };
+// What each loaded module was loaded with, so its runs see the same stand-ins
+// (a handler that requires a library only when it is called gets them too).
+const loadedWith = new WeakMap();
 
 // The shared copy, loaded with the same stand-ins, so the wrapper's own log
 // lines (if it ever wrote one) are seen and compared too.
 for (const file of SHARED) delete Module._cache[file];
 const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest.js'), { wrapped: true });
 
-/** Loads functions/<file> as written, wrapped or not. Returns its exports. */
-export function loadFunctionsModule(file, { wrapped }) {
+/** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
+export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
   for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
-  return requireWithStandIns(path.join(functionsRoot, file), { wrapped });
+  const options = { wrapped, realFieldValue, standIns };
+  const loaded = requireWithStandIns(path.join(functionsRoot, file), options);
+  loadedWith.set(loaded, options);
+  Object.values(loaded).filter((value) => value && typeof value === 'object').forEach((value) => loadedWith.set(value, options));
+  return loaded;
 }
 
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
@@ -114,11 +180,13 @@ const settle = async (run) => {
  * it failed with, the database after (via `dump`), the log, and whose
  * request was running each time it opened the database or logged.
  */
-export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
+export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fetch: fetchStandIn = null, users = {} }) {
   // The same clock (Date.now and new Date()) and the same "random" ids on
   // both sides; console lines are kept with the log.
   const RealDate = Date;
-  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, console: { ...console } };
+  const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, console: { ...console }, fetch: globalThis.fetch };
+  // Nothing leaves the test: the network is a stand-in the test gives (and records), or refused.
+  globalThis.fetch = fetchStandIn ?? (async (url) => { throw new Error(`no network in this proof (${String(url).slice(0, 80)})`); });
   let drawn = 0;
   globalThis.Date = class FixedDate extends RealDate {
     constructor(...args) {
@@ -134,32 +202,68 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs }) {
   for (const level of ['log', 'info', 'warn', 'error']) console[level] = (...args) => { state.logs.push([`console.${level}`, ...JSON.parse(JSON.stringify(args))]); };
   try {
     state.db = await makeDb();
+    state.auth = fakeAdminAuth(typeof users === 'function' ? users() : users);
     state.logs = [];
     seen.length = 0;
-    const outcome = await settle(() => exportsOf[name].run(input));
-    return { outcome, after: dump(state.db), logged: state.logs.slice(), requests: seen.slice() };
+    // The database as the function finds it, to tell whether it wrote anything.
+    const before = JSON.stringify(dump(state.db));
+    // An input may be made from this run's own database (an event whose snapshot has a reference into it).
+    const given = typeof input === 'function' ? input(state.db) : input;
+    const restore = installStandIns(loadedWith.get(exportsOf) ?? { wrapped: true });
+    let outcome;
+    try {
+      outcome = await settle(() => exportsOf[name].run(given));
+    } finally {
+      restore();
+    }
+    const after = dump(state.db);
+    const authWrites = state.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).length;
+    return { outcome, after, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes });
     Object.assign(console, real.console);
+    globalThis.fetch = real.fetch;
     globalThis.Date = RealDate;
   }
 }
 
+/** A deep copy of plain objects and arrays; anything else (a Timestamp, a Date, a sentinel) kept as it is. */
+const copyOf = (value) => {
+  if (Array.isArray(value)) return value.map(copyOf);
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, copyOf(entry)]));
+  return value;
+};
+const segmentsOf = (field) => (Array.isArray(field?.segments) ? [...field.segments] : String(field).split('.'));
+const setAt = (data, segments, value) => {
+  const out = { ...data };
+  if (segments.length === 1) out[segments[0]] = copyOf(value);
+  else out[segments[0]] = setAt(out[segments[0]], segments.slice(1), value);
+  return out;
+};
+
 /**
  * A small document database for the functions under proof: documents by path,
- * collection queries (==, <, <=, >, >=, in), limit, add, batches and
- * transactions (writes applied when the function returns), getAll. Strict:
- * anything else is a TypeError, never a silent answer. `dump()` is the
- * database after, sorted by path. With `failing: true`, every read fails with
- * SHARED_FAILURE.
+ * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit; count),
+ * add, batches and transactions (writes applied when the function returns),
+ * update by field path, getAll (with or without options). Strict: anything
+ * else is a TypeError, never a silent answer. `dump()` is the database after,
+ * sorted by path. With `failing: true`, every read fails with SHARED_FAILURE.
  */
 export function documentDb(seed = {}, { failing = false } = {}) {
-  const store = new Map(Object.entries(seed).map(([docPath, data]) => [docPath, structuredClone(data)]));
-  let autoId = 0;
+  const store = new Map(Object.entries(seed).map(([docPath, data]) => [docPath, copyOf(data)]));
+  // New ids continue after any already in the seed (a state built by an earlier run), so nothing is overwritten.
+  let autoId = Math.max(0, ...[...store.keys()].map((docPath) => Number(docPath.split('/').at(-1).match(/^auto-(\d+)$/)?.[1] ?? 0)));
   const fail = () => { if (failing) throw SHARED_FAILURE; };
   const snapshotOf = (docPath) => {
     const data = store.get(docPath);
-    return { id: docPath.split('/').at(-1), ref: ref(docPath), exists: data !== undefined, data: () => (data === undefined ? undefined : structuredClone(data)) };
+    return {
+      id: docPath.split('/').at(-1),
+      ref: ref(docPath),
+      exists: data !== undefined,
+      data: () => (data === undefined ? undefined : copyOf(data)),
+      // A field by name or dotted path, as DocumentSnapshot.get reads one.
+      get: (field) => segmentsOf(field).reduce((value, key) => (value == null ? undefined : value[key]), data === undefined ? undefined : copyOf(data)),
+    };
   };
   const OPS = {
     '==': (left, right) => left === right,
@@ -168,38 +272,53 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     '>': (left, right) => left > right,
     '>=': (left, right) => left >= right,
     in: (left, right) => right.includes(left),
+    'array-contains': (left, right) => Array.isArray(left) && left.includes(right),
+    'array-contains-any': (left, right) => Array.isArray(left) && right.some((value) => left.includes(value)),
   };
-  const query = (name, filters = [], max = Infinity) => ({
+  // A collection's own documents, or (a collection group, `name` prefixed "group:") every collection of that name.
+  const inCollection = (name, docPath) => (name.startsWith('group:')
+    ? docPath.split('/').at(-2) === name.slice('group:'.length)
+    : docPath.startsWith(`${name}/`) && !docPath.slice(name.length + 1).includes('/'));
+  const query = (name, filters = [], max = Infinity, order = null) => ({
     isQuery: true,
     where: (field, op, value) => {
       if (!OPS[op]) throw new TypeError(`where('${field}', '${op}') is not modelled`);
-      return query(name, [...filters, { field, op, value }], max);
+      return query(name, [...filters, { field, op, value }], max, order);
     },
-    limit: (n) => query(name, filters, n),
+    orderBy: (field) => query(name, filters, max, String(field)),
+    // The whole document is returned: both sides alike, which is all the proof needs.
+    select: () => query(name, filters, max, order),
+    limit: (n) => query(name, filters, n, order),
     run: () => {
       fail();
-      const docs = [...store.keys()].sort()
-        .filter((docPath) => docPath.startsWith(`${name}/`) && !docPath.slice(name.length + 1).includes('/'))
-        .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)))
-        .slice(0, max)
-        .map(snapshotOf);
+      const paths = [...store.keys()].sort()
+        .filter((docPath) => inCollection(name, docPath))
+        .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
+      if (order && order !== '__name__') paths.sort((left, right) => (store.get(left)[order] < store.get(right)[order] ? -1 : store.get(left)[order] > store.get(right)[order] ? 1 : 0));
+      const docs = paths.slice(0, max).map(snapshotOf);
       return { docs, size: docs.length, empty: docs.length === 0 };
     },
-    get: async () => query(name, filters, max).run(),
+    get: async () => query(name, filters, max, order).run(),
+    count: () => ({ get: async () => { const { size } = query(name, filters, max, order).run(); return { data: () => ({ count: size }) }; } }),
   });
   const write = (docPath, data, options) => {
-    store.set(docPath, options?.merge ? { ...store.get(docPath), ...structuredClone(data) } : structuredClone(data));
+    store.set(docPath, options?.merge ? { ...store.get(docPath), ...copyOf(data) } : copyOf(data));
   };
+  const updateWith = (docPath, args) => {
+    if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
+    if (args.length === 1) { write(docPath, args[0], { merge: true }); return; }
+    let data = store.get(docPath);
+    for (let index = 0; index < args.length; index += 2) data = setAt(data, segmentsOf(args[index]), args[index + 1]);
+    store.set(docPath, data);
+  };
+  const refsOf = (args) => args.filter((entry) => entry && typeof entry.path === 'string');
   function ref(docPath) {
     return {
       path: docPath,
       id: docPath.split('/').at(-1),
       get: async () => { fail(); return snapshotOf(docPath); },
       set: async (data, options) => write(docPath, data, options),
-      update: async (data) => {
-        if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
-        write(docPath, data, { merge: true });
-      },
+      update: async (...args) => updateWith(docPath, args),
       delete: async () => { store.delete(docPath); },
       collection: (name) => collection(`${docPath}/${name}`),
     };
@@ -207,7 +326,11 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   function collection(name) {
     return {
       ...query(name),
-      doc: (id) => ref(`${name}/${id}`),
+      // doc() with no id: a new id, as Firestore makes one (in order, so both sides agree).
+      doc: (id) => {
+        if (id === undefined) autoId += 1;
+        return ref(`${name}/${id === undefined ? `auto-${autoId}` : id}`);
+      },
       add: async (data) => {
         autoId += 1;
         const added = ref(`${name}/auto-${autoId}`);
@@ -218,9 +341,9 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   }
   const writer = (writes) => ({
     set: (entry, data, options) => { writes.push(() => write(entry.path, data, options)); return undefined; },
-    update: (entry, data) => {
+    update: (entry, ...args) => {
       if (!store.has(entry.path)) throw new Error(`NOT_FOUND ${entry.path}`);
-      writes.push(() => write(entry.path, data, { merge: true }));
+      writes.push(() => updateWith(entry.path, args));
     },
     create: (entry, data) => {
       if (store.has(entry.path)) throw new Error(`ALREADY_EXISTS ${entry.path}`);
@@ -230,8 +353,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   });
   return {
     collection,
+    collectionGroup: (name) => query(`group:${name}`),
+    // A document (or collection) and everything under it.
+    recursiveDelete: async (target) => {
+      fail();
+      const prefix = target.path;
+      [...store.keys()].filter((docPath) => docPath === prefix || docPath.startsWith(`${prefix}/`)).forEach((docPath) => store.delete(docPath));
+    },
     doc: (docPath) => ref(docPath),
-    getAll: async (...refs) => { fail(); return refs.map((entry) => snapshotOf(entry.path)); },
+    getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
     batch: () => {
       const writes = [];
       const batch = writer(writes);
@@ -247,7 +377,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
       const writes = [];
       const result = await fn({
         get: async (target) => (target.isQuery ? target.run() : (fail(), snapshotOf(target.path))),
-        getAll: async (...refs) => { fail(); return refs.map((entry) => snapshotOf(entry.path)); },
+        getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
         ...writer(writes),
       });
       writes.forEach((apply) => apply());

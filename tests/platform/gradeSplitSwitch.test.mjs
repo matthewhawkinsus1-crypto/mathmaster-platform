@@ -287,7 +287,8 @@ test('every writer of a question record passes the switch, read from settings/se
   const browser = source('src/platform/grades/responseDetailStore.js');
   assert.match(browser, /export const writeTrackerSplit = \(\{ db, writer, studentId, assignmentId, tracker, splitAll = false \}\)/);
   assert.match(browser, /if \(hadSplit \|\| Object\.keys\(details\)\.length\) \{/);
-  assert.match(browser, /splitSwitchOn\(\(await getDoc\(doc\(db, 'settings', 'serverGrading'\)\)\)\.data\(\)\)/);
+  // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
+  assert.match(browser, /splitSwitchOn\(\(await readSharedSetting\(db, 'serverGrading'\)\)\.data\(\)\)/);
   assert.match(browser, /\} catch \{\n {4}return false;\n {2}\}/);
   // The current-grader repair, one student per batch, reads the switch.
   const app = source('src/App.jsx');

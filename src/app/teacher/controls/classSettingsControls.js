@@ -3,12 +3,13 @@
  *
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by name. It holds no state and runs no effects: App keeps the busy flags and hands their setters in. It reaches App through the teacher kit (teacherKit.js), so it loads for a teacher and never with a student's Home.
  */
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import { teacherAdmin } from '../../../auth/authService';
 import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../assignmentLifecycle';
 import { normalizeStudentProfile } from '../../../studentSupport';
 import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
+import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
 
 export function createClassSettingsControls(
   toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
@@ -54,7 +55,7 @@ export function createClassSettingsControls(
   };
 
   const handleSaveClassSchedule = async () => {
-    const scheduleRef = doc(db, 'settings', 'classSchedule');
+    const scheduleRef = sharedSettingRef(db, 'classSchedule');
     // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
     // is stamped with the server's clock, so a Test day whose A/B day is set
     // only after its class met is never read as missed.
@@ -76,7 +77,7 @@ export function createClassSettingsControls(
     setCourseProfilesSaving(true);
     try {
       const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
-      await setDoc(doc(db, 'settings', 'courseProfiles'), { profiles: normalized, updatedAt: new Date().toISOString() });
+      await writeSharedSetting(db, 'courseProfiles', { profiles: normalized, updatedAt: new Date().toISOString() });
       setCourseProfiles(normalized);
       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
     } catch (error) {

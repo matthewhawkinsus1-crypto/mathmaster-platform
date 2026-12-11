@@ -52,8 +52,9 @@ const REWARD_FILES = new Set([
 // line that names them must be one of these, so a grader living in the same
 // file (functions/index.js grades answers) cannot start reading a reward.
 const WIRING_LINES = {
-  // The three callables, in the rewards domain module.
-  'functions/rewardsFunctions.js': /^exports\.(?:saveClassRewardCatalog|redeemClassReward|resolveClassRewardRequest) = onCall\(\(request\) => require\("\.\/lib\/classRewardStore"\)\.\w+Handler\(request\)\);$/,
+  // The three callables, in the rewards domain module, each under the district
+  // request wrapper (functions/lib/districtRequest.js) with its own name.
+  'functions/rewardsFunctions.js': /^exports\.(saveClassRewardCatalog|redeemClassReward|resolveClassRewardRequest) = onCall\(withCallerDistrict\("\1", \(request\) => require\("\.\/lib\/classRewardStore"\)\.\1Handler\(request\)\)\);$/,
   // Moving a student's pending requests with them when they change class, in
   // the accounts domain module.
   'functions/accountsFunctions.js': /counts\.classRewardRequests = (?:await require\("\.\/lib\/classRewardStore"\)|0;)|^\s*\.reauthorizeClassRewardRequests\(db, studentId, classRecord\);/,
