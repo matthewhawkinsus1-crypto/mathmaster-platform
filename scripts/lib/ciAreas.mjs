@@ -97,6 +97,7 @@ export const CI_AREAS = {
     'tests/browser/support/touchEmulation*',
     'tests/browser/support/sceneShards*',
     'tests/browser/support/targetSize*',
+    'tests/browser/targetSizePinnedBar*',
     'tests/browser/staleTabRecord*',
     'tests/browser/dolCloseCopy*',
     'tests/browser/unchangedConfirmWorkView*',

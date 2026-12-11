@@ -16,7 +16,7 @@ When the database rules check the district (item 12), a browser that asks for re
 
 ## 1. Where the browser learns its district
 
-**Today.** The browser reads its sign-in claims in one place, `src/auth/AuthProvider.jsx:114` and `:130` (`getIdTokenResult`), and turns them into the session at `toSession` (`:48-60`). The session has no district: role, student id, email, administrator flags only. On the server, a caller with no `district` claim belongs to the one current district (`functions/shared/districtTenancy.mjs:39-41`). The sign-in label is built and switched off (`issueDistrictClaim: false`, `:60`; every sign-in path goes through `functions/lib/districtClaims.js`).
+**Today.** The browser reads its sign-in claims in one place, `src/auth/AuthProvider.jsx:115` and `:131` (`getIdTokenResult`), and turns them into the session at `toSession` (`:48-61`). The session has no district: role, student id, email, administrator flags only. **Since `c3723a70` (2026-12-11) it carries one:** `district: claims.district || null` (`src/auth/AuthProvider.jsx:53`), read through `callerDistrict(session)` in `src/platform/district/districtSettings.js` (the module design, stage A); null for every caller until claims are issued. On the server, a caller with no `district` claim belongs to the one current district (`functions/shared/districtTenancy.mjs:39-41`). The sign-in label is built and switched off (`issueDistrictClaim: false`, `:60`; every sign-in path goes through `functions/lib/districtClaims.js`).
 
 **Options.**
 
@@ -34,11 +34,11 @@ Firestore builds a single-field index for every field automatically unless an ex
 
 | # | Where | Today | With the district | Index |
 | --- | --- | --- | --- | --- |
-| 1 | `src/App.jsx:1820` (`fetchAssignments`, a teacher's one-time read) | `getDocs(collection(db, 'assignments'))` | `getDocs(query(collection(db, 'assignments'), where('district', '==', d)))` | Automatic single-field index on `district`. None to add. |
-| 2 | `src/App.jsx:2244` (`holdSignInTarget`, a listener held while a teacher signs in so the first read comes from cache, `:2202-2204`) | `onSnapshot(collection(db, 'assignments'), ...)` | The same query as row 1, so the cache it warms is the one row 1 reads | Same. |
+| 1 | `src/App.jsx:1821` (`fetchAssignments`, a teacher's one-time read) | `getDocs(collection(db, 'assignments'))` | `getDocs(query(collection(db, 'assignments'), where('district', '==', d)))` | Automatic single-field index on `district`. None to add. |
+| 2 | `src/App.jsx:2246` (`holdSignInTarget`, a listener held while a teacher signs in so the first read comes from cache, `:2204-2206`) | `onSnapshot(collection(db, 'assignments'), ...)` | The same query as row 1, so the cache it warms is the one row 1 reads | Same. |
 | 3 | `src/app/shell/useAssignmentListeners.js:65-66` (a teacher's live list) | `onSnapshot(collection(db, 'assignments'), ...)` | `onSnapshot(query(collection(db, 'assignments'), where('district', '==', d)), ...)` | Same. |
 | 4 | `src/platform/assignments/studentAssignmentScope.js:58-61` (a student's class list) | `query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', classId))` | **Unchanged.** It is owner-tied: the rule's student branch ties the class to the student's own roster row (`studentListsOwnClassAssignments`, `firestore.rules:1847-1853`), and a class belongs to one district. Adding the district would need a new composite index (`assignedClassIds` array-contains, `district` ascending) for nothing. | None. |
-| 5 | `src/App.jsx:1979` (`fetchClasses`, a teacher's classes) | `getDocs(collection(db, 'classes'))` | `getDocs(query(collection(db, 'classes'), where('district', '==', d)))` | Automatic single-field index. None to add. |
+| 5 | `src/App.jsx:1980` (`fetchClasses`, a teacher's classes) | `getDocs(collection(db, 'classes'))` | `getDocs(query(collection(db, 'classes'), where('district', '==', d)))` | Automatic single-field index. None to add. |
 
 Row 4 is a query site only while `platformFlags/assignmentReadScope.studentListScoped` is off (`firestore.rules:1842-1845`): then any signed-in student may list every assignment, and the rule's role-wide branch, not the owner branch, is what serves it. **Whether that flag is on in production is not in the repository.** If it is off, it must be on before the rules check the district, or the student query must ask by district too (and then needs the composite index above).
 
@@ -54,10 +54,10 @@ Found by searching `src/` for `addDoc`, `doc(collection(...))`, `setDoc` and `.s
 | --- | --- | --- |
 | `assignments` | `src/app/teacher/workspaceAssignmentActions.js:512` (a new id, then written), `:1237` (`addDoc`) | create |
 | `modelingLabDefinitions` | `src/app/teacher/workspaceAssignmentActions.js:600` (`publishBatch.set`) | create or replace |
-| `walkthroughSessions` | `src/App.jsx:2695`, `:3503`; `src/app/teacher/teacherPreviewNavigation.js:127` (`setDoc`, no merge) | create or replace whole |
+| `walkthroughSessions` | `src/App.jsx:2697`, `:3505`; `src/app/teacher/teacherPreviewNavigation.js:127` (`setDoc`, no merge) | create or replace whole |
 | `studentResponseCheckpoints` | `src/app/student/studentOutbox.js:123` (`transaction.set`, no merge) | create or replace whole |
 | `studentWorkspaceDrafts` | `src/platform/persistence/workspaceDraftStore.js:22-30`; `src/platform/recovery/recoveryAnswerDraftStore.js:25-26` (`transaction.set` of a rebuilt document) | create or replace whole |
-| `presence` | `src/App.jsx:3286` (`setDoc`) | create or replace whole |
+| `presence` | `src/App.jsx:3288` (`setDoc`) | create or replace whole |
 | `helpAcknowledgements` | `src/platform/supports/askTeacherStore.js:98` (`setDoc`) | create or replace whole |
 | `liveSpotlightFrames` | `src/app/student/useStudentSpotlight.js:49` (`setDoc`) | create or replace whole |
 | `teacherPreferences` | `src/platform/classroom/teacherTopicStyle.js:47` (`setDoc`) | create or replace whole |
@@ -67,7 +67,7 @@ Found by searching `src/` for `addDoc`, `doc(collection(...))`, `setDoc` and `.s
 | `studentSupportEvents` | `src/platform/teacher/studentSupportStore.js:111` (`addDoc`) | create |
 | `assignmentAuthoringDrafts` | `src/platform/preflight/incompleteAssignmentDraftStore.js:78` (`addDoc`) | create |
 | `assignmentReviewScreenshots` | `src/platform/preflight/teacherReviewScreenshotStore.js:36` (`setDoc`, `merge: false`, always a new random id, `teacherReviewScreenshot.js:92`) | create |
-| `pathHistory` | `src/platform/path/pathStore.js:421` (`setDoc` with `merge: true`) | create or merge |
+| `pathHistory` | `src/platform/path/pathStore.js:422` (`setDoc` with `merge: true`) | create or merge |
 | `assignmentQuestionReviews` | `src/platform/preflight/assignmentQuestionReviewStore.js:63` (`setDoc`, `merge: false`, id from teacher and assignment, `:25-29`) | create or replace whole |
 
 Seventeen collections, twenty-two call sites. Each must write `district: session.district` when the session has one.
@@ -93,11 +93,11 @@ A whole write replaces the record: any field the browser does not send, a backfi
 
 | Collection | The write today | With the district | The rule's key list that must permit it |
 | --- | --- | --- | --- |
-| `presence` | `setDoc(presenceRef, {...})` every 20 s while an assignment is open (`src/App.jsx:3286`; `src/livePresence.js:21`) | the same, plus `district` | `presenceKeysKnown`, `firestore.rules:133-146`: add `'district'` to the `hasOnly` list |
+| `presence` | `setDoc(presenceRef, {...})` every 20 s while an assignment is open (`src/App.jsx:3288`; `src/livePresence.js:21`) | the same, plus `district` | `presenceKeysKnown`, `firestore.rules:133-146`: add `'district'` to the `hasOnly` list |
 | `helpAcknowledgements` | `setDoc(helpAcknowledgementRef(...), data)` (`src/platform/supports/askTeacherStore.js:98`) | plus `district` | `firestore.rules:1326-1330`, the `hasOnly` list: add `'district'` |
 | `liveSpotlightFrames` | `setDoc(frameRef, {...})` while presenting (`src/app/student/useStudentSpotlight.js:49`) | plus `district` | `firestore.rules:1600-1606`: add `'district'` to `hasOnly` (not to `hasAll`, so an old tab's frame still saves) |
 | `teacherPreferences` | `setDoc(teacherPreferencesRef(...), { classroomTopicStyle, updatedAt })` (`src/platform/classroom/teacherTopicStyle.js:47`) | plus `district` | `firestore.rules:2370-2372`, `hasOnly(['classroomTopicStyle', 'updatedAt'])`: add `'district'` |
-| `walkthroughSessions` (new) | `setDoc(..., { ...liveTeachingSession, updatedAt })`, no merge (`src/App.jsx:2695-2697`, `:3503`; `teacherPreviewNavigation.js:127`) | plus `district` | no `hasOnly` (`firestore.rules:1490-1518` refuses a list of server keys with `hasAny`); nothing to add |
+| `walkthroughSessions` (new) | `setDoc(..., { ...liveTeachingSession, updatedAt })`, no merge (`src/App.jsx:2697-2699`, `:3505`; `teacherPreviewNavigation.js:127`) | plus `district` | no `hasOnly` (`firestore.rules:1490-1518` refuses a list of server keys with `hasAny`); nothing to add |
 | `studentResponseCheckpoints` (new) | `transaction.set(...)` of the outbox action, no merge (`src/app/student/studentOutbox.js:123-132`) | plus `district` | create and update rules at `firestore.rules:2110`, `:2128`: check for a key list when built |
 | `studentWorkspaceDrafts` (new) | `transaction.set` of a document rebuilt from fixed fields (`functions/shared/workspaceDraftSchema.mjs:1117-1130`, written at `src/platform/persistence/workspaceDraftStore.js:24` and `src/platform/recovery/recoveryAnswerDraftStore.js:26`) | `district` added to the rebuilt document (`workspaceDraftSchema.mjs`, shared with the server) | `firestore.rules:2185`, `:2195`: check for a key list when built |
 | `assignmentQuestionReviews` (new) | `setDoc(ref, record, { merge: false })` at an id from teacher and assignment (`src/platform/preflight/assignmentQuestionReviewStore.js:25-29`, `:63`) | plus `district` | `firestore.rules:2297-2312`: check for a key list when built |

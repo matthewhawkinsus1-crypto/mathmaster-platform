@@ -131,6 +131,8 @@ test('CI runs studentShellLargeText --check=targetsize, and the driver reads the
   assert.ok(runs.some((checks) => checks.includes('targetsize')), 'a CI step runs studentShellLargeText --check=targetsize');
   const driver = readFileSync(path.join(root, 'tests/browser/studentShellLargeText.mjs'), 'utf8');
   const sweep = readFileSync(path.join(root, 'tests/browser/keyboardSweep.mjs'), 'utf8');
+  assert.match(workflow, /run: node tests\/browser\/targetSizePinnedBar\.mjs\n/, 'a CI step runs the pinned-bar fixtures, the one place the collector\'s reading of a pinned bar is proved');
+  assert.match(readFileSync(path.join(root, 'tests/browser/targetSizePinnedBar.mjs'), 'utf8'), /import \{ collectTargetBoxes, smallTargetsOf \} from '\.\/support\/targetSize\.mjs'/, 'the fixtures run the shared collector and rules');
   for (const [name, source] of [['the large-text driver', driver], ['the keyboard sweep', sweep]]) {
     assert.match(source, /import \{[^}]*collectTargetBoxes[^}]*smallTargetsOf[^}]*\} from '\.\/support\/targetSize\.mjs'/, `${name} imports the shared collector and rules`);
   }

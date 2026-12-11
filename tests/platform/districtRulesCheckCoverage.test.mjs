@@ -1,0 +1,82 @@
+// EVERY WAY INTO A DISTRICT'S RECORD PASSES THE DISTRICT CHECK (no emulator).
+//
+// The rules-enforcement design, point 7 (docs/plans/2026-12-10-district-rules-enforcement-design.md):
+// every `allow` that is not "if false" on a district's collection must reach
+// the district check, or be on a short reviewed list with its reason. Read
+// with the privacy lane's reader of the rules (scripts/lib/rulesPermissions.mjs),
+// and stricter than "the condition mentions a check somewhere": every
+// alternative of the condition, after every helper is expanded, must pass a
+// check (helpers/districtCheckCoverage.mjs). So a branch added later that
+// skips the check (a new `|| someoneElse()`) fails here, though another branch
+// of the same statement is checked.
+//
+// A DRAFT FOR REVIEW, with the rules it tests (docs/handoffs/lanes/rules-matrix.md).
+//
+// And the cost of the check, measured on the rules text: no statement may read
+// more documents than the service allows one request (10 for a single-document
+// request or a query); the count is an upper bound (two expressions may name
+// one document).
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from './tenancy/tenancyInventory.mjs';
+import { districtCheckCoverage, documentsRead, guarded, statementReads } from './helpers/districtCheckCoverage.mjs';
+
+const RULES_TEXT = readFileSync(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+const READ_LIMIT = 10;
+
+/** Granting rules on collections that are not a district's, and why they carry no district check. */
+const REVIEWED = Object.freeze({
+  settings: 'One document per name for the whole deployment today; a field cannot make one document mean two districts. Closed by moving a district\'s settings to its own path (priorities item 21), not by a check here.',
+  platformFlags: 'The platform\'s switches, the same for every district (the district switch among them); every signed-in user reads them.',
+  platformHealthDaily: 'The platform\'s own health counts; the root administrator reads them.',
+  platformMigrations: 'Markers of the whole deployment\'s one-time migrations; the root administrator reads them.',
+  pathQuestionBank: 'The shared question bank, the same for every district.',
+  pathCoverage: 'Derived from the shared question bank.',
+  pathReleaseState: 'Which release of the shared question bank is live.',
+  'pathReleaseState/documentIndex': 'The index of that release.',
+  pathReleaseJobs: 'Bookkeeping of a release of the shared question bank.',
+  'pathReleaseJobs/chunks': 'The parts of a release job of the shared question bank.',
+});
+
+const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
+const ALL_PATHS = Object.keys(TENANCY_COLLECTIONS);
+
+test('the check walks every alternative: one that skips it is found, however the condition is written', () => {
+  assert.equal(guarded('recordInCallerDistrict()'), true);
+  assert.equal(guarded('(teacher() || rootAdmin()) && recordInCallerDistrict()'), true);
+  assert.equal(guarded('teacher() && rosterInCallerDistrict(studentId) || rootAdmin()'), false, 'a branch with no check');
+  assert.equal(guarded('a ? recordInCallerDistrict() : b'), false, 'a ternary branch with no check');
+  assert.equal(guarded('a ? (b && classInCallerDistrict(c)) : false'), true);
+  assert.equal(guarded('!recordInCallerDistrict()'), false, 'a negated check is no check');
+  assert.equal(guarded("callerDistrict() != ''"), false, 'naming the caller\'s district is not checking the record');
+  assert.equal(guarded('false'), true);
+});
+
+test('every granting allow on a district\'s collection passes the district check on every way in', () => {
+  const rows = districtCheckCoverage(RULES_TEXT, DISTRICT_PATHS);
+  assert.ok(rows.length > 100, 'the rules were read');
+  const open = rows.filter((row) => !row.guarded).map(({ line, path, operations }) => `the draft (firestore.rules.district-draft):${line} ${path} (${operations.join(', ')})`);
+  assert.deepEqual(open, [], 'these permissions let someone into a district\'s record without the district check');
+});
+
+test('every other granting allow is on the reviewed list with its reason, and the list holds nothing stale', () => {
+  const others = districtCheckCoverage(RULES_TEXT, ALL_PATHS.filter((path) => !DISTRICT_PATHS.includes(path)));
+  const unreviewed = [...new Set(others.filter(({ key }) => !Object.hasOwn(REVIEWED, key)).map(({ key }) => key))];
+  assert.deepEqual(unreviewed, [], 'a granting rule outside a district\'s collections needs a reason on the reviewed list');
+  const granting = new Set(others.map(({ key }) => key));
+  assert.deepEqual(Object.keys(REVIEWED).filter((key) => !granting.has(key)), [], 'remove what no longer grants anything');
+  for (const [key, why] of Object.entries(REVIEWED)) assert.ok(why.length > 20, `${key} has its reason`);
+});
+
+test('no rule reads more documents than one request may, with the check on', () => {
+  const rows = statementReads(RULES_TEXT);
+  const worst = rows.reduce((max, row) => (row.reads.length > max.reads.length ? row : max));
+  assert.ok(worst.reads.length <= READ_LIMIT, `the draft:${worst.line} ${worst.key} may read ${worst.reads.length} documents`);
+  // Measured 2026-12-10 for the draft: 4, liveSpotlightFrames (read, and create and update).
+  assert.ok(worst.reads.length >= 4, 'the reads were counted');
+  assert.deepEqual(documentsRead("get(/databases/$(database)/documents/grades/$((studentId))).data.get('x', null) && exists((/databases/$(database)/documents/grades/$(studentId)))"),
+    ['/databases/$(database)/documents/grades/$(studentId)'], 'one document named twice is one read, and a map\'s .get is none');
+});
