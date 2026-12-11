@@ -367,6 +367,10 @@ test('the readback accepts a whole export and names every way a directory stops 
   await broken((outDir) => rewriteManifest(outDir, (manifest) => { manifest.kind = 'something-else'; }), /not a district export's manifest/);
   await broken((outDir) => rewriteManifest(outDir, (manifest) => { manifest.assumeSingleDistrict = false; }, { reseal: true }), /contradicts itself/);
   await broken((outDir) => fs.rmSync(path.join(outDir, 'manifest.json')), /did not finish/);
+  // Finding 13: a collection name in a hand-edited manifest that would read outside the export is refused, and nothing is read from it.
+  for (const name of ['../..', '../../etc/passwd', 'grades/../..', '/etc', 'grades/', 'grades/../grades']) {
+    await broken((outDir) => rewriteManifest(outDir, (manifest) => { manifest.collections[0].collection = name; }, { reseal: true }), new RegExp(`"${name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}" is not a collection name the export writes: nothing is read from it`));
+  }
   // Files re-made to agree with a manifest re-made to agree with them: the records themselves are still checked.
   const reseal = (outDir, name, text) => {
     fs.writeFileSync(path.join(outDir, exportFileFor(name)), text);

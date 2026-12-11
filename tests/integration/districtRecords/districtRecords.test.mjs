@@ -128,9 +128,9 @@ test('gap 4: a district the program\'s own list does not have, written from a pr
   assert.match(builtIn.stderr, new RegExp(`No district profile for "${sound.id}"`));
 
   const before = await everything();
-  const dry = script(['--profile', profileFile]);
+  const dry = script(['--profile', profileFile, '--project', PROJECT]);
   assert.equal(dry.status, 0, dry.stderr);
-  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
   assert.ok(dry.stdout.includes(DISTRICT_FROM_FILE_NOTE));
   assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
 

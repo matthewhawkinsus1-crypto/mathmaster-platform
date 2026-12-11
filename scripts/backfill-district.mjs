@@ -41,7 +41,7 @@ import { countAllCollections } from './lib/districtCompleteness.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume'],
-  values: ['--project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
+  values: ['--project', '--confirm-project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
 });
 const execute = args.flags.has('--execute');
 const count = args.flags.has('--count');
@@ -70,6 +70,7 @@ if (countAll) {
 if ((execute || count) && !project) problems.push('--project <project-id> is needed, typed out.');
 if ((execute || count) && !args.values['--collection']) problems.push('--collection <name> is needed: one collection per run. There is no "all".');
 if (execute) {
+  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--district']) problems.push('--execute needs --district <id>, typed out.');
   if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
   if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the journal and the report.');
@@ -77,6 +78,9 @@ if (execute) {
 } else if (['--i-understand-this-writes', '--resume', '--browser-carries-district'].some((flag) => args.flags.has(flag)) || batchSize !== null || pauseMs !== null) {
   problems.push('--i-understand-this-writes, --resume, --browser-carries-district, --batch-size and --pause-ms mean nothing without --execute.');
 }
+// The stamping environment is checked before anything opens, for --count-all too (operator tools safety audit, finding 13).
+const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: process.env, project });
+if (stamping.problem) problems.push(stamping.problem);
 if (countAll && !problems.length) {
   const { db } = openDatabase(project);
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
@@ -88,8 +92,6 @@ if (countAll && !problems.length) {
   console.log(`Report: ${args.values['--out']} (fingerprint ${report.fingerprint})`);
   process.exit(report.withoutDistrict ? 1 : 0);
 }
-const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env: process.env, project });
-if (stamping.problem) problems.push(stamping.problem);
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read or written. See the top of scripts/backfill-district.mjs for the forms of this command.');

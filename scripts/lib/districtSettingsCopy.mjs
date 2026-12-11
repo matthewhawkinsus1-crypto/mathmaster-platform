@@ -11,7 +11,7 @@
 // serverGrading is not copied: it stays the platform's (P3). Nothing else is
 // read or written, and `policy` beside the copies is never touched.
 //
-//   readSettingsCopyPlan({ db, district })   READS ONLY: each document's state and hash, and the plan's fingerprint
+//   readSettingsCopyPlan({ db, district, project })   READS ONLY: each document's state and hash, and the plan's fingerprint
 //   copySettings({ ... })                    WRITES; refuses unless every condition below holds
 //
 // EACH DOCUMENT IS ONE OF:
@@ -91,7 +91,7 @@ export const differingFields = (one, two) => {
 };
 
 /** The plan from the snapshots of each copy's source and target, in settingsCopyDocuments' order. */
-const planFrom = (district, documents, snapshots) => {
+const planFrom = (project, district, documents, snapshots) => {
   const entries = documents.map((document, index) => {
     const source = snapshots[index * 2];
     const target = snapshots[index * 2 + 1];
@@ -108,16 +108,17 @@ const planFrom = (district, documents, snapshots) => {
       sourceData,
     };
   });
-  const fingerprint = sha256(canonical(entries.map(({ name, from, to, sourceHash, targetHash }) => [name, from, to, sourceHash, targetHash])));
+  // The project is in the fingerprint (operator tools safety audit, finding 12): a dry run of one project is never the plan for another.
+  const fingerprint = sha256(canonical([project, ...entries.map(({ name, from, to, sourceHash, targetHash }) => [name, from, to, sourceHash, targetHash])]));
   return { district, fingerprint, entries };
 };
 const publicPlan = (plan) => ({ ...plan, entries: plan.entries.map(({ sourceData, ...entry }) => entry) });
 
 /** READS ONLY: every document's state and hash, and the fingerprint an --execute must repeat. */
-export const readSettingsCopyPlan = async ({ db, district }) => {
+export const readSettingsCopyPlan = async ({ db, district, project = '' }) => {
   const documents = settingsCopyDocuments(district);
   const snapshots = await db.getAll(...documents.flatMap(({ from, to }) => [db.doc(from), db.doc(to)]));
-  return publicPlan(planFrom(district, documents, snapshots));
+  return publicPlan(planFrom(project, district, documents, snapshots));
 };
 
 /** The differences that refuse a run, one line each (field names only). */
@@ -199,7 +200,7 @@ export const copySettings = async ({
   // THE REPORT EXISTS BEFORE THE WRITE (operator tools safety audit, finding 7): "pending", then completed after the
   // commit, or marked not written. A failure after the commit is never reported as "nothing was written".
   // Read and checked once before the report exists, so an ordinary refusal leaves no file; checked again in the transaction.
-  const read = planFrom(district, documents, await db.getAll(...refs));
+  const read = planFrom(project, district, documents, await db.getAll(...refs));
   if (read.fingerprint !== plan) {
     throw new SettingsCopyRefused([`The documents are not as the dry run read them (its fingerprint ${plan}, now ${read.fingerprint}). Run the dry run again, read it, and use its fingerprint.`]);
   }
@@ -217,7 +218,7 @@ export const copySettings = async ({
   let answer;
   try {
     answer = await db.runTransaction(async (transaction) => {
-      const current = planFrom(district, documents, await transaction.getAll(...refs));
+      const current = planFrom(project, district, documents, await transaction.getAll(...refs));
       if (current.fingerprint !== plan) {
         return { refusal: [`The documents are not as the dry run read them (its fingerprint ${plan}, now ${current.fingerprint}). Run the dry run again, read it, and use its fingerprint.`] };
       }

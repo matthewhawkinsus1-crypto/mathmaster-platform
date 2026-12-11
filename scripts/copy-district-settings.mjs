@@ -70,7 +70,7 @@ if (!execute && !project) {
 try {
   const { db } = openDatabase(project);
   if (!execute) {
-    const plan = await readSettingsCopyPlan({ db, district });
+    const plan = await readSettingsCopyPlan({ db, district, project });
     console.log(`DRY RUN. READ ONLY. Project ${project}, district ${district}.\n`);
     plan.entries.forEach((entry) => console.log(`  ${entry.status.padEnd(14)} ${entry.from.padEnd(36)} -> ${entry.to}\n  ${''.padEnd(14)} source ${entry.sourceHash ?? '(none)'}\n  ${''.padEnd(14)} copy   ${entry.targetHash ?? '(none)'}`));
     differenceLines(plan.entries).forEach((line) => console.log(`\n  DIFFERS: ${line}`));

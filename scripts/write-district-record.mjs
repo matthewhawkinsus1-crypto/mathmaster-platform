@@ -4,7 +4,8 @@
  *
  *   node scripts/write-district-record.mjs                      # the current district: print what would be written
  *   node scripts/write-district-record.mjs --district <id> --alias <name>
- *       # dry run: the two documents and a PLAN FINGERPRINT (over exactly those two documents)
+ *   node scripts/write-district-record.mjs --project <project-id>
+ *       # dry run: the two documents and a PLAN FINGERPRINT (over exactly those two documents and the project)
  *   node scripts/write-district-record.mjs --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint>
  *   node scripts/write-district-record.mjs --district <id> --execute --project <project-id> --confirm-project <project-id> --plan <fingerprint> --completeness <file>
  *       # while ANOTHER district already has a record: only with a completeness
@@ -59,7 +60,8 @@ if (execute) {
   else if (args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--plan']) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
 } else {
-  const meaningless = ['--project', '--confirm-project', '--plan', '--completeness'].filter((flag) => Object.hasOwn(args.values, flag));
+  // --project is allowed in a dry run (it reads nothing): the plan fingerprint is for that project.
+  const meaningless = ['--confirm-project', '--plan', '--completeness'].filter((flag) => Object.hasOwn(args.values, flag));
   if (meaningless.length) problems.push(`${meaningless.join(', ')} mean${meaningless.length === 1 ? 's' : ''} nothing without --execute: a dry run reads nothing.`);
 }
 if (problems.length) {
@@ -85,10 +87,10 @@ if (profileFile) {
     process.exit(1);
   }
   profile = read.profile;
-  plan = profileFilePlanFingerprint({ fileFingerprint: read.fingerprint, options });
+  plan = profileFilePlanFingerprint({ fileFingerprint: read.fingerprint, options, project });
 } else {
   profile = resolveDistrictProfile({ districtId });
-  plan = recordPlanFingerprint(districtRecordWrites(profile, options));
+  plan = recordPlanFingerprint(districtRecordWrites(profile, options), project);
 }
 if (execute && args.values['--plan'] !== plan) {
   console.error(`REFUSED. --plan does not match what would be written now: ${profileFile ? 'the file or the aliases changed since the dry run' : 'the district, its profile or the aliases changed since the dry run'}. Run the dry run again and read it. Nothing was read or written.${profileFile ? `\n${DISTRICT_FROM_FILE_NOTE}` : ''}`);
@@ -112,8 +114,10 @@ try {
   process.exit(1);
 }
 console.log(JSON.stringify(result, null, 2));
-if (!execute) {
-  console.log(`\nPLAN FINGERPRINT: ${plan}`);
-  console.log(`Dry run: nothing was read or written. To write these two documents, add --execute --project <project-id> --confirm-project <project-id> --plan ${plan}.`);
+if (!execute && project) {
+  console.log(`\nPLAN FINGERPRINT for project ${project}: ${plan}`);
+  console.log(`Dry run: nothing was read or written. To write these two documents, add --execute --confirm-project ${project} --plan ${plan}.`);
+} else if (!execute) {
+  console.log('\nDry run: nothing was read or written. The plan fingerprint is for one project: run this again with --project <project-id> to get it.');
 }
 if (profileFile) console.log(`\n${DISTRICT_FROM_FILE_NOTE}`);

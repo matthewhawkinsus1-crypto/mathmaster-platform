@@ -93,19 +93,28 @@ test('the plan fingerprint covers the file\'s exact contents and the aliases', (
   assert.notEqual(profileFilePlanFingerprint({ fileFingerprint: read(`${text} `).fingerprint, options: { aliases: [] } }), base, 'one byte more');
   assert.notEqual(profileFilePlanFingerprint({ fileFingerprint: read(JSON.stringify({ ...SOUND, name: 'Other' })).fingerprint, options: { aliases: [] } }), base);
   assert.notEqual(profileFilePlanFingerprint({ fileFingerprint: read(text).fingerprint, options: { aliases: ['made-up'] } }), base, 'the aliases');
+  // Finding 12: the project is in it; a dry run for one project is never the plan for another.
+  const forProject = (project) => profileFilePlanFingerprint({ fileFingerprint: read(text).fingerprint, options: { aliases: [] }, project });
+  assert.notEqual(forProject('demo-a'), forProject('demo-b'));
+  assert.notEqual(forProject('demo-a'), base);
+  assert.equal(forProject('demo-a'), forProject('demo-a'));
 });
 
 test('the script\'s dry run: the documents, the fingerprint and the INERT note; nothing opened', async () => {
-  const dry = script(['--profile', FIXTURE]);
+  const dry = script(['--profile', FIXTURE, '--project', 'demo-never-opened']);
   assert.equal(dry.status, 0, dry.stderr);
   const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nPLAN FINGERPRINT')));
   assert.deepEqual(printed, JSON.parse(JSON.stringify(await writeDistrictRecord({ profile: read(SOUND).profile }))));
-  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
-  assert.equal(fingerprint, profileFilePlanFingerprint({ fileFingerprint: read(fs.readFileSync(FIXTURE, 'utf8')).fingerprint, options: { aliases: [] } }));
+  const fingerprint = /PLAN FINGERPRINT for project demo-never-opened: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  assert.equal(fingerprint, profileFilePlanFingerprint({ fileFingerprint: read(fs.readFileSync(FIXTURE, 'utf8')).fingerprint, options: { aliases: [] }, project: 'demo-never-opened' }));
   assert.ok(dry.stdout.includes(DISTRICT_FROM_FILE_NOTE), 'the record is said to be inert');
   assert.match(DISTRICT_FROM_FILE_NOTE, /INERT[\s\S]*knownDistrictsFromRecords/);
   // With an alias: another plan.
-  assert.notEqual(/PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--alias', 'made-up']).stdout)[1], fingerprint);
+  assert.notEqual(/PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-never-opened', '--alias', 'made-up']).stdout)[1], fingerprint);
+  // Without --project: no fingerprint, and it says why.
+  const noProject = script(['--profile', FIXTURE]);
+  assert.doesNotMatch(noProject.stdout, /PLAN FINGERPRINT/);
+  assert.match(noProject.stdout, /The plan fingerprint is for one project: run this again with --project <project-id> to get it\./);
 });
 
 test('the script\'s refusals, before anything is opened', () => {
@@ -119,7 +128,12 @@ test('the script\'s refusals, before anything is opened', () => {
   const unread = script(['--profile', path.join(work, 'missing.json')]);
   assert.equal(unread.status, 2);
   // --execute: without the dry run's fingerprint, or with one for another file, refused; the project is never opened.
-  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE]).stdout)[1];
+  const fingerprint = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-never-opened']).stdout)[1];
+  // A plan made for another project is refused (finding 12).
+  const elsewhere = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--profile', FIXTURE, '--project', 'demo-elsewhere']).stdout)[1];
+  const wrongProject = script(['--profile', FIXTURE, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', elsewhere]);
+  assert.equal(wrongProject.status, 1);
+  assert.match(wrongProject.stderr, /--plan does not match what would be written now/);
   const none = script(['--profile', FIXTURE, '--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened']);
   assert.equal(none.status, 2);
   assert.match(none.stderr, /--execute needs --plan <fingerprint>, the one the dry run printed\.[\s\S]*Nothing was read or written\./);
@@ -130,20 +144,24 @@ test('the script\'s refusals, before anything is opened', () => {
 });
 
 test('the program\'s own list: the dry run prints its plan fingerprint too (audit finding 8), and no note', async () => {
-  const dry = script([]);
+  const dry = script(['--project', 'demo-never-opened']);
   assert.equal(dry.status, 0, dry.stderr);
   const result = await writeDistrictRecord({ profile: resolveDistrictProfile() });
-  const plan = recordPlanFingerprint(result.writes);
+  const plan = recordPlanFingerprint(result.writes, 'demo-never-opened');
   assert.match(plan, /^[0-9a-f]{16}$/);
-  assert.equal(dry.stdout, `${JSON.stringify(result, null, 2)}\n\nPLAN FINGERPRINT: ${plan}\nDry run: nothing was read or written. To write these two documents, add --execute --project <project-id> --confirm-project <project-id> --plan ${plan}.\n`);
-  assert.doesNotMatch(dry.stdout, /INERT/);
-  // The fingerprint is over exactly the two documents: another alias, another plan.
-  assert.notEqual(/PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(script(['--alias', 'made-up']).stdout)[1], plan);
-  assert.equal(recordPlanFingerprint(districtRecordWrites(resolveDistrictProfile(), { aliases: ['made-up'] })), /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(script(['--alias', 'made-up']).stdout)[1]);
+  assert.equal(dry.stdout, `${JSON.stringify(result, null, 2)}\n\nPLAN FINGERPRINT for project demo-never-opened: ${plan}\nDry run: nothing was read or written. To write these two documents, add --execute --confirm-project demo-never-opened --plan ${plan}.\n`);
+  assert.doesNotMatch(dry.stdout, /INERT|^Backend: /m);
+  // The fingerprint is over exactly the two documents and the project: another alias, or another project, another plan.
+  const withAlias = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--project', 'demo-never-opened', '--alias', 'made-up']).stdout)[1];
+  assert.notEqual(withAlias, plan);
+  assert.equal(recordPlanFingerprint(districtRecordWrites(resolveDistrictProfile(), { aliases: ['made-up'] }), 'demo-never-opened'), withAlias);
+  assert.notEqual(/PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--project', 'demo-elsewhere']).stdout)[1], plan);
+  // With no project: the documents, no fingerprint, and why.
+  assert.equal(script([]).stdout, `${JSON.stringify(result, null, 2)}\n\nDry run: nothing was read or written. The plan fingerprint is for one project: run this again with --project <project-id> to get it.\n`);
 });
 
 test('the program\'s own list: --execute needs the project twice and the dry run\'s plan; an unknown argument is refused; nothing is opened', () => {
-  const plan = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(script([]).stdout)[1];
+  const plan = /PLAN FINGERPRINT for project [^:]+: ([0-9a-f]{16})/.exec(script(['--project', 'demo-never-opened']).stdout)[1];
   const cases = [
     [['--exectue', '--project', 'demo-never-opened'], 2, /Unknown argument "--exectue"/],
     [['--execute'], 2, /--execute needs --project <project-id>, typed out\./],
@@ -152,7 +170,6 @@ test('the program\'s own list: --execute needs the project twice and the dry run
     [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened'], 2, /--execute needs --plan <fingerprint>/],
     [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', '0000000000000000'], 1, /--plan does not match what would be written now: the district, its profile or the aliases changed since the dry run/],
     [['--execute', '--project', 'demo-never-opened', '--confirm-project', 'demo-never-opened', '--plan', plan, '--alias', 'added-later'], 1, /--plan does not match/],
-    [['--project', 'demo-never-opened'], 2, /--project means nothing without --execute/],
     [['--plan', plan, '--confirm-project', 'x'], 2, /--confirm-project, --plan mean nothing without --execute/],
     [['--district', 'a', '--district', 'b'], 2, /--district was given twice/],
   ];

@@ -82,3 +82,19 @@ test('each writing tool keeps what it writes private before it writes, and the i
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '--no-index', '-q', `some-run/${name}`], { cwd: repoRoot, stdio: 'ignore' }), name);
   }
 });
+
+test('the roster report never writes over an existing file, and --count-all checks its environment before it opens anything (finding 13)', () => {
+  const existing = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'roster-out-')), 'report.json');
+  fs.writeFileSync(existing, 'kept');
+  const roster = spawnSync(process.execPath, ['scripts/report-roster-file.mjs', '--folder', 'no-such-folder', '--out', existing], { cwd: repoRoot, encoding: 'utf8', env });
+  assert.equal(roster.status, 2);
+  assert.match(roster.stderr, /already exists: the report is written to a new file, never over another/);
+  assert.equal(fs.readFileSync(existing, 'utf8'), 'kept');
+  assert.match(fs.readFileSync(path.join(repoRoot, 'scripts/report-roster-file.mjs'), 'utf8'), /writeFileSync\(out, [^\n]*\{ flag: 'wx' \}\)/, 'and the write itself is wx');
+  fs.rmSync(path.dirname(existing), { recursive: true, force: true });
+  const countAll = spawnSync(process.execPath, ['scripts/backfill-district.mjs', '--count-all', '--project', 'mathmaster-live', '--district', 'd', '--out', path.join(os.tmpdir(), 'count-all-never-written.json')],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...env, MATHMASTER_BACKFILL_EMULATOR_STAMPING: 'on' } });
+  assert.equal(countAll.status, 2, countAll.stdout + countAll.stderr);
+  assert.match(countAll.stderr, /works only against the Firestore emulator with a demo- project/);
+  assert.doesNotMatch(countAll.stdout + countAll.stderr, /^Backend: /m, 'nothing was opened');
+});

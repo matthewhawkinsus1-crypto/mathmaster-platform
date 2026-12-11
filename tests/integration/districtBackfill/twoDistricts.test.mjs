@@ -41,7 +41,7 @@ test.after(() => fs.rmSync(workDirectory, { recursive: true, force: true }));
 let made = 0;
 const backfill = (district) => {
   const out = path.join(workDirectory, `run-${made += 1}`);
-  const result = spawnSync(process.execPath, ['scripts/backfill-district.mjs', '--execute', '--project', PROJECT, '--district', district, '--collection', 'classes',
+  const result = spawnSync(process.execPath, ['scripts/backfill-district.mjs', '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', district, '--collection', 'classes',
     '--operator', 'Test Operator', '--out', out, '--i-understand-this-writes', '--batch-size', '2', '--pause-ms', '0'],
   { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, FIRESTORE_EMULATOR_HOST: HOST, [EMULATOR_STAMPING_VARIABLE]: 'on' } });
   const file = path.join(out, BACKFILL_REPORT_FILE);

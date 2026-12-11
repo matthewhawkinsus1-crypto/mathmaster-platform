@@ -53,10 +53,11 @@ export const districtRecordWrites = (profile, options = {}) => {
  * characters over the exact documents the dry run printed (the record, with
  * its id and aliases, and its settings). The write is made only with this
  * typed back, so what is written is what was read (operator tools safety
- * audit, finding 8).
+ * audit, finding 8), and the project, so a dry run for one project is never
+ * the plan for another (finding 12).
  */
-export const recordPlanFingerprint = (writes) => createHash('sha256')
-  .update(JSON.stringify({ writes: writes.map((write) => ({ path: write.path, data: write.data })) }))
+export const recordPlanFingerprint = (writes, project = '') => createHash('sha256')
+  .update(JSON.stringify({ project, writes: writes.map((write) => ({ path: write.path, data: write.data })) }))
   .digest('hex')
   .slice(0, 16);
 

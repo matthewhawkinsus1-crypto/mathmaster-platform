@@ -56,7 +56,7 @@ const fingerprintOf = (run) => {
   return found[1];
 };
 const markArgs = (extra = []) => ['--project', PROJECT, '--district', LEAVING, '--ended-at', ENDED_ON, ...extra];
-const writes = (fingerprint, out) => ['--execute', '--plan', fingerprint, '--operator', 'Test Operator', '--out', out, '--i-understand-this-writes'];
+const writes = (fingerprint, out) => ['--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Test Operator', '--out', out, '--i-understand-this-writes'];
 
 /** Every document in the database, as { path: data }. */
 const everything = async () => {

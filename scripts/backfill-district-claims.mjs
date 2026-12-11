@@ -23,7 +23,7 @@ import { CLAIMS_COUNTERS, CLAIMS_REPORT_TEXT_FILE, DistrictClaimsRefused, backfi
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--i-understand-this-writes', '--resume'],
-  values: ['--project', '--district', '--operator', '--out', '--page-size', '--pause-ms'],
+  values: ['--project', '--confirm-project', '--district', '--operator', '--out', '--page-size', '--pause-ms'],
 });
 const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
@@ -41,6 +41,7 @@ const pageSize = wholeNumber('--page-size');
 const pauseMs = wholeNumber('--pause-ms');
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (execute) {
+  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--district']) problems.push('--execute needs --district <id>, typed out.');
   if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
   if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the journal and the report.');

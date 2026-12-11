@@ -125,7 +125,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     problems: completeness ? completenessProblems(completeness, { district, project, now: at }) : [],
     minutesOld: minutesOld(report.countedAt, at),
   };
-  const plan = await readSettingsCopyPlan({ db, district });
+  const plan = await readSettingsCopyPlan({ db, district, project });
   const accounts = {
     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),

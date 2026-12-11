@@ -137,7 +137,8 @@ export const readDistrictProfileFile = (text, { builtIn = inProgramList } = {}) 
 };
 
 /** The dry run's plan: the file's contents and the record's options. A change to either after the dry run is refused. */
-export const profileFilePlanFingerprint = ({ fileFingerprint, options = {} }) => createHash('sha256')
-  .update(JSON.stringify({ file: fileFingerprint, aliases: [...(options.aliases ?? [])] }))
+export const profileFilePlanFingerprint = ({ fileFingerprint, options = {}, project = '' }) => createHash('sha256')
+  // The project is in it (operator tools safety audit, finding 12): a dry run for one project is never the plan for another.
+  .update(JSON.stringify({ project, file: fileFingerprint, aliases: [...(options.aliases ?? [])] }))
   .digest('hex')
   .slice(0, 16);

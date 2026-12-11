@@ -214,10 +214,10 @@ test('the script prints the current district\'s record and says it wrote nothing
   const run = (...args) => execFileSync(process.execPath, ['scripts/write-district-record.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const printed = run();
   assert.match(printed, /Dry run: nothing was read or written/);
-  const result = JSON.parse(printed.slice(0, printed.indexOf('\nPLAN FINGERPRINT')));
+  const result = JSON.parse(printed.slice(0, printed.indexOf('\nDry run')));
   assert.deepEqual([result.executed, result.outcome], [false, 'dry-run']);
   assert.deepEqual(result.writes, copy(districtRecordWrites(current)));
-  assert.deepEqual(JSON.parse(run('--alias', 'first', '--alias', 'second').split('\nPLAN FINGERPRINT')[0]).writes[0].data.aliases, ['first', 'second']);
+  assert.deepEqual(JSON.parse(run('--alias', 'first', '--alias', 'second').split('\nDry run')[0]).writes[0].data.aliases, ['first', 'second']);
   assert.throws(() => run('--execute'), /--execute needs --project/);
   assert.throws(() => run('--district', 'no-such-district'), /No district profile for "no-such-district"/);
 });

@@ -36,7 +36,7 @@
  * owner's go-ahead, and a profile that names `roster-file` for that district.
  */
 
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { districtConnector } from '../functions/shared/districtConnectorCatalog.mjs';
@@ -157,7 +157,8 @@ const main = async () => {
   const folder = valueOf('--folder');
   // Findings 10 and 11: --out names students; private, and never inside the repository.
   keepOutputPrivate();
-  const outProblem = outsideRepositoryProblem(valueOf('--out'));
+  const outProblem = outsideRepositoryProblem(valueOf('--out'))
+    || (valueOf('--out') && existsSync(valueOf('--out')) ? `--out ${valueOf('--out')} already exists: the report is written to a new file, never over another (finding 13).` : '');
   if (outProblem) {
     console.error(outProblem);
     process.exit(2);
@@ -183,7 +184,7 @@ const main = async () => {
   Object.entries(result.tally).forEach(([collection, counts]) => console.log(`${collection}: ${counts.same} the district's, ${counts.unstamped} not yet stamped, ${counts.other} another district's (left out).`));
   const out = valueOf('--out');
   if (out) {
-    writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx' }); // never over an existing file (finding 13)
     console.log(`\nThe whole report, which names students, is in ${out}. Keep it off shared drives and delete it when it has been read.`);
   }
   console.log('\nNothing was written to the database.');

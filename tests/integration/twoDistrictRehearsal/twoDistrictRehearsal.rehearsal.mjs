@@ -119,7 +119,7 @@ const tool = (script, args, env = {}) => spawnSync(process.execPath, [script, ..
 const backfill = (collection, { stamping = true, district = A } = {}) => {
   const out = newOut(`backfill-${collection}`);
   const run = tool('scripts/backfill-district.mjs', [
-    '--execute', '--project', PROJECT, '--district', district, '--collection', collection, '--operator', 'Rehearsal Operator',
+    '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', district, '--collection', collection, '--operator', 'Rehearsal Operator',
     '--out', out, '--i-understand-this-writes', '--batch-size', '50', '--pause-ms', '0',
   ], stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {});
   const reportFile = path.join(out, BACKFILL_REPORT_FILE);
@@ -128,7 +128,7 @@ const backfill = (collection, { stamping = true, district = A } = {}) => {
 const claimsBackfill = ({ execute = true } = {}) => {
   const out = newOut('claims');
   const args = execute
-    ? ['--execute', '--project', PROJECT, '--district', A, '--operator', 'Rehearsal Operator', '--out', out, '--i-understand-this-writes', '--pause-ms', '0']
+    ? ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--operator', 'Rehearsal Operator', '--out', out, '--i-understand-this-writes', '--pause-ms', '0']
     : ['--project', PROJECT, '--district', A];
   const run = tool('scripts/backfill-district-claims.mjs', args, { [EMULATOR_CLAIMS_VARIABLE]: 'on' });
   const reportFile = path.join(out, CLAIMS_REPORT_FILE);
@@ -284,13 +284,13 @@ test('1. today: one district, no district field anywhere; a teacher and a studen
 /* ---- 2. forward: the runbooks' steps, in order --------------------------- */
 
 test('2a. runbook step 12: the district\'s record, dry run then --execute with the real script; a second run is "unchanged"; nothing a teacher sees moves', async () => {
-  const dry = tool('scripts/write-district-record.mjs', []);
+  const dry = tool('scripts/write-district-record.mjs', ['--project', PROJECT]);
   assert.equal(dry.status, 0, dry.stderr);
   const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nPLAN FINGERPRINT')));
   assert.deepEqual(printed.writes.map((write) => write.path), [`districts/${A}`, `districts/${A}/settings/policy`]);
   assert.deepEqual([printed.writes[0].data.status, printed.writes[0].data.retention.purgeAfterEndDays, printed.writes[0].data.staffAccess.mode], ['active', 30, 'audited']);
   assert.equal(await data(`districts/${A}`), null, 'the dry run wrote nothing');
-  const plan = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  const plan = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
   // Audit finding 8: a mistyped --execute is refused (never a quiet dry run), and --execute needs the project twice and the plan.
   const mistyped = tool('scripts/write-district-record.mjs', ['--exectue', '--project', PROJECT]);
   assert.equal(mistyped.status, 2, mistyped.stdout);
@@ -465,9 +465,9 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const profileFile = path.join(newOut('profile-b'), 'profile.json');
   fs.mkdirSync(path.dirname(profileFile), { recursive: true });
   fs.writeFileSync(profileFile, JSON.stringify({ id: B, name: recordOfB().name, shortName: recordOfB().shortName, state: recordOfB().state }, null, 2));
-  const dry = tool('scripts/write-district-record.mjs', ['--profile', profileFile]);
+  const dry = tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--project', PROJECT]);
   assert.equal(dry.status, 0, dry.stderr);
-  const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dry.stdout)[1];
+  const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
   assert.match(dry.stdout, /INERT[\s\S]*knownDistrictsFromRecords/);
   const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint, ...extra]);
 
@@ -485,7 +485,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
     assert.match(notYet.stderr, /Records without a district remain/);
     for (const collection of left) {
       const out = newOut(`backfill-${collection}`);
-      const run = tool('scripts/backfill-district.mjs', ['--execute', '--project', PROJECT, '--district', A, '--collection', collection, '--operator', 'Rehearsal Operator',
+      const run = tool('scripts/backfill-district.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--collection', collection, '--operator', 'Rehearsal Operator',
         '--out', out, '--i-understand-this-writes', '--browser-carries-district', '--batch-size', '50', '--pause-ms', '0'], { [EMULATOR_STAMPING_VARIABLE]: 'on' });
       assert.equal(run.status, 0, `${collection}\n${run.stdout}\n${run.stderr}`);
     }
@@ -721,7 +721,7 @@ const markEnded = () => {
   assert.equal(dryMark.status, 0, dryMark.stderr);
   const fingerprint = /PLAN FINGERPRINT: ([0-9a-f]{16})/.exec(dryMark.stdout)[1];
   const mark = tool('scripts/mark-district-ended.mjs', ['--project', PROJECT, '--district', B, '--ended-at', endedAt,
-    '--execute', '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
+    '--execute', '--confirm-project', PROJECT, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('end-mark-b'), '--i-understand-this-writes']);
   assert.equal(mark.status, 0, `${mark.stdout}\n${mark.stderr}`);
 };
 const exportB = () => {

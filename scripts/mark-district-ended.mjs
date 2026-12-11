@@ -25,7 +25,7 @@ import { DistrictEndMarkRefused, WrittenButReceiptFailed, applyPlan, planEnd, pl
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--undo', '--i-understand-this-writes'],
-  values: ['--project', '--district', '--ended-at', '--receipt', '--plan', '--operator', '--out'],
+  values: ['--project', '--confirm-project', '--district', '--ended-at', '--receipt', '--plan', '--operator', '--out'],
 });
 const execute = args.flags.has('--execute');
 const undo = args.flags.has('--undo');
@@ -42,6 +42,7 @@ if (undo && args.values['--ended-at']) problems.push('--undo takes no --ended-at
 if (!undo && !args.values['--ended-at']) problems.push('--ended-at <YYYY-MM-DD> is needed: the day the contract ended.');
 if (!undo && args.values['--receipt']) problems.push('--receipt means nothing without --undo.');
 if (execute) {
+  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
   if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
   if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the receipt.');

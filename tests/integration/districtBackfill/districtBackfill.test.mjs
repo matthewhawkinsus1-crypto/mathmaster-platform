@@ -77,7 +77,7 @@ const everything = async () => {
   return found;
 };
 const backfill = (collection, out) => spawnSync(process.execPath, ['scripts/backfill-district.mjs',
-  '--execute', '--project', PROJECT, '--district', DISTRICT, '--collection', collection, '--operator', 'Test Operator', '--out', out,
+  '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--collection', collection, '--operator', 'Test Operator', '--out', out,
   '--i-understand-this-writes', '--batch-size', '4', '--pause-ms', '0',
 ], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, FIRESTORE_EMULATOR_HOST: HOST, [EMULATOR_STAMPING_VARIABLE]: 'on' } });
 const reportOf = (out) => JSON.parse(fs.readFileSync(path.join(out, BACKFILL_REPORT_FILE), 'utf8'));
