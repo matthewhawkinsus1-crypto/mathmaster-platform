@@ -5,6 +5,7 @@
 **What it compares:** `origin/main` against the spine `claude/district-platform-phase2` at `6abb336d` (this lane at the same commit). Later spine heads are re-checked the same way when the lead sends them, with `npm run ledger:switches`.
 **Re-checked:** spine `63a8a01b` (2026-12-11): the request wrapper around Test Cycle is taken out like every other, so it adds no hunk; two new files changed (`districtStamp.js`, `districtTenancy.mjs`: the stored-record check behind `stampNewWrites`), both still (b). Counts unchanged.
 **Re-checked:** round verify/merge-28 (2026-12-11), merged onto this lane in the lead's order: spine `bf3363e29`, `04ad5ad1` (accessibility A, B, C), export-purge `4560cee56`, two-district rehearsal `ecc0b5096`, rostering designs `7b1274409`, rules matrix `ed77899cd`, report-a-question design `2d00488ee`. 19 new hunks, 3 rewritten: nine (a) graph numbers (decision 50), two (d) the closed-week fix (decision 38), eight (b) the outside-ids store (loaded by nothing, its switch off) and the stamp being handed the record it stores. A new switch, `OUTSIDE_ID_SWITCHES.lookup`, off. None unexplained.
+**Re-checked:** round verify/merge-29 (2026-12-11), merged onto this lane after the spine `8dc7e47e4`, in the lead's order: two-district rehearsal `d08ad021` (piece 5, districts known from their records; gap 12, `refuseInactiveDistrict` moved into `DISTRICT_TENANCY`), export-purge `dba19fdf7` (tests and one CI step), rostering designs `a37704605` (documents and a test). Five whole new files rewritten, all still (b); counts unchanged. `DISTRICT_RECORD_SWITCHES` is gone: its one switch is now `DISTRICT_TENANCY.refuseInactiveDistrict`, still off. None unexplained.
 **Held by:** `tests/platform/switchLedger.test.mjs`, which fails when a switch appears in the code without a row in "The switches" below, when a row says the wrong state, or when a row names a switch the code no longer has.
 
 ## The question
@@ -97,10 +98,10 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_TENANCY.issueDistrictClaim` | same | off | put `district` on the claims every sign-in path writes | `districtSignInClaims.test.mjs`: off, the claims are exactly those given |
 | `DISTRICT_TENANCY.claimRequired` | same | off | refuse a caller whose sign-in carries no district | `districtRequestDistrict.test.mjs`, `districtSignInClaims.test.mjs` |
 | `DISTRICT_TENANCY.requestDistrictFromAccount` | same | off | read a caller's district from their own staff or roster record | `districtRequestDistrict.test.mjs`, `studentSignInDistrict.test.mjs`: off, the same calls as before |
-| `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active | `districtRequestDistrict.test.mjs`: off, only the checked-in list |
+| `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active, with the profile built from its record | `districtRequestDistrict.test.mjs`, `districtKnownFromRecords.test.mjs` ("OFF: the wrappers do not load the records reader at all"): off, only the checked-in list |
 | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
 | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | off | write a settings document to the district's copy and the shared one | same |
-| `DISTRICT_RECORD_SWITCHES.refuseInactiveDistrict` | `functions/lib/districtRecords.js` | off | refuse a sign-in to a district that is not active | `districtRecords.test.mjs` ("OFF AND LOADED BY NOTHING") |
+| `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
 | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
@@ -123,16 +124,16 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `firestore.rules` | `districts/<built-in function id>` with `settings` and `status` beneath: no browser reads or writes | (c) | A new collection, closed: `tests/rules/districtRecordRules.test.mjs` |
 | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
 | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
-| `package.json` | scripts only (the district emulator suites, the outside-ids emulator suite, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+| `package.json` | scripts only (the district emulator suites, the outside-ids and two-district jobs emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
 | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
 | root `package-lock.json` | none | | |
-| `.github/workflows/full-platform-suite.yml` | eleven district emulator suites added as steps (the outside-ids suite in round 28) | (c) | `integrationSuiteCoverage.test.mjs`, `ciWorkflow.test.mjs` |
+| `.github/workflows/full-platform-suite.yml` | twelve district emulator suites added as steps (the outside-ids suite in round 28, the two-district jobs suite in round 29) | (c) | `integrationSuiteCoverage.test.mjs`, `ciWorkflow.test.mjs` |
 | `.github/workflows/dependency-advisories-nightly.yml` (new), `nightly-failure-issue.yml` (one line) | the nightly dependency check | (c) | `dependencyAdvisories.test.mjs`, `nightlyFailureIssueWorkflow.test.mjs` |
 | `.github/workflows/accessibility-certification.yml`, `theme-certification.yml` | the new teacher view's screens and a target-size check added to the certifications | (c) | `accessibilityCertificationContract.test.mjs`, `ciWorkflow.test.mjs` |
 
 ## What a deploy of this branch changes besides code
 
-With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
+With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) and round 29 (`28432ee1`: functions manifest identical for both codebases; no deployed config changed) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
 
 | What | Changes? | Evidence | By hand on merge day? |
 | --- | --- | --- | --- |
@@ -153,9 +154,9 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 ## How the hunks were counted
 
-- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28.
+- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29.
 - **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
-- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28.
+- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29.
 - **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in `docs/plans/switch-ledger-classes.json` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--table` prints the "Per file" table below; `--write-pending` adds the hunks without a box to the record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone. `switchLedger.test.mjs` holds the record and this document to the same counts.
 - **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
 
@@ -1122,3 +1123,17 @@ The hunks that are new or rewritten since the rows above, at `68d3037c` (the rou
 | src/tools/shared/CoordinatePlane.jsx | +1094,14 | a | decision 50 (A) | the axes' numbers drawn after the curves, with an edge in the board's colour |
 
 Counts for this round: a 9, b 8, d 2, e 0 (19 hunks; 3 earlier rows rewritten: a (b) at accountsFunctions 1201, a (b) at classroom 233, a (d) at mathPathFunctions 1702).
+
+### Round 29 (verify/merge-29)
+
+At `28432ee1`. Each is a whole new file (a new file is one hunk, so any change to it is a new hunk); each replaces that file's earlier row, (b) before and after. What each switch does off is held by the test named.
+
+| File | head lines | Box | Evidence | What changed in this round |
+| --- | --- | --- | --- | --- |
+| functions/shared/districtTenancy.mjs | +1,399 (added) | b | `refuseInactiveDistrict` and `knownDistrictsFromRecords` off; `districtKnownFromRecords.test.mjs` | `refuseInactiveDistrict` moved in; profiles from district records consulted only when `knownDistrictsFromRecords` is on, otherwise the same error as before |
+| functions/lib/districtRequest.js | +1,384 (added) | b | same | the inactive-district refusal and the refresh of districts known from records, each only when its switch is on; the records reader is not loaded off |
+| functions/lib/districtClaims.js | +1,38 (added) | b | `refuseInactiveDistrict` off | the inactive-district refusal at sign-in, only when on |
+| functions/lib/districtSignIn.js | +1,20 (added) | b | same | re-exports `refuseInactiveSignIn`, which returns at once while off |
+| functions/lib/districtRecords.js | +1,214 (added) | b | loaded only behind the two switches above; `districtRecords.test.mjs` | `DISTRICT_RECORD_SWITCHES` removed; `activeDistrictProfiles` added |
+
+Counts for this round: 5 rewritten, b before and after, e 0. 628 hunks in all, as at round 28.

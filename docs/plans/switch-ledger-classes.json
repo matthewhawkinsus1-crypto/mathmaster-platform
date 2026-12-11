@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "68d3037c",
+ "head": "28432ee1",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -998,10 +998,10 @@
   ],
   "functions/lib/districtClaims.js": [
    {
-    "key": "c8706eebf9cab382",
-    "at": "+1,32 (added)",
+    "key": "ab0cad2a0208412b",
+    "at": "+1,38 (added)",
     "box": "b",
-    "what": "CommonJS wrapper for signInClaims"
+    "what": "CommonJS wrapper for signInClaims; round 29: refuses an inactive district at sign-in only when DISTRICT_TENANCY.refuseInactiveDistrict is on (off)"
    }
   ],
   "functions/lib/districtGuard.js": [
@@ -1014,26 +1014,26 @@
   ],
   "functions/lib/districtRecords.js": [
    {
-    "key": "0048536e4edabd9d",
-    "at": "+1,190 (added)",
+    "key": "497c2acb156d9d13",
+    "at": "+1,214 (added)",
     "box": "b",
-    "what": "server reader of district records"
+    "what": "server reader of district records, loaded only from paths behind refuseInactiveDistrict / knownDistrictsFromRecords (both off); round 29: DISTRICT_RECORD_SWITCHES removed (the switch moved into DISTRICT_TENANCY), activeDistrictProfiles added; districtRecords.test.mjs"
    }
   ],
   "functions/lib/districtRequest.js": [
    {
-    "key": "40808f11510a9073",
-    "at": "+1,279 (added)",
+    "key": "58452b6f309fec06",
+    "at": "+1,384 (added)",
     "box": "b",
-    "what": "the request wrapper: whose district a callable, trigger or job runs for"
+    "what": "the request wrapper; round 29: the inactive-district refusal and the refresh of districts known from records, each only when its DISTRICT_TENANCY switch is on (both off); districtKnownFromRecords.test.mjs"
    }
   ],
   "functions/lib/districtSignIn.js": [
    {
-    "key": "d406a1ed8c8c5a75",
-    "at": "+1,18 (added)",
+    "key": "cd5fa80a65fbb5de",
+    "at": "+1,20 (added)",
     "box": "b",
-    "what": "re-exports requestDistrictFromAccountOn / settleRequestDistrictFromRecord"
+    "what": "re-exports requestDistrictFromAccountOn / settleRequestDistrictFromRecord; round 29: also refuseInactiveSignIn (returns at once while refuseInactiveDistrict is off)"
    }
   ],
   "functions/lib/districtStamp.js": [
@@ -2158,10 +2158,10 @@
   ],
   "functions/shared/districtTenancy.mjs": [
    {
-    "key": "be046db028ef6851",
-    "at": "+1,357 (added)",
+    "key": "1e683250d0e44a50",
+    "at": "+1,399 (added)",
     "box": "b",
-    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored } and refuses a stored record of another district, after the stampNewWrites check (OFF: returns the record)"
+    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored }; round 29: refuseInactiveDistrict moved in (off), profiles from district records used only when knownDistrictsFromRecords is on (off), else the same error as before"
    }
   ],
   "functions/shared/familyOutreachDistrict.mjs": [
