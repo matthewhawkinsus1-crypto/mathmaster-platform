@@ -264,6 +264,46 @@ Continued by a successor session (2026-12-10).
     - No clock fakes in emulator suites (item 26 and its guard).
     - No test that skips itself by the time of day. `dolExtraTimeServer`'s four tests still do, pending the lead's choice of a fix (item 27).
 
+30. **`gradingFunctions.js` under the wrapper** (41 callables, the section-close trigger `expediteCheckpointsOnSectionClose`, and the two jobs `finalizeStudentResponseCheckpoints` and `publishTeamsSyncTargetsOnSchedule`; the lead's go of 2026-12-11, 09:20 UTC).
+
+    **Before wrapping.**
+    - Stop conditions checked first: none tripped. No `onRequest`, no two-argument handler, nothing reads `rawRequest` or `acceptsStreaming`, and no function here calls another one of them.
+    - The swallows were looked for first, in a scratch worktree with the module wrapped, over the whole suite. One finding: `longGameOnPasses.test.mjs` cut two callables out of the module by text that the wrapper changes. It now takes each one whole with `topLevelDeclaration` (its own commit, before the wrap). After the wrap the check finds nothing.
+    - Taking the wrapper out gives back the module byte for byte.
+    - In total, 264 of 267 functions are wrapped: every callable (242), every trigger (8) and every job (14). Only the three plain HTTPS endpoints are left; they have no `auth` and need a wrapper of their own.
+
+    **The proof**, in `tests/platform/districtWrappedGrading.test.mjs`. It starts from district A's world in the callable-isolation suite, mapped onto this proof's callers (A's teacher is the proof's teacher, and A's district the current one). Each callable gets the input the isolation suite drives it with, and no input. What a callable needs made first is made by the platform's own callable, as there.
+
+    **What it shows.**
+    - All 41 callables behave identically for the nine callers, Ada, and Ada with an unknown district. Every grade, score and released result is included: each run's whole database is compared. Their tables are pinned.
+    - **The trigger:** when the Warm-Up closes with an answer outstanding, it moves that answer's finalize time to now and logs it, as the current district. A stamp-only write, as the backfill makes, runs as the district it stamps (the record after the write, else before) and changes nothing.
+    - **The jobs:**
+      - The finalizer finalizes an answer that is due, and with nothing due writes nothing.
+      - The TEAMS publisher writes the class's targets, and with no class linked writes nothing.
+      - For both, the database's own error passes through.
+    - **Every writer reaches a write.** Eight did not in the cases above, so each is driven to its write, from states the platform made. These are its own callables and what the browser writes, built by the browser's own code: the workspace draft merge, the activity recorder and the Recovery panel's next Practice item. The eight:
+      - the teacher saves her family-message settings;
+      - she sweeps an answer that is due;
+      - the extension's sync step runs for real;
+      - Ada asks for her lesson grade to be sent, once the teacher has published a target and reviewed the matches;
+      - the teacher approves the 504 correction she previewed;
+      - Ada's classwork is reconciled: answered on Wednesday, eleven minutes of work recorded;
+      - the teacher recovers Ada's saved, unsubmitted answer, using the preview's token;
+      - Ada gives up a Recovery Practice item, once the teacher has upgraded the lesson's Recovery content and taught its Warm-Up.
+    - **The ten readers are pinned with reasons.**
+    - **Mutations, each red:**
+      - a callable, the job, or the trigger under another name;
+      - a callable left unwrapped;
+      - the wrapper not flagging an unknown district;
+      - the record district read before-first;
+      - reconcile made not to write;
+      - the student's send made not to write;
+      - a classwork score one higher only when wrapped.
+
+    **Four new exceptions to the role-refusal rule (item 28), FINDINGS for the lead, input first:** `resolveStudentPersistenceHold`, `sweepStudentResponseCheckpoints`, `getStudentPersistenceRecoveryReport` and `applyWorkspaceDraftRecovery`. Each refuses an empty input as `invalid-argument` before it asks who is calling. A caller with no sign-in learns only that the input is wanted; nothing is read first. Their tables show it as `I` across all eleven callers.
+
+    **Corrected in the proof:** the input for `requestMyTeamsSend` named the item `itemKey`. The callable reads `key`, so that input only ever reached "not found". It now names `key`. Its table is unchanged, because there is still no published target in that world.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
