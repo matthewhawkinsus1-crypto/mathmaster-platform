@@ -410,6 +410,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   masteryEvidenceApplications: generic(SERVER_ONLY),
   modelingLabSubmissions: generic(SERVER_ONLY),
   oauthStates: generic(SERVER_ONLY),
+  outsideIds: generic(SERVER_ONLY),
   pathSessions: generic(SERVER_ONLY),
   pathSubmissions: generic(SERVER_ONLY),
   secureTestManifests: generic(SERVER_ONLY),

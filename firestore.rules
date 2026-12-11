@@ -2622,6 +2622,15 @@ service cloud.firestore {
       match /settings/{settingId} { allow read, write: if false; }
       match /status/{statusId} { allow read, write: if false; }
     }
+    // The outside-ids lookup (docs/plans/2026-12-10-outside-ids-lookup-design.md,
+    // O6): which MathMaster record an id issued by another system (a student
+    // information system, a sign-in provider) means, keyed by a fingerprint of
+    // the district, the system, the kind and the id. It holds every student's id
+    // in the district's own system, so it is the server's alone: the store
+    // (functions/lib/outsideIdStore.js) is its only reader and writer, and a
+    // screen that shows a link asks a callable. Emulator cases:
+    // tests/rules/outsideIdsRules.test.mjs.
+    match /outsideIds/{key} { allow read, write: if false; }
     // Full-audit actor metadata, question history and platform defect reports
     // are callable-only. /assignments is student-readable and must never carry
     // this private maintenance evidence.

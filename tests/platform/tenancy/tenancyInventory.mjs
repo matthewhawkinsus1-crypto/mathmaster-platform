@@ -53,7 +53,7 @@ export const TENANCY_SCOPES = Object.freeze({
 
 /** Collection path (`name` or `parent/name`) -> scope. */
 export const TENANCY_COLLECTIONS = Object.freeze({
-  // district (141)
+  // district (142)
   activePathLocks: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
@@ -153,6 +153,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   modelingLabDefinitions: 'district', // Q3, as examQuestionBank
   modelingLabSubmissions: 'district',
   oauthStates: 'district',
+  outsideIds: 'district',
   parentContactLogs: 'district',
   pathHistory: 'district',
   pathSessions: 'district',
