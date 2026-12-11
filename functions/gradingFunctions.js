@@ -9,6 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -4131,6 +4132,8 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
     db,
     logger,
     publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy }),
+    // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+    walkDistrict: await jobWalkDistrict(),
   });
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
