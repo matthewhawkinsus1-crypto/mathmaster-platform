@@ -30,8 +30,9 @@
  *   - is made only to a record of ours that exists and carries the same
  *     district, read in the same transaction. Today that is a student
  *     (grades/{id}), a teacher (teacherDirectory/{email}: design Q4, an
- *     email as a target only) or a class (classes/{id}); every other kind
- *     is refused until its record exists. A record that carries NO district
+ *     email as a target only), a class (classes/{id}) or, while school
+ *     records are on, a school (schools/{id}); every other kind is refused
+ *     until its record exists. A record that carries NO district
  *     (every record before the backfill) is refused too, so the lookup
  *     cannot be used before the backfill is complete;
  *   - is refused when any entry is already at its key. An entry there that
@@ -49,17 +50,25 @@
 const { HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const { districtStampFor } = require("./districtStamp");
+const { schoolRecordsOn } = require("./schoolStore");
 
 const OUTSIDE_IDS_COLLECTION = "outsideIds";
 const OUTSIDE_ID_AUDIT_COLLECTION = "adminAuditLog";
 const OUTSIDE_ID_SWITCHES = Object.freeze({ lookup: false });
 
-/** Where a record of ours lives, by its kind. Only the kinds that have a record today. */
+/**
+ * Where a record of ours lives, by its kind. Only the kinds that have a
+ * record. A school (functions/lib/schoolStore.js) is one only while school
+ * records are on: off, a link to a school is refused as a kind with no
+ * record, before anything is read.
+ */
 const OUR_RECORD_PLACES = Object.freeze({
   student: "grades",
   teacher: "teacherDirectory",
   class: "classes",
+  school: "schools",
 });
+const placeOf = (kind) => (kind === "school" && !schoolRecordsOn() ? undefined : OUR_RECORD_PLACES[kind]);
 
 let switches = OUTSIDE_ID_SWITCHES;
 let pure = null;
@@ -155,7 +164,7 @@ async function linkOutsideId(db, { parts, record, linkedBy, reason = "", auth = 
   if (!record || typeof record !== "object" || !OUR_RECORD_KINDS.includes(record.kind)) {
     throw new HttpsError("invalid-argument", `record.kind must be one of: ${OUR_RECORD_KINDS.join(", ")}.`);
   }
-  const place = OUR_RECORD_PLACES[record.kind];
+  const place = placeOf(record.kind);
   if (!place) throw new HttpsError("failed-precondition", `No record of ours of kind ${record.kind} exists yet.`);
   if (typeof record.id !== "string" || !record.id || record.id.includes("/")) {
     throw new HttpsError("invalid-argument", "record.id must name one record of ours.");
