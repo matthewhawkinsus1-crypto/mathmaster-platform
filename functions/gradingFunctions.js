@@ -8,6 +8,7 @@ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestor
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -103,7 +104,7 @@ const {
 } = require("./functionsCommon");
 
 // Explicit, audited correction workflow. Ordinary support-profile saves never call it.
-exports.reviewRetroactiveAccommodation = onCall(async (request) => {
+exports.reviewRetroactiveAccommodation = onCall(withCallerDistrict("reviewRetroactiveAccommodation", async (request) => {
   const { createRetroactiveAccommodationService } = require("./lib/retroactiveAccommodation");
   return createRetroactiveAccommodationService({
     db: getFirestore(), FieldPath, FieldValue, HttpsError,
@@ -111,7 +112,7 @@ exports.reviewRetroactiveAccommodation = onCall(async (request) => {
     // the same one combineStudentAccounts compares two accounts with.
     gradeFor: serverAssignmentTrackerGrade,
   })(request);
-});
+}));
 
 /*
  * DEADLINE AUTO-SUBMIT.
@@ -415,7 +416,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
     // explicitly keep scheduled work private just like the other schedulers.
     invoker: "private",
   },
-  async () => {
+  withEachDistrict("finalizeStudentResponseCheckpoints", undefined, async () => {
     const db = getFirestore();
     const now = Date.now();
     const due = await db.collection(CHECKPOINT_COLLECTION)
@@ -465,7 +466,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       }
     }
     logger.info("Deadline response checkpoint batch complete", { examined: due.size + unhinted.size, unhinted: unhinted.size, ...outcomes });
-  },
+  }),
 );
 
 /*
@@ -502,7 +503,7 @@ const closedSectionKeys = (assignment = {}) => {
 
 exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
   "assignments/{assignmentId}",
-  async (event) => {
+  withRecordDistrict("expediteCheckpointsOnSectionClose", async (event) => {
     const before = event.data?.before?.exists ? event.data.before.data() : null;
     const after = event.data?.after?.exists ? event.data.after.data() : null;
     if (!after) return;
@@ -539,7 +540,7 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
         assignmentId, classId: entry.classId, activityRole: entry.activityRole, count: outstanding.size,
       });
     }
-  },
+  }),
 );
 
 let submissionIngestionModule = null;
@@ -1046,7 +1047,7 @@ async function recordOneQuestionProgress({ db, studentId, envelope }) {
 // about 3 seconds).
 const INGESTION_CALL_BUDGET_MS = 40_000;
 
-exports.ingestStudentSubmissions = onCall(async (request) => {
+exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmissions", async (request) => {
   const { studentId } = requireStudent(request);
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
@@ -1140,7 +1141,7 @@ exports.ingestStudentSubmissions = onCall(async (request) => {
     }
   }
   return { receipts, ingestedAt: now };
-});
+}));
 
 /*
  * PRACTICE-BASED RECOVERY — THE ONLY WRITER OF A STUDENT'S RECOVERY RECORD.
@@ -1205,7 +1206,7 @@ function serverSectionVariantMode(assignment = {}, role = "") {
   return ["shared", "personalized", "variant", "adaptive"].includes(mode) ? mode : "personalized";
 }
 
-exports.advanceSectionRecovery = onCall(async (request) => {
+exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecovery", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const section = String(request.data?.section || "").trim().toLowerCase();
@@ -1360,7 +1361,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
     logger.error("Section recovery action failed", { studentId, assignmentId, section, action, message: error?.message });
     throw new HttpsError("internal", "Recovery could not be updated. Your work is still saved; try again.");
   }
-});
+}));
 
 /*
  * A TEACHER RESOLVES A HELD PRACTICE-BASED RECOVERY.
@@ -1383,7 +1384,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
  * student. Each is appended to the record's history and written to
  * gradeOverrideAudits, and signals the Classroom triggers to re-run.
  */
-exports.resolveHeldSectionRecovery = onCall(async (request) => {
+exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSectionRecovery", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1571,7 +1572,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
     logger.error("Held Recovery resolution failed", { studentId, assignmentId, section, action, message: error?.message });
     throw new HttpsError("internal", "The Recovery could not be updated. Nothing was changed; try again.");
   }
-});
+}));
 const ASSIGNMENT_ZERO_REASONS = Object.freeze({
   cellPhoneUse: "Prohibited cellphone use",
   academicDishonesty: "Unauthorized assistance / cheating",
@@ -1586,7 +1587,7 @@ const SECTION_INTEGRITY_KEY_PREFIX = "__sectionIntegrity_";
  * rule-protected teacher override projection. Expected answers are returned
  * only when the exact delivered question is authoritative.
  */
-exports.inspectStudentResponse = onCall(async (request) => {
+exports.inspectStudentResponse = onCall(withCallerDistrict("inspectStudentResponse", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1708,7 +1709,7 @@ exports.inspectStudentResponse = onCall(async (request) => {
     gradingEvidence,
     auditHistory,
   });
-});
+}));
 
 // Review My Work (student, read-only): the caller's OWN answers beside the
 // worked solutions once the assignment is closed for them and feedback is
@@ -1718,15 +1719,15 @@ exports.inspectStudentResponse = onCall(async (request) => {
 // (reviewMyWork.js latePassChoiceBeforeSolutions): `latePassCheck` is the
 // confirm step's own decision (latePassStore.mjs spendLatePass, check: true),
 // read the way checkLatePassUse reads it. It writes nothing.
-exports.loadMyReviewWork = onCall((request) => require("./lib/reviewMyWork").loadMyReviewWorkHandler({
+exports.loadMyReviewWork = onCall(withCallerDistrict("loadMyReviewWork", (request) => require("./lib/reviewMyWork").loadMyReviewWorkHandler({
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
   latePassCheck: reviewMyWorkLatePassCheck,
-}));
+})));
 // "Practice anyway" on closed work a Late Pass could still reopen: the same
 // record, written before the no-credit copy shows answers (reviewMyWork.js).
-exports.recordClosedPractice = onCall((request) => require("./lib/reviewMyWork").recordClosedPracticeHandler({
+exports.recordClosedPractice = onCall(withCallerDistrict("recordClosedPractice", (request) => require("./lib/reviewMyWork").recordClosedPracticeHandler({
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
-}));
+})));
 async function reviewMyWorkLatePassCheck({ db, studentId, assignmentId }) {
   const facts = require("./lib/latePassFacts");
   const { store } = await facts.latePassModules();
@@ -1748,7 +1749,7 @@ async function reviewMyWorkLatePassCheck({ db, studentId, assignmentId }) {
  * what extensionReasons.mjs keeps (days marked absent, class meetings added,
  * the dates). The id is the token's, never the request's.
  */
-exports.loadMyExtensionReasons = onCall(async (request) => {
+exports.loadMyExtensionReasons = onCall(withCallerDistrict("loadMyExtensionReasons", async (request) => {
   const { studentId } = requireStudent(request);
   const privacy = await import("./shared/assignmentPrivacy.mjs");
   const { extensionReasonsByAssignment } = await import("./shared/extensionReasons.mjs");
@@ -1756,7 +1757,7 @@ exports.loadMyExtensionReasons = onCall(async (request) => {
     .collection(privacy.ATTENDANCE_EXTENSION_GRANTS_COLLECTION)
     .orderBy("grantedAtMs", "desc").limit(300).get();
   return { reasons: extensionReasonsByAssignment(snapshot.docs.map((entry) => entry.data() || {})) };
-});
+}));
 
 /**
  * Student Case Review (teacher, read-only): the records a case review needs
@@ -1773,7 +1774,7 @@ exports.loadMyExtensionReasons = onCall(async (request) => {
  * show: no response text, no answer key, no draft contents, no other student.
  * See docs/STUDENT_CASE_REVIEW_DESIGN.md §5.2.
  */
-exports.loadStudentCaseEvidence = onCall(async (request) => {
+exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvidence", async (request) => {
   await requireTeacher(request);
   const caseEvidence = await import("./shared/caseReviewEvidence.mjs");
   const validation = caseEvidence.validateCaseEvidenceRequest(request.data || {});
@@ -1854,14 +1855,14 @@ exports.loadStudentCaseEvidence = onCall(async (request) => {
       chunks: chunks.length,
     });
   return response;
-});
+}));
 
 /**
  * Teacher grade correction. The active override lives in the rule-protected
  * top-level teacherGradeOverridesByAssignment map, never in the client-writable
  * question record. The original automatic attempt stays untouched.
  */
-exports.overrideStudentResponseGrade = onCall(async (request) => {
+exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStudentResponseGrade", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -2121,14 +2122,14 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
   });
 
   return result;
-});
+}));
 
 /**
  * Teacher assignment-level grade action. This deliberately reuses the same
  * rule-protected teacherGradeOverridesByAssignment map as question corrections.
  * Browsers cannot forge this value; only this Admin SDK callable writes it.
  */
-exports.overrideStudentAssignmentGrade = onCall(async (request) => {
+exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStudentAssignmentGrade", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -2254,7 +2255,7 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
     }
     return { override: nextOverride, incidentId: action === "issueZero" ? incidentRef.id : null };
   });
-});
+}));
 
 /*
  * THE ONLY WAY A PER-STUDENT ATTENDANCE EXTENSION IS WRITTEN.
@@ -2284,7 +2285,7 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
  * `storeLessonNotesPdf` above for the same pattern against a different
  * nested assignment field.
  */
-exports.applyStudentAttendanceExtension = onCall(async (request) => {
+exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStudentAttendanceExtension", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
@@ -2470,7 +2471,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
-});
+}));
 
 function trustedResponseInspectionEvidence(snapshot, {
   assignmentId,
@@ -2506,7 +2507,7 @@ const DEVICE_QUEUE_COUNT_MAX = 10_000;
 // How many of a student's rows a new device's report reads to find the oldest.
 const DEVICE_REPORT_EVICTION_SCAN = 200;
 
-exports.reportStudentDeviceQueue = onCall(async (request) => {
+exports.reportStudentDeviceQueue = onCall(withCallerDistrict("reportStudentDeviceQueue", async (request) => {
   const { studentId } = requireStudent(request);
   const deviceId = String(request.data?.deviceId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
   if (!deviceId) throw new HttpsError("invalid-argument", "A device id is required.");
@@ -2703,7 +2704,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
     await gradeRef.update(...updates);
   }
   return { success: true, applied: true, ignored: false, reportGeneration, summarySchemaVersion };
-});
+}));
 
 /*
  * CLASSWORK COMPLETION IS DERIVED FROM CANONICAL ATTEMPTS, BY THE SERVER.
@@ -2730,7 +2731,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
  * the answer is identical to the one ingestion would have computed, and an
  * attempt still sitting in a device queue cannot contribute to it.
  */
-exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
+exports.reconcileAssignmentActivityProjection = onCall(withCallerDistrict("reconcileAssignmentActivityProjection", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "An assignmentId is required.");
@@ -2785,7 +2786,7 @@ exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
     classworkGrade,
   );
   return { reconciled: true, reason: null, completion, classworkGrade };
-});
+}));
 
 /*
  * CLOSING A PERSISTENCE INCIDENT THAT CANNOT BE RECOVERED.
@@ -2819,7 +2820,7 @@ exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
  * and reports queued grade-bearing work — that raises its own reason, which no
  * resolution suppresses, and the hard hold is active again.
  */
-exports.resolveStudentPersistenceHold = onCall(async (request) => {
+exports.resolveStudentPersistenceHold = onCall(withCallerDistrict("resolveStudentPersistenceHold", async (request) => {
   const studentId = String(request.data?.studentId || "").trim();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
@@ -2962,7 +2963,7 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
     acknowledgedWorked: worked,
     acknowledgedCanonicalAttempted: canonicalAttempted,
   };
-});
+}));
 
 /**
  * B. FINALIZE OUTSTANDING CHECKPOINTS FOR ONE ASSIGNMENT AND CLASS, NOW.
@@ -3013,7 +3014,7 @@ async function runBounded(items, limit, worker) {
   await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, take));
 }
 
-exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCallerDistrict("sweepStudentResponseCheckpoints", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
@@ -3127,7 +3128,7 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async 
         .get()).data().count
       : 0,
   };
-});
+}));
 
 const RECOVERY_REPORT_STUDENT_LIMIT = 60;
 
@@ -3395,7 +3396,7 @@ async function buildStudentRecoveryRow({
  * class. Built entirely from server-authoritative data, and carrying no
  * student's raw responses.
  */
-exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, async (request) => {
+exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, withCallerDistrict("getStudentPersistenceRecoveryReport", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
@@ -3478,7 +3479,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
     },
     students: rows.sort((left, right) => right.unaccountedForQuestions - left.unaccountedForQuestions),
   };
-});
+}));
 
 /**
  * Apply workspace-draft recovery for one assignment and class.
@@ -3496,7 +3497,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
  * Only entries the five proofs hold for are eligible; everything else stays
  * exactly where it is and keeps showing up in the report.
  */
-exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, withCallerDistrict("applyWorkspaceDraftRecovery", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   const commit = request.data?.commit === true;
@@ -3674,7 +3675,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
   }
   logger.info("Workspace draft recovery committed", { assignmentId, classId, by: email, applied: applied.length });
   return { assignmentId, classId, committed: true, proposalCount: proposals.length, applied };
-});
+}));
 
 
 
@@ -3714,7 +3715,7 @@ async function gradeTransferClassAuthority(db, request, classId) {
   return { classId: cleanClassId, email, isRootAdmin, classData: snapshot.data() || {} };
 }
 
-exports.listGradeTransferState = onCall(async (request) => {
+exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferState", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const classIds = [...new Set(
@@ -3752,12 +3753,12 @@ exports.listGradeTransferState = onCall(async (request) => {
     .filter((value) => !value.startsWith("__"))))];
 
   return { snapshots, practicePassKeys };
-});
+}));
 
 // The most rows one Grade Transfer snapshot may hold: far above a class roster.
 const GRADE_TRANSFER_MAX_ROWS = 300;
 
-exports.persistGradeTransferSnapshot = onCall(async (request) => {
+exports.persistGradeTransferSnapshot = onCall(withCallerDistrict("persistGradeTransferSnapshot", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const input = request.data?.snapshot || {};
@@ -3838,9 +3839,9 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
     transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }));
   });
   return { transferId };
-});
+}));
 
-exports.confirmGradeTransferUploaded = onCall(async (request) => {
+exports.confirmGradeTransferUploaded = onCall(withCallerDistrict("confirmGradeTransferUploaded", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const transferId = String(request.data?.transferId || "").trim();
@@ -3859,7 +3860,7 @@ exports.confirmGradeTransferUploaded = onCall(async (request) => {
     });
   }
   return { transferId, confirmed: true };
-});
+}));
 
 /*
  * Frontline TEAMS sync (route E, #612/#613). MathMaster's server holds the
@@ -3899,7 +3900,7 @@ const teamsSyncInput = (module, fn) => {
 // Firestore refuses undefined; the engine's objects are plain JSON.
 const teamsSyncPlain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
-exports.setTeamsSyncSections = onCall(async (request) => {
+exports.setTeamsSyncSections = onCall(withCallerDistrict("setTeamsSyncSections", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -3941,7 +3942,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
     }), { merge: true });
   });
   return { classId: authority.classId, sections, capabilities };
-});
+}));
 
 /**
  * Validate and store one class's published targets, replacing its set. Used
@@ -4098,7 +4099,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   };
 }
 
-exports.publishTeamsSyncTargets = onCall(async (request) => {
+exports.publishTeamsSyncTargets = onCall(withCallerDistrict("publishTeamsSyncTargets", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4107,7 +4108,7 @@ exports.publishTeamsSyncTargets = onCall(async (request) => {
     db, module, classId: authority.classId, email: authority.email, teacherOfRecord: authority.classData.teacherOfRecord,
     targetsInput: request.data?.targets, publishedBy: request.auth.uid,
   });
-});
+}));
 
 /*
  * Every linked class's TEAMS sync grades, rebuilt on the server with the
@@ -4119,7 +4120,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   schedule: "every 30 minutes from 06:00 to 22:00",
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
-}, async () => {
+}, withEachDistrict("publishTeamsSyncTargetsOnSchedule", undefined, async () => {
   if (!(await districtFeatureEnabled("gradebookSync"))) return;
   const db = getFirestore();
   const module = await loadTeamsSyncServer();
@@ -4135,7 +4136,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
     skipped: result.skipped,
     failed: result.failed,
   });
-});
+}));
 
 /*
  * The gradebook mirror's documents: one per linked TEAMS section, in a
@@ -4180,7 +4181,7 @@ function writeTeamsGradebookCopies({ transaction, module, classRef, classId, cop
  * section at the last preview or sync (teamsSyncMirror.mjs), and what the
  * teacher chose to sync.
  */
-exports.getTeamsSyncMirror = onCall(async (request) => {
+exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4228,13 +4229,13 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
       };
     }),
   };
-});
+}));
 
 /*
  * What a sync sends for this class: every lesson, or only the ones the
  * teacher checked (normalizeTeamsSelectionRequest). teamsSyncStep applies it.
  */
-exports.setTeamsSyncSelection = onCall(async (request) => {
+exports.setTeamsSyncSelection = onCall(withCallerDistrict("setTeamsSyncSelection", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4270,7 +4271,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   });
   logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
   return { classId: authority.classId, selection: module.teamsSelectionState(saved) };
-});
+}));
 
 /*
  * A MAKE-UP RULE ON A TEAMS ASSIGNMENT (functions/shared/teamsMakeupRules.mjs):
@@ -4321,16 +4322,16 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
   return { classId: authority.classId, makeups: module.teamsMakeupLinkState(saved.state), makeupRules: module.teamsMakeupRuleState(saved.state) };
 }
 
-exports.setTeamsSyncMakeupRule = onCall(async (request) => saveTeamsSyncMakeupRule(request, request.data?.rule));
+exports.setTeamsSyncMakeupRule = onCall(withCallerDistrict("setTeamsSyncMakeupRule", async (request) => saveTeamsSyncMakeupRule(request, request.data?.rule)));
 
 /*
  * The older call (Grade Export before make-up rules): one assignment as a
  * link, which changes no grade. `assignmentId: null` clears the make-up.
  */
-exports.setTeamsSyncMakeup = onCall(async (request) => {
+exports.setTeamsSyncMakeup = onCall(withCallerDistrict("setTeamsSyncMakeup", async (request) => {
   const assignmentId = request.data?.assignmentId;
   return saveTeamsSyncMakeupRule(request, assignmentId === null ? null : { options: [{ assignmentId, section: "" }], effect: "link" });
-});
+}));
 
 /*
  * How one lesson section goes to TEAMS (teamsSyncServer.mjs
@@ -4338,7 +4339,7 @@ exports.setTeamsSyncMakeup = onCall(async (request) => {
  * make-up, or not sent. The lesson must be this class's. teamsSyncStep
  * applies it from the next sync.
  */
-exports.setTeamsSyncRoute = onCall(async (request) => {
+exports.setTeamsSyncRoute = onCall(withCallerDistrict("setTeamsSyncRoute", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4362,7 +4363,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
   });
   logger.info("TEAMS sync route", { classId: authority.classId, by: authority.email, post: asked.post || "counted" });
   return { classId: authority.classId, routes: module.teamsRouteState(routes) };
-});
+}));
 
 /*
  * Daily or Test for one lesson section in TEAMS (teamsSyncServer.mjs
@@ -4371,7 +4372,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
  * class's. Stored beside the routes; the server applies it to every stored
  * target and every sync step, so a browser cannot send another category.
  */
-exports.setTeamsSyncCategory = onCall(async (request) => {
+exports.setTeamsSyncCategory = onCall(withCallerDistrict("setTeamsSyncCategory", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4392,7 +4393,7 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
   });
   logger.info("TEAMS sync category", { classId: authority.classId, by: authority.email, category: asked.category || "default" });
   return { classId: authority.classId, categories: module.teamsCategoryState(categories) };
-});
+}));
 
 /*
  * WHAT A USED PRACTICE PASS GIVES IN TEAMS, AND HOW MANY A STUDENT MAY USE
@@ -4403,7 +4404,7 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
  * applies `grade` (writeTeamsSyncTargets); nothing is sent from here. The
  * class need not be linked to TEAMS: the limit holds either way.
  */
-exports.setTeamsSyncPracticePass = onCall(async (request) => {
+exports.setTeamsSyncPracticePass = onCall(withCallerDistrict("setTeamsSyncPracticePass", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4428,9 +4429,9 @@ exports.setTeamsSyncPracticePass = onCall(async (request) => {
   });
   logger.info("TEAMS sync Practice Pass", { classId: authority.classId, by: authority.email, grade: asked.practicePassGrade || null, limit: asked.practicePassLimit ?? null });
   return { classId: authority.classId, practicePass: module.teamsPracticePassState(state) };
-});
+}));
 
-exports.teamsSyncStep = onCall(async (request) => {
+exports.teamsSyncStep = onCall(withCallerDistrict("teamsSyncStep", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4506,7 +4507,7 @@ exports.teamsSyncStep = onCall(async (request) => {
     });
     return result.response;
   });
-});
+}));
 
 /*
  * A STUDENT'S OWN TEAMS GRADES (plan 2026-12-02, steps 3 to 5, and "lock it
@@ -4557,10 +4558,10 @@ const myTeamsGradesContext = async (request) => {
 };
 
 /** The signed-in student's TEAMS average and grades; with `whatIf`, what typed scores would give. */
-exports.getMyTeamsGrades = onCall(async (request) => {
+exports.getMyTeamsGrades = onCall(withCallerDistrict("getMyTeamsGrades", async (request) => {
   const context = await myTeamsGradesContext(request);
   return myTeamsGradesLib.getMyTeamsGrades({ ...context, latePassSteps: await myTeamsLatePassSteps(context.db) });
-});
+}));
 
 /*
  * "Use a Late Pass on Lesson 4.3: up to +3" (Late Pass plan, phase 5): the
@@ -4606,13 +4607,13 @@ const myTeamsClassPasses = async (db) => {
  * "Lock it in": the student asks for one of their own grades to go first in
  * the teacher's next TEAMS sync. It changes no grade. One write.
  */
-exports.requestMyTeamsSend = onCall(async (request) => {
+exports.requestMyTeamsSend = onCall(withCallerDistrict("requestMyTeamsSend", async (request) => {
   const context = await myTeamsGradesContext(request);
   const result = await myTeamsGradesLib.requestMyTeamsSend(context);
   if (result.refused) throw new HttpsError("failed-precondition", result.refused);
   if (result.added) logger.info("TEAMS send requested by a student", { classId: String(context.data.classId || "") });
   return { item: result.item };
-});
+}));
 
 /*
  * THE TEACHER'S VIEW OF STUDENTS' TEAMS GRADES (plan 2026-12-04, phase 6;
@@ -4628,7 +4629,7 @@ const classTeamsOutlookLib = require("./lib/classTeamsOutlook");
  * One small row per student on the class's TEAMS lists, each read off the
  * answer that student's own card gets: who can still reach 70, in how many steps.
  */
-exports.getClassTeamsOutlook = onCall(async (request) => {
+exports.getClassTeamsOutlook = onCall(withCallerDistrict("getClassTeamsOutlook", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
@@ -4639,14 +4640,14 @@ exports.getClassTeamsOutlook = onCall(async (request) => {
     // "With your passes", decided as each student's own card decides it.
     passes: await myTeamsClassPasses(db),
   });
-});
+}));
 
 /**
  * "View as student": what getMyTeamsGrades answers one student of the class,
  * and with `whatIf` what typed scores would give. It changes nothing, and
  * there is no "lock it in" here: only the student can ask for that.
  */
-exports.getStudentTeamsGrades = onCall(async (request) => {
+exports.getStudentTeamsGrades = onCall(withCallerDistrict("getStudentTeamsGrades", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
@@ -4661,7 +4662,7 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
   // Not in this class: the same answer whether or not the student exists.
   if (answer.notInClass) throw new HttpsError("permission-denied", "That student is not in this class.");
   return answer;
-});
+}));
 
 /*
  * "MESSAGE A FAMILY" (docs/plans/2026-12-08-family-message-creator.md): a
@@ -4691,7 +4692,7 @@ const familyOutreachCall = async (fn) => {
   }
 };
 
-exports.familyOutreach = onCall(async (request) => {
+exports.familyOutreach = onCall(withCallerDistrict("familyOutreach", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const email = callerEmail(request);
@@ -4770,7 +4771,7 @@ exports.familyOutreach = onCall(async (request) => {
   }));
   logger.info("Family outreach email logged", { by: email, classId, logged: result.logged });
   return result;
-});
+}));
 
 /*
  * THE LONG GAME (plan 2026-12-05): the TEAMS report card, read by the
@@ -4780,7 +4781,7 @@ exports.familyOutreach = onCall(async (request) => {
  * copy is replaced whole. READS: the authority check, 1 class. WRITES: one
  * per section sent (at most 3).
  */
-exports.postTeamsReportCards = onCall(async (request) => {
+exports.postTeamsReportCards = onCall(withCallerDistrict("postTeamsReportCards", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
@@ -4813,14 +4814,14 @@ exports.postTeamsReportCards = onCall(async (request) => {
   await batch.commit();
   logger.info("TEAMS report cards read", { classId: authority.classId, sections: copies.map(({ sectionRef, students, columns }) => ({ sectionRef, students, columns })) });
   return { readAt: at, sections: copies.map(({ sectionRef, students, columns, notes }) => ({ sectionRef, students, columns, notes })) };
-});
+}));
 
 /*
  * The teacher's switch for the long game's "the year is still winnable"
  * notice to students below 70 (plan 2026-12-05). On unless turned off.
  * READS: the authority check. WRITES: 1.
  */
-exports.setTeamsLongGameNotices = onCall(async (request) => {
+exports.setTeamsLongGameNotices = onCall(withCallerDistrict("setTeamsLongGameNotices", async (request) => {
   await requireTeacher(request);
   await requireDistrictFeature("studentGradebookView", request.auth);
   const db = getFirestore();
@@ -4829,7 +4830,7 @@ exports.setTeamsLongGameNotices = onCall(async (request) => {
   const stamp = await districtStampFor(request.auth);
   await db.collection("teamsSyncClasses").doc(authority.classId).set(stamp("teamsSyncClasses", { longGameNotices: request.data.on }), { merge: true });
   return { classId: authority.classId, on: request.data.on };
-});
+}));
 
 /*
  * Remove a lesson section from TEAMS, confirm how many TEAMS grades go with
@@ -4837,7 +4838,7 @@ exports.setTeamsLongGameNotices = onCall(async (request) => {
  * The lesson stays in MathMaster either way. The extension carries the removal
  * out on its next sync; this only records the teacher's decision.
  */
-exports.setTeamsSyncRemoval = onCall(async (request) => {
+exports.setTeamsSyncRemoval = onCall(withCallerDistrict("setTeamsSyncRemoval", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4880,7 +4881,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
   });
   logger.info("TEAMS sync removal", { classId: authority.classId, by: authority.email, action: removalRequest.action, targetKey: removalRequest.targetKey });
   return { classId: authority.classId, removals };
-});
+}));
 
 /*
  * Which of the teacher's own TEAMS assignments each lesson section goes to
@@ -4889,7 +4890,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
  * matches, and saving it, even with no match, records that the teacher has
  * reviewed them, which lets the sync create TEAMS assignments for the rest.
  */
-exports.setTeamsSyncMatches = onCall(async (request) => {
+exports.setTeamsSyncMatches = onCall(withCallerDistrict("setTeamsSyncMatches", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4914,9 +4915,9 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
   });
   logger.info("TEAMS sync matches", { classId: authority.classId, by: authority.email, matched: Object.keys(saved.matches).length });
   return { classId: authority.classId, ...saved };
-});
+}));
 
-exports.getTeamsSyncState = onCall(async (request) => {
+exports.getTeamsSyncState = onCall(withCallerDistrict("getTeamsSyncState", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const module = await teamsSyncServer(request.auth);
@@ -4950,4 +4951,4 @@ exports.getTeamsSyncState = onCall(async (request) => {
     practicePass: module.teamsPracticePassState(classState),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
-});
+}));
