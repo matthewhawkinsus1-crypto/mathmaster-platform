@@ -35,6 +35,7 @@ Each with the lead's permission (2026-12-11):
   - `tests/platform/districtReadiness.test.mjs` and `tests/integration/districtReadiness/districtReadiness.test.mjs`: their expected text and names follow.
   - Rehearsal step 3b2 gained a second run with `knownDistrictsFromRecords` on; its first run is unchanged.
   - The connectors lane's own switch list, `OUTSIDE_ID_SWITCHES`, stays where it is and stays on line 5.
+- `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: one row, for the new switch that keeps each scheduled job to its own district (`scopeJobWalks`, off). Its test requires a row for every switch.
 - Stamp call sites (`functions/lib/classroom.js`, `functions/accountsFunctions.js`, and the 107 of piece 4) hand in the record they hold.
 - Piece 4b (the writes that replace a whole record): 85 more stamp call sites hand in the record they hold; 23 are given the record's place instead of its collection's name; two grading writes name one new record instead of two. Nothing written changes while stamping is off. The full list is in the design note, piece 4b. Rehearsal step 4e shows it with stamping on: an administrator, a teacher and a student each try to replace a record that belongs to district B, and each is refused with nothing written; the same works on a record of district A. A student's PIN setup, which reads its record without a transaction, is not refused and moves the record to A. That is what enforcement must still cover.
 
