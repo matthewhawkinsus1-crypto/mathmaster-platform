@@ -1,0 +1,184 @@
+# My Math Path, end to end: what a class's weeks produce, and what breaks
+
+The lead asked for this on 2026-12-11. It is a measurement plus tests: no product code changed. The suite is `tests/integration/myPathJourney/`, run with `npm run test:my-path-journey:emulator`; CI runs it as a step of `firestore-certifications` in `full-platform-suite.yml`.
+
+## How it is driven
+
+The suite uses the real deployed functions (`functions/index.js`). Each callable is called in-process through its own `.run`, with the student or teacher role checks, against the Firestore emulator.
+
+Google Classroom is replaced by a recording stand-in. The stand-in has the library's own signatures, holds grades per student, and lets a teacher's own edit be typed into it. Nothing leaves the machine.
+
+**No clock is faked.** No callable on this path takes a `now`, so dates are handled three ways:
+- **The current week** is driven live.
+- **An earlier week** is the current week's own records, written by those callables and then moved back whole by a number of weeks. Every epoch time, Timestamp, `YYYY-MM-DD` key and date-keyed document id shifts together (`moveWeekBack` in `journeyHarness.mjs`), so nothing is invented.
+- **The week's edges** are tested through the pure functions the callables use, called at chosen dates: `weekKeyFor`, `closedWeekKeyFor`, `dueAtFor`, `masteryHistoryWeekKey`, `weeklyCompletionWindow`, `gradeWeeklyGoal` and `compareMasteryGrowth`.
+
+**The class.** Nine made-up students in one class. The class's weekly setting is 3 sessions, due Sunday, with the week starting Monday. Its Classroom points are 50. The students:
+
+| Student | What they do |
+|---|---|
+| meets | meets the goal |
+| half | does half |
+| never-opened | never opens My Path |
+| opened-only | opens it and does nothing |
+| absent | is marked absent on the Wednesday |
+| joins-midweek | joins after the teacher raises the goal to 4 on Wednesday |
+| late | finishes one session at 06:00 Monday |
+| retry | misses a skill twice, is sent back to the prerequisite and brought forward again |
+| accommodated | has extra attempts and extra time |
+
+Two more students cover the weeks after:
+- **half (again):** finishes a session badly after Monday's publish.
+- **long:** has five weeks of practice with a two-week winter break.
+
+**How the tests read.** Each check is either RIGHT (held) or a FINDING, which is today's behaviour pinned with its F-number. A fix turns its pin red, and the pin and this page then change together. As a mutation check, the F3 fix applied for one run turned its pin red, and the code was then restored.
+
+## Findings, ranked by what a district judging a pilot on usage and growth would see
+
+**F4. My Path work never reaches the teacher's TEKS dashboard or its exports.**
+- *Measured* (`teacherView.test.mjs`): students answered Path questions, and the server holds the evidence and mastery 100 for the skill. The dashboard's own `buildClassMasteryProfiles`, run over the data the teacher's browser loads, gives evidence 0 for every student.
+- *Why:* `src/TexasStandardsDashboard.jsx:174` builds the matrix with `buildClassMasteryProfiles({ students, assignments })`. `collectStudentEvidence` (`src/masteryEngine.js:155-168`) reads only `gradesByAssignment` × assignments, and the TEKS CSV/JSON exports (`TexasStandardsDashboard.jsx:210-279`) use the same profiles. Path writes go elsewhere: `grades/{id}/evidenceEvents`, `studentMasteryProfiles` and `studentMasteryHistory` (`functions/mathPathFunctions.js:3137-3297, 3480-3561`). The browser may not read `pathSessions` or `pathSubmissions` at all (`firestore.rules:2645-2646`).
+- *Where a teacher does see Path:*
+  - one student at a time, in Students → the student → the Path tab (read-only `MyMathPathApp`: mastery, evidence history, weekly mastery snapshots);
+  - the Weekly Path tab and the gradebook's weekly Path panel (completions and a grade).
+  - Not in the TEKS dashboard, the class analytics, Grade Export, TEAMS sync or any CSV or PDF. Only the administrator's raw district export carries it.
+- *Smallest fix:* feed `studentMasteryProfiles` (already per TEKS expectation) into the dashboard as a second evidence source, labelled as Path. Or, at the least, add a Path column per TEKS from the same profiles.
+
+**F1. A student who never opens My Path gets no Classroom grade; one who opens it and does nothing gets 0.**
+- *Measured:* never-opened → `no_weekly_goal_for_this_student`, nothing written. opened-only → 0 published.
+- In the teacher's table the never-opened student has no goal; in their history the grade is null.
+- A blank is not averaged in Classroom, so the student who did least shows the best average, and a pilot's non-users drop out of every Classroom number.
+- *Where:* `functions/lib/weeklyPathSync.js:121-124`. A goal exists only once the student's own browser freezes it (`functions/mathPathFunctions.js:1328-1358`).
+- *Smallest fix* (a policy choice):
+  - grade a rostered student with no frozen goal as the class's setting with 0 completions; or
+  - keep the blank, but list such students in the sync report and on the teacher's table as "never opened".
+
+**F7. No active time is recorded for My Path.**
+- *Measured:* a Path session holds only `createdAt`, `updatedAt` and `completedAt`. No minutes, seconds or durations are stored, and no counter exists.
+- Assignment sessions do accumulate active seconds (`functions/lib/studentSessionSummary.js:119`). A pilot judged on usage has no Path time-on-task from the server.
+- *Smallest fix:* have `submitPathResponse` add bounded active time (the gap since the last answer, capped, as assignment sessions do) to the session and to a per-week total.
+
+**F2. One class and one week can have two goals; nothing prorates a mid-week join.**
+- *Measured:* the teacher raised the goal from 3 to 4 on Wednesday. The students who had already opened My Path keep 3. The joiner, who opened it after the change, is frozen at 4.
+- The same single completed session is graded 46.67 for the earlier students and 40.00 for the joiner. Published: 23.34 vs 20 points of 50.
+- *Where:* the count is read at each student's own freeze (`functions/lib/weeklyPathFreezeInputs.js:46-62`), and an earlier snapshot is kept (`functions/mathPathFunctions.js:1339-1340`).
+- *Smallest fix:* take the week's count from the settings as they stood when the week opened, recorded per class and week at that week's first freeze. Or apply a change from the next week, as the due day already is (`functions/shared/weeklyPathGrade.mjs:494-497`).
+
+**F5. Late work finished after Monday's 07:00 publish leaves three different numbers for one student and week.**
+- *Measured:* the half student's open session was finished, badly, at 10:00 Monday. That is after the due time but inside the completion window.
+  - The teacher's gradebook panel (computed in the browser from the same completions) reads 42.67.
+  - Classroom holds the 23.34 of 50 (46.67) sent at 07:00.
+  - The student's history repeats 46.67 "Sent to Google Classroom" while also counting 1 late completion.
+- *Where:*
+  - late completions count toward quality (`functions/shared/weeklyPathGrade.mjs:338-349`);
+  - the publisher runs once, at 07:00 Monday (`functions/mathPathFunctions.js:1879`);
+  - the panel recomputes with the browser's `now` (`src/platform/path/weeklyPathGoal.js:449-453`).
+- *Smallest fix:* grade a closed week as of its publish time. Pass the publish time as `now` and count only completions up to it, in the panel and the history alike. Or show the panel's number as "changed since sent".
+
+**F6. After a teacher changes a weekly grade in Classroom, the student's history still shows the old grade as "Sent to Google Classroom".**
+- *Measured:* the teacher typed 30 of 50 over the published 50. The Monday job correctly left it alone. The student's history still shows 100, "Sent to Google Classroom".
+- *Where:* `functions/shared/weeklyPathHistory.mjs:111, 130-133` shows the last score MathMaster sent; the sync already detects the edit (`functions/lib/weeklyPathSync.js:143-146`).
+- *Smallest fix:* when the sync finds a teacher's edit, record it on the sync record (for example `teacherEdited: true`), and have the history say "Changed by your teacher in Classroom" instead of repeating the old score.
+
+**F3. With Classroom points other than 100, every re-run writes every weekly grade again and returns every submission again.**
+- *Measured* (maxPoints 50): a second sync-now made 12 Google writes (patch and return for 6 students). The Monday job then re-patched 5.
+- Only the student at 0 was skipped as already sent, along with the student whose grade the teacher had changed, which was correctly left alone. With the default 100 points it does not happen, which is why `tests/platform/weeklyPathSync.test.mjs:94-105` passes.
+- *Where:* `functions/lib/weeklyPathSync.js:154` passes the stored POINTS as `alreadyPublishedScore`; `functions/lib/weeklyPathClassroom.js:152-153` compares it with the SCORE.
+- *Smallest fix:* compare the stored `score` with `score` (`alreadyPublishedScore: previous ? previous.score : null`), or points with points. This is the mutation the suite was proven with.
+
+**F9. A class whose week starts on Sunday would never be published, and its history would be empty. Latent: no screen sets it today.**
+- Snapshots are keyed by the class's `weekStartsOn` (`functions/lib/weeklyPathFreezeInputs.js:74-76`). But the publisher and sync-now take `closedWeekKeyFor(now)` with the Monday default (`functions/mathPathFunctions.js:1727`), and so does the history (`functions/shared/weeklyPathHistory.mjs:46, 183`).
+- No teacher screen writes `weekStartsOn`: `normalizeWeeklyGoalConfig` defaults it to Monday. So it is reachable only by an edited settings document.
+- Not driven, because the settings screen cannot produce it.
+- *Smallest fix:* pass the class's `weekStartsOn` to `closedWeekKeyFor` and the history.
+
+**F8. During a break the growth view calls the last practised week "this week", with no "no recent practice" note.**
+- *Measured* on a Wednesday two weeks into a winter break: the newest snapshot (the week before the break) is shown as "this week", against the student's first week. `noRecentPractice` is false, because it is only set when the newest snapshot is at or before four weeks back.
+- After the break, "this week vs 4 weeks ago" is right: it compares with the snapshot standing four weeks ago, across the break.
+- *Where:* `functions/shared/masteryHistory.mjs:305-343` and `src/platform/mastery/progressPresentation.js:59-100`.
+- *Smallest fix:* when the newest snapshot is not this week, label it "Your last practice (week of …)" and say how many weeks ago that was.
+
+**F10. A completed weekly session is not a skill pass.**
+- *Measured:* after the retry student completed a weekly session, `getMyMathPathSkillProgress` still answers 0 passes for that skill.
+- Weekly, Challenge, CCMR and check sessions are left out of course passes (`functions/mathPathFunctions.js:1225-1279`), while the weekly list counts the same session.
+- This looks intended, but the student's skill map and their week disagree.
+- *Smallest fix:* say on the skill map that weekly sessions count toward the week, not toward passes, or count them.
+
+**F11. The route log labels the first answer "question 2".**
+- `routeEntry.at` is computed from the already-incremented summary (`functions/lib/pathRouting.js:247`; `functions/mathPathFunctions.js:3111`).
+- Every measured route starts `start`, then `continue` "question 2".
+- *Smallest fix:* use `completedQuestions` instead of `completedQuestions + 1` when the entry follows the increment.
+
+**F12. Read in the code, not driven: a teacher's grade typed before MathMaster's first write for that student is overwritten.**
+- An edit is recognised only as a difference from MathMaster's last sent points (`functions/lib/weeklyPathSync.js:143-146`). With nothing sent yet, any grade already in Classroom is taken as ours to replace.
+- It happens only once the course work exists and that student was skipped earlier (absent, not linked).
+- *Smallest fix:* on the first write for a student, treat a grade already present as a teacher's.
+
+## What is right, and pinned
+
+**Freezing the week**
+- The frozen week is the current Monday week in America/Chicago.
+- A refreeze keeps the week's goal.
+- The server takes the count from the class's settings, and refuses a proposal short of it.
+
+**Sessions**
+- Start, issue, submit and complete work through the real callables.
+- An open slot session is resumed, not doubled.
+- The retry student's route is `start, supported_retry, descend, continue, bridge, complete`.
+- An extra-attempts accommodation gives 4 attempts, against the base 3. Accommodations change attempts, not the week's grade.
+
+**Readers agree**
+- The student's list (`getMyWeeklyPathCompletions`), the teacher's table (`getTeacherWeeklyPathCompletions`) and the student's history (`getMyWeeklyPathHistory`) agree on every student's count for the week.
+
+**Evidence and mastery**
+- Every answer is evidence.
+- Mastery and that week's mastery snapshot exist for each student who answered, and for no one else.
+- A missed skill reads low and its practised prerequisite high: 33 and 100.
+- The session's independent successes equal the mastery profile's, across both skills.
+
+**Publishing**
+- The closed week, the one before the current week, is what sync-now and the Monday job send.
+- Points = score × maxPoints / 100.
+- A student marked absent and below 100 is left for the teacher.
+- Late work counts toward quality, not completion: 2 of 3 on time gives 73.33.
+- A teacher's edit made after MathMaster's write is left alone.
+
+**Weeks**
+- One mastery snapshot per practised week, none for break weeks, each kept.
+- "This week vs 4 weeks ago" compares with the snapshot standing four weeks ago.
+
+**The week's edges**
+- The week turns over at Monday 00:00 in Texas. The week key, the closed week, the due time and the mastery week agree on both sides.
+- A session finished at 00:10 Monday is late for the week before: 0 of 1 on time, grade 20.
+- **Daylight saving in 2027 begins on Sunday 14 March, not 8 March.**
+  - Monday 8 March is an ordinary week start.
+  - The change falls inside the week of 8 March, whose due time follows it: 23:59 CDT, which is 04:59Z.
+  - The completion window covers that whole week with Monday's late work.
+
+## Where a function reads the real clock
+
+These can only be driven at the current date. None takes a `now`.
+
+**Freezing**
+- `resolveWeeklyPathGoalSnapshot`: `functions/mathPathFunctions.js:1315, 1345, 1352`.
+- The slot authority refuses a week the server clock is not in (`functions/shared/weeklyPathSlotAuthority.mjs:271-276`).
+
+**Sessions and mastery**
+- `startMyMathPathSession`: 2135, 2167, 2283.
+- `issueNextQuestion`: 2511, 2602, 2891, 2894. It also leaves the support entitlements at the real date (`functions/lib/mathPath.js:158-161`), so which dated accommodation revision applies.
+- `submitPathResponse`: 3074. This sets `occurredAt`, `completedAt`, the retention check's next due date and the recap's `closedAt`.
+- The mastery trigger: 3525, 3543, 3555, 3562.
+
+**Weekly reads and publishing**
+- `getMyWeeklyPathHistory`: 1389.
+- `runWeeklyPathClassroomSyncNow`: 1830 and 1736. It refuses any week but the closed one unless `dryRun`.
+- `publishWeeklyPathGrades`: 1896.
+- The sync record's `at`: 1795.
+
+**Can be driven at any date**
+- `getMyWeeklyPathCompletions`, `getStudentWeeklyPathGoalSnapshot` and `getTeacherWeeklyPathCompletions` take a `weekKey`.
+- The pure functions above take `now`.
+
+**Edges of the suite's own dating**
+- A run that crosses Sunday midnight in Texas would freeze in one week and work in the next.
+- Moving a week back across a daylight-saving change shifts local times by an hour. The week keys move as dates, so they stay right.
