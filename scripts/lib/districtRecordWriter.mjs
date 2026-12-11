@@ -16,9 +16,20 @@
 //                         overwritten by this script: changing a live
 //                         district is a reviewed change of its own.
 //
+// A SECOND DISTRICT ONLY ONCE THE CURRENT ONE IS COMPLETE (gap 8 of the
+// two-district rehearsal). When a record of ANOTHER district is already there,
+// executing refuses unless it is handed a completeness report
+// (districtCompleteness.mjs; scripts/backfill-district.mjs --count-all) for the
+// current district, from this project, counted in the last 30 minutes, unedited,
+// with no record without a district in any collection the backfill plans.
+// Writing the current district's own record again is unaffected: with no
+// other district's record there, nothing is asked, and it stays "unchanged".
+//
 // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
 
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { completenessProblems } from './districtCompleteness.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
 export const DISTRICT_SETTINGS_SUBCOLLECTION = 'settings';
@@ -35,10 +46,23 @@ export const districtRecordWrites = (profile, options = {}) => {
   ];
 };
 
-export const writeDistrictRecord = async ({ db = null, profile, options = {}, execute = false } = {}) => {
+export const writeDistrictRecord = async ({
+  db = null, profile, options = {}, execute = false, project = '', completeness = null, currentDistrict = null, now = () => new Date(),
+} = {}) => {
   const writes = districtRecordWrites(profile, options);
   if (!execute) return { executed: false, outcome: 'dry-run', writes };
   if (!db) throw new Error('writeDistrictRecord needs a database to execute.');
+  // Gap 8: while another district has a record, only with the current district complete.
+  const others = (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).filter((id) => id !== profile.id).sort();
+  if (others.length) {
+    const current = currentDistrict ?? resolveDistrictProfile().id;
+    const problems = completeness
+      ? completenessProblems(completeness, { district: current, project, now: now() })
+      : ['No completeness report was given (--completeness <file>, written by scripts/backfill-district.mjs --count-all).'];
+    if (problems.length) {
+      throw new Error(`Another district already has a record (${others.join(', ')}). The record of "${profile.id}" is written only once the current district "${current}" is complete in every collection:\n  - ${problems.join('\n  - ')}`);
+    }
+  }
   const refs = writes.map((write) => db.doc(write.path));
   const found = await Promise.all(refs.map((ref) => ref.get()));
   const existing = found.map((snapshot) => (snapshot.exists ? snapshot.data() : null));

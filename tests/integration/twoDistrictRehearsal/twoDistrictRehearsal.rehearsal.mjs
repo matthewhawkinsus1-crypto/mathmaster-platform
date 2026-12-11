@@ -383,13 +383,37 @@ test('3a. district B\'s record: the real script refuses a district the checked-i
   assert.notEqual(dry.status, 0, 'GAP: the record script cannot make a record for a new district');
   assert.match(dry.stderr, new RegExp(`No district profile for "${B}"`));
 
-  // What a new district's record would hold, written through the same library the script uses.
-  const written = await writeDistrictRecord({ db, profile: recordOfB(), execute: true });
+  // Gap 8, closed: B's record (through the same library the script uses) is refused while A is not complete.
+  await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT }), /Another district already has a record[\s\S]*No completeness report was given/);
+  const countAll = () => {
+    const file = path.join(newOut('completeness'), 'completeness.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const run = tool('scripts/backfill-district.mjs', ['--count-all', '--project', PROJECT, '--district', A, '--out', file]);
+    return { ...run, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
+  };
+  const first = countAll();
+  const left = first.report.collections.filter((entry) => entry.none > 0).map((entry) => entry.collection);
+  if (left.length) {
+    // A is not complete yet: the report says where, and the writer refuses it.
+    assert.equal(first.status, 1, first.stdout);
+    await assert.rejects(writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: first.report }), /Records without a district remain/);
+    for (const collection of left) {
+      const out = newOut(`backfill-${collection}`);
+      const run = tool('scripts/backfill-district.mjs', ['--execute', '--project', PROJECT, '--district', A, '--collection', collection, '--operator', 'Rehearsal Operator',
+        '--out', out, '--i-understand-this-writes', '--browser-carries-district', '--batch-size', '50', '--pause-ms', '0'], { [EMULATOR_STAMPING_VARIABLE]: 'on' });
+      assert.equal(run.status, 0, `${collection}\n${run.stdout}\n${run.stderr}`);
+    }
+  }
+  const complete = countAll();
+  assert.equal(complete.status, 0, complete.stdout);
+  assert.equal(complete.report.withoutDistrict, 0);
+  // With A complete, counted in this project in the last 30 minutes: written.
+  const written = await writeDistrictRecord({ db, profile: recordOfB(), execute: true, project: PROJECT, completeness: complete.report });
   assert.equal(written.outcome, 'written');
   const records = reader();
   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
-  saw('3a record B', { script: 'refused: no district profile', library: 'written', readerActive: [B, A].sort() });
+  saw('3a record B', { script: 'refused: no district profile', library: 'refused until A is complete (gap 8 closed), then written', leftInA: left, readerActive: [B, A].sort() });
 });
 
 test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s sound record is no stop, and B\'s records would be counted and left); the claims tool still refuses', async () => {
