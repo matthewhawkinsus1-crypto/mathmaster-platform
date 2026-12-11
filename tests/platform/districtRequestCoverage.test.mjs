@@ -86,6 +86,16 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
+  // functions/gradingFunctions.js: forty-one callables, the section-close trigger and two scheduled jobs.
+  'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'expediteCheckpointsOnSectionClose',
+  'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
+  'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
+  'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+  'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
+  'reconcileAssignmentActivityProjection', 'recordClosedPractice', 'reportStudentDeviceQueue', 'requestMyTeamsSend', 'resolveHeldSectionRecovery',
+  'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
+  'setTeamsSyncMakeupRule', 'setTeamsSyncMatches', 'setTeamsSyncPracticePass', 'setTeamsSyncRemoval', 'setTeamsSyncRoute',
+  'setTeamsSyncSections', 'setTeamsSyncSelection', 'sweepStudentResponseCheckpoints', 'teamsSyncStep',
   // functions/testCycleFunctions.js: thirty-two callables and the abandoned-exam job.
   'adjustTestCycleGrade', 'assignTestCycleSessions', 'attachTestCycleContract', 'createSecureExamSession', 'finalizeAbandonedSecureExams',
   'finalizeSecureExam', 'getStudentSecureExamReview', 'getStudentTestCycle', 'getTeacherTestCyclePlans', 'getTestCycleOperation',
@@ -158,9 +168,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 201 },
-    event: { functions: 8, wrapped: 7 },
-    schedule: { functions: 14, wrapped: 12 },
+    callable: { functions: 242, wrapped: 242 },
+    event: { functions: 8, wrapped: 8 },
+    schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');
