@@ -364,3 +364,19 @@ staged); what each new-view screen opens next; emails and downloads; any browser
   build:firebase, budget 0; shards 20,709 tests, 20,706 pass, 0 fail, 3 skipped. No contrast baseline held these.
 - Item 2, numbers on graphs: listing only, `docs/accessibility/owner-review-2026-12-11/graphs.md`. No graph changed.
 - Items 3 and 4: no change. The hidden-text helper change stays held for a person's screen-reader check.
+
+## Standing rule on gates (from the lead, relayed by the watchdog, 2026-12-11 07:42 UTC)
+
+A lane's gates include EVERY `run:` step of `.github/workflows/full-platform-suite.yml`: the four platform shards, the
+emulator suites, the rules suite, the release checks and the audits and validations (audit:theme-colors,
+audit:answer-acceptance, audit:assignment-authoring-boundary, audit:legacy-assignment-source, validate:authoring-v5,
+release:path:verify), not only lint, the builds, the budget and the shards. The shards run in a checkout whose
+installed packages match CI's shard job (the root and `functions/` only: no `functions-path-admin/node_modules`). No
+clock fakes in emulator suites, and no test that skips itself by the time of day.
+
+This lane missed `audit:theme-colors` once: `6a42aaa5` wrote two `#ffffff` literals in `src/LoginScreen.css` (4 against
+a baseline of 2). Fixed in `4c72f240` (the two elements inherit the panel's white; computed colours and measured
+contrasts identical, light and dark). This lane's gate script now reads the steps from the workflow file itself
+(every `run:` line, the shard step run for 1/4 to 4/4), so a step added to the workflow is run without a change here.
+Gate results reported before this rule (lint, builds, budget, shards) were true but narrower; the graph patches
+(`local/graphs-prepared`) are re-run under it before the owner's answer.
