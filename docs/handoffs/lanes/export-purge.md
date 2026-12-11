@@ -309,6 +309,48 @@ Continued by a successor session (2026-12-10).
 
     **Corrected in the proof:** the input for `requestMyTeamsSend` named the item `itemKey`. The callable reads `key`, so that input only ever reached "not found". It now names `key`. Its table is unchanged, because there is still no published target in that world.
 
+31. **The fourteen scheduled jobs with two districts, measured** (the lead's order of 2026-12-11, item 2; measurement only, no job changed). Suite: `tests/integration/districtJobs/` (`npm run test:district-jobs:emulator`, wired into CI).
+
+    **How it is measured.** Each job runs by its real code against the Firestore emulator. Two districts have the same work waiting: district A's world from the callable-isolation suite, and a copy of it under B's ids. B is stood in as the rehearsal stands it in, with A's own profile under another name.
+    - A third district is suspended and a fourth has ended.
+    - The district list is the design's decision 2 (the active `districts` records), stood in for piece 5 in this suite only.
+    - The district guard is installed on the real library and counts each pass's reads (this district, another's, unstamped).
+    - The database is compared before and after each pass. Whose a record is comes from its id, so a record re-stamped with the wrong district is caught.
+    - Each job runs three times: switches as shipped; with `requestDistrictFromAccount` and `stampNewWrites` on; and with B's pass made to fail.
+    - Classroom is a recording stub; the district form is a stand-in; any other network call is refused.
+
+    **What holds for all fourteen (pinned):**
+    - one pass per active district, and none for the suspended or the ended district;
+    - a failure in B's pass does not stop A's pass, and the job then fails at the end naming B;
+    - no network call is made except to the Classroom stub and the form.
+
+    **What crosses: every job but `prunePlatformHealth` walks its whole collection in every pass.** So the first pass (B) does both districts' work under B's request, and the second finds nothing left. Ranked by what would cross, worst first:
+    1. `queueClassroomGradeCheckpoints`. B's pass queues A's Classroom pushes and creates A's checkpoint state. With stamping on, both new records of A's are **stamped B**: a wrong district is stored.
+    2. `retryLiveChallengeAchievementJobs`. B's pass writes A's match effects, achievement job and report. With stamping on, A's new records are **stamped B**, and the stamp's stored-record check (piece 4) refuses the next write, so **both passes fail**.
+    3. `submitDisciplineFormsOnSchedule`. B's pass takes A's violations as well (here it marked A's test-only; in live mode it would post them). The form is read with `districtSetting("disciplineForm")` and no district, which is the current district's form whatever the pass. So B's students would go to A's form.
+    4. `publishWeeklyPathGrades`. Each pass reads the other district's class settings, course link and grades, and **calls Google Classroom for the other district's class**: 4 calls a pass, 2 of them the other's.
+    5. `publishTeamsSyncTargetsOnSchedule`. Each pass reads 9 of the other district's records. Shipped, it writes the other's TEAMS targets; with stamping on, the stored-record check stops those writes and each district's own pass writes its own.
+    6. `finalizeStudentResponseCheckpoints`: B's pass finalizes A's student's answer, under B's settings once settings are per-district.
+    7. `drainClassroomPushQueue`: B's pass sends A's queued grade and writes A's grade record.
+    8. `finalizeAbandonedSecureExams`: B's pass finishes A's abandoned test (with stamping on, refused per item and done by A's own pass).
+    9. `closeOverdueLiveChallengeRounds`: B's pass sweeps A's live game. The private record carries no district, so the guard sees it as unstamped and only the id comparison shows it.
+    10. `expireStaleStudentPresence`, `deleteExpiredStudentSpotlightFrames`, `expireAskTeacherQuestions`: B's pass deletes A's expired records. These are right in time (stored moments), but they still cross.
+    11. `queueClassroomSectionGradeCheckpoints`: found no work in this world (it read only unstamped section links). Its crossing is not measured, and it walks the same way as 1.
+    12. `prunePlatformHealth`: its records belong to no district. B's pass deletes all of them and A's finds none, which is harmless.
+
+    **Where the code and the design disagree** (`docs/plans/2026-12-10-scheduled-jobs-per-district-design.md`):
+    - **Recommendation A, "each pass's switch, zone and settings records are that district's".** The passes exist, but no job's walk is per district, so a pass acts on every district's records. With the request's district on, a pass asks its own district's switch and then acts on the other district's records under it. The design's note that the ten time-moment jobs "could keep a single pass over every record" no longer holds once they are wrapped: wrapped, they do every district's records in the first district's request.
+    - **The discipline form** is read from the current district's profile, not the pass's (above). The design names the switch and the zone, not the form, but it is the same rule.
+    - **Decision 2, the list.** It is still `currentDistrictOnly` (piece 5 is not on the spine). When it reads records, an empty list (no active district, or the read finds none) makes every job do nothing and **report success**. Nothing logs it. Recommend: an empty list is a logged error.
+    - **Zones (C)** are not built (expected: the design puts them with item 21).
+    - **The failure rule** (log per district, fail at the end) matches the design, measured.
+
+    **Two limits of the guard's counting, found here:**
+    - A read with a field mask or `select()` that leaves out `district` comes back with no district, so it counts as **unstamped**. Examples: the discipline batch's student read, and the live game sweep's due query. The guard under-counts cross-district reads there.
+    - A record that never carries a district (`liveChallengePrivate`) is invisible to the count.
+
+    **Mutation-checked:** the wrapper stopping at the first failed district; every pass entered as the first district; one job (presence) made per-district; the guard not counting another district. Each is red.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
