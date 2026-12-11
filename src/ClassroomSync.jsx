@@ -348,7 +348,7 @@ export default function ClassroomSync({ assignments = [] }) {
                     <tr style={{ textAlign: 'left', color: 'var(--mm-text-muted)' }}>
                       <th style={{ padding: '8px' }}>Classroom Student</th>
                       <th style={{ padding: '8px' }}>MathMaster Student ID</th>
-                      <th style={{ padding: '8px' }}><span className="mm-visually-hidden">Actions</span></th>
+                      <th style={{ padding: '8px', position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -528,7 +528,7 @@ export default function ClassroomSync({ assignments = [] }) {
                   <th style={{ padding: '8px' }}>Course</th>
                   <th style={{ padding: '8px' }}>Due</th>
                   <th style={{ padding: '8px' }}>Status</th>
-                  <th style={{ padding: '8px' }}><span className="mm-visually-hidden">Actions</span></th>
+                  <th style={{ padding: '8px', position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

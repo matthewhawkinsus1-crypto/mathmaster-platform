@@ -145,6 +145,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-backfill:emulator
 
+      # The settings copy by the real script against Firestore: the ten shared
+      # documents copied under the district value for value, sources untouched,
+      # a second run a no-op, a changed source refused unless --overwrite.
+      - name: Certify the district settings copy against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-settings-copy:emulator
+
       # The district guard (counting only) against the real database library:
       # every kind of read and write counted exactly once, two requests at once
       # kept apart, nothing outside a request counted inside one. It fails on a
@@ -218,6 +226,16 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
+
+      # The callable isolation baseline: every callable that takes a
+      # district's record id, called as district B's teacher, student and
+      # administrator with district A's ids, held to a checked-in table of
+      # what each is refused or allowed today (the server's side of keeping
+      # districts apart). Emulators of its own; no outside call is reached.
+      - name: Measure what another district can do through the callables
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run test:callable-isolation:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.

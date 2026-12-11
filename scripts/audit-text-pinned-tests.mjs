@@ -26,41 +26,19 @@
  * so that every difference comes from the backend's text and none from the
  * tests'.
  */
-import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
-import os from 'node:os';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { listTextPinnedTests } from './lib/textPinnedTests.mjs';
+import { measureTree } from './lib/textPinnedRun.mjs';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..');
-const INSTRUMENT = path.join(HERE, 'lib', 'textPinnedInstrument.mjs');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const option = (name, fallback = null) => {
   const at = process.argv.indexOf(name);
   return at === -1 ? fallback : process.argv[at + 1];
 };
-
-const runOne = (tree, file, scratch) => new Promise((resolve) => {
-  const out = path.join(scratch, `${file.replace(/[/\\]/g, '__')}.json`);
-  const started = Date.now();
-  const child = spawn(process.execPath, ['--import', INSTRUMENT, file], {
-    cwd: tree, env: { ...process.env, TEXT_PINNED_OUT: out }, stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let tap = '';
-  child.stdout.on('data', (chunk) => { tap += chunk; });
-  child.stderr.on('data', () => {});
-  const timer = setTimeout(() => child.kill('SIGKILL'), 10 * 60 * 1000);
-  child.on('close', (code) => {
-    clearTimeout(timer);
-    const count = (label) => Number((tap.match(new RegExp(`^# ${label} (\\d+)`, 'm')) || [])[1] || 0);
-    let places = [];
-    try { places = JSON.parse(readFileSync(out, 'utf8')).places; } catch { places = null; }
-    resolve({ file, exit: code, pass: count('pass'), fail: count('fail'), seconds: Math.round((Date.now() - started) / 1000), places });
-  });
-});
 
 const measure = async () => {
   const tree = path.resolve(option('--tree'));
@@ -69,20 +47,7 @@ const measure = async () => {
   if (!existsSync(path.join(tree, 'functions'))) throw new Error(`${tree} has no functions/`);
   const only = option('--only');
   const tests = only ? only.split(',') : listTextPinnedTests(ROOT).map((entry) => entry.file);
-  const scratch = mkdtempSync(path.join(os.tmpdir(), 'text-pinned-'));
-  const results = [];
-  let next = 0;
-  const worker = async () => {
-    while (next < tests.length) {
-      const file = tests[next];
-      next += 1;
-      // eslint-disable-next-line no-await-in-loop
-      results.push(await runOne(tree, file, scratch));
-      process.stderr.write(`${results.length}/${tests.length} ${file}\n`);
-    }
-  };
-  await Promise.all(Array.from({ length: jobs }, worker));
-  results.sort((a, b) => a.file.localeCompare(b.file));
+  const results = await measureTree({ tree, tests, jobs, onProgress: (done, all, file) => process.stderr.write(`${done}/${all} ${file}\n`) });
   // One result per line: a whole run is too large for one JSON string.
   writeFileSync(outFile, `${JSON.stringify({ tree })}\n${results.map((result) => JSON.stringify(result)).join('\n')}\n`);
 };
