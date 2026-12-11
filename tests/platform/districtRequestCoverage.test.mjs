@@ -19,7 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
-import { functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsDeclarationAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,6 +36,44 @@ export const WRAPPED = Object.freeze([
   'managePlatformHealthReporting', 'platformBuildInfo', 'reportClientCrashes',
   'archiveStudentPresenceSession',
   'deleteExpiredStudentSpotlightFrames', 'expireStaleStudentPresence', 'prunePlatformHealth',
+  // functions/entry.js: three callables and the answer-key shadow trigger.
+  'authorHonorsAssignmentWithGemini', 'configureLiveChallengeExperience', 'getLiveChallengeExperience',
+  'shadowAssignmentKeys',
+  // functions/classroomSectionEntry.js: the reconcile callable, the section grade
+  // trigger, two scheduled jobs. resolveClassroomSectionLaunchToken is an http
+  // function (onRequest): there is no wrapper for it, and it stays as it is.
+  'reconcileClassroomSectionGrades',
+  'syncSectionGradeToClassroom',
+  'drainClassroomPushQueue', 'queueClassroomSectionGradeCheckpoints',
+  // functions/authoringFunctions.js: thirteen callables.
+  'assignmentAiSelfTest', 'authorAssignmentWithAI', 'commitAssignmentContentUpgrade', 'commitFullAssignmentRepair',
+  'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion', 'getAssignmentEvidenceSummary',
+  'manageAssignmentLifecycle', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
+  'repairAssignmentQuestionWithAI',
+  // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+  'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+  'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+  'setDisciplineIncidentDetail', 'setFamilyMessagingMode', 'submitDisciplineFormsNow', 'voidDisciplineIncident',
+  'submitDisciplineFormsOnSchedule',
+  // functions/rewardsFunctions.js: eighteen callables.
+  'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'getLatePassClassSummary',
+  'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
+  'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
+  // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs and the evidence trigger.
+  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+  'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
+  'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
+  'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+  'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
+  'startMyMathPathSession', 'submitModelingLab', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
+  // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
+  'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
+  'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
+  'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods', 'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent',
+  'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
+  'setAssignmentReadScope', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setStudentAssignmentControls',
+  'setStudentClass', 'setStudentName', 'setStudentSisId', 'setTeacherAccess', 'studentSignIn',
+  'unlinkStudentAccount',
 ]);
 const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecordDistrict', schedule: 'withEachDistrict', https: null });
 
@@ -43,7 +81,7 @@ const KINDS = Object.freeze({ callable: 'withCallerDistrict', event: 'withRecord
 const OTHER_DECLARING_FILES = ['functions/entry.js', 'functions/classroomSectionEntry.js'];
 const declarationOf = (name) => {
   try {
-    return functionsDeclaration(name);
+    return functionsDeclarationAsWritten(name);
   } catch (error) {
     for (const file of OTHER_DECLARING_FILES) {
       const source = executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8'));
@@ -86,9 +124,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 10 },
-    event: { functions: 8, wrapped: 1 },
-    schedule: { functions: 14, wrapped: 3 },
+    callable: { functions: 242, wrapped: 116 },
+    event: { functions: 8, wrapped: 5 },
+    schedule: { functions: 14, wrapped: 8 },
     https: { functions: 3, wrapped: 0 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

@@ -17,17 +17,17 @@
 // tests/platform/studentIdentityContract.test.mjs keeps its own, smaller copy.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { region } from './sourceContract.mjs';
-import { functionsBackendSourceAsWritten, withoutDistrictStamp } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictStamp, withoutDistrictWiring } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
 const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+// The district request wrapper, as deployed: a wrapped callable runs through it here too.
+const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -337,15 +337,21 @@ const topLevelFunctionAsWritten = (name) => {
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
-const callableSourceAsWritten = (name) => `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+// A callable as written: its whole top-level statement (under the district
+// request wrapper it closes "}));" rather than "});"), cut where the statement
+// itself ends, not at a closing marker.
+const callableSourceAsWritten = (name) => {
+  assert.notEqual(SERVER.indexOf(`exports.${name} = onCall(`), -1, `could not find ${name}`);
+  return topLevelDeclaration(SERVER, `exports.${name}`);
+};
 
 /**
  * One top-level function declaration, and the source of `exports.<name> = onCall(...)`, for a test that
- * reads or evaluates them itself: WITHOUT the district stamp, like everything functionsBackendSource()
+ * reads or evaluates them itself: WITHOUT the district stamp or the request wrapper, like everything functionsBackendSource()
  * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
  */
 export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
-export const callableSource = (name) => withoutDistrictStamp(callableSourceAsWritten(name));
+export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
@@ -361,6 +367,7 @@ const HELPERS = [
 export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
   const collaborators = {
     onCall: (handler) => handler,
+    withCallerDistrict,
     HttpsError,
     authLib,
     districtStampFor,

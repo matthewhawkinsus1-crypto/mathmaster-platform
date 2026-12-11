@@ -44,7 +44,7 @@ import { districtDol2SecureWorkedSolution } from '../../functions/shared/distric
 import { effectivePathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
 import { buildClosedQuestionReview } from '../../src/platform/supports/review/closedQuestionReview.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -178,7 +178,7 @@ test('a key the steps do not reproduce, a tool item, a keyless or unreadable ite
 
 test('only a closed correction\'s response carries the steps, built from the item it graded; the issued item never does', () => {
   const source = executableSource(functionsBackendSource());
-  const submit = region(source, 'exports.submitTestCycleCorrectionResponse = onCall(', '\n});');
+  const submit = topLevelDeclaration(source, 'exports.submitTestCycleCorrectionResponse');
   // Built from the item just graded, only once it is closed, else nothing.
   assert.match(submit, /const solutionReview = applied\.questionClosed\s*\?\s*await secureExamItems\.reviewWithWorkedSteps\(support\?\.solutionReview \|\| null, openForGrading\)\s*:\s*null;/);
   // And that is the review the response returns.
@@ -186,6 +186,6 @@ test('only a closed correction\'s response carries the steps, built from the ite
   assert.match(returned, /\n {4}solutionReview,\n/);
   assert.doesNotMatch(returned, /solutionReview: /, 'no other review is returned');
   // The issued item is the public item alone: no review, no steps.
-  const issue = region(source, 'exports.issueTestCycleCorrectionQuestion = onCall(', '\n});');
+  const issue = topLevelDeclaration(source, 'exports.issueTestCycleCorrectionQuestion');
   assert.doesNotMatch(issue, /solutionReview|reviewWithWorkedSteps|releasedWorkedStepsFor|districtDol2/);
 });

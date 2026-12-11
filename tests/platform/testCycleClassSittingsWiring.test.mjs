@@ -15,12 +15,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const server = executableSource(functionsBackendSource());
 
 test('a fresh Test start records the class sitting after it is committed, and never for a Retest or a resume', () => {
-  const start = region(server, 'exports.startSecureExamSession = onCall(', '\n});\n', 'startSecureExamSession');
+  const start = topLevelDeclaration(server, 'exports.startSecureExamSession');
   assert.match(start, /\n\s*entry = await assertCourseTestEntryAllowed\(db, entrySession, studentId\);/);
   const record = region(start, 'if (entry?.schedule', '\n  }\n', 'the sitting write');
   assert.match(record, /entry\.isRetest === false && entrySession\.status === "not_started" && session\.status === "in_progress"/);
@@ -80,7 +80,7 @@ test('TC04: deleting an assignment deletes the class sittings recorded for it, f
   assert.match(cleanup, /return snapshot\.docs\.map\(\(sittingSnapshot\) => sittingSnapshot\.ref\);/);
   // Called from one place: the delete branch of manageAssignmentLifecycle, which only deletes them.
   assert.equal(server.split('classSittingRefsOf(').length - 1, 2, 'its definition and one call');
-  const lifecycle = region(server, 'exports.manageAssignmentLifecycle = onCall(', '\n});\n', 'manageAssignmentLifecycle');
+  const lifecycle = topLevelDeclaration(server, 'exports.manageAssignmentLifecycle');
   const deleteBranch = lifecycle.slice(lifecycle.indexOf('const writes = [];'));
   assert.match(deleteBranch, /const sittingRefs = await classSittingRefsOf\(db, ref\.id\);\s*sittingRefs\.forEach\(\(sittingRef\) => writes\.push\(\(batch\) => batch\.delete\(sittingRef\)\)\);/);
   // Before the assignment itself goes, like the rest of the scaffolding: a failed group leaves
@@ -103,11 +103,11 @@ test('the mistake diagnosis starts loading at entry and is awaited before every 
     assert.ok(awaited >= 0 && awaited < transaction, `${label}: awaited before its transaction`);
     assert.ok(source.indexOf(wait) === source.lastIndexOf(wait), `${label}: awaited once`);
   };
-  overlapped(region(server, 'exports.submitSecureExamResponse = onCall(', '\n});\n', 'submit'), 'submitSecureExamResponse');
-  overlapped(region(server, 'exports.finalizeSecureExam = onCall(', '\n});\n', 'finalize'), 'finalizeSecureExam');
+  overlapped(topLevelDeclaration(server, 'exports.submitSecureExamResponse'), 'submitSecureExamResponse');
+  overlapped(topLevelDeclaration(server, 'exports.finalizeSecureExam'), 'finalizeSecureExam');
   overlapped(region(server, 'async function autoFinalizeSecureSession(', '\n}\n', 'auto finalize'), 'autoFinalizeSecureSession');
   // Only a force-submit grades: no other proctor action starts the load.
-  const proctor = region(server, 'exports.proctorExamAction = onCall(', '\n});\n', 'proctor');
+  const proctor = topLevelDeclaration(server, 'exports.proctorExamAction');
   overlapped(proctor, 'proctorExamAction', {
     start: /const missEvidenceReady = String\(request\.data\?\.action \|\| ""\)\.trim\(\) === "forceSubmit" \? secureExamItems\.loadMissEvidence\(\) : null;/,
     wait: 'if (missEvidenceReady) await missEvidenceReady;',

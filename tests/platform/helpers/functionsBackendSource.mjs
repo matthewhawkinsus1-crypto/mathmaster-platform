@@ -45,6 +45,19 @@
  * through the stamp, and what the stamp does, is held on the files as they
  * are written by tests/platform/districtStamping.test.mjs.
  * functionsBackendSourceAsWritten() is the text with nothing taken out.
+ *
+ * NOR IS THE DISTRICT REQUEST WRAPPER. A function of the backend runs as its
+ * caller's district through `withCallerDistrict("name", handler)` (and
+ * withRecordDistrict / withEachDistrict; functions/lib/districtRequest.js).
+ * The wrapper adds `withCallerDistrict("name", ` before the handler and one
+ * `)` after it, so a function that closed `});` closes `}));`. A contract that
+ * cut a function at its `\n});\n`, or matched `onCall(async (request)`, would
+ * then run on into the next function, or stop seeing it, and still pass while
+ * holding nothing. So the text returned here is the backend's with the
+ * wrapper taken out too (withoutDistrictRequest): `onCall(handler)`, as it
+ * was written before the wrapper, character for character. That every
+ * function IS wrapped, under its own name, is held on the files as written by
+ * tests/platform/districtRequestCoverage.test.mjs.
  */
 import { readFileSync } from 'node:fs';
 
@@ -114,6 +127,64 @@ export const withoutDistrictStamp = (text) => {
     .replace(/, (?:stamp|districtStamp) \}/g, ' }');
 };
 
+const REQUEST_REQUIRE = /^const \{ (?:with(?:Caller|Record|Each)District(?:, )?)+ \} = require\((["'])\.\/lib\/districtRequest\1\);\n/gm;
+const REQUEST_CALL = /\bwith(?:Caller|Record|Each)District\(/g;
+
+/**
+ * Where the district request wrapper sits in `text`: the ranges [start, end)
+ * that taking it out removes, in order. The require of it is one range; each
+ * call is two: `withCallerDistrict("name", ` (everything up to the handler,
+ * its last argument) and the `)` that closes the call.
+ */
+export const districtRequestRanges = (text) => {
+  const source = String(text ?? '');
+  const ranges = [];
+  for (const match of source.matchAll(REQUEST_REQUIRE)) ranges.push([match.index, match.index + match[0].length]);
+  for (const match of source.matchAll(REQUEST_CALL)) {
+    const open = match.index + match[0].length - 1;
+    const close = closingOf(source, open);
+    if (close === -1) continue;
+    // The handler is the last argument: after the last comma at the call's own depth.
+    let comma = -1;
+    for (let at = open + 1, depth = 0; at < close; at += 1) {
+      const char = source[at];
+      if (char === '/' && source[at + 1] === '/') at = source.indexOf('\n', at);
+      else if (char === '/' && source[at + 1] === '*') at = source.indexOf('*/', at) + 1;
+      else if (char === '"' || char === "'" || char === '`') {
+        for (at += 1; at < close && source[at] !== char; at += 1) if (source[at] === '\\') at += 1;
+      } else if ('([{'.includes(char)) depth += 1;
+      else if (')]}'.includes(char)) depth -= 1;
+      else if (char === ',' && depth === 0) comma = at;
+    }
+    if (comma === -1) continue;
+    let handler = comma + 1;
+    while (source[handler] === ' ' || source[handler] === '\n') handler += 1;
+    ranges.push([match.index, handler], [close, close + 1]);
+  }
+  return ranges.sort(([left], [right]) => left - right);
+};
+
+/** `text` with the ranges removed. */
+const removing = (text, ranges) => {
+  let out = '';
+  let at = 0;
+  for (const [start, end] of ranges) {
+    out += text.slice(at, start);
+    at = end;
+  }
+  return out + text.slice(at);
+};
+
+/**
+ * Backend text with the district request wrapper taken out (see the header):
+ * `onCall(withCallerDistrict("name", handler))` reads `onCall(handler)` and
+ * the require of the wrapper is gone. Characters are only removed.
+ */
+export const withoutDistrictRequest = (text) => removing(String(text ?? ''), districtRequestRanges(text));
+
+/** Both taken out: what every contract that reads the backend as text reads. */
+export const withoutDistrictWiring = (text) => withoutDistrictStamp(withoutDistrictRequest(text));
+
 export const FUNCTIONS_INDEX_PATH = 'functions/index.js';
 export const FUNCTIONS_COMMON_PATH = 'functions/functionsCommon.js';
 
@@ -132,15 +203,15 @@ export const functionsBackendPaths = () => [FUNCTIONS_INDEX_PATH, FUNCTIONS_COMM
 /** The text of all of them, joined. */
 export const functionsBackendSourceAsWritten = () => functionsBackendPaths().map(read).join('\n');
 
-/** The same, with the district stamp taken out (see the header). */
-export const functionsBackendSource = () => withoutDistrictStamp(functionsBackendSourceAsWritten());
+/** The same, with the district stamp and the request wrapper taken out (see the header). */
+export const functionsBackendSource = () => withoutDistrictWiring(functionsBackendSourceAsWritten());
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The one module that declares `name` at its top level. */
 export const functionsModuleDefining = (name) => {
   const declares = new RegExp(`^(?:exports\\.${escapeRegExp(name)} = |(?:async )?function ${escapeRegExp(name)}\\(|(?:const|let) ${escapeRegExp(name)} = )`, 'm');
-  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictStamp(read(path)) })).filter(({ source }) => declares.test(source));
+  const found = functionsBackendPaths().map((path) => ({ path, source: withoutDistrictWiring(read(path)) })).filter(({ source }) => declares.test(source));
   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
   return found[0];
 };
@@ -155,11 +226,10 @@ const analysisOf = (path) => {
 
 /**
  * The text of the one top-level statement of the backend that declares
- * `name`: `exports.name = ...` when a module exports it, otherwise the
- * function, class, const or let of that name. Throws when no module, or more
- * than one, declares it.
+ * `name`, as written (district stamp and request wrapper and all): for a test
+ * of the wiring itself. Throws when no module, or more than one, declares it.
  */
-export const functionsDeclaration = (name) => {
+export const functionsDeclarationAsWritten = (name) => {
   const found = [];
   for (const path of functionsBackendPaths()) {
     const analysis = analysisOf(path);
@@ -170,8 +240,15 @@ export const functionsDeclaration = (name) => {
     found.push({ path, text: analysis.text.slice(node.start, node.end) });
   }
   if (found.length !== 1) throw new Error(`${found.length} backend modules declare ${name} at their top level (${found.map(({ path }) => path).join(', ') || 'none'})`);
-  return withoutDistrictStamp(found[0].text);
+  return found[0].text;
 };
+
+/**
+ * The same statement as a contract reads it: `exports.name = ...` when a
+ * module exports it, otherwise the function, class, const or let of that
+ * name, with the district stamp and the request wrapper taken out.
+ */
+export const functionsDeclaration = (name) => withoutDistrictWiring(functionsDeclarationAsWritten(name));
 
 /**
  * The text of the top-level statement that declares `name`, cut out of

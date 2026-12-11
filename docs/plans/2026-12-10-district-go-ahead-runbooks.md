@@ -38,7 +38,7 @@ It prints `"outcome": "written"`. It writes both records in one step or neither.
 
 ## Step 11 (second): turn on the district stamp for new records
 
-**What it is.** From this release on, each new top-level record the server creates in a district's collection carries one extra field, `district: "tx-desoto"`. Existing records are not touched. Updates to existing records are not touched.
+**What it is.** From this release on, each new top-level record the server creates in a district's collection carries one extra field, `district: "tx-desoto"`. An existing record that the server only updates is not touched. An existing record that the server saves again by merging (a teacher's own staff record at their next sign-in; a class and its students when the class's period or teacher is changed; any other save of that kind) gains the same field, with the rest of the record unchanged: the backfill would have added it later anyway. Measured in the two-district rehearsal on 2026-12-11 (`claude/lane-two-district-rehearsal`). With one district this is harmless: every caller's district is the same, nothing reads the field yet and no rule refuses it. **With two districts it is not harmless** (a merging save can replace another district's label with the caller's), so that must be closed before a second district's record is ever written; it is on the rehearsal's list.
 
 **It is a code change, not a console switch,** and it is prepared only after step 12 has been run and checked: one line (`stampNewWrites: true` in `functions/shared/districtTenancy.mjs`) and the tests that today hold the switch off (`tests/platform/districtStamping.test.mjs`, `districtStampTriggers.test.mjs`, and any the lanes have added by then: the failing tests name themselves). The lead prepares it on the spine as a change of its own, runs every gate, and the coordinator opens its pull request.
 
@@ -55,7 +55,7 @@ It prints `"outcome": "written"`. It writes both records in one step or neither.
 
 **The run.** An ordinary functions release from main (`node scripts/release-firebase.mjs`, then `--execute`), by whoever releases. No script is run against the database.
 
-**Check it worked.** After a school hour: in the console, a record created since the release in each of two or three collections (a new `studentSessionSummaries` record, a new `parentContactLogs` record) has `district: "tx-desoto"`; a record created before has none. Teachers' and students' screens are as they were; the platform's health counters show no rise in refused requests or errors.
+**Check it worked.** After a school hour: in the console, a record created since the release in each of two or three collections (a new `studentSessionSummaries` record, a new `parentContactLogs` record) has `district: "tx-desoto"`; a record created before, in a collection the server only ever creates in (those two are), has none. Do not use `teacherDirectory`, `classes` or `grades` for this check: older records there gain the field when they are next saved by merging, as described above. Teachers' and students' screens are as they were; the platform's health counters show no rise in refused requests or errors.
 
 **Undo.** Release the previous functions build (the release report gives the command). Stamps already written stay and are ignored.
 
