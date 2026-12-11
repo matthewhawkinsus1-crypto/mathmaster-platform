@@ -145,6 +145,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-backfill:emulator
 
+      # The settings copy by the real script against Firestore: the ten shared
+      # documents copied under the district value for value, sources untouched,
+      # a second run a no-op, a changed source refused unless --overwrite.
+      - name: Certify the district settings copy against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-settings-copy:emulator
+
       # The district guard (counting only) against the real database library:
       # every kind of read and write counted exactly once, two requests at once
       # kept apart, nothing outside a request counted inside one. It fails on a
