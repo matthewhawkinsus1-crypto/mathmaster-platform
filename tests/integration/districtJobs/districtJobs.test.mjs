@@ -274,7 +274,8 @@ const worldFor = async (nowMs) => {
   Object.assign(records, jobWork('iso-a', A, nowMs), jobWork('iso-bb', B, nowMs));
   // The live game due a server sweep, and the finished match whose effects are pending, in both.
   for (const [p, district] of [['iso-a', A], ['iso-bb', B]]) {
-    records[`liveChallengePrivate/${p}-room`] = { ...records[`liveChallengePrivate/${p}-room`], serverSweepDueAt: new Date(nowMs - MINUTE), hostHeardAt: new Date(nowMs - 10 * MINUTE) };
+    // (Stamped as createLiveChallenge's writers stamp it: the isolation fixture writes no district on it.)
+    records[`liveChallengePrivate/${p}-room`] = { ...records[`liveChallengePrivate/${p}-room`], serverSweepDueAt: new Date(nowMs - MINUTE), hostHeardAt: new Date(nowMs - 10 * MINUTE), [DISTRICT_FIELD]: district };
     records[`liveChallengeMatchResults/${p}-room-finished`] = { ...records[`liveChallengeMatchResults/${p}-room-finished`], effectsPending: true, finalizedAtMs: nowMs - 10 * MINUTE };
     records[`liveChallengeRooms/${p}-room-finished`] = { ...records[`liveChallengeRooms/${p}-room-finished`], classPointsRecoveryPending: true };
     records[`platformHealthDaily/old-${district}`] = { day: '2025-01-01', counts: {} };
@@ -393,11 +394,11 @@ const MEASURED = {
   },
   closeOverdueLiveChallengeRounds: {
     shipped: [
-      { pass: 'B', readOther: ['liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
@@ -547,7 +548,7 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * A job on neither list is scoped.
  */
 const NOT_YET_SCOPED = new Set([
-  'closeOverdueLiveChallengeRounds', 'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
+  'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
 ]);
 // Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
 // work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
