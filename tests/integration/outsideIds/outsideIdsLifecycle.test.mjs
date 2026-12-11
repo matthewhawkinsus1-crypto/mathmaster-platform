@@ -7,8 +7,10 @@
 // calls the store's write (`linkOutsideId`), or the lookup switch
 // (functions/lib/outsideIdStore.js OUTSIDE_ID_SWITCHES.lookup) is on: the
 // trigger was narrowed by the lead on 2026-12-11, because the store itself
-// names the collection ahead of any caller. While it is off it passes and
-// says why. Once on, it is red until both live functions handle entries:
+// names the collection ahead of any caller. The trigger is pure, and tested
+// as such: tests/platform/helpers/outsideIdsLifecycleTrigger.mjs and
+// tests/platform/outsideIdsLifecycle.test.mjs. While it is off this passes
+// and says why. Once on, it is red until both live functions handle entries:
 //
 //   1. permanentlyDeleteStudent: a student with two entries pointing at them,
 //      and one entry pointing at another student. Afterwards the student's
@@ -18,15 +20,19 @@
 //      and no entry points at the absorbed account.
 //
 //   npm run test:outside-ids:emulator
+//
+// To see it catch the gap today, force the trigger on (a test-only override):
+//   OUTSIDE_IDS_LIFECYCLE_FORCE_ON=1 npm run test:outside-ids:emulator
+// Both runs go red, each on its own assertion: the deleted student's entries
+// survive the delete; the entries still point at the merged-away account.
 
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { executableSource } from '../../platform/helpers/sourceContract.mjs';
+import { currentLifecycleTrigger } from '../../platform/helpers/outsideIdsLifecycleTrigger.mjs';
 import { outsideIdEntry, outsideIdKey } from '../../../functions/shared/outsideIds.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
@@ -37,34 +43,12 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULA
 assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
 
 const require = createRequire(import.meta.url);
-const STORE_FILE = 'functions/lib/outsideIdStore.js';
 const DISTRICT = resolveDistrictProfile().id;
-
-/** The backend files, as written, comments left out. */
-export const backendSources = (root = repo) => Object.fromEntries(['functions', 'functions/lib', 'functions/shared']
-  .flatMap((directory) => readdirSync(path.join(root, directory)).filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => `${directory}/${name}`))
-  .map((file) => [file, executableSource(readFileSync(path.join(root, file), 'utf8'))]));
-
-/**
- * Whether the lifecycle checks must pass: another backend file calls the
- * store's write, or the lookup switch is on. Answers { on, why }.
- */
-export const lifecycleTrigger = ({ sources, switches }) => {
-  const callers = Object.entries(sources)
-    .filter(([file, source]) => file !== STORE_FILE && /\blinkOutsideId\s*\(/.test(source))
-    .map(([file]) => file)
-    .sort();
-  const why = [];
-  if (callers.length) why.push(`the store's write is called by ${callers.join(', ')}`);
-  if (switches?.lookup === true) why.push('the lookup switch is on');
-  return { on: why.length > 0, why, callers };
-};
 
 let fns;
 let db;
-let auth;
 let ROOT_ADMIN_EMAIL;
-const trigger = lifecycleTrigger({ sources: backendSources(), switches: require(`../../../${STORE_FILE}`).OUTSIDE_ID_SWITCHES });
+const trigger = currentLifecycleTrigger();
 
 const rootRequest = (data) => ({
   auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
@@ -85,7 +69,6 @@ before(async () => {
   fns = require(path.join(repo, 'functions/index.js'));
   const fromFunctions = (specifier) => require(require.resolve(specifier, { paths: [path.join(repo, 'functions')] }));
   db = fromFunctions('firebase-admin').firestore();
-  auth = fromFunctions('firebase-admin/auth').getAuth();
   ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
 });
 
@@ -93,14 +76,12 @@ after(async () => {
   if (db) await db.terminate();
 });
 
-test('the trigger: off today, and why; on for a caller of the write or the switch', () => {
-  assert.deepEqual(lifecycleTrigger({ sources: { [STORE_FILE]: 'linkOutsideId(db, {})' }, switches: { lookup: false } }), { on: false, why: [], callers: [] }, 'the store itself is not a caller');
-  assert.deepEqual(lifecycleTrigger({ sources: { 'functions/lib/madeUp.js': 'await store.linkOutsideId(db, {})' }, switches: { lookup: false } }).callers, ['functions/lib/madeUp.js']);
-  assert.equal(lifecycleTrigger({ sources: {}, switches: { lookup: true } }).on, true);
-  if (!trigger.on) {
-    // eslint-disable-next-line no-console
-    console.log('The lifecycle checks are not on: nothing calls the store\'s write and the lookup switch is off (design O8).');
-  }
+test('the trigger, as this checkout has it (the trigger itself is tested in tests/platform/outsideIdsLifecycle.test.mjs)', () => {
+  // eslint-disable-next-line no-console
+  console.log(trigger.on
+    ? `The lifecycle checks are ON: ${trigger.why.join('; ')}.`
+    : 'The lifecycle checks are not on: nothing calls the store\'s write and the lookup switch is off (design O8).');
+  assert.equal(typeof trigger.on, 'boolean');
 });
 
 test('1. permanentlyDeleteStudent deletes the entries that point at the student, and no other', async () => {
