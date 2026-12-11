@@ -340,6 +340,16 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes.
 - **Answer (accepted by the owner, 2026-12-11, about 12:29 UTC (12:28:59), "I approve all of your recommendations", sent from the phone app in the lead's session after the owner asked "What are your recommendations" at 12:27 and the lead recommended yes to each of questions 50 to 52):** yes. This approves no merge, no deploy and no write to production.
 
+**53. How do people, and AI agents, reach a district?** (ten decisions on one page: `docs/plans/2026-12-11-staff-and-agent-entry-design.md`, section 5)
+- In short: three shelves. District health with no names, open to staff and agents without entering. A district's records: a named person only, inside a logged, time-limited entry that is read-only unless it said beforehand it would change things. Named staff need the owner's yes for each entry, unless the district gives its own. Break-glass only for the company hardware-key account, with limits. The platform account can never be a teacher anywhere. Agents never open a district's records; tickets that leave a district are fixed forms. The paperwork names the AI provider as processing support mail, and a district may opt out of AI on its mail. Google's data-access audit logs go on for the database and the console owner role is held to one account. A new district starts with a person reading its mail.
+- The lead recommended: yes to each of the ten.
+- **Answer (accepted by the owner, 2026-12-11, 12:53 UTC, "Let's accept the recommendations", relayed to the lead from another of the owner's chats with the owner's Allow):** all ten as written. Nothing is built by this answer; decision 9 (the audit logs and the console role) the owner is doing by hand. This approves no deploy and no write to production. Recorded here by the lead.
+
+**54. May a design-only session start on "a way for teachers to report a bad question"?**
+- What it means: a page with options, a recommendation and costs. Nothing built. Whether the feature is for every district, district-only or paid stays the owner's to decide from that page.
+- The lead recommended: yes.
+- **Answer (accepted by the owner, 2026-12-11, about 13:19 UTC, "yes start the report a bad question design too", in the lead's session):** yes. Recorded here by the lead.
+
 ---
 
 ## Needs a lawyer
