@@ -5,7 +5,8 @@ import {
   ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
   isStudent, isTeacher, ownsStudentRecord,
 } from '../../functions/shared/rolePolicy.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, functionsDeclaration } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 // Security is tested negatively here. Proving the administrator can act is the
 // easy half; the half that matters is proving nobody else can, including by
@@ -142,12 +143,18 @@ test('the named-operation check and the plain guard agree', () => {
 
 test('every root-admin callable in the server is declared administrative', async () => {
   // A new privileged callable added without listing it here would be invisible
-  // to every negative test above, so the source is checked directly.
+  // to every negative test above, so the source is checked directly: every
+  // callable, read as its own declaration (functionsDeclaration, which ends
+  // where the statement ends), that calls requireRootAdmin anywhere, not only
+  // as its first statement (setFamilyMessagingMode and setTeamsNoticeSwitch
+  // check the teacher and the feature first, and a scan of the first
+  // statement never saw them).
   const source = functionsBackendSource();
-  const guarded = [...source.matchAll(/exports\.(\w+)\s*=\s*onCall\((?:\{[^}]*\},\s*)?async \(request\) => \{\s*(?:const \w+ = )?await requireRootAdmin/g)]
-    .map((match) => match[1]);
+  const callables = [...source.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
+  assert.ok(callables.length >= 200, `expected the server's callables to be found, saw ${callables.length}`);
+  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(functionsDeclaration(name))));
 
-  assert.ok(guarded.length >= 8, `expected the admin callables to be found, saw ${guarded.length}`);
+  assert.ok(guarded.length >= 31, `expected the admin callables to be found, saw ${guarded.length}`);
   guarded.forEach((name) => {
     assert.ok(
       ADMIN_ONLY_OPERATIONS.includes(name),

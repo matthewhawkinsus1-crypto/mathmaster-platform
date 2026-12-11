@@ -61,8 +61,8 @@ import { effectivePathVariants } from '../../functions/shared/pathQuestionGenera
 import { buildClosedQuestionReview } from '../../src/platform/supports/review/closedQuestionReview.js';
 import { reviewItemResult } from '../../src/platform/assessment/secureExamResultsModel.js';
 import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
-import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendPaths, functionsBackendSource, functionsModuleDefining } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+import { functionsBackendPaths, functionsBackendSource, functionsModuleDefining, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -457,7 +457,7 @@ test('the item documents are read in one request, by id, and never written', asy
 
 test('only the review callable asks for the steps, after every gate, and returns them; no device runs the builder on a secure item', () => {
   const functionsIndex = functionsBackendSource();
-  const callable = region(functionsIndex, 'exports.getStudentSecureExamReview = onCall(', '\n});', 'review callable');
+  const callable = topLevelDeclaration(functionsIndex, 'exports.getStudentSecureExamReview');
   const code = executableSource(callable);
   const asks = code.search(/await secureExamItems\.withReleasedWorkedSteps\(review, \{/);
   assert.ok(asks > 0, 'the callable asks');
@@ -471,7 +471,7 @@ test('only the review callable asks for the steps, after every gate, and returns
   precedes(/if \(blocked\) throw/, 'the open-attempt block');
   precedes(/withSolutions = !\(await courseAnswersHeld\(/, 'the held answers');
   precedes(/const review = secureExam\.publicReview\(session, \{ withSolutions \}\);/, 'the public review');
-  assert.match(code, /withReleasedWorkedSteps\(review, \{\s*session,\s*readItems: \(ids\) => secureExamItems\.readIssuedItems\(snapshot\.ref, ids\),\s*\}\);\s*return \{ success: true, review: reviewWithSteps \};\s*$/);
+  assert.match(code, /withReleasedWorkedSteps\(review, \{\s*session,\s*readItems: \(ids\) => secureExamItems\.readIssuedItems\(snapshot\.ref, ids\),\s*\}\);\s*return \{ success: true, review: reviewWithSteps \};\s*\}\);$/);
   // Nowhere else on the server, and the device never names the secure entry point.
   const files = [];
   const walk = (directory) => readdirSync(new URL(directory, ROOT)).forEach((name) => {

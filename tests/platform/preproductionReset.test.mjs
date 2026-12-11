@@ -185,10 +185,7 @@ test('reset preserves the Firestore connection-test sentinel while recursively d
 test('reset writes one aggregate admin audit receipt without copying student identities into it', () => {
   // The reset callable itself, not the student-deletion helpers that follow
   // it: those exist to find one student's rows by id, which is their job.
-  const start = functionsSource.indexOf('exports.resetPreproductionTestData');
-  const end = functionsSource.indexOf('\n});', start) + 4;
-  assert.ok(start >= 0 && end > start);
-  const block = functionsSource.slice(start, end);
+  const block = topLevelDeclaration(functionsSource, 'exports.resetPreproductionTestData');
 
   assert.match(block, /writeAdminAudit\(db, actor, "preproduction_test_data_reset", "preproduction-test-data"/);
   assert.match(block, /deletedAuthUsers/);
@@ -306,18 +303,12 @@ test('permanent student deletion erases the complete Class Points footprint, gat
 });
 
 test('account disable never touches Class Points -- history survives deactivation', () => {
-  const start = functionsSource.indexOf('exports.setStudentAccountStatus');
-  const end = functionsSource.indexOf('\n});', start) + 4;
-  assert.ok(start >= 0 && end > start);
-  const block = functionsSource.slice(start, end);
+  const block = topLevelDeclaration(functionsSource, 'exports.setStudentAccountStatus');
   assert.doesNotMatch(block, /classPoint|ClassPoints/i);
 });
 
 test('a roster class change (move or remove) never calls the permanent Class Points erasure path', () => {
-  const start = functionsSource.indexOf('exports.setStudentClass');
-  const end = functionsSource.indexOf('\n});', start) + 4;
-  assert.ok(start >= 0 && end > start);
-  const block = functionsSource.slice(start, end);
+  const block = topLevelDeclaration(functionsSource, 'exports.setStudentClass');
   assert.doesNotMatch(block, /deleteStudentClassPointsFootprint/);
   // It does reauthorize (teacher-of-record propagation), never erase.
   assert.match(block, /reauthorizeStudentRecords/);

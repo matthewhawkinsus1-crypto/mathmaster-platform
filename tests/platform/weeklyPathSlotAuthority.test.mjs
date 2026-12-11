@@ -34,7 +34,7 @@ import { teksSkillId } from '../../functions/shared/pathSkillGraph.mjs';
 import { dueAtFor, weekKeyFor } from '../../src/platform/path/weeklyPathGoal.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { topLevelFunction } from './helpers/serverCallableHarness.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -380,7 +380,7 @@ test('resolveWeeklyPathGoalSnapshot freezes with the server clock', () => {
   const index = executableSource(functionsBackendSource());
   const wrapper = region(index, 'async function sanitizeWeeklyPathGoalProposal(', '\n}\n', 'the server freeze');
   assert.match(wrapper, /slotAuthority\.freezeWeeklyPathGoalProposal\(goal, \{[^}]*\bnow: Date\.now\(\),/);
-  const callable = region(index, 'exports.resolveWeeklyPathGoalSnapshot = onCall(', '\n});', 'the freeze callable');
+  const callable = topLevelDeclaration(index, 'exports.resolveWeeklyPathGoalSnapshot');
   assert.ok(callable.indexOf('await sanitizeWeeklyPathGoalProposal(') < callable.indexOf('db.runTransaction('), 'the week is checked before any snapshot is read or written');
 });
 

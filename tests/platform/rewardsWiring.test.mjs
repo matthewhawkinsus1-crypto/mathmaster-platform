@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
 import { appFactorySource, appHookSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * WIRING THE REWARDS SYSTEM TOGETHER.
@@ -27,20 +27,20 @@ test('every reward action is a callable that delegates to the one transactional 
     ['revokeRewardGrant', 'store.revokeRewardGrant('],
     ['undoPracticePassRedemption', 'store.undoPracticePassRedemption('],
   ]) {
-    const body = executableSource(region(index, `exports.${callable} = onCall(`, '\n});', callable));
+    const body = executableSource(topLevelDeclaration(index, `exports.${callable}`));
     assert.ok(body.includes(storeCall), `${callable} delegates to ${storeCall}`);
     assert.match(body, /translateRewardActionError\(error\)/, `${callable} turns store errors into callable errors`);
     assert.doesNotMatch(body, /transaction\.set\(/, `${callable} writes nothing outside the store`);
   }
   // The student identity is the verified token, never the request.
-  assert.match(region(index, 'exports.redeemPracticePass = onCall(', '\n});', 'redeem'), /const \{ studentId \} = requireStudent\(request\);[\s\S]*studentId,/);
+  assert.match(topLevelDeclaration(index, 'exports.redeemPracticePass'), /const \{ studentId \} = requireStudent\(request\);[\s\S]*studentId,/);
   // Teacher actions require a verified teacher before anything else.
   const teacherGate = region(index, 'async function rewardTeacher(', '\n}', 'rewardTeacher');
   assert.match(teacherGate, /await requireTeacher\(request\)/);
 });
 
 test('the teacher read authorizes before it reads anything about the student', () => {
-  const callable = executableSource(region(index, 'exports.getStudentRewards = onCall(', '\n});', 'getStudentRewards'));
+  const callable = executableSource(topLevelDeclaration(index, 'exports.getStudentRewards'));
   assert.match(callable, /await rewardTeacher\(request\)[\s\S]*store\.loadStudentRewardsForTeacher\(/);
   const body = executableSource(region(read('functions/shared/rewardActionStore.mjs'), 'export async function loadStudentRewardsForTeacher(', '\n}\n', 'teacher read'));
   const authorize = body.indexOf('rosterAuthorization(');
@@ -56,7 +56,7 @@ test('an undone Practice Pass stops excusing Practice in ingestion and in Classr
   const passback = region(index, 'A REDEEMED PRACTICE PASS REMOVES PRACTICE FROM THIS SAME DENOMINATOR', 'if (!isTestCycleAssignment && !questionIndices.length) continue;', 'passback waiver check');
   assert.match(executableSource(passback), /if \(rewards\.isActivePracticePassRedemption\(redemptionSnap\.exists \? redemptionSnap\.data\(\) : null\)\)/);
   // Grade Transfer already counted only status === "redeemed".
-  assert.match(region(index, 'exports.listGradeTransferState = onCall(', '\n});', 'listGradeTransferState'), /value\.status === "redeemed"/);
+  assert.match(topLevelDeclaration(index, 'exports.listGradeTransferState'), /value\.status === "redeemed"/);
 });
 
 test('the browser waiver map holds only live waivers; history gets every record', () => {
