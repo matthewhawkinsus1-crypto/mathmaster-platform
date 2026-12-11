@@ -64,16 +64,26 @@ Two more students cover the weeks after:
 - *Where:* the count is read at each student's own freeze (`functions/lib/weeklyPathFreezeInputs.js:46-62`), and an earlier snapshot is kept (`functions/mathPathFunctions.js:1339-1340`).
 - *Smallest fix:* take the week's count from the settings as they stood when the week opened, recorded per class and week at that week's first freeze. Or apply a change from the next week, as the due day already is (`functions/shared/weeklyPathGrade.mjs:494-497`).
 
-**F5. Late work finished after Monday's 07:00 publish leaves three different numbers for one student and week.**
-- *Measured:* the half student's open session was finished, badly, at 10:00 Monday. That is after the due time but inside the completion window.
-  - The teacher's gradebook panel (computed in the browser from the same completions) reads 42.67.
-  - Classroom holds the 23.34 of 50 (46.67) sent at 07:00.
-  - The student's history repeats 46.67 "Sent to Google Classroom" while also counting 1 late completion.
-- *Where:*
-  - late completions count toward quality (`functions/shared/weeklyPathGrade.mjs:338-349`);
-  - the publisher runs once, at 07:00 Monday (`functions/mathPathFunctions.js:1879`);
-  - the panel recomputes with the browser's `now` (`src/platform/path/weeklyPathGoal.js:449-453`).
-- *Smallest fix:* grade a closed week as of its publish time. Pass the publish time as `now` and count only completions up to it, in the panel and the history alike. Or show the panel's number as "changed since sent".
+**F5. FIXED (the owner, 2026-12-11: "grade a closed week as of when it was published"): late work finished after Monday's 07:00 publish left three different numbers for one student and week.**
+- *The moment, decided once on the server* (`functions/shared/weeklyPathGrade.mjs`: `scheduledPublishAt`, `weeklyGradeMoment`, `gradeWeeklyGoalAsOf`). For each student and week it is:
+  - the moment the publisher graded it at, recorded with the send as `gradedAsOf` on the sync record; else
+  - the Monday job's scheduled time for the week (07:00 Monday in Texas, its `0 7 * * 1` America/Chicago schedule; for a Sunday-start week, the first Monday after it ends);
+  - never later than now. Until that time comes the week is live, as before.
+- *Everywhere the same:*
+  - the publisher grades each student as of it (`functions/lib/weeklyPathSync.js`, `gradeMoment`);
+  - the student's history does too (`functions/shared/weeklyPathHistory.mjs`);
+  - `getTeacherWeeklyPathCompletions` returns `gradedAsOfByStudentId`, which `fetchTeacherWeeklyPathCompletions` passes on, and `buildTeacherWeeklyView` grades as of it.
+  - Note: the teacher's Weekly Path tab, gradebook panel and Needs Attention load only the current week (`src/app/teacher/weeklyPathProgress.js:54`), where the moment is still in the future and changes nothing. The 42.67 measured before was that code run on closed-week data; no teacher screen shows a closed week today. A future screen of past weeks gets the moment with the data.
+- *What a student who finishes late sees:*
+  - work finished after the due time but before the moment counts as late, as the policy says: toward quality, not completion;
+  - work finished after the moment is in no number. The week's row adds "· 1 finished after this week was graded" to "2 of 3 done by the deadline" (`src/platform/mastery/progressPresentation.js`).
+- *A teacher's hand re-run* grades every student already published as of that student's first publish moment. So it writes nothing new: "this score is already published", and with the lead's F3 fix not even a rewrite. A student published for the first time by a later hand run is graded as of the Monday job's time, or as of that run if it came sooner.
+  - *Recommendation:* keep it so; the first publish's moment wins. A number a family has seen changes only by the teacher's own hand in Classroom, which the publisher never overwrites (F12) and the history then reports (F6).
+- *Held by:*
+  - `tests/platform/weeklyPathGradeMoment.test.mjs`: the scheduled time, the moment rule, grading as of it, a re-run after late work, and the history and teacher's table agreeing;
+  - the updated pins in `weeklyPathClassroomSyncRuns`, `weeklyPathHistory` and `weeklyPathPublishedGradeParity`;
+  - the suite: the session finished at 10:00 Monday leaves the teacher's table, Classroom and the history all at 46.67, and the history names it.
+- Mutation: with the moment always "now", the suite and the unit tests turn red.
 
 **F6. FIXED (the lead, 2026-12-11): after a teacher changed a published grade in Classroom, the student's history still showed the old grade as "Sent to Google Classroom".**
 - When a sync run sees the teacher's change, it now records `teacherChangedAt` on MathMaster's record of that send. The score and points stay what was sent (`functions/mathPathFunctions.js`).

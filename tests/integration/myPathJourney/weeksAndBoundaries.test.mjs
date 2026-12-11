@@ -23,7 +23,7 @@ const growthView = await import('../../../src/platform/mastery/progressPresentat
 const half = { id: 'jw-half', googleUserId: 'g-half' };
 const long = { id: 'jw-long' };
 
-test('late work finished after Monday\'s publish: the teacher\'s panel moves, Classroom and the student\'s history do not', async () => {
+test('late work finished after Monday\'s publish moves no number: the teacher\'s table, Classroom and the student\'s history agree', async () => {
   await h.emptyProject();
   await h.writeAll(h.classWorld([half, long]));
   const goal = (await h.freezeWeek(half.id)).goal;
@@ -45,14 +45,16 @@ test('late work finished after Monday\'s publish: the teacher\'s panel moves, Cl
   await h.db.collection('pathSessions').doc(finish.sessionId).update({ completedAt: mondayTen, updatedAt: mondayTen });
 
   const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: closed });
-  const panel = grade.gradeWeeklyGoal({ goal: teacher.goalsByStudentId[half.id], completions: teacher.byStudentId[half.id], now: Date.now() });
+  // The teacher's table as the browser builds it, with the moment the server gives it for the week.
+  const [panel] = goalLib.buildTeacherWeeklyView([{ studentId: half.id, goal: teacher.goalsByStudentId[half.id], completions: teacher.byStudentId[half.id], gradedAsOf: teacher.gradedAsOfByStudentId[half.id] }], { now: Date.now() });
   const studentHistory = (await h.asStudent(half.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === closed);
   const [work] = h.courseWorkFor(h.COURSE_ID);
-  // FINDING F5: three numbers for one student and week. The teacher's gradebook panel (computed in the browser
-  // from the same completions) counts the late session's quality: 42.67. Classroom holds what was sent at 07:00
-  // (23.34 of 50, 46.67), and the student's history repeats the sent 46.67 while saying 1 late completion.
-  assert.deepEqual({ panel: panel.grade, history: [studentHistory.grade, studentHistory.gradeSource, studentHistory.lateCompletions], classroom: h.classroomGradeOf(work.id, half.googleUserId).assignedGrade },
-    { panel: 42.67, history: [46.67, 'classroom', 1], classroom: 23.34 }, 'FINDING F5 pinned');
+  // RIGHT (F5, fixed; the owner, 2026-12-11): one number for one student and week. The week was graded as of its
+  // publish; the session finished at 10:00 Monday is in no number, and the student is told it came after. It read
+  // 42.67 in the teacher's table (the late session's quality counted there and nowhere else).
+  assert.deepEqual({ panel: panel.grade, history: [studentHistory.grade, studentHistory.gradeSource, studentHistory.lateCompletions, studentHistory.finishedAfterGrading], classroom: h.classroomGradeOf(work.id, half.googleUserId).assignedGrade },
+    { panel: 46.67, history: [46.67, 'classroom', 0, 1], classroom: 23.34 });
+  assert.equal(teacher.gradedAsOfByStudentId[half.id], first.results.find((r) => r.studentId === half.id).gradedAsOf, 'the moment the teacher\'s table uses is the one the publisher recorded');
 });
 
 test('several weeks of practice and a two-week winter break: what "this week vs 4 weeks ago" shows', async () => {

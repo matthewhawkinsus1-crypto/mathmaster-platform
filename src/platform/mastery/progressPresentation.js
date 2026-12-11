@@ -137,7 +137,9 @@ const weekProgress = (week) => {
   const dueDay = weeklyDueDayName({ dueAt: week.dueAt });
   if (!week.closed) return `${week.completed} of ${week.required} done so far${dueDay ? ` · due ${dueDay} night` : ''}`;
   const late = Number(week.lateCompletions) || 0;
-  return `${week.completedOnTime} of ${week.required} done by the deadline${late ? ` · ${late} finished late` : ''}`;
+  // Finished after the week was graded (F5): in no number, and said so.
+  const after = Number(week.finishedAfterGrading) || 0;
+  return `${week.completedOnTime} of ${week.required} done by the deadline${late ? ` · ${late} finished late` : ''}${after ? ` · ${after} finished after this week was graded` : ''}`;
 };
 
 /**
