@@ -190,7 +190,7 @@ Reported, not fixed. Each is a product or owner decision.
 3. **The server posts student names and ids to a Google Form** (`disciplineFormBatch.js:205-214`). That is a data flow the "nowhere else" sentence misses, and the privacy pages must name it.
 4. **No region is set in code.** Set `region` explicitly in both `setGlobalOptions` calls, and record the Firestore, Storage and Realtime Database locations from the console. The proposal, with proof that the explicit value is today's (`us-central1`) and changes no deployed function: `docs/plans/2026-12-11-functions-region-proposal.md`.
 5. ~~The Firebase config carries an Analytics `measurementId`.~~ **Done on 2026-12-11:** removed and pinned by `siteClaimsNoTracking.test.mjs`. The first load went down by about 0.1 KB gzip; the baseline was not raised.
-6. **Per-student deletion leaves several stores behind** (P9), and only the root administrator account can run it.
+6. **Per-student deletion leaves several stores behind** (P9), and only the root administrator account can run it. **Measured on 2026-12-11:** 32 collections still name the student afterwards, 10 of them by name. Ranked, with the smallest fix for each, in `docs/plans/2026-12-11-student-deletion-trace.md`, and pinned by `npm run test:student-deletion:emulator`.
 7. **AI prompts are not filtered for student data** (P6). A teacher's free text goes to the provider verbatim.
 8. **"Does not ship" has an override** (`MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI`), and a raw `firebase deploy` skips the check. Branch protection is not visible in the repository.
 9. **Live Challenge read-aloud is not recorded as support evidence** (`LiveChallengeStudent.jsx:615-623`).
