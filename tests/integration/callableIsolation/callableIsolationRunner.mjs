@@ -79,9 +79,9 @@ const emptyProject = async () => {
 };
 // District A's teacher's sign-in uid, once signed in: the records keyed by a teacher's uid carry it.
 let ownerTeacherUid;
-const seedWorld = async ({ withoutDistrictA = false } = {}) => {
+const seedWorld = async ({ withoutDistrictA = false, nowMs = Date.now() } = {}) => {
   await emptyProject();
-  const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms), teacherUid: ownerTeacherUid });
+  const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms), nowMs, teacherUid: ownerTeacherUid });
   await host.writeDocuments(withoutDistrictA ? world.filter(([, data]) => data.district !== DISTRICT_A) : world);
 };
 // An answer, without what changes from call to call (times, generated ids).
@@ -98,7 +98,10 @@ const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\/
  * world, so every caller sends a fully valid request.
  */
 const callAs = async (person, name, entry, owners) => {
-  await seedWorld();
+  // One "now" for the call: the world is seeded from it and the request is made from it (a case that asks for
+  // today's discipline day asks for this one's), so the two never fall on different days.
+  const nowMs = Date.now();
+  await seedWorld({ nowMs });
   // A prepare that fails leaves the request without what it needed: the call is then refused, for the owner
   // too, and the summary lists it as a control that did not reach its success. It never stops the run.
   let extras = null;
@@ -113,7 +116,7 @@ const callAs = async (person, name, entry, owners) => {
       if (process.env.CALLABLE_ISOLATION_DEBUG) console.error(`  ${name}: prepare failed (${codeOf(error)}): ${error?.message}`);
     }
   }
-  const data = entry.data(A, extras);
+  const data = entry.data(A, extras, { nowMs });
   const before = await host.projectSnapshot();
   const outside = outsideMark();
   const google = host.googleMark();
@@ -140,7 +143,7 @@ const callAs = async (person, name, entry, owners) => {
   // Did the answer depend on district A's records? The same call, with them gone.
   let dependsOnA = false;
   if (outcome === 'accepted') {
-    await seedWorld({ withoutDistrictA: true });
+    await seedWorld({ withoutDistrictA: true, nowMs });
     let without;
     try { without = comparable(await person.call(name, data)); } catch (error) { without = `refused: ${codeOf(error)}`; }
     dependsOnA = without !== comparable(answer);
