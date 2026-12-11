@@ -51,9 +51,11 @@ import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scrip
 import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
-const { districtRecordsFor } = requireFunctions('./lib/districtRecords.js');
+const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
+const { INACTIVE_DISTRICT_REFUSAL } = requireFunctions('./lib/districtRequest.js');
 const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 const authLib = requireFunctions('./lib/auth.js');
 
@@ -543,7 +545,23 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
   assert.deepEqual(await everything(), before, 'the report wrote nothing');
-  saw('3b2 readiness', { A: 'ready', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}` });
+
+  // A second run, with knownDistrictsFromRecords on (the rehearsal lane's piece 5, through the test hook): the
+  // report's own library in this process, since the tool's process cannot be given a test switch. B's record is
+  // active, so the server knows B, and line 8 reads READY. The run above is unchanged.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, knownDistrictsFromRecords: true });
+  let knownB;
+  try {
+    knownB = readinessReport(await gatherReadiness({ db, auth: adminAuth, district: B, project: PROJECT }));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  const line8 = knownB.lines.find((entry) => entry.number === 8);
+  assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
+  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready'), [], 'with B known, nothing else stops it');
+  assert.equal(knownB.ready, true);
+  assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
+  saw('3b2 readiness', { A: 'ready', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'ready (line 8 ready)' });
 });
 
 test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
@@ -672,16 +690,44 @@ test('4b. the browser, under today\'s rules: B\'s teacher and student against A\
   saw('4b rules', cells);
 });
 
-test('4c. a district marked suspended is still served: the reader says no, and nothing asks it', async () => {
+test('4c. a district marked suspended: served today; with refuseInactiveDistrict on (gap 12), B\'s teacher and PIN student are refused at sign-in and at the wrapper, and A is untouched', async () => {
   await db.doc(`districts/${B}`).update({ status: 'suspended' });
   assert.deepEqual(await reader().districtAllowsSignIn(B), { allowed: false, code: 'suspended', reason: 'This district\'s access is suspended.' });
   const classes = await refusalOf(S.teacherB.call('listClasses', {}));
-  assert.equal(classes, null, 'MEASURED: B\'s teacher is still answered');
-  await db.doc(`districts/${B}`).update({ status: 'active' });
-  saw('4c suspended', { reader: 'suspended, not allowed', listClasses: 'still answered' });
+  assert.equal(classes, null, 'MEASURED, switch off: B\'s teacher is still answered');
+
+  const REFUSED = { code: 'functions/permission-denied', message: INACTIVE_DISTRICT_REFUSAL };
+  switches({ stampNewWrites: true, issueDistrictClaim: true, refuseInactiveDistrict: true });
+  let seen;
+  try {
+    // At sign-in: B's teacher (their staff record says B) and B's PIN student (their roster record says B).
+    const claimsBefore = (await adminAuth.getUserByEmail(PEOPLE.teacherB)).customClaims ?? {};
+    const teacher = await signInAgain('teacher-b-4c', PEOPLE.teacherB);
+    assert.deepEqual(teacher.refusal, REFUSED);
+    assert.deepEqual((await adminAuth.getUserByEmail(PEOPLE.teacherB)).customClaims ?? {}, claimsBefore, 'the refused sign-in set no claims');
+    const pin = await pinSignIn('student-b-pin-4c', B_STUDENTS[1]);
+    assert.deepEqual(pin.refusal, REFUSED);
+    // At the wrapper: B's teacher with a session that carries B, before any handler runs.
+    assert.deepEqual(await refusalOf(S.teacherB.call('listClasses', {})), REFUSED);
+    // A is untouched: its teacher signs in and is answered, its PIN student signs in with A on the token.
+    const teacherA = await signInAgain('teacher-a-4c', PEOPLE.teacherA);
+    assert.equal(teacherA.refusal, null);
+    assert.equal(teacherA.claims[DISTRICT_FIELD], A);
+    assert.ok((await teacherA.call('listClasses', {})).classes.some((entry) => (entry.id ?? entry.classId) === A_CLASS));
+    const pinA = await pinSignIn('student-a-pin-4c', A_STUDENTS[1]);
+    assert.equal(pinA.refusal, null, JSON.stringify(pinA.refusal));
+    assert.equal(pinA.minted[DISTRICT_FIELD], A);
+    seen = { teacherSignIn: teacher.refusal.message, pinSignIn: pin.refusal.message, wrapper: 'refused before the handler', controlA: 'teacher and PIN student served' };
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+    await db.doc(`districts/${B}`).update({ status: 'active' });
+    // The server keeps a district's record a minute per instance; the next step must see B active again.
+    clearDistrictRecordCache();
+  }
+  saw('4c suspended', { reader: 'suspended, not allowed', switchOff: 'listClasses still answered', refuseInactiveDistrictOn: seen });
 });
 
-test('4d. a B teacher gives a B student a reward, written by a shared store that is handed no caller: stamped A today; with the request\'s district on, refused until B is known', async () => {
+test('4d. a B teacher gives a B student a reward, written by a shared store that is handed no caller: stamped A today; with the request\'s district on, refused while B is not known; with B known from its record (piece 5), stamped B', async () => {
   // B's teacher, signed in as today's sign-in leaves them after 3e: role teacher, no label. Their staff record says B.
   const client = browser('teacher-b-plain');
   await signInWithEmailAndPassword(client.auth, PEOPLE.teacherB, PASSWORD);
@@ -703,7 +749,15 @@ test('4d. a B teacher gives a B student a reward, written by a shared store that
     // Control: A's teacher, with A's label, gives A's student a reward: stamped A.
     const control = await award(S.teacherA3, A_STUDENTS[0], A_CLASS, 'reh-4d-control');
     assert.equal(await grantDistrict(control), A);
-    saw('4d reward through a shared store', { today: A, requestDistrictOn: refused.message, controlA: A });
+
+    // Piece 5: B is known from its active record (knownDistrictsFromRecords, through the test hook). The same
+    // reward is now written, and stamped B; A's control is still A.
+    switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, knownDistrictsFromRecords: true });
+    const known = await award(client, B_STUDENTS[0], B_CLASS, 'reh-4d-known');
+    assert.equal(await grantDistrict(known), B, 'B\'s reward is stamped B');
+    const controlKnown = await award(S.teacherA3, A_STUDENTS[0], A_CLASS, 'reh-4d-control-known');
+    assert.equal(await grantDistrict(controlKnown), A);
+    saw('4d reward through a shared store', { today: A, requestDistrictOn: refused.message, controlA: A, bKnownFromRecord: B, controlAKnown: A });
   } finally {
     switches({ stampNewWrites: true, issueDistrictClaim: true });
   }

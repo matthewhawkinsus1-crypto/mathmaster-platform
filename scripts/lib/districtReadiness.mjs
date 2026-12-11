@@ -10,16 +10,20 @@
  *   3. backfill completeness       the completeness count (scripts/lib/districtCompleteness.mjs), per collection,
  *                                  with its age: a report handed in (--completeness) is judged by completenessProblems
  *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs)
- *   5. the switches                DISTRICT_TENANCY, DISTRICT_RECORD_SWITCHES, OUTSIDE_ID_SWITCHES (the outside-ids
- *                                  lookup, functions/lib/outsideIdStore.js) and SCHOOL_SWITCHES (school records,
+ *   5. the switches                DISTRICT_TENANCY, OUTSIDE_ID_SWITCHES (the outside-ids lookup,
+ *                                  functions/lib/outsideIdStore.js) and SCHOOL_SWITCHES (school records,
  *                                  functions/lib/schoolStore.js) as the CODE IN THIS CHECKOUT has them
+ *                                  (refuseInactiveDistrict is a DISTRICT_TENANCY switch since the rehearsal lane's
+ *                                  piece 5 moved it from districtRecords.js)
  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
  *                                  staff and students apart; COUNTS ONLY
  *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
  *   8. known to the server         the server's own decision for a sign-in labelled with the district
  *                                  (callerDistrictId), as the CODE IN THIS CHECKOUT makes it: a district with a
  *                                  record is still refused until the server learns districts from records
- *                                  (knownDistrictsFromRecords, the rehearsal lane's piece 5)
+ *                                  (knownDistrictsFromRecords, the rehearsal lane's piece 5). With that switch
+ *                                  on, the active records' profiles are handed to the server's module first,
+ *                                  as the request wrapper does (functions/lib/districtRequest.js)
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -39,7 +43,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtTenancy, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -57,7 +61,6 @@ export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
 /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
 export const EXPECTABLE_NAMES = Object.freeze([
   ...Object.keys(DISTRICT_TENANCY),
-  ...Object.keys(districtRecords.DISTRICT_RECORD_SWITCHES),
   ...Object.keys(outsideIdStore.OUTSIDE_ID_SWITCHES),
   ...Object.keys(schoolStore.SCHOOL_SWITCHES),
   'enforced',
@@ -133,6 +136,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
+    // As the request wrapper does before each request: with knownDistrictsFromRecords on, the server knows a
+    // district whose record is active, so it is handed the active records' profiles first.
+    if (districtTenancy().knownDistrictsFromRecords) setDistrictRecordProfiles(await reader.activeDistrictProfiles());
     known = { known: callerDistrictId({ uid: 'readiness-check', token: { [DISTRICT_FIELD]: district } }) === district };
   } catch (error) {
     known = { known: false, reason: String(error?.message ?? error) };
@@ -140,7 +146,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   return {
     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
-    switches: { tenancy: { ...DISTRICT_TENANCY }, records: { ...districtRecords.DISTRICT_RECORD_SWITCHES }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
+    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
@@ -201,11 +207,11 @@ export const readinessLines = (facts) => {
 
   // 5. The switches, as this checkout's code has them.
   const switches = (values) => Object.entries(values).map(([name, value]) => `${name} ${value === true ? 'on' : value === false ? 'off' : JSON.stringify(value)}`).join(', ');
-  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. DISTRICT_RECORD_SWITCHES: ${switches(facts.switches.records)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. SCHOOL_SWITCHES: ${switches(facts.switches.schools ?? {})}. This is the code in this checkout, NOT what is deployed.`));
+  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. SCHOOL_SWITCHES: ${switches(facts.switches.schools ?? {})}. This is the code in this checkout, NOT what is deployed.`));
   const expect = facts.expect ?? {};
   const onOff = (value) => (value === true ? 'on' : value === false ? 'off' : JSON.stringify(value ?? null));
   for (const [name, expected] of Object.entries(expect).filter(([name]) => name !== 'enforced')) {
-    const actual = [facts.switches.tenancy, facts.switches.records, facts.switches.outsideIds ?? {}, facts.switches.schools ?? {}].find((group) => name in group)?.[name];
+    const actual = [facts.switches.tenancy, facts.switches.outsideIds ?? {}, facts.switches.schools ?? {}].find((group) => name in group)?.[name];
     lines.push(line(5, `switch ${name} (this checkout)`, actual === expected ? READINESS.READY : READINESS.NOT_READY,
       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
   }
