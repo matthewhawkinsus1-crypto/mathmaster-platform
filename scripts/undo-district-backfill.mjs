@@ -21,9 +21,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { stampingForRun } from './lib/districtBackfill.mjs';
-import { BackfillUndoRefused, UNDO_COUNTERS, UNDO_REPORT_TEXT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from './lib/districtBackfillUndo.mjs';
+import { BackfillUndoRefused, UNDO_COUNTERS, UNDO_REPORT_FILE, UNDO_REPORT_TEXT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from './lib/districtBackfillUndo.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--i-understand-this-writes'],
@@ -32,6 +32,9 @@ const args = readArguments(process.argv.slice(2), {
 const execute = args.flags.has('--execute');
 const project = args.values['--project'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 const wholeNumber = (name) => {
   const text = args.values[name];
   if (text === undefined) return null;
@@ -68,8 +71,7 @@ if (problems.length) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   const functionsRequire = createRequire(path.resolve('functions/index.js'));
   const report = await undoBackfill({
     db, runDir: args.values['--from'], ...typed,
@@ -78,7 +80,11 @@ try {
     tool: toolVersion('scripts/undo-district-backfill.mjs'),
   });
   console.log(`${execute ? 'UNDONE' : 'DRY RUN. READ ONLY'}: ${report.collection}. ${UNDO_COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);
-  report.left.forEach((entry) => console.log(`  left: ${entry.path}: ${entry.reason}`));
+  // Finding 11: reasons and counts on the terminal; which records, only in the report (0600).
+  const leftBecause = new Map();
+  report.left.forEach((entry) => leftBecause.set(entry.reason, (leftBecause.get(entry.reason) ?? 0) + 1));
+  leftBecause.forEach((count, reason) => console.log(`  left: ${count} record(s): ${reason}`));
+  if (report.left.length) console.log(`  Which records: ${execute ? path.join(args.values['--out'], UNDO_REPORT_FILE) : 'in the report an execution writes'}.`);
   if (execute) console.log(`Report: ${path.join(args.values['--out'], UNDO_REPORT_TEXT_FILE)} (and .json)`);
   process.exit(report.counters.couldNotBeRemoved ? 1 : 0);
 } catch (error) {

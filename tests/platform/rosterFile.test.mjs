@@ -306,8 +306,20 @@ test('a simple spreadsheet missing a column it needs is refused; a row missing a
   assert.deepEqual(messages({ problems }), [
     'algebra-roster.csv:5 Left out: the row has no studentId.',
     'algebra-roster.csv:6 Left out: the row has no teacherEmail.',
-    'algebra-roster.csv:8 Student 1001 has another name in row 2; the first is kept.',
+    "algebra-roster.csv:8 This row's student has another name in row 2; the first is kept.",
   ]);
+  // No student number and no email in any message: they are printed on the terminal (operator tools safety audit, finding 11).
+  const crossed = read(simple([
+    ...SIMPLE_ROWS,
+    ['pat.rivera@example.test', 'Ross', 'Ida', 'Algebra I', '3', 'pat.rivera@example.test'],
+    ['1006', 'Noether', 'Emmy', 'Algebra I', '3', '1001'],
+  ]));
+  assert.deepEqual(messages(crossed).filter((line) => /Left out: the (student id|teacher's email) in this row/.test(line)), [
+    "algebra-roster.csv:5 Left out: the student id in this row is a teacher's email in another row.",
+    "algebra-roster.csv:6 Left out: the teacher's email in this row is a student's number in another row.",
+  ]);
+  const everyId = [...SIMPLE_ROWS.flatMap((row) => [row[0], row[5]]), 'pat.rivera@example.test', '1006'];
+  [...messages({ problems }), ...messages(crossed)].forEach((line) => everyId.forEach((id) => assert.ok(!line.includes(id), `${line} names ${id}`)));
   assert.equal(byId(snapshot.users, '1001').givenName, 'Ada');
   assert.equal(snapshot.enrollments.filter((entry) => entry.userSourcedId === '1001').length, 2, 'a student in two classes is two enrollments');
   assert.equal(byId(snapshot.users, '1005'), undefined);

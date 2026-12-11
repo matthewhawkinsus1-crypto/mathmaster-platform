@@ -35,6 +35,7 @@ import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { ACCOUNT_CERTIFICATE_FILE } from '../../../scripts/lib/districtAccountPurge.mjs';
 import { adminServicesAreEmulated } from '../../../scripts/lib/districtDataCli.mjs';
 import { isEmulatorOnlyProject, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
+import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-export-purge';
@@ -145,10 +146,27 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'a dry run deletes nothing');
 
   const out = newDirectory('certificate');
-  const run = script('purge-district-accounts.mjs', [...base, '--execute', '--project', PROJECT, '--bucket', BUCKET,
-    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Test Operator', '--out', out]);
+  const execute = [...base, '--execute', '--project', PROJECT, '--bucket', BUCKET,
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Test Operator', '--out', out];
+  // Audit finding 6: --execute without --plan writes the list for review, names nobody on the terminal, and deletes nothing.
+  const planning = script('purge-district-accounts.mjs', execute);
+  assert.equal(planning.status, 0, planning.stdout + planning.stderr);
+  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 2 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
+  const planSha256 = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
+  assert.ok(!southAccounts.some((uid) => (planning.stdout + planning.stderr).includes(uid)), 'no account is named on the terminal');
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'planning deletes nothing');
+  const plan = JSON.parse(fs.readFileSync(path.join(out, 'account-purge-plan.json'), 'utf8'));
+  assert.deepEqual([...plan.accounts].sort(), [...southAccounts].sort());
+  assert.deepEqual(plan.files, [southFile]);
+  // A wrong plan: refused, nothing deleted.
+  const wrong = script('purge-district-accounts.mjs', [...execute, '--plan', '0'.repeat(64)]);
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /is not the plan reviewed \(--plan\)\. Nothing was deleted\./);
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore]);
+  // The reviewed plan: deleted.
+  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /Using the Auth, Firestore and Storage EMULATORS, not a real project\./);
+  assert.match(run.stderr, new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\\) for ${PROJECT}, not a real project\\.$`, 'm'));
 
   // 4. South's accounts and file are gone; everything else is still there.
   assert.deepEqual(await accounts(), accountsBefore.filter((uid) => !southAccounts.includes(uid)));
@@ -159,4 +177,23 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   assert.equal(certificate.complete, true);
   assert.deepEqual([certificate.deleted.studentAccounts, certificate.deleted.teacherAccounts, certificate.deleted.files, certificate.remaining], [2, 1, 1, []]);
   assert.ok(certificate.notDeleted.unproven.some((entry) => /stray-account/.test(entry.what)), 'the account that only looks like the district\'s is named, not deleted');
+});
+
+test('a mixed backend is refused before anything opens: the accounts purge never deletes real accounts after checking the emulator (audit finding 1)', async () => {
+  const before = [await accounts(), await files(), await everything()];
+  const hosts = { firestore: process.env.FIRESTORE_EMULATOR_HOST, auth: process.env.FIREBASE_AUTH_EMULATOR_HOST, storage: process.env.FIREBASE_STORAGE_EMULATOR_HOST };
+  const cases = mixedBackendCases({ services: ['firestore', 'auth', 'storage'], demoProject: PROJECT, hosts });
+  assert.ok(cases.length >= 9, `the mixed states were built (${cases.length})`);
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'mixed-accounts-'));
+  for (const testCase of cases) {
+    assertBackendRefused({
+      tool: 'scripts/purge-district-accounts.mjs',
+      testCase,
+      args: (project) => ['--district', 'south-test', '--export', path.join(work, 'export'), '--execute', '--project', project, '--bucket', `${project}.appspot.com`,
+        '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Test Operator', '--out', path.join(work, 'out')],
+    });
+  }
+  assert.deepEqual(fs.readdirSync(work), [], 'no file was written');
+  fs.rmSync(work, { recursive: true, force: true });
+  assert.deepEqual([await accounts(), await files(), await everything()], before, 'no account, file or record changed');
 });

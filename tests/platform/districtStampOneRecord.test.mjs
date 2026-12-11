@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, stampDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-import { executableSource } from './helpers/sourceContract.mjs';
+import { enclosingDeclaration, executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -93,8 +93,10 @@ test('the two grading writes name one reference for the set and the stamp', () =
   const callable = (name) => {
     const start = grading.indexOf(`exports.${name} = onCall`);
     assert.ok(start >= 0, name);
-    const end = grading.indexOf('\nexports.', start + 1);
-    return grading.slice(start, end < 0 ? undefined : end);
+    // Only this function: the statement that declares it, and nothing after it.
+    const own = enclosingDeclaration(grading, start);
+    assert.ok(own, `${name} is one statement`);
+    return grading.slice(own.start, own.end);
   };
   assert.match(callable('resolveHeldSectionRecovery'), /const auditRef = gradeRef\.collection\("gradeOverrideAudits"\)\.doc\(\);\s*transaction\.set\(auditRef, stamp\(auditRef, \{/);
   assert.match(callable('applyStudentAttendanceExtension'), /const grantRef = grantsRef\.doc\(\);\s*transaction\.set\(grantRef, stamp\(grantRef, \{ \.\.\.grant, grantedAt: FieldValue\.serverTimestamp\(\) \}\)\);/);
