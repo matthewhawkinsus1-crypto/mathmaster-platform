@@ -195,7 +195,9 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
   const RealDate = Date;
   const real = { randomUUID: crypto.randomUUID, randomBytes: crypto.randomBytes, randomInt: crypto.randomInt, mathRandom: Math.random, console: { ...console }, fetch: globalThis.fetch };
   // Nothing leaves the test: the network is a stand-in the test gives (and records), or refused.
-  globalThis.fetch = fetchStandIn ?? (async (url) => { throw new Error(`no network in this proof (${String(url).slice(0, 80)})`); });
+  const network = fetchStandIn ?? (async (url) => { throw new Error(`no network in this proof (${String(url).slice(0, 80)})`); });
+  let networkCalls = 0;
+  globalThis.fetch = (...args) => { networkCalls += 1; return network(...args); };
   let drawn = 0;
   globalThis.Date = class FixedDate extends RealDate {
     constructor(...args) {
@@ -227,6 +229,8 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     seen.length = 0;
     // The database as the function finds it, to tell whether it wrote anything.
     const before = JSON.stringify(dump(state.db));
+    // Counted from here: the function's own run, not the test's setup.
+    const touchedFrom = state.db.touches ? { ...state.db.touches } : null;
     // An input may be made from this run's own database (an event whose snapshot has a reference into it).
     const given = typeof input === 'function' ? input(state.db) : input;
     const restore = installStandIns(loadedWith.get(exportsOf) ?? { wrapped: true });
@@ -238,7 +242,15 @@ export async function runOnce(exportsOf, name, input, { makeDb, dump, nowMs, fet
     }
     const after = dump(state.db);
     const authWrites = state.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).length;
-    return { outcome, after, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
+    // Reads and writes (null when the test's database does not count them),
+    // sign-in account calls, and network calls, during the run.
+    const touched = {
+      reads: touchedFrom ? state.db.touches.reads - touchedFrom.reads : null,
+      writes: touchedFrom ? state.db.touches.writes - touchedFrom.writes : null,
+      auth: state.auth.calls.length,
+      network: networkCalls,
+    };
+    return { outcome, after, touched, wrote: JSON.stringify(after) !== before || authWrites > 0, logged: state.logs.slice(), requests: seen.slice(), auth: { calls: state.auth.calls.slice(), accounts: [...state.auth.accounts.entries()] } };
   } finally {
     Object.assign(crypto, { randomUUID: real.randomUUID, randomBytes: real.randomBytes, randomInt: real.randomInt });
     Math.random = real.mathRandom;
@@ -275,6 +287,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
   // New ids continue after any already in the seed (a state built by an earlier run), so nothing is overwritten.
   let autoId = Math.max(0, ...[...store.keys()].map((docPath) => Number(docPath.split('/').at(-1).match(/^auto-(\d+)$/)?.[1] ?? 0)));
   const fail = () => { if (failing) throw SHARED_FAILURE; };
+  // What a run touched (tests/platform/helpers/wrappedFunctionsProof.mjs: a
+  // caller refused for their role touches nothing): every read point, and
+  // every document written or deleted.
+  const touches = { reads: 0, writes: 0 };
+  const read = () => { touches.reads += 1; fail(); };
+  const storeSet = store.set.bind(store);
+  const storeDelete = store.delete.bind(store);
+  store.set = (key, value) => { touches.writes += 1; return storeSet(key, value); };
+  store.delete = (key) => { touches.writes += 1; return storeDelete(key); };
   const snapshotOf = (docPath) => {
     const data = store.get(docPath);
     return {
@@ -311,7 +332,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     select: () => query(name, filters, max, order),
     limit: (n) => query(name, filters, n, order),
     run: () => {
-      fail();
+      read();
       const paths = [...store.keys()].sort()
         .filter((docPath) => inCollection(name, docPath))
         .filter((docPath) => filters.every(({ field, op, value }) => store.get(docPath)?.[field] !== undefined && OPS[op](store.get(docPath)[field], value)));
@@ -338,7 +359,7 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     return {
       path: docPath,
       id: docPath.split('/').at(-1),
-      get: async () => { fail(); return snapshotOf(docPath); },
+      get: async () => { read(); return snapshotOf(docPath); },
       set: async (data, options) => write(docPath, data, options),
       update: async (...args) => updateWith(docPath, args),
       delete: async () => { store.delete(docPath); },
@@ -378,12 +399,13 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     collectionGroup: (name) => query(`group:${name}`),
     // A document (or collection) and everything under it.
     recursiveDelete: async (target) => {
+      touches.writes += 1;
       fail();
       const prefix = target.path;
       [...store.keys()].filter((docPath) => docPath === prefix || docPath.startsWith(`${prefix}/`)).forEach((docPath) => store.delete(docPath));
     },
     doc: (docPath) => ref(docPath),
-    getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
+    getAll: async (...args) => { read(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
     batch: () => {
       const writes = [];
       const batch = writer(writes);
@@ -398,13 +420,14 @@ export function documentDb(seed = {}, { failing = false } = {}) {
     runTransaction: async (fn) => {
       const writes = [];
       const result = await fn({
-        get: async (target) => (target.isQuery ? target.run() : (fail(), snapshotOf(target.path))),
-        getAll: async (...args) => { fail(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
+        get: async (target) => (target.isQuery ? target.run() : (read(), snapshotOf(target.path))),
+        getAll: async (...args) => { read(); return refsOf(args).map((entry) => snapshotOf(entry.path)); },
         ...writer(writes),
       });
       writes.forEach((apply) => apply());
       return result;
     },
+    touches,
     dump: () => [...store.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([docPath, data]) => [docPath, JSON.parse(JSON.stringify(data))]),
     // The documents as stored, for the next step of a chain to start from: a
     // date stays a date, a timestamp a timestamp (dump writes them as text,

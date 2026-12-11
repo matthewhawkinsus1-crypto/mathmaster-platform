@@ -187,6 +187,42 @@ Continued by a successor session (2026-12-10).
     | `growthRewards.test.mjs` | weeks from a fixed start | fixed; safe |
     | `twoDistrictRehearsal.rehearsal.mjs` | an end date 60 days ago | safe |
 
+28. **A caller refused for their role touches nothing** (the refused-before-reading proposal on the rostering-designs lane, built in the callable harness at the lead's order of 2026-12-11).
+
+    **The harness.** `documentDb` counts every read point: a document's `get`, a query's run (`get`, `count`, a transaction's query), `getAll`, and a transaction's `get` and `getAll`. It also counts every document written or deleted. The other two fakes the proofs use count too: `teamsNoticeWorld.fakeDb`, and `sectionPassbackHarness.passbackFirestore` through its own read and write records. `runOnce` returns `touched`: reads, writes, sign-in account calls, and network calls. A database that does not count gives `null`, and `null` breaks the rule.
+
+    **The rule**, in `proveIdentical`, on every case it runs: for a callable in `ADMIN_ONLY_OPERATIONS`, every caller but the root administrator; for every callable, the caller with no sign-in. Each must be refused (`permission-denied` or `unauthenticated`) having touched nothing.
+    - A breach is one of three kinds: `answers`, `touches first`, or `input first`.
+    - `ROLE_REFUSAL_EXCEPTIONS` names, per callable, the kinds allowed and why. A breach of another kind fails at once.
+    - The list may only shrink: an excepted kind that no longer occurs in the file's proofs fails, in a root `after` hook.
+
+    **Reach.** It runs over all 169 wrapped callables, measured, including all 32 administrator-only ones; `setTeamsNoticeSwitch` has its proof entry.
+
+    **The first run, reported as found (not fixed):**
+    - **No administrator-only callable touches anything before refusing anyone.**
+    - **FINDINGS: six read before refusing a caller with no sign-in.** They read the assignment or their plan (1 or 2 reads), then answer `unauthenticated`:
+      - `previewAssignmentContentUpgrade`
+      - `commitAssignmentContentUpgrade`
+      - `previewRecoveryContentUpgrade`
+      - `commitRecoveryContentUpgrade`
+      - `previewTeacherQuestionRepair`
+      - `commitTeacherQuestionRepair`
+    - **By design:**
+      - `studentSignIn` is the sign-in: it serves a caller with no sign-in and reads the class code or PIN to decide;
+      - `getAssignmentByLaunchId` is the launch preview, called before sign-in;
+      - `platformBuildInfo` answers before sign-in and reads nothing.
+    - **Input first, touching nothing.** Fourteen callables refuse a missing id (`invalid-argument`) before asking who is calling: eleven live challenge callables and three weekly Path sync callables. The six above do the same for a missing plan. Nothing is learned, but the order is not "who first".
+
+    **Mutations, each red:**
+    - `saveClass` reading the classes before `requireRootAdmin` (the proposal's own proof);
+    - `saveClass` writing first;
+    - `saveClass` asking Auth first;
+    - `saveClass` calling the network first;
+    - a stale exception;
+    - the harness counting no reads.
+
+    `tests/platform/roleRefusalRule.test.mjs` checks the rule itself: who must be refused, the three kinds, `null` as a touch, staleness, and every exception naming a deployed callable with its reason.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
