@@ -299,6 +299,10 @@ const worldFor = async (nowMs) => {
 
 const SHIPPED = null;
 const TWO_DISTRICTS = { requestDistrictFromAccount: true, stampNewWrites: true };
+// The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
+// scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
+// until a job is scoped it changes nothing, and the job's scoped row is pinned as still crossing.
+const SCOPED = { ...TWO_DISTRICTS, scopeJobWalks: true };
 
 /** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
 const runJob = async (name, { switches = SHIPPED, failing = null } = {}) => {
@@ -351,6 +355,7 @@ before(async () => {
       shipped: await runJob(name),
       twoDistricts: await runJob(name, { switches: TWO_DISTRICTS }),
       bFails: await runJob(name, { failing: B }),
+      scoped: await runJob(name, { switches: SCOPED }),
     };
   }
   if (process.env.PRINT_JOB_MEASURE) {
@@ -531,6 +536,48 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
   for (const [name, runs] of Object.entries(RESULTS)) {
     assert.deepEqual(runs.shipped.passes.map(asPinned), MEASURED[name].shipped, `${name}, the switches as shipped`);
     assert.deepEqual(runs.twoDistricts.passes.map(asPinned), MEASURED[name].twoDistricts, `${name}, with the request's district and stamping on`);
+  }
+});
+
+/*
+ * WITH scopeJobWalks ON, A PASS SEES ONLY ITS OWN DISTRICT. A scoped job's row: in each pass nothing
+ * read or written of the other district, nothing stamped wrong, no error, and each pass doing its own
+ * district's work. A job not yet scoped is listed below and pinned as STILL CROSSING (an expected
+ * failure, the finding); scoping it takes it off the list in the same commit, and its row then holds.
+ * A job on neither list is scoped.
+ */
+const NOT_YET_SCOPED = new Set([
+  'queueClassroomGradeCheckpoints', 'retryLiveChallengeAchievementJobs', 'submitDisciplineFormsOnSchedule', 'publishWeeklyPathGrades',
+  'publishTeamsSyncTargetsOnSchedule', 'finalizeStudentResponseCheckpoints', 'drainClassroomPushQueue', 'finalizeAbandonedSecureExams',
+  'closeOverdueLiveChallengeRounds', 'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
+]);
+// Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
+// work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
+const NOTHING_TO_CROSS = Object.freeze({
+  prunePlatformHealth: 'its records are the platform\'s, no district\'s',
+  queueClassroomSectionGradeCheckpoints: 'no work in this world: not measured',
+});
+const crossingOf = (run) => run.passes.map((pass) => {
+  const seen = asPinned(pass);
+  return { pass: seen.pass, readOther: seen.readOther, wroteOther: seen.wroteOther, stampedWrong: seen.stampedWrong, error: seen.error };
+});
+const NO_CROSSING = ['B', 'A'].map((pass) => ({ pass, readOther: [], wroteOther: [], stampedWrong: [], error: null }));
+
+test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does its own district\'s work; a job not yet scoped still crosses (pinned)', () => {
+  // A job on neither list is a scoped job. The lists name real jobs, and no job twice.
+  [...NOT_YET_SCOPED, ...Object.keys(NOTHING_TO_CROSS)].forEach((name) => assert.ok(Object.hasOwn(JOBS, name), `${name} is a job`));
+  assert.equal(new Set([...NOT_YET_SCOPED, ...Object.keys(NOTHING_TO_CROSS)]).size, NOT_YET_SCOPED.size + Object.keys(NOTHING_TO_CROSS).length, 'no job on both lists');
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    const seen = crossingOf(runs.scoped);
+    const clean = JSON.stringify(seen) === JSON.stringify(NO_CROSSING);
+    if (NOT_YET_SCOPED.has(name)) {
+      assert.equal(clean, false, `${name} crosses nothing with scopeJobWalks on: it is scoped, take it off NOT_YET_SCOPED`);
+      continue;
+    }
+    assert.deepEqual(seen, NO_CROSSING, `${name}: no pass crosses into the other district`);
+    if (Object.hasOwn(NOTHING_TO_CROSS, name)) continue;
+    // A scoped job still does every district's work, each in its own pass.
+    runs.scoped.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0, `${name}: ${pass.district}'s pass does ${pass.district}'s work`));
   }
 });
 
