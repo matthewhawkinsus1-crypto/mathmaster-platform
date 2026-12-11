@@ -14,6 +14,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
@@ -1886,7 +1887,10 @@ exports.publishWeeklyPathGrades = onSchedule({
 }, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
-  const enabledClasses = await db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true).get();
+  // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const enabledQuery = db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true);
+  const enabledClasses = await (walkDistrict ? enabledQuery.where("district", "==", walkDistrict) : enabledQuery).get();
   if (enabledClasses.empty) {
     logger.info("Weekly Path grade publishing: no classes have it enabled");
     return;

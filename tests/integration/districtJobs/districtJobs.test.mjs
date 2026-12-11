@@ -547,7 +547,6 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * A job on neither list is scoped.
  */
 const NOT_YET_SCOPED = new Set([
-  'publishWeeklyPathGrades',
   'publishTeamsSyncTargetsOnSchedule', 'finalizeStudentResponseCheckpoints', 'drainClassroomPushQueue', 'finalizeAbandonedSecureExams',
   'closeOverdueLiveChallengeRounds', 'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'expireAskTeacherQuestions',
 ]);
@@ -577,7 +576,8 @@ test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does 
     assert.deepEqual(seen, NO_CROSSING, `${name}: no pass crosses into the other district`);
     if (Object.hasOwn(NOTHING_TO_CROSS, name)) continue;
     // A scoped job still does every district's work, each in its own pass.
-    runs.scoped.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0, `${name}: ${pass.district}'s pass does ${pass.district}'s work`));
+    // (Its own records changed, or its own calls made: weekly Path's work here is its call to Classroom.)
+    runs.scoped.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0 || pass.network.length > 0, `${name}: ${pass.district}'s pass does ${pass.district}'s work`));
   }
 });
 
