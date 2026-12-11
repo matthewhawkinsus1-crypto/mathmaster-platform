@@ -12,10 +12,12 @@
  * in this tool: it never writes a plain token back. So --execute is REFUSED,
  * before anything is opened, while SEAL_TEACHER_TOKENS is false in this
  * checkout (operator tools safety audit, finding 9). And against a live
- * project, the live build (https://<project>.web.app/mathmaster-build.json)
- * must name exactly this checkout's commit, or --execute is refused before
- * anything opens: a checkout with the switch on that was never deployed is
- * not a deployment that can unseal (the audit's R9).
+ * project, --execute is refused before anything opens unless this checkout
+ * has nothing uncommitted AND the deployed functions' own platformBuildInfo
+ * names exactly this commit, deployed from a clean tree: a switch that is on
+ * only in a working tree, or in a commit whose functions were never deployed
+ * (a Hosting-only deploy included), is not a deployment that can unseal (the
+ * audit's R9; scripts/lib/deploymentVouches.mjs).
  *
  *   node scripts/seal-teacher-tokens.mjs --project <project-id> --key-id <id>
  *       # DRY RUN: reads teacherIntegrations (googleTokens only) and counts
@@ -35,6 +37,7 @@
  * Against the emulators only, SEAL_TEACHER_TOKENS_EMULATOR=on stands the
  * switch in as on, for a demo- project with the Firestore emulator set.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -104,8 +107,18 @@ if (execute) {
 }
 // R9: against a live project, the DEPLOYMENT must vouch that it is this checkout (whose switch was just read):
 // a checkout with the switch on that was never deployed would seal what the deployed functions cannot unseal.
+// Both read from THIS tool's checkout (whose switch was read), wherever it is run from; null when git cannot say.
+const checkoutGit = (gitArgs) => {
+  try {
+    return execFileSync('git', gitArgs, { cwd: new URL('..', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch {
+    return null;
+  }
+};
 if (execute && decideBackend({ project, services: ['firestore'] }).backend === 'live') {
-  const vouched = await deploymentVouches({ project, headSha: toolVersion('seal-teacher-tokens').gitSha });
+  const vouched = await deploymentVouches({
+    project, headSha: (checkoutGit(['rev-parse', 'HEAD']) ?? '').trim(), porcelain: checkoutGit(['status', '--porcelain']),
+  });
   if (!vouched.vouches) {
     console.error('REFUSED. Nothing was read or written.');
     console.error(`  - ${vouched.problem}`);
