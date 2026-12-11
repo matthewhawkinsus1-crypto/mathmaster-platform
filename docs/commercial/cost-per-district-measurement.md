@@ -34,6 +34,7 @@
 | **Cloud Storage** | One use only: the lesson-notes PDF a teacher attaches in Google Classroom (`storeLessonNotesPdf`, `functions/classroomFunctions.js:1080`; up to 8 MiB each, `:1109`). Nothing deletes these files. | Service "Cloud Storage" | cloud.google.com/storage/pricing |
 | **Secret Manager** | Five secrets, read when a function that needs one starts (`functions/lib/config.js:3-7`). | Service "Secret Manager" | cloud.google.com/secret-manager/pricing |
 | **Cloud Logging** | Server logs. | Service "Cloud Logging" | cloud.google.com/stackdriver/pricing |
+| **Anthropic (Claude)**, planned to replace OpenAI and Gemini (owner's direction, 2026-12-11; not built, so not on any bill yet) | Building and repairing assignments for teachers, once it ships. | The Anthropic account's own usage page | anthropic.com/pricing |
 | **OpenAI** (not on the Google bill) | Building and repairing assignments for teachers. | The OpenAI account's own usage page | openai.com/api/pricing |
 | **Google Gemini API** (on the Google bill only if its key belongs to this project; not shown by the code) | Repairing the Honors-depth part of an assignment. | Service "Generative Language API", or the account that owns the key | ai.google.dev/gemini-api/docs/pricing |
 
@@ -45,7 +46,7 @@ These are counts of what the program does, with where it does it. They are not m
 
 ### 2.1 A student with an assignment open
 
-- **Every 30 seconds**, while a student has an ordinary (not practice) assignment open, the browser writes the student's time on task to their grade record and calls one function (`src/App.jsx:3085-3090`; `src/app/student/assignmentActivity.js:63`, `:80`). Each write to a grade record wakes **two** functions, the Google Classroom grade passback (`syncGradeToClassroom`, `functions/classroomFunctions.js:3065`; `syncSectionGradeToClassroom`, `functions/classroomSectionEntry.js:665`), each with 1 GiB of memory (`functions/lib/classroomGradeTriggerCapacity.js:21-24`). They stop early when only time on task changed (`functions/classroomFunctions.js:3081-3145`), but each is still a function run. **Per student, per hour of open assignment: 120 writes and about 360 function runs.**
+- **Every 30 seconds**, while a student has an ordinary (not practice) assignment open, the browser writes the student's time on task to their grade record and calls one function (`src/App.jsx:3085-3090`; `src/app/student/assignmentActivity.js:63`, `:80`). Each write to a grade record wakes **two** functions, the Google Classroom grade passback (`syncGradeToClassroom`, `functions/classroomFunctions.js:3065`; `syncSectionGradeToClassroom`, `functions/classroomSectionEntry.js:666`), each with 1 GiB of memory (`functions/lib/classroomGradeTriggerCapacity.js:21-24`). They stop early when only time on task changed (`functions/classroomFunctions.js:3081-3145`), but each is still a function run. **Per student, per hour of open assignment: 120 writes and about 360 function runs.**
 - **Every 20 seconds**, a presence signal (`src/livePresence.js:21`; `src/App.jsx:3283-3313`). Each one is read by every teacher who has that student on screen (section 2.2).
 - **Every 2.5 seconds at most**, while the student's work changes: one saved draft (one read and one write) (`src/platform/persistence/workspaceDraftSync.js:28`).
 - **About 14 live connections** to the database per open student app (the student's grade record, their class's assignments, schedule, mastery, invitations, class points and others; `src/app/student/useStudentGradeDocument.js:76`, `src/app/shell/useAssignmentListeners.js:45`, `src/app/student/useStudentClassPoints.js:48-83` and others). Each change to a record a student listens to is one read for that student.
@@ -61,7 +62,7 @@ These are counts of what the program does, with where it does it. They are not m
 
 One answer goes to one function, `ingestStudentSubmissions` (`functions/gradingFunctions.js:1049`), one call per answer (`src/services/submissionIngestionService.js:95-96`). It writes **3 to 6 records** in one transaction (`functions/gradingFunctions.js:588-998`): the grade record, a receipt, an evidence event, and sometimes a response record, a checkpoint and a detail record. Around it: up to two status reports (`src/platform/persistence/deviceReportCoordinator.js:59-71`) and the activity write above.
 
-Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3410`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
+Per answer, counted: **2 to 4 writes to the grade record** (so 4 to 8 grade-passback runs), **1 evidence event** (which wakes the mastery update, `functions/mathPathFunctions.js:3429`, writing 2 to 3 more records), and **1 to 4 function calls** from the browser. In all, about 6 to 13 function runs per answer. Pressing Next adds one more call and one more grade write.
 
 ### 2.4 Things that run on a timer, whatever the use
 
@@ -71,26 +72,26 @@ Fourteen scheduled jobs. Each run is one function run and usually a few database
 | --- | --- | --- |
 | `finalizeStudentResponseCheckpoints` | every minute | `functions/gradingFunctions.js:409` |
 | `closeOverdueLiveChallengeRounds` | every minute | `functions/liveChallengeFunctions.js:3285` |
-| `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1535` |
+| `drainClassroomPushQueue` | every minute | `functions/classroomSectionEntry.js:1536` |
 | `queueClassroomGradeCheckpoints` | every 5 minutes | `functions/classroomFunctions.js:4025` |
-| `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1402` |
+| `queueClassroomSectionGradeCheckpoints` | every 5 minutes | `functions/classroomSectionEntry.js:1403` |
 | `expireStaleStudentPresence` | every 5 minutes | `functions/platformFunctions.js:143` |
 | `deleteExpiredStudentSpotlightFrames` | every 5 minutes | `functions/platformFunctions.js:183` |
 | `finalizeAbandonedSecureExams` | every 5 minutes | `functions/testCycleFunctions.js:1252` |
-| `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:442` |
+| `submitDisciplineFormsOnSchedule` | every 10 minutes, 07:00 to 18:00 Central | `functions/disciplineFunctions.js:443` |
 | `retryLiveChallengeAchievementJobs` | every 15 minutes | `functions/liveChallengeFunctions.js:4924` |
 | `publishTeamsSyncTargetsOnSchedule` | every 30 minutes, 06:00 to 22:00 Central | `functions/gradingFunctions.js:4118` |
-| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1773` |
+| `expireAskTeacherQuestions` | daily, 03:17 Central | `functions/mathPathFunctions.js:1795` |
 | `prunePlatformHealth` | daily, 03:41 Central | `functions/platformFunctions.js:66` |
-| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1806` |
+| `publishWeeklyPathGrades` | Mondays, 07:00 Central | `functions/mathPathFunctions.js:1828` |
 
 In a 30-day month: the three every-minute jobs run 3 × 60 × 24 × 30 = 129,600 times; the five every-5-minute jobs 5 × 12 × 24 × 30 = 43,200 times; the others about 6,000 together. **Total: about 179,000 scheduled runs a month**, most of which find nothing to do. These jobs run once for the whole platform, not once per district, so with more districts they become a smaller share of each district's cost.
 
 ### 2.5 AI
 
-- At most **50 AI builds per teacher per day**, across both providers together, at least 12 seconds apart (`functions/authoringFunctions.js:100-102`; the Honors path shares the same count, `functions/entry.js:216-243`).
+- At most **50 AI builds per teacher per day**, across both providers together, at least 12 seconds apart (`functions/authoringFunctions.js:101-103`; the Honors path shares the same count, `functions/entry.js:217-244`).
 - Each answer from the AI is capped at 30,000 output tokens (`functions/lib/assignmentAi.js:9`; `functions/lib/geminiAssignmentAi.js:54`), and each request at 240,000 characters (`functions/lib/assignmentAi.js:8`).
-- Each call writes one audit record with its size (`functions/authoringFunctions.js:291`), so the platform's own records can show how many AI calls a month there were.
+- Each call writes one audit record with its size (`functions/authoringFunctions.js:292`), so the platform's own records can show how many AI calls a month there were.
 
 ## 3. One month's real cost, read from the consoles
 

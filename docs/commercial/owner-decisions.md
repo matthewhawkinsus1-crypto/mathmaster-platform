@@ -1,6 +1,6 @@
 # Decisions waiting on you
 
-**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. Questions 32 to 45 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
+**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. 46 (Claude replaces OpenAI and Gemini) is the owner's own direction, 2026-12-11 02:18 UTC. Questions 32 to 46 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
 **What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
 
 ## Still with you
@@ -14,7 +14,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 3 | Choose one contact email for privacy, security and accessibility. | 16 |
 | 4 | Look up which backups are switched on today (Google Cloud console, Firestore, "Disaster recovery"). | 17 |
 | 5 | Look up where the database and the stored files are located (Firebase console). | 18 |
-| 6 | Confirm both AI accounts are on paid terms that do not train on our content, and keep dated copies. | 25 |
+| 6 | Confirm both AI accounts are on paid terms that do not train on our content, and keep dated copies. When Claude replaces them (question 46), the same for the Anthropic account, including which retention arrangement it has. | 25, 46 |
 | 7 | Start the conversations with ClassLink, Clever and Edlink. | 26 |
 | 8 | Book the screen-reader reviewer and the person who signs the accessibility report. | 27 |
 | 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
@@ -23,7 +23,7 @@ You accepted these on 2026-12-10, and they need your own hands. Nobody else can 
 | 12 | Turn on GitHub's secret scanning and push protection: in the repository's **Settings → Code security** (older name "Code security and analysis"), enable **Secret scanning** and **Push protection**. Tell the lead when it is on, so the security answers can say so. | 32 |
 | 13 | Not urgent: decide on a simple way for teachers to report a bad question to the administrator (it came up with question 44; nothing is built). | 44 |
 
-**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1473`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
+**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1474`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
 
 **Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
 
@@ -297,6 +297,12 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes, as a draft with a plain description and release notes. The lead does not merge it and does not deploy; both stay yours. The release notes must say: the database rules are part of the release; the look-up of which teachers have automatic Classroom publishing turned ON comes first ("Still with you", item 11); the merge is a squash.
 - **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes. **The timing of the merge and the release is yours** (the lead suggests outside school hours). This approves no merge, no deploy and no write to production.
 
+
+**46. Which AI provider does the platform use?**
+- **Decided by the owner, 2026-12-11, at about 02:18 UTC** (a message the owner approved and sent to this lane from another of the owner's sessions): MathMaster is replacing OpenAI and Gemini with Claude, from Anthropic, for the platform's API and direct integrations. OpenAI's Codex still reviews code on GitHub; it sees only the code.
+- What it means today: **nothing is switched yet.** The code still calls OpenAI and Gemini, and the paperwork says so, with Claude as the planned replacement (`subprocessors-and-data-flows.md` section 3). This approves no deploy and no write to production.
+- Follows from it: the agreement's list of AI services (question 22) names Anthropic once the change ships; the account check of question 25 covers the Anthropic account ("Still with you", item 6).
+
 ---
 
 ## Needs a lawyer
@@ -321,6 +327,7 @@ None of these should be signed or sent to a district before a lawyer has read it
 - Recommended: name both in the agreement. A district can turn both off together with one switch (built on 2026-12-10); a new district starts with it off.
 - Blocks: the agreement's list of services. Needs: a lawyer to place it in the agreement, and a yes.
 - **Answer (accepted by the owner, 2026-12-10):** name both in the agreement. **Still with you:** the lawyer places it.
+- **Later (question 46, 2026-12-11):** Claude, from Anthropic, replaces both. The agreement names what runs when it is signed: Anthropic once the change ships, with the old two only while they still run.
 
 **23. Should the company accept Google Cloud's data processing terms under its own account?**
 - Recommended: accept the current Cloud Data Processing Addendum under a company account (see question 13), and keep a dated copy.

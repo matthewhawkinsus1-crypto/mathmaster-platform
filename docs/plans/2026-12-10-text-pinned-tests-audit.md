@@ -219,6 +219,48 @@ The test runs the command on them, with and without a baseline, and checks writi
 
 **Run on the export head `0e5034168` against this baseline:** OK. 432 test files, 129 wrapped names, the same 75 findings, none added, none unmeasured (about 8 minutes). The 75 are the same here (14 wrapped, no strip) and there (125 wrapped, taken out by the helper), so none of them comes from wrapping more functions. They are cuts that run past their declaration in functions that are not wrapped, or that the strip has restored. That run is the release condition the lead named: `node scripts/check-text-pinned-tests.mjs --tree <the export lane's checkout>` from this branch, exit 0.
 
+## Release check on the export lane's `809d61545` (2026-12-11)
+
+This is the condition for the wrapped functions reaching the spine. The export lane reported every finding fixed: (d) applied to 55 cuts in 30 files, and rolePolicy reading each callable's own declaration. I checked it independently, in scratch copies of that commit.
+
+**Verdict: not clean.** The standing check exits 1 with two new findings. No guarded mutation passes behind them. One older blind spot (in the baseline, also on the spine) stands.
+
+| What | Where | Mutation | Result |
+| --- | --- | --- | --- |
+| New cut past its declaration | `weeklyPathOneCompletionTruth.test.mjs:99` cuts from `loadWeeklyPathClassWeek` to `runWeeklyPathClassroomSync`. The new `closedWeeklyPathWeekKey` now sits between them (2 declarations) | `completionFromPathSession` removed from the loader; the loader's own `status !== "completed"` added | both red |
+| New cut past its declaration | `weeklyPathClassroomWiring.test.mjs:16`, `blockAfter(…loadWeeklyPathClassWeek, 4600)` (3 declarations) | `weekDays` not from `weekKey`; absences not per class; `completedAt < weekEnd` removed | all red |
+| Older blind spot | `weeklyPathOneCompletionTruth.test.mjs:103` cuts `getMyWeeklyPathCompletions` up to `getTeacherWeeklyPathCompletions`, taking in `setMyCcmrPlan`, which also calls `requireStudent(request)` | `requireStudent(request)` in `getMyWeeklyPathCompletions` replaced by `requireTeacher(request)` | **passes** on the spine and on `809d61545` |
+
+The fix for all three: `functionsDeclaration('loadWeeklyPathClassWeek')` and `functionsDeclaration('getMyWeeklyPathCompletions')`.
+
+**Fixed on that head**, each shown by a mutation that turns a test red:
+- **rolePolicy.**
+  - `setFamilyMessagingMode` and `setTeamsNoticeSwitch` are listed. Unlisting any of the four names turns rolePolicy red.
+  - The floor is 31, plus 200 callables found.
+  - Removing `requireRootAdmin` turns rolePolicy alone red for `saveClass`, `setStudentClass`, `managePlatformHealthReporting`, `setTeamsNoticeSwitch` and `setFamilyMessagingMode`.
+- **latePassStore test 17**: red for `check: true` changed to `false`, for undo without `rewardTeacher`, and for `runLatePass` taking the student from `request.data`.
+- **sectionRecoveryPlatformFailure** (it now reads its file through `withoutDistrictWiring`): red for the hold status renamed and for the hold call removed.
+- **The table's 19 mutations**: all red.
+- **Eight new mutations in converted tests**, all red:
+  - `getMyPathSessionRecap` accepts an empty `sessionId`;
+  - `startMyMathPathSession` drops `!replacingOpenCheck`;
+  - `setStudentClass` and `setStudentAccountStatus` each erase Class Points at their last line;
+  - `listDisciplineIncidents` filters by the caller;
+  - the section trigger's hold call is renamed;
+  - the Gemini callable loses both `provider: 'gemini'`;
+  - the Gemini callable gets a `prompt: prompt` at its last line.
+
+**Nothing weaker from the conversion.** Every piece the two declaration helpers returned, in the 96 test files that call them (830 calls, 440 distinct), parses as exactly one whole statement. The one parse warning is `executableSource` stripping inside the Gemini prompt text, and that piece is still the full statement. Both helpers throw unless exactly one declaration matches. Compared place by place with the never-wrapped tree and with `0e5034168`, the only differences are:
+- whole-module searches gaining one declaration (new code);
+- `persistenceV3:489` (the import block);
+- the two cuts above.
+
+All 310 measured tests pass (3817).
+
+**Outside the condition:**
+- `assignmentIntegratedAiWiring` reads a fixed 7,000-character window over a 6,459-character function. It is sound today, but the window runs out if the function grows.
+- The four root-admin callables in `functions-path-admin` are not in `ADMIN_ONLY_OPERATIONS`, and no scan covers that codebase. They are not wrapped.
+
 ## How to run the audit again
 
 ```sh

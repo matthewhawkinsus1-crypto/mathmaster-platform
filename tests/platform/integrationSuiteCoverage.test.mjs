@@ -46,3 +46,50 @@ test('the Live Challenge launch certification has an emulator to itself', () => 
   assert.deepEqual(shared, [], 'its run includes no other suite');
   assert.match(scripts['test:live-challenge-launch:emulator'], /^firebase emulators:exec --only firestore /, 'it starts its own emulator');
 });
+
+// NO TWO EMULATOR CONFIGURATIONS NAME THE SAME PORT. Each suite that starts
+// its own emulator has its own firebase.json; two that named one port would
+// fail, or worse read each other's data, the day CI runs them side by side.
+// Every port an `emulators` block names (each emulator's `port`, and any other
+// `…Port` key) is counted across every firebase.json in the repository.
+const emulatorPortsOf = (config) => Object.entries(config.emulators ?? {}).flatMap(([emulator, settings]) => (
+  settings && typeof settings === 'object'
+    ? Object.entries(settings).filter(([key, value]) => (key === 'port' || /Port$/.test(key)) && value !== undefined).map(([key, value]) => ({ where: `${emulator}.${key}`, port: Number(value) }))
+    : []));
+/** Every port named by more than one place, as { port: [where, ...] }. */
+const sharedPorts = (configs) => {
+  const byPort = {};
+  for (const [file, config] of Object.entries(configs)) {
+    for (const { where, port } of emulatorPortsOf(config)) (byPort[port] ??= []).push(`${file} ${where}`);
+  }
+  return Object.fromEntries(Object.entries(byPort).filter(([, places]) => places.length > 1));
+};
+
+test('the port check finds a port named twice, in two files or one, and nothing else', () => {
+  assert.deepEqual(sharedPorts({
+    'a/firebase.json': { emulators: { firestore: { port: 8186 }, ui: { enabled: false } } },
+    'b/firebase.json': { emulators: { firestore: { port: 8186 }, auth: { port: 9186 } } },
+    'c/firebase.json': { emulators: { firestore: { port: 8190, websocketPort: 9190 }, hub: { port: 9190 } } },
+    'd/firebase.json': { emulators: { firestore: { port: 8191 } } },
+  }), {
+    8186: ['a/firebase.json firestore.port', 'b/firebase.json firestore.port'],
+    9190: ['c/firebase.json firestore.websocketPort', 'c/firebase.json hub.port'],
+  });
+  assert.deepEqual(sharedPorts({ 'a/firebase.json': { hosting: { port: 5000 } } }), {}, 'only the emulators block counts');
+});
+
+test('no two emulator configurations name the same port', () => {
+  const configs = {};
+  const walk = (directory) => {
+    for (const entry of readdirSync(path.join(repo, directory), { withFileTypes: true })) {
+      if (['node_modules', '.git', 'dist'].includes(entry.name)) continue;
+      const relative = directory ? `${directory}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(relative);
+      else if (entry.name === 'firebase.json') configs[relative] = JSON.parse(readFileSync(path.join(repo, relative), 'utf8'));
+    }
+  };
+  walk('');
+  assert.ok(Object.keys(configs).length >= 8, `found ${Object.keys(configs).length} emulator configurations`);
+  assert.ok(Object.hasOwn(configs, 'tests/integration/districtSettingsCopy/firebase.json'));
+  assert.deepEqual(sharedPorts(configs), {}, 'give the newer suite a port no other configuration names');
+});

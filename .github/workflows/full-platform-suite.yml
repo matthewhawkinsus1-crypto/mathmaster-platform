@@ -153,6 +153,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-settings-copy:emulator
 
+      # Marking a district ended, and its undo, by the real script against
+      # Firestore: a dry run that writes nothing and prints a plan fingerprint;
+      # every refusal before a write; the mark changes status and endedAt on one
+      # record and nothing else; the undo from its receipt puts them back.
+      - name: Certify marking a district ended against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-end-mark:emulator
+
       # The district guard (counting only) against the real database library:
       # every kind of read and write counted exactly once, two requests at once
       # kept apart, nothing outside a request counted inside one. It fails on a
