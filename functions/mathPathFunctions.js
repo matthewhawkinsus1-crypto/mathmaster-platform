@@ -336,7 +336,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
         // from an older question shape behind when a question changed type, so
         // a refresh could report success while Firestore still contained stale
         // tool/grading metadata. Replace the document instead.
-        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp("pathQuestionBank", {
+        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp(db.collection("pathQuestionBank").doc(recordId), {
           ...fields,
           seededAt: FieldValue.serverTimestamp(),
           seededBy: actor.uid,
@@ -531,7 +531,7 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
       generatedAt: Date.now(),
     });
     // eslint-disable-next-line no-await-in-loop
-    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(COVERAGE_COLLECTION, index));
+    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(db.collection(COVERAGE_COLLECTION).doc(courseId), index));
     indexes[courseId] = index;
   }
   return {
@@ -1351,7 +1351,7 @@ exports.resolveWeeklyPathGoalSnapshot = onCall(withCallerDistrict("resolveWeekly
     if (existing.exists) return existing.data();
     const createdAt = Date.now();
     const next = { ...proposed, createdAt, updatedAt: createdAt, assignmentState: "assigned" };
-    transaction.set(ref, stamp(ref, next));
+    transaction.set(ref, stamp(ref, next, { stored: existing }));
     return next;
   });
   return { success: true, goal: assigned };
@@ -1471,7 +1471,7 @@ exports.setMyCcmrPlan = onCall(withCallerDistrict("setMyCcmrPlan", (request) => 
       studentId, plan: validated.plan, existing: existing.exists ? existing.data() : null, student, classRecord, now: Date.now(),
     });
     if (unchanged) return existing.data();
-    transaction.set(ref, stamp(ref, record));
+    transaction.set(ref, stamp(ref, record, { stored: existing }));
     return record;
   });
   return { success: true, plan: ccmrPlan.publicCcmrPlan(saved) };
@@ -2332,7 +2332,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
         }
         transaction.set(
           existingRef,
-          stamp(existingRef, pathContentRelease.supersedeSessionForContentRelease(existing.data(), assessmentReleaseState.release, now)),
+          stamp(existingRef, pathContentRelease.supersedeSessionForContentRelease(existing.data(), assessmentReleaseState.release, now), { stored: existing }),
         );
         replacingOpenCheck = existing.data()?.sessionKind === "retentionProbe";
       }
@@ -2418,7 +2418,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
       updatedAt: now,
     };
     transaction.set(proposedSessionRef, stamp(proposedSessionRef, next));
-    transaction.set(lockRef, stamp(lockRef, { sessionId: proposedSessionRef.id, studentId, targetAlignmentKey, sessionKind, assessmentFramework, weekKey: requestedWeekKey, weeklySlotKey: requestedWeeklySlotKey, updatedAt: now }));
+    transaction.set(lockRef, stamp(lockRef, { sessionId: proposedSessionRef.id, studentId, targetAlignmentKey, sessionKind, assessmentFramework, weekKey: requestedWeekKey, weeklySlotKey: requestedWeeklySlotKey, updatedAt: now }, { stored: lock }));
     return next;
   });
 
@@ -2511,7 +2511,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
         const now = Date.now();
         transaction.set(
           sessionRef,
-          stamp(sessionRef, pathContentRelease.supersedeSessionForContentRelease(freshData, issueReleaseState.release, now)),
+          stamp(sessionRef, pathContentRelease.supersedeSessionForContentRelease(freshData, issueReleaseState.release, now), { stored: fresh }),
         );
         return { rollover: rolloverPayload };
       });
@@ -3260,7 +3260,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
     }
 
     transaction.set(evidenceRef, stamp(evidenceRef, event));
-    transaction.set(sessionRef, stamp(sessionRef, nextSession));
+    transaction.set(sessionRef, stamp(sessionRef, nextSession, { stored: sessionSnapshot }));
     if (nextStatus === "completed") {
       // The lock the session recorded, or (a session started before locks
       // were recorded) the one its launch took then (lib/pathSessionLock.js).
@@ -3294,7 +3294,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       closedAt: now,
       onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, message: error?.message || String(error) }),
     });
-    transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }));
+    transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
     return { duplicate: false, result };
   });
 
@@ -3469,7 +3469,7 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
       // At most MODELING_LAB_MAX_ATTEMPTS entries: one per counted attempt.
       requests: requestToken ? { ...requests, [requestToken]: submissionId } : requests,
       updatedAt: now,
-    }));
+    }, { stored: ledgerSnapshot }));
     return publicResult;
   });
   return result;
@@ -3541,7 +3541,7 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
         studentId,
         ...authorization,
         updatedAt: Date.now(),
-      }));
+      }, { stored: profileSnapshot }));
       // An addition, never a gate: if a snapshot cannot be built, the profile
       // update above still lands and the history simply skips this answer.
       let historyDocument = null;
@@ -3558,8 +3558,8 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
         logger.warn("Mastery history snapshot skipped", { studentId, eventKey, message: error?.message || String(error) });
       }
       // Whole, not merged: the pruned weeks map replaces the old one.
-      if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument));
-      transaction.set(applicationRef, stamp(applicationRef, { studentId, eventKey, appliedAt: Date.now() }));
+      if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument, { stored: historySnapshot }));
+      transaction.set(applicationRef, stamp(applicationRef, { studentId, eventKey, appliedAt: Date.now() }, { stored: application }));
     });
   }),
 );

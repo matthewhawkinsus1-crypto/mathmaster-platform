@@ -404,7 +404,7 @@ exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDis
   const db = getFirestore();
   const state = crypto.randomBytes(16).toString("hex");
   const stamp = await districtStampFor(request.auth);
-  await db.doc(`oauthStates/${state}`).set(stamp("oauthStates", {
+  await db.doc(`oauthStates/${state}`).set(stamp(db.doc(`oauthStates/${state}`), {
     createdAt: FieldValue.serverTimestamp(),
     expiresAt: Date.now() + 10 * 60 * 1000,
     createdBy: teacherUid,

@@ -693,7 +693,7 @@ exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", asy
   const batch = db.batch();
   const stamp = await districtStampFor(request.auth);
   existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, stamp(codeDoc.ref, { active: false }, { stored: codeDoc }), { merge: true }));
-  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), stamp(authLib.JOIN_CODE_COLLECTION, {
+  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), stamp(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), {
     code,
     classId,
     className: classRecord.name || null,
@@ -1802,7 +1802,7 @@ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentO
           functionsBuild: { gitSha: deployProvenance.gitSha || null, treeClean: deployProvenance.treeClean ?? null },
           previousConfirmedAtMs: Number(current.cutover?.confirmedAtMs) || null,
         },
-      }));
+      }, { stored: progressSnap }));
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_client_cutover_confirmed", overrides.OVERRIDE_STORAGE_FLAG, {
       hosting: evidence,
@@ -1857,7 +1857,7 @@ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentO
           cutoverConfirmedAtMs: fresh.confirmedAtMs,
           mirroredAgainAtMs: null,
         },
-      }));
+      }, { stored: progressSnap }));
       return fresh;
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_retired", overrides.OVERRIDE_STORAGE_FLAG, {
@@ -1887,7 +1887,7 @@ exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentO
           next.previousCutover = { ...current.cutover, supersededAtMs: nowMs };
           next.cutover = null;
         }
-        transaction.set(progressRef, stamp(progressRef, next));
+        transaction.set(progressRef, stamp(progressRef, next, { stored: progressSnap }));
       }
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_mirrored", overrides.OVERRIDE_STORAGE_FLAG, { sharedRetired: false });
@@ -2928,7 +2928,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       streak: 0,
       answeredRound: -1,
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: playerSnapshot }));
     transaction.set(inviteRef, stamp(inviteRef, {
       roomId,
       title: room.title || null,
@@ -2944,7 +2944,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       // A running game's invites say so (startLiveChallenge set the rest).
       status: room.status === challenge.LIVE_CHALLENGE_STATUS.RUNNING ? "running" : "invited",
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: inviteSnapshot }));
     // The console's "Joined X of N" and its roster read follow the class.
     transaction.set(roomRef, stamp(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }, { stored: roomSnapshot }), { merge: true });
     return { invited: true, roomId, status: room.status };

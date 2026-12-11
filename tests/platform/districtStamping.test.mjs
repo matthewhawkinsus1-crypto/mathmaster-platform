@@ -53,9 +53,11 @@ test('as shipped the switch is off, and nothing in the program can turn it on at
   // `readDistrictSettings` and `dualWriteDistrictSettings` (the settings move, the connectors lane's) are off too.
   // `refuseInactiveDistrict` (moved here from functions/lib/districtRecords.js; gap 12) is off too; its own test is
   // tests/platform/districtRecords.test.mjs.
+  // `scopeJobWalks` (each scheduled job's pass walks only its own district) is off too; its own test is
+  // tests/platform/districtJobWalksSwitch.test.mjs.
   const OFF = {
     stampNewWrites: false, issueDistrictClaim: false, claimRequired: false, requestDistrictFromAccount: false, knownDistrictsFromRecords: false,
-    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: false,
+    refuseInactiveDistrict: false, readDistrictSettings: false, dualWriteDistrictSettings: false, scopeJobWalks: false,
   };
   assert.deepEqual(DISTRICT_TENANCY, OFF);
   assert.ok(Object.isFrozen(DISTRICT_TENANCY));

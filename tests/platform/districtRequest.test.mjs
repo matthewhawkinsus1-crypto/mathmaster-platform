@@ -169,6 +169,22 @@ test('withEachDistrict: once per district, in turn, each its own request; a fail
   assert.equal(currentDistrictRequest(), null);
 });
 
+test('withEachDistrict: an empty list of districts is a logged error and a failed run, and no pass runs (the jobs design, decision 5)', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  let ran = 0;
+  for (const list of [() => [], async () => []]) {
+    // eslint-disable-next-line no-await-in-loop
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', list, async () => { ran += 1; })(event), (error) => error.message === 'nightly: no district to run for.'));
+    assert.deepEqual(logged, [['nightly: no district to run for; nothing was done.', { name: 'nightly' }]]);
+  }
+  assert.equal(ran, 0);
+  assert.equal(currentDistrictRequest(), null);
+  // One district in the list: nothing changes (the handler's own value, no log line).
+  const value = { swept: 1 };
+  const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a'], async () => value)(event), value));
+  assert.deepEqual(quiet, []);
+});
+
 test('two requests at once are kept apart; a nested call keeps the outer request', async () => {
   const handler = async () => {
     const seen = [];

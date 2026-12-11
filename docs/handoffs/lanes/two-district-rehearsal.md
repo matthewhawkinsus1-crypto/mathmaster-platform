@@ -9,7 +9,7 @@ It runs the whole district chain together for the first time, on the practice da
 
 ## Done
 
-- The rehearsal is `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`, run with `npm run test:two-district-rehearsal:emulator`. It has its own ports (8193 and 9193) and is not part of the four shards or the required check. The lead decided the file name and the npm-script-only run stay as they are, and will decide about CI at merge. It has 26 steps, including the PIN sign-in and the ending of a district with the real export and purge tools, and takes about one minute.
+- The rehearsal is `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs`, run with `npm run test:two-district-rehearsal:emulator`. It has its own ports (8193 and 9193) and is not part of the four shards or the required check. The lead decided the file name and the npm-script-only run stay as they are, and will decide about CI at merge. It has 27 steps, including the PIN sign-in and the ending of a district with the real export and purge tools, and takes about one minute.
 - The findings, for a teacher to read, are in `docs/plans/2026-12-11-two-district-rehearsal.md`: a table of every step, and 18 gaps (several closed since; the plan marks each). For the gaps to close before a second district, it also says whether each can be built now with no visible change. Each gap says whether it can hurt today's district, the smallest change that would close it, and the test that would prove it closed. They are sorted by when each must be closed.
 - The lead asked for one point first, and it was sent to the lead. Runbook step 11's "existing records are not touched" is false for a set with merge: such a record gains the district. A plain update leaves it as it was (step 2b2).
 - Draft runbooks for the eight steps that have none: `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`. Every command in them was run in the rehearsal; where there is no tool, it says NO TOOL YET with the gap.
@@ -35,7 +35,9 @@ Each with the lead's permission (2026-12-11):
   - `tests/platform/districtReadiness.test.mjs` and `tests/integration/districtReadiness/districtReadiness.test.mjs`: their expected text and names follow.
   - Rehearsal step 3b2 gained a second run with `knownDistrictsFromRecords` on; its first run is unchanged.
   - The connectors lane's own switch list, `OUTSIDE_ID_SWITCHES`, stays where it is and stays on line 5.
+- `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: one row, for the new switch that keeps each scheduled job to its own district (`scopeJobWalks`, off). Its test requires a row for every switch.
 - Stamp call sites (`functions/lib/classroom.js`, `functions/accountsFunctions.js`, and the 107 of piece 4) hand in the record they hold.
+- Piece 4b (the writes that replace a whole record): 85 more stamp call sites hand in the record they hold; 23 are given the record's place instead of its collection's name; two grading writes name one new record instead of two. Nothing written changes while stamping is off. The full list is in the design note, piece 4b. Rehearsal step 4e shows it with stamping on: an administrator, a teacher and a student each try to replace a record that belongs to district B, and each is refused with nothing written; the same works on a record of district A. A student's PIN setup, which reads its record without a transaction, is not refused and moves the record to A. That is what enforcement must still cover.
 
 ## Standing rule for this lane's gates (the lead, 2026-12-11, 07:42 UTC)
 
@@ -53,6 +55,10 @@ From the plan, in its order:
 - **Tidy:** 2, 11 (the label's undo strips PIN students' labels), 18 (the accounts purge has no practice path). Gap 14 (the PIN sign-in) is closed.
 
 No test hook was missing.
+
+## For the owner's later list (the lead carries it to him)
+
+- **Class join codes.** A new class join code is short and random. The server checks up to five codes for one already in use; if all five are taken, it makes a sixth and writes it without checking, so it could replace another class's code (`issueClassJoinCode`, `functions/accountsFunctions.js`). This was there before this lane and is not changed here.
 
 ## Next
 
