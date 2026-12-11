@@ -28,6 +28,8 @@ const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
 const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+// The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require('../../../functions/lib/districtSignIn.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -355,7 +357,7 @@ export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWr
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
-  'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'resolveCanonicalStudentId',
+  'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];
 
@@ -368,6 +370,8 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
   const collaborators = {
     onCall: (handler) => handler,
     withCallerDistrict,
+    requestDistrictFromAccountOn,
+    settleRequestDistrictFromRecord,
     HttpsError,
     authLib,
     districtStampFor,

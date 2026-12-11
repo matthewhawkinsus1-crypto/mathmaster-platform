@@ -36,7 +36,7 @@
 
 const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
-const { runWithDistrictRequest, currentRequestIdentity } = require("./districtGuard");
+const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
 
 const DISTRICT_FIELD = "district";
 let tenancy = null;
@@ -158,6 +158,37 @@ function standInAccountRecordReaderForTest(reader) {
   return () => { readAccountRecord = original; accountRecords.clear(); };
 }
 
+/**
+ * Whether a request before sign-in decides its district from the record it
+ * names (requestDistrictFromAccount): the PIN sign-in asks first, so that
+ * with the switch off it reads nothing more than it did.
+ */
+async function requestDistrictFromAccountOn() {
+  return (await loadTenancy()).districtTenancy().requestDistrictFromAccount === true;
+}
+
+/**
+ * The PIN sign-in's decision (the design's rule 3), with the switch on: the
+ * request is in the district of the student's own roster record. A record
+ * naming a district the platform does not know is refused here, as
+ * "not assigned to a district", before the sign-in writes anything. A record
+ * with no district is the current district (refused once claimRequired is
+ * on). Switch off: nothing.
+ */
+async function settleRequestDistrictFromRecord(record) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().requestDistrictFromAccount) return null;
+  let district;
+  try {
+    district = loaded.accountDistrictId(record);
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+  settleRequestDistrict(district);
+  return district;
+}
+
 /** The `district` on a document snapshot (or anything with data()), or undefined. */
 const districtOn = (snapshot) => {
   try {
@@ -239,6 +270,8 @@ module.exports = {
   ACCOUNT_RECORD_CACHE_MS,
   accountRecordsKeptForTest,
   currentDistrictRequest,
+  requestDistrictFromAccountOn,
+  settleRequestDistrictFromRecord,
   standInAccountRecordReaderForTest,
   withCallerDistrict,
   withEachDistrict,

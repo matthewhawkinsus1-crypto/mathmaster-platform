@@ -570,7 +570,23 @@ test('3d. B\'s teacher and student sign in, with every switch of the chain on: r
   // MEASURED: before the refusal the server wrote B's student's alias into district A, and made a sign-in account with no claims.
   assert.deepEqual(written.map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]), [[`studentAliases/${B_STUDENTS[1]}`, A]]);
   assert.deepEqual(account, {});
+  // With the request's district on (piece 3, through the test hook), the PIN sign-in reads the roster record first and
+  // refuses B before writing anything: gap 15 closed behind the switch.
+  switches({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+  let pinOn;
+  let writtenOn;
+  try {
+    const beforeOn = await everything();
+    pinOn = await pinSignIn('student-b-pin-on', B_STUDENTS[1]);
+    const afterOn = await everything();
+    writtenOn = Object.keys(afterOn).filter((docPath) => JSON.stringify(afterOn[docPath]) !== JSON.stringify(beforeOn[docPath]));
+  } finally {
+    switches({ stampNewWrites: true, issueDistrictClaim: true });
+  }
+  assert.deepEqual(pinOn.refusal, { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' });
+  assert.deepEqual(writtenOn, [], 'with the request\'s district on, the refused PIN sign-in wrote nothing');
   saw('3d B signs in, claims on', {
+    pinWithRequestDistrictOn: { refused: pinOn.refusal.message, written: writtenOn },
     teacher: teacher.refusal.message, student: student.refusal.message, pinStudent: pin.refusal.message,
     pinWritesBeforeRefusal: Object.fromEntries(written.map((docPath) => [docPath.split('/')[0], after[docPath]?.[DISTRICT_FIELD] ?? null])),
     pinAccount: account === null ? 'not created' : account,
