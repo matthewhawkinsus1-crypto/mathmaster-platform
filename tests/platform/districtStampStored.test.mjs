@@ -45,7 +45,6 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const NOT_HELD = Object.freeze({
   "functions/accountsFunctions.js :: authLib.CREDENTIALS_COLLECTION": { count: 1, kind: 'none', who: 'named' },
   "functions/accountsFunctions.js :: CLASS_COLLECTION": { count: 1, kind: 'none', who: 'bulk' },
-  "functions/accountsFunctions.js :: \"grades\"": { count: 1, kind: 'none', who: 'bulk' },
   "functions/accountsFunctions.js :: db.collection(spec.path(studentDoc.id)).doc(update.id)": { count: 1, kind: 'under' },
   "functions/accountsFunctions.js :: mergeRef": { count: 1, kind: 'none', who: 'named' },
   "functions/classroomFunctions.js :: authLib.ALIAS_COLLECTION": { count: 1, kind: 'none', who: 'named' },
@@ -81,6 +80,15 @@ const NOT_HELD = Object.freeze({
   "functions/testCycleFunctions.js :: \"examSessions\"": { count: 2, kind: 'none', who: 'named' },
 });
 
+/**
+ * A KNOWN LIMIT (the lead, 2026-12-11). This test reads text: it sees that a write hands the stamp a variable,
+ * not that the variable holds the record being written. Where a test runs the writer, the hand-in is proven
+ * with the switch on (the class migration: tests/platform/districtStampStoredMigration.test.mjs). For the two
+ * writes of a teacher's Classroom connection (functions/lib/classroom.js migrateLegacyTokensToTeacher and
+ * markConnectionProblem) the snapshot comes from their caller (getStoredTokens' own read; getConnectionHealth's
+ * `integration`), and that is checked by reading only: the fake database has no transactions, and the health
+ * check needs a fake Classroom API.
+ */
 const SKIP = new Set(['functions/lib/districtStamp.js']);
 const files = () => {
   const found = [];
