@@ -552,7 +552,7 @@ const NOT_YET_SCOPED = new Set([]);
 // work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
 const NOTHING_TO_CROSS = Object.freeze({
   prunePlatformHealth: 'its records are the platform\'s, no district\'s',
-  queueClassroomSectionGradeCheckpoints: 'no work in this world: not measured',
+  queueClassroomSectionGradeCheckpoints: 'scoped as job 1 is, but no work in this world: its crossing is not measured here',
 });
 const crossingOf = (run) => run.passes.map((pass) => {
   const seen = asPinned(pass);
