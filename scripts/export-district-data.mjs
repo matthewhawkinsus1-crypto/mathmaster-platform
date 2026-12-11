@@ -51,6 +51,7 @@ try {
     currentDistrictId: resolveDistrictProfile().id,
     operator: [args.values['--operator'], machineUser()].filter(Boolean).join(' / '),
     tool: toolVersion('scripts/export-district-data.mjs'),
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
   });
   if (!result.executed) {
     const { plan } = result;

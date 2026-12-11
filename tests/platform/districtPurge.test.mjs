@@ -236,6 +236,17 @@ test('it refuses an export that is missing, damaged, incomplete, of another dist
   await refused(db, exportDir, { district: 'north-district', assumeSingleDistrict: false }, /export is of the district/);
   await refused(db, exportDir, { project: 'another-project' }, /export was made from the project "demo-purge-test", not "another-project"/);
   await refused(db, exportDir, { assumeSingleDistrict: false }, /export assumed a single district/);
+  // Audit finding 6: an export records the backend it was read from, and is never the proof for deleting from the other one.
+  assert.equal(JSON.parse(fs.readFileSync(path.join(exportDir, 'manifest.json'), 'utf8')).backend, 'live', 'with no emulator variable, the live backend');
+  await refused(db, await exportOf(db, { backend: 'emulator' }), { backend: 'live' }, /The export was read from the emulator backend, and this run is on the live one\. An export of one is never the proof for deleting from the other\./);
+  await refused(db, exportDir, { backend: 'emulator' }, /read from the live backend, and this run is on the emulator one/);
+  const older = await exportOf(db);
+  const olderManifest = JSON.parse(fs.readFileSync(path.join(older, 'manifest.json'), 'utf8'));
+  delete olderManifest.backend;
+  delete olderManifest.manifestSha256;
+  olderManifest.manifestSha256 = manifestChecksum(olderManifest);
+  fs.writeFileSync(path.join(older, 'manifest.json'), `${JSON.stringify(olderManifest, null, 2)}\n`);
+  await refused(db, older, {}, /does not say which backend it was read from \(it was made before exports recorded it\)\. Export the district again\./);
 
   const damaged = await exportOf(db);
   fs.appendFileSync(path.join(damaged, 'collections', 'grades.jsonl'), '\n');

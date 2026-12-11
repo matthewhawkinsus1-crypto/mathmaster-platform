@@ -104,7 +104,7 @@ test('two stamped districts: one is exported and purged; the other and the platf
   const { manifest, records } = exportedRecords(exportDir);
   // Exactly the district's records: none of the other district's, none of the platform's.
   assert.deepEqual(Object.keys(records).sort(), Object.keys(north).sort());
-  assert.deepEqual([manifest.district, manifest.project, manifest.ownership, manifest.complete], ['north-test', PROJECT, 'stamped', true]);
+  assert.deepEqual([manifest.district, manifest.project, manifest.ownership, manifest.complete, manifest.backend], ['north-test', PROJECT, 'stamped', true, 'emulator']);
   assert.deepEqual(await everything(), seeded, 'the export wrote nothing to the database');
   // What the records hold is what the database holds, with the database's own value kinds written out.
   Object.keys(north).forEach((place) => assert.deepEqual(records[place].data, seeded[place], place));

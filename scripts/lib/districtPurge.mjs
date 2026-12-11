@@ -52,7 +52,7 @@ import path from 'node:path';
 import { TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 import {
   DEFAULT_INVENTORY, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION, NOT_COVERED_BY_EXPORT,
-  canonicalJson, digestDistrictData, exportFileFor, sha256,
+  canonicalJson, digestDistrictData, exportFileFor, firestoreBackendOf, sha256,
 } from './districtExport.mjs';
 import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs';
 
@@ -152,12 +152,17 @@ export const purgeAllowedByRecord = (record, district, now) => {
 };
 
 /** What can be said from the export alone, without the database. (The account and file step refuses on the same.) */
-export const exportReasons = ({ verified, district, project, assumeSingleDistrict, currentDistrictId }) => {
+export const exportReasons = ({ verified, district, project, assumeSingleDistrict, currentDistrictId, backend = null }) => {
   if (!verified.ok) return verified.problems.map((problem) => `The export does not read back clean: ${problem}`);
   const { manifest } = verified;
   const reasons = [];
   if (manifest.district !== district) reasons.push(`The export is of the district "${manifest.district}", not "${district}".`);
   if (project && manifest.project !== project) reasons.push(`The export was made from the project "${manifest.project}", not "${project}".`);
+  if (backend && manifest.backend !== backend) {
+    reasons.push(manifest.backend === undefined
+      ? 'The export does not say which backend it was read from (it was made before exports recorded it). Export the district again.'
+      : `The export was read from the ${manifest.backend} backend, and this run is on the ${backend} one. An export of one is never the proof for deleting from the other.`);
+  }
   if (manifest.complete !== true) reasons.push(`The export says it is not complete: ${(manifest.incompleteBecause ?? []).join(' ')}`);
   if ((manifest.assumeSingleDistrict === true) !== (assumeSingleDistrict === true)) {
     reasons.push(manifest.assumeSingleDistrict
@@ -232,12 +237,12 @@ const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSy
 
 export const purgeDistrictData = async ({
   db = null, district, project = '', exportDir = '', outDir = '', execute = false, confirmDeletes = false, operator = '',
-  assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null,
+  assumeSingleDistrict = false, resume = false, inventory = DEFAULT_INVENTORY, now = () => new Date(), currentDistrictId = null, tool = {}, timestampClass = null, backend = null,
 } = {}) => {
   if (!isText(district)) throw new DistrictPurgeRefused(['A district id is needed, typed out: the purge is of ONE district.']);
   if (!isText(exportDir)) throw new DistrictPurgeRefused(['A completed export of the district is needed (its directory). Nothing is deleted that was not exported first.']);
   const verified = verifyDistrictExport(exportDir);
-  const fromExport = exportReasons({ verified, district, project, assumeSingleDistrict, currentDistrictId });
+  const fromExport = exportReasons({ verified, district, project, assumeSingleDistrict, currentDistrictId, backend: execute ? (backend ?? firestoreBackendOf(project)) : null });
   const forbidden = verified.ok ? forbiddenPaths(exportDir, verified.manifest, district, inventory) : [];
   const plan = verified.ok ? purgePlan(verified.manifest, district) : null;
 

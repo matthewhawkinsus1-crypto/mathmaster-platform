@@ -146,8 +146,25 @@ test('the sign-in accounts and stored files the export proves are an ended distr
   assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'a dry run deletes nothing');
 
   const out = newDirectory('certificate');
-  const run = script('purge-district-accounts.mjs', [...base, '--execute', '--project', PROJECT, '--bucket', BUCKET,
-    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Test Operator', '--out', out]);
+  const execute = [...base, '--execute', '--project', PROJECT, '--bucket', BUCKET,
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Test Operator', '--out', out];
+  // Audit finding 6: --execute without --plan writes the list for review, names nobody on the terminal, and deletes nothing.
+  const planning = script('purge-district-accounts.mjs', execute);
+  assert.equal(planning.status, 0, planning.stdout + planning.stderr);
+  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\.\n\nWould delete 2 student and 1 teacher sign-in accounts and 1 stored files of district "south-test"\./);
+  const planSha256 = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
+  assert.ok(!southAccounts.some((uid) => (planning.stdout + planning.stderr).includes(uid)), 'no account is named on the terminal');
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore], 'planning deletes nothing');
+  const plan = JSON.parse(fs.readFileSync(path.join(out, 'account-purge-plan.json'), 'utf8'));
+  assert.deepEqual([...plan.accounts].sort(), [...southAccounts].sort());
+  assert.deepEqual(plan.files, [southFile]);
+  // A wrong plan: refused, nothing deleted.
+  const wrong = script('purge-district-accounts.mjs', [...execute, '--plan', '0'.repeat(64)]);
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /is not the plan reviewed \(--plan\)\. Nothing was deleted\./);
+  assert.deepEqual([await accounts(), await files()], [accountsBefore, filesBefore]);
+  // The reviewed plan: deleted.
+  const run = script('purge-district-accounts.mjs', [...execute, '--plan', planSha256]);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stderr, new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\\) for ${PROJECT}, not a real project\\.$`, 'm'));
 

@@ -51,6 +51,7 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     currentDistrictId: resolveDistrictProfile().id,
     tool: toolVersion('scripts/purge-district-data.mjs'),
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
   });
   if (!result.executed) {
     console.log(`DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);

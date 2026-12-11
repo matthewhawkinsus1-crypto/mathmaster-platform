@@ -15,6 +15,16 @@
  *        --execute --project <project-id> --bucket <storage-bucket> \
  *        --i-understand-this-deletes --delete-sign-in-accounts-and-files \
  *        --operator "<your full name>" --out <new-directory-for-the-certificate>
+ *       # WRITES THE LIST AND STOPS: exactly which accounts and files would be
+ *       # deleted, to <out>/account-purge-plan.json (private: it names each
+ *       # one), and its sha256. Nothing is deleted. Review the list, then:
+ *   ... the same command ... --plan <sha256>
+ *       # deletes, only if what would be deleted now is that list, unchanged.
+ *
+ * --bucket must be the project's own (<project>.appspot.com or
+ * <project>.firebasestorage.app), unless every service is the emulator. The
+ * backend (emulator or live) is decided and printed before anything opens,
+ * and an export read from the other backend is refused.
  *
  * IT REFUSES unless: the district's record says status "ended"; its retention
  * period has passed; the export is complete, reads back clean and is of this
@@ -27,12 +37,12 @@
  * again with --resume: it finishes what it planned and nothing new.
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { machineUser, openAdminServices, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, machineUser, openAdminServices, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'],
-  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator'],
+  values: ['--district', '--project', '--bucket', '--export', '--out', '--operator', '--plan'],
 });
 const execute = args.flags.has('--execute');
 const problems = [...args.problems];
@@ -44,6 +54,18 @@ if (execute && !args.flags.has('--i-understand-this-deletes')) problems.push('--
 if (execute && !args.flags.has('--delete-sign-in-accounts-and-files')) problems.push('--execute needs --delete-sign-in-accounts-and-files, typed out: this step is separate from the record purge.');
 if (!execute && ['--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--resume'].some((flag) => args.flags.has(flag))) {
   problems.push('--i-understand-this-deletes, --delete-sign-in-accounts-and-files and --resume mean nothing without --execute.');
+}
+if (!execute && args.values['--plan']) problems.push('--plan means nothing without --execute.');
+if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) problems.push('--plan is the sha256 the planning run printed: 64 lowercase hex characters.');
+if (args.values['--plan'] && args.flags.has('--resume')) problems.push('--plan and --resume do not go together: a run that was cut off finishes its own journal.');
+// Finding 5: the bucket is the project's own, unless every service is the emulator.
+if (execute && args.values['--project'] && args.values['--bucket']) {
+  const project = args.values['--project'];
+  const decision = decideBackend({ project, services: ['firestore', 'auth', 'storage'] });
+  const emulated = decision.backend === 'emulator' && !decision.problems.length;
+  if (!emulated && ![`${project}.appspot.com`, `${project}.firebasestorage.app`].includes(args.values['--bucket'])) {
+    problems.push(`--bucket ${args.values['--bucket']} is not project ${project}'s own bucket (${project}.appspot.com or ${project}.firebasestorage.app). Another project's bucket is never touched from here.`);
+  }
 }
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
@@ -62,7 +84,16 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     currentDistrictId: resolveDistrictProfile().id,
     tool: toolVersion('scripts/purge-district-accounts.mjs'),
+    plan: args.values['--plan'] ?? null,
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
   });
+  if (result.outcome === 'planned') {
+    const { counts } = result;
+    console.log(`PLAN WRITTEN. Nothing was deleted.\n\nWould delete ${counts.studentAccounts} student and ${counts.teacherAccounts} teacher sign-in accounts and ${counts.files} stored files of district "${args.values['--district']}".`);
+    console.log(`The list, naming each one, is in ${result.planFile} (private to you: keep it that way). Review it.`);
+    console.log(`To delete exactly that list, run the same command again with: --plan ${result.planSha256}`);
+    process.exit(0);
+  }
   if (!result.executed) {
     console.log(`DRY RUN. Sign-in accounts and stored files of district "${args.values['--district']}". No project was touched.\n`);
     if (result.candidates) {
