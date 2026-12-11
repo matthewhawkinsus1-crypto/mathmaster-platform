@@ -53,7 +53,18 @@ A refused call that touches less passes, and is printed so the table can be rege
 
 Regenerate both tables and this page together: `node scripts/generate-callable-isolation.mjs --write`, inside the emulators.
 
-## What it found
+## Fixed: the eight check the caller first (the lead, 2026-12-11)
+
+The eight callables found below now check, as the first line of each handler, that the caller is signed in and a teacher (`requireTeacher`, which reads only the token). The check runs before the assignment is loaded. The owner check after the load is unchanged, and it still calls `requireTeacher` itself, so nobody who succeeded before is refused. The table below is regenerated from the fixed code: those 24 rows now touch nothing, and the test holds them there. The findings below describe the code before the fix.
+
+What changed for callers who are refused anyway (nothing else changed): a signed-out caller now gets `unauthenticated` and a student `permission-denied`, where before they could get:
+- `not-found` for a missing assignment (all eight);
+- `invalid-argument` for an incomplete request (all eight);
+- `failed-precondition` from the two Recovery callables' assignment check.
+
+The existence leak is closed. `tests/integration/callableBoundaries/refusedBeforeReading.test.mjs` calls all eight, signed out and as a student, with an assignment id that exists and one that does not. The answer is the same refusal, word for word, and nothing is written.
+
+## What it found (before the fix)
 
 - **No refused call wrote anything before refusing.** That holds for any caller and any callable.
 - **Role refusals.** Of the 558 calls refused for who the caller is, 532 touched nothing. Their role checks read the token alone, which already carries the role.
@@ -63,44 +74,16 @@ Regenerate both tables and this page together: `node scripts/generate-callable-i
 
 <!-- generated:touched-before-refusing:start -->
 172 driven callables; 716 refused calls, 558 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
-Of the 558 refused for who the caller is: 532 touched nothing; 2 read only the caller's own record to decide; 24 read or wrote something else first. Writes before a refusal, anywhere: 0.
+Of the 558 refused for who the caller is: 556 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
 
 ### The five worst (refused for who the caller is, touching something else first)
 
-1. **previewAssignmentContentUpgrade** (authoringFunctions.js, for teacher), refused to signed out (unauthenticated): 2 reads, 0 writes, 0 Auth calls; get assignments/{id}.
-2. **commitAssignmentContentUpgrade** (authoringFunctions.js, for teacher), refused to signed out (unauthenticated): 1 reads, 0 writes, 0 Auth calls; get assignments/{id}.
-3. **commitRecoveryContentUpgrade** (authoringFunctions.js, for teacher), refused to signed out (unauthenticated): 1 reads, 0 writes, 0 Auth calls; get assignments/{id}.
-4. **commitTeacherQuestionRepair** (authoringFunctions.js, for teacher), refused to signed out (unauthenticated): 1 reads, 0 writes, 0 Auth calls; get assignments/{id}.
-5. **gradeTestCyclePreviewItem** (testCycleFunctions.js, for teacher), refused to signed out (unauthenticated): 1 reads, 0 writes, 0 Auth calls; get assignments/{id}.
+None.
 
-### Reads or writes something else first (24 refused calls): the findings
+### Reads or writes something else first (0 refused calls): the findings
 
 | callable | module | refused to | kind | reads/writes/Auth | what it touched that is not the caller's own |
 |---|---|---|---|---|---|
-| commitAssignmentContentUpgrade | authoringFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| commitAssignmentContentUpgrade | authoringFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| commitAssignmentContentUpgrade | authoringFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| commitRecoveryContentUpgrade | authoringFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| commitRecoveryContentUpgrade | authoringFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| commitRecoveryContentUpgrade | authoringFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| commitTeacherQuestionRepair | authoringFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| commitTeacherQuestionRepair | authoringFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| commitTeacherQuestionRepair | authoringFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| gradeTestCyclePreviewItem | testCycleFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| gradeTestCyclePreviewItem | testCycleFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| gradeTestCyclePreviewItem | testCycleFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| previewAssignmentContentUpgrade | authoringFunctions.js | signed out | signedOut | 2/0/0 | get assignments/{id} |
-| previewAssignmentContentUpgrade | authoringFunctions.js | district B's student | role | 2/0/0 | get assignments/{id} |
-| previewAssignmentContentUpgrade | authoringFunctions.js | district A's student | role | 2/0/0 | get assignments/{id} |
-| previewRecoveryContentUpgrade | authoringFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| previewRecoveryContentUpgrade | authoringFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| previewRecoveryContentUpgrade | authoringFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| previewTeacherQuestionRepair | authoringFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| previewTeacherQuestionRepair | authoringFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| previewTeacherQuestionRepair | authoringFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
-| previewTestCycleSecureItems | testCycleFunctions.js | signed out | signedOut | 1/0/0 | get assignments/{id} |
-| previewTestCycleSecureItems | testCycleFunctions.js | district B's student | role | 1/0/0 | get assignments/{id} |
-| previewTestCycleSecureItems | testCycleFunctions.js | district A's student | role | 1/0/0 | get assignments/{id} |
 
 ### Reads only its own caller's record to decide (2 refused calls)
 
@@ -302,14 +285,14 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 
 | callable | for | signed out | district B's teacher | district B's student | the administrator (district B) | district A's teacher | district A's student |
 |---|---|---|---|---|---|---|---|
-| commitAssignmentContentUpgrade | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
-| commitRecoveryContentUpgrade | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
-| commitTeacherQuestionRepair | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
+| commitAssignmentContentUpgrade | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| commitRecoveryContentUpgrade | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| commitTeacherQuestionRepair | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | getAssignmentEvidenceSummary | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | manageAssignmentLifecycle | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
-| previewAssignmentContentUpgrade | teacher | 2/0/0* | 3/0/0 | 2/0/0* |  |  | 2/0/0* |
-| previewRecoveryContentUpgrade | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
-| previewTeacherQuestionRepair | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
+| previewAssignmentContentUpgrade | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+| previewRecoveryContentUpgrade | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
+| previewTeacherQuestionRepair | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 
 #### classroomFunctions.js
 
@@ -484,12 +467,12 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | getStudentTestCycle | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
 | getTeacherTestCyclePlans | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | getTestCycleOperation | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
-| gradeTestCyclePreviewItem | teacher | 1/0/0* | 2/0/0 | 1/0/0* | 2/0/0 |  | 1/0/0* |
+| gradeTestCyclePreviewItem | teacher | 0/0/0* | 2/0/0 | 0/0/0* | 2/0/0 |  | 0/0/0* |
 | issueSecureExamQuestion | student | 0/0/0* | 0/0/0* | 1/0/0 | 0/0/0* | 0/0/0* |  |
 | issueTestCycleCorrectionQuestion | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
 | listTeacherTestCycleRecords | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | preflightTestCycleAssignment | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
-| previewTestCycleSecureItems | teacher | 1/0/0* | 2/0/0 | 1/0/0* |  |  | 1/0/0* |
+| previewTestCycleSecureItems | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | proctorExamAction | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
 | recordSecureExamIntegrityEvent | student | 0/0/0* | 0/0/0* | 2/0/0 | 0/0/0* | 0/0/0* |  |
 | releaseTestCycleAnswers | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |

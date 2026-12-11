@@ -699,12 +699,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -720,22 +718,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -746,12 +740,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -767,22 +759,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -793,12 +781,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -814,22 +800,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -2278,12 +2260,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -2299,12 +2279,10 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "administrator": {
           "outcome": "refused: permission-denied",
@@ -2319,12 +2297,10 @@
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -3498,12 +3474,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 2,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -3519,22 +3493,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 2,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 2,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -3545,12 +3515,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -3566,22 +3534,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -3592,12 +3556,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -3613,22 +3575,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
@@ -3639,12 +3597,10 @@
         "signedOut": {
           "outcome": "refused: unauthenticated",
           "kind": "signedOut",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "teacher": {
           "outcome": "refused: permission-denied",
@@ -3660,22 +3616,18 @@
         "student": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         },
         "ownerStudent": {
           "outcome": "refused: permission-denied",
           "kind": "role",
-          "reads": 1,
+          "reads": 0,
           "writes": 0,
           "auth": 0,
-          "touched": [
-            "get assignments/{id}"
-          ]
+          "touched": []
         }
       }
     },
