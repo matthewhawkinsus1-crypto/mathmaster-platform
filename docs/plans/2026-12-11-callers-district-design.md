@@ -119,6 +119,16 @@ Its shape depends on the owner's decision on staff access (decision 40: only thr
 - Two switches for the connectors lane's settings move, both off, added as given: `readDistrictSettings` and `dualWriteDistrictSettings`. The frozen switch list in `districtStamping.test.mjs` has them. That lane will call `requestDistrict()` from `functions/lib/sharedSettings.js`; its signature is unchanged (`requestDistrict(auth = null)`).
 - After the spine's newly wrapped modules (live challenge and others), 109 functions are not yet under the wrapper (callable 99, event 3, schedule 4, https 3).
 
+## Piece 3, first commit: the feature switches and family outreach ask the same answer (the lead's decision)
+
+- `districtFeatureEnabled` (`districtFeatureGate.mjs`, and through it `requireDistrictFeature`) and family outreach's profile (`familyOutreach.js`, `districtProfile`) ask `requestDistrict(auth)`, as the stamp does. So the feature gate and the stamp can never disagree about whose district it is.
+- A known district's profile now comes from one place, `districtProfileOf(id)` in `districtTenancy.mjs`. `callerDistrictId`, `accountDistrictId`, the feature gate and family outreach all use it. Today it is the checked-in list. A test-only stand-in (`standInDistrictProfilesForTest`) adds districts for tests, and nothing in the program can. Piece 5 adds the active records there, behind `knownDistrictsFromRecords`.
+- Off: for the nine callers and no caller, inside a wrapped request and outside, every feature's answer and family outreach's profile are what they were (`tests/platform/districtRequestDistrict.test.mjs`).
+- Two districts through the stand-in:
+  - B's teacher, with a B label, is judged by B's switches: family messaging off, and `assertDistrictFeatureOn` refuses with "This is not turned on for your district." A's teacher is judged by A's.
+  - With the request's district on, a B teacher with no label is judged by B through their own record, and gets B's outreach profile (B's own time zone). Outside any request, they get today's answer.
+- `familyOutreach.js` exports `districtProfile`, so its tests can reach the function itself.
+
 ## The administrator's own record (the lead's question, 2026-12-11)
 
 - The root administrator's sign-in has role `teacher`, with `admin` and `rootAdmin` (`resolveSignedInRole`). So `accountRecordPathFor` points at `teacherDirectory/{the administrator's email}`.

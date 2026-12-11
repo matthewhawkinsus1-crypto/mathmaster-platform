@@ -244,3 +244,108 @@ test('"no record" is kept for the minute like any answer, on purpose: decided as
     assert.deepEqual((await insideCallable(newcomer)).asked, { refused: 'permission-denied: This account is not assigned to a district.' }, 'with claimRequired: refused, for at most the minute');
   }));
 });
+
+// PIECE 3, FIRST COMMIT: the feature switches and family outreach ask the same answer as the stamp
+// (requestDistrict), and a district's profile comes from one place (districtProfileOf).
+
+const { assertDistrictFeatureOn, districtFeatureEnabled } = await import('../../functions/shared/districtFeatureGate.mjs');
+const { DISTRICT_FEATURE_IDS, resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
+const { districtProfileOf, standInDistrictProfilesForTest } = await import('../../functions/shared/districtTenancy.mjs');
+
+/** Every feature's answer for `auth`, or the refusal, as before this piece: the caller's district's own profile. */
+const featuresAsBefore = (auth) => {
+  try {
+    const { features } = resolveDistrictProfile({ districtId: callerDistrictId(auth) });
+    return Object.fromEntries(DISTRICT_FEATURE_IDS.map((feature) => [feature, features[feature] === true]));
+  } catch (error) {
+    return { refused: `${error.code}: ${error.message}` };
+  }
+};
+const featuresNow = (auth) => {
+  try {
+    return Object.fromEntries(DISTRICT_FEATURE_IDS.map((feature) => [feature, districtFeatureEnabled(feature, auth)]));
+  } catch (error) {
+    return { refused: `${error.code}: ${error.message}` };
+  }
+};
+/** Family outreach's profile, as it is worked out now and as it was. */
+const outreachProfileId = (auth, now) => outcome(() => (now ? districtProfileOf(requestDistrict(auth)) : resolveDistrictProfile({ districtId: callerDistrictId(auth) })).id);
+
+test('OFF (piece 3): the feature switches and family outreach\'s profile answer exactly as before, for the nine callers and no caller, inside a wrapped request and outside', async () => {
+  for (const [kind, account] of [...Object.entries(CALLERS), ['nobody (a job)', null]]) {
+    const auth = account ? { uid: account.uid, token: account.token } : null;
+    // eslint-disable-next-line no-await-in-loop
+    const inside = await withCallerDistrict('probe', () => ({ features: featuresNow(auth), outreach: outreachProfileId(auth, true) }))({ auth, data: {} });
+    const expected = { features: featuresAsBefore(auth), outreach: outreachProfileId(auth, false) };
+    assert.deepEqual(inside, expected, `${kind}, inside`);
+    assert.deepEqual({ features: featuresNow(auth), outreach: outreachProfileId(auth, true) }, expected, `${kind}, outside`);
+  }
+  assert.equal(districtProfileOf(CURRENT), resolveDistrictProfile({ districtId: CURRENT }), 'the same profile object');
+  assert.deepEqual(outcome(() => districtProfileOf(UNKNOWN)), outcome(() => resolveDistrictProfile({ districtId: UNKNOWN })));
+});
+
+test('two districts through the test hook: B\'s teacher is judged by B\'s features, not A\'s; without the hook B is not known and refused', async () => {
+  const B = 'district-b';
+  const bTeacher = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test', [DISTRICT_FIELD]: B } };
+  const aTeacher = CALLERS['teacher, this district'];
+  const feature = 'familyMessaging';
+  assert.equal(resolveDistrictProfile().features[feature], true, 'on for today\'s district');
+  assert.deepEqual((await withCallerDistrict('probe', () => outcome(() => districtFeatureEnabled(feature, bTeacher)))({ auth: bTeacher, data: {} })),
+    { refused: 'permission-denied: This account is not assigned to a district.' }, 'without the hook: B is not known');
+  const restore = standInDistrictProfilesForTest({ [B]: { name: 'District B', shortName: 'B', state: 'TX' } });
+  try {
+    const judged = await withCallerDistrict('probe', (request) => ({
+      enabled: districtFeatureEnabled(feature, request.auth),
+      refused: outcome(() => assertDistrictFeatureOn(feature, request.auth)),
+      outreachProfile: districtProfileOf(requestDistrict(request.auth)).id,
+      stamp: districtStamper(request.auth)('grades/s1', {}),
+    }))({ auth: bTeacher, data: {} });
+    assert.equal(judged.enabled, false, 'B\'s own switch: a new district has family messaging off');
+    assert.deepEqual(judged.refused, { refused: 'failed-precondition: This is not turned on for your district.' }, 'a function behind it refuses B');
+    assert.equal(judged.outreachProfile, B);
+    assert.deepEqual(judged.stamp, {}, 'stamping is off: nothing stamped, whoever asks');
+    assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: aTeacher, data: {} }), true, 'A\'s teacher, A\'s switch');
+    // And with the request's district on, a B teacher with no label is judged by their own record: B's features.
+    const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
+    await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+      const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
+      assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: unlabelled, data: {} }), false);
+      assert.equal(districtFeatureEnabled(feature, unlabelled), true, 'outside any request, today\'s answer: the current district');
+    }));
+  } finally {
+    restore();
+  }
+});
+
+test('family outreach\'s own profile function: off, the same for every caller; with the request\'s district on, a B teacher with no label gets B\'s channels (text off), not A\'s', async () => {
+  const outreach = require('../../functions/lib/familyOutreach.js');
+  const profileOrRefusal = async (auth) => {
+    try {
+      return await outreach.districtProfile(auth);
+    } catch (error) {
+      return { refused: `${error.code}: ${error.message}` };
+    }
+  };
+  const today = await profileOrRefusal(null);
+  assert.equal(today.channels.text.enabled, true, 'today\'s district has text messages');
+  for (const [kind, account] of Object.entries(CALLERS)) {
+    const auth = { uid: account?.uid, token: account?.token };
+    // eslint-disable-next-line no-await-in-loop
+    const inside = await withCallerDistrict('probe', () => profileOrRefusal(auth))({ auth, data: {} });
+    const expected = auth.token?.[DISTRICT_FIELD] === UNKNOWN ? { refused: 'permission-denied: This account is not assigned to a district.' } : today;
+    assert.deepEqual(inside, expected, kind);
+  }
+  const B = 'district-b';
+  const restore = standInDistrictProfilesForTest({ [B]: { name: 'District B', shortName: 'B', state: 'TX', settings: { timeZone: 'America/Denver' } } });
+  try {
+    const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
+    await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+      const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
+      const forB = await withCallerDistrict('probe', (request) => profileOrRefusal(request.auth))({ auth: unlabelled, data: {} });
+      assert.equal(forB.channels.text.enabled, false, 'B\'s own switch: no text messages');
+      assert.equal(forB.timeZone, 'America/Denver', 'B\'s own setting: the profile is B\'s, not A\'s');
+    }));
+  } finally {
+    restore();
+  }
+});

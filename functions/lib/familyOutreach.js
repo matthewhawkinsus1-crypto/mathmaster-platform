@@ -94,9 +94,11 @@ const standInDistrictProfileForTest = (profile) => {
   return () => { districtForTest = null; };
 };
 
+/** The outreach profile of the request's district: its channels and words (exported for its tests). */
 async function districtProfile(auth = null) {
-  const { district, gate, connectors, districtProfiles, tenancy } = await loadShared();
-  const profile = districtForTest || districtProfiles.resolveDistrictProfile({ districtId: tenancy.callerDistrictId(auth) });
+  const { district, gate, connectors, tenancy } = await loadShared();
+  // The request's district (requestDistrict), as the feature switch and the stamp get it.
+  const profile = districtForTest || tenancy.districtProfileOf(tenancy.requestDistrict(auth));
   return district.districtOutreachProfile(district.outreachChoicesFromDistrict(profile, {
     textChannel: gate.districtFeatureEnabled("familyMessaging", auth),
     messagingLabel: connectors.districtConnector("messaging", profile).label,
@@ -354,4 +356,4 @@ async function logOutreachEmail({ auth = null, db, teacherEmail, classId, classD
   };
 }
 
-module.exports = { draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts, standInDistrictProfileForTest };
+module.exports = { districtProfile, draftOutreach, logOutreachEmail, openOutreach, outreachMessageStates, recentOutreachMessages, saveOutreachSettings, sendOutreachTexts, standInDistrictProfileForTest };

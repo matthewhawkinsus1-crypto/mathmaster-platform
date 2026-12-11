@@ -106,6 +106,32 @@ export const standInDistrictTenancyForTest = (switches) => {
 export const districtTenancy = () => switchesForTest || DISTRICT_TENANCY;
 
 /**
+ * THE PROFILE OF A DISTRICT THE PLATFORM KNOWS: the one place that answers
+ * whether a district id is known, for the caller's district, an account's
+ * district, the feature switches and family outreach. Today a district is
+ * known when it is in the checked-in list (districtProfileData.mjs); an id
+ * that is not throws, and is never read as another district. The design's
+ * piece 5 adds the districts whose records are active, behind
+ * `knownDistrictsFromRecords`.
+ */
+let profilesForTest = null;
+
+/**
+ * TESTS ONLY: districts known as well as the checked-in list, as profile
+ * data in the list's own form ({ id: overrides }), until the returned
+ * function is called. A test stands a second district in this way; nothing in
+ * the program can.
+ */
+export const standInDistrictProfilesForTest = (data) => {
+  profilesForTest = data && typeof data === 'object' ? { ...data } : null;
+  return () => { profilesForTest = null; };
+};
+
+export const districtProfileOf = (districtId) => (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))
+  ? resolveDistrictProfile({ districtId, data: profilesForTest })
+  : resolveDistrictProfile({ districtId }));
+
+/**
  * The district a signed-in caller belongs to. `auth` is a callable's
  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
  * claim. A claim that names no district the platform has is refused: it is
@@ -119,7 +145,7 @@ export const callerDistrictId = (auth = null) => {
   }
   try {
     if (typeof claim !== 'string') throw new Error('not text');
-    return resolveDistrictProfile({ districtId: claim }).id;
+    return districtProfileOf(claim).id;
   } catch {
     throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   }
@@ -140,7 +166,7 @@ export const accountDistrictId = (record = null) => {
   }
   try {
     if (typeof found !== 'string') throw new Error('not text');
-    return resolveDistrictProfile({ districtId: found }).id;
+    return districtProfileOf(found).id;
   } catch {
     throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   }
