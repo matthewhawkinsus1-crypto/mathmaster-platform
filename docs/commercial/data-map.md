@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **160 collections** in all: **146 belong to a district** and **14 belong to the platform**.
-- **104 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 101; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
+- **161 collections** in all: **147 belong to a district** and **14 belong to the platform**.
+- **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (146)
+## A district's collections (147)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -120,6 +120,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `modelingLabDefinitions` | The private grading criteria of one modeling lab activity in an assignment. Record id: lab id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `modelingLabSubmissions` | One student's modeling lab attempt ledger or a marker of one submitted attempt with its evaluation. Record id: hash of student id + assignment id + lab id (+ submission id). | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `oauthStates` | A short-lived token created when a teacher starts connecting Google Classroom, to verify the return from Google. Record id: random state string. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `outsideIds` | An id another system (a student information system, a sign-in provider) gave a student, teacher, class, school, course or term, and the MathMaster record it means. Ids only: no names, email or student numbers. Record id: fingerprint (SHA-256) of the district, the system, the kind and the outside id. | ID | a teacher's email as the record a teacher's entry points at, until teachers get their own ids | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `parentContactLogs` | One logged contact with a student's family: date, method, category, notes, outcome and follow-up date. Record id: random id, or familyEmail_ + hash for emails sent from the platform. | name, ID, messages | teacher emails; notes about the family contact | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `pathHistory` | One student's My Math Path route history: the list of routing decisions and why each was made. Record id: student id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `pathSessions` | One student's My Math Path practice session: the target skill, questions issued, answers so far and progress. Record id: random id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

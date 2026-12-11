@@ -10,7 +10,8 @@
  *   3. backfill completeness       the completeness count (scripts/lib/districtCompleteness.mjs), per collection,
  *                                  with its age: a report handed in (--completeness) is judged by completenessProblems
  *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs)
- *   5. the switches                DISTRICT_TENANCY and DISTRICT_RECORD_SWITCHES as the CODE IN THIS CHECKOUT has them
+ *   5. the switches                DISTRICT_TENANCY, DISTRICT_RECORD_SWITCHES and OUTSIDE_ID_SWITCHES (the outside-ids
+ *                                  lookup, functions/lib/outsideIdStore.js) as the CODE IN THIS CHECKOUT has them
  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
  *                                  staff and students apart; COUNTS ONLY
  *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
@@ -45,6 +46,7 @@ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
+const outsideIdStore = functionsRequire('./lib/outsideIdStore.js');
 
 export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
 export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
@@ -54,6 +56,7 @@ export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
 export const EXPECTABLE_NAMES = Object.freeze([
   ...Object.keys(DISTRICT_TENANCY),
   ...Object.keys(districtRecords.DISTRICT_RECORD_SWITCHES),
+  ...Object.keys(outsideIdStore.OUTSIDE_ID_SWITCHES),
   'enforced',
 ]);
 
@@ -134,7 +137,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   return {
     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
-    switches: { tenancy: { ...DISTRICT_TENANCY }, records: { ...districtRecords.DISTRICT_RECORD_SWITCHES } },
+    switches: { tenancy: { ...DISTRICT_TENANCY }, records: { ...districtRecords.DISTRICT_RECORD_SWITCHES }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES } },
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
@@ -195,11 +198,11 @@ export const readinessLines = (facts) => {
 
   // 5. The switches, as this checkout's code has them.
   const switches = (values) => Object.entries(values).map(([name, value]) => `${name} ${value === true ? 'on' : value === false ? 'off' : JSON.stringify(value)}`).join(', ');
-  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. DISTRICT_RECORD_SWITCHES: ${switches(facts.switches.records)}. This is the code in this checkout, NOT what is deployed.`));
+  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. DISTRICT_RECORD_SWITCHES: ${switches(facts.switches.records)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. This is the code in this checkout, NOT what is deployed.`));
   const expect = facts.expect ?? {};
   const onOff = (value) => (value === true ? 'on' : value === false ? 'off' : JSON.stringify(value ?? null));
   for (const [name, expected] of Object.entries(expect).filter(([name]) => name !== 'enforced')) {
-    const actual = name in facts.switches.tenancy ? facts.switches.tenancy[name] : facts.switches.records[name];
+    const actual = [facts.switches.tenancy, facts.switches.records, facts.switches.outsideIds ?? {}].find((group) => name in group)?.[name];
     lines.push(line(5, `switch ${name} (this checkout)`, actual === expected ? READINESS.READY : READINESS.NOT_READY,
       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
   }
