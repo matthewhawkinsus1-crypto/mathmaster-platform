@@ -60,3 +60,36 @@ It prints `"outcome": "written"`. It writes both records in one step or neither.
 **Undo.** Release the previous functions build (the release report gives the command). Stamps already written stay and are ignored.
 
 **What it does not do.** It does not stamp existing records (that is the backfill, one collection at a time, each run its own go-ahead), and it puts nothing on anyone's sign-in.
+
+---
+
+## Settings copy: copy the shared settings to the district's own place (its own go-ahead)
+
+**Not asked for yet, and not to be run until the owner says yes to this step by itself.** The yes on 2026-12-10 covers steps 12 and 11 above and nothing after them.
+
+**What it is.** Ten small documents, copied once, each from where it is today to the district's own place under its record (migration step 5 of `docs/plans/2026-12-10-district-settings-per-district-design.md`): the bell schedule, the grading periods, each period's course, the assignment library's folders, each class's pacing, weekly Path goals and skill overrides, from `settings/{name}` to `districts/tx-desoto/settings/{name}`; and the discipline form's last check, the family-texting switch and the TEAMS-notice switch, from `disciplineStatus/{form, familyMessaging, teamsNotices}` to `districts/tx-desoto/status/{disciplineForm, familyMessaging, teamsNotices}`. `settings/serverGrading` is not copied: it stays the platform's. The originals are only read: never changed, never deleted. Nothing reads the copies until a later release does.
+
+**Before.**
+1. Step 12 has been run: the district's record exists, says `active`, and is the only one. The tool checks and refuses otherwise.
+2. The rules for the district's own settings and status documents are deployed (migration step 3), and the tenancy inventory lists `districts/status`. Until it does, a district purge stops at the first status document: it refuses any path nobody has classified.
+3. The browser writes both the old and the new paths when a teacher saves (migration step 4), so no teacher's save after the copy can be lost.
+4. A clean checkout of main, with the release that carries the tool.
+
+**Dry run (reads only).**
+```
+node scripts/copy-district-settings.mjs --project <the live project id, typed out> --district tx-desoto
+```
+Read it with a second person. Each of the ten says `to copy`, `already equal`, `differs` or `no source`, with a hash of each document. Check: ten lines; every `to` path is under `districts/tx-desoto/`; nothing says `differs`, or if something does, the fields it names are understood. The last line is the plan's fingerprint.
+
+**The run.** Signed in to Google Cloud as an account allowed to write to the live database, with the fingerprint from the dry run:
+```
+node scripts/copy-district-settings.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
+  --district tx-desoto --plan <the fingerprint> --operator "<your full name>" --out <a new directory>
+```
+It writes all ten in one step or none. It refuses, and writes nothing, if any document changed after the dry run (run the dry run again), or if a district copy differs from the shared document (a teacher saved it since step 4, so it is newer): it lists the fields that differ. `--overwrite` replaces such a copy with the shared one; use it only if the person who read the dry run agrees. The report (`settings-copy-report.md` and `.json` in the `--out` directory) lists each document, what was done, and its hash.
+
+**Check it worked.** Run the dry run again: all ten say `already equal` (or `no source`). In the Firebase console, `districts/tx-desoto/settings` holds `policy` and the seven; `districts/tx-desoto/status` holds the three. Teachers' and students' screens are as they were.
+
+**Undo.** Delete the ten copies in the console (never `policy`). The originals were never touched, and nothing reads the copies yet.
+
+**Run again.** Safe: every document says `already equal`, and nothing is written.
