@@ -2631,6 +2631,14 @@ service cloud.firestore {
     // screen that shows a link asks a callable. Emulator cases:
     // tests/rules/outsideIdsRules.test.mjs.
     match /outsideIds/{key} { allow read, write: if false; }
+    // A district's schools (docs/plans/2026-12-10-schools-as-records-design.md,
+    // S1): each one's name, short name, the state's campus number and the
+    // grades it serves. No people. Nothing in the browser reads a school in
+    // version 1 (S7): the store (functions/lib/schoolStore.js) is its only
+    // reader and writer, and the first screen that shows a school's name adds
+    // its own read rule with the rules-enforcement work. Emulator cases:
+    // tests/rules/schoolsRules.test.mjs.
+    match /schools/{schoolId} { allow read, write: if false; }
     // Full-audit actor metadata, question history and platform defect reports
     // are callable-only. /assignments is student-readable and must never carry
     // this private maintenance evidence.

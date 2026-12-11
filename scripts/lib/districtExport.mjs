@@ -56,6 +56,7 @@ import { DISTRICT_FIELD, DISTRICT_MATCH, districtMatch } from '../../functions/s
 import {
   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
 } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+import { decideBackend } from './districtDataCli.mjs';
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
 export const DISTRICT_EXPORT_KIND = 'mathmaster-district-export';
@@ -398,9 +399,12 @@ const directoryIsEmptyOrAbsent = (directory) => !fs.existsSync(directory) || fs.
  *
  * `outDir` must be new or empty: an export never overwrites another.
  */
+/** The backend a Firestore-only tool on this project is on, as scripts/lib/districtDataCli.mjs decides it: 'emulator' or 'live'. */
+export const firestoreBackendOf = (project) => decideBackend({ project, services: ['firestore'] }).backend;
+
 export const exportDistrictData = async ({
   db = null, district, project = '', outDir = '', assumeSingleDistrict = false, execute = false,
-  inventory = DEFAULT_INVENTORY, now = () => new Date(), operator = '', tool = {}, currentDistrictId = null,
+  inventory = DEFAULT_INVENTORY, now = () => new Date(), operator = '', tool = {}, currentDistrictId = null, backend = null,
 } = {}) => {
   const plan = planDistrictExport({ district, assumeSingleDistrict, inventory, currentDistrictId });
   if (!execute) return { executed: false, outcome: 'dry-run', plan };
@@ -432,6 +436,8 @@ export const exportDistrictData = async ({
     schemaVersion: DISTRICT_EXPORT_SCHEMA_VERSION,
     district,
     project,
+    // Which backend the records were read from (operator tools safety audit, finding 6): a purge refuses an export from the other one.
+    backend: backend ?? firestoreBackendOf(project),
     startedAt,
     completedAt: now().toISOString(),
     operator,

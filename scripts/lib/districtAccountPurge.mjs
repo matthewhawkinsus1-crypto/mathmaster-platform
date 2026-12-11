@@ -60,13 +60,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
-import { DISTRICT_RECORDS_COLLECTION, canonicalJson, exportFileFor, sha256 } from './districtExport.mjs';
+import { DISTRICT_RECORDS_COLLECTION, canonicalJson, exportFileFor, firestoreBackendOf, sha256 } from './districtExport.mjs';
 import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs';
 import { exportReasons, purgeAllowedByRecord } from './districtPurge.mjs';
 
 export const ACCOUNT_DELETION_CERTIFICATE_KIND = 'mathmaster-district-account-deletion-certificate';
 export const ACCOUNT_DELETION_CERTIFICATE_VERSION = 1;
 export const ACCOUNT_PURGE_JOURNAL_FILE = 'account-purge-journal.json';
+/**
+ * THE LIST TO REVIEW (operator tools safety audit, finding 6). --execute
+ * without --plan computes exactly which accounts and files would be deleted,
+ * writes them here (0600: they name every account and file) with their
+ * sha256, and stops: nothing is deleted. --execute --plan <sha256> deletes
+ * only when what would be deleted now is that list, unchanged.
+ */
+export const ACCOUNT_PURGE_PLAN_FILE = 'account-purge-plan.json';
+export const ACCOUNT_PURGE_PLAN_KIND = 'mathmaster-account-purge-plan';
 export const ACCOUNT_CERTIFICATE_FILE = 'account-deletion-certificate.json';
 export const ACCOUNT_CERTIFICATE_TEXT_FILE = 'account-deletion-certificate.md';
 export const STUDENT_UID_PREFIX = 'student:';
@@ -242,12 +251,12 @@ const certificateText = (certificate) => [
 export const purgeDistrictAccounts = async ({
   db = null, auth = null, bucket = null, bucketName = '', district, project = '', exportDir = '', outDir = '', execute = false,
   confirmDeletes = false, confirmAccountsAndFiles = false, operator = '', assumeSingleDistrict = false, resume = false,
-  now = () => new Date(), currentDistrictId = null, tool = {},
+  now = () => new Date(), currentDistrictId = null, tool = {}, plan = null, backend = null,
 } = {}) => {
   if (!isText(district)) throw new DistrictAccountPurgeRefused(['A district id is needed, typed out: this step is for ONE district.']);
   if (!isText(exportDir)) throw new DistrictAccountPurgeRefused(['A completed export of the district is needed (its directory). It is what proves which accounts and files are the district\'s.']);
   const verified = verifyDistrictExport(exportDir);
-  const fromExport = exportReasons({ verified, district, project, assumeSingleDistrict, currentDistrictId });
+  const fromExport = exportReasons({ verified, district, project, assumeSingleDistrict, currentDistrictId, backend: execute ? (backend ?? firestoreBackendOf(project)) : null });
   const identities = verified.ok ? districtIdentitiesFromExport(exportDir, verified.manifest) : null;
   const candidates = identities ? {
     students: [...identities.studentsByKey.values()].flat().length,
@@ -294,6 +303,8 @@ export const purgeDistrictAccounts = async ({
       }
       if (!journal) reasons.push(`There is no journal in "${outDir}" to resume from.`);
       else if (journal.district !== district || journal.project !== project || journal.bucket !== bucketName || journal.manifestSha256 !== manifestSha256) reasons.push('The journal is for a different district, project, bucket or export. A run is resumed only with the export it started with.');
+    } else if (plan !== null && entries.length === 1 && entries[0] === ACCOUNT_PURGE_PLAN_FILE) {
+      // The directory the plan was written to: the deletion that plan was reviewed for.
     } else if (entries.length) {
       reasons.push(entries.includes(ACCOUNT_PURGE_JOURNAL_FILE)
         ? `"${outDir}" holds the journal of a run that did not finish. Finish it with --resume, with the same export.`
@@ -322,12 +333,34 @@ export const purgeDistrictAccounts = async ({
     const plannedBefore = new Set([...(journal.accounts ?? []), ...(journal.files ?? [])]);
     const strangers = [...plannedAccounts, ...plannedFiles].filter((name) => !plannedBefore.has(name));
     if (strangers.length) {
-      throw new DistrictAccountPurgeRefused([`${strangers.length} account(s) or file(s) are provably the district's now but were not planned when the run began (first: ${strangers.slice(0, 5).join(', ')}). Nothing is deleted that was not planned; export the district again and start a new run.`]);
+      throw new DistrictAccountPurgeRefused([`${strangers.length} account(s) or file(s) are provably the district's now but were not planned when the run began. Nothing is deleted that was not planned; export the district again and start a new run.`]);
+    }
+  }
+
+  // ---- Without --plan: the list, written for review, and nothing deleted. With it: that list, unchanged, or nothing. ----
+  if (!resume) {
+    const planned = {
+      kind: ACCOUNT_PURGE_PLAN_KIND, district, project, bucket: bucketName, manifestSha256,
+      accounts: [...plannedAccounts].sort(), files: [...plannedFiles].sort(),
+    };
+    const planSha256 = sha256(canonicalJson(planned));
+    const counts = {
+      studentAccounts: planned.accounts.filter((uid) => uid.startsWith(STUDENT_UID_PREFIX)).length,
+      teacherAccounts: planned.accounts.filter((uid) => !uid.startsWith(STUDENT_UID_PREFIX)).length,
+      files: planned.files.length,
+    };
+    if (plan === null) {
+      fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+      fs.writeFileSync(path.join(outDir, ACCOUNT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256 }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+      return { executed: false, outcome: 'planned', planSha256, planFile: path.join(outDir, ACCOUNT_PURGE_PLAN_FILE), counts };
+    }
+    if (plan !== planSha256) {
+      throw new DistrictAccountPurgeRefused([`What would be deleted now (${counts.studentAccounts} student account(s), ${counts.teacherAccounts} teacher account(s), ${counts.files} file(s)) is not the plan reviewed (--plan). Nothing was deleted. Run --execute without --plan into a new directory, review the new list, and run again with its sha256.`]);
     }
   }
 
   // ---- The first write of any kind: the journal, then the deletes. ----
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   if (!resume) {
     journal = { district, project, bucket: bucketName, manifestSha256, operator, startedAt: startedAt.toISOString(), accounts: plannedAccounts, files: plannedFiles };
     fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`, { flag: 'wx' });

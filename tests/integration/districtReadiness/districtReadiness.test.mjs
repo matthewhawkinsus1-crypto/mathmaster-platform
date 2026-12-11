@@ -33,6 +33,7 @@ import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } 
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
@@ -112,7 +113,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['accounts: students'].status], ['ready']);
   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
   assert.equal(lines['switches (this checkout)'].status, 'noted');
-  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*refuseInactiveDistrict off[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. This is the code in this checkout, NOT what is deployed\./);
+  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*refuseInactiveDistrict off[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
@@ -209,4 +210,20 @@ test('5. refusals before anything is read', () => {
     assert.equal(result.status, 2, args.join(' '));
     assert.match(result.stderr, expected);
   }
+});
+
+test('a mixed backend is refused before anything opens: neither readiness nor the claims pass reads one service from the emulator and another from a real project (audit findings 2 and 3)', async () => {
+  const before = await everything();
+  const hosts = { firestore: process.env.FIRESTORE_EMULATOR_HOST, auth: process.env.FIREBASE_AUTH_EMULATOR_HOST };
+  const cases = mixedBackendCases({ services: ['firestore', 'auth'], demoProject: PROJECT, hosts });
+  assert.ok(cases.length >= 8, `the mixed states were built (${cases.length})`);
+  const district = resolveDistrictProfile().id;
+  for (const testCase of cases) {
+    assertBackendRefused({ tool: 'scripts/district-readiness.mjs', testCase, args: (project) => ['--district', district, '--project', project] });
+    assertBackendRefused({ tool: 'scripts/backfill-district-claims.mjs', testCase, args: (project) => ['--project', project, '--district', district] });
+  }
+  assert.deepEqual(await everything(), before, 'nothing was written');
+  // And with both emulators and a demo- project, each says which backend it is on before anything else.
+  const ran = run(['--district', district, '--project', PROJECT]);
+  assert.match(ran.stderr.split('\n')[0], new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^)]+\\) for ${PROJECT}, not a real project\\.$`));
 });
