@@ -174,7 +174,7 @@ export const ledgerAnswerCounts = (markdown) => {
     const cells = line.split('|').map((cell) => cell.replace(/\*/g, '').trim());
     const box = /^\(([a-e])\)/.exec(cells[1] || '')?.[1];
     if (box) counts[box] = Number(cells[2]);
-    if (/^Total/.test(cells[1] || '')) counts.total = Number(cells[2]);
+    if ((cells[1] || '').startsWith('Total')) counts.total = Number(cells[2]);
   }
   return counts;
 };
