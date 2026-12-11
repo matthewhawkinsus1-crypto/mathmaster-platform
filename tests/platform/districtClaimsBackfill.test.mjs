@@ -132,7 +132,7 @@ test('C2: the stand-in is for the emulators alone; as shipped the real script re
   const env = { ...process.env, GOOGLE_APPLICATION_CREDENTIALS: '/nonexistent' };
   ['FIREBASE_AUTH_EMULATOR_HOST', 'FIRESTORE_EMULATOR_HOST', EMULATOR_CLAIMS_VARIABLE].forEach((name) => delete env[name]);
   const out = newDirectory();
-  const full = ['--execute', '--project', PROJECT, '--district', CURRENT, '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
+  const full = ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT, '--operator', 'Pat', '--out', out, '--i-understand-this-writes'];
   const command = (args, extra = {}) => spawnSync(process.execPath, ['scripts/backfill-district-claims.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...env, ...extra } });
   const result = command(full);
   assert.equal(result.status, 1, result.stderr);
@@ -146,6 +146,7 @@ test('C2: the stand-in is for the emulators alone; as shipped the real script re
     [full.filter((arg) => arg !== '--i-understand-this-writes'), /--execute needs --i-understand-this-writes/],
     [['--project', PROJECT, '--resume'], /mean nothing without --execute/],
     [['--project', PROJECT, '--exeucte'], /Unknown argument/],
+    [full.filter((arg, index) => arg !== '--confirm-project' && full[index - 1] !== '--confirm-project'), /--execute needs --confirm-project <project-id>, the same project typed a second time/],
   ]) {
     const refusedRun = command(args);
     assert.equal(refusedRun.status, 2, args.join(' '));

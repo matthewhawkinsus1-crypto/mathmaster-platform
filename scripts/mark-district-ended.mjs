@@ -20,18 +20,21 @@
  */
 import fs from 'node:fs';
 
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { DistrictEndMarkRefused, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { DistrictEndMarkRefused, WrittenButReceiptFailed, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--undo', '--i-understand-this-writes'],
-  values: ['--project', '--district', '--ended-at', '--receipt', '--plan', '--operator', '--out'],
+  values: ['--project', '--confirm-project', '--district', '--ended-at', '--receipt', '--plan', '--operator', '--out'],
 });
 const execute = args.flags.has('--execute');
 const undo = args.flags.has('--undo');
 const project = args.values['--project'] ?? '';
 const district = args.values['--district'] ?? '';
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!district) problems.push('--district <id> is needed, typed out.');
 if (undo && !args.values['--receipt']) problems.push('--undo needs --receipt <the receipt.json the mark wrote>.');
@@ -39,6 +42,7 @@ if (undo && args.values['--ended-at']) problems.push('--undo takes no --ended-at
 if (!undo && !args.values['--ended-at']) problems.push('--ended-at <YYYY-MM-DD> is needed: the day the contract ended.');
 if (!undo && args.values['--receipt']) problems.push('--receipt means nothing without --undo.');
 if (execute) {
+  if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
   if (!args.values['--plan']) problems.push('--execute needs --plan <the fingerprint the dry run printed>.');
   if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
   if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the receipt.');
@@ -61,8 +65,7 @@ if (problems.length) {
 }
 
 try {
-  const { db, emulator } = openDatabase(project);
-  if (emulator) console.log(`Using the Firestore EMULATOR at ${emulator}, not a real project.`);
+  const { db } = openDatabase(project);
   if (!execute) {
     const found = await readDistrict(db, district);
     const plan = undo ? planUndo({ project, district, found, receipt }) : planEnd({ project, district, found, endedAt: args.values['--ended-at'] });
@@ -87,6 +90,10 @@ try {
   if (error instanceof DistrictEndMarkRefused) {
     console.error('REFUSED. Nothing was written.');
     error.reasons.forEach((reason) => console.error(`  - ${reason}`));
+    process.exit(1);
+  }
+  if (error instanceof WrittenButReceiptFailed) {
+    console.error(`WRITTEN. ${error.message}`);
     process.exit(1);
   }
   console.error(`Stopped: ${error.message}`);

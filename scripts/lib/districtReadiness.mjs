@@ -10,8 +10,9 @@
  *   3. backfill completeness       the completeness count (scripts/lib/districtCompleteness.mjs), per collection,
  *                                  with its age: a report handed in (--completeness) is judged by completenessProblems
  *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs)
- *   5. the switches                DISTRICT_TENANCY and OUTSIDE_ID_SWITCHES (the outside-ids lookup,
- *                                  functions/lib/outsideIdStore.js) as the CODE IN THIS CHECKOUT has them
+ *   5. the switches                DISTRICT_TENANCY, OUTSIDE_ID_SWITCHES (the outside-ids lookup,
+ *                                  functions/lib/outsideIdStore.js) and SCHOOL_SWITCHES (school records,
+ *                                  functions/lib/schoolStore.js) as the CODE IN THIS CHECKOUT has them
  *                                  (refuseInactiveDistrict is a DISTRICT_TENANCY switch since the rehearsal lane's
  *                                  piece 5 moved it from districtRecords.js)
  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
@@ -51,6 +52,7 @@ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
 const outsideIdStore = functionsRequire('./lib/outsideIdStore.js');
+const schoolStore = functionsRequire('./lib/schoolStore.js');
 
 export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
 export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
@@ -60,6 +62,7 @@ export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
 export const EXPECTABLE_NAMES = Object.freeze([
   ...Object.keys(DISTRICT_TENANCY),
   ...Object.keys(outsideIdStore.OUTSIDE_ID_SWITCHES),
+  ...Object.keys(schoolStore.SCHOOL_SWITCHES),
   'enforced',
 ]);
 
@@ -125,7 +128,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     problems: completeness ? completenessProblems(completeness, { district, project, now: at }) : [],
     minutesOld: minutesOld(report.countedAt, at),
   };
-  const plan = await readSettingsCopyPlan({ db, district });
+  const plan = await readSettingsCopyPlan({ db, district, project });
   const accounts = {
     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
@@ -143,7 +146,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   return {
     district, project, checkedAt: at.toISOString(), profileProblems, expect: { ...expect }, record, others, completeness: completenessFacts,
     settings: plan.entries.map(({ name, to, status, differingFields }) => ({ name, to, status, differingFields })),
-    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES } },
+    switches: { tenancy: { ...DISTRICT_TENANCY }, outsideIds: { ...outsideIdStore.OUTSIDE_ID_SWITCHES }, schools: { ...schoolStore.SCHOOL_SWITCHES } },
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
@@ -204,11 +207,11 @@ export const readinessLines = (facts) => {
 
   // 5. The switches, as this checkout's code has them.
   const switches = (values) => Object.entries(values).map(([name, value]) => `${name} ${value === true ? 'on' : value === false ? 'off' : JSON.stringify(value)}`).join(', ');
-  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. This is the code in this checkout, NOT what is deployed.`));
+  lines.push(line(5, 'switches (this checkout)', READINESS.NOTED, `DISTRICT_TENANCY: ${switches(facts.switches.tenancy)}. OUTSIDE_ID_SWITCHES: ${switches(facts.switches.outsideIds ?? {})}. SCHOOL_SWITCHES: ${switches(facts.switches.schools ?? {})}. This is the code in this checkout, NOT what is deployed.`));
   const expect = facts.expect ?? {};
   const onOff = (value) => (value === true ? 'on' : value === false ? 'off' : JSON.stringify(value ?? null));
   for (const [name, expected] of Object.entries(expect).filter(([name]) => name !== 'enforced')) {
-    const actual = [facts.switches.tenancy, facts.switches.outsideIds ?? {}].find((group) => name in group)?.[name];
+    const actual = [facts.switches.tenancy, facts.switches.outsideIds ?? {}, facts.switches.schools ?? {}].find((group) => name in group)?.[name];
     lines.push(line(5, `switch ${name} (this checkout)`, actual === expected ? READINESS.READY : READINESS.NOT_READY,
       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
   }

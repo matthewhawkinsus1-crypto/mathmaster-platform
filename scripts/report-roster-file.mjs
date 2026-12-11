@@ -36,8 +36,7 @@
  * owner's go-ahead, and a profile that names `roster-file` for that district.
  */
 
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { districtConnector } from '../functions/shared/districtConnectorCatalog.mjs';
@@ -48,6 +47,7 @@ import { ROSTER_REPORT_SCOPES, describeRosterReport, planRosterReport } from '..
 import { MERGED_INTO_FIELD } from '../functions/shared/studentDistrictId.mjs';
 // The tenancy inventory sits beside the tests until the server reads it (its own header says why).
 import { tenancyScopeOf } from '../tests/platform/tenancy/tenancyInventory.mjs';
+import { keepOutputPrivate, openDatabase, outsideRepositoryProblem } from './lib/districtDataCli.mjs';
 
 export const REPORT_VERSION = 1;
 export const PAGE_SIZE = 500;
@@ -155,6 +155,14 @@ const main = async () => {
   const args = process.argv.slice(2);
   const valueOf = (flag) => { const index = args.indexOf(flag); return index >= 0 ? args[index + 1] ?? '' : null; };
   const folder = valueOf('--folder');
+  // Findings 10 and 11: --out names students; private, and never inside the repository.
+  keepOutputPrivate();
+  const outProblem = outsideRepositoryProblem(valueOf('--out'))
+    || (valueOf('--out') && existsSync(valueOf('--out')) ? `--out ${valueOf('--out')} already exists: the report is written to a new file, never over another (finding 13).` : '');
+  if (outProblem) {
+    console.error(outProblem);
+    process.exit(2);
+  }
   if (!folder) {
     console.error('Usage: node scripts/report-roster-file.mjs --folder <dir> [--district <id>] [--project <project-id> [--today YYYY-MM-DD] [--scope teachers|all] [--out <file.json>]]');
     process.exit(2);
@@ -164,10 +172,7 @@ const main = async () => {
   const today = valueOf('--today') || dayIn(profile.settings.timeZone);
   let db = null;
   if (project) {
-    const functionsRequire = createRequire(new URL('../functions/package.json', import.meta.url));
-    const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
-    const { getFirestore } = functionsRequire('firebase-admin/firestore');
-    db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
+    ({ db } = openDatabase(project));
   }
   const result = await runRosterFileReport({ db, files: readRosterFolder(folder), profile, today, scope: valueOf('--scope') || 'teachers' });
   console.log(result.read.join('\n'));
@@ -179,7 +184,7 @@ const main = async () => {
   Object.entries(result.tally).forEach(([collection, counts]) => console.log(`${collection}: ${counts.same} the district's, ${counts.unstamped} not yet stamped, ${counts.other} another district's (left out).`));
   const out = valueOf('--out');
   if (out) {
-    writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx' }); // never over an existing file (finding 13)
     console.log(`\nThe whole report, which names students, is in ${out}. Keep it off shared drives and delete it when it has been read.`);
   }
   console.log('\nNothing was written to the database.');

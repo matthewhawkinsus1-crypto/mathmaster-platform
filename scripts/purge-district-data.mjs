@@ -21,7 +21,7 @@
  * The operator's steps, in order: docs/commercial/data-export-and-deletion.md
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { machineUser, openDatabase, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DistrictPurgeRefused, purgeDistrictData } from './lib/districtPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -30,6 +30,9 @@ const args = readArguments(process.argv.slice(2), {
 });
 const execute = args.flags.has('--execute');
 const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out: the purge is of ONE district.');
 if (!args.values['--export']) problems.push('--export <export-directory> is needed: nothing is deleted that was not exported first.');
 if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
@@ -44,7 +47,6 @@ if (problems.length) {
 try {
   const project = args.values['--project'] ?? '';
   const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
-  if (opened.emulator) console.log(`Using the Firestore EMULATOR at ${opened.emulator}, not a real project.`);
   const result = await purgeDistrictData({
     db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
     confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),
@@ -52,6 +54,7 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     currentDistrictId: resolveDistrictProfile().id,
     tool: toolVersion('scripts/purge-district-data.mjs'),
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
   });
   if (!result.executed) {
     console.log(`DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
@@ -77,6 +80,7 @@ try {
     console.error('\nNOT COMPLETE: records of the district are still in the database:');
     certificate.remaining.forEach((entry) => console.error(`  ${entry.collection}: ${entry.documents}`));
     certificate.remainingNotes.forEach((note) => console.error(`  ${note}`));
+    if (certificate.notDeletedChangedSinceExport) console.error(`  ${certificate.notDeletedChangedSinceExport} record(s) changed after the export and were not deleted (listed in the --out directory, not here). Export the district again and purge with the new export.`);
     process.exit(1);
   }
 } catch (error) {

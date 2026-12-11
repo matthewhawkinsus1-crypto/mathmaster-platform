@@ -59,6 +59,7 @@ export class BackfillUndoRefused extends Error {
 }
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+const TOP_LEVEL_PATH = /^[A-Za-z0-9_-]+\/(?!\.\.?$)[^/]+$/;
 const WRITE_TIME = /^\d+\.\d{9}$/;
 
 /**
@@ -92,7 +93,9 @@ export const readRunForUndo = (runDir) => {
   lines.forEach((line, index) => {
     let entry;
     try { entry = JSON.parse(line); } catch { entry = null; }
-    const ok = entry && isText(entry.path) && (entry.intent === true || entry.stampedAt === null || WRITE_TIME.test(entry.stampedAt ?? ''));
+    // A path is <collection>/<id> of the run's own collection, nothing else (operator tools safety audit, finding 13).
+    const ok = entry && isText(entry.path) && TOP_LEVEL_PATH.test(entry.path) && entry.path.split('/')[0] === report.collection
+      && (entry.intent === true || entry.stampedAt === null || WRITE_TIME.test(entry.stampedAt ?? ''));
     if (!ok) throw new BackfillUndoRefused([`Line ${index + 1} of the list cannot be read.`]);
     if (entry.intent === true) { if (!intended.includes(entry.path)) intended.push(entry.path); } else if (entry.stampedAt) stampedAt.set(entry.path, entry.stampedAt);
   });

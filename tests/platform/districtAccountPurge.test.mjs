@@ -27,7 +27,7 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 import { DEFAULT_PURGE_AFTER_END_DAYS, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { exportDistrictData } from '../../scripts/lib/districtExport.mjs';
 import {
-  ACCOUNT_CERTIFICATE_FILE, ACCOUNT_CERTIFICATE_TEXT_FILE, ACCOUNT_DELETION_CERTIFICATE_KIND, ACCOUNT_PURGE_JOURNAL_FILE,
+  ACCOUNT_CERTIFICATE_FILE, ACCOUNT_CERTIFICATE_TEXT_FILE, ACCOUNT_DELETION_CERTIFICATE_KIND, ACCOUNT_PURGE_JOURNAL_FILE, ACCOUNT_PURGE_PLAN_FILE,
   DistrictAccountPurgeRefused, PROOF_GAPS, accountCertificateChecksum, accountVerdict, districtIdentitiesFromExport, fileVerdict,
   purgeDistrictAccounts,
 } from '../../scripts/lib/districtAccountPurge.mjs';
@@ -101,11 +101,19 @@ const exportOf = async (db, options = {}) => {
   await exportDistrictData({ db, district: CURRENT, project: PROJECT, outDir, execute: true, assumeSingleDistrict: true, ...options });
   return outDir;
 };
-const run = ({ db, auth, bucket }, exportDir, options = {}) => purgeDistrictAccounts({
+const once = ({ db, auth, bucket }, exportDir, options = {}) => purgeDistrictAccounts({
   db, auth, bucket, bucketName: BUCKET, district: CURRENT, project: PROJECT, exportDir, outDir: newDirectory('certificate'), execute: true,
   confirmDeletes: true, confirmAccountsAndFiles: true, operator: 'Pat Operator', assumeSingleDistrict: true, now: AFTER_RETENTION,
   currentDistrictId: CURRENT, ...options,
 });
+/** As an operator runs it: --execute writes the plan and stops; the same command with --plan <its sha256> deletes. A resume, or a given plan, is one call. */
+const run = async (services, exportDir, options = {}) => {
+  if (options.resume || Object.hasOwn(options, 'plan')) return once(services, exportDir, options);
+  const outDir = options.outDir ?? newDirectory('certificate');
+  const planned = await once(services, exportDir, { ...options, outDir });
+  assert.equal(planned.outcome, 'planned');
+  return once(services, exportDir, { ...options, outDir, plan: planned.planSha256 });
+};
 const world = (record) => ({ db: school(record), auth: accounts(), bucket: files() });
 
 /** Refused for this reason, before anything is deleted or written. */
@@ -328,7 +336,7 @@ test('a run that is cut off is finished with resume, with the same export, and r
   const outDir = newDirectory('certificate');
   services.auth.failDeleteAfter = 1;
   await assert.rejects(run(services, exportDir, { outDir }), /connection was lost/);
-  assert.deepEqual(fs.readdirSync(outDir), [ACCOUNT_PURGE_JOURNAL_FILE]);
+  assert.deepEqual(fs.readdirSync(outDir).sort(), [ACCOUNT_PURGE_JOURNAL_FILE, ACCOUNT_PURGE_PLAN_FILE]);
   assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser').length, 1);
   // Without resume it is refused; with another export it is refused.
   await refused(services, exportDir, { outDir }, /journal of a run that did not finish/);
@@ -354,7 +362,8 @@ test('a resume refuses an account the export now proves that the interrupted run
   const authBefore = services.auth.dump();
   await assert.rejects(run(services, exportDir, { outDir, resume: true }), (error) => {
     assert.ok(error instanceof DistrictAccountPurgeRefused);
-    assert.match(error.reasons.join('\n'), /were not planned when the run began \(first: student:STU-2\)/);
+    assert.match(error.reasons.join('\n'), /1 account\(s\) or file\(s\) are provably the district's now but were not planned when the run began\. Nothing is deleted/);
+    assert.doesNotMatch(error.reasons.join('\n'), /STU-2/, 'the refusal is printed: it names no student (finding 11)');
     return true;
   });
   assert.deepEqual(services.auth.dump(), authBefore);
@@ -386,4 +395,65 @@ test('the command opens the sign-in accounts and the bucket only for an executio
   const source = fs.readFileSync(path.join(repoRoot, 'scripts/purge-district-accounts.mjs'), 'utf8');
   assert.match(source, /const opened = execute \? openAdminServices\(project, bucketName\) : \{ db: null, auth: null, bucket: null \};/);
   assert.equal(source.match(/openAdminServices\(/g).length, 1);
+});
+
+test('--execute without --plan writes the list for review and deletes nothing; with --plan it deletes only that list, unchanged (audit finding 6)', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db);
+  const outDir = newDirectory('certificate');
+  const authBefore = services.auth.dump();
+  const planned = await once(services, exportDir, { outDir });
+  assert.deepEqual([planned.executed, planned.outcome, planned.counts], [false, 'planned', { studentAccounts: 2, teacherAccounts: 1, files: 1 }]);
+  assert.match(planned.planSha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(services.auth.dump(), authBefore, 'nothing was deleted');
+  assert.equal(services.auth.calls.filter((call) => call.op === 'deleteUser' || call.op === 'revokeRefreshTokens').length, 0);
+  assert.deepEqual(fs.readdirSync(outDir), [ACCOUNT_PURGE_PLAN_FILE], 'the plan, and no journal');
+  const file = path.join(outDir, ACCOUNT_PURGE_PLAN_FILE);
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600, 'it names every account: its owner\'s alone');
+  assert.equal(fs.statSync(outDir).mode & 0o777, 0o700);
+  const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepEqual([plan.kind, plan.district, plan.project, plan.bucket, plan.planSha256], ['mathmaster-account-purge-plan', CURRENT, PROJECT, BUCKET, planned.planSha256]);
+  assert.deepEqual(plan.accounts, [...OURS].filter((uid) => plan.accounts.includes(uid)).sort(), 'the accounts, by uid');
+  // A wrong plan: refused, nothing deleted.
+  await assert.rejects(once(services, exportDir, { outDir, plan: '0'.repeat(64) }), (error) => error instanceof DistrictAccountPurgeRefused && /is not the plan reviewed \(--plan\)\. Nothing was deleted\./.test(error.reasons.join('\n')));
+  assert.deepEqual(services.auth.dump(), authBefore);
+  // The world changed after the plan was written (one more account is now provably the district's): the reviewed plan no longer matches.
+  const changed = world();
+  changed.auth.users.delete('student:STU-2');
+  await assert.rejects(once(changed, exportDir, { outDir: newDirectory('certificate'), plan: planned.planSha256 }), /is not the plan reviewed/);
+  // The plan's own directory, with the plan's sha256: deleted, exactly the list.
+  const done = await once(services, exportDir, { outDir, plan: planned.planSha256 });
+  assert.equal(done.outcome, 'deleted');
+  assert.ok(plan.accounts.every((uid) => !services.auth.users.has(uid)));
+  // A directory holding anything but the plan is refused even with a plan.
+  const other = newDirectory('certificate');
+  fs.mkdirSync(other);
+  fs.writeFileSync(path.join(other, 'something-else'), 'x');
+  await refused(world(), exportDir, { outDir: other, plan: planned.planSha256 }, /is not empty/);
+});
+
+test('an export read from the other backend is never the proof for deleting (audit finding 6)', async () => {
+  const services = world();
+  const exportDir = await exportOf(services.db, { backend: 'emulator' });
+  await refused(services, exportDir, { backend: 'live' }, /The export was read from the emulator backend, and this run is on the live one/);
+  const manifestFile = path.join(exportDir, 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  assert.equal(manifest.backend, 'emulator');
+});
+
+test('--bucket must be the project\'s own unless every service is the emulator, refused before anything opens (audit finding 5)', () => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
+  const tool = (args, extra = {}) => spawnSync(process.execPath, ['scripts/purge-district-accounts.mjs', '--district', CURRENT, '--export', 'no-such-export', '--execute',
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Pat', '--out', 'no-such-out', ...args], { cwd: repoRoot, encoding: 'utf8', env: { ...env, ...extra } });
+  for (const bucket of ['another-project.appspot.com', 'mathmaster-live.appspot.com.evil.test', 'mathmaster-live', 'gs://mathmaster-live.appspot.com']) {
+    const run = tool(['--project', 'mathmaster-live', '--bucket', bucket]);
+    assert.equal(run.status, 2, bucket);
+    assert.match(run.stderr, new RegExp(`--bucket ${bucket.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')} is not project mathmaster-live's own bucket`), bucket);
+    assert.doesNotMatch(run.stderr, /^Backend: /m, 'nothing was opened');
+  }
+  // With every service the emulator and a demo- project, any bucket name is the emulator's.
+  const emulated = tool(['--project', 'demo-x', '--bucket', 'any-bucket'], { FIRESTORE_EMULATOR_HOST: '127.0.0.1:1', FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:2', FIREBASE_STORAGE_EMULATOR_HOST: '127.0.0.1:3' });
+  assert.doesNotMatch(emulated.stderr, /is not project/);
+  // --plan is a sha256, and only with --execute.
+  assert.match(tool(['--project', 'mathmaster-live', '--bucket', 'mathmaster-live.appspot.com', '--plan', 'abc']).stderr, /--plan is the sha256 the planning run printed/);
 });

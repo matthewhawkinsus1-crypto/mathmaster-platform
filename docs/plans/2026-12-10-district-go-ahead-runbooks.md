@@ -18,14 +18,16 @@ Both steps are invisible to teachers and students: nothing in the program reads 
 
 **Dry run (reads nothing, writes nothing).**
 ```
-node scripts/write-district-record.mjs
+node scripts/write-district-record.mjs --project <the live project id, typed out>
 ```
-Read the output with a second person. Check: the path is `districts/tx-desoto`; `"status": "active"`; `"purgeAfterEndDays": 30`; `"staffAccess": { "mode": "audited" }`; the gradebook, messaging and LMS entries are the district's real ones; no person's name, email or secret appears anywhere.
+It prints the two documents and a **plan fingerprint** (over exactly those two documents and the project). Keep the fingerprint for the run. Read the output with a second person. Check: the path is `districts/tx-desoto`; `"status": "active"`; `"purgeAfterEndDays": 30`; `"staffAccess": { "mode": "audited" }`; the gradebook, messaging and LMS entries are the district's real ones; no person's name, email or secret appears anywhere.
 
-**The run.** Signed in to Google Cloud as an account allowed to write to the live database:
+**The run.** On a machine where no emulator setting is exported (`FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIREBASE_STORAGE_EMULATOR_HOST`, `STORAGE_EMULATOR_HOST`), signed in to Google Cloud as an account allowed to write to the live database:
 ```
-node scripts/write-district-record.mjs --execute --project <the live project id, typed out>
+node scripts/write-district-record.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
+  --plan <the fingerprint from the dry run> --operator "<your full name>" --out <a new directory outside the repository>
 ```
+**Before anything else it prints its backend on the error stream: `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` If it says EMULATORS, or names another project, stop.** A mistyped argument stops it (it never quietly becomes a dry run), and a fingerprint that does not match what the dry run printed is refused before anything is opened. It leaves a receipt in the new directory (pending before the write, then its outcome) and prints `Receipt: …`.
 It prints `"outcome": "written"`. It writes both records in one step or neither. Run again, it prints `"outcome": "unchanged"` and writes nothing. If a record is already there and differs, it refuses and changes nothing.
 
 **Check it worked.** In the Firebase console, open `districts/tx-desoto` and its `settings/policy`: they match the dry run. Sign in to the platform as a teacher and as a student: everything is as it was.
@@ -81,10 +83,10 @@ node scripts/copy-district-settings.mjs --project <the live project id, typed ou
 ```
 Read it with a second person. Each of the ten says `to copy`, `already equal`, `differs` or `no source`, with a hash of each document. Check: ten lines; every `to` path is under `districts/tx-desoto/`; nothing says `differs`, or if something does, the fields it names are understood. The last line is the plan's fingerprint.
 
-**The run.** Signed in to Google Cloud as an account allowed to write to the live database, with the fingerprint from the dry run:
+**The run.** Signed in to Google Cloud as an account allowed to write to the live database, with the fingerprint from the dry run (the fingerprint now includes the project, so run the dry run against the same project; as in step 12, the tool prints its backend first: if it does not say the LIVE project you typed, stop):
 ```
 node scripts/copy-district-settings.mjs --execute --project <the live project id> --confirm-project <the same id, typed again> \
-  --district tx-desoto --plan <the fingerprint> --operator "<your full name>" --out <a new directory>
+  --district tx-desoto --plan <the fingerprint> --operator "<your full name>" --out <a new directory outside the repository>
 ```
 It writes all ten in one step or none. It refuses, and writes nothing, if any document changed after the dry run (run the dry run again), or if a district copy differs from the shared document (a teacher saved it since step 4, so it is newer): it lists the fields that differ. `--overwrite` replaces such a copy with the shared one; use it only if the person who read the dry run agrees. The report (`settings-copy-report.md` and `.json` in the `--out` directory) lists each document, what was done, and its hash.
 
