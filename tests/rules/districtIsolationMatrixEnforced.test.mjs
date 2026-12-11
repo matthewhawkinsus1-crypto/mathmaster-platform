@@ -1,0 +1,123 @@
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
+
+import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
+import {
+  OPERATIONS, OUTCOMES, PERSON_KINDS, buildIsolationMatrix, columnsFor, parseTable, tableDifferences,
+} from './helpers/districtIsolationMatrix.mjs';
+import { runIsolationMatrix } from './helpers/districtIsolationRunner.mjs';
+import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
+
+// THE RULES' DISTRICT SWITCH ON: DISTRICTS KEPT APART, through the real
+// Security Rules in the Firestore emulator (`npm run test:rules`).
+//
+// A DRAFT FOR REVIEW (docs/handoffs/lanes/rules-matrix.md): the rules it
+// tests are not to be merged or deployed until the lead has read them.
+//
+// The whole isolation matrix, with platformFlags/districtTenancy.enforced
+// true, and a list of a district's top-level records asking by district (as
+// the browser must first: a rule is not a filter). It holds the checked-in
+// table districtIsolationMatrix.enforced.expected.json, and, against today's
+// table (districtIsolationMatrix.expected.json), the three things the switch
+// exists for:
+//
+//   - every district B cell on a district's records is refused: the same
+//     sign-in carrying district B, and a different person of district B,
+//     the root administrator included (one district at a time);
+//   - no district A cell moves: district A's own people do exactly what they
+//     did;
+//   - the platform's own collections and the shared settings documents are
+//     as they were.
+//
+// And, by hand: a create must carry the caller's own district; an update
+// may not change it (the known gap of districtStampRules.test.mjs, closed).
+//
+// Synthetic identities only. Own projectIds: rules suites run in parallel
+// against one emulator.
+
+const PROJECT = 'mathmaster-district-isolation-matrix-enforced';
+const HAND_PROJECT = 'mathmaster-district-enforced-hand-checks';
+const STAYS_OPEN = new Set(['platform', 'districtSettings']);
+
+let rulesText;
+let matrix;
+let today;
+let expected;
+let measured;
+let env;
+
+before(async () => {
+  setLogLevel('silent');
+  rulesText = await readFile(new URL('../../firestore.rules.district-draft', import.meta.url), 'utf8');
+  matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText, seeds: ISOLATION_SEEDS, world: WORLD });
+  today = parseTable(await readFile(new URL('./districtIsolationMatrix.expected.json', import.meta.url), 'utf8'));
+  expected = parseTable(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8'));
+  measured = await runIsolationMatrix({ matrix, world: WORLD, rulesText, projectId: PROJECT, flag: true, listByDistrict: true });
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+  env = await initializeTestEnvironment({ projectId: HAND_PROJECT, firestore: { rules: rulesText, host, port: Number(port) } });
+});
+
+after(async () => { await env?.cleanup(); });
+
+const cellsOf = (table) => Object.keys(table.collections).flatMap((path) => OPERATIONS.flatMap((op) => PERSON_KINDS
+  .flatMap((kind) => columnsFor(kind).map((column) => ({ path, op, kind, column, outcome: table.collections[path][op][kind][column] })))));
+
+test('with the switch on, the rules decide every case as the checked-in enforced table says', () => {
+  assert.deepEqual(matrix.problems, []);
+  const differences = tableDifferences(expected, measured);
+  assert.deepEqual(differences, [], `${differences.length} cells differ from tests/rules/districtIsolationMatrix.enforced.expected.json.`);
+});
+
+test('with the switch on, every district B cell on a district\'s records is refused: the same sign-in and a different person alike', () => {
+  const open = cellsOf(measured).filter(({ path, column, outcome }) => column !== 'districtA' && !STAYS_OPEN.has(today.scopes[path]) && outcome !== OUTCOMES.REFUSED);
+  assert.deepEqual(open.map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  // ... the root administrator included: one district at a time.
+  const rootB = cellsOf(measured).filter(({ path, kind, column }) => kind === 'rootAdministrator' && column === 'districtB' && !STAYS_OPEN.has(today.scopes[path]));
+  assert.ok(rootB.length > 0 && rootB.every(({ outcome }) => outcome === OUTCOMES.REFUSED));
+  assert.ok(cellsOf(measured).some(({ kind, column, outcome }) => kind === 'rootAdministrator' && column === 'districtA' && outcome === OUTCOMES.ALLOWED));
+});
+
+test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
+  const byKey = new Map(cellsOf(today).map((cell) => [`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`, cell.outcome]));
+  const moved = cellsOf(measured)
+    .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))
+    .filter((cell) => byKey.get(`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`) !== cell.outcome)
+    .map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${byKey.get(`${path}|${op}|${kind}|${column}`)} -> ${outcome}`);
+  assert.deepEqual(moved, []);
+});
+
+// ---- by hand ----
+
+const TEACHER = 'teacher.a@example.test';
+const teacherIn = (district) => env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER, district }).firestore();
+const asServer = (work) => env.withSecurityRulesDisabled((context) => work(context.firestore()));
+const seed = async ({ enforced }) => asServer(async (db) => {
+  await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced });
+  await setDoc(doc(db, 'grades/S_GAP'), { status: 'active', classId: 'class-a', assignedTeacherEmail: TEACHER, gradesByAssignment: {}, district: 'district-a' });
+  await setDoc(doc(db, 'classes/class-a'), { teacherOfRecord: TEACHER, district: 'district-a' });
+});
+
+test('with the switch on, a create must carry the caller\'s own district', async () => {
+  await seed({ enforced: true });
+  const draft = (district) => ({ title: 'Ramp lab', teacherEmail: TEACHER, ...(district ? { district } : {}) });
+  await assertSucceeds(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-own'), draft('district-a')));
+  await assertFails(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-none'), draft(null)));
+  await assertFails(setDoc(doc(teacherIn('district-a'), 'modelingLabDefinitions/lab-other'), draft('district-b')));
+  await assertFails(setDoc(doc(teacherIn(''), 'modelingLabDefinitions/lab-no-claim'), draft('district-a')));
+  // With the switch off, today's browser (no district on the record or the sign-in) is not asked for one.
+  await seed({ enforced: false });
+  await assertSucceeds(setDoc(doc(env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER }).firestore(), 'modelingLabDefinitions/lab-today'), draft(null)));
+});
+
+test('with the switch on, an update may not change a record\'s district: the known gap of districtStampRules.test.mjs, closed', async () => {
+  await seed({ enforced: true });
+  await assertFails(setDoc(doc(teacherIn('district-a'), 'grades/S_GAP'), { district: 'district-b' }, { merge: true }));
+  await assertFails(updateDoc(doc(teacherIn('district-a'), 'grades/S_GAP'), { district: 'district-b' }));
+  await assertSucceeds(updateDoc(doc(teacherIn('district-a'), 'grades/S_GAP'), { teacherNoteMarker: 'allowed' }));
+  // Another district's teacher cannot even read it.
+  await assertFails(getDoc(doc(teacherIn('district-b'), 'grades/S_GAP')));
+  await asServer(async (db) => assert.equal((await getDoc(doc(db, 'grades/S_GAP'))).data().district, 'district-a'));
+});

@@ -227,6 +227,16 @@ jobs:
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
 
+      # The callable isolation baseline: every callable that takes a
+      # district's record id, called as district B's teacher, student and
+      # administrator with district A's ids, held to a checked-in table of
+      # what each is refused or allowed today (the server's side of keeping
+      # districts apart). Emulators of its own; no outside call is reached.
+      - name: Measure what another district can do through the callables
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run test:callable-isolation:emulator
+
   # The standalone tool tests, the release and content audits, the builds and
   # lint.
   audits-and-builds:
