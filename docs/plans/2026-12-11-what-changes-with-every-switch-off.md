@@ -1,0 +1,1024 @@
+# What changes with every switch off: the "off means off" ledger for pull request #777
+
+**Date:** 2026-12-11
+**Status:** the ledger for merge day. Documents only: no product code was changed to write it.
+**What it compares:** `origin/main` against the spine `claude/district-platform-phase2` at `6abb336d` (this lane at the same commit). Later spine heads are re-checked the same way when the lead sends them.
+**Held by:** `tests/platform/switchLedger.test.mjs`, which fails when a switch appears in the code without a row in "The switches" below, when a row says the wrong state, or when a row names a switch the code no longer has.
+
+## The question
+
+With every switch as shipped, does today's district get exactly what `main` gives it, apart from the changes the owner approved? Every difference between the two was put in exactly one of five boxes:
+
+- **(a) owner-approved visible change:** with its decision number (`docs/commercial/owner-decisions.md`);
+- **(b) behind a named switch that is off as shipped,** or code nothing loads: with the switch, and the test that proves "off" reads, writes and changes nothing;
+- **(c) no behaviour change for today's district:** a refactor, a district feature switch that is on for today's district, or a setting whose default is the old constant: with the test that pins it;
+- **(d) a fix:** with the decision or the test;
+- **(e) UNEXPLAINED:** anything that could not be tied to the four above by a decision number, a switch name or a test that exists.
+
+## The answer
+
+**One change is unexplained; everything else is accounted for.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 61 |
+| (b) behind a switch that is off, or loaded by nothing | 96 |
+| (c) no behaviour change for today's district | 376 |
+| (d) a fix | 78 |
+| **(e) unexplained** | **1** |
+| Total, `functions/` and `src/` | 612 |
+
+Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
+
+### The unexplained change
+
+- **`functions/classroomFunctions.js`, `storeLessonNotesPdf`** (around line 1079 at `6abb336d`). `await requireTeacher(request)` is now its first statement, ahead of the input checks and the read of the assignment (with the `lmsSync` gate, which is on). On `main` the input was checked first and the caller only inside `assertTeacherMayManageAssignment`, after the assignment was read. A teacher sees nothing different. A signed-out or non-teacher caller now gets `unauthenticated` or `permission-denied` where it used to get `invalid-argument` (bad input) or `not-found` (no such assignment). Decision 49 approves exactly this ordering, but for eight named functions, and this is not one of them; nor is it in `tests/integration/callableBoundaries/refusedBeforeReading.test.mjs`. It came in with this lane's item 18 (commit `696841cb`, Google Classroom behind `lmsSync`), whose message does not mention it. Reported to the lead on 2026-12-11. Options: add it to decision 49's list and to that test, or move the teacher check back below the input checks and keep only the gate. Not changed here.
+- Checked for the same pattern in every function that asks `requireDistrictFeature`: no other function's caller check moved ahead of anything it used to run first. The three weekly Path sync callables (`getWeeklyPathClassroomSync`, `setWeeklyPathClassroomSync`, `runWeeklyPathClassroomSyncNow`) add `requireTeacher` after the same input check, where `requireClassTeacher` refused a non-teacher before, so they are (c).
+
+### Points the lead and the owner may want to weigh (classified, not unexplained)
+
+- **(d) accessibility fixes without an owner number.** The 78 (d) hunks are almost all accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e).
+- **The high-contrast outline** on the new view's "More" (`src/components/teacher/next/teacherNext.css`) has the owner's yes of 2026-12-10 ("yes add the high-contrast outline"), recorded in `docs/commercial/owner-decisions.md` and the accessibility lane's status, but no decision number. Filed (a).
+- **Visible owner-approved items (a):** decisions 1 and 39 (colours and 24-pixel controls, 200% text), 6 (Escape closes three dialogs and asks first when something was typed), 8 (a new district's default gradebook connector is the file export; today's district keeps TEAMS byte for byte), 34 (the server dependency patches), 35 (the mastery table on its own row on a phone), 38 (the weekly Path sync fixed, and sync-now refuses a week that has not closed), 43 (only a student's own staff set a practice test), 44 (only the platform administrator withdraws a bank question, with a shortfall check and an audit record), 47 (four sign-in panel colours), 49 (eight functions check the caller before reading).
+- **A timing difference no one sees:** the first time the Action Center opens in a session, its export-history request starts when its code arrives, not alongside it (commit `205d28cf`; `firstLoadTeacherCode.test.mjs`).
+- **Two edge cases only possible when browser and server are at different versions, or a file cannot be fetched:** Grade Export reports a failure if its writer file cannot be fetched (nothing is recorded or downloaded first); the Discipline Tracker says "district" instead of the form's name if the server sends no `districtFormTitle`.
+- **An out-of-date comment in another lane's file:** `functions/lib/districtGuard.js` says nothing loads it; the request wrapper (`functions/lib/districtRequest.js`) does, and nothing installs it, so nothing is counted or patched (`districtGuard.test.mjs`, "LOADED, NEVER INSTALLED"). Comment only; reported, not changed.
+
+## The switches
+
+Every switch the code ships, found in the code by `tests/platform/switchLedger.test.mjs`: each object named `DISTRICT_TENANCY` or ending in `_SWITCHES` in `functions/shared` or `functions/lib`, every top-level true/false constant in `functions/` and `src/`, and every district feature switch. A switch added anywhere without a row here fails that test.
+
+| Switch | Where | As shipped | On, it would | Why "as shipped" changes nothing |
+| --- | --- | --- | --- | --- |
+| `DISTRICT_TENANCY.stampNewWrites` | `functions/shared/districtTenancy.mjs` | off | add `district` to every record the server creates | `districtStamping.test.mjs`: off, the stamp returns the record itself |
+| `DISTRICT_TENANCY.issueDistrictClaim` | same | off | put `district` on the claims every sign-in path writes | `districtSignInClaims.test.mjs`: off, the claims are exactly those given |
+| `DISTRICT_TENANCY.claimRequired` | same | off | refuse a caller whose sign-in carries no district | `districtRequestDistrict.test.mjs`, `districtSignInClaims.test.mjs` |
+| `DISTRICT_TENANCY.requestDistrictFromAccount` | same | off | read a caller's district from their own staff or roster record | `districtRequestDistrict.test.mjs`, `studentSignInDistrict.test.mjs`: off, the same calls as before |
+| `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active | `districtRequestDistrict.test.mjs`: off, only the checked-in list |
+| `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
+| `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | off | write a settings document to the district's copy and the shared one | same |
+| `DISTRICT_RECORD_SWITCHES.refuseInactiveDistrict` | `functions/lib/districtRecords.js` | off | refuse a sign-in to a district that is not active | `districtRecords.test.mjs` ("OFF AND LOADED BY NOTHING") |
+| `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+| `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+| `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
+| `MY_TEAMS_GRADES_WIRED` | `src/services/myTeamsGradesService.js` | on | (on `main` too, unchanged) | the same value as `main` |
+| `DISTRICT_FEATURES.gradebookSync` | `functions/shared/districtFeatures.mjs` (today's district: `districtProfileData.mjs`) | on | (a district feature: off for a district without it) | on for today's district, so every gate passes: `districtFeatureGate.test.mjs` |
+| `DISTRICT_FEATURES.studentGradebookView` | same | on | same | `districtFeatureGate.test.mjs`, `myTeamsGradesClient.test.mjs` |
+| `DISTRICT_FEATURES.attendanceMirror` | same | on | same | `districtFeatureGate.test.mjs` |
+| `DISTRICT_FEATURES.failureNotices` | same | on | same | `districtFeatureGate.test.mjs` |
+| `DISTRICT_FEATURES.familyMessaging` | same | on | same | `districtFeatureGate.test.mjs`, `familyOutreachServer.test.mjs` |
+| `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
+| `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
+| `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+
+## Outside functions/ and src/
+
+| File | Change | Box | Evidence |
+| --- | --- | --- | --- |
+| `firestore.rules` (8 hunks) | `callerDistrict()` and `districtKeyIsCallers()`: six rules for records a browser writes whole list `district` among their keys, allowed only when it equals the caller's own `district` claim | (b) | No sign-in carries a `district` claim while `issueDistrictClaim` is off, so the field still cannot be written at all, as on `main`: `tests/rules/districtStampRules.test.mjs`, `districtIsolationMatrixFlagOff.test.mjs` |
+| `firestore.rules` | `districts/<built-in function id>` with `settings` and `status` beneath: no browser reads or writes | (c) | A new collection, closed: `tests/rules/districtRecordRules.test.mjs` |
+| `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+| `package.json` | scripts only (the district emulator suites, `budget:exact`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+| `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+| root `package-lock.json` | none | | |
+| `.github/workflows/full-platform-suite.yml` | ten district emulator suites added as steps | (c) | `integrationSuiteCoverage.test.mjs`, `ciWorkflow.test.mjs` |
+| `.github/workflows/dependency-advisories-nightly.yml` (new), `nightly-failure-issue.yml` (one line) | the nightly dependency check | (c) | `dependencyAdvisories.test.mjs`, `nightlyFailureIssueWorkflow.test.mjs` |
+| `.github/workflows/accessibility-certification.yml`, `theme-certification.yml` | the new teacher view's screens and a target-size check added to the certifications | (c) | `accessibilityCertificationContract.test.mjs`, `ciWorkflow.test.mjs` |
+
+## How the hunks were counted
+
+- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted).
+- **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
+- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 in all.
+- **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
+
+## Per file
+
+| File | Git | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `functions/accountsFunctions.js` | M |  | 17 |  |  |  |
+| `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
+| `functions/classroomFunctions.js` | M |  | 1 | 23 |  | 1 |
+| `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
+| `functions/classroomSectionForceEntry.js` | M |  |  |  |  |  |
+| `functions/disciplineFunctions.js` | M |  | 1 | 19 |  |  |
+| `functions/entry.js` | M |  |  | 2 |  |  |
+| `functions/functionsCommon.js` | M |  | 4 | 2 |  |  |
+| `functions/gradingFunctions.js` | M |  | 11 | 34 |  |  |
+| `functions/lib/assignmentKeyShadow.js` | M |  |  |  |  |  |
+| `functions/lib/auth.js` | M |  |  |  |  |  |
+| `functions/lib/classRewardStore.js` | M |  |  |  |  |  |
+| `functions/lib/classroom.js` | M |  | 9 |  |  |  |
+| `functions/lib/classroomPushQueue.js` | M |  |  |  |  |  |
+| `functions/lib/classroomReconcileRuns.js` | M |  |  |  |  |  |
+| `functions/lib/classroomStudentCheckpoints.js` | M |  |  |  |  |  |
+| `functions/lib/disciplineFormBatch.js` | M |  | 4 | 14 |  |  |
+| `functions/lib/districtClaims.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtGuard.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtRecords.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtRequest.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtSignIn.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtStamp.js` | A |  | 1 |  |  |  |
+| `functions/lib/familyMessageOutbox.js` | M |  | 5 |  |  |  |
+| `functions/lib/familyOutreach.js` | M |  |  | 13 |  |  |
+| `functions/lib/growthRewards.js` | M |  |  |  |  |  |
+| `functions/lib/latePassFacts.js` | M |  |  | 3 |  |  |
+| `functions/lib/latePassSteps.js` | M |  | 1 | 3 |  |  |
+| `functions/lib/retroactiveAccommodation.js` | M |  |  |  |  |  |
+| `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
+| `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
+| `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
+| `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathFreezeInputs.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathServerPlan.js` | M |  | 2 |  |  |  |
+| `functions/liveChallengeFunctions.js` | M |  |  |  |  |  |
+| `functions/mathPathFunctions.js` | M | 6 | 3 | 7 | 4 |  |
+| `functions/package-lock.json` | M | 13 |  |  |  |  |
+| `functions/parentNoticeFunctions.js` | M |  |  | 8 |  |  |
+| `functions/platformEntry.js` | M |  |  | 4 |  |  |
+| `functions/platformFunctions.js` | M |  |  |  |  |  |
+| `functions/rewardsFunctions.js` | M |  | 3 |  |  |  |
+| `functions/shared/csvText.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/disciplineTracker.mjs` | M |  |  | 26 |  |  |
+| `functions/shared/districtConnectorCatalog.mjs` | M |  |  | 16 |  |  |
+| `functions/shared/districtConnectors.mjs` | M |  |  | 27 |  |  |
+| `functions/shared/districtFeatureGate.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/districtFeatures.mjs` | M |  |  | 1 |  |  |
+| `functions/shared/districtProfile.mjs` | M | 1 |  | 10 |  |  |
+| `functions/shared/districtProfileData.mjs` | M |  | 1 | 4 |  |  |
+| `functions/shared/districtRecord.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/districtScope.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/districtTenancy.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/familyOutreachDistrict.mjs` | M |  |  | 3 |  |  |
+| `functions/shared/gradeExportFile.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/latePassBonus.mjs` | M |  |  |  |  |  |
+| `functions/shared/latePassStore.mjs` | M |  | 3 |  |  |  |
+| `functions/shared/liveChallengeClassPoints.mjs` | M |  |  |  |  |  |
+| `functions/shared/outsideIds.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/rewardActionStore.mjs` | M |  | 1 | 1 |  |  |
+| `functions/shared/rewardGrantStore.mjs` | M |  |  |  |  |  |
+| `functions/shared/rolePolicy.mjs` | M | 1 |  | 1 |  |  |
+| `functions/shared/rosterContract.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/rosterExport.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/rosterExportIds.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/rosterFile.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/rosterMembership.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/rosterReport.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/sharedSettingsDocs.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/studentAssignmentOverrideStore.mjs` | M |  |  |  |  |  |
+| `functions/shared/studentSignInKey.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/teamsGradebookProfile.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/tokenSealing.mjs` | A |  | 1 |  |  |  |
+| `functions/testCycleFunctions.js` | M | 3 | 2 | 1 |  |  |
+| `src/App.jsx` | M |  |  | 6 |  |  |
+| `src/AssignmentIntakeBase.jsx` | M |  |  | 2 | 3 |  |
+| `src/AssignmentLibraryBase.jsx` | M | 5 |  |  | 1 |  |
+| `src/AssignmentQuestionEditor.jsx` | M |  |  |  | 1 |  |
+| `src/AssignmentQuestionEditorBase.jsx` | M |  |  | 2 |  |  |
+| `src/ClassroomManagerV2.jsx` | M |  |  |  | 2 |  |
+| `src/ClassroomSync.jsx` | M |  |  |  | 4 |  |
+| `src/LoginScreen.css` | M | 4 |  |  | 2 |  |
+| `src/LoginScreen.jsx` | M |  |  |  | 1 |  |
+| `src/PointMeaningBuilder.jsx` | M |  |  |  | 1 |  |
+| `src/ReferenceInfoCard.jsx` | M |  |  |  | 1 |  |
+| `src/RelationshipModel.jsx` | M |  |  |  | 1 |  |
+| `src/TeacherSidebar.jsx` | M |  |  | 1 |  |  |
+| `src/TexasStandardsDashboard.jsx` | M | 5 |  |  | 1 |  |
+| `src/app/student/assignmentWorkspaceView.jsx` | M |  |  | 2 |  |  |
+| `src/app/teacher/TeacherWorkspace.jsx` | M |  |  | 2 |  |  |
+| `src/app/teacher/assignmentsTabView.jsx` | M |  |  | 2 |  |  |
+| `src/app/teacher/controls/assignmentLibraryControls.js` | M |  |  | 4 |  |  |
+| `src/app/teacher/controls/classSettingsControls.js` | M |  |  | 4 |  |  |
+| `src/app/teacher/controls/teacherDialogViews.jsx` | M |  |  |  | 1 |  |
+| `src/app/teacher/gradebookTabView.jsx` | M |  |  | 2 | 1 |  |
+| `src/app/teacher/newViewScreens.jsx` | M |  |  | 2 |  |  |
+| `src/app/teacher/teacherKit.js` | M |  |  | 3 |  |  |
+| `src/app/teacher/useTeacherActionCenterData.js` | M |  |  | 8 |  |  |
+| `src/app/teacher/workspaceAssignmentActions.js` | M |  |  | 5 |  |  |
+| `src/auth/AuthProvider.jsx` | M |  | 1 |  |  |  |
+| `src/components/demo/DemoExperience.jsx` | M |  |  |  | 1 |  |
+| `src/components/liveChallenge/LiveChallengeTeacher.jsx` | M | 1 |  |  |  |  |
+| `src/components/teacher/AdaptivePreview.jsx` | M |  |  |  | 3 |  |
+| `src/components/teacher/AssignmentHub.jsx` | M |  |  |  | 3 |  |
+| `src/components/teacher/AttendanceHistoryPanel.jsx` | M | 1 |  |  | 1 |  |
+| `src/components/teacher/DisciplineTracker.jsx` | M |  |  | 9 |  |  |
+| `src/components/teacher/GradeTransferCenter.jsx` | M |  |  | 12 |  |  |
+| `src/components/teacher/LessonPreflightModal.jsx` | M | 3 |  | 7 | 4 |  |
+| `src/components/teacher/PacingControls.jsx` | M |  |  |  | 4 |  |
+| `src/components/teacher/PathCoverageAudit.jsx` | M |  |  |  | 9 |  |
+| `src/components/teacher/PathSimulator.jsx` | M |  |  |  | 12 |  |
+| `src/components/teacher/RepresentationAudit.jsx` | M |  |  |  | 1 |  |
+| `src/components/teacher/ResponseInspectorFieldView.jsx` | M |  |  |  | 1 |  |
+| `src/components/teacher/StudentProfileDrawer.jsx` | M |  |  |  | 1 |  |
+| `src/components/teacher/StudentResponseInspector.jsx` | M | 3 |  |  |  |  |
+| `src/components/teacher/StudentSupportDashboard.jsx` | M |  |  |  | 1 |  |
+| `src/components/teacher/StudentsRoster.jsx` | M |  |  |  | 2 |  |
+| `src/components/teacher/WeeklyPathControls.jsx` | M |  |  |  | 3 |  |
+| `src/components/teacher/WeeklyPathExplainer.jsx` | M |  |  |  | 2 |  |
+| `src/components/teacher/WeeklyPathGradePanel.jsx` | M |  |  | 3 |  |  |
+| `src/components/teacher/next/FamiliesContact.jsx` | M |  |  | 2 |  |  |
+| `src/components/teacher/next/NewTeacherHome.jsx` | M |  |  | 3 |  |  |
+| `src/components/teacher/next/PointsAndPasses.jsx` | M |  |  | 3 |  |  |
+| `src/components/teacher/next/TeacherTopBar.jsx` | M |  |  |  | 2 |  |
+| `src/components/teacher/next/teacherNext.css` | M | 2 |  |  | 2 |  |
+| `src/components/teacher/teamsFailureNotices.css` | M | 3 |  |  |  |  |
+| `src/dev/MathToolsLab.jsx` | M |  |  |  | 1 |  |
+| `src/platform/district/districtLaterScreens.js` | A |  |  | 1 |  |  |
+| `src/platform/district/districtProfile.js` | M |  |  | 4 |  |  |
+| `src/platform/district/districtSettings.js` | A |  |  | 1 |  |  |
+| `src/platform/gradeTransfer/gradeExportDistrict.js` | A |  |  | 1 |  |  |
+| `src/platform/gradeTransfer/gradeTransferModel.js` | M |  |  | 4 |  |  |
+| `src/platform/gradeTransfer/gradeTransferPackage.js` | M |  |  | 2 |  |  |
+| `src/platform/grades/responseDetailStore.js` | M |  |  | 2 |  |  |
+| `src/platform/path/pathStore.js` | M |  |  | 7 |  |  |
+| `src/platform/supportEvidence/supportEvidenceStore.js` | M |  |  | 3 |  |  |
+| `src/platform/teacher/disciplineTrackerModel.js` | M |  |  | 2 |  |  |
+| `src/platform/teacher/nextView/districtWords.js` | M |  |  | 6 |  |  |
+| `src/platform/teacher/nextView/homeModel.js` | M |  |  | 6 |  |  |
+| `src/platform/teacher/nextView/teacherPlaces.js` | M |  |  | 9 |  |  |
+| `src/platform/teacher/teacherActionCenter.js` | M |  |  | 1 |  |  |
+| `src/platform/workflow/WorkflowRunner.jsx` | M |  |  |  | 1 |  |
+| `src/services/assignmentAiService.js` | M |  |  | 1 |  |  |
+| `src/services/districtFeatureRefusal.js` | A |  |  | 1 |  |  |
+| `src/services/myTeamsGradesService.js` | M |  |  | 3 |  |  |
+| `src/tools/complexPlane/ComplexPlaneLab.jsx` | M | 3 |  |  |  |  |
+| `src/ui/escapeAsksFirst.js` | A | 1 |  |  |  |  |
+
+## Appendix: every hunk
+
+One row per hunk, grouped by file, as classified. "head lines" is the hunk's place in the stripped head text (`+start,count` from its `@@` line). Each group's shorthand for tests is defined at its top.
+
+### Group 1
+
+#### Off-means-off ledger: group 1
+
+Branch `claude/lane-district-switches`, HEAD `6abb336d`, against `origin/main`, with the district stamp call and the request wrapper stripped from both sides. 123 hunks across 26 files. Three files in the list have 0 residual hunks and get no rows: `functions/shared/latePassBonus.mjs`, `functions/lib/growthRewards.js` and `functions/lib/auth.js`.
+
+Every test named below exists under `tests/platform/` (checked with ls/grep). Switch names refer to `DISTRICT_TENANCY` in `functions/shared/districtTenancy.mjs`, which is all OFF as shipped. Feature switches refer to `functions/shared/districtProfileData.mjs` `features`: every one is `true` for the current district.
+
+Shorthand used in the table:
+- **SS3**: `sharedSettingsStep3.test.mjs`, "Switches off: nothing changes". It checks that `readDistrictSettings` and `dualWriteDistrictSettings` are shipped off, that the server makes today's calls, and that the district is never asked. Its call-site list (l.177-190) names `latePassSteps`, `teamsNoticeOutbox` and `rewardActionStore`.
+- **SRG**: `settingsReachGuard.test.mjs`. It counts the direct references to settings documents in each file.
+- **FG**: `districtFeatureGate.test.mjs`. With the district's own switches, every gated callable gets past its switch. With the switch off, it refuses with zero database touches. A stranger's sign-in is refused.
+- **ANC**: `accessibilityNamedControls.test.mjs`.
+
+| file | head lines | cat | evidence | what the hunk does |
+| --- | --- | --- | --- | --- |
+| functions/gradingFunctions.js | +8 | c | SS3; SRG | requires `getSharedSetting` from lib/sharedSettings |
+| functions/gradingFunctions.js | +88,2 | c | FG | imports `requireDistrictFeature`, `districtFeatureEnabled` |
+| functions/gradingFunctions.js | +444 | b | readDistrictSettings OFF; SS3 | finalizeStudentResponseCheckpoints reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +447 | b | readDistrictSettings OFF; SS3 | same job reads serverGrading through the accessor |
+| functions/gradingFunctions.js | +1060 | b | readDistrictSettings OFF; SS3 | ingestStudentSubmissions reads serverGrading through the accessor |
+| functions/gradingFunctions.js | +1224 | b | readDistrictSettings OFF; SS3 | advanceSectionRecovery reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +1406 | b | readDistrictSettings OFF; SS3 | resolveHeldSectionRecovery reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +3013 | b | readDistrictSettings OFF; SS3 | sweepStudentResponseCheckpoints reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +3016 | b | readDistrictSettings OFF; SS3 | same, serverGrading |
+| functions/gradingFunctions.js | +3395 | b | readDistrictSettings OFF; SS3 | getStudentPersistenceRecoveryReport reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +3509 | b | readDistrictSettings OFF; SS3 | applyWorkspaceDraftRecovery reads classSchedule through the accessor |
+| functions/gradingFunctions.js | +3637 | b | readDistrictSettings OFF; SS3 | same, serverGrading |
+| functions/gradingFunctions.js | +3864,9 | c | gradebookSync ON; FG | `teamsSyncServer(auth)` asks gradebookSync and then loads; `loadTeamsSyncServer` split out for the scheduled job |
+| functions/gradingFunctions.js | +3892 | c | gradebookSync ON; FG | setTeamsSyncSections passes its caller to the gated loader (after requireTeacher) |
+| functions/gradingFunctions.js | +4089 | c | gradebookSync ON; FG | publishTeamsSyncTargets, the same |
+| functions/gradingFunctions.js | +4108 | c | gradebookSync ON; FG | publishTeamsSyncTargetsOnSchedule returns early when gradebookSync is off |
+| functions/gradingFunctions.js | +4110 | c | FG | scheduled job uses the ungated `loadTeamsSyncServer()` (same module) |
+| functions/gradingFunctions.js | +4171 | c | gradebookSync ON; FG | getTeamsSyncMirror passes its caller |
+| functions/gradingFunctions.js | +4225 | c | gradebookSync ON; FG | setTeamsSyncSelection passes its caller |
+| functions/gradingFunctions.js | +4270 | c | gradebookSync ON; FG | saveTeamsSyncMakeupRule passes its caller |
+| functions/gradingFunctions.js | +4327 | c | gradebookSync ON; FG | setTeamsSyncRoute passes its caller |
+| functions/gradingFunctions.js | +4359 | c | gradebookSync ON; FG | setTeamsSyncCategory passes its caller |
+| functions/gradingFunctions.js | +4390 | c | gradebookSync ON; FG | setTeamsSyncPracticePass passes its caller |
+| functions/gradingFunctions.js | +4416 | c | gradebookSync ON; FG | teamsSyncStep passes its caller |
+| functions/gradingFunctions.js | +4504,5 | c | gradebookSync ON; FG | myTeamsGradesModulesLoaded(auth) asks gradebookSync on every call |
+| functions/gradingFunctions.js | +4513 | c | FG | the cached modules load via `loadTeamsSyncServer()` (same module) |
+| functions/gradingFunctions.js | +4530 | c | studentGradebookView ON; FG | myTeamsGradesContext asks studentGradebookView after the student check |
+| functions/gradingFunctions.js | +4534 | c | gradebookSync ON; FG | myTeamsGradesContext passes the caller to the module loader |
+| functions/gradingFunctions.js | +4612 | c | gradebookSync ON; FG | getClassTeamsOutlook asks gradebookSync after requireTeacher |
+| functions/gradingFunctions.js | +4617 | c | gradebookSync ON; FG | getClassTeamsOutlook passes the caller to the module loader |
+| functions/gradingFunctions.js | +4630 | c | gradebookSync ON; FG | getStudentTeamsGrades asks gradebookSync after requireTeacher |
+| functions/gradingFunctions.js | +4635 | c | gradebookSync ON; FG | getStudentTeamsGrades passes the caller to the module loader |
+| functions/gradingFunctions.js | +4667,2 | b | issueDistrictClaim OFF (no sign-in carries a `district` claim, so callerDistrictId never throws); FG (stranger sign-in); districtSignInClaims.test.mjs | familyOutreachCall maps a DistrictTenancyError to an HttpsError |
+| functions/gradingFunctions.js | +4682 | c | familyMessaging ON, requestDistrictFromAccount OFF; familyOutreachServer.test.mjs, FG | familyOutreach "open" hands `auth` to openOutreach (district channels) |
+| functions/gradingFunctions.js | +4698,4 | c | familyMessaging ON; FG (familyOutreach sendTexts section, l.338-400) | sendTexts asks familyMessaging before any read |
+| functions/gradingFunctions.js | +4715 | c | gradebookSync ON; FG | familyOutreach passes its caller to the module loader |
+| functions/gradingFunctions.js | +4722 | c | requestDistrictFromAccount OFF, familyMessaging ON; FG, familyOutreachServer.test.mjs | passes `auth` to the outreach library (draft) |
+| functions/gradingFunctions.js | +4739 | c | same as above | passes `auth` to the outreach library (sendTexts) |
+| functions/gradingFunctions.js | +4747 | c | same as above | passes `auth` to the outreach library (logEmail) |
+| functions/gradingFunctions.js | +4764 | c | gradebookSync ON; FG | postTeamsReportCards asks gradebookSync after requireTeacher |
+| functions/gradingFunctions.js | +4767 | c | gradebookSync ON; FG | postTeamsReportCards passes the caller to the module loader |
+| functions/gradingFunctions.js | +4803 | c | studentGradebookView ON; FG | setTeamsLongGameNotices asks studentGradebookView after requireTeacher |
+| functions/gradingFunctions.js | +4820 | c | gradebookSync ON; FG | setTeamsSyncRemoval passes its caller |
+| functions/gradingFunctions.js | +4871 | c | gradebookSync ON; FG | setTeamsSyncMatches passes its caller |
+| functions/gradingFunctions.js | +4897 | c | gradebookSync ON; FG | getTeamsSyncState passes its caller |
+| src/components/teacher/GradeTransferCenter.jsx | +28 | c | gradeExportDistrict.test.mjs (current district byte for byte); context: owner #8 | imports gradeExportWords and gradeExportWriter |
+| src/components/teacher/GradeTransferCenter.jsx | +85,3 | c | gradeExportDistrict.test.mjs | `EXPORT_WORDS = gradeExportWords()`, which is "TEAMS" for the current district |
+| src/components/teacher/GradeTransferCenter.jsx | +589,2 | c | gradeExportDistrict.test.mjs ("fetches the district's writer before it records or downloads anything") | fetches the district's grade-file writer (dynamic import) before recording |
+| src/components/teacher/GradeTransferCenter.jsx | +613 | c | gradeExportDistrict.test.mjs | builds the zip with the district's writer and words |
+| src/components/teacher/GradeTransferCenter.jsx | +619 | c | gradeExportDistrict.test.mjs ("every sentence ... takes the district's word") | download message names `EXPORT_WORDS.gradebook` (TEAMS) |
+| src/components/teacher/GradeTransferCenter.jsx | +628 | c | gradeExportDistrict.test.mjs | downloadAgain becomes async |
+| src/components/teacher/GradeTransferCenter.jsx | +631,8 | c | gradeExportDistrict.test.mjs | downloadAgain fetches the writer and shows an error if the fetch fails |
+| src/components/teacher/GradeTransferCenter.jsx | +770 | c | gradeExportDistrict.test.mjs | district-ID sentence uses the district's word (TEAMS) |
+| src/components/teacher/GradeTransferCenter.jsx | +809 | c | gradeExportDistrict.test.mjs | same, the district-ID notice |
+| src/components/teacher/GradeTransferCenter.jsx | +1011 | c | gradeExportDistrict.test.mjs | "In {gradebook}" label |
+| src/components/teacher/GradeTransferCenter.jsx | +1022 | c | gradeExportDistrict.test.mjs; gradeExportDistrict test "a corrected district ID is told in the district's word" | corrected-ID sentence uses the district's word |
+| src/components/teacher/GradeTransferCenter.jsx | +1044 | c | gradeExportDistrict.test.mjs | files-contain-only-ID sentence uses the district's word |
+| src/components/teacher/DisciplineTracker.jsx | +116,5 | c | profile has disciplineForm for the current district; disciplineTrackerScreen.test.mjs ("the screen learns from the server whether the district has a form") | hasForm (default true) and formTitle state |
+| src/components/teacher/DisciplineTracker.jsx | +142,2 | c | disciplineTrackerScreen.test.mjs; disciplineCallables.test.mjs (server returns hasDistrictForm and the title) | sets hasForm and formTitle from the listDisciplineIncidents answer |
+| src/components/teacher/DisciplineTracker.jsx | +201 | c | disciplineTrackerScreen.test.mjs | new tap starts as 'pending' (hasForm) or 'none' |
+| src/components/teacher/DisciplineTracker.jsx | +346 | c | disciplineTrackerScreen.test.mjs; disciplineTracker.test.mjs (principalReport with FORM.title) | passes formTitle into principalReport ("Campus Violation Tracker") |
+| src/components/teacher/DisciplineTracker.jsx | +349 | c | disciplineTrackerScreen.test.mjs | adds formTitle to the memo dependencies |
+| src/components/teacher/DisciplineTracker.jsx | +392,4 | c | disciplineTrackerScreen.test.mjs (pins today's sentence under hasForm) | intro sentence; the form wording only when hasForm |
+| src/components/teacher/DisciplineTracker.jsx | +418 | c | disciplineTrackerScreen.test.mjs | sent/waiting counts only when hasForm |
+| src/components/teacher/DisciplineTracker.jsx | +422 | c | disciplineTrackerScreen.test.mjs | Send now only when hasForm |
+| src/components/teacher/DisciplineTracker.jsx | +488 | c | disciplineTrackerScreen.test.mjs | no pill when formStateWords returns null (state 'none') |
+| src/platform/path/pathStore.js | +19 | c | districtSettings.test.mjs (l.196 pins pathStore's six calls); SRG | imports readSharedSetting and writeSharedSetting |
+| src/platform/path/pathStore.js | +380 | c | districtSettings.test.mjs (accessor is getDoc of settings/{name}); sharedSettingsDocs.test.mjs | fetchClassPacing through the accessor (same path) |
+| src/platform/path/pathStore.js | +385 | c | same | saveClassPacing through the accessor |
+| src/platform/path/pathStore.js | +389 | c | same | fetchWeeklyGoalSettings through the accessor |
+| src/platform/path/pathStore.js | +394 | c | same | saveWeeklyGoalSettings through the accessor |
+| src/platform/path/pathStore.js | +398 | c | same | fetchSkillOverrides through the accessor |
+| src/platform/path/pathStore.js | +404 | c | same | saveSkillOverrides through the accessor |
+| src/TexasStandardsDashboard.jsx | +322 | a | owner #39 (accessibility lane item 8: "24px minimum on ... the TEKS views' buttons"); ANC l.426 | view buttons minHeight 24 |
+| src/TexasStandardsDashboard.jsx | +324 | a | owner #39 (item 8, "the class selector"); ANC l.427 | class select minHeight 24 |
+| src/TexasStandardsDashboard.jsx | +340 | d | ANC (FIXED_FIELD_SCREENS: no placeholder-only field) | aria-label "Search TEKS" on the search input |
+| src/TexasStandardsDashboard.jsx | +345,5 | a | owner #35; ANC l.399 ("a row that wraps") | matrix and card become a wrapping flex row (matrix gets its own row on a phone) |
+| src/TexasStandardsDashboard.jsx | +370 | a | owner #39 (item 8, "a matrix name"); ANC l.428 | student-name button minHeight 24 |
+| src/TexasStandardsDashboard.jsx | +386 | a | owner #35; ANC | the aside card's flex basis and min width for the wrapping row |
+| functions/lib/teamsNoticeOutbox.js | +37 | c | SS3; SRG | requires the shared-settings accessor |
+| functions/lib/teamsNoticeOutbox.js | +75,2 | c | SS3 (call-site list l.178-181) | removes switchRef (it had no other use); comment |
+| functions/lib/teamsNoticeOutbox.js | +79 | b | readDistrictSettings OFF; SS3 | readSwitch: getSharedSetting("teamsNotices") (disciplineStatus/teamsNotices) |
+| functions/lib/teamsNoticeOutbox.js | +88 | b | dualWriteDistrictSettings OFF; SS3 | setTeamsNoticeSwitch: setSharedSetting |
+| functions/lib/teamsNoticeOutbox.js | +338 | b | readDistrictSettings OFF; SS3 | startTeamsNotice: txGetSharedSetting |
+| functions/lib/teamsNoticeOutbox.js | +400 | b | readDistrictSettings OFF; SS3 | resolveTeamsNotice: txGetSharedSetting |
+| src/platform/gradeTransfer/gradeTransferModel.js | +462,3 | c | gradeExportDistrict.test.mjs ("the same manifest") | packageManifest takes `gradebook`, default 'TEAMS' |
+| src/platform/gradeTransfer/gradeTransferModel.js | +470 | c | gradeExportDistrict.test.mjs | manifest line uses `${gradebook}` |
+| src/platform/gradeTransfer/gradeTransferModel.js | +475 | c | gradeExportDistrict.test.mjs | same |
+| src/platform/gradeTransfer/gradeTransferModel.js | +481 | c | gradeExportDistrict.test.mjs | same |
+| src/components/teacher/PacingControls.jsx | +195 | d | ANC (SCREENS_UNDER_A_LEVEL_ONE) | h3 gets aria-level 2 (invisible) |
+| src/components/teacher/PacingControls.jsx | +300 | d | ANC (SCREENS_UNDER_A_LEVEL_ONE) | same |
+| src/components/teacher/PacingControls.jsx | +310 | d | ANC (FIXED_FIELD_SCREENS) | aria-label "Filter skills" |
+| src/components/teacher/PacingControls.jsx | +352 | d | ANC (SCREENS_UNDER_A_LEVEL_ONE) | h3 gets aria-level 2 |
+| functions/lib/latePassSteps.js | +49 | c | SS3 | requires getSharedSetting and sharedSettingsBound |
+| functions/lib/latePassSteps.js | +57,2 | c | SS3 (l.448-464: stores bind before load) | binds the shared module to the server before importing the stores |
+| functions/lib/latePassSteps.js | +71 | c | SS3 | closing paren of the `.then` |
+| functions/lib/latePassSteps.js | +89 | b | readDistrictSettings OFF; SS3 (l.177) | classPassFacts reads gradingPeriods through the accessor |
+| src/components/teacher/WeeklyPathGradePanel.jsx | +43,3 | c | lmsSync ON; districtLmsGate.test.mjs ("with one it is as it was"; SSR render with no prop equals hasLms true) | `hasLms = true` prop |
+| src/components/teacher/WeeklyPathGradePanel.jsx | +139 | c | districtLmsGate.test.mjs | wraps the Classroom publishing block in `hasLms &&` |
+| src/components/teacher/WeeklyPathGradePanel.jsx | +166 | c | districtLmsGate.test.mjs | closes it |
+| src/app/teacher/teacherKit.js | +5 | c | comment only | header comment drops grade-transfer units |
+| src/app/teacher/teacherKit.js | +18,5 | c | comment only | comment: the projection loads with the Action Center |
+| src/app/teacher/teacherKit.js | +24 (deletion) | c | firstLoadTeacherCode.test.mjs l.53; actionCenterSpeed.test.mjs | drops the `projectGradeTransferUnits` re-export (first-load room; GradeTransferCenter imports it directly) |
+| functions/lib/latePassFacts.js | +17,2 | c | SS3 (l.464) | requires sharedSettingsBound |
+| functions/lib/latePassFacts.js | +22,2 | c | SS3 | binds before importing latePassStore |
+| functions/lib/latePassFacts.js | +27 | c | SS3 | closing paren |
+| src/components/teacher/WeeklyPathExplainer.jsx | +106 | d | ANC (SCREENS_UNDER_A_LEVEL_ONE) | h3 aria-level 2 |
+| src/components/teacher/WeeklyPathExplainer.jsx | +119 | d | ANC (SCREENS_UNDER_A_LEVEL_ONE) | h3 aria-level 2 |
+| src/app/teacher/TeacherWorkspace.jsx | +1077 | c | lmsSync ON; districtLmsGate.test.mjs l.66 | LessonPreflightModal gets `hasLms={teacherTabOn('classroom')}` |
+| src/app/teacher/TeacherWorkspace.jsx | +1662 | c | lmsSync ON; districtLmsGate.test.mjs l.45, l.64 | the classroom tab also requires teacherTabOn('classroom') |
+| functions/shared/rewardActionStore.mjs | +47 | c | SS3 | imports sharedSettingsDocs |
+| functions/shared/rewardActionStore.mjs | +216 | b | readDistrictSettings OFF; SS3 (l.190) | redeemPracticePass reads gradingPeriods through the shared module |
+| src/services/assignmentAiService.js | +3,7 | c | aiAssist ON (LATER_DISTRICT_SWITCHES); districtLaterScreens.test.mjs | exports AI_BUILD_OFFERED and AI_REPAIR_OFFERED from laterScreenOn |
+| src/platform/workflow/WorkflowRunner.jsx | +759 | d | ANC ("no screen gains a text field named only by its placeholder") | aria-label "Your answer" on the textarea |
+| src/components/teacher/ResponseInspectorFieldView.jsx | +172,3 | d | responseInspectorScreen.test.mjs l.144 | region renamed "Field comparison table" so its name differs from the section's |
+| src/app/teacher/controls/teacherDialogViews.jsx | +137 | d | ANC (placeholder-only scan) | aria-label on the delete-confirm title field |
+| src/LoginScreen.jsx | +212 | d | ANC ("the sign-in PIN box is named by its own label") | PIN box aria-label ("PIN" / "Choose a PIN") |
+| src/platform/gradeTransfer/gradeExportDistrict.js | +1,43 (A) | c | gradeExportDistrict.test.mjs (current district: TEAMS file byte for byte; loaded only by the lazy Grade Export screen) | new module: the district's gradebook word and grade-file writer |
+| functions/shared/studentSignInKey.mjs | whole file (A) | b | loaded by nothing; studentSignInKey.test.mjs l.134 ("nothing under functions/ or src/ imports the module yet") | district+typed-id sign-in key (pure, no database) |
+| functions/shared/rosterExportIds.mjs | whole file (A) | b | loaded only by rosterExport.mjs, which nothing in functions/, src/ or scripts/ imports (grep); rosterExport.test.mjs l.186 (exportIdFor refuses) | export-id rules; exportIdFor always throws |
+| functions/shared/districtTenancy.mjs | whole file (A) | b | DISTRICT_TENANCY all OFF; districtStamping.test.mjs l.40/80, districtSignInClaims.test.mjs l.46, districtRequestDistrict.test.mjs l.66/71/89/167 | tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched) |
+| functions/lib/sharedSettings.js | whole file (A) | b | readDistrictSettings and dualWriteDistrictSettings OFF; SS3 | server accessor binding the shared-settings module |
+| functions/lib/districtGuard.js | whole file (A) | b | never installed: only lib/districtRequest.js requires it, and only for its AsyncLocalStorage context; districtGuard.test.mjs l.294 and l.308 ("LOADED, NEVER INSTALLED ... changes nothing in the database library") | counting guard plus the request context |
+
+Note on districtGuard.js: its header still says "NOTHING LOADS THIS YET", which is out of date. The request wrapper `functions/lib/districtRequest.js` requires it and runs each handler in `runWithDistrictRequest` (an AsyncLocalStorage run). `installDistrictGuard` is never called, so nothing is patched or counted. This is a documentation inaccuracy, not a change in behaviour.
+
+### Group 2
+
+#### Off-means-off ledger, group 2
+
+Test files cited were checked to exist under tests/platform/. These were run and pass at HEAD 6abb336d: districtConnectors (17/17), connectorCatalogVendorLoading (5/5), teacherTokenSealing (9/9), sharedSettingsDocs (7/7), gradeExportDistrict (10/10), newTeacherViewDistrict (10/10), districtSettings (12/12) and districtLmsGate (6/6).
+
+Context for the connector files: on origin/main, no production module imported districtConnectors.mjs or districtConnectorCatalog.mjs. Only the two files themselves and tests did. `defaultCapabilities` had no caller on main. The current district's profile (functions/shared/districtProfileData.mjs) uses the TEAMS gradebook, SchoolStatus messaging and Google Classroom for its LMS, keeps manual rostering (`rostering: {}`, so the default `manual`/`report` applies), and has every feature switch on (gradebookSync, studentGradebookView, attendanceMirror, failureNotices, familyMessaging, disciplineTracker, lmsSync, aiAssist).
+
+| file | head lines | cat | evidence | what the hunk does |
+| --- | --- | --- | --- | --- |
+| functions/shared/districtConnectors.mjs | 8,6 | c | comment only; districtConnectors.test.mjs | header comment describes version/needs |
+| functions/shared/districtConnectors.mjs | 44,4 | c | districtConnectors.test.mjs "the implementations that exist today are registered…", "registration fails closed on anything outside the contract" | `word` becomes closed list CONNECTOR_TRANSPORTS; every existing connector's transport is in it |
+| functions/shared/districtConnectors.mjs | 52,4 | c | comment only; districtConnectors.test.mjs | doc for `version` |
+| functions/shared/districtConnectors.mjs | 63,7 | c | comment only; districtConnectors.test.mjs | doc for `needs` |
+| functions/shared/districtConnectors.mjs | 72,9 | c | comment only; districtConnectors.test.mjs | doc for `sectionProblems` |
+| functions/shared/districtConnectors.mjs | 84 | c | districtConnectors.test.mjs "every profile slot has a contract…" | identity contract `version: 1` (metadata) |
+| functions/shared/districtConnectors.mjs | 100,6 | c | districtConnectors.test.mjs "every profile slot has a contract…" | rostering contract `version: 2` plus comment |
+| functions/shared/districtConnectors.mjs | 107,2 | c | comment only | comment reworded |
+| functions/shared/districtConnectors.mjs | 112,3 | c | districtConnectors.test.mjs "a connector that meets its slot's contract is registered…"; current rostering is manual (canApply false, mode report) | adds `canApply` capability flag to rostering contract |
+| functions/shared/districtConnectors.mjs | 117,5 | c | comment only | rosterAuthority doc reworded |
+| functions/shared/districtConnectors.mjs | 123,8 | c | districtConnectors.test.mjs "\"none\" is registered for every slot… operations answer empty"; manual connector answers null | adds `readRoster` operation (none -> null) |
+| functions/shared/districtConnectors.mjs | 132,12 | c | districtConnectors.test.mjs "a connector checks its own section of the profile", "every checked-in district fits the registered connectors…" | rostering sectionProblems: apply-mode needs canApply; `system` label format. Current district (manual/report, no system) yields none |
+| functions/shared/districtConnectors.mjs | 146,4 | c | districtConnectors.test.mjs | gradebook contract `version: 2` plus comment |
+| functions/shared/districtConnectors.mjs | 151,5 | c | districtConnectors.test.mjs "the implementations that exist today are registered…" | adds `gradeFiles` capability flag |
+| functions/shared/districtConnectors.mjs | 163,2 | c | districtConnectors.test.mjs "registration fails closed…" | gradebook transport uses closed list |
+| functions/shared/districtConnectors.mjs | 167,6 | c | `defaultCapabilities` had no caller on origin/main (git grep); gradeExportDistrict.test.mjs "the current district downloads byte for byte what it downloaded before…" | contract op defaultCapabilities replaced by gradeFile |
+| functions/shared/districtConnectors.mjs | 175 | c | comment only | load() doc reworded |
+| functions/shared/districtConnectors.mjs | 178,6 | c | districtConnectors.test.mjs "every checked-in district fits… each switch it has on is one its connector carries"; TEAMS declares all four capabilities | gradebook `needs` map (feature -> capability) |
+| functions/shared/districtConnectors.mjs | 186 | c | districtConnectors.test.mjs | messaging `version: 1` |
+| functions/shared/districtConnectors.mjs | 192 | c | districtConnectors.test.mjs "registration fails closed…" | messaging transport closed list |
+| functions/shared/districtConnectors.mjs | 197 | c | districtConnectors.test.mjs "every checked-in district fits…"; SchoolStatus has familyMessages:true | messaging needs familyMessaging->familyMessages |
+| functions/shared/districtConnectors.mjs | 200 | c | districtConnectors.test.mjs | lms `version: 1` |
+| functions/shared/districtConnectors.mjs | 215,4 | c | districtLmsGate.test.mjs "the switch follows the connector: on for the current district…"; Google Classroom has assignmentPublish:true | lms needs lmsSync->assignmentPublish |
+| functions/shared/districtConnectors.mjs | 221 | c | districtConnectors.test.mjs | lockdown `version: 1` |
+| functions/shared/districtConnectors.mjs | 268 | c | districtConnectors.test.mjs "registration fails closed…", "the implementations that exist today are registered…" | registration refuses a transport outside the list |
+| functions/shared/districtConnectors.mjs | 284,3 | c | districtConnectors.test.mjs "a feature's screens exist only when its switch is on AND the district's connector can carry it", "every checked-in district fits…" | registration refuses a supported feature whose capability is missing |
+| functions/shared/districtConnectors.mjs | 361 | c | districtConnectors.test.mjs "a connector checks its own section of the profile"; districtProfile.test.mjs "every checked-in district profile is valid…" | profile problems include slot sectionProblems |
+| functions/shared/districtConnectorCatalog.mjs | 12,4 | c | comment only | header lists roster-file |
+| functions/shared/districtConnectorCatalog.mjs | 18,3 | c | comment only | header lists csv-export |
+| functions/shared/districtConnectorCatalog.mjs | 36,4 | c | connectorCatalogVendorLoading.test.mjs "the catalog's copies of what a TEAMS profile says equal their definitions in the TEAMS sync" | imports PROVISIONAL_MODE/TEAMS_GRADEBOOK_ADAPTER/districtTeamsCapabilities from teamsGradebookProfile instead of the sync modules |
+| functions/shared/districtConnectorCatalog.mjs | 41,4 | c | connectorCatalogVendorLoading.test.mjs "the catalog imports no vendor's sync module where the bundler can follow it"; gradeExportDistrict.test.mjs | imports the pure gradeExportFile, teamsImportFile, rosterFile and rosterContract modules |
+| functions/shared/districtConnectorCatalog.mjs | 45,0 | c | same as 36,4 | removes the old destructuring from the sync modules |
+| functions/shared/districtConnectorCatalog.mjs | 50,24 | c | connectorCatalogVendorLoading.test.mjs "in Node, the TEAMS connector's load() answers the same modules as before", "the release planner follows the loader…" | VENDOR_MODULES map and lazy loadVendorModule |
+| functions/shared/districtConnectorCatalog.mjs | 110 | c | districtConnectors.test.mjs "the implementations that exist today are registered…" | manual rostering declares canApply:false |
+| functions/shared/districtConnectorCatalog.mjs | 115,37 | c | current district rostering.source = manual (districtProfileData `rostering: {}`); districtConnectors.test.mjs "every checked-in district fits…"; rosterFile.test.mjs, rosterFileReportScript.test.mjs | manual gets readRoster ()=>null; new report-only roster-file connector, which the current district does not select (reached only from scripts/report-roster-file.mjs) |
+| functions/shared/districtConnectorCatalog.mjs | 181 | c | districtConnectors.test.mjs "the TEAMS connector's operations are the existing TEAMS code…" | TEAMS declares gradeFiles:true |
+| functions/shared/districtConnectorCatalog.mjs | 191 | c | districtConnectors.test.mjs "each connector wraps code that exists…" | TEAMS entryPoints list teamsImportFile.mjs |
+| functions/shared/districtConnectorCatalog.mjs | 197,5 | c | gradeExportDistrict.test.mjs "the current district downloads byte for byte what it downloaded before: the TEAMS import file…"; defaultCapabilities had no caller on main | TEAMS gradeFile (teamsImportCsv) replaces the unused defaultCapabilities |
+| functions/shared/districtConnectorCatalog.mjs | 203,4 | c | connectorCatalogVendorLoading.test.mjs "in Node, the TEAMS connector's load() answers the same modules as before" | TEAMS load() through the lazy loader |
+| functions/shared/districtConnectorCatalog.mjs | 211,45 | c | current district gradebook.adapter is TEAMS (districtProfileData); districtProfile.test.mjs "the current district has everything it has today…"; gradeExportDistrict.test.mjs "a made-up district on the file export…" | new csv-export gradebook connector, not selected by the current district |
+| functions/shared/districtConnectorCatalog.mjs | 270 | c | connectorCatalogVendorLoading.test.mjs "in Node, the messaging connector's load() answers the family messages module" | SchoolStatus load() through the lazy loader |
+| functions/shared/districtConnectorCatalog.mjs | 282 | c | districtLmsGate.test.mjs "the switch follows the connector: on for the current district…" (commit 696841cb, item 18) | Google Classroom connector supports lmsSync |
+| functions/shared/districtConnectorCatalog.mjs | 299 | c | districtConnectors.test.mjs "the implementations that exist today are registered: TEAMS, grade files, … roster files" | BUILT_IN_CONNECTORS gains roster-file and csv-export |
+| functions/package-lock.json | 28,3 | a | owner decision 34 (server dependency patches, lock file only); commit 995e06a5 | @fastify/busboy 3.2.0 -> 3.2.7 |
+| functions/package-lock.json | 196,3 | a | owner decision 34; commit d7239e95 | @grpc/grpc-js 1.14.4 -> 1.14.7 |
+| functions/package-lock.json | 632,3 | a | owner decision 34; commit ebe4c418 | body-parser 1.20.6 -> 1.20.9 |
+| functions/package-lock.json | 645 | a | owner decision 34; commit ebe4c418 | body-parser's qs range ~6.15.1 -> ~6.16.0 |
+| functions/package-lock.json | 655,16 | a | owner decision 34; commit ebe4c418 | nested qs 6.16.3 under body-parser |
+| functions/package-lock.json | 2066,3 | a | owner decision 34; commit 995e06a5 | node-forge 1.4.0 -> 1.4.4 |
+| functions/package-lock.json | 2211,3 | a | owner decision 34; commit ebe4c418 | proxy-addr 2.0.7 -> 2.0.8 |
+| functions/package-lock.json | 2221,4 | a | owner decision 34; commit ebe4c418 | proxy-addr funding metadata |
+| functions/package-lock.json | 2783,3 | a | owner decision 34; commit 995e06a5 | websocket-driver 0.7.5 -> 0.8.3 |
+| functions/package-lock.json | 2790 | a | owner decision 34; commit 995e06a5 | websocket-extensions range >=0.2.0 |
+| functions/package-lock.json | 2793 | a | owner decision 34; commit 995e06a5 | websocket-driver engines node >=0.10.0 |
+| functions/package-lock.json | 2797,3 | a | owner decision 34; commit 995e06a5 | websocket-extensions 0.1.4 -> 0.3.0 |
+| functions/package-lock.json | 2802 | a | owner decision 34; commit 995e06a5 | websocket-extensions engines |
+| src/platform/teacher/nextView/teacherPlaces.js | 15 | c | newTeacherViewDistrict.test.mjs "the current district has every place and every screen: nothing it sees changes" | imports CURRENT_DISTRICT_SWITCHES |
+| src/platform/teacher/nextView/teacherPlaces.js | 28,30 | c | newTeacherViewDistrict.test.mjs (same); districtWithoutTeamsWalkthrough.test.mjs "the current district is not this district: it keeps every place and every switch it has" | `needs` helper, districtSwitchOn, rename to ALL_TEACHER_PLACES |
+| src/platform/teacher/nextView/teacherPlaces.js | 64 | c | newTeacherViewDistrict.test.mjs (same); disciplineTracker ON | Conduct tab tagged disciplineTracker |
+| src/platform/teacher/nextView/teacherPlaces.js | 75,17 | c | newTeacherViewDistrict.test.mjs (same); gradebookSync ON | gradebook place tagged gradebookSync, with a `without` fallback |
+| src/platform/teacher/nextView/teacherPlaces.js | 94 | c | newTeacherViewDistrict.test.mjs (same); failureNotices ON | Failure notices tagged failureNotices |
+| src/platform/teacher/nextView/teacherPlaces.js | 109 | c | newTeacherViewDistrict.test.mjs (same); lmsSync ON | Google Classroom tab tagged lmsSync |
+| src/platform/teacher/nextView/teacherPlaces.js | 116,20 | c | newTeacherViewDistrict.test.mjs (same), "a district with no switch on still has every core screen…" | teacherPlacesFor, TEACHER_PLACES = current district's, hasScreen |
+| src/platform/teacher/nextView/teacherPlaces.js | 182 | c | newTeacherViewDistrict.test.mjs (same) | findScreens takes `places` (default TEACHER_PLACES) |
+| src/platform/teacher/nextView/teacherPlaces.js | 186 | c | newTeacherViewDistrict.test.mjs (same) | findScreens iterates `places` |
+| functions/lib/classroom.js | 54,55 | b | switch SEAL_TEACHER_TOKENS = false (classroom.js; also go-ahead G8); teacherTokenSealing.test.mjs "the switch ships off" | token-sealing switch, config, storedTokenForm/readStoredTokens |
+| functions/lib/classroom.js | 168 | b | SEAL_TEACHER_TOKENS; teacherTokenSealing.test.mjs "off: a refresh keeps the refresh token and writes it plain, byte for byte…" | saveTeacherTokens reads existing tokens through readStoredTokens (plain passes through) |
+| functions/lib/classroom.js | 176 | b | SEAL_TEACHER_TOKENS; teacherTokenSealing.test.mjs "off: a connect writes exactly what it wrote before, byte for byte, and no key is asked for" | computes storedTokens (merged when off) |
+| functions/lib/classroom.js | 180 | b | same | writes storedTokens |
+| functions/lib/classroom.js | 197 | b | SEAL_TEACHER_TOKENS; teacherTokenSealing.test.mjs "off: a plain move from the old connection writes the tokens exactly as before" | legacy migration reads through readStoredTokens |
+| functions/lib/classroom.js | 206 | b | same | legacy migration computes storedTokens |
+| functions/lib/classroom.js | 210 | b | same | legacy migration writes storedTokens |
+| functions/lib/classroom.js | 233 | b | SEAL_TEACHER_TOKENS; teacherTokenSealing.test.mjs "off: a sealed record… is still read", "on: a plain record… is still read, without a key" | getStoredTokens returns through readStoredTokens |
+| functions/lib/classroom.js | 692,2 | b | SEAL_TEACHER_TOKENS; teacherTokenSealing.test.mjs | exports the switch and configureTokenSealing |
+| src/App.jsx | 357 | c | districtSettings.test.mjs "every browser file that reached a shared settings document reaches the same one through the accessor" | imports the shared settings accessor |
+| src/App.jsx | 2019 | c | districtSettings.test.mjs (same), "a read is getDoc of the same document…" | classSchedule read through readSharedSetting (same settings/classSchedule) |
+| src/App.jsx | 2039,3 | c | districtSettings.test.mjs "…a listener onSnapshot of it with the caller's own callbacks" | classSchedule listener through watchSharedSetting |
+| src/App.jsx | 2056 | c | districtSettings.test.mjs (as for 2019) | courseProfiles read through accessor |
+| src/App.jsx | 2070 | c | districtSettings.test.mjs (as for 2019) | grading periods read through accessor |
+| src/App.jsx | 2087 | c | districtSettings.test.mjs (as for 2019) | assignmentFolders read through accessor |
+| src/AssignmentIntakeBase.jsx | 16 | c | districtLaterScreens.test.mjs "AI assistance is a switch… on for the current district" | imports AI_BUILD_OFFERED |
+| src/AssignmentIntakeBase.jsx | 335 | d | accessibilityNamedControls.test.mjs "the sections of a screen that sits under the page title are level 2, not level 3" (commit caaab826) | h3 gets aria-level 2 (not visible) |
+| src/AssignmentIntakeBase.jsx | 582,10 | c | feature switch aiAssist ON (districtProfileData; districtLaterScreens.js); districtLaterScreens.test.mjs "every control that sends a request to MathMaster's AI is drawn only when the district has AI assistance" | Build button shown only when AI_BUILD_OFFERED |
+| src/AssignmentIntakeBase.jsx | 617 | d | accessibilityNamedControls.test.mjs (as for 335) | h3 aria-level 2 |
+| src/AssignmentIntakeBase.jsx | 665 | d | accessibilityNamedControls.test.mjs (as for 335) | h3 aria-level 2 |
+| src/platform/district/districtProfile.js | 30 | c | districtProfile.test.mjs "the light switch reader the teacher's first load uses answers exactly as the validated profile does"; districtLmsGate.test.mjs | CURRENT_DISTRICT_SWITCHES gains lmsSync: true |
+| src/platform/district/districtProfile.js | 40,2 | c | districtProfile.test.mjs "a district with no LMS cannot have LMS publishing on…"; districtLmsGate.test.mjs | screen teacher.classroom -> lmsSync |
+| src/platform/district/districtProfile.js | 60 | c | districtProfile.test.mjs "a screen for an optional feature follows its switch, and an unknown screen is refused" | error message text shortened (still throws) |
+| src/platform/district/districtProfile.js | 64,9 | c | districtProfile.test.mjs "a teacher tab with no switch is always there; one with a switch follows it" | teacherTabOn derives from DISTRICT_SCREENS `teacher.<tab>` |
+| src/app/teacher/controls/classSettingsControls.js | 6 | c | districtSettings.test.mjs "NOTHING THE BROWSER WRITES CHANGES…" | drops now-unused `doc` import |
+| src/app/teacher/controls/classSettingsControls.js | 12 | c | same | imports accessor |
+| src/app/teacher/controls/classSettingsControls.js | 58 | c | districtSettings.test.mjs "every browser file… reaches the same one" (pins this line) | scheduleRef via sharedSettingRef |
+| src/app/teacher/controls/classSettingsControls.js | 80 | c | districtSettings.test.mjs "NOTHING THE BROWSER WRITES CHANGES: each write is the call it replaces, byte for byte" | courseProfiles write via writeSharedSetting |
+| functions/classroomSectionEntry.js | 10 | c | districtFeatureGate.test.mjs | imports the feature gate |
+| functions/classroomSectionEntry.js | 423 | c | lmsSync ON; districtFeatureGate.test.mjs "with the district's own switches, every callable behind one gets past it…", "the check answers a caller of the current district the same with the claim as without it"; districtLmsGate.test.mjs "every deployed function that is the LMS's is behind the switch…" | reconcileClassroomSectionGrades requires lmsSync (after requireTeacher) |
+| functions/classroomSectionEntry.js | 1405 | c | lmsSync ON; districtFeatureGate.test.mjs "a scheduled job behind a switch does nothing when it is off, and its work when it is on" | checkpoint scheduler returns early if lmsSync is off |
+| functions/classroomSectionEntry.js | 1535 | c | same | push-queue drain returns early if lmsSync is off |
+| src/components/teacher/WeeklyPathControls.jsx | 111 | d | accessibilityNamedControls.test.mjs "the sections of a screen that sits under the page title are level 2…" (file listed) | aria-level 2 |
+| src/components/teacher/WeeklyPathControls.jsx | 120 | d | same | aria-level 2 |
+| src/components/teacher/WeeklyPathControls.jsx | 243 | d | same | aria-level 2 |
+| src/app/teacher/gradebookTabView.jsx | 36,4 | c | lmsSync ON; districtLmsGate.test.mjs "the weekly Path grades: with no LMS the panel is the grades alone; with one it is as it was" | DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom') |
+| src/app/teacher/gradebookTabView.jsx | 203 | d | accessibilityNamedControls.test.mjs "no table in a screen has a header cell with nothing in it", "the visually hidden class… is read and not drawn" | empty actions header gets visually hidden "Actions" |
+| src/app/teacher/gradebookTabView.jsx | 251 | c | districtLmsGate.test.mjs (as for 36,4) | passes hasLms to weekly Path panel |
+| src/platform/teacher/disciplineTrackerModel.js | 21,5 | c | comment only; disciplineTrackerScreen.test.mjs | doc for the no-form case |
+| src/platform/teacher/disciplineTrackerModel.js | 29 | c | disciplineTrackerScreen.test.mjs (asserts state 'none' -> null; state is 'none' only when `hasForm` is false); the current district has a discipline form (districtProfileData) | formStateWords returns null for state 'none' |
+| src/platform/grades/responseDetailStore.js | 48 | c | districtSettings.test.mjs "every browser file… reaches the same one through the accessor" | imports readSharedSetting |
+| src/platform/grades/responseDetailStore.js | 156 | c | districtSettings.test.mjs (pins `readSharedSetting(db, 'serverGrading')`); sharedSettingsDocs.test.mjs "each name reaches today's document" | serverGrading read through the accessor |
+| src/components/teacher/StudentsRoster.jsx | 341 | d | accessibilityNamedControls.test.mjs "the teacher screens the sweep fixed name every text field with more than a placeholder" (file listed) | search box aria-label |
+| src/components/teacher/StudentsRoster.jsx | 352 | d | accessibilityNamedControls.test.mjs "no table in a screen has a header cell with nothing in it" | visually hidden "Actions" header |
+| src/app/student/assignmentWorkspaceView.jsx | 54 | c | districtSettings.test.mjs "the moved literals read the very values they held" | imports districtSetting |
+| src/app/student/assignmentWorkspaceView.jsx | 1061 | c | districtSettings.test.mjs "the moved literals read the very values they held" (pins this line), "the settings are a copy of the current district's profile"; districtProfile.test.mjs "each setting default is the value the platform uses today…" | 70 becomes districtSetting('passingScore') (= 70) |
+| functions/lib/weeklyPathServerPlan.js | 55 | b | DISTRICT_TENANCY.readDistrictSettings and dualWriteDistrictSettings (off); sharedSettingsStep3.test.mjs "SWITCHES OFF: every server reference makes exactly today's calls and gets today's answer" | imports getSharedSetting |
+| functions/lib/weeklyPathServerPlan.js | 265,2 | b | same; sharedSettingsStep3.test.mjs pins "functions/lib/weeklyPathServerPlan.js get classPacing" and "… get skillOverrides" | classPacing/skillOverrides read through getSharedSetting |
+| src/platform/teacher/teacherActionCenter.js | 6,8 | c | firstLoadTeacherCode.test.mjs (asserts model.projectGradeTransferUnits === projection's; Action Center calls actionCenterModel.projectGradeTransferUnits) (commit 205d28cf) | re-exports projectGradeTransferUnits so it loads with the Action Center |
+| src/components/teacher/RepresentationAudit.jsx | 61,2 | d | accessibilityNamedControls.test.mjs "the lesson review dialog starts at level 2 and goes down one level at a time" (file listed) | h4 aria-level 3 plus comment |
+| src/TeacherSidebar.jsx | 108 | c | comment only; districtProfile.test.mjs "a teacher tab with no switch is always there…" | comment updated for teacherTabOn |
+| src/AssignmentQuestionEditor.jsx | 441 | d | accessibilityNamedControls.test.mjs "no screen gains a text field named only by its placeholder" (scans every screen) | repair textarea aria-label |
+| src/platform/district/districtSettings.js | 1,68 | c | districtSettings.test.mjs: "the settings are a copy of the current district's profile, value for value", "with the real Web SDK, every shared settings name is the document it was before", "NOTHING THE BROWSER WRITES CHANGES…", "no claim, today's every sign-in, is no district…" (issueDistrictClaim off) | new browser module: first-load settings copy, shared settings accessor on today's paths, callerDistrict |
+| functions/shared/sharedSettingsDocs.mjs | 1,195 | b | DISTRICT_TENANCY.readDistrictSettings and dualWriteDistrictSettings (off); sharedSettingsStep3.test.mjs "SWITCHES OFF: every server reference makes exactly today's calls…"; sharedSettingsDocs.test.mjs "each name reaches today's document and nothing else", "sharedSettingsPath answers the shared document, always…" | new path map and server accessor; the district-copy read and dual write sit behind the two switches |
+| functions/shared/rosterExport.mjs | 1,202 | b | loaded by nothing (git grep: no importer in src/functions/scripts); rosterExport.test.mjs "the platform's exportIdFor refuses: no export ids are issued yet, so nothing is exported by default" | new OneRoster CSV writer |
+| functions/shared/districtScope.mjs | 1,167 | b | not called by anything: only the constant DISTRICT_FIELD ('district') is imported, by districtTenancy.mjs; districtScope() is used only by scripts; districtScope.test.mjs | new scoped-access helper (report/enforce) |
+| functions/lib/districtStamp.js | 1,43 | b | DISTRICT_TENANCY.stampNewWrites (off); districtStamping.test.mjs "as shipped the switch is off…", "off, the stamp hands back the very record it was given…", "with the switch off (as shipped) a wired writer writes what it always wrote" | CommonJS wrapper for districtStamper |
+| functions/lib/districtClaims.js | 1,32 | b | DISTRICT_TENANCY.issueDistrictClaim (off); districtSignInClaims.test.mjs "the switch is off as shipped, and off the claims are the very ones given", "off, as shipped: every sign-in path writes exactly the claims it wrote before" | CommonJS wrapper for signInClaims |
+
+Files with 0 residual hunks (no rows): functions/platformFunctions.js, functions/lib/classroomStudentCheckpoints.js, functions/lib/assignmentKeyShadow.js.
+
+##### Counts
+- a: 13
+- b: 16
+- c: 83
+- d: 11
+- e: 0
+- total: 123
+
+### Group 3
+
+#### Group 3: off-means-off ledger
+
+| file | head lines | cat | evidence | what the hunk does |
+| --- | --- | --- | --- | --- |
+| functions/shared/disciplineTracker.mjs | 42,3 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment: form options now come from the district form |
+| functions/shared/disciplineTracker.mjs | 51,0 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | drop formOption Tardy (moved to profile optionByViolation) |
+| functions/shared/disciplineTracker.mjs | 62,0 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | drop formOption Dress Code (moved to profile) |
+| functions/shared/disciplineTracker.mjs | 81,0 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | drop formOption ID Violation (moved to profile) |
+| functions/shared/disciplineTracker.mjs | 108,0 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | drop formOption Electronic Device Collected (moved to profile) |
+| functions/shared/disciplineTracker.mjs | 192,20 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | comment + requireForm() guard (throws with no form) |
+| functions/shared/disciplineTracker.mjs | 213,2 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment for formOptionsFor |
+| functions/shared/disciplineTracker.mjs | 216,5 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | DISTRICT_VIOLATION_FORM constant replaced by formOptionsFor(types, form) |
+| functions/shared/disciplineTracker.mjs | 224 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment wording (period answer) |
+| functions/shared/disciplineTracker.mjs | 226,4 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | districtFormPeriod takes the form; any period number mapped into form.periodOptions (8 today: same result) |
+| functions/shared/disciplineTracker.mjs | 231,2 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | view/response URL builders take the form (same URL for current form) |
+| functions/shared/disciplineTracker.mjs | 271,2 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | checkDistrictForm requires the form argument |
+| functions/shared/disciplineTracker.mjs | 307 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment wording |
+| functions/shared/disciplineTracker.mjs | 309,2 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | pendingFormSubmissions takes the form |
+| functions/shared/disciplineTracker.mjs | 326 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | passes form to districtFormPeriod |
+| functions/shared/disciplineTracker.mjs | 331 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | blocked message uses form.periodOptions.length ('1-8' today; pinned by the test's 'No class period (1-8)') |
+| functions/shared/disciplineTracker.mjs | 336,0 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | drop categories from formOption |
+| functions/shared/disciplineTracker.mjs | 346 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | options via formOptionsFor (same order/options) |
+| functions/shared/disciplineTracker.mjs | 539,4 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment: district's own form; state none |
+| functions/shared/disciplineTracker.mjs | 546 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | reportFormNote silent for state 'none' (only exists for a district with no form) |
+| functions/shared/disciplineTracker.mjs | 559,3 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | doc comment for formTitle |
+| functions/shared/disciplineTracker.mjs | 565 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | principalReport takes formTitle (server sends profile title, Campus Violation Tracker) |
+| functions/shared/disciplineTracker.mjs | 567,2 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | formNote silent when no form title |
+| functions/shared/disciplineTracker.mjs | 572 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | allSubmitted uses formNote |
+| functions/shared/disciplineTracker.mjs | 577,3 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | report sentence names the form title from the profile (same text for the current district: test asserts "Campus Violation Tracker form") |
+| functions/shared/disciplineTracker.mjs | 588 | c | D5 (decision log 3, item 14); tests/platform/disciplineTracker.test.mjs 'the current district's form is in its profile, and is exactly the form the program held before' (profile disciplineForm == old DISTRICT_VIOLATION_FORM + formOption map) | per-line note via formNote |
+| functions/accountsFunctions.js | 8 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' | require getSharedSetting |
+| functions/accountsFunctions.js | 11 | b | requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | require districtSignIn (requestDistrictFromAccountOn, settleRequestDistrictFromRecord) |
+| functions/accountsFunctions.js | 36,2 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | import mintSignInToken, signInClaimsFor |
+| functions/accountsFunctions.js | 262 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before'; requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | roster presence read also masks in `district` field |
+| functions/accountsFunctions.js | 264,4 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before'; requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | roster presence returns district when record carries one (none do: stampNewWrites off) |
+| functions/accountsFunctions.js | 281,10 | b | requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | readCanonicalStudentId helper (called only when requestDistrictFromAccount is on) |
+| functions/accountsFunctions.js | 338,4 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | resolveSignedInRole: teacher staff record -> wanted claims (== nextClaims when off) |
+| functions/accountsFunctions.js | 347 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | re-assign claims when district claim differs (wanted.district undefined when off) |
+| functions/accountsFunctions.js | 349 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | assignClaims passes the staff record |
+| functions/accountsFunctions.js | 373,7 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | Google student: wanted claims and district comparison; passes record |
+| functions/accountsFunctions.js | 409,8 | b | requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | PIN sign-in decides district from roster record only when switch on |
+| functions/accountsFunctions.js | 519 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | assignClaims passes the roster record |
+| functions/accountsFunctions.js | 525 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | assignClaims passes the roster record |
+| functions/accountsFunctions.js | 528 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | createCustomToken via mintSignInToken (claims unchanged when off) |
+| functions/accountsFunctions.js | 1201 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' | courseProfiles read via getSharedSetting |
+| functions/accountsFunctions.js | 2046 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before'; districtSignInClaims.test.mjs 'every caller hands assignClaims the account's own record' | setTeacherAccess passes staff record |
+| functions/accountsFunctions.js | 2085 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before'; districtSignInClaims.test.mjs 'every caller hands assignClaims the account's own record' | setAssignmentRepairerAccess passes staff record |
+| functions/lib/familyOutreach.js | 50 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | loadShared destructures 4 more modules |
+| functions/lib/familyOutreach.js | 57,6 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | import feature gate, connector catalog, districtProfile, districtTenancy |
+| functions/lib/familyOutreach.js | 64 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | sharedModules carries them |
+| functions/lib/familyOutreach.js | 75,30 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | districtProfile(auth): outreach profile from the request district's profile, text channel = familyMessaging switch, label from messaging connector; test stand-in hook |
+| functions/lib/familyOutreach.js | 148 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | openOutreach takes auth |
+| functions/lib/familyOutreach.js | 152 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | passes auth |
+| functions/lib/familyOutreach.js | 183 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | draftOutreach takes auth |
+| functions/lib/familyOutreach.js | 185 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | passes auth |
+| functions/lib/familyOutreach.js | 273 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | sendOutreachTexts takes auth |
+| functions/lib/familyOutreach.js | 275 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | passes auth |
+| functions/lib/familyOutreach.js | 317 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | logOutreachEmail takes auth |
+| functions/lib/familyOutreach.js | 319 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | passes auth |
+| functions/lib/familyOutreach.js | 356 | c | familyMessaging feature ON for current district + requestDistrictFromAccount OFF; tests/platform/districtRequestDistrict.test.mjs 'OFF (piece 3): the feature switches and family outreach's profile answer exactly as before'; districtFeatureGate.test.mjs 'Message a family: ... the current district is offered both'; familyOutreachServer.test.mjs 'open: the district's choices come from its district profile' | export districtProfile and standInDistrictProfileForTest |
+| src/components/teacher/PathCoverageAudit.jsx | 328 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Path deployment status" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 357 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Accommodation delivery by tool" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 427 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "What coverage means now" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 441 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Assessment publication coverage" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 492 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "My Math Path content coverage" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 540 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Activate built-in Path content" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 706 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Why won't this skill start?" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 766 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "Coverage has never been computed" gets aria-level=2 (screen-reader only) |
+| src/components/teacher/PathCoverageAudit.jsx | 821 | d | commit caaab826 (a11y sweep, not drawn differently); tests/platform/accessibilityNamedControls.test.mjs (heading levels) | h3 "By standard" gets aria-level=2 (screen-reader only) |
+| src/app/teacher/useTeacherActionCenterData.js | 4 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | doc comment |
+| src/app/teacher/useTeacherActionCenterData.js | 89 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | projection no longer waits on teacherKit |
+| src/app/teacher/useTeacherActionCenterData.js | 92,4 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | return loading until Action Center model loaded |
+| src/app/teacher/useTeacherActionCenterData.js | 100 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | projectGradeTransferUnits from actionCenterModel |
+| src/app/teacher/useTeacherActionCenterData.js | 105 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | same |
+| src/app/teacher/useTeacherActionCenterData.js | 109 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | memo deps |
+| src/app/teacher/useTeacherActionCenterData.js | 191,4 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | export history not requested until model loaded (timing: starts after model arrives, not in parallel) |
+| src/app/teacher/useTeacherActionCenterData.js | 210 | c | commit 205d28cf (first-load room); tests/platform/firstLoadTeacherCode.test.mjs lines 186-210 pin each line | effect deps include Boolean(actionCenterModel) |
+| src/LoginScreen.css | 72 | a | #47 (commits 6a42aaa5, 4c72f240) | panel gradient corner #2f6bff -> #1f52c4 |
+| src/LoginScreen.css | 130 | a | #47 (commits 6a42aaa5, 4c72f240) | subhead colour 86% white -> inherit (white) |
+| src/LoginScreen.css | 148 | a | #47 (commits 6a42aaa5, 4c72f240) | points colour 90% white -> inherit (white) |
+| src/LoginScreen.css | 159 | a | #47 (commits 6a42aaa5, 4c72f240) | tick circles 18% -> 10% white |
+| src/LoginScreen.css | 559,3 | d | commit d8944895; tests/platform/accessibilityNamedControls.test.mjs lines 334-336 (.mm-login__brand not display:none on narrow) | comment for below |
+| src/LoginScreen.css | 563,10 | d | commit d8944895; tests/platform/accessibilityNamedControls.test.mjs lines 334-336 | brand panel on phone: visually-hidden clip instead of display:none (keeps h1 for screen readers, nothing drawn) |
+| functions/functionsCommon.js | 10,2 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls'; issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | require getSharedSetting and signInClaimsFor |
+| functions/functionsCommon.js | 498,40 | c | district FEATURE switches all ON for current district; tests/platform/districtFeatureGate.test.mjs 'with the district's own switches, every callable behind one gets past it' + 'a callable cannot leave its caller out of the check' | districtFeatureEnabled / requireDistrictFeature / withDistrictRefusals helpers |
+| functions/functionsCommon.js | 586,17 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before'; districtSignInClaims.test.mjs 'only assignClaims and mintSignInToken reach the sign-in service's claims' | assignClaims(uid, claims, record) via signInClaimsFor; new mintSignInToken |
+| functions/functionsCommon.js | 1316 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' | classSchedule read via getSharedSetting |
+| functions/functionsCommon.js | 1420,2 | b | issueDistrictClaim OFF; tests/platform/districtSignInClaims.test.mjs 'the switch is off as shipped, and off the claims are the very ones given' + 'off, as shipped: every sign-in path writes exactly the claims it wrote before' | export mintSignInToken, signInClaimsFor |
+| functions/functionsCommon.js | 1456,2 | c | tests/platform/districtFeatureGate.test.mjs | export districtFeatureEnabled, requireDistrictFeature |
+| src/components/teacher/next/teacherNext.css | 23,10 | d | commit caaab826; tests/platform/accessibilityNamedControls.test.mjs lines 456-464 (scroll-padding) | scroll-padding so focused controls clear top bar/rail (only scroll target, nothing drawn) |
+| src/components/teacher/next/teacherNext.css | 43,3 | a | #39 (owner review item 8, commit d79bcbc6) | rail width 76px -> calc(76*--mm-px) (identical at 100% text) |
+| src/components/teacher/next/teacherNext.css | 65,4 | a | owner's unnumbered yes 'yes add the high-contrast outline' 2026-12-10, recorded in docs/commercial/owner-decisions.md line 29 and lanes/accessibility.md line 148; commit 4e17a2e4; accessibilityNamedControls.test.mjs lines 477-481 | forced-colors only: outline on rail "More" summary |
+| src/components/teacher/next/teacherNext.css | 215,2 | d | commit caaab826; tests/platform/accessibilityNamedControls.test.mjs lines 446-451 | .tn-top__place on phone visually hidden instead of display:none (keeps h1) |
+| src/app/teacher/controls/assignmentLibraryControls.js | 6 | c | refactor through browser accessor (same setDoc, same doc); tests/platform/districtSettings.test.mjs 'NOTHING THE BROWSER WRITES CHANGES: each write is the call it replaces' + 'every browser file that reached a shared settings document reaches the same one through the accessor'; bytes covered by #41 | drop setDoc import |
+| src/app/teacher/controls/assignmentLibraryControls.js | 13 | c | refactor through browser accessor (same setDoc, same doc); tests/platform/districtSettings.test.mjs 'NOTHING THE BROWSER WRITES CHANGES: each write is the call it replaces' + 'every browser file that reached a shared settings document reaches the same one through the accessor'; bytes covered by #41 | import writeSharedSetting |
+| src/app/teacher/controls/assignmentLibraryControls.js | 22 | c | refactor through browser accessor (same setDoc, same doc); tests/platform/districtSettings.test.mjs 'NOTHING THE BROWSER WRITES CHANGES: each write is the call it replaces' + 'every browser file that reached a shared settings document reaches the same one through the accessor'; bytes covered by #41 | assignmentFolders write via writeSharedSetting |
+| src/app/teacher/controls/assignmentLibraryControls.js | 207 | c | refactor through browser accessor (same setDoc, same doc); tests/platform/districtSettings.test.mjs 'NOTHING THE BROWSER WRITES CHANGES: each write is the call it replaces' + 'every browser file that reached a shared settings document reaches the same one through the accessor'; bytes covered by #41 | grading periods write via writeSharedSetting |
+| src/tools/complexPlane/ComplexPlaneLab.jsx | 31,26 | a | #1 (blue/purple) and #39 (red/green); commits 2d338a27, 650496a5, 56bd9858; tests/platform/accessibilityNamedControls.test.mjs (DARK_PLANE_COLORS) | dark-theme colour map + page-theme hook |
+| src/tools/complexPlane/ComplexPlaneLab.jsx | 62 | a | #1, #39 | ComplexVisual reads page theme |
+| src/tools/complexPlane/ComplexPlaneLab.jsx | 67 | a | #1, #39 | value colours mapped through planeColor in dark theme |
+| src/components/teacher/teamsFailureNotices.css | 2 | a | #39 (owner review item 8, commit d79bcbc6); tests/platform/accessibilityNamedControls.test.mjs | notices grid column minmax(0,1fr) (reflow at 200% text) |
+| src/components/teacher/teamsFailureNotices.css | 9 | a | #39 (owner review item 8, commit d79bcbc6); tests/platform/accessibilityNamedControls.test.mjs | kinds toggle flex-wrap (reflow at 200% text) |
+| src/components/teacher/teamsFailureNotices.css | 29 | a | #39 (owner review item 8, commit d79bcbc6); tests/platform/accessibilityNamedControls.test.mjs | message input/textarea min-height 24px |
+| src/components/teacher/StudentResponseInspector.jsx | 4 | a | #6 (commit d162575a); tests/platform/accessibleDialog.test.mjs | import useEscapeThatAsks |
+| src/components/teacher/StudentResponseInspector.jsx | 31,2 | a | #6 (commit d162575a); tests/platform/accessibleDialog.test.mjs | Escape handler that asks first when note/score typed |
+| src/components/teacher/StudentResponseInspector.jsx | 40 | a | #6 (commit d162575a); tests/platform/accessibleDialog.test.mjs | Dialog closes on Escape (not while busy) |
+| functions/shared/latePassStore.mjs | 90 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' | import sharedSettingsDocs |
+| functions/shared/latePassStore.mjs | 449 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' (pinned: latePassStore txGet gradingPeriods) | spendLatePass tx read of gradingPeriods via accessor |
+| functions/shared/latePassStore.mjs | 834 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' (pinned: latePassStore get gradingPeriods) | class summary read of gradingPeriods via accessor |
+| src/platform/gradeTransfer/gradeTransferPackage.js | 16,5 | c | default writer = teamsCsv, default words; tests/platform/gradeTransferPackageWriter.test.mjs 'with no writer given, each file is the TEAMS import file and the manifest is unchanged' | buildGradebookZip takes optional fileText writer and manifest words |
+| src/platform/gradeTransfer/gradeTransferPackage.js | 22,2 | c | default writer = teamsCsv, default words; tests/platform/gradeTransferPackageWriter.test.mjs 'with no writer given, each file is the TEAMS import file and the manifest is unchanged' | manifest and file bodies use the options |
+| src/components/teacher/AttendanceHistoryPanel.jsx | 291 | a | #39 (owner review item 8, commit d79bcbc6); tests/platform/accessibilityNamedControls.test.mjs line 424 | "Show history" button minHeight 24 |
+| src/components/teacher/AttendanceHistoryPanel.jsx | 301 | d | commit caaab826; tests/platform/accessibilityNamedControls.test.mjs 'the teacher screens the sweep fixed name every text field' (FIXED_FIELD_SCREENS) | reason input gets aria-label |
+| src/ClassroomManagerV2.jsx | 773 | d | commits caaab826, 5098ffbc; tests/platform/accessibilityNamedControls.test.mjs empty <th> check (line 186) | empty actions <th> gets visually hidden "Actions" |
+| src/ClassroomManagerV2.jsx | 1202 | d | commits caaab826, 5098ffbc; tests/platform/accessibilityNamedControls.test.mjs empty <th> check (line 186) | empty actions <th> gets visually hidden "Actions" |
+| functions/lib/weeklyPathFreezeInputs.js | 30 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' | require getSharedSetting |
+| functions/lib/weeklyPathFreezeInputs.js | 47 | b | readDistrictSettings + dualWriteDistrictSettings OFF; tests/platform/sharedSettingsStep3.test.mjs 'SWITCHES OFF: every server reference makes exactly today's calls' (pinned: weeklyPathFreezeInputs get weeklyPathGoals) | weeklyPathGoals read via getSharedSetting |
+| src/dev/MathToolsLab.jsx | 122,2 | d | commit 1e6600cb; tests/platform/accessibilityNamedControls.test.mjs lines 293-298 | bench h1 gets aria-level=3 (screen reader only) |
+| src/components/liveChallenge/LiveChallengeTeacher.jsx | 322 | a | #39 (owner review item 8, commit d79bcbc6); tests/platform/accessibilityNamedControls.test.mjs line 419 | audio mix sliders minHeight 24 |
+| src/RelationshipModel.jsx | 243 | d | commit caaab826; tests/platform/accessibilityNamedControls.test.mjs 'no screen gains a text field named only by its placeholder' (file not in fixtures/placeholderOnlyFields.json) | origin-meaning textarea gets aria-label |
+| functions/shared/districtFeatures.mjs | 31,9 | c | feature switches ON for current district (districtProfileData.mjs lmsSync:true, aiAssist:true); tests/platform/districtLmsGate.test.mjs 'on for the current district'; districtLaterScreens.test.mjs line 52 | new feature switches lmsSync and aiAssist |
+| src/platform/district/districtLaterScreens.js | 1,52 (added) | c | aiAssist:true for current district; tests/platform/districtLaterScreens.test.mjs (line 52 'on for the current district') | later-loaded screen gate for AI build/repair |
+| functions/shared/rosterReport.mjs | 1,514 (added) | b | code loaded by no deployed function (only scripts/report-roster-file.mjs; catalog lists it as a string); #30 report-only; tests/platform/rosterReport.test.mjs 'it is a report ... the module can reach no database' | roster comparison report (pure) |
+| functions/shared/rosterContract.mjs | 1,257 (added) | c | pure module (no Firestore) loaded via districtConnectorCatalog.mjs rosterSystemOf; tests/platform/rosterContract.test.mjs 'nothing changes for the current district: its rosters are kept by hand' | rostering contract definitions |
+| functions/shared/districtRecord.mjs | 1,199 (added) | b | code loaded by nothing deployed: only functions/lib/districtRecords.js (itself loaded by nothing) and scripts/lib/*; tests/platform/districtRecord.test.mjs | district record <-> profile shape and validation |
+| functions/lib/districtSignIn.js | 1,18 (added) | b | requestDistrictFromAccount OFF; tests/platform/studentSignInDistrict.test.mjs 'OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before'; districtRequestDistrict.test.mjs 'as shipped both new switches are off' | re-exports requestDistrictFromAccountOn / settleRequestDistrictFromRecord |
+
+Total hunks: 122. Counts: (a) 17, (b) 29, (c) 58, (d) 18, (e) 0
+
+Files with 0 residual hunks (nothing to classify): functions/shared/studentAssignmentOverrideStore.mjs, functions/liveChallengeFunctions.js, functions/lib/classroomReconcileRuns.js, functions/classroomSectionForceEntry.js.
+
+### Group 4
+
+#### Group 4: off-means-off ledger
+
+Paths are relative to the repository. Tests are under tests/platform/ unless another path is given. FG = tests/platform/districtFeatureGate.test.mjs. SS3 = tests/platform/sharedSettingsStep3.test.mjs, test "SWITCHES OFF: every server reference makes exactly today's calls and gets today's answer" (its PINNED list names each reference). ANC = tests/platform/accessibilityNamedControls.test.mjs.
+
+Three files in the list have 0 residual hunks and get no rows: functions/shared/rewardGrantStore.mjs, functions/lib/reviewMyWork.js, functions/lib/classroomPushQueue.js.
+
+##### functions/classroomFunctions.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/classroomFunctions.js | +96,2 | c | FG (imports only) | imports requireDistrictFeature and districtFeatureEnabled |
+| functions/classroomFunctions.js | +388 | b | issueDistrictClaim OFF; districtSignInClaims.test.mjs (signInClaimsFor returns the claims it was given when off) | linkGoogleAccount passes the roster record to assignClaims |
+| functions/classroomFunctions.js | +398 | c | lmsSync ON for the current district (districtProfileData.mjs); FG "with the district's own switches, every callable behind one gets past it"; districtLmsGate.test.mjs "on for the current district"; commit 696841cb (item 18, D3/D6) | getGoogleAuthUrl: lmsSync check after requireTeacher |
+| functions/classroomFunctions.js | +463 | c | same as +398 | getClassroomConnectionStatus: lmsSync check |
+| functions/classroomFunctions.js | +472 | c | same as +398 | getGoogleClassroomDiagnostics: lmsSync check |
+| functions/classroomFunctions.js | +556 | c | same as +398 | listGoogleCourses: lmsSync check |
+| functions/classroomFunctions.js | +563 | c | same as +398 | listClassroomStudents: lmsSync check |
+| functions/classroomFunctions.js | +659 | c | same as +398 | listClassroomCourseMappings: lmsSync check |
+| functions/classroomFunctions.js | +687 | c | same as +398 | saveClassroomCourseMapping: lmsSync check |
+| functions/classroomFunctions.js | +729 | c | same as +398 | listClassroomRosterLinks: lmsSync check |
+| functions/classroomFunctions.js | +791 | c | same as +398 | linkStudentToClassroom: lmsSync check |
+| functions/classroomFunctions.js | +859 | c | same as +398 | linkClassroomRosterBatch: lmsSync check |
+| functions/classroomFunctions.js | +1021 | c | same as +398 | ensureClassroomTopics: lmsSync check |
+| functions/classroomFunctions.js | +1075,4 | e | the lmsSync line is (c) (FG). The new `await requireTeacher(request)` at the top is not covered: decision 49 names eight other functions (tests/integration/callableBoundaries/refusedBeforeReading.test.mjs does not list storeLessonNotesPdf) | storeLessonNotesPdf: adds requireTeacher before input checks and the assignment read, plus the lmsSync check |
+| functions/classroomFunctions.js | +1206 | c | same as +398 | publishClassroomMaterial: lmsSync check |
+| functions/classroomFunctions.js | +1566 | c | same as +398; FG "publishing an assignment: a teacher in a district with no LMS is refused before the assignment is read" | publishAssignmentBatch: lmsSync check |
+| functions/classroomFunctions.js | +1715 | c | same as +398 | updateAssignmentClassroomPublications: lmsSync check |
+| functions/classroomFunctions.js | +1937 | c | same as +398 | repairClassroomAssignmentPublications: lmsSync check |
+| functions/classroomFunctions.js | +2569 | c | same as +398 | inspectClassroomPublication: lmsSync check |
+| functions/classroomFunctions.js | +2673 | c | same as +398 | removeAssignmentClassroomPackage: lmsSync check |
+| functions/classroomFunctions.js | +2819 | c | same as +398 | listPublishedAssignments: lmsSync check |
+| functions/classroomFunctions.js | +2889 | c | same as +398 | listClassroomGradeSyncs: lmsSync check |
+| functions/classroomFunctions.js | +2937 | c | same as +398 | retryClassroomGradeSync: lmsSync check |
+| functions/classroomFunctions.js | +2996 | c | same as +398 | retryAllClassroomGradeSyncs: lmsSync check |
+| functions/classroomFunctions.js | +4015 | c | lmsSync ON; FG "a scheduled job behind a switch does nothing when it is off, and its work when it is on" | queueClassroomGradeCheckpoints returns early when lmsSync is off |
+
+##### functions/lib/disciplineFormBatch.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/lib/disciplineFormBatch.js | +2 | b | readDistrictSettings / dualWriteDistrictSettings OFF; SS3 | requires the shared settings accessor |
+| functions/lib/disciplineFormBatch.js | +9 | c | comment only | header comment: "DeSoto ISD's ... form" becomes "the district's own conduct form" |
+| functions/lib/disciplineFormBatch.js | +12,7 | c | comment only | comment: the form is the district's setting and optional |
+| functions/lib/disciplineFormBatch.js | +52,13 | c | form = profile setting equal to the old constant: disciplineTracker.test.mjs "the current district's form is in its profile, and is exactly the form the program held before it moved there"; disciplineFormBatch.test.mjs "the form a run posts to is the district profile's" and "a new tap waits for the district's form" | adds districtDisciplineForm() (reads the profile) and newIncidentFormState (pending with a form, none without) |
+| functions/lib/disciplineFormBatch.js | +74 | b | readDistrictSettings OFF; SS3 (pinned "disciplineFormBatch.js get familyMessaging") | familyMessaging doc read through getSharedSetting |
+| functions/lib/disciplineFormBatch.js | +97 | c | disciplineTracker.test.mjs form pin; disciplineFormBatch.test.mjs | readLiveForm takes districtForm |
+| functions/lib/disciplineFormBatch.js | +99 | c | disciplineTracker.test.mjs (districtFormViewUrl(FORM) is the old URL) | view URL from the passed form |
+| functions/lib/disciplineFormBatch.js | +101 | c | disciplineTracker.test.mjs; disciplineFormBatch.test.mjs "a changed district form stops the batch" | checkDistrictForm is given the form |
+| functions/lib/disciplineFormBatch.js | +122,2 | c | comment only | doc comment for the districtForm parameter |
+| functions/lib/disciplineFormBatch.js | +126 | c | disciplineFormBatch.test.mjs | submitDisciplineForms takes an optional districtForm |
+| functions/lib/disciplineFormBatch.js | +127,0 | c | disciplineFormBatch.test.mjs (every run test) | loadShared() moved below the form check (deletion side) |
+| functions/lib/disciplineFormBatch.js | +129,3 | c | current district has a form (disciplineTracker.test.mjs pin); disciplineFormBatch.test.mjs "a district with no form: a run reads nothing, writes nothing and posts nowhere" | reads the form; with none returns {noForm:true} early |
+| functions/lib/disciplineFormBatch.js | +152 | b | readDistrictSettings OFF; SS3 (pinned "disciplineFormBatch.js get classSchedule") | classSchedule read through getSharedSetting |
+| functions/lib/disciplineFormBatch.js | +155 | c | disciplineFormBatch.test.mjs "after the period ends, each student gets one response with every category they had" | pendingFormSubmissions is given the form |
+| functions/lib/disciplineFormBatch.js | +182,2 | b | readLiveForm part (c) disciplineFormBatch.test.mjs; write through setSharedSetting: dualWriteDistrictSettings OFF, SS3 (pinned "disciplineFormBatch.js set disciplineForm merge") | live form read with the form; disciplineStatus/form written through setSharedSetting |
+| functions/lib/disciplineFormBatch.js | +200 | c | disciplineTracker.test.mjs formOptionsFor assertions (same checkboxes in form order) | checkbox options from formOptionsFor(types, form) |
+| functions/lib/disciplineFormBatch.js | +203 | c | disciplineTracker.test.mjs (districtFormResponseUrl(FORM) is the old URL) | response URL from the form |
+| functions/lib/disciplineFormBatch.js | +239 | c | disciplineFormBatch.test.mjs imports both new exports | exports districtDisciplineForm and newIncidentFormState |
+
+##### src/components/teacher/PathSimulator.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/components/teacher/PathSimulator.jsx | +628 | d | ANC "the sections of a screen that sits under the page title are level 2, not level 3" (lists PathSimulator.jsx); commit caaab826 | aria-level=2 on a section heading (drawn the same) |
+| src/components/teacher/PathSimulator.jsx | +641 | d | same | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +862 | d | ANC "no screen gains a text field named only by its placeholder"; commit caaab826 | aria-label "Snapshot name" on a text field |
+| src/components/teacher/PathSimulator.jsx | +891 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +902 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +941 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +985 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +1001 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +1036 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +1118 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +1165 | d | ANC heading-level test | aria-level=2 heading |
+| src/components/teacher/PathSimulator.jsx | +1182 | d | ANC heading-level test | aria-level=2 heading |
+
+##### functions/authoringFunctions.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/authoringFunctions.js | +8 | b | readDistrictSettings OFF; SS3 | requires getSharedSetting |
+| functions/authoringFunctions.js | +71 | c | FG (import only) | imports requireDistrictFeature |
+| functions/authoringFunctions.js | +251,2 | c | aiAssist ON for the current district; FG "with the district's own switches ... gets past it"; districtLaterScreens.test.mjs "AI assistance is a switch ... on for the current district" | runAssignmentAiRequest checks aiAssist after requireTeacher |
+| functions/authoringFunctions.js | +584,3 | a | decision 49; tests/integration/callableBoundaries/refusedBeforeReading.test.mjs (previewAssignmentContentUpgrade) | requireTeacher before the assignment is read |
+| functions/authoringFunctions.js | +671,3 | a | decision 49; refusedBeforeReading.test.mjs (commitAssignmentContentUpgrade) | requireTeacher first |
+| functions/authoringFunctions.js | +877 | b | readDistrictSettings OFF; SS3 (pinned "authoringFunctions.js get serverGrading") | serverGrading read through getSharedSetting |
+| functions/authoringFunctions.js | +1032,3 | a | decision 49; refusedBeforeReading.test.mjs (previewRecoveryContentUpgrade) | requireTeacher first |
+| functions/authoringFunctions.js | +1064,3 | a | decision 49; refusedBeforeReading.test.mjs (commitRecoveryContentUpgrade) | requireTeacher first |
+| functions/authoringFunctions.js | +1237,3 | a | decision 49; refusedBeforeReading.test.mjs (previewTeacherQuestionRepair) | requireTeacher first |
+| functions/authoringFunctions.js | +1296,3 | a | decision 49; refusedBeforeReading.test.mjs (commitTeacherQuestionRepair) | requireTeacher first |
+| functions/authoringFunctions.js | +1462 | b | readDistrictSettings OFF; SS3 (second pinned serverGrading reference) | serverGrading read through getSharedSetting |
+
+##### src/platform/teacher/nextView/homeModel.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/platform/teacher/nextView/homeModel.js | +27 | c | newTeacherViewDistrict.test.mjs "districtSwitchOn answers for the district" | imports districtSwitchOn |
+| src/platform/teacher/nextView/homeModel.js | +240,2 | c | newTeacherViewDistrict.test.mjs "Home's gradebook card: the sync's for a district with it..." | adds the families-card text for a district without failure notices |
+| src/platform/teacher/nextView/homeModel.js | +326,2 | c | same | buildHomeJobs takes optional switches (default: current district) |
+| src/platform/teacher/nextView/homeModel.js | +329,2 | c | gradebookSync and failureNotices ON for the current district; same test | reads the two switches |
+| src/platform/teacher/nextView/homeModel.js | +355,4 | c | same test: with the sync the card is still label TEAMS, target {tab gradeTransfer, allClasses} | without gradebookSync the card is "Grade export"; with it, unchanged |
+| src/platform/teacher/nextView/homeModel.js | +377,2 | c | same test: families line and hint still name failure notices for the current district | families card text depends on failureNotices |
+
+##### src/platform/teacher/nextView/districtWords.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/platform/teacher/nextView/districtWords.js | +4,8 | c | comment only | header comment: words come from the district profile |
+| src/platform/teacher/nextView/districtWords.js | +14 | c | comment only | drops a plan reference from the comment |
+| src/platform/teacher/nextView/districtWords.js | +16,6 | c | newTeacherViewDistrict.test.mjs "the district's words on the new view are its profile's" (asserts DISTRICT_WORDS equals {TEAMS, marking period, 70}) | districtWords(profile); gradebookName from profile.gradebook.name |
+| src/platform/teacher/nextView/districtWords.js | +23 | c | same test | termName from the profile |
+| src/platform/teacher/nextView/districtWords.js | +25 | c | same test | passingGrade from profile.settings.passingScore |
+| src/platform/teacher/nextView/districtWords.js | +27,2 | c | same test | DISTRICT_WORDS = districtWords() |
+
+##### functions/testCycleFunctions.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/testCycleFunctions.js | +8 | b | readDistrictSettings OFF; SS3 | requires getSharedSetting |
+| functions/testCycleFunctions.js | +173,27 | a | decision 43; tests/integration/secureExamNavigation.test.mjs (commit abab881d) | createSecureExamSession: only the student's own staff or the root admin may set a practice test |
+| functions/testCycleFunctions.js | +1487 | b | readDistrictSettings OFF; SS3 (pinned "testCycleFunctions.js get classSchedule") | bell schedule read through getSharedSetting |
+| functions/testCycleFunctions.js | +1607,2 | c | testCycleClassSittingsWiring.test.mjs "the write is create-if-absent ..." (matches the sittingRef form) | sitting reference held in a variable before create (the stamp around it is stripped) |
+| functions/testCycleFunctions.js | +4608,3 | a | decision 49; refusedBeforeReading.test.mjs (previewTestCycleSecureItems) | requireTeacher first |
+| functions/testCycleFunctions.js | +4731,3 | a | decision 49; refusedBeforeReading.test.mjs (gradeTestCyclePreviewItem) | requireTeacher first |
+
+##### functions/shared/districtProfileData.mjs
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/shared/districtProfileData.mjs | +19,6 | c | comment only (records decision Q12/D1) | comment: the current district's id is permanent |
+| functions/shared/districtProfileData.mjs | +31 | b | read only by districtRecord.mjs, i.e. by functions/lib/districtRecords.js (loaded by nothing) and the record-writer scripts (G2, not run); districtRecord.test.mjs | adds shortName 'DeSoto' |
+| functions/shared/districtProfileData.mjs | +46,2 | c | newTeacherViewDistrict.test.mjs words test (gradebookName is still 'TEAMS') | gradebook name 'TEAMS' in the profile |
+| functions/shared/districtProfileData.mjs | +118,31 | c | disciplineTracker.test.mjs "the current district's form ... is exactly the form the program held before" | the conduct form moves into settings.disciplineForm with its old values |
+| functions/shared/districtProfileData.mjs | +158,2 | c | districtLmsGate.test.mjs "the switch follows the connector: on for the current district"; districtLaterScreens.test.mjs "AI assistance ... on for the current district" | lmsSync and aiAssist switched on |
+
+##### src/ClassroomSync.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/ClassroomSync.jsx | +351 | d | ANC "no table in a screen has a header cell with nothing in it"; commit caaab826 | empty header gets visually hidden "Actions" |
+| src/ClassroomSync.jsx | +362 | d | ANC "no screen gains a text field named only by its placeholder" | aria-label on the student ID field |
+| src/ClassroomSync.jsx | +431,2 | d | same | aria-labels on the material title and link fields |
+| src/ClassroomSync.jsx | +531 | d | ANC empty-header test | visually hidden "Actions" header |
+
+##### src/services/myTeamsGradesService.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/services/myTeamsGradesService.js | +20 | c | myTeamsGradesClient.test.mjs (asserts the import) | imports nothingWhenDistrictHasNone |
+| src/services/myTeamsGradesService.js | +24,7 | c | comment only | comment |
+| src/services/myTeamsGradesService.js | +33 | c | studentGradebookView ON for the current district (no such refusal arrives); myTeamsGradesClient.test.mjs: only a districtFeatureOff refusal becomes null, every other error is thrown on unchanged | getMyTeamsGrades call catches the district-off refusal as "nothing to show" |
+
+##### src/components/teacher/next/PointsAndPasses.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/components/teacher/next/PointsAndPasses.jsx | +32,0 | c | districtSettings.test.mjs | drops the doc/getDoc import |
+| src/components/teacher/next/PointsAndPasses.jsx | +45 | c | districtSettings.test.mjs | imports readSharedSetting |
+| src/components/teacher/next/PointsAndPasses.jsx | +50 | c | districtSettings.test.mjs "a read is getDoc of the same document" and "every browser file that reached a shared settings document reaches the same one" (names this line) | gradingPeriods read through readSharedSetting (getDoc of the same reference) |
+
+##### src/components/teacher/AssignmentHub.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/components/teacher/AssignmentHub.jsx | +405,5 | d | ANC (the AssignmentHub focus test, around line 506); commit caaab826 | focus goes to the progress heading when Show progress goes away |
+| src/components/teacher/AssignmentHub.jsx | +439,2 | d | ANC drawer-header role test (around line 305); commit a72db6f8 | dialog header role="none" (not a second banner) |
+| src/components/teacher/AssignmentHub.jsx | +527 | d | ANC focus test | progress heading tabIndex=-1 so it can take focus |
+
+##### functions/shared/familyOutreachDistrict.mjs
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/shared/familyOutreachDistrict.mjs | +10,10 | c | comment only | comment: the district is described once, in its profile |
+| functions/shared/familyOutreachDistrict.mjs | +53,3 | c | familyOutreachServer.test.mjs (around line 512: the current district's channels are still 'Text (SchoolStatus)', 'Email (Outlook)'); familyOutreach.test.mjs "the current district's outreach profile is exactly what it was". The browser takes the label from the server | the default text label becomes 'Text'; the server adds the connector's name |
+| functions/shared/familyOutreachDistrict.mjs | +153,27 | c | same tests; FG "Message a family: ... the current district is offered both" | outreachChoicesFromDistrict: time zone, pass mark, gradebook word and text channel from the profile |
+
+##### src/components/teacher/next/TeacherTopBar.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/components/teacher/next/TeacherTopBar.jsx | +52,2 | d | ANC (TeacherTopBar test around line 489: "the menu listens for focus moving"); commit caaab826 | account menu closes when keyboard focus leaves it |
+| src/components/teacher/next/TeacherTopBar.jsx | +57,3 | d | same | also listens for focusin |
+
+##### src/app/teacher/newViewScreens.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/app/teacher/newViewScreens.jsx | +33 | c | newTeacherViewDistrict.test.mjs | imports hasScreen |
+| src/app/teacher/newViewScreens.jsx | +51,2 | c | failureNotices ON; newTeacherViewDistrict.test.mjs "the Contact screen links to Failure notices, and the view opens it, only when the district's places have it" | failureNotices view opens only when the district has that screen |
+
+##### src/AssignmentQuestionEditorBase.jsx
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/AssignmentQuestionEditorBase.jsx | +12 | c | districtLaterScreens.test.mjs | imports AI_REPAIR_OFFERED |
+| src/AssignmentQuestionEditorBase.jsx | +874,5 | c | aiAssist ON; districtLaterScreens.test.mjs "every control that sends a request to MathMaster's AI is drawn only when the district has AI assistance" (lists this file) and "AI assistance ... on for the current district" | Repair with MathMaster AI button shown only when aiRepair is on |
+
+##### functions/lib/teamsSyncScheduledTargets.js
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| functions/lib/teamsSyncScheduledTargets.js | +44 | b | readDistrictSettings OFF; SS3 | requires getSharedSetting |
+| functions/lib/teamsSyncScheduledTargets.js | +108 | b | readDistrictSettings OFF; SS3 (pinned "teamsSyncScheduledTargets.js get gradingPeriods") | gradingPeriods read through getSharedSetting |
+
+##### Single-hunk files
+
+| file | head lines | cat | evidence | what the hunk does |
+|---|---|---|---|---|
+| src/ui/escapeAsksFirst.js | +1,30 (added) | a | decision 6; accessibleDialog.test.mjs (around line 176: "typed: ask, and close only on yes") | new hook: Escape closes a dialog, and asks first when something is typed |
+| src/components/teacher/StudentSupportDashboard.jsx | +485 | d | ANC "no screen gains a text field named only by its placeholder"; commit caaab826 | aria-label on the teacher-note field |
+| src/components/demo/DemoExperience.jsx | +272 | d | ANC "no table in a screen has a header cell with nothing in it" | visually hidden "Actions" header in the demo students table |
+| src/ReferenceInfoCard.jsx | +44,3 | d | ANC (ReferenceInfoCard test around line 324); commit a72db6f8 | reference card aside gets role="region" |
+| functions/shared/tokenSealing.mjs | +1,111 (added) | b | SEAL_TEACHER_TOKENS = false in functions/lib/classroom.js (key not created: G8); teacherTokenSealing.test.mjs "the switch ships off" and "off: a connect writes exactly what it wrote before, byte for byte"; tokenSealing.test.mjs | AES-GCM seal/open for teachers' Google tokens |
+| functions/shared/rosterMembership.mjs | +1,31 (added) | c | rosterReport.test.mjs (classIdsOfStudent and teachersOfClass give the one classId and the one teacherOfRecord); singleClassGuard.test.mjs | pure helpers: a student's classes and a class's teachers as lists of at most one |
+| functions/shared/outsideIds.mjs | +1,214 (added) | c | outsideIds.test.mjs; module reads and writes no database (its header; the consumers are the roster and connector modules and studentSignInKey.mjs, which imports nothing yet per studentSignInKey.test.mjs) | pure outside-id key, entry and index helpers |
+| functions/shared/districtFeatureGate.mjs | +1,157 (added) | c | every switch ON for the current district; FG (all its tests, e.g. "the check answers a caller of the current district the same with the claim as without it") | server feature-switch table and check |
+| functions/lib/districtRequest.js | +1,279 (added) | b | requestDistrictFromAccount OFF (accountRecordFor reads nothing when off); districtRequestDistrict.test.mjs "as shipped both new switches are off" and "OFF: ... requestDistrict is callerDistrictId; nothing is read"; districtRequest.test.mjs "each wrapper gives back the handler's own result and its very error" | the request wrapper: whose district a callable, trigger or job runs for |
+
+### Group 5
+
+#### Group 5: off-means-off ledger
+
+Tests are under tests/platform/ unless a path is given. "FG" = districtFeatureGate.test.mjs (test "with the district's own switches, every callable behind one gets past it and reaches the database"); the current district's features are all `true` in functions/shared/districtProfileData.mjs. "S3" = sharedSettingsStep3.test.mjs ("SWITCHES OFF: every server reference makes exactly today's calls"; readDistrictSettings and dualWriteDistrictSettings OFF in functions/shared/districtTenancy.mjs). "A11Y" = accessibilityNamedControls.test.mjs.
+
+| file | head lines | cat | evidence | what the hunk does |
+| --- | --- | --- | --- | --- |
+| functions/mathPathFunctions.js | +8 | b | readDistrictSettings/dualWriteDistrictSettings OFF; S3 | imports getSharedSetting |
+| functions/mathPathFunctions.js | +50,2 | c | lmsSync ON; FG, districtLmsGate.test.mjs | imports requireDistrictFeature, districtFeatureEnabled |
+| functions/mathPathFunctions.js | +927,15 | a | decision 44 | doc comment: withdrawal is the administrator's, short-skill refusal, audit |
+| functions/mathPathFunctions.js | +943 | a | decision 44; tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs, rolePolicy.test.mjs | withdrawQuestionFromPathBank: requireTeacher -> requireRootAdmin |
+| functions/mathPathFunctions.js | +960,31 | a | decision 44; pathBankWithdrawal.test.mjs | refuses a withdrawal that leaves a skill short unless confirmShortSkills |
+| functions/mathPathFunctions.js | +994,5 | a | decision 44; pathBankWithdrawal.test.mjs | writes an admin audit entry for each withdrawal |
+| functions/mathPathFunctions.js | +1000 | a | decision 44; pathBankWithdrawal.test.mjs | return adds leftShort |
+| functions/mathPathFunctions.js | +1586,3 | c | lmsSync ON; FG, districtLmsGate.test.mjs | getWeeklyPathClassroomSync: requireTeacher + lmsSync gate before class check |
+| functions/mathPathFunctions.js | +1604,3 | c | lmsSync ON; FG | setWeeklyPathClassroomSync: same gate |
+| functions/mathPathFunctions.js | +1702,15 | d | decision 38; weeklyPathClassroomSyncRuns.test.mjs, weeklyPathClassroomWiring.test.mjs | adds closedWeeklyPathWeekKey (one definition of the just-closed week) |
+| functions/mathPathFunctions.js | +1743 | d | decision 38; weeklyPathClassroomSyncRuns.test.mjs | classroomLib.getClassroomClient -> classroomLib().getClassroomClient (sync never worked) |
+| functions/mathPathFunctions.js | +1764,2 | d | decision 38; weeklyPathClassroomSyncRuns.test.mjs | same lazy-loader fix: findCourseWork, createCourseWork |
+| functions/mathPathFunctions.js | +1773,3 | d | decision 38; weeklyPathClassroomSyncRuns.test.mjs | same lazy-loader fix: findSubmission, patchGrade, returnSubmission |
+| functions/mathPathFunctions.js | +1805,3 | c | lmsSync ON; FG | runWeeklyPathClassroomSyncNow: requireTeacher + lmsSync gate |
+| functions/mathPathFunctions.js | +1813,6 | a | decision 38 ("from the coming week only"); weeklyPathClassroomSyncRuns.test.mjs | a non-preview sync-now for any week other than the just-closed one is refused |
+| functions/mathPathFunctions.js | +1873 | c | lmsSync ON; FG ("a scheduled job behind a switch does nothing when it is off, and its work when it is on") | publishWeeklyPathGrades returns early if lmsSync off |
+| functions/mathPathFunctions.js | +1881 | c | comment only | comment points to closedWeeklyPathWeekKey |
+| functions/mathPathFunctions.js | +1883 | c | weeklyPathClassroomWiring.test.mjs, weeklyPathClassroomSyncRuns.test.mjs (job publishes the just-closed week) | job's weekKey from closedWeeklyPathWeekKey (same computation as before) |
+| functions/mathPathFunctions.js | +2023 | b | readDistrictSettings OFF; S3 (lists "mathPathFunctions.js get courseProfiles") | startMyMathPathSession reads courseProfiles via getSharedSetting |
+| functions/mathPathFunctions.js | +2516 | b | readDistrictSettings OFF; S3 | issueNextQuestion reads courseProfiles via getSharedSetting |
+| functions/disciplineFunctions.js | +30 | b | readDistrictSettings OFF; S3 | imports getSharedSetting |
+| functions/disciplineFunctions.js | +35 | c | disciplineFormBatch.test.mjs | imports districtDisciplineForm, newIncidentFormState |
+| functions/disciplineFunctions.js | +42,2 | c | FG | imports requireDistrictFeature, districtFeatureEnabled |
+| functions/disciplineFunctions.js | +114 | c | disciplineTracker ON; FG | recordDisciplineIncident gate |
+| functions/disciplineFunctions.js | +150,2 | c | disciplineFormBatch.test.mjs ("the current district: exactly what a tap has always started as" = {state:'pending', attempts:0}) | new incident form state from the district's form |
+| functions/disciplineFunctions.js | +164 | c | disciplineTracker ON; FG | voidDisciplineIncident gate |
+| functions/disciplineFunctions.js | +197 | c | disciplineTracker ON; FG | setDisciplineIncidentDetail gate |
+| functions/disciplineFunctions.js | +211 | c | disciplineTracker ON; FG | listDisciplineIncidents gate |
+| functions/disciplineFunctions.js | +236,4 | c | disciplineCallables.test.mjs; S3 ("disciplineFunctions.js get disciplineForm", switches off); current district has a form (disciplineFormBatch.test.mjs) | form status read only when the district has a form; read through getSharedSetting |
+| functions/disciplineFunctions.js | +251,4 | c | disciplineCallables.test.mjs, disciplineTrackerScreen.test.mjs | list response adds hasDistrictForm, districtFormTitle |
+| functions/disciplineFunctions.js | +327 | c | disciplineTracker ON; FG | getDisciplineSettings gate |
+| functions/disciplineFunctions.js | +349 | c | disciplineTracker ON; FG | recordPrincipalReportSent gate |
+| functions/disciplineFunctions.js | +368 | c | disciplineTracker ON; FG | saveDisciplineSettings gate |
+| functions/disciplineFunctions.js | +386 | c | disciplineTracker ON; FG | submitDisciplineFormsNow gate |
+| functions/disciplineFunctions.js | +408 | c | disciplineTracker ON; FG | resolveDisciplineFormState gate |
+| functions/disciplineFunctions.js | +443 | c | disciplineTracker ON; FG (scheduled-job test) | submitDisciplineFormsOnSchedule returns early if off |
+| functions/disciplineFunctions.js | +476 | c | familyMessaging ON; FG | queueFamilyMessages gate |
+| functions/disciplineFunctions.js | +507 | c | familyMessaging ON; FG | resolveFamilyMessage gate |
+| functions/disciplineFunctions.js | +535 | c | familyMessaging ON; FG | familyMessageOutbox gate |
+| functions/disciplineFunctions.js | +582 | c | familyMessaging ON; FG | setFamilyMessagingMode gate |
+| src/components/teacher/LessonPreflightModal.jsx | +43,2 | c | aiAssist ON; districtLaterScreens.test.mjs | imports AI_BUILD_OFFERED, AI_REPAIR_OFFERED |
+| src/components/teacher/LessonPreflightModal.jsx | +69 | a | decision 6; accessibleDialog.test.mjs | imports useEscapeThatAsks |
+| src/components/teacher/LessonPreflightModal.jsx | +252,3 | c | lmsSync ON; districtLmsGate.test.mjs (hasLms = true default; workspace passes teacherTabOn('classroom')) | new prop hasLms |
+| src/components/teacher/LessonPreflightModal.jsx | +307,6 | a | decision 6; accessibleDialog.test.mjs | Escape closes review, asks first when something typed |
+| src/components/teacher/LessonPreflightModal.jsx | +1348,10 | c | aiAssist ON; districtLaterScreens.test.mjs | "Build notes with MathMaster AI" drawn only if AI_BUILD_OFFERED |
+| src/components/teacher/LessonPreflightModal.jsx | +1605,11 | c | aiAssist ON; districtLaterScreens.test.mjs | Honors-depth AI button drawn only if AI_BUILD_OFFERED |
+| src/components/teacher/LessonPreflightModal.jsx | +1924 | c | lmsSync ON; districtLmsGate.test.mjs | opens `{hasLms && (` around Classroom posts fieldset |
+| src/components/teacher/LessonPreflightModal.jsx | +1933 | c | lmsSync ON; districtLmsGate.test.mjs | closes it |
+| src/components/teacher/LessonPreflightModal.jsx | +2047,5 | c | aiAssist ON; districtLaterScreens.test.mjs | "Repair with MathMaster AI" drawn only if AI_REPAIR_OFFERED |
+| src/components/teacher/LessonPreflightModal.jsx | +2120 | d | A11Y (headingLevel test, line ~277), newAssignmentRulesPreflight.test.mjs; commit 1e6600cb (screenshots identical) | ClassworkExampleCoveragePanel headingLevel 4/5 -> 3/4 |
+| src/components/teacher/LessonPreflightModal.jsx | +2127 | d | same | NewAssignmentRulesPanel headingLevel 4/5 -> 3/4 |
+| src/components/teacher/LessonPreflightModal.jsx | +2626,2 | a | decision 6; accessibleDialog.test.mjs | Dialog onClose=onReviewEscape, closeOnEscape={!busy} |
+| src/components/teacher/LessonPreflightModal.jsx | +2644,4 | d | A11Y (heading levels) | dialog title aria-level=2 |
+| src/components/teacher/LessonPreflightModal.jsx | +2703 | d | A11Y (heading levels) | step heading aria-level=3 |
+| functions/shared/districtProfile.mjs | +68,2 | c | districtProfile.test.mjs, districtProfileFile.test.mjs (current district sets shortName 'DeSoto') | platform default shortName '' |
+| functions/shared/districtProfile.mjs | +80,10 | a | decision 8; districtProfile.test.mjs, districtWithoutTeamsWalkthrough.test.mjs; current district names frontline-teams (gradeExportDistrict.test.mjs "byte for byte") | new-district default gradebook adapter none -> csv-export |
+| functions/shared/districtProfile.mjs | +91,2 | c | districtProfile.test.mjs, gradeExportDistrict.test.mjs | default gradebook.name '' |
+| functions/shared/districtProfile.mjs | +106,12 | c | districtSettings.test.mjs (periodName 'period', termName), familyOutreach.test.mjs ("the gradebook"), disciplineFormBatch.test.mjs (current district's form = profile) | defaults termName, periodName, familyGradebookName, disciplineForm null |
+| functions/shared/districtProfile.mjs | +132 | c | districtProfile.test.mjs | shortName allowed as top-level key |
+| functions/shared/districtProfile.mjs | +171,48 | c | disciplineTracker.test.mjs | DISCIPLINE_FORM_FIELDS + disciplineFormProblems validator |
+| functions/shared/districtProfile.mjs | +238 | c | districtProfile.test.mjs | validates shortName |
+| functions/shared/districtProfile.mjs | +268 | c | districtProfile.test.mjs | validates gradebook.name |
+| functions/shared/districtProfile.mjs | +270 | c | districtProfile.test.mjs | gradebook.name must be empty with adapter none |
+| functions/shared/districtProfile.mjs | +286,6 | c | districtProfile.test.mjs, disciplineTracker.test.mjs | validates termName, periodName, familyGradebookName, disciplineForm |
+| functions/shared/districtProfile.mjs | +300,2 | c | districtProfile.test.mjs | a form requires disciplineTracker on |
+| functions/parentNoticeFunctions.js | +34 | c | FG | imports requireDistrictFeature |
+| functions/parentNoticeFunctions.js | +78 | c | failureNotices ON; FG | prepareTeamsNotices gate |
+| functions/parentNoticeFunctions.js | +95 | c | failureNotices ON; FG | saveTeamsNoticeDefault gate |
+| functions/parentNoticeFunctions.js | +115 | c | failureNotices ON; FG | queueTeamsNotices gate |
+| functions/parentNoticeFunctions.js | +143 | c | failureNotices ON; FG | listTeamsNotices gate |
+| functions/parentNoticeFunctions.js | +153 | c | failureNotices ON; FG | resolveTeamsNotice gate |
+| functions/parentNoticeFunctions.js | +184 | c | failureNotices ON; FG | teamsNoticeOutbox gate |
+| functions/parentNoticeFunctions.js | +237 | c | failureNotices ON; FG | setTeamsNoticeSwitch gate |
+| src/AssignmentLibraryBase.jsx | +3 | a | decision 6; accessibleDialog.test.mjs | imports useEscapeThatAsks |
+| src/AssignmentLibraryBase.jsx | +82 | a | decision 39 (commit d79bcbc6); A11Y ("the folder tree's expand button") | folder expand button minHeight 24 |
+| src/AssignmentLibraryBase.jsx | +91 | a | decision 39; A11Y ("the folder tree's folder button") | folder button minHeight 24 |
+| src/AssignmentLibraryBase.jsx | +212,5 | a | decision 6; accessibleDialog.test.mjs | folderTyped + onFolderEscape |
+| src/AssignmentLibraryBase.jsx | +292 | d | A11Y (FIXED_FIELD_SCREENS lists AssignmentLibraryBase.jsx); commit caaab826 | search field aria-label (invisible) |
+| src/AssignmentLibraryBase.jsx | +459 | a | decision 6; accessibleDialog.test.mjs | folder dialog closes on Escape (asks first) |
+| src/app/teacher/workspaceAssignmentActions.js | +25 | c | lmsSync ON; districtLmsGate.test.mjs | imports districtScreenOn |
+| src/app/teacher/workspaceAssignmentActions.js | +48,3 | c | districtLmsGate.test.mjs (districtScreenOn('teacher.classroom') true for current district) | DISTRICT_HAS_LMS constant |
+| src/app/teacher/workspaceAssignmentActions.js | +632,2 | c | districtLmsGate.test.mjs | auto-publish after create skipped only without LMS |
+| src/app/teacher/workspaceAssignmentActions.js | +898 | c | districtLmsGate.test.mjs | auto-publish after update gated |
+| src/app/teacher/workspaceAssignmentActions.js | +1504 | c | districtLmsGate.test.mjs | auto-publish after save gated |
+| functions/lib/familyMessageOutbox.js | +35 | b | readDistrictSettings/dualWriteDistrictSettings OFF; S3 | imports shared-settings accessor |
+| functions/lib/familyMessageOutbox.js | +65,2 | b | S3 | removes settingsRef (comment) |
+| functions/lib/familyMessageOutbox.js | +82 | b | S3 ("familyMessageOutbox.js get familyMessaging") | read via getSharedSetting |
+| functions/lib/familyMessageOutbox.js | +89 | b | S3 ("set familyMessaging merge") | write via setSharedSetting |
+| functions/lib/familyMessageOutbox.js | +373 | b | S3 ("txGet familyMessaging") | transaction read via txGetSharedSetting |
+| functions/platformEntry.js | +18 | c | FG | imports requireDistrictFeature |
+| functions/platformEntry.js | +92,9 | c | lmsSync ON; FG ("publishing an assignment: a teacher in a district with no LMS is refused...") | refuseTeacherWithoutLms helper |
+| functions/platformEntry.js | +104 | c | lmsSync ON; FG | publishAssignmentToClassrooms gate |
+| functions/platformEntry.js | +130 | c | lmsSync ON; FG | forceRepublishAssignmentToClassrooms gate |
+| src/platform/supportEvidence/supportEvidenceStore.js | +56 | c | districtSettings.test.mjs ("supportEvidenceStore.js held this zone") | imports districtSetting |
+| src/platform/supportEvidence/supportEvidenceStore.js | -57 (removed) | c | districtSettings.test.mjs | drops SCHOOL_TIME_ZONE constant |
+| src/platform/supportEvidence/supportEvidenceStore.js | +155 | c | districtSettings.test.mjs (timeZone = 'America/Chicago', old constant) | todayKey uses districtSetting('timeZone') |
+| src/components/teacher/next/NewTeacherHome.jsx | +35 | c | newTeacherViewDistrict.test.mjs | imports districtSwitchOn |
+| src/components/teacher/next/NewTeacherHome.jsx | +42,2 | c | newTeacherViewDistrict.test.mjs | NO_CLASS_IDS constant |
+| src/components/teacher/next/NewTeacherHome.jsx | +105,2 | c | gradebookSync ON; newTeacherViewDistrict.test.mjs | Teams sync states asked only when gradebookSync on |
+| src/components/teacher/AdaptivePreview.jsx | +39 | d | A11Y (RepresentationAudit/AdaptivePreview heading test) | h4 aria-level=3 |
+| src/components/teacher/AdaptivePreview.jsx | +48 | d | A11Y | h4 aria-level=3 |
+| src/components/teacher/AdaptivePreview.jsx | +75 | d | A11Y (empty header scan); commit caaab826 | empty th gets visually hidden "Details" |
+| functions/rewardsFunctions.js | +433 | b | readDistrictSettings OFF; S3 (stores that reach the shared module directly) | imports sharedSettingsBound |
+| functions/rewardsFunctions.js | +436,5 | b | S3 | binds shared settings before loading rewardActionStore |
+| functions/rewardsFunctions.js | +524,5 | b | S3 | binds shared settings before loading latePassStore |
+| src/components/teacher/next/FamiliesContact.jsx | +19 | c | newTeacherViewDistrict.test.mjs | imports hasScreen |
+| src/components/teacher/next/FamiliesContact.jsx | +78 | c | failureNotices ON; newTeacherViewDistrict.test.mjs (hasScreen('parentContacts','failureNotices') true) | Failure notices link drawn only if screen on |
+| src/app/teacher/assignmentsTabView.jsx | +30,4 | c | lmsSync ON; districtLmsGate.test.mjs | imports districtScreenOn, DISTRICT_HAS_LMS |
+| src/app/teacher/assignmentsTabView.jsx | +280 | c | districtLmsGate.test.mjs ("the Classroom actions") | Classroom menu actions only with LMS |
+| functions/shared/rolePolicy.mjs | +116,3 | a | decision 44; rolePolicy.test.mjs | withdrawQuestionFromPathBank added to ADMIN_ONLY_OPERATIONS |
+| functions/shared/rolePolicy.mjs | +123,12 | c | rolePolicy.test.mjs, pathAdminCodebaseIsolation.test.mjs; list read at runtime only by authorizeAdminOperation, which no function calls; listed functions already required root admin | adds setFamilyMessagingMode, setTeamsNoticeSwitch and 4 path-admin callables to the list |
+| functions/entry.js | +182 | c | FG | imports requireDistrictFeature |
+| functions/entry.js | +204,2 | c | aiAssist ON; FG, districtLaterScreens.test.mjs | authorHonorsAssignmentWithGemini gate |
+| src/components/teacher/StudentProfileDrawer.jsx | +157,2 | d | A11Y ("a drawer's header is not read as a second banner") | header role="none" |
+| src/auth/AuthProvider.jsx | +53 | b | issueDistrictClaim OFF (districtTenancy.mjs:60); districtSettings.test.mjs (toSession: claim absent -> null); size approved by decision 41 | session gains district: claims.district or null |
+| src/PointMeaningBuilder.jsx | +85 | d | A11Y ("no screen gains a text field named only by its placeholder"); commit caaab826 | textarea aria-label (invisible) |
+| src/services/districtFeatureRefusal.js | +1,30 (added) | c | studentGradebookView ON; myTeamsGradesClient.test.mjs, FG | new helper: districtFeatureOff refusal -> "nothing to show" |
+| functions/shared/teamsGradebookProfile.mjs | +1,46 (added) | c | connectorCatalogVendorLoading.test.mjs (copies held equal to teamsSyncServer/teamsSyncEngine) | copies of TEAMS adapter id, modes, capabilities for the catalog |
+| functions/shared/rosterFile.mjs | +1,281 (added) | c | rosterFile.test.mjs; current district has no rostering connector (districtProfileData rostering: {}) | OneRoster / spreadsheet roster reader, pure |
+| functions/shared/gradeExportFile.mjs | +1,137 (added) | c | gradeExportDistrict.test.mjs ("the current district downloads byte for byte"), gradebookCsvExport.test.mjs | csv-export grade file writer (not used by the current district's frontline-teams) |
+| functions/shared/csvText.mjs | +1,97 (added) | c | csvText.test.mjs, gradebookCsvExport.test.mjs | CSV reader/writer for the two above |
+| functions/lib/districtRecords.js | +1,191 (added) | b | loaded by nothing; DISTRICT_RECORD_SWITCHES.refuseInactiveDistrict false; districtRecords.test.mjs ("OFF AND LOADED BY NOTHING") | server reader of district records |
+| functions/shared/liveChallengeClassPoints.mjs | (0 residual hunks) | - | - | nothing after stripping stamp/wrapper |
+| functions/lib/retroactiveAccommodation.js | (0 residual hunks) | - | - | nothing after stripping stamp/wrapper |
+| functions/lib/classRewardStore.js | (0 residual hunks) | - | - | nothing after stripping stamp/wrapper |
+
+Counts: a 16, b 14, c 78, d 14, e 0 (122 hunks).
