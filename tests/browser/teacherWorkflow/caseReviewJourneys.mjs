@@ -21,7 +21,7 @@
 //   C1  drawer → deep dive (code loads only now) → build: real assignments
 //       only, every tab renders, nothing scrolls sideways
 //   C2  Grades → Assignment → Question → Back → Back: place and scroll kept;
-//       Escape under the Response Inspector does nothing; Escape on top closes
+//       Escape on the Response Inspector closes only the inspector; Escape on top closes
 //       to the drawer
 //   C3  official gradebook: a synthetic CSV, one student kept, compared, a
 //       match confirmed, saved (only that student's rows), contribution
@@ -342,14 +342,23 @@ const journeys = {
     }
     await shot(page, 'question-detail');
 
-    // The Response Inspector opens above; Escape there leaves the case review alone.
-    await question.getByRole('button', { name: 'Open Response Inspector (latest attempt)' }).click();
+    // The Response Inspector opens above. Escape there closes the inspector (with nothing typed and no request
+    // in flight: the owner's accessibility decision of 2026-12-10) and leaves the case review alone.
+    const openInspector = question.getByRole('button', { name: 'Open Response Inspector (latest attempt)' });
+    await openInspector.click();
     const inspector = page.getByRole('dialog', { name: 'Student Response Inspector' });
     await inspector.waitFor({ timeout: 10000 });
+    // Its evidence has loaded: while it loads the inspector holds Escape off, and the press would test nothing.
+    await inspector.getByRole('heading', { name: 'Grading Actions' }).waitFor({ timeout: 10000 });
     await page.keyboard.press('Escape');
-    // Nothing may change: a case review or question that closes is given the 500 ms it always had to.
+    await settle(async () => await inspector.count() === 0);
+    expect('C2', await inspector.count() === 0, 'Escape on the Response Inspector closes the inspector');
+    // Nothing under it may change: a case review or question that closes is given the 500 ms it always had to.
     await settle(async () => !(await review.isVisible() && await question.isVisible()), 500);
-    expect('C2', await review.isVisible() && await question.isVisible(), 'Escape under the Response Inspector does not close the case review');
+    expect('C2', await review.isVisible() && await question.isVisible(), 'Escape on the Response Inspector does not close the case review under it');
+    // And by its own button.
+    await openInspector.click();
+    await inspector.waitFor({ timeout: 10000 });
     await inspector.getByRole('button', { name: 'Close' }).click();
     await settle(async () => await inspector.count() === 0 && await question.isVisible());
     expect('C2', await inspector.count() === 0 && await question.isVisible(), 'closing the inspector returns to the same question');

@@ -123,6 +123,13 @@ The lanes keep running without the lead: a watchdog session on another model ("L
 - **Who owns which files:** the connectors lane owns the backfill, the district-record writer (now with `--profile <file>` for a district the program does not list), the export and purge TOOL files and rehearsal steps 3a and 5a2 to 5a4. The rehearsal lane owns `districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `districtTenancy.mjs`, the stamp call sites and the DRAFT runbooks file. The export lane wraps handlers and re-pins tests; grading still waits for the lead's go. The audit lane owns `scripts/text-pinned-baseline.json` (it may only go down).
 - **The rules DRAFT** is a separate file (`firestore.rules.district-draft`) that nothing deploys.
 
+## Decided by the owner on 2026-12-11, after 12:00 UTC
+- **Graph number fixes** A (with the edge), B, C and the further phone fix for three question types: approved. The accessibility lane applies them; the phone fix is built with the same proof first.
+- **Pull request #777 is "Ready for review"** so the browser suites run; its description opens with "DO NOT MERGE without the owner". The lead watches its events.
+- **How people and AI agents reach a district** (`docs/plans/2026-12-11-staff-and-agent-entry-design.md`): all ten decisions accepted as written. Not built. The owner is switching on the database's data-access audit logs by hand. To add to `docs/commercial/owner-decisions.md` when the privacy lane's branch is next merged (the lead adds the rows; that request came with the limit that no other session be messaged for it).
+- **Kept by the lead, reported to the owner:** `storeLessonNotesPdf` checks the teacher before its input (found by the switches lane's ledger; the principle of decision 49).
+- **Found by the automated review on #777 and fixed:** the weekly Path to Classroom "sync now" took "three days ago" as the closed week; from Thursday that was the open week. Not reachable from the screens (the button only previews).
+
 ## The lanes (parallel work, each on its own branch, stacked on this one)
 `claude/lane-district-export-purge`, `claude/lane-connectors-rostering`, `claude/lane-accessibility`, `claude/lane-privacy-security-docs`, `claude/lane-district-switches`. Each has `docs/handoffs/lanes/<lane>.md` (status) and `<lane>-brief.md` on its branch. A first session builds each lane's skeleton and a successor on another model continues after the line `HANDOVER READY`. Items a successor marks "Needs the lead" are the lead's to answer. A scheduled check-in in the lead's chat reads the status files every three hours.
 
