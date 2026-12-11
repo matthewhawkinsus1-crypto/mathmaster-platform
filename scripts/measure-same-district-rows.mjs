@@ -12,6 +12,8 @@
  *   createSecureExamSession        can a teacher who does not teach the student set them a practice test, and what
  *                                  do the student, their teacher and the setter then see and do?
  *   withdrawQuestionFromPathBank   can any teacher deactivate a platform bank question, and for whom?
+ *   the shared bank, whole         what else can any teacher do to the platform's question bank: add, edit,
+ *                                  reactivate, refresh, rebuild (every callable that writes or reads it whole)?
  *
  *   npx firebase emulators:exec --only firestore,auth --project demo-callable-isolation \
  *     --config tests/integration/callableIsolation/firebase.json \
@@ -24,9 +26,13 @@ const { harness } = await import('../tests/integration/callableIsolation/callabl
 const { A, B } = await import('../tests/integration/callableIsolation/callableIsolationWorld.mjs');
 
 const { host } = harness;
+// A refusal of the root administrator's tools names the administrator's address: never printed (the report is pasted
+// into documents).
+const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(import.meta.url)('../functions/shared/rolePolicyIdentity.cjs');
+const redact = (text) => (typeof text === 'string' ? text.split(ROOT_ADMIN_EMAIL).join('<the root administrator>') : text);
 const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\//, '');
 const attempt = async (person, name, data) => {
-  try { return { outcome: 'accepted', answer: await person.call(name, data) }; } catch (error) { return { outcome: `refused: ${codeOf(error)}`, message: error?.message }; }
+  try { return { outcome: 'accepted', answer: await person.call(name, data) }; } catch (error) { return { outcome: `refused: ${codeOf(error)}`, message: redact(error?.message) }; }
 };
 const changed = (before, after) => {
   const { added, removed, changed: altered } = host.changesBetween(before, after);
@@ -124,6 +130,31 @@ try {
     aStudentStartsThatSkillAfter: startAfter.outcome,
     aStudentStartsThatSkillAfterMessage: startAfter.message ?? null,
   };
+
+  // 4. Everything else that writes the shared bank, or reads it whole, called by a teacher who teaches nothing.
+  const bankTouching = {
+    promoteQuestionToPathBank: { assignmentId: A.assignment, questionId: 'w1' },
+    seedPathQuestionBank: { items: [{ id: 'same-district-teacher-item', alignmentKeys: ['texas:A.2A'], active: true }] },
+    initializeStarterPathQuestionBank: {},
+    refreshBuiltInCoursePathBank: {},
+    refreshReleasedAsvabPathBank: {},
+    refreshReleasedCcmrPathBanks: {},
+    rebuildPathCoverage: { courses: ['algebra1'] },
+    diagnosePathSkill: { targetAlignmentKey: 'A.2A' },
+    getPathRuntimeStatus: {},
+  };
+  report.theSharedBankByAnyTeacher = {};
+  for (const [name, data] of Object.entries(bankTouching)) {
+    await fresh();
+    const bankBefore = await host.projectSnapshot();
+    const result = await attempt(otherTeacher, name, data);
+    const written = changed(bankBefore, await host.projectSnapshot());
+    report.theSharedBankByAnyTeacher[name] = {
+      outcome: result.outcome,
+      message: result.message ?? null,
+      wroteTheBankOrItsCoverage: [...written.added, ...written.changed, ...written.removed].filter((p) => /^(pathQuestionBank|pathCoverage|pathContentReleases)\//.test(p)).length,
+    };
+  }
 } finally {
   await host.shutdown();
 }
