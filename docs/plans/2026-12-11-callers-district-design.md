@@ -1,0 +1,110 @@
+# Which district is this request in? One answer for the server
+
+**Date:** 2026-12-11
+**Status:** design, options and a recommendation; nothing built. Written for the lead before any code. It comes from the two-district rehearsal (`2026-12-11-two-district-rehearsal.md`, gaps 4, 5, 6, 7 and 15).
+**Reads with:** the claims design and the server enforcement design (2026-12-10); `functions/shared/districtTenancy.mjs`; `functions/lib/districtStamp.js`, `districtRequest.js` and `districtRecords.js`.
+
+## Is the lead's reading right?
+
+The reading: the server answers "which district is this caller in?" from the one built-in profile, so every caller is the current district.
+
+**Right for three of the five gaps, and the root of a fourth. Gap 7 is a second problem.** Read in the code:
+
+- **One function answers, and its default is the current district.** `callerDistrictId(auth)` (`districtTenancy.mjs`) returns the sign-in label when there is one. With no label it returns `resolveDistrictProfile().id`, which is always the one current district. A label is accepted only if the district is in the list in the program's code (`districtProfileData.mjs`). Everything else asks this function: `districtStamper` (through `districtStampFor` in `districtStamp.js`), `requireDistrictFeature`, `familyOutreach` and the request wrapper `withCallerDistrict`.
+- **Most writes do not pass the caller at all.** 102 call sites pass `request.auth` to `districtStampFor`, and 92 call it with nothing: helpers inside callables (for example `reauthorizeStudentRecords` in `accountsFunctions.js`), triggers, jobs and the outboxes. Another 21 call `districtStamper()` with nothing, inside the shared stores (`latePassStore`, `rewardActionStore`, `studentAssignmentOverrideStore`, `liveChallengeClassPoints`, `rewardGrantStore`, `latePassBonus`). All of these stamp the current district whoever is calling. A district B teacher with a B label would still write district A records through any of them.
+- **Gap 15 (the PIN sign-in).** `studentSignIn` asks `districtStampFor(request.auth)` before anyone is signed in, so it gets the current district. It writes the alias and the credential with that stamp, and only then reads the student's own record through `signInClaimsFor` and refuses. The account's own record is the right source; it is read too late.
+- **Gap 6 (the administrator's tools).** `setTeacherAccess`, `saveClass` and `createStudentAccount` stamp with the administrator's own district. There is no way to say "this is for district B".
+- **Gap 5.** The list of districts the server knows is the code's list. A district with a record but no entry in the list is refused everywhere.
+- **Gap 4** is the record script reading the same list. It follows from gap 5.
+- **Gap 7 is different.** Even with the right request district, the stamp checks only the fields being written, not the record already stored, and a merge overwrites. One answer makes gap 7 easy to close (compare the stored district with the request's), but it does not close it alone.
+
+## Options
+
+| | A. Each writer works it out | B. One answer per request, carried with the request (**recommended**) | C. Stamp from the record being written |
+|---|---|---|---|
+| How | Every one of the ~215 stamp sites is given the right district by hand. | The request wrapper works out the district once, at the start of each request, and keeps it for the whole request. `districtStampFor()` and `districtStamper()` with no argument ask the request now running. | Each write copies the district of the record it touches or its parent. |
+| New records | Right if every site is right. | Right, from one place. | No answer for a new top-level record. |
+| Cost per request | Varies. | 0 reads with a label. 1 read (the account's own record, cached per sign-in for 60 s) without. | 1 read per write. |
+| Fails closed | Only site by site. | In one place. | No. |
+
+**Recommendation: B.** The request wrapper (`districtRequest.js`) already exists and is applied to 116 callables. Its storage (`AsyncLocalStorage` in `districtGuard.js`) already answers "the request now running". Triggers and jobs already have `withRecordDistrict` and `withEachDistrict`. B moves the one decision there and makes everything else ask.
+
+## The one answer
+
+`requestDistrict()`: the district of the request now running, decided once by the wrapper.
+
+1. **A callable with a sign-in label**: the label, if the district is known and active.
+2. **A callable signed in with no label**: the account's own record. For a teacher, `teacherDirectory/{email}`. For a student, `grades/{studentId}`. This is the same rule `accountDistrictId` already applies at sign-in.
+3. **A callable before sign-in** (`studentSignIn`, `getAssignmentByLaunchId`): whatever the request names, through its own record. For `studentSignIn`, the roster record of the student ID typed, read **before** any write. This closes gap 15.
+4. **A trigger**: the record's district (`withRecordDistrict`, as built). **A job**: the district it is running for (`withEachDistrict`).
+5. **Staff acting for another district** (gap 6, the owner's decision 40): only through an explicit, audited "entered district" on the request, checked against the district records.
+6. **No answer**: the current district while it is the only district (today's behaviour). Once the switch for "no default" is on, **refused**, never guessed.
+
+"Known" (gap 5) becomes: in the code's list, **or** listed by `listActiveDistrictIds()` from the records (one query, cached 60 s per instance).
+
+## What each gap becomes
+
+| Gap | Under B | Rehearsal step that turns from gap to pass |
+|---|---|---|
+| 5 | A district with an active record is known, and its label is accepted. | 3d: B's teacher and student sign in, and their labels say B. 4a: `resolveSignedInRole` accepts B's session. |
+| 4 | The record script takes the district's settings from a file, or from its record. Small, separate. | 3a: the script writes B's record. |
+| 15 | The PIN sign-in decides from the roster record before writing. | 3d: B's refused PIN sign-in writes nothing. Once B is known, it signs in and its alias says B. |
+| 6 | The administrator's three tools take an entered district; the stamp uses it. | 3c: the teacher, class and student land in B. |
+| 7 | The stamp, given the stored record, refuses when its district differs from the request's. Each merge writer passes the snapshot it has already read. | 3e: B's sign-in leaves the staff record at B, or is refused. |
+| the 113 stamp sites with no caller | Ask `requestDistrict()`. | A new rehearsal step: a B teacher's write through a shared store (a Late Pass) is stamped B. |
+
+## Cost
+
+- With a label: no read.
+- Without one: one read of the account's own record, cached per sign-in for 60 s.
+- The known-districts list: one query per instance per minute.
+- Once everyone carries a label (runbook C done, and the count from runbook E at zero), the read never happens.
+
+## Switches: byte for byte today until each is turned on
+
+Each switch goes in `DISTRICT_TENANCY` and is off as shipped. Off, every answer is exactly what it is now: the label if known, otherwise the current district.
+
+1. `knownDistrictsFromRecords`: gap 5, the list from records.
+2. `requestDistrictFromAccount`: rules 2 and 3, the account's own record when there is no label, and the PIN sign-in deciding before writing.
+3. `staffEnteredDistrict`: rule 5, the administrator's entered district.
+4. `claimRequired` (exists): rule 6, no default.
+
+Gap 7's stored-record check needs no switch. With one district it can never refuse.
+
+**Tests that hold "off is today":** each switch off, `requestDistrict()` equals `callerDistrictId(auth)` for every kind of caller, and the stamp sites give the same records. The 18-mutation rehearsal already pins today's answers.
+
+## Order, against the draft runbooks A to H
+
+1. Build all of it with every switch off, and the stamp sites asking `requestDistrict()`. Nothing changes.
+2. After runbooks A (backfill) and C (pass over accounts), and with the count of runbook E running: turn on `requestDistrictFromAccount`. Every account then has a labelled or stamped record, so the answer is the same district, read differently.
+3. Before runbook G (adding a district): turn on `knownDistrictsFromRecords` and `staffEnteredDistrict`, and close gap 7.
+4. Before G writes the second district's record: turn on `claimRequired`, once runbook E's count has been zero for a school day.
+5. Runbook F (rules and enforcement) reads the same `requestDistrict()`.
+
+## Rule 5, staff entering another district: options only (the lead, 2026-12-11: build nothing yet)
+
+Its shape depends on the owner's decision on staff access (decision 40: only through a deliberate, audited path; `approvalRequired` or `audited` on each district's record).
+
+| | a. A district chosen per request | b. A session entered for a time | c. A separate staff account per district |
+|---|---|---|---|
+| How | The administrator's tools take `enteredDistrict` on each call. The wrapper checks it against the active records, writes one audit line in that district, and the request is in that district. | A server call "enter district X for N minutes" writes an entry record (and, in `approvalRequired` mode, waits for the district admin's yes). The wrapper reads it once per request, and the request is in X until it ends. | Staff sign in with an account labelled for one district. |
+| Audit | One line per call. | One line per entry, plus the guard's counts per request. | The account itself. |
+| `approvalRequired` | Hard: an approval per call. | Natural: the approval is for the entry. | Natural: the district creates the account. |
+| Cost | No read (the record list is cached). | One read per request, cached. | None. |
+| Browser | Every administrator screen sends the district. | One "enter" screen. | A second sign-in. |
+
+**Leaning: b.** It fits both modes of decision 40, keeps one audit record per visit, and the screens change in one place. It is not built until the owner decides staff access.
+
+## Piece 1, built (2026-12-11)
+
+- `requestDistrict(auth)` and `decideRequestDistrict` live in `districtTenancy.mjs`, with the switches `requestDistrictFromAccount` and `knownDistrictsFromRecords`, both off. `staffEnteredDistrict` is not declared: per the lead, nothing is built for rule 5.
+- Every wrapper loads the tenancy module and tells it where the request is kept. `withCallerDistrict` makes the one decision, reading the caller's own record only when the switch is on and the sign-in has no label, kept for a minute per sign-in.
+- Off, every answer is `callerDistrictId(auth)`, for the nine callers of the wrapped-function proofs, a PIN student, a trigger and a job, inside each wrapper and outside, with no read (`tests/platform/districtRequestDistrict.test.mjs`).
+- Outside a wrapped request, with `claimRequired` on, the answer is **refused**. `tests/platform/districtRequestCoverage.test.mjs` prints how many functions are not yet wrapped (138 at this commit) and fails if `claimRequired` is on while any is left.
+- The context was checked against the real database library (`tests/integration/districtGuard/requestDistrictContext.test.mjs`). It survives awaits, a transaction's every attempt including a retried one, batched writes, Promise.all, setTimeout, setImmediate, BulkWriter callbacks, an event listener and a nested wrapped call, with two requests at once.
+- Where it is lost: work started before the request (a timer set outside any request) runs as no request, with today's answer. No callable is known to do that; the stamp sites will be checked for it in piece 2.
+- One thing to watch from piece 2 on: the request is registered in the tenancy module when a wrapper first loads it, which every wrapper now does before its handler runs.
+
+## Open for the owner
+
+Who the platform administrator is, and the shape of the audited "entered district" (decision 40).

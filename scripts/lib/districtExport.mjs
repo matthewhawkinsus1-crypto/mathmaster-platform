@@ -228,7 +228,12 @@ export const planDistrictExport = ({ district, assumeSingleDistrict = false, inv
       throw new Error(`The inventory gives "${name}" the scope "${scope}", which the export does not know.`);
     }
   });
-  read.push({ collection: DISTRICT_RECORDS_COLLECTION, scope: TENANCY_SCOPES.DISTRICT_RECORD, documents: [district], subcollections: [`${DISTRICT_RECORDS_COLLECTION}/${DISTRICT_SETTINGS_SUBCOLLECTION}`] });
+  // What sits under the district's record: every place the inventory gives as the district's own record under it
+  // (its policy settings, its own copies of the platform's status documents).
+  const recordPlaces = Object.keys(inventory.collections)
+    .filter((path) => path.startsWith(`${DISTRICT_RECORDS_COLLECTION}/`) && inventory.collections[path] === TENANCY_SCOPES.DISTRICT_RECORD)
+    .sort(byCodePoint);
+  read.push({ collection: DISTRICT_RECORDS_COLLECTION, scope: TENANCY_SCOPES.DISTRICT_RECORD, documents: [district], subcollections: recordPlaces });
   return {
     district,
     ownership: assumeSingleDistrict ? OWNERSHIP_MODES.ASSUMED_SINGLE_DISTRICT : OWNERSHIP_MODES.STAMPED,

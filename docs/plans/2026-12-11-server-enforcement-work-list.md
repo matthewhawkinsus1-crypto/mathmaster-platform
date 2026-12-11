@@ -7,11 +7,34 @@
 Three rows need no second district: they let a teacher act beyond their own students now. Measured in the emulators (`scripts/measure-same-district-rows.mjs`, on the baseline's world) as two teachers of the **same** district: district A's teacher of record of the student and the classes, and a second district A teacher who teaches none of them; and A's student. Measurements only: whether each is intended is the owner's to say.
 
 - **`listClasses`: yes, any teacher sees every class.** The second teacher was **accepted** and got the same answer the teacher of record gets: every class (3 here, another district's included), each with `classId`, `course`, `district`, `name`, `period`, `status`, `teacherOfRecord` — the class's name, period, course, status and **its teacher of record's email**. Nothing about students (no student's name, id or district id in the answer) and **no join code** (join codes are `listClassJoinCodes`, which lists only the caller's own classes).
-- **`createSecureExamSession`: yes, a teacher who does not teach the student can set them a practice test.** The second teacher was **accepted** for A's student (a TSIA2 practice test, one question). It writes one `examSessions` record. Then:
+- **`createSecureExamSession`: yes, a teacher who does not teach the student could set them a practice test. CLOSED (the owner approved, 2026-12-11):** only the student's own staff now may, as the next commit after this document's first measured it; the row is now `onlyAdministrator` (the administrator, not yet held to its own district). What was measured before the change: The second teacher was **accepted** for A's student (a TSIA2 practice test, one question). It writes one `examSessions` record. Then:
   - **the student sees it** in their list of practice tests (`listStudentSecureExamSessions`), as an ordinary TSIA2 practice test: the list does not say who set it;
   - the student can start it and answer it (accepted; accepted); answering writes the submission and **an evidence event on the student's own record** (`grades/{student}/evidenceEvents`); the roster row itself is unchanged;
   - **the student's teacher sees it** in proctoring (`listProctorExamSessions`) and **can proctor it** (lock: accepted); **so can the teacher who set it** (it sees it in proctoring, and lock: accepted), though it teaches the student nothing.
-- **`withdrawQuestionFromPathBank`: yes, any teacher can deactivate a platform bank question for everyone.** The second teacher was **accepted** withdrawing an Algebra I A.2A question: the bank document became `active: false` with `withdrawnAt`, and the bank's coverage was rebuilt for every course (`pathCoverage/algebra1`, `pathCoverage/algebra2`, `pathCoverage/grade6`, `pathCoverage/grade7`, `pathCoverage/grade8`). There is one bank for every district. **The skill closed for every student:** before, A's student started an A.2A session (accepted); after, refused: failed-precondition: "A.2A has 4 of the 5 practice question families a session needs, so it is not open to students yet."
+- **`withdrawQuestionFromPathBank`: yes, any teacher could deactivate a platform bank question for everyone. CLOSED (the owner approved, 2026-12-11):** now the root administrator's (`ADMIN_ONLY_OPERATIONS`), refused with a sentence naming the skill and the count when it would leave a skill short unless confirmed on purpose, and audited. What was measured before the change: The second teacher was **accepted** withdrawing an Algebra I A.2A question: the bank document became `active: false` with `withdrawnAt`, and the bank's coverage was rebuilt for every course (`pathCoverage/algebra1`, `pathCoverage/algebra2`, `pathCoverage/grade6`, `pathCoverage/grade7`, `pathCoverage/grade8`). There is one bank for every district. **The skill closed for every student:** before, A's student started an A.2A session (accepted); after, refused: failed-precondition: "A.2A has 4 of the 5 practice question families a session needs, so it is not open to students yet."
+
+- **`withdrawQuestionFromPathBank` was the only change to the shared bank open to any teacher** (now closed, above). Measured the same way before the change, a teacher who teaches nothing calling every other callable that writes the bank or reads it whole: `seedPathQuestionBank` (adds or edits questions, and so reactivates one), `initializeStarterPathQuestionBank`, `refreshBuiltInCoursePathBank`, `refreshReleasedAsvabPathBank`, `refreshReleasedCcmrPathBanks`, `rebuildPathCoverage`, `diagnosePathSkill` and `getPathRuntimeStatus` are each refused (permission-denied: the root administrator's only), and `promoteQuestionToPathBank` is retired (failed-precondition for everyone); none wrote the bank or its coverage. No other function writes `pathQuestionBank`. No screen calls `withdrawQuestionFromPathBank`.
+
+**`listClasses`: who calls it in the browser, and what a screen would lose.** The callable has **no caller** in `src/` or `extensions/` (`src/auth/authService.js:297` defines a wrapper nobody calls; the extensions' `listClasses` is a page bridge that lists the teacher's own classes). The teacher app reads every class **straight from Firestore** instead (`fetchClasses`, `src/App.jsx:1977`, at a teacher's sign-in), which the rules allow any signed-in person (`classes`: `allow read: if signedIn()`). So restricting the callable alone changes no screen; restricting what a teacher reads of other teachers' classes means that read (and the rules' `classes` read). Traced through every consumer of that class list, if teachers saw only their own classes:
+  - **would lose:** the assignment pre-flight's "Assign to MathMaster classes" list could no longer offer a colleague's class (`src/components/teacher/LessonPreflightModal.jsx:507`); **editing an assignment that already targets a colleague's class would fail** in `buildDestinationGroups` ("One or more selected MathMaster classes no longer exist or are archived", `src/assignmentDestinations.js:52-63`, from `src/app/teacher/workspaceAssignmentActions.js`) and needs a code change before any restriction ships; the Assignment Hub's list of an assignment's classes would leave out a colleague's class (`src/components/teacher/AssignmentHub.jsx:322`); the Classroom mapping picker could no longer map a Google course to a colleague's class (`src/ClassroomManagerV2.jsx:702`);
+  - **would lose only empty entries** (classes with none of the teacher's students): the top bar, rail and context-bar class choosers, the Gradebook, Pacing, Weekly Path, Attendance History and Action Center class lists, and Home's "today's classes"; that also stops a `classes[0]` default from landing on a colleague's class (`src/app/teacher/useTeacherLearningPaths.js:70`), and makes the feedback-release hold correct: today it counts a colleague's class as checked though the teacher has none of its students (`src/app/teacher/feedbackReleaseHold.js:112`);
+  - **unaffected:** the roster, profile and reports, Live Challenge, the TEKS dashboard, To Review, families, the student page, Grade Transfer, Discipline, the Test Cycle audience, the TEAMS bridges (all already filter to the teacher's own classes or students); Admin Classes and Sign-in Access (they load classes through `listSignInAccess`); students (they read one class, their own).
+  - **The root administrator** uses every class inside the teacher workspace (moving a student between classes, Grade Transfer, Discipline, the Test Cycle audience), so a restriction must leave the administrator its own path (question 40: one district at a time).
+
+## What can be built now behind switches that are off
+
+Nothing below changes behaviour while its switch is off, and each can be tested now with the switches stood in (`functions/shared/districtTenancy.mjs`, `standInDistrictTenancyForTest`), as the rules draft is tested with its own switch on.
+
+**Kind (1), the request wrapper (111 rows).**
+- **A declaration per callable** of the request field that names a district's record and the record's collection (the middle column below), beside the wrapper's list of wrapped functions (`tests/platform/districtRequestCoverage.test.mjs`), with a platform test that every kind-(1) row of this table is declared and nothing else. Pure data: no behaviour.
+- **The check inside the wrapper**, behind a new switch in `DISTRICT_TENANCY` (off as shipped): read the declared record once, compare its `district` with the caller's, refuse with `permission-denied` when they differ. Off: the wrapper reads nothing and refuses nothing, exactly as today (`functions/lib/districtRequest.js`, "IT NEVER REFUSES ANYONE"). A counting mode (switch on, refusing off) can report mismatches without refusing, once records are stamped.
+- **The proof**, before any switch is on: the callable isolation baseline run with the switches stood in (stamping, district claims and the check on), as an "enforced" table beside today's, like the rules' enforced matrix: every district B cell of a kind-(1) row refused, every district A control unchanged. One thing to build first: a sign-in naming district B needs a district profile for it in the harness, since a claim with no profile is refused at every stamping write (the finding of this baseline's first module).
+- **Order:** this needs records stamped (backfill) and sign-ins carrying their district before its switch can go on; the declarations, the check and the proof do not.
+
+**Kind (3), a query that asks by district (3 rows).**
+- `listClasses`, `listClassJoinCodes`, `listSignInAccess`: add `district == <the caller's>` to the query when the switch is on, off unchanged. `listClasses` and `listClassJoinCodes` query on no other field, so no new index; `listSignInAccess` adds the equality to its own (an index check in `firestore.indexes.json` first).
+- **The browser's own read of every class** (`fetchClasses`, above) is the same work on the browser's side: it must ask by district before the rules' district check is on (the rules draft's item 10); it can be written now and run with the district absent from the query until the switch is on.
+- Proved the same way: the enforced table, the three listings returning nothing of district A's to district B.
 
 ## What closes each row
 
@@ -24,19 +47,19 @@ For every driven callable that is not refused to all three district B people (13
 
 | Class | (1) wrapper | (2) guard | (3) query by district | (4) open by design | Rows |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| crossDistrictByNonAdmin | 4 | 0 | 1 | 2 | 7 |
+| crossDistrictByNonAdmin | 3 | 0 | 1 | 2 | 6 |
 | nonAdminAnswerDependsOnA | 5 | 0 | 0 | 0 | 5 |
-| onlyAdministrator | 98 | 12 | 2 | 0 | 112 |
+| onlyAdministrator | 99 | 12 | 2 | 0 | 113 |
 | acceptedNothingOfA | 4 | 2 | 0 | 0 | 6 |
 | **Total** | **111** | **14** | **3** | **2** | **130** |
 
-**The 112 `onlyAdministrator` rows.** The owner decided on 2026-12-10 (question 40, verbatim "yes to question 40 too"): once the district checks are on, the platform administrator is held to the district on its own sign-in like anyone else, and staff reach another district only through a deliberate, audited server path (`docs/plans/2026-12-10-roles-and-staff-access-design.md`, priorities item 17). So each of these closes by (1), (2) or (3) exactly as any other caller's request would; **none needs an exception of its own**, and none is listed as one. So each of these closes by (1), (2) or (3) as any other caller's would; **none needs an exception of its own**, and none is listed as one.
+**The 113 `onlyAdministrator` rows.** The owner decided on 2026-12-10 (question 40, verbatim "yes to question 40 too"): once the district checks are on, the platform administrator is held to the district on its own sign-in like anyone else, and staff reach another district only through a deliberate, audited server path (`docs/plans/2026-12-10-roles-and-staff-access-design.md`, priorities item 17). So each of these closes by (1), (2) or (3) exactly as any other caller's request would; **none needs an exception of its own**, and none is listed as one. So each of these closes by (1), (2) or (3) as any other caller's would; **none needs an exception of its own**, and none is listed as one.
 
 **The `acceptedNothingOfA` rows** reach nothing of district A's today (the caller's own Google course mapping, a heartbeat written only where the caller has a seat, the caller's own settings, the caller's own notices, a student with nothing linked to unlink); they are listed so the guard keeps it so.
 
 **Not in this list:** the 42 rows refused to all three (each function's own check already refuses district B; the guard is the second net), the 63 that take no district record id, and the 7 not yet driven (`callableIsolation.expected.json`, "notYetDriven", each with why).
 
-### crossDistrictByNonAdmin (7)
+### crossDistrictByNonAdmin (6)
 
 | Function | Module | The record whose district must be the caller's (the id it takes → its collection) | Closes by |
 | --- | --- | --- | --- |
@@ -46,7 +69,6 @@ For every driven callable that is not refused to all three district B people (13
 | `getAssignmentByLaunchId` | `classroomFunctions.js` | `assignmentId` → assignments | (4) open by design — a Classroom launch link: answers anyone, signed in or not, with an assignment's title and due date |
 | `publishAssignmentToClassrooms` | `classroomFunctions.js` | `assignmentId` → assignments; `courseIds` → classroomCourseMappings | (1) the request wrapper |
 | `repairClassroomAssignmentPublications` | `classroomFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
-| `createSecureExamSession` | `testCycleFunctions.js` | `studentId` → grades | (1) the request wrapper |
 
 ### nonAdminAnswerDependsOnA (5)
 
@@ -58,7 +80,7 @@ For every driven callable that is not refused to all three district B people (13
 | `checkLatePassUse` | `rewardsFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
 | `checkPracticePassUse` | `rewardsFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
 
-### onlyAdministrator (112)
+### onlyAdministrator (113)
 
 | Function | Module | The record whose district must be the caller's (the id it takes → its collection) | Closes by |
 | --- | --- | --- | --- |
@@ -160,6 +182,7 @@ For every driven callable that is not refused to all three district B people (13
 | `adjustTestCycleGrade` | `testCycleFunctions.js` | `assignmentId` → assignments; `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `assignTestCycleSessions` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `attachTestCycleContract` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |
+| `createSecureExamSession` | `testCycleFunctions.js` | `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `getTeacherTestCyclePlans` | `testCycleFunctions.js` | `assignmentId` → assignments; `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `getTestCycleOperation` | `testCycleFunctions.js` | `assignmentId` → assignments; `operationId` → testCycleOperations | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `listTeacherTestCycleRecords` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |

@@ -154,7 +154,7 @@ test('every root-admin callable in the server is declared administrative', async
   assert.ok(callables.length >= 200, `expected the server's callables to be found, saw ${callables.length}`);
   const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(functionsDeclaration(name))));
 
-  assert.ok(guarded.length >= 31, `expected the admin callables to be found, saw ${guarded.length}`);
+  assert.ok(guarded.length >= 32, `expected the admin callables to be found, saw ${guarded.length}`);
   guarded.forEach((name) => {
     assert.ok(
       ADMIN_ONLY_OPERATIONS.includes(name),

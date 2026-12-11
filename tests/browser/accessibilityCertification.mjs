@@ -70,7 +70,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { auditAccessibility, AXE_VERSION, settleForAudit } from './accessibilityAudit.mjs';
 import {
-  buildBaseline, compare, describeFailures, mergeNormalized, ratchetFailed, readBaselineCounts, WCAG_TAGS,
+  buildBaseline, compare, describeFailures, mergeNormalized, normalizeViolations, ratchetFailed, readBaselineCounts, WCAG_TAGS,
 } from '../../scripts/lib/accessibilityRatchet.mjs';
 import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
@@ -415,6 +415,42 @@ export const newScreenContext = (browser, screen, options) => (screen.schoolCloc
 export const STUBBED_PROBE = '/src/components/student/TestCycleCard.jsx';
 export const servesStubbedServices = (moduleSource) => /from\s*["'][^"']*\/tests\/browser\/emulator\/testCycleServiceStub\.js["']/.test(String(moduleSource || ''));
 
+// The page wider than the screen (WCAG 1.4.10), counted as one node: the element reaching furthest right that nothing
+// clips, its selector and markup in the report. RUNS IN THE PAGE.
+export const PAGE_WIDER_RULE = 'mm-page-wider-than-screen';
+export const pageWiderThanScreen = () => {
+  const root = document.scrollingElement || document.documentElement;
+  const screen = root.clientWidth;
+  const width = root.scrollWidth;
+  if (width <= screen + 1) return null;
+  // A box that clips sideways (overflow-x other than visible) holds what it contains in flow; an absolutely placed
+  // element only when that box is, or holds, the ancestor that places it (its offsetParent).
+  const clipped = (el) => {
+    const placed = getComputedStyle(el).position;
+    if (placed === 'fixed') return true;
+    for (let node = el.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      if (getComputedStyle(node).overflowX === 'visible') continue;
+      if (placed !== 'absolute' || node === el.offsetParent || node.contains(el.offsetParent)) return true;
+    }
+    return false;
+  };
+  const selector = (el) => {
+    const parts = [];
+    for (let node = el; node && node !== document.body && parts.length < 4; node = node.parentElement) {
+      const cls = String(node.className?.baseVal ?? node.className ?? '').trim().split(/\s+/).filter(Boolean)[0];
+      parts.unshift(`${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : cls ? `.${cls}` : ''}`);
+    }
+    return parts.join(' > ');
+  };
+  const culprits = [...document.body.querySelectorAll('*')]
+    .map((el) => ({ el, right: el.getBoundingClientRect().right + root.scrollLeft }))
+    .filter(({ el, right }) => right > screen + 1 && !clipped(el))
+    .sort((a, b) => b.right - a.right)
+    .slice(0, 3)
+    .map(({ el, right }) => ({ selector: selector(el), right: Math.round(right), html: el.outerHTML.slice(0, 200) }));
+  return { width, screen, culprits: culprits.length ? culprits : [{ selector: 'html', right: width, html: '' }] };
+};
+
 const auditOriginIsStubbed = async (origin) => {
   try {
     const response = await fetch(`${origin}${STUBBED_PROBE}`);
@@ -532,6 +568,14 @@ const main = async () => {
         }
         const scope = sceneScope(screen, scene);
         const axe = await auditAccessibility(page, { name: label, viewport: viewport.id, include: scope.include, exclude: scope.exclude });
+        // WCAG 1.4.10: the page itself never scrolls sideways (a wide table scrolls in its own box). On 2026-12-11 a
+        // screen-reader-only header name, placed by the page and not by its table, made two teacher screens 608 and
+        // 602px wide on a 390px phone; nothing here measured it. Measured before the Tab walk moves anything.
+        const wide = await page.evaluate(pageWiderThanScreen);
+        const sideways = wide ? normalizeViolations({ screen: label, viewport: viewport.id, violations: [{
+          id: PAGE_WIDER_RULE, impact: 'serious', help: `The page is ${wide.width}px wide in a ${wide.screen}px screen: it scrolls sideways`,
+          nodes: wide.culprits.slice(0, 1).map((culprit) => ({ target: [culprit.selector], html: culprit.html, failureSummary: `reaches ${culprit.right}px` })),
+        }] }) : null;
         // The picture is of the scene as it opened: the Tab walk below moves focus and scroll.
         await page.screenshot({ path: path.join(artifacts, `${label.replace(/\//g, '--')}-${viewport.id}.png`) }).catch(() => {});
         // A teacher screen is also walked by Tab, and what the walk finds counts into the
@@ -546,7 +590,8 @@ const main = async () => {
             break;
           }
         }
-        const audit = keyboard ? { ...axe, ...mergeNormalized(axe, keyboard) } : axe;
+        const walked = keyboard ? { ...axe, ...mergeNormalized(axe, keyboard) } : axe;
+        const audit = sideways ? { ...walked, ...mergeNormalized(walked, sideways) } : walked;
         const verdict = compare(baselineCounts, audit.counts, { scope: (key) => key.screen === label && key.viewport === viewport.id });
         if (!WRITE && ratchetFailed(verdict)) await screenshotKeepingTouch(page, { path: shot, fullPage: true }).catch(() => {});
         results.push({ screen: screen.id, scene: scene.id, label, viewport: viewport.id, counts: audit.counts, details: audit.details, needsReview: audit.needsReview, keyboard: keyboard?.summary || null });

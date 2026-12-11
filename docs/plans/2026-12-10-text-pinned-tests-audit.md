@@ -204,7 +204,7 @@ It is not part of the required gate. It runs every test under `tests/` that may 
   - The last condition was added after the first run on `0e5034168`. That run flagged `sectionRecovery.test.mjs`, which searches `exports.syncSectionGradeToClassroom = ` as the first half of an `a || b`. The function is a `const`, so that half is meant to find nothing, wrapped or not.
 - **unmeasured**: a test that fails or leaves no record cannot be judged. It always fails the check and is never written into a baseline.
 
-**The baseline may only go down.** `scripts/text-pinned-baseline.json` holds 75 findings on this branch (spine `7192f48ed`, 14 wrapped): 74 cuts in `tests/platform` and 1 in `tests/tools` that start at a declaration and hold more than one. Some are by design: a cut from one function to a comment several helpers later. Each is a place where (d) would make the claim exact. There is no unmatched finding on the spine. A run here takes about 8 minutes with 4 processors. Two runs in a row gave the same 75.
+**The baseline may only go down.** `scripts/text-pinned-baseline.json` held 75 findings when it was written (spine `7192f48ed`, 14 wrapped): 74 cuts in `tests/platform` and 1 in `tests/tools` that start at a declaration and hold more than one. Some are by design: a cut from one function to a comment several helpers later. Each is a place where (d) would make the claim exact. There is no unmatched finding on the spine. A run here takes about 8 minutes with 4 processors. Two runs in a row gave the same 75.
 
 **What one tree cannot show.** A search that still finds something, but one fewer than before, looks the same as a sound one. rolePolicy's 28-instead-of-29 on the spine is this kind. The check does not see it; the audit's `compare` of two trees does, and so does a floor in the test itself (rolePolicy's 29). Keep such floors.
 
@@ -218,6 +218,111 @@ It is not part of the required gate. It runs every test under `tests/` that may 
 The test runs the command on them, with and without a baseline, and checks writing the baseline (allowed down, refused up, refused with a failing test). It also checks the strip on its own. In a scratch copy, 30 mutations each fail it: its rules, its filter, its baseline, the strip (comments, last argument, closing bracket, require), the instrument's declaration start and recorded search, and the command's use of the stripped text.
 
 **Run on the export head `0e5034168` against this baseline:** OK. 432 test files, 129 wrapped names, the same 75 findings, none added, none unmeasured (about 8 minutes). The 75 are the same here (14 wrapped, no strip) and there (125 wrapped, taken out by the helper), so none of them comes from wrapping more functions. They are cuts that run past their declaration in functions that are not wrapped, or that the strip has restored. That run is the release condition the lead named: `node scripts/check-text-pinned-tests.mjs --tree <the export lane's checkout>` from this branch, exit 0.
+
+## Release check on the export lane's `809d61545` (2026-12-11)
+
+This is the condition for the wrapped functions reaching the spine. The export lane reported every finding fixed: (d) applied to 55 cuts in 30 files, and rolePolicy reading each callable's own declaration. I checked it independently, in scratch copies of that commit.
+
+**Verdict: not clean.** The standing check exits 1 with two new findings. No guarded mutation passes behind them. One older blind spot (in the baseline, also on the spine) stands.
+
+| What | Where | Mutation | Result |
+| --- | --- | --- | --- |
+| New cut past its declaration | `weeklyPathOneCompletionTruth.test.mjs:99` cuts from `loadWeeklyPathClassWeek` to `runWeeklyPathClassroomSync`. The new `closedWeeklyPathWeekKey` now sits between them (2 declarations) | `completionFromPathSession` removed from the loader; the loader's own `status !== "completed"` added | both red |
+| New cut past its declaration | `weeklyPathClassroomWiring.test.mjs:16`, `blockAfter(…loadWeeklyPathClassWeek, 4600)` (3 declarations) | `weekDays` not from `weekKey`; absences not per class; `completedAt < weekEnd` removed | all red |
+| Older blind spot | `weeklyPathOneCompletionTruth.test.mjs:103` cuts `getMyWeeklyPathCompletions` up to `getTeacherWeeklyPathCompletions`, taking in `setMyCcmrPlan`, which also calls `requireStudent(request)` | `requireStudent(request)` in `getMyWeeklyPathCompletions` replaced by `requireTeacher(request)` | **passes** on the spine and on `809d61545` |
+
+The fix for all three: `functionsDeclaration('loadWeeklyPathClassWeek')` and `functionsDeclaration('getMyWeeklyPathCompletions')`.
+
+**Fixed on that head**, each shown by a mutation that turns a test red:
+- **rolePolicy.**
+  - `setFamilyMessagingMode` and `setTeamsNoticeSwitch` are listed. Unlisting any of the four names turns rolePolicy red.
+  - The floor is 31, plus 200 callables found.
+  - Removing `requireRootAdmin` turns rolePolicy alone red for `saveClass`, `setStudentClass`, `managePlatformHealthReporting`, `setTeamsNoticeSwitch` and `setFamilyMessagingMode`.
+- **latePassStore test 17**: red for `check: true` changed to `false`, for undo without `rewardTeacher`, and for `runLatePass` taking the student from `request.data`.
+- **sectionRecoveryPlatformFailure** (it now reads its file through `withoutDistrictWiring`): red for the hold status renamed and for the hold call removed.
+- **The table's 19 mutations**: all red.
+- **Eight new mutations in converted tests**, all red:
+  - `getMyPathSessionRecap` accepts an empty `sessionId`;
+  - `startMyMathPathSession` drops `!replacingOpenCheck`;
+  - `setStudentClass` and `setStudentAccountStatus` each erase Class Points at their last line;
+  - `listDisciplineIncidents` filters by the caller;
+  - the section trigger's hold call is renamed;
+  - the Gemini callable loses both `provider: 'gemini'`;
+  - the Gemini callable gets a `prompt: prompt` at its last line.
+
+**Nothing weaker from the conversion.** Every piece the two declaration helpers returned, in the 96 test files that call them (830 calls, 440 distinct), parses as exactly one whole statement. The one parse warning is `executableSource` stripping inside the Gemini prompt text, and that piece is still the full statement. Both helpers throw unless exactly one declaration matches. Compared place by place with the never-wrapped tree and with `0e5034168`, the only differences are:
+- whole-module searches gaining one declaration (new code);
+- `persistenceV3:489` (the import block);
+- the two cuts above.
+
+All 310 measured tests pass (3817).
+
+**Outside the condition:**
+- `assignmentIntegratedAiWiring` reads a fixed 7,000-character window over a 6,459-character function. It is sound today, but the window runs out if the function grows.
+- The four root-admin callables in `functions-path-admin` are not in `ADMIN_ONLY_OPERATIONS`, and no scan covers that codebase. They are not wrapped.
+
+## The second codebase: `functions-path-admin` (2026-12-11)
+
+`functions-path-admin` is deployed on its own. It has four callables: `getCoursePathReleaseStatusV2`, `publishCoursePathReleaseV2`, `resumeCoursePathReleaseV2` and `getCoursePathReleaseJobV2`. Each is gated by `authorization().requireRootAdmin(request)` (`lib/authorization.js`), which calls the shared `rolePolicy.authorizeRootAdmin`. None of the four is wrapped by the district request wrapper. None is in `ADMIN_ONLY_OPERATIONS`, and the rolePolicy scan reads only `functions/`. Measured at this branch, after the spine's `367455860`.
+
+### Which tests read it as text
+
+Measured, not read. A scratch preload logged every read of a file under `functions-path-admin/` that asked for text, leaving out reads by Node's own module loader (which reads source for `require`). It ran on every test that names the folder or imports a helper that walks it.
+
+| Test | Reads | What it does with the text |
+| --- | --- | --- |
+| `pathAdminCodebaseIsolation.test.mjs` | `index.js`, every `lib/*.js`, `package.json` | Its own requires only; the exported names; **the gate**: splits `index.js` at each `exports.` and looks for `authorization().requireRootAdmin(request)` anywhere in each piece; `authorization.js` calls `rolePolicy.authorizeRootAdmin` |
+| `attemptSignalsNeverGrade`, `districtFeatureGate`, `districtScope`, `districtSignInClaims`, `tenancyInventory` | `index.js` and every `lib/*.js`, through whole-tree walks (`helpers/serverCollections.mjs` and their own) | Patterns over each whole file (inventories, absence checks). Unaffected by how a function closes |
+| `functionsDeployProvenance.test.mjs` | `package-lock.json`, `deploy-provenance.json` | Data, not code |
+| `pathReleaseV2Artifact.test.mjs` | `release/coursePathReleaseV2.manifest.json`, `.gitignore` | Data, not code |
+
+`pathReleaseV2Job` and parts of the two tests above load the modules with `require` and test them by behaviour. That is not text.
+
+### Would a missing gate be caught?
+
+Each mutation ran against the existing suite: the 25 test files that name the folder, its callables or the helpers that walk it, plus rolePolicy (330 tests). The last column is a behaviour prototype written in scratch only, described below.
+
+| # | Mutation in `functions-path-admin` | Existing suite | Behaviour prototype |
+| --- | --- | --- | --- |
+| P1–P4 | Gate removed from each of the four callables | red (`pathAdminCodebaseIsolation`, the gate test) | red |
+| P5 | `getCoursePathReleaseStatusV2`: gate commented out | **passes** (the test reads the file with comments) | red |
+| P6 | `getCoursePathReleaseJobV2`: gate called but not awaited (`.catch(() => {})`) | **passes** (the pattern does not ask for `await`) | red |
+| P7 | `getCoursePathReleaseJobV2`: gate moved after the job and its chunks are read | **passes** (anywhere in the piece) | red |
+| P8 | `publishCoursePathReleaseV2`: gate removed, and a helper that calls it added after the callable, never used | **passes** (the helper is in the same piece of the split) | red |
+| P9 | `getCoursePathReleaseStatusV2`: reads the release status before the gate | **passes** | red |
+| P10 | `lib/authorization.js` refuses no one (`if (!decision.allowed)` made `if (false)`) | **passes** | red |
+
+The emulator tests under `tests/integration/pathRelease` may catch P10. They cannot run here and are not in the required gate.
+
+**The same kinds in `functions/`**, against the rolePolicy scan as it now stands (each callable's own declaration, comments stripped, `await requireRootAdmin(request)`):
+- `saveClass` with its gate commented out: red.
+- Not awaited: red.
+- **Gate moved after a read: passes**, also with `districtWrappedAccounts` (the export lane's harness). The call is still refused; it reads first. This is the "authorizes before it reads" kind named in the recommendation above. Only a harness that records what is touched before the refusal can see it.
+
+### Proposal (no code under `functions-path-admin`)
+
+1. **One list.** Add the four names to `ADMIN_ONLY_OPERATIONS`. The list is declarative: the negative tests run the shared policy for each name and never call a callable, so the four add four more refusals checked, and nothing else changes. One platform, one list of what only the administrator may do. **One-line recommendation for the owner:** list them; the lane that owns `functions/shared/rolePolicy.mjs` makes the change.
+2. **The scan covers both codebases.** rolePolicy's "every root-admin callable is declared administrative" reads, as well as `functions/`, each `exports.<name> = onCall(` of `functions-path-admin/index.js` as its own declaration (`topLevelDeclaration` over `executableSource` of that file). It asks for `await authorization().requireRootAdmin(request)` and for the name in the list. That closes P1–P6 and P8 by text. It does not close P7, P9 or P10.
+3. **The gate test becomes behaviour (b).** This is the only way to close P7, P9 and P10. The prototype runs in under a second, with no emulator:
+   - It loads `functions-path-admin/index.js` with `lib/releaseService`, `lib/releaseStore` and `firebase-admin/firestore` replaced, in `require.cache`, by recorders that note every property read and call.
+   - It runs each callable with `.run(request)` as a signed-out caller, a teacher and a student.
+   - It asks for `permission-denied` or `unauthenticated`, and for nothing touched before the refusal.
+
+   It caught all ten mutations above. A finished version should add the administrator's case: the gate lets the administrator through, so a gate that refuses everyone fails it. It should also assert the four exported names against the list. It replaces the split-and-pattern gate test in `pathAdminCodebaseIsolation.test.mjs`; the isolation and exports tests there stay.
+4. **The same assertion for `functions/`.** The export lane's harness (`districtWrappedAccounts` and its siblings) already runs each wrapped callable as a non-administrator. Adding "touched nothing before refusing" to it closes the order gap shown by `saveClass` above.
+
+### The standing check covers it
+
+`scripts/check-text-pinned-tests.mjs` now takes `--backend <dir,…>`, defaulting to `functions,functions-path-admin`:
+- It runs every test that names a path under either folder.
+- The instrument counts both folders' text as backend (`TEXT_PINNED_BACKEND`); a `vendor/` folder, the copy made at deploy, is skipped.
+- Its fixture has a second codebase, read by one fixture test through a fixed window that runs past its first callable. The check flags it with the default and with `--backend functions-path-admin`, and not with `--backend functions`.
+
+**On this branch** (the spine's `367455860`, which holds the export lane's `809d61545`), both codebases: 436 test files, 129 wrapped names, 76 findings.
+- 74 are in the baseline.
+- One baseline entry is gone, `weeklyPathClassroomWiring`'s cut from `runWeeklyPathClassroomSync`, so the baseline is lowered to 74.
+- **Two are new: the two `loadWeeklyPathClassWeek` cuts from the release check, now on the spine.** The check exits 1 here until the export lane's fix for them lands. The baseline is not raised for them.
+- `functions-path-admin` adds no finding. Its one test that pieces its source, the gate test, splits rather than cuts, and the check does not judge a piece made by `split`. P8 passes for that reason. Proposal 3 replaces that test.
 
 ## How to run the audit again
 

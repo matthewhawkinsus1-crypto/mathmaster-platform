@@ -202,9 +202,10 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   weeklyPathGoalSnapshots: 'district',
   // districtSettings (1)
   settings: 'districtSettings',
-  // a district's own record (2)
+  // a district's own record (3)
   districts: 'districtRecord',
   'districts/settings': 'districtRecord',
+  'districts/status': 'districtRecord',
 
   // platform (14)
   adminControl: 'platform',

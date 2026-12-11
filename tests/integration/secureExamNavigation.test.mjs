@@ -33,6 +33,9 @@ import {
 import {
   db, fns, readRecord, readCorrectionPlan, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
+import { createRequire } from 'node:module';
+
+const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
 
 // This file's own copy of the certification fixture (CI08). `npm run
 // test:challenge-finish` runs it beside testCycleCertification, which owns the
@@ -205,12 +208,17 @@ test('extended time from the support profile multiplies the limit at start', asy
   assert.equal(restarted.session.timeLimitSeconds, 11 * 60, 'resuming does not multiply again');
 });
 
-test("a practice test goes to the student's own teachers, and their extended time only to them", async () => {
+test("a practice test is set only by the student's own teachers, and their extended time goes only to them", async () => {
   // EXTRA_TIME_STUDENT (1.5× time) is in TEACHER's class; OTHER_TEACHER owns no class.
   const theirs = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: theirs.examSessionId }));
-  const byOther = (await fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL))).session;
-  created.push(byOther.examSessionId);
+  // A teacher who does not teach the student cannot set them a practice test.
+  const notTheirs = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: EXTRA_TIME_STUDENT, examType: 'act', questionCount: 2 }, OTHER_TEACHER_EMAIL)));
+  assert.equal(notTheirs?.code, 'permission-denied', 'only the student\'s own teacher sets them a practice test');
+  // One set before that rule (made here by the student's teacher, then recorded as OTHER_TEACHER's) is still
+  // proctored by the teacher who set it, without the student's accommodation.
+  const byOther = await createSimulation(EXTRA_TIME_STUDENT, 'act', 2);
+  await db.collection('examSessions').doc(byOther.examSessionId).update({ createdBy: `uid-${OTHER_TEACHER_EMAIL}` });
   await fns.startSecureExamSession.run(student(EXTRA_TIME_STUDENT, { examSessionId: byOther.examSessionId }));
 
   const own = await fns.listProctorExamSessions.run(teacherRequest({}));
@@ -238,6 +246,36 @@ test("a practice test goes to the student's own teachers, and their extended tim
   assert.ok(Number(locked.session.timeLimitSeconds) > 0 && Number(locked.session.expiresAt) > 0, 'the time limit and deadline stay');
   const unlocked = await fns.proctorExamAction.run(teacherRequest({ examSessionId: byOther.examSessionId, action: 'unlock' }));
   assert.equal(unlocked.session.extendedTimeMultiplier, 1.5, "the student's own teacher gets it");
+});
+
+test("who may set a student a practice test: their assigned teacher, their class's teacher of record, the root administrator; no one else", async () => {
+  // A student whose roster (assigned) teacher is OTHER_TEACHER, in TEACHER's class: each of them teaches the student.
+  const ASSIGNED_ONLY = 'NAV_STUDENT_ASSIGNED_ELSEWHERE';
+  const STRANGER_EMAIL = 'cert.stranger@example.test';
+  await db.collection('grades').doc(ASSIGNED_ONLY).set({
+    displayName: ASSIGNED_ONLY, classId: NAV_CLASS_ID, classPeriod: 'Period 1', assignedTeacherEmail: OTHER_TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
+  });
+  try {
+    const setBy = async (request) => {
+      const result = await fns.createSecureExamSession.run(request);
+      created.push(result.session.examSessionId);
+      return result.session;
+    };
+    assert.ok((await setBy(teacherRequest({ studentId: ASSIGNED_ONLY, examType: 'tsia2', questionCount: 1 }, OTHER_TEACHER_EMAIL))).examSessionId, 'the assigned teacher');
+    assert.ok((await setBy(teacherRequest({ studentId: ASSIGNED_ONLY, examType: 'tsia2', questionCount: 1 }))).examSessionId, 'the class\'s teacher of record');
+    const root = teacherRequest({ studentId: ASSIGNED_ONLY, examType: 'tsia2', questionCount: 1 }, ROOT_ADMIN_EMAIL);
+    root.auth.token = { ...root.auth.token, admin: true, rootAdmin: true };
+    assert.ok((await setBy(root)).examSessionId, 'the root administrator');
+    const stranger = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: ASSIGNED_ONLY, examType: 'tsia2', questionCount: 1 }, STRANGER_EMAIL)));
+    assert.equal(stranger?.code, 'permission-denied', 'a teacher who teaches the student in neither way');
+    // The root administrator's address alone is not enough: its claim is required, as for the case review.
+    const addressOnly = await refusal(fns.createSecureExamSession.run(teacherRequest({ studentId: ASSIGNED_ONLY, examType: 'tsia2', questionCount: 1 }, ROOT_ADMIN_EMAIL)));
+    assert.equal(addressOnly?.code, 'permission-denied');
+    const left = (await db.collection('examSessions').where('studentId', '==', ASSIGNED_ONLY).get()).size;
+    assert.equal(left, 3, 'the refused requests wrote nothing');
+  } finally {
+    await db.collection('grades').doc(ASSIGNED_ONLY).delete();
+  }
 });
 
 test('skip, flag, go back and change an answer — graded once, on the server, at submit', async () => {
