@@ -151,7 +151,8 @@ async function syncWeeklyPathClassWeek({
       linked: Boolean(googleUserId),
       weekEnded: Boolean(goal?.dueAt) && now > Number(goal.dueAt),
       score,
-      alreadyPublishedScore: lastPublishedPoints,
+      points,
+      alreadyPublishedPoints: lastPublishedPoints,
       teacherEdited,
       absentThisWeek: absent.has(studentId),
     });

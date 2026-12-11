@@ -77,7 +77,7 @@ const everything = async () => {
   return found;
 };
 const backfill = (collection, out) => spawnSync(process.execPath, ['scripts/backfill-district.mjs',
-  '--execute', '--project', PROJECT, '--district', DISTRICT, '--collection', collection, '--operator', 'Test Operator', '--out', out,
+  '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--collection', collection, '--operator', 'Test Operator', '--out', out,
   '--i-understand-this-writes', '--batch-size', '4', '--pause-ms', '0',
 ], { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, FIRESTORE_EMULATOR_HOST: HOST, [EMULATOR_STAMPING_VARIABLE]: 'on' } });
 const reportOf = (out) => JSON.parse(fs.readFileSync(path.join(out, BACKFILL_REPORT_FILE), 'utf8'));
@@ -221,8 +221,12 @@ test('ten grades and ten assignments are backfilled: the district added and noth
     const out = newDirectory(collection);
     const result = backfill(collection, out);
     assert.equal(result.status, 0, `${collection}\n${result.stdout}\n${result.stderr}`);
-    assert.match(result.stdout, /Using the Firestore EMULATOR/);
+    assert.match(result.stderr, /^Backend: the EMULATORS \(Firestore at [^)]+\) for demo-[a-z0-9-]+, not a real project\.$/m);
     assert.deepEqual(reportOf(out).counters, { seen: 10, stamped: 10, alreadyStamped: 0, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 }, collection);
+    // Findings 10 and 11: the stamped list and the journal name every record (student ids, teacher emails): the operator's alone.
+    assert.equal(fs.statSync(out).mode & 0o777, 0o700, `${collection}: the directory`);
+    for (const file of fs.readdirSync(out)) assert.equal(fs.statSync(path.join(out, file)).mode & 0o777, 0o600, `${collection}: ${file}`);
+    assert.ok(fs.readdirSync(out).includes('backfill-stamped.jsonl'));
   }
 
   // 3. From the database.

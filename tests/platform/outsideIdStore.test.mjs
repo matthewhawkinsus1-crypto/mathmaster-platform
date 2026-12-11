@@ -8,7 +8,8 @@
 //   - it is the only backend file that names the collection (design O4);
 //   - nothing loads it: no backend file requires it, and no function is
 //     exported from it;
-//   - it links only to the kinds of record that exist today.
+//   - it links only to the kinds of record that exist today, and to a school
+//     only while school records are on (functions/lib/schoolStore.js).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,6 +25,7 @@ const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STORE_FILE = 'functions/lib/outsideIdStore.js';
 const store = require(`../../${STORE_FILE}`);
+const schoolStore = require('../../functions/lib/schoolStore.js');
 
 const PARTS = { district: 'district-a', system: 'sis', kind: 'user', id: 'made-up-0001' };
 
@@ -74,9 +76,11 @@ test('the stand-in switch is for tests and puts back what it found', async () =>
 test('on, a link to a kind of record that does not exist yet is refused before anything is read', async () => {
   const restore = store.standInOutsideIdSwitchesForTest({ lookup: true });
   try {
-    assert.deepEqual(Object.keys(store.OUR_RECORD_PLACES), ['student', 'teacher', 'class']);
-    assert.deepEqual(store.OUR_RECORD_PLACES, { student: 'grades', teacher: 'teacherDirectory', class: 'classes' });
-    for (const kind of OUR_RECORD_KINDS.filter((name) => !Object.hasOwn(store.OUR_RECORD_PLACES, name))) {
+    assert.deepEqual(store.OUR_RECORD_PLACES, { student: 'grades', teacher: 'teacherDirectory', class: 'classes', school: 'schools' });
+    assert.equal(schoolStore.schoolRecordsOn(), false, 'school records are off as shipped');
+    const noRecord = OUR_RECORD_KINDS.filter((name) => !Object.hasOwn(store.OUR_RECORD_PLACES, name) || name === 'school');
+    assert.ok(noRecord.includes('school'), 'with school records off, a school is a kind with no record');
+    for (const kind of noRecord) {
       const { db, touched } = untouchable();
       // eslint-disable-next-line no-await-in-loop
       await assert.rejects(
@@ -105,4 +109,29 @@ test('the store is the only backend file that names the collection, and nothing 
   assert.deepEqual(loading, [], 'no function, trigger or job loads the store yet');
   const source = readFileSync(path.join(repoRoot, STORE_FILE), 'utf8');
   assert.doesNotMatch(source, /\bonCall\(|\bonRequest\(|\bonDocument\w*\(|\bonSchedule\(/, 'the store defines no function');
+});
+
+test('a link to a school is refused, having read nothing, until school records are on; then it is looked for', async () => {
+  const restoreLookup = store.standInOutsideIdSwitchesForTest({ lookup: true });
+  try {
+    const off = untouchable();
+    await assert.rejects(
+      store.linkOutsideId(off.db, { parts: { ...PARTS, kind: 'org' }, record: { kind: 'school', id: 'sch-aaaaaaaaaaa1' }, linkedBy: 'uid-1' }),
+      (error) => error.code === 'failed-precondition' && error.message === 'No record of ours of kind school exists yet.',
+    );
+    assert.deepEqual(off.touched, []);
+    const restoreSchools = schoolStore.standInSchoolSwitchesForTest({ records: true });
+    try {
+      const on = untouchable();
+      await assert.rejects(
+        store.linkOutsideId(on.db, { parts: { ...PARTS, kind: 'org' }, record: { kind: 'school', id: 'sch-aaaaaaaaaaa1' }, linkedBy: 'uid-1' }),
+        /the database was touched/,
+        'with school records on, the school is looked for in the database',
+      );
+    } finally {
+      restoreSchools();
+    }
+  } finally {
+    restoreLookup();
+  }
 });

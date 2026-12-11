@@ -382,7 +382,7 @@ async function deliverClassPointsAward(db, award) {
       awardedBy: 'system',
       awardedByType: 'server',
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: existingTx }));
     return { outcome: AWARD_OUTCOME.AWARDED };
   });
 }
@@ -428,7 +428,7 @@ async function deliverGrantAward(db, award, { nowMs = Date.now() } = {}) {
       reasonLabel: award.reasonLabel,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: existing }));
     return { outcome: AWARD_OUTCOME.AWARDED };
   });
 }
