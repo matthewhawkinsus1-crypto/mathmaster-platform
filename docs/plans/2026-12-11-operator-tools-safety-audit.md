@@ -1,6 +1,6 @@
 # Operator tools: a safety audit
 
-**Date:** 2026-12-11, on the spine's `6abb336df`.
+**Date:** 2026-12-11, on the spine's `6abb336df`; findings 1 to 3 and 8 re-checked on the connectors lane's `ae806996e` the same day.
 **For:** the lead. The fixes belong to the connectors lane; this lane changed no tool.
 **Method:** every tool was read, and run where running is safe:
 - with no project at all, under a guard that refuses every network connection and DNS lookup, and notes each Firebase app initialised, each credential looked up and each file written;
@@ -133,14 +133,17 @@ These are `2026-12-10-district-go-ahead-runbooks.md` (the approved one) and `202
 Each finding names the file and line and the smallest fix. **R** marks a finding reproduced by running.
 
 1. **The accounts purge can delete real sign-in accounts and stored files while its checks read the emulator.** `districtDataCli.mjs:67-68`, `purge-district-accounts.mjs:57-58`.
+   - **Status: closed** on the connectors lane's `ae806996e` (see "Status, re-checked" at the end).
    - What goes wrong: `openAdminServices` opens the live Auth and Storage with the operator's credentials unless all three emulator variables are set and the project is `demo-`. Firestore alone follows `FIRESTORE_EMULATOR_HOST`.
    - Scenario: in a rehearsal shell with only `FIRESTORE_EMULATOR_HOST` set and a real `--project`, the ended-record and retention checks read the emulator. Then `listUsers`, `deleteUser` and `file.delete` act on the real project. The only other bar is that the export's `manifest.project` equals `--project`, and that is just the string typed when the export was made.
    - **Fix:** in `openAdminServices`, refuse when any emulator variable is set and `adminServicesAreEmulated` is false; print the backend either way.
 2. **The claims pass can write real sign-in accounts after checking the emulator's records** (R, initialisation). `districtDataCli.mjs:82`, `districtClaimsBackfill.mjs:103-107, 205, 252`, `backfill-district-claims.mjs:66`.
+   - **Status: closed** on the connectors lane's `ae806996e` (see "Status, re-checked" at the end).
    - What goes wrong: with only `FIRESTORE_EMULATOR_HOST` set, Auth is real and the district record and each account's record come from the emulator. Nothing is printed.
    - Today `issueDistrictClaim` is off, and that is the only bar.
    - **Fix:** in `openAccountsAndDatabase`, refuse unless both variables are set or neither is; require `demo-` when both are set.
 3. **A false "ready" from the readiness tool in the same mixed state** (R). `district-readiness.mjs:69`, `districtDataCli.mjs:82`.
+   - **Status: closed** on the connectors lane's `ae806996e` (see "Status, re-checked" at the end).
    - What goes wrong: Auth is read from one backend and Firestore from the other, and the report does not say which. A go-ahead that says "every line must say ready" can be green against the wrong data.
    - **Fix:** the same as finding 2, and print the backend.
 4. **The data purge deletes without a per-record precondition.** `districtPurge.mjs:313-320` (after the check at `:283-301`).
@@ -158,6 +161,7 @@ Each finding names the file and line and the smallest fix. **R** marks a finding
    - `districtEndMark.mjs:188-194`: a district ended with no receipt cannot be undone with the tool.
    - **Fix:** catch post-commit errors separately ("WRITTEN; the report failed"), and write the receipt or report as pending before the transaction.
 8. **`write-district-record --execute --project <id>` is the one write with no second key** (R). `write-district-record.mjs:39-44, 83-91`.
+   - **Status: closed** on the connectors lane's `ae806996e` (see "Status, re-checked" at the end).
    - What goes wrong: there is no plan, `--confirm-project`, `--operator` or receipt. Its argument parsing ignores unknown flags (R: `--exectue` silently ran the dry run). It calls `applicationDefault()` itself, with no emulator notice.
    - The writer only creates, so the damage is limited to a wrong new record. This is the approved runbook's step 12.
    - **Fix:** `readArguments` and `openDatabase`, plus `--confirm-project` and the `--profile` path's `--plan`.
@@ -193,15 +197,16 @@ Each finding names the file and line and the smallest fix. **R** marks a finding
 
 `tests/platform/operatorToolDefaults.test.mjs`, with the guard in `tests/platform/helpers/operatorToolGuard.mjs`.
 
-- **Who is listed.** Every script under `scripts/` that loads the Admin SDK, itself or through a `scripts/lib` module that does: 36 today. Each is in `OPERATOR_TOOLS` with its default:
+- **Who is listed.** Every script under `scripts/` that loads the Admin SDK, itself or through a `scripts/lib` module that does: 37 since the re-check below (36 at first). Each is in `OPERATOR_TOOLS` with its default:
   - `plan`: prints what it would do and exits 0;
   - `offline`: reads files of this repository and exits 0;
-  - `refuses`: names what is missing and exits non-zero.
+  - `refuses`: names what is missing and exits non-zero;
+  - `emulator`: runs only against the local emulators, refuses without them and exits non-zero.
 
   A tool that is not listed fails the test: a new tool cannot arrive unaudited. One exception is stated in the list: `recovery-v2-upgrade.mjs` writes its dry-run report into the repository, so it is not run.
 - **What is checked.** Each is run with no arguments, with no emulator and no credentials in its environment, under the guard. It must not initialise a Firebase app, look up a credential, attempt a connection or DNS lookup, or write a file, and it must exit as its default says. The guard's own refusals and notes are tested too.
 - **Cost.** About 7 seconds.
-- **Mutations: 12 of 12 red.**
+- **Mutations: 12 of 12 red**, and 3 more at the re-check (the path form below).
   - A tool left off the list.
   - A new tool importing `firebase-admin`.
   - A new tool through a new `scripts/lib` module.
@@ -211,3 +216,35 @@ Each finding names the file and line and the smallest fix. **R** marks a finding
   - The detection losing calls, and losing static imports.
   - The breach check ignoring what the guard noted.
 - `measure-same-district-rows.mjs` is not in the list: it loads the Admin SDK only through the emulator test harness, which refuses anything but the emulators.
+- **A gap found at the re-check, and closed.** The detection did not see a load by its path in `node_modules`: `scripts/profile-live-challenge-standings.mjs:64` (on main) loads `require(path.join(repo, 'functions/node_modules/firebase-admin'))`. That form is now a load. The tool is listed as `emulator`: it refuses without `FIRESTORE_EMULATOR_HOST` (`:52-54`). Three mutations each red: the form dropped from the detection, the tool left off the list, and its default misstated.
+
+## Status, re-checked on the connectors lane's `ae806996e`
+
+On 2026-12-11 the lead asked for the reproduced cases to be re-run against the connectors lane's fixes: `74ecffb94` (one backend decision in `scripts/lib/districtDataCli.mjs`, for findings 1 to 3) and `ae806996e` (`write-district-record`, for finding 8). The branch was checked out in a scratch worktree, not merged into this lane. Every case ran under the network-refusing guard, with a second preload noting each `getFirestore`, `getAuth` and `getStorage`. `mm-prod-x` is a made-up real-looking project; `demo-mm` is a demo project. No emulator was running, so an emulator run stops at its first connection, which the guard refuses.
+
+| Finding | Status | What shows it |
+|---|---|---|
+| 1. Accounts purge, mixed state | **Closed** | `purge-district-accounts --execute … --project mm-prod-x` with each emulator variable alone (`FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, `FIREBASE_STORAGE_EMULATOR_HOST`, `STORAGE_EMULATOR_HOST`) and in each pair: exit 2, nothing opened. All three set with `mm-prod-x`: exit 2. All three set with `demo-mm`: the three services opened with no credential lookup. None set with `demo-mm`: exit 2. |
+| 2. Claims pass, mixed state (R) | **Closed** | `backfill-district-claims --project mm-prod-x --district tx-desoto` with `FIRESTORE_EMULATOR_HOST` alone, which earlier looked up a credential: exit 2, nothing opened. The same for each other variable alone and each pair. |
+| 3. Readiness, mixed state (R) | **Closed** | `district-readiness --project mm-prod-x --district tx-desoto` with either Firestore or Auth emulated alone, which earlier looked up a credential: exit 2, nothing opened. Every run prints `Backend: the LIVE project …` or `Backend: the EMULATORS (…)` on stderr before it opens anything. |
+| 8. Record writer (R) | **Closed** | `--exectue`, `--execute=1` and `-execute` give exit 2 ("Unknown argument"). `--execute` refuses, before anything opens, when `--project`, `--confirm-project` or `--plan` is missing, when the confirmation differs, when `--project` is given twice, or when `--plan` swallows a flag. A wrong plan, the profile's plan for the built-in district (or the reverse), a plan made with a different `--alias`, and a profile file changed by one space after its dry run each give exit 1, with nothing opened. |
+| 4 to 7, 9 to 13 | Open | Not in these two commits. Finding 9 (`seal-teacher-tokens`) is also the connectors lane's: the tool came in its `3f59f0483`. |
+
+**Trying to defeat the new decision.** Each case below is refused (exit 2, nothing opened) or behaves as described:
+- Each variable set to an empty string counts as unset. An empty string with `demo-mm` and nothing else set is refused. An empty `FIRESTORE_EMULATOR_HOST` with `mm-prod-x` is the live project, as typed.
+- A variable set to a single space is refused, as not this machine.
+- Non-loopback hosts are refused: `10.0.0.5:8080`, `0.0.0.0:8080`, `localhost.evil.com:8080`, `firestore.googleapis.com:443` and `127.0.0.1:8080/x`.
+- Accepted as loopback: `localhost`, `[::1]:8080`, `::1`, and the `http://` and `https://…/` forms.
+- Two storage variables naming different emulators are refused. `STORAGE_EMULATOR_HOST` alone serves Storage.
+- Project names are checked: `demo-MM`, `demo-` and `demo-x/../y` are refused.
+- A tool reaching for a service it did not declare (`openDatabase(…).auth` or `.bucket`) throws, and no client is opened.
+
+**New, smaller, each one line to fix:**
+- **N1. The emulator host with a scheme.** `FIRESTORE_EMULATOR_HOST=http://localhost:8080` (or `https://…/`) is accepted, and the tool prints `Firestore at localhost:8080`. The Firestore SDK then rejects the value ("is not a valid host"), so nothing is reached. The printed backend is not what ran, and the purge's message after the error suggests `--resume`. Where: `districtDataCli.mjs` `withoutScheme`, which strips the scheme for every variable. Fix: strip it only for `STORAGE_EMULATOR_HOST`, and refuse a scheme on the others.
+- **N2. Getting around the declaration.** The declaration stops an accident, not a determined caller. A tool that calls `getAuth(getApps()[0])` gets an Auth client whose backend was never decided. In emulator mode with `FIREBASE_AUTH_EMULATOR_HOST` unset, that client is live Auth with the operator's own Google credentials, because the app has no credential set and the SDK falls back to them. No tool does this today: no script added by this branch calls `getApps`, `initializeApp` or `applicationDefault` outside `districtDataCli.mjs`. Fix, if wanted: a guard in the operator tools test that no `scripts/` file but `districtDataCli.mjs` calls them.
+- **N3. The plan fingerprint does not bind the project.** The same `--plan` is accepted for `demo-mm` and for `mm-prod-x`, because the dry run reads no project. The project typed twice is the guard. This is part of finding 12.
+- **N4. An unknown district is a stack trace, not a refusal.** `write-district-record --district tx-other …` exits 1 with a raw `DistrictProfileError` stack (`write-district-record.mjs`, `resolveDistrictProfile` outside any `try`). Nothing was opened. Fix: catch it, and print it as a refusal with exit 2.
+- **Still missing from the record writer:** `--operator` and a receipt (finding 8's last part). It only creates records, so this is low.
+- **Out of scope, unchanged:** the older tools on main that open the Admin SDK themselves (`apply-upward-regrade`, `report-*` and others) still follow each emulator variable on their own. None was added or changed by this branch.
+
+The connectors lane's own tests pass on `ae806996e`: `districtDataCliEmulators`, `districtProfileFile`, `districtRecord` and `operatorToolDefaults`, 28 of 28.
