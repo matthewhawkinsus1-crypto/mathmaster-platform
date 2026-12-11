@@ -582,6 +582,26 @@ test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does 
 // The one job that runs once, as the current district, whatever the districts (its records are the
 // platform's: the jobs design). It asks for no list, so none is read.
 const ONCE = new Set(['prunePlatformHealth']);
+// The two singletons a job keeps for itself go per district under scopeJobWalks (the jobs design,
+// decision 1): each pass writes its own; the current district keeps today's id.
+const OWN_SINGLETONS = Object.freeze({
+  drainClassroomPushQueue: { [B]: `created classroomPushQueueState/drain-${B}`, [A]: 'created classroomPushQueueState/drain' },
+  finalizeAbandonedSecureExams: { [B]: `created platformMigrations/secureExamAutoFinalizeDeadlines-${B}`, [A]: 'created platformMigrations/secureExamAutoFinalizeDeadlines' },
+});
+
+test('with scopeJobWalks on, the drain lease and the exam sweep cursor are each district\'s own; the current district keeps today\'s', () => {
+  for (const [name, own] of Object.entries(OWN_SINGLETONS)) {
+    for (const pass of RESULTS[name].scoped.passes) {
+      assert.deepEqual(measured(pass).changedNoOwner, [own[pass.district]], `${name}: ${pass.district}'s pass keeps its own`);
+    }
+  }
+  // As shipped, one for the platform: the drain's first pass takes the one lease (the second pass finds
+  // it held and drains nothing); both exam passes move the one cursor.
+  assert.deepEqual(RESULTS.drainClassroomPushQueue.shipped.passes.map((pass) => measured(pass).changedNoOwner), [['created classroomPushQueueState/drain'], []]);
+  assert.deepEqual(RESULTS.finalizeAbandonedSecureExams.shipped.passes.map((pass) => measured(pass).changedNoOwner),
+    [['created platformMigrations/secureExamAutoFinalizeDeadlines'], ['changed platformMigrations/secureExamAutoFinalizeDeadlines']]);
+});
+
 test('every job runs once per active district, A and B; the suspended and the ended district are skipped (the platform\'s own job once)', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
     for (const [mode, run] of Object.entries(runs)) {
