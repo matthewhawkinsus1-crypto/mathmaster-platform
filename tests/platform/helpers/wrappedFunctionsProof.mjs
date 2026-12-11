@@ -170,6 +170,7 @@ export const ROLE_REFUSAL_EXCEPTIONS = Object.freeze({
     'advanceLiveChallenge', 'finishLiveChallenge', 'ensureLiveChallengeFinalStandings', 'publishLiveChallengeStandings',
     'swapChallengeDryRunRound', 'gradeChallengeDryRunResponse',
     'getWeeklyPathClassroomSync', 'setWeeklyPathClassroomSync', 'runWeeklyPathClassroomSyncNow',
+    'resolveStudentPersistenceHold', 'sweepStudentResponseCheckpoints', 'getStudentPersistenceRecoveryReport', 'applyWorkspaceDraftRecovery',
   ].map((name) => [name, { allows: ['input first'], reason: INPUT_FIRST }])),
 });
 
