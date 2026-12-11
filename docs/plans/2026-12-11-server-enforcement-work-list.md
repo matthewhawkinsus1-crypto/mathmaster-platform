@@ -7,7 +7,7 @@
 Three rows need no second district: they let a teacher act beyond their own students now. Measured in the emulators (`scripts/measure-same-district-rows.mjs`, on the baseline's world) as two teachers of the **same** district: district A's teacher of record of the student and the classes, and a second district A teacher who teaches none of them; and A's student. Measurements only: whether each is intended is the owner's to say.
 
 - **`listClasses`: yes, any teacher sees every class.** The second teacher was **accepted** and got the same answer the teacher of record gets: every class (3 here, another district's included), each with `classId`, `course`, `district`, `name`, `period`, `status`, `teacherOfRecord` — the class's name, period, course, status and **its teacher of record's email**. Nothing about students (no student's name, id or district id in the answer) and **no join code** (join codes are `listClassJoinCodes`, which lists only the caller's own classes).
-- **`createSecureExamSession`: yes, a teacher who does not teach the student can set them a practice test.** The second teacher was **accepted** for A's student (a TSIA2 practice test, one question). It writes one `examSessions` record. Then:
+- **`createSecureExamSession`: yes, a teacher who does not teach the student could set them a practice test. CLOSED (the owner approved, 2026-12-11):** only the student's own staff now may, as the next commit after this document's first measured it; the row is now `onlyAdministrator` (the administrator, not yet held to its own district). What was measured before the change: The second teacher was **accepted** for A's student (a TSIA2 practice test, one question). It writes one `examSessions` record. Then:
   - **the student sees it** in their list of practice tests (`listStudentSecureExamSessions`), as an ordinary TSIA2 practice test: the list does not say who set it;
   - the student can start it and answer it (accepted; accepted); answering writes the submission and **an evidence event on the student's own record** (`grades/{student}/evidenceEvents`); the roster row itself is unchanged;
   - **the student's teacher sees it** in proctoring (`listProctorExamSessions`) and **can proctor it** (lock: accepted); **so can the teacher who set it** (it sees it in proctoring, and lock: accepted), though it teaches the student nothing.
@@ -47,19 +47,19 @@ For every driven callable that is not refused to all three district B people (13
 
 | Class | (1) wrapper | (2) guard | (3) query by district | (4) open by design | Rows |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| crossDistrictByNonAdmin | 4 | 0 | 1 | 2 | 7 |
+| crossDistrictByNonAdmin | 3 | 0 | 1 | 2 | 6 |
 | nonAdminAnswerDependsOnA | 5 | 0 | 0 | 0 | 5 |
-| onlyAdministrator | 98 | 12 | 2 | 0 | 112 |
+| onlyAdministrator | 99 | 12 | 2 | 0 | 113 |
 | acceptedNothingOfA | 4 | 2 | 0 | 0 | 6 |
 | **Total** | **111** | **14** | **3** | **2** | **130** |
 
-**The 112 `onlyAdministrator` rows.** The owner decided on 2026-12-10 (question 40, verbatim "yes to question 40 too"): once the district checks are on, the platform administrator is held to the district on its own sign-in like anyone else, and staff reach another district only through a deliberate, audited server path (`docs/plans/2026-12-10-roles-and-staff-access-design.md`, priorities item 17). So each of these closes by (1), (2) or (3) exactly as any other caller's request would; **none needs an exception of its own**, and none is listed as one. So each of these closes by (1), (2) or (3) as any other caller's would; **none needs an exception of its own**, and none is listed as one.
+**The 113 `onlyAdministrator` rows.** The owner decided on 2026-12-10 (question 40, verbatim "yes to question 40 too"): once the district checks are on, the platform administrator is held to the district on its own sign-in like anyone else, and staff reach another district only through a deliberate, audited server path (`docs/plans/2026-12-10-roles-and-staff-access-design.md`, priorities item 17). So each of these closes by (1), (2) or (3) exactly as any other caller's request would; **none needs an exception of its own**, and none is listed as one. So each of these closes by (1), (2) or (3) as any other caller's would; **none needs an exception of its own**, and none is listed as one.
 
 **The `acceptedNothingOfA` rows** reach nothing of district A's today (the caller's own Google course mapping, a heartbeat written only where the caller has a seat, the caller's own settings, the caller's own notices, a student with nothing linked to unlink); they are listed so the guard keeps it so.
 
 **Not in this list:** the 42 rows refused to all three (each function's own check already refuses district B; the guard is the second net), the 63 that take no district record id, and the 7 not yet driven (`callableIsolation.expected.json`, "notYetDriven", each with why).
 
-### crossDistrictByNonAdmin (7)
+### crossDistrictByNonAdmin (6)
 
 | Function | Module | The record whose district must be the caller's (the id it takes → its collection) | Closes by |
 | --- | --- | --- | --- |
@@ -69,7 +69,6 @@ For every driven callable that is not refused to all three district B people (13
 | `getAssignmentByLaunchId` | `classroomFunctions.js` | `assignmentId` → assignments | (4) open by design — a Classroom launch link: answers anyone, signed in or not, with an assignment's title and due date |
 | `publishAssignmentToClassrooms` | `classroomFunctions.js` | `assignmentId` → assignments; `courseIds` → classroomCourseMappings | (1) the request wrapper |
 | `repairClassroomAssignmentPublications` | `classroomFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
-| `createSecureExamSession` | `testCycleFunctions.js` | `studentId` → grades | (1) the request wrapper |
 
 ### nonAdminAnswerDependsOnA (5)
 
@@ -81,7 +80,7 @@ For every driven callable that is not refused to all three district B people (13
 | `checkLatePassUse` | `rewardsFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
 | `checkPracticePassUse` | `rewardsFunctions.js` | `assignmentId` → assignments | (1) the request wrapper |
 
-### onlyAdministrator (112)
+### onlyAdministrator (113)
 
 | Function | Module | The record whose district must be the caller's (the id it takes → its collection) | Closes by |
 | --- | --- | --- | --- |
@@ -183,6 +182,7 @@ For every driven callable that is not refused to all three district B people (13
 | `adjustTestCycleGrade` | `testCycleFunctions.js` | `assignmentId` → assignments; `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `assignTestCycleSessions` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `attachTestCycleContract` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |
+| `createSecureExamSession` | `testCycleFunctions.js` | `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `getTeacherTestCyclePlans` | `testCycleFunctions.js` | `assignmentId` → assignments; `studentId` → grades | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `getTestCycleOperation` | `testCycleFunctions.js` | `assignmentId` → assignments; `operationId` → testCycleOperations | (1) the request wrapper — the administrator held to its own district (Q40) |
 | `listTeacherTestCycleRecords` | `testCycleFunctions.js` | `assignmentId` → assignments | (1) the request wrapper — the administrator held to its own district (Q40) |
