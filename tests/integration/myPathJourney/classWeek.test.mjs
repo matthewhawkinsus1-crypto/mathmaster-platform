@@ -87,6 +87,8 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   });
   // RIGHT: the retry student was sent back to the prerequisite and brought forward again.
   assert.deepEqual(runs.retry[0].session.route.map((x) => x.action), ['start', 'supported_retry', 'descend', 'continue', 'bridge', 'complete']);
+  // RIGHT (F11, fixed): each route entry names the question just answered, the first one "question 1".
+  assert.deepEqual(runs.meets[0].session.route.map((x) => x.at), ['start', 'question 1', 'question 2', 'question 3', 'question 4', 'question 5']);
   // RIGHT: an extra-attempts accommodation gives four attempts (base three); the wrong first try leaves three.
   assert.equal(runs.accommodated[0].results[0].submitted.grading.attemptsRemaining, 3);
   assert.equal(runs.meets[0].results[0].submitted.grading.attemptsRemaining, 2);

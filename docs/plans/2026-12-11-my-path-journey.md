@@ -104,10 +104,9 @@ Two more students cover the weeks after:
 - This looks intended, but the student's skill map and their week disagree.
 - *Smallest fix:* say on the skill map that weekly sessions count toward the week, not toward passes, or count them.
 
-**F11. The route log labels the first answer "question 2".**
-- `routeEntry.at` is computed from the already-incremented summary (`functions/lib/pathRouting.js:247`; `functions/mathPathFunctions.js:3111`).
-- Every measured route starts `start`, then `continue` "question 2".
-- *Smallest fix:* use `completedQuestions` instead of `completedQuestions + 1` when the entry follows the increment.
+**F11. FIXED (the lead, 2026-12-11): the route log labelled the first answer "question 2".**
+- `routeEntry.at` was computed as the already-incremented summary plus one (`functions/lib/pathRouting.js:247`).
+- It is now the question just answered: the first answer is "question 1". This is held in `tests/platform/pathServerRouting.test.mjs` and in the suite (`classWeek.test.mjs`).
 
 **F12. Read in the code, not driven: a teacher's grade typed before MathMaster's first write for that student is overwritten.**
 - An edit is recognised only as a difference from MathMaster's last sent points (`functions/lib/weeklyPathSync.js:143-146`). With nothing sent yet, any grade already in Classroom is taken as ours to replace.
