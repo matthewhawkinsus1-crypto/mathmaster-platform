@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "26fadd7f2",
+ "head": "611914da",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1302,8 +1302,8 @@
    {
     "key": "a496d74a13a6bbb0",
     "at": "+247,3",
-    "box": null,
-    "what": "NEEDS A BOX: -      at: `question ${completedQuestions + 1}`,"
+    "box": "d",
+    "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
    }
   ],
   "functions/lib/schoolStore.js": [
@@ -1390,14 +1390,14 @@
    {
     "key": "b2696367c3db2ee8",
     "at": "+136",
-    "box": null,
-    "what": "NEEDS A BOX: +  teacherGradedFirst = false,"
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
    },
    {
     "key": "3e382d020240ac48",
     "at": "+157,6",
-    "box": null,
-    "what": "NEEDS A BOX: +  if (teacherGradedFirst) {"
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
    }
   ],
   "functions/lib/weeklyPathFreezeInputs.js": [
@@ -1416,46 +1416,46 @@
    {
     "key": "eaf472d3fd17ebe1",
     "at": "+41,22",
-    "box": null,
-    "what": "NEEDS A BOX: +const weekStartsOnFromConfig = (config) => (Number.isFinite(Number(config?.weekStartsOn))"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "f4a45f935686261b",
     "at": "+96",
-    "box": null,
-    "what": "NEEDS A BOX: -  const weekStartsOn = Number.isFinite(Number(config?.weekStartsOn))"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "df6be693e5335e66",
     "at": "+127",
-    "box": null,
-    "what": "NEEDS A BOX: -module.exports = { loadWeeklyFreezeInputs, WEEKLY_GOAL_SETTINGS_DOC };"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    }
   ],
   "functions/lib/weeklyPathHistory.js": [
    {
     "key": "9c8a327b4f7993f3",
     "at": "+37,2",
-    "box": null,
-    "what": "NEEDS A BOX: +  weekStartsOn = 1,"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "027bd4086edd190c",
     "at": "+43",
-    "box": null,
-    "what": "NEEDS A BOX: -  const weekKeys = history.recentWeeklyPathWeekKeys(now);"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "5ad25b0927a4dea3",
     "at": "+91,2",
-    "box": null,
-    "what": "NEEDS A BOX: +      ...(Number.isFinite(Number(entry.teacherChangedAt)) ? { teacherChangedAt: Number(entry.teacherChangedAt) } : {}),"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "6079682de05e9cb0",
     "at": "+96",
-    "box": null,
-    "what": "NEEDS A BOX: -  return history.buildWeeklyPathHistory({ weekKeys, goalsByWeekKey, sessions, now, displayTeks, truncated, publishedByWeekKey });"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    }
   ],
   "functions/lib/weeklyPathServerPlan.js": [
@@ -1482,14 +1482,14 @@
    {
     "key": "75a95cb3ba242858",
     "at": "+147,3",
-    "box": null,
-    "what": "NEEDS A BOX: +    const teacherGradedFirst = currentGrade !== null && lastPublishedPoints === null;"
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
    },
    {
     "key": "afb742be958ca89d",
     "at": "+160",
-    "box": null,
-    "what": "NEEDS A BOX: +      teacherGradedFirst,"
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
    }
   ],
   "functions/liveChallengeFunctions.js": [
@@ -1624,56 +1624,56 @@
    {
     "key": "98aee4ad306e2077",
     "at": "+1377,3",
-    "box": null,
-    "what": "NEEDS A BOX: -  const history = await loadWeeklyPathHistory(getFirestore(), {"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before); the history read also reads the student's record for its class"
    },
    {
     "key": "0e58c9caa437637f",
     "at": "+1382",
-    "box": null,
-    "what": "NEEDS A BOX: +    weekStartsOn: await loadClassWeekStartsOn(db, studentRecord.data()?.classId),"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "a86179a8431dc6b8",
     "at": "+1705,22",
-    "box": null,
-    "what": "NEEDS A BOX: +async function loadClassWeekStartsOn(db, classId) {"
+    "box": "d",
+    "what": "closedWeeklyPathWeekKey (decision 38), on the class's own week start (decision 59, F9)"
    },
    {
     "key": "282748f544e4fa82",
     "at": "+1793,8",
-    "box": null,
-    "what": "NEEDS A BOX: +    report.results"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
    },
    {
     "key": "1fb830ff64f9db28",
     "at": "+1831,7",
-    "box": null,
-    "what": "NEEDS A BOX: +  const weekStartsOn = await loadClassWeekStartsOn(getFirestore(), classId);"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (sync-now refusal on the class's own closed week)"
    },
    {
     "key": "14d95792f7f5142f",
     "at": "+1900,2",
-    "box": null,
-    "what": "NEEDS A BOX: -  // The week that just ended, not the one starting now. Derived with the same"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "0298f34765ae0d61",
     "at": "+1903",
-    "box": null,
-    "what": "NEEDS A BOX: -  const { weekKeyFor } = await import(\"./shared/weeklyPathGrade.mjs\");"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "199f2df0ac41fc25",
     "at": "+1907",
-    "box": null,
-    "what": "NEEDS A BOX: +    let weekKey = null;"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "fbf2a5415bf1eb10",
     "at": "+1909,2",
-    "box": null,
-    "what": "NEEDS A BOX: +      weekKey = await closedWeeklyPathWeekKey(now, await loadClassWeekStartsOn(db, classId));"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    }
   ],
   "functions/package-lock.json": [
@@ -2662,44 +2662,44 @@
    {
     "key": "7c0f6d7710100803",
     "at": "+45,2",
-    "box": null,
-    "what": "NEEDS A BOX: -export const recentWeeklyPathWeekKeys = (now = Date.now(), count = WEEKLY_PATH_HISTORY_WEEKS) => {"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "d24344bc13bc4e08",
     "at": "+48",
-    "box": null,
-    "what": "NEEDS A BOX: -  return Array.from({ length: total }, (_, index) => shiftWeekKey(current, -index));"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "318b8e18ad770d1d",
     "at": "+112,3",
-    "box": null,
-    "what": "NEEDS A BOX: +  const teacherChanged = publishedScore !== null && Number.isFinite(Number(published?.teacherChangedAt));"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "4a5f1f83b7c642a2",
     "at": "+135",
-    "box": null,
-    "what": "NEEDS A BOX: -    gradeSource: publishedScore !== null ? 'classroom' : (closed ? 'mathmaster' : null),"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "b36c7d17f1e56d16",
     "at": "+137,2",
-    "box": null,
-    "what": "NEEDS A BOX: -    passing: publishedScore !== null"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
    },
    {
     "key": "925ebb45f8980fdd",
     "at": "+186,2",
-    "box": null,
-    "what": "NEEDS A BOX: +  weekStartsOn = 1,"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    },
    {
     "key": "b14693f51675f5d3",
     "at": "+189,2",
-    "box": null,
-    "what": "NEEDS A BOX: -  const currentWeekKey = weekKeyFor(now);"
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
    }
   ],
   "functions/testCycleFunctions.js": [
@@ -2927,13 +2927,13 @@
     "key": "559bdc0c745dfc6f",
     "at": "+47,4",
     "box": "a",
-    "what": "axis-number edge in the plane's background colour (decision 50, the phone fix)"
+    "what": "axis-number edge in the plane's background colour (decision 55, the phone fix)"
    },
    {
     "key": "8c3e57ed58e8b5c8",
     "at": "+827,15",
     "box": "a",
-    "what": "axis numbers drawn after every plotted line, curve and segment, on an edge (decision 50, the phone fix)"
+    "what": "axis numbers drawn after every plotted line, curve and segment, on an edge (decision 55, the phone fix)"
    }
   ],
   "src/InteractiveGraphWorkspace.jsx": [
@@ -4000,8 +4000,8 @@
    {
     "key": "3fd815d86546b918",
     "at": "+31,0",
-    "box": null,
-    "what": "NEEDS A BOX: -  measurementId: 'G-3Y2XFPJB9Z',"
+    "box": "c",
+    "what": "the unused Analytics measurement id removed: nothing imported analytics or read the id (274a708b0)"
    }
   ],
   "src/platform/district/districtLaterScreens.js": [
@@ -4112,8 +4112,8 @@
    {
     "key": "9466fce747216341",
     "at": "+161,4",
-    "box": null,
-    "what": "NEEDS A BOX: -      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom') ? `${week.score}` : null,"
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
    }
   ],
   "src/platform/path/pathStore.js": [
