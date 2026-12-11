@@ -153,6 +153,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-settings-copy:emulator
 
+      # Undoing a backfill by the real scripts against Firestore: the run's list
+      # of what it stamped, the field taken off only where the record is still
+      # as the backfill left it, the rest left and listed, no trigger stirs.
+      - name: Certify the district backfill undo against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-backfill-undo:emulator
+
       # The district guard (counting only) against the real database library:
       # every kind of read and write counted exactly once, two requests at once
       # kept apart, nothing outside a request counted inside one. It fails on a
