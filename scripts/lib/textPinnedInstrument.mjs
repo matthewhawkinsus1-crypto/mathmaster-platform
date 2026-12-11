@@ -7,14 +7,18 @@
 // stack frame inside a *.test.* file), and what it found:
 //
 //   slice / substring / substr   the length of the piece, its first and last
-//                                non-empty line, and how many top-level
+//                                non-empty line, how many top-level
 //                                declarations it holds (a piece that holds two
-//                                has run on into a neighbour)
+//                                has run on into a neighbour), and the name of
+//                                the declaration it starts with, if it does
 //   indexOf / lastIndexOf        whether the needle was found
 //   includes                     whether it was found
 //   split                        how many parts
 //   a regular expression         matched or not (test, exec, and through exec
 //                                match, matchAll, replace and split)
+//
+// A search also keeps what was searched for in full (up to 4000 characters):
+// the needle, or the pattern's source and flags.
 //
 // WHICH TEXT IS THE BACKEND'S: a string holding at least one line, 30
 // characters or longer once trimmed, that also appears in a file under the
@@ -108,6 +112,12 @@ const lineEnds = (text) => {
   return { first: lines.length ? cut(lines[0]) : '', last: lines.length ? cut(lines[lines.length - 1]) : '' };
 };
 const WRAPPER = /with(?:Caller|Record|Each)District\(/;
+// The declaration a cut piece itself starts with, at its first column (after blank lines only): its name, or null.
+const PIECE_START = /^\n*(?:exports\.([\w$]+)\s*=|(?:async\s+)?function\s+([\w$]+)\s*\(|(?:const|let)\s+([\w$]+)\s*=)/;
+const declarationAtStart = (text) => {
+  const match = call(orig.exec, PIECE_START, text);
+  return match ? match[1] || match[2] || match[3] : null;
+};
 const wrapped = (text) => call(orig.test, WRAPPER, text);
 /** An email address in a needle or a pattern is never written to the record. */
 const redact = (text) => String(text).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '<email>');
@@ -143,9 +153,9 @@ const record = (op, subject, detail) => {
     const key = `${where.site} ${op} | ${subjectSummary.subjectFirst} … ${last} | ${found.pattern || found.needle || found.separator || ''}`;
     let entry = places.get(key);
     if (!entry) {
-      entry = { key, site: where.site, via: where.via, op, subjectFirst: subjectSummary.subjectFirst, subjectLast: last, what: found.pattern || found.needle || found.separator || '',
+      entry = { key, site: where.site, via: where.via, op, subjectFirst: subjectSummary.subjectFirst, subjectLast: last, what: found.pattern || found.needle || found.separator || '', searched: found.searched || null,
         times: 0, foundTimes: 0, subjectMin: Infinity, subjectMax: 0, subjectDeclarationsMax: 0, wrapped: false,
-        pieceMin: Infinity, pieceMax: 0, pieceDeclarationsMax: 0, pieceFirst: null, pieceLast: null };
+        pieceMin: Infinity, pieceMax: 0, pieceDeclarationsMax: 0, pieceFirst: null, pieceLast: null, pieceDeclaration: null };
       places.set(key, entry);
     }
     entry.times += 1;
@@ -157,7 +167,7 @@ const record = (op, subject, detail) => {
     if ('length' in found) {
       entry.pieceMin = Math.min(entry.pieceMin, found.length);
       entry.pieceMax = Math.max(entry.pieceMax, found.length);
-      if (found.declarations >= entry.pieceDeclarationsMax) { entry.pieceDeclarationsMax = found.declarations; entry.pieceFirst = found.first; entry.pieceLast = found.last; }
+      if (found.declarations >= entry.pieceDeclarationsMax) { entry.pieceDeclarationsMax = found.declarations; entry.pieceFirst = found.first; entry.pieceLast = found.last; entry.pieceDeclaration = found.declaration; }
     }
   } finally {
     busy = false;
@@ -168,7 +178,7 @@ for (const op of ['slice', 'substring', 'substr']) {
   S[op] = function patched(...args) {
     const result = call(orig[op], this, ...args);
     if (!busy && typeof this === 'string' && this.length >= 200) {
-      record(op, String(this), () => ({ length: result.length, ...lineEnds(result), declarations: countDeclarations(result), wrapped: wrapped(result) }));
+      record(op, String(this), () => ({ length: result.length, ...lineEnds(result), declarations: countDeclarations(result), declaration: declarationAtStart(result), wrapped: wrapped(result) }));
     }
     return result;
   };
@@ -177,7 +187,7 @@ for (const op of ['indexOf', 'lastIndexOf', 'includes']) {
   S[op] = function patched(...args) {
     const result = call(orig[op], this, ...args);
     if (!busy && typeof this === 'string' && this.length >= 200) {
-      record(op, String(this), () => ({ needle: redact(String(args[0]).slice(0, 80)), found: op === 'includes' ? result : result !== -1 }));
+      record(op, String(this), () => ({ needle: redact(String(args[0]).slice(0, 80)), searched: { needle: redact(String(args[0]).slice(0, 4000)) }, found: op === 'includes' ? result : result !== -1 }));
     }
     return result;
   };
@@ -192,14 +202,14 @@ S.split = function patched(...args) {
 RegExp.prototype.exec = function patched(text) {
   const result = call(orig.exec, this, text);
   if (!busy && typeof text === 'string' && text.length >= 40) {
-    record('regex', text, () => ({ pattern: redact(`/${this.source.slice(0, 120)}/${this.flags}`), found: result !== null }));
+    record('regex', text, () => ({ pattern: redact(`/${this.source.slice(0, 120)}/${this.flags}`), searched: { source: redact(this.source.slice(0, 4000)), flags: this.flags }, found: result !== null }));
   }
   return result;
 };
 RegExp.prototype.test = function patched(text) {
   const result = call(orig.test, this, text);
   if (!busy && typeof text === 'string' && text.length >= 40) {
-    record('regex', text, () => ({ pattern: redact(`/${this.source.slice(0, 120)}/${this.flags}`), found: result }));
+    record('regex', text, () => ({ pattern: redact(`/${this.source.slice(0, 120)}/${this.flags}`), searched: { source: redact(this.source.slice(0, 4000)), flags: this.flags }, found: result }));
   }
   return result;
 };

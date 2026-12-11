@@ -125,7 +125,12 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
 
 test('the new path, its fallback and the dual write are not built: one function is where they go', () => {
   const source = executableSource(readFileSync(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'), 'utf8'));
-  assert.doesNotMatch(source, /districts/, 'no district path yet');
+  // The district's own paths exist (districtSettingsPath, for the settings copy tool), but the accessor does
+  // not use them: sharedSettingsPath answers today's path, and nothing in it names a district.
+  const accessorPath = source.slice(source.indexOf('export const sharedSettingsPath'), source.indexOf('export const DISTRICT_SETTINGS_PLACES'));
+  assert.ok(accessorPath.length > 0, 'sharedSettingsPath comes before the district paths');
+  assert.doesNotMatch(accessorPath, /districts|districtSettingsPath|DISTRICT_SETTINGS_PLACES/, 'no district path in the accessor yet');
+  assert.doesNotMatch(source.slice(source.indexOf('export const sharedSettingsDocs')), /districtSettingsPath|DISTRICT_SETTINGS_PLACES/, 'the server\'s access reads today\'s path only');
   assert.match(readFileSync(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'), 'utf8'), /LATER STEPS: the per-district path, its fallback to this one, and the dual\n \* write go here/);
   assert.doesNotMatch(source, /^import /m, 'import-free');
 });

@@ -770,7 +770,7 @@ export default function ClassroomManagerV2({
               <div role="region" aria-label="Google Classroom roster matches" tabIndex={0} style={{ overflowX: 'auto', marginTop: 12 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(13 * var(--mm-px))' }}>
                 <thead><tr style={{ textAlign: 'left', color: 'var(--mm-text-muted)' }}>
-                  <th style={{ padding: 8 }}>Google Classroom</th><th id="classroom-roster-match-column" style={{ padding: 8 }}>MathMaster match</th><th style={{ padding: 8 }}>Match</th><th><span className="mm-visually-hidden">Actions</span></th>
+                  <th style={{ padding: 8 }}>Google Classroom</th><th id="classroom-roster-match-column" style={{ padding: 8 }}>MathMaster match</th><th style={{ padding: 8 }}>Match</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th>
                 </tr></thead>
                 <tbody>
                   {matchPlan.map((item, index) => {
@@ -1199,7 +1199,7 @@ export default function ClassroomManagerV2({
           <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>
               <thead><tr style={{ textAlign: 'left', color: 'var(--mm-text-muted)' }}>
-                <th style={{ padding: 7 }}>Student</th><th style={{ padding: 7 }}>Assignment</th><th style={{ padding: 7 }}>Course</th><th style={{ padding: 7 }}>Grade / progress</th><th style={{ padding: 7 }}>Stage</th><th style={{ padding: 7 }}>Status</th><th><span className="mm-visually-hidden">Actions</span></th>
+                <th style={{ padding: 7 }}>Student</th><th style={{ padding: 7 }}>Assignment</th><th style={{ padding: 7 }}>Course</th><th style={{ padding: 7 }}>Grade / progress</th><th style={{ padding: 7 }}>Stage</th><th style={{ padding: 7 }}>Status</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th>
               </tr></thead>
               <tbody>
                 {gradeSyncs.slice(0, 100).map((sync) => {

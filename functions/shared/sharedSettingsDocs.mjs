@@ -73,6 +73,40 @@ export const sharedSettingsPath = (name) => {
 };
 
 /**
+ * Where a district's OWN copy of each document lives (the design's P1 and P2):
+ * the seven district settings at districts/{id}/settings/{name}, the three
+ * status documents, which the server alone writes, at
+ * districts/{id}/status/{name}. serverGrading has none: it stays the
+ * platform's (P3). Nothing reads or writes these yet; the settings copy tool
+ * (scripts/copy-district-settings.mjs) fills them, and the accessor's later
+ * steps will read them through districtSettingsPath.
+ */
+export const DISTRICT_SETTINGS_PLACES = Object.freeze({
+  classSchedule: 'settings',
+  gradingPeriods: 'settings',
+  courseProfiles: 'settings',
+  assignmentFolders: 'settings',
+  classPacing: 'settings',
+  weeklyPathGoals: 'settings',
+  skillOverrides: 'settings',
+  disciplineForm: 'status',
+  familyMessaging: 'status',
+  teamsNotices: 'status',
+});
+
+/** The path of a district's own copy of a document: ['districts', id, 'settings' or 'status', name]. */
+export const districtSettingsPath = (district, name) => {
+  // The district record's own rule for an id (functions/shared/districtRecord.mjs, SLUG); this module imports nothing.
+  if (typeof district !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)) {
+    throw new SharedSettingsError(`"${district}" is not a district id (lowercase letters, digits and hyphens).`);
+  }
+  if (typeof name !== 'string' || !Object.hasOwn(DISTRICT_SETTINGS_PLACES, name)) {
+    throw new SharedSettingsError(`"${name}" has no copy of a district's own (${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}).`);
+  }
+  return ['districts', district, DISTRICT_SETTINGS_PLACES[name], name];
+};
+
+/**
  * The server's access, on the Admin SDK's database:
  *   ref(name)                the document reference (for a transaction's read)
  *   get(name)                its snapshot, as ref(name).get()
