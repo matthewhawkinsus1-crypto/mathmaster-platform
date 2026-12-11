@@ -208,7 +208,8 @@ test('a row it cannot read is left out and reported with its file and line, and 
   const withRowColumn = read({ ...files, 'orgs.csv': 'sourcedId,status,dateLastModified,name,type,identifier,parentSourcedId,row\r\ndistrict-1,,,Made-up District,district,D-001,,999\r\n,,,No Id,school,S-0,,998\r\n' });
   assert.match(messages(withRowColumn).join('\n'), /orgs\.csv:3 Left out: its sourcedId is empty/);
   // And what pointed at them is told too, since users.csv is a full list.
-  assert.match(told, /enrollments\.csv:\d+ userSourcedId "u-1001" is not in the roster's users/);
+  assert.match(told, /enrollments\.csv:\d+ userSourcedId names an id that is not in the roster's users/);
+  assert.ok(!told.includes('u-1001'), 'the message is printed: it names no student (the audit\'s R11)');
   assert.ok(problems.filter((problem) => problem.dropped).length >= 2);
 });
 
@@ -222,7 +223,8 @@ test('a record with no id, an id used twice, a status nobody defined or no class
   const { snapshot, problems } = read(files);
   const told = messages({ problems }).join('\n');
   assert.match(told, /users\.csv:\d+ Left out: its sourcedId is empty/);
-  assert.match(told, /users\.csv:\d+ Left out: the sourcedId "u-1001" is used by more than one record of users/);
+  assert.match(told, /users\.csv:\d+ Left out: this record's sourcedId is used by more than one record of users/);
+  assert.ok(!told.includes('u-1001'), 'the message is printed: it names no student (the audit\'s R11)');
   assert.match(told, /users\.csv:\d+ Left out: its sourcedId has a space at one end/);
   assert.match(told, /enrollments\.csv:\d+ Left out: it has no classSourcedId/);
   assert.match(told, /orgs\.csv:\d+ Left out: its status "archived" is not one of: active, tobedeleted/);

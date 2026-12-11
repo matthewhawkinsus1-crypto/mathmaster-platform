@@ -39,6 +39,7 @@ import { outsideIdKey } from '../../../functions/shared/outsideIds.mjs';
 import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
 import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { recordingQueryReads } from '../support/queryReads.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-outside-ids';
@@ -135,6 +136,12 @@ test('2 and 3. two districts hold the same outside id without colliding, and eac
     assert.deepEqual((await store.listOutsideIds(db, { district: A, system: 'google' })), []);
     assert.deepEqual((await store.listOutsideIds(db, { district: A, status: 'retired' })), []);
     assert.deepEqual((await store.listOutsideIds(db, { district: A, system: 'sis', status: 'active' })).map((entry) => entry.key), [a.key]);
+    // The list's QUERY reads only the asked district's entries, not every entry filtered afterwards.
+    for (const district of [A, B]) {
+      const watched = recordingQueryReads(db);
+      await store.listOutsideIds(watched.db, { district }); // eslint-disable-line no-await-in-loop
+      assert.deepEqual(watched.read.map((entry) => entry.district), [district], `a list for ${district} read no other district's entry`);
+    }
     // One audit line per link, naming the key, never the outside id.
     const audit = (await all('adminAuditLog')).filter((line) => line.action === 'outsideIdLinked');
     assert.deepEqual(audit.map((line) => [line.key, line.district, line.system, line.kind, line.recordBefore, line.recordAfter.id, line.by]).sort(),

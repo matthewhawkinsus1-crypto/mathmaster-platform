@@ -264,3 +264,42 @@ test('the report exists before the write: a failure after the commit says WRITTE
   assert.equal(report.outcome, 'pending', 'the report still says pending, as the error says');
   assert.equal(fs.statSync(path.join(out, SETTINGS_COPY_REPORT_FILE)).mode & 0o777, 0o600);
 });
+
+test('an ambiguous commit is never recorded as not written: the copies are read again (the audit\'s N5)', async () => {
+  await seed();
+  const { fingerprint } = dryRun();
+  const deadline = () => Object.assign(new Error('4 DEADLINE_EXCEEDED: Deadline exceeded'), { code: 4 });
+  const wrap = (overrides) => new Proxy(db, {
+    get(target, property) {
+      if (Object.hasOwn(overrides, property)) return overrides[property](target);
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const copy = (dbToUse, outDir) => copySettings({ db: dbToUse, district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: fingerprint, operator: 'Test Operator', outDir });
+  const before = await everything();
+  // Commits, then answers DEADLINE_EXCEEDED: "written".
+  const out = newDirectory();
+  await assert.rejects(copy(wrap({ runTransaction: (target) => async (work) => { const answer = await target.runTransaction(work); if (answer.done) throw deadline(); return answer; } }), out),
+    (error) => error instanceof WrittenButReportFailed && /The copy WAS written \(10 document\(s\)\)[\s\S]*DEADLINE_EXCEEDED/.test(error.message));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'written');
+  const after = await everything();
+  NAMES.forEach((name) => assert.deepEqual(after[copyPath(name)], before[sharedPath(name)], name));
+  // Fresh copies again; not committed, DEADLINE_EXCEEDED: read again, "not written".
+  await seed();
+  const again = dryRun().fingerprint;
+  const notCommitted = newDirectory();
+  await assert.rejects(copySettings({ db: wrap({ runTransaction: () => async () => { throw deadline(); } }), district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: again, operator: 'Test Operator', outDir: notCommitted }), /DEADLINE_EXCEEDED/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(notCommitted, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'not written');
+  // Commits, and the copies cannot be read again: "unknown".
+  const blindOut = newDirectory();
+  let committed = false;
+  await assert.rejects(copySettings({
+    db: wrap({
+      runTransaction: (target) => async (work) => { await target.runTransaction(work); committed = true; throw deadline(); },
+      getAll: (target) => async (...refs) => { if (committed) throw new Error('14 UNAVAILABLE'); return target.getAll(...refs); },
+    }),
+    district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: again, operator: 'Test Operator', outDir: blindOut,
+  }), (error) => error instanceof WrittenButReportFailed && /It is NOT KNOWN whether the copy was written/.test(error.message));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(blindOut, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'unknown');
+});
