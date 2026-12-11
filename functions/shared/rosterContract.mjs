@@ -116,7 +116,11 @@ const refOf = (value) => (typeof value === 'string' ? value : typeof value === '
 
 /**
  * One record of a list, with only the fields MathMaster reads, or the reason
- * it cannot be kept. `notes` are things worth telling a person that do not
+ * it cannot be kept. A reason or note names the FIELD, never the value it
+ * holds: in a file with a column shifted, a field can hold another column's
+ * value (a student's id in a date, a name in a status), and the report that
+ * prints these is read on a terminal (the audit's R11, re-checked on
+ * c64d500b). The file and row say where to look. `notes` are things worth telling a person that do not
  * stop the record being used.
  */
 const readRecord = (listName, raw) => {
@@ -129,7 +133,7 @@ const readRecord = (listName, raw) => {
   const given = clean(raw.status);
   // Version 1.1 removed "inactive" and says to read it as "tobedeleted".
   const status = given === '' ? 'active' : given === 'inactive' ? 'tobedeleted' : given;
-  if (!ROSTER_STATUSES.includes(status)) return { sourcedId, dropped: `its status "${given}" is not one of: ${ROSTER_STATUSES.join(', ')}` };
+  if (!ROSTER_STATUSES.includes(status)) return { sourcedId, dropped: `its status is not one of: ${ROSTER_STATUSES.join(', ')}` };
 
   const record = { sourcedId, status };
   for (const [field, spec] of Object.entries(ROSTER_FIELDS[listName])) {
@@ -139,14 +143,14 @@ const readRecord = (listName, raw) => {
     else if (spec.kind === 'date') {
       const day = clean(value);
       record[field] = DATE.test(day) ? day : '';
-      if (day && !record[field]) notes.push(`${field} "${day}" is not a date written YYYY-MM-DD and is read as not given`);
+      if (day && !record[field]) notes.push(`${field} is not a date written YYYY-MM-DD and is read as not given`);
     } else if (spec.kind === 'boolean') {
       const said = value === true || value === 'true' ? true : value === false || value === 'false' ? false : null;
       record[field] = said === null ? spec.otherwise : said;
-      if (said === null && clean(value)) notes.push(`${field} "${clean(value)}" is neither true nor false and is read as ${spec.otherwise}`);
+      if (said === null && clean(value)) notes.push(`${field} is neither true nor false and is read as ${spec.otherwise}`);
     } else if (spec.kind === 'word') {
       record[field] = clean(value);
-      if (record[field] && !spec.values.includes(record[field]) && !isExtension(record[field])) notes.push(`${field} "${record[field]}" is not one of: ${spec.values.join(', ')}`);
+      if (record[field] && !spec.values.includes(record[field]) && !isExtension(record[field])) notes.push(`${field} is not one of: ${spec.values.join(', ')}`);
     } else if (spec.kind === 'list') record[field] = Object.freeze((Array.isArray(value) ? value : []).map(clean).filter(Boolean));
     else if (spec.kind === 'refs') record[field] = Object.freeze((Array.isArray(value) ? value : []).map(refOf).filter(Boolean));
     else if (spec.kind === 'ref') {
@@ -155,7 +159,7 @@ const readRecord = (listName, raw) => {
     } else if (spec.kind === 'roles') {
       record[field] = Object.freeze((Array.isArray(value) ? value : []).filter(isRecord).map((entry) => {
         const role = clean(entry.role);
-        if (role && !USER_ROLES.includes(role) && !isExtension(role)) notes.push(`role "${role}" is not one the standard lists`);
+        if (role && !USER_ROLES.includes(role) && !isExtension(role)) notes.push('one of its roles is not one the standard lists');
         const roleType = ROLE_TYPES.includes(clean(entry.roleType)) ? clean(entry.roleType) : 'primary';
         return Object.freeze({ role, roleType, orgSourcedId: refOf(entry.orgSourcedId) });
       }).filter((entry) => entry.role));
