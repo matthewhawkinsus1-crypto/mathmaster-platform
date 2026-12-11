@@ -133,6 +133,7 @@ function weeklyPathPublishDecision({
   points = null,
   alreadyPublishedPoints = null,
   teacherEdited = false,
+  teacherGradedFirst = false,
   absentThisWeek = false,
 } = {}) {
   if (!enabled) {
@@ -152,6 +153,12 @@ function weeklyPathPublishDecision({
   // it never happened, which is worse than not publishing at all.
   if (teacherEdited) {
     return { publish: false, reason: "a_teacher_already_changed_this_grade_in_classroom" };
+  }
+  // A grade already in Classroom before MathMaster ever wrote one for this
+  // student is the teacher's own: a teacher's grade in Classroom is never
+  // overwritten, whether it came before our first write or after it.
+  if (teacherGradedFirst) {
+    return { publish: false, reason: "a_teacher_already_graded_this_in_classroom" };
   }
   // Idempotency. The job is retried, overlaps itself and gets re-run by hand;
   // none of those should produce a second write of the same number.

@@ -217,6 +217,13 @@ test('past weeks say whether their grade is the one Classroom received, and no d
   assert.equal(sent.gradeNote, 'Sent to Google Classroom');
   assert.equal(notSent.grade, '61.33');
   assert.equal(notSent.gradeNote, 'Not sent to Google Classroom');
+  // Sent, then changed by the teacher in Classroom (F6): the number sent, and that the teacher's grade is the one.
+  const [changed] = describeWeeklyHistoryForStudent({
+    weeks: [{ weekKey: '2026-09-28', current: false, hasGoal: true, closed: true, hit: true, required: 3, completed: 3, completedOnTime: 3, score: 85, gradeSource: 'classroomChangedByTeacher', passing: null, dueAt: fridayDue - 7 * 86400000 }],
+    streak: { weeks: 0, includesOpenWeek: false, atLeast: false },
+  }).rows;
+  assert.equal(changed.grade, '85');
+  assert.equal(changed.gradeNote, 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.');
   assert.doesNotMatch(described.streak.detail, /Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday/);
   for (const file of ['src/platform/mastery/progressPresentation.js', 'src/components/student/MyMathPathProgress.jsx']) {
     assert.doesNotMatch(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')), /Sunday/, `${file} assumes a Sunday deadline`);
