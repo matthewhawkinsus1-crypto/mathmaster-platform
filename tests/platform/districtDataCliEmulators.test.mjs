@@ -94,7 +94,7 @@ test('with any emulator variable set, the project must be demo-', () => {
 
 test('with any emulator variable set, every one must point at this machine', () => {
   for (const host of ['127.0.0.1:8187', 'localhost:8187', '127.0.0.5:1', '[::1]:8187', '::1', 'http://127.0.0.1:9197', 'localhost']) assert.equal(isLoopbackHost(host), true, host);
-  for (const host of ['10.0.0.5:8187', 'firestore.googleapis.com', 'emulator.example.test:8187', '127.0.0.1.example.test:1', '0.0.0.0:8187', 'http://192.168.1.2:9197', '']) assert.equal(isLoopbackHost(host), false, host);
+  for (const host of ['10.0.0.5:8187', 'firestore.googleapis.com', 'emulator.example.test:8187', '127.0.0.1.example.test:1', 'notlocalhost:8187', '10.127.0.0.1:8187', 'emulator.example.test.localhost:8187', '0.0.0.0:8187', 'http://192.168.1.2:9197', '']) assert.equal(isLoopbackHost(host), false, host);
   const remote = decide('demo-x', ['firestore'], { FIRESTORE_EMULATOR_HOST: '10.0.0.5:8187' });
   assert.deepEqual(remote.problems, ['FIRESTORE_EMULATOR_HOST points at 10.0.0.5:8187, which is not this machine: an emulator is always local. Refused: nothing was opened.']);
   assert.match(refusedFor(decide('demo-x', ['firestore'], { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8187', FIREBASE_AUTH_EMULATOR_HOST: 'auth.example.test:9099' })),

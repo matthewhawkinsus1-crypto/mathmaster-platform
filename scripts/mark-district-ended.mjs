@@ -20,8 +20,10 @@
  */
 import fs from 'node:fs';
 
-import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { DistrictEndMarkRefused, WrittenButReceiptFailed, applyPlan, planEnd, planUndo, readDistrict } from './lib/districtEndMark.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import {
+  DistrictEndMarkRefused, OutcomeUnknown, WrittenButReceiptFailed, WrittenDespiteAnError, applyPlan, planEnd, planUndo, readDistrict,
+} from './lib/districtEndMark.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--undo', '--i-understand-this-writes'],
@@ -34,7 +36,7 @@ const district = args.values['--district'] ?? '';
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
 keepOutputPrivate();
-if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!district) problems.push('--district <id> is needed, typed out.');
 if (undo && !args.values['--receipt']) problems.push('--undo needs --receipt <the receipt.json the mark wrote>.');
@@ -92,7 +94,11 @@ try {
     error.reasons.forEach((reason) => console.error(`  - ${reason}`));
     process.exit(1);
   }
-  if (error instanceof WrittenButReceiptFailed) {
+  if (error instanceof OutcomeUnknown) {
+    console.error(`OUTCOME UNKNOWN. ${error.message}`);
+    process.exit(1);
+  }
+  if (error instanceof WrittenButReceiptFailed || error instanceof WrittenDespiteAnError) {
     console.error(`WRITTEN. ${error.message}`);
     process.exit(1);
   }
