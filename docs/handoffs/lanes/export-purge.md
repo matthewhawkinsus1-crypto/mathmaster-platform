@@ -127,6 +127,34 @@ Continued by a successor session (2026-12-10).
     - `test:callable-boundaries:emulator`
     - `test:callable-isolation:emulator`
 
+26. **The challenge-finish fix: the test, not the dependency patch** (the lead's decision, 2026-12-11).
+
+    **The fix.** `tests/integration/liveChallengeServerSweep.test.mjs` no longer fakes the global clock. Its helper `calibrateAMinuteLater` set `Date.now` 61 s ahead around a real callable, and it is gone.
+    - Five tests (a host still heard on the results; a console heard after the decision to end; a teacher still on the lobby; a console heard after the decision to cancel; a teacher still on a Pace Race round) now call `consoleHeard`, the console's calibration at the real now. The stored `hostHeardAt` is long ago (the existing abandoned helpers set it), and the room has no lobby heartbeat in this instance (`roundZeroPlayed(..., { lobbyHeartbeat: false })`), so this instance's once-a-minute memo is empty and the write happens.
+    - "A console's heartbeat is refreshed once its minute has passed" proves the memo lets go after a minute, so it waits a real minute (61 s). No clock fake, and no seam in the function: it reads none.
+    - No assertion was changed.
+
+    **Mutations, each red:**
+
+    | Mutation | Tests that go red |
+    |---|---|
+    | `hostHeartbeatDue` never due once heard | all six |
+    | the re-check's `hostAway` always true | the two race tests |
+    | the plan ignoring `hostHeardAt` | results, lobby, Pace Race |
+    | the calibration recording no heartbeat | the six and two others |
+    | the instance memo never letting go | the refresh test |
+
+    **The 7th failure** in this container ("a Next Round that lands after the server decided to end the results is played": `rescheduled`, not `kept`) followed from the six. The failed "host still heard" test left its room running and due in 2000. The next sweep took that room's transaction first, and `beforeNextTransaction` fired there, so the Next Round landed before the test's own room was planned. That depends on order: it happened in 2 of 4 runs. The fixed file passed 31/31 three times on grpc-js 1.14.7.
+
+    **The sweep for the same hazard.** No other file under `tests/integration/` or `tests/rules/` (every suite the workflow runs against the emulators) fakes the clock. functions-path-admin has no test suite. The clock fakes elsewhere are in `tests/platform/` (no emulator: fakes only) and in browser helpers, which fake the page's clock, not the Node process making gRPC calls.
+
+    **The guard.** `tests/platform/integrationClockFakes.test.mjs` scans those suites for a global clock fake: `Date.now` or `Date` replaced or redefined, mock or fake timers, a set system time. It fails unless the file is on a reviewed list with its reason; the list is empty and may only shrink. Mutations, each red:
+    - each of two fake patterns dropped;
+    - comments not stripped;
+    - a stale reviewed entry;
+    - `tests/integration` left out of the scan;
+    - the old sweep file put back (the guard names lines 236 and 240).
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
