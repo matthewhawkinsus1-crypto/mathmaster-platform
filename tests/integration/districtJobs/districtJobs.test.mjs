@@ -506,14 +506,17 @@ const MEASURED = {
       { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
+  // 'classes' (2026-12-11, the My Path journey's F9, docs/plans/2026-12-11-my-path-journey.md): the job now names
+  // each class's closed week by the class's own week start, reading its period when its settings are kept by period
+  // (none here), in the same loop over every enabled class that already reads the rest.
   publishWeeklyPathGrades: {
     shipped: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
   },
 };

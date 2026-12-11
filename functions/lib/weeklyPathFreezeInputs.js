@@ -51,13 +51,13 @@ const weekStartsOnFromConfig = (config) => (Number.isFinite(Number(config?.weekS
 async function loadClassWeekStartsOn(db, classId) {
   const id = String(classId || "").trim();
   if (!id) return 1;
-  const [settingsSnapshot, classSnapshot] = await Promise.all([
-    getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC),
-    db.collection("classes").doc(id).get(),
-  ]);
+  const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
   const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
+  if (byClass[id]) return weekStartsOnFromConfig(byClass[id]);
+  // Settings kept by period: the class's period, read only when needed.
+  const classSnapshot = await db.collection("classes").doc(id).get();
   const period = classSnapshot.exists ? classSnapshot.data()?.period : null;
-  return weekStartsOnFromConfig(byClass[id] || (period && byClass[period]) || null);
+  return weekStartsOnFromConfig((period && byClass[period]) || null);
 }
 
 async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, classRecord = null, goal = null, now = Date.now(), plannerOptions = {} } = {}) {
