@@ -116,7 +116,7 @@ export const SERVICE_CATALOGUE = Object.freeze([
     name: 'MathMaster\'s own web addresses',
     kind: 'own',
     purpose: 'The site itself.',
-    hosts: ['mathmasterlearning.com', '*.web.app'],
+    hosts: ['*.web.app'],
     sdk: [],
   },
   {
