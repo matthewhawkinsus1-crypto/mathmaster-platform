@@ -29,7 +29,7 @@ import {
   rosterAuthorizationFromRecords,
   stageLiveChallengeRewards,
 } from '../../functions/shared/liveChallengeClassPoints.mjs';
-import { functionsBackendSource, withoutDistrictStamp } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, withoutDistrictStamp, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const SERVER = functionsBackendSource();
@@ -152,11 +152,15 @@ test('rewards: a student being deleted is neither staged nor paid', async () => 
 });
 
 test('the roster mark is permanent deletion\'s first write', () => {
-  const deletion = SERVER.slice(SERVER.indexOf('async function findStudentForDeletion('), SERVER.indexOf('exports.permanentlyDeleteStudent = Object.assign(onCall('));
-  const mark = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
+  // The deletion runs findStudentForDeletion, then beginPermanentDeletion, whose
+  // first write is the mark; the rest of the deletion follows it.
+  const find = topLevelDeclaration(SERVER, 'function findStudentForDeletion');
+  const begin = topLevelDeclaration(SERVER, 'function beginPermanentDeletion');
+  const writes = /\.(delete|set|update|recursiveDelete)\(|deleteStudent\w*Footprint\(|cleanupStudentLiveChallengeAchievements\(|revokeRefreshTokens\(|deleteUser\(/;
+  const mark = begin.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
   assert.ok(mark > -1, 'the deletion marks the roster row');
-  const before = deletion.slice(0, mark);
   // Nothing is erased or written before it: only the reads that find the student.
-  assert.doesNotMatch(before, /\.(delete|set|update|recursiveDelete)\(|deleteStudent\w*Footprint\(|cleanupStudentLiveChallengeAchievements\(|revokeRefreshTokens\(|deleteUser\(/);
-  assert.ok(mark < deletion.indexOf('await deleteStudentClassPointsFootprint(db, studentId, deleted);'), 'before Class Points');
+  assert.doesNotMatch(find, writes);
+  assert.doesNotMatch(begin.slice(0, mark), writes);
+  assert.ok(mark < begin.indexOf('await deleteStudentClassPointsFootprint(db, studentId, deleted);'), 'before Class Points');
 });

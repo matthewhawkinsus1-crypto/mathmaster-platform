@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { FAKE_FIELD_VALUE, FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const admin = require('../../functions/lib/admin.js');
@@ -77,7 +77,7 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail, 
 
   // The roster row now goes LAST (a stopped deletion is finished by running it again), so deleting
   // presence/{studentId} triggers an archive that still finds the row: it must find it marked, and write nothing.
-  const deletion = SERVER.slice(SERVER.indexOf('async function findStudentForDeletion('), SERVER.indexOf('exports.permanentlyDeleteStudent = Object.assign(onCall('));
+  const deletion = topLevelDeclarationsBetween(SERVER, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
   const marked = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
   const ownDocuments = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS)');
   const rosterDeleted = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");');

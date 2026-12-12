@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { functionsBackendPaths, functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendPaths, functionsBackendSource, topLevelDeclaration, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const require = createRequire(import.meta.url);
@@ -292,7 +292,7 @@ test('permanent student deletion erases the complete Class Points footprint, gat
   // retry must not be blocked by the initial "student account not present"
   // guard because roster/directory/alias were already erased.
   // The deletion's steps, from its gate to the callable that runs them (one student or a batch).
-  const callableBlock = functionsSource.slice(functionsSource.indexOf('async function findStudentForDeletion('), functionsSource.indexOf('exports.permanentlyDeleteStudent = Object.assign(onCall('));
+  const callableBlock = topLevelDeclarationsBetween(functionsSource, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
   const classPointsCleanup = callableBlock.indexOf('await deleteStudentClassPointsFootprint(db, studentId, deleted)');
   const rosterDelete = callableBlock.indexOf('await recursiveDeleteDocument(db, rosterRef');
   // Whitespace aside (the deletion's steps sit inside the callable's own function).
