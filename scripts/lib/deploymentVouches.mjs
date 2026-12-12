@@ -12,7 +12,10 @@
 //      GIT_WORK_TREE, no GIT_INDEX_FILE steering it elsewhere) and replace
 //      objects off (GIT_NO_REPLACE_OBJECTS=1: no `git replace` standing a
 //      matching tree in for HEAD's):
-//        - `git status --porcelain` is empty;
+//        - `git status --porcelain` is empty, asked to show every untracked
+//          file (status.showUntrackedFiles=all, whatever the checkout's own
+//          config says), and `git ls-files -o --exclude-standard` lists no
+//          untracked file (the fourth pass on 393ab921, N5);
 //        - no file is marked assume-unchanged or skip-worktree (`git
 //          ls-files -v`: a lower-case tag or S), marks that hide a change
 //          from git status;
@@ -58,15 +61,16 @@ const gitEnvironment = (extra = {}) => ({
 });
 
 /**
- * What git says about the checkout at `dir`: { headSha, porcelain, hidden, differs, unexpectedIgnored }, each null
+ * What git says about the checkout at `dir`: { headSha, porcelain, hidden, differs, unexpectedIgnored, untracked }, each null
  * when git cannot say. `hidden`: files the index marks so git status does not look at them. `differs`: tracked
  * files whose bytes are not HEAD's blob, and files in one list and not the other. `unexpectedIgnored`: ignored paths
- * that are not IGNORED_PLACES.
+ * that are not IGNORED_PLACES. `untracked`: every untracked file that is not ignored. git status is asked to show every
+ * untracked file (status.showUntrackedFiles=all), whatever the checkout's own config says.
  */
 export const readCheckout = (dir) => {
   const git = (gitArgs, input = undefined) => {
     try {
-      return execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', ...gitArgs], {
+      return execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-c', 'status.showUntrackedFiles=all', ...gitArgs], {
         cwd: dir, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'], env: gitEnvironment(), maxBuffer: 256 * 1024 * 1024,
       });
     } catch {
@@ -97,7 +101,10 @@ export const readCheckout = (dir) => {
   }
   const ignored = git(['ls-files', '-o', '-i', '--exclude-standard', '--directory', '-z']);
   const unexpectedIgnored = ignored === null ? null : ignored.split('\0').filter(Boolean).filter((place) => !IGNORED_PLACES.includes(place));
-  return { headSha, porcelain, hidden, differs, unexpectedIgnored };
+  // Every untracked file, listed whatever the checkout's config tells git status to show (the fourth pass, N5).
+  const others = git(['ls-files', '-o', '--exclude-standard', '-z']);
+  const untracked = others === null ? null : others.split('\0').filter(Boolean);
+  return { headSha, porcelain, hidden, differs, unexpectedIgnored, untracked };
 };
 export const BUILD_INFO_NAME = 'platformBuildInfo';
 
@@ -109,7 +116,7 @@ export const functionsBuildInfoRequest = (project) => ({
 
 /** { vouches, problem, liveSha } for a project, the commit this checkout is at, and its `git status --porcelain`. */
 export const deploymentVouches = async ({
-  project, headSha, porcelain, hidden = null, differs = null, unexpectedIgnored = null, fetchImpl = globalThis.fetch, timeoutMs = 20000,
+  project, headSha, porcelain, hidden = null, differs = null, unexpectedIgnored = null, untracked = null, fetchImpl = globalThis.fetch, timeoutMs = 20000,
 }) => {
   if (!/^[0-9a-f]{40}$/.test(String(headSha ?? ''))) {
     return { vouches: false, liveSha: null, problem: 'This checkout\'s commit cannot be read (git rev-parse HEAD), so no deployment can vouch for it.' };
@@ -150,6 +157,15 @@ export const deploymentVouches = async ({
       problem: Array.isArray(unexpectedIgnored)
         ? `This checkout holds ${unexpectedIgnored.length} ignored path(s) that its .gitignore files do not expect (${unexpectedIgnored.slice(0, 5).join(', ')}${unexpectedIgnored.length > 5 ? ', ...' : ''}): code there is in no commit, but could be loaded. Remove them, then run this again.`
         : 'This checkout\'s ignored files could not be listed (git ls-files -o -i), so no deployment can vouch for it.',
+    };
+  }
+  if (!Array.isArray(untracked) || untracked.length) {
+    return {
+      vouches: false,
+      liveSha: null,
+      problem: Array.isArray(untracked)
+        ? `This checkout holds ${untracked.length} untracked file(s) (${untracked.slice(0, 5).join(', ')}${untracked.length > 5 ? ', ...' : ''}): code there is in no commit, but could be loaded. Commit and deploy them, or remove them, then run this again.`
+        : 'This checkout\'s untracked files could not be listed (git ls-files -o), so no deployment can vouch for it.',
     };
   }
   const { url, init } = functionsBuildInfoRequest(project);

@@ -27,7 +27,7 @@ const functionsSay = (result, status = 200) => async (url, options) => {
   return { ok: status >= 200 && status < 300, status, json: async () => (result === undefined ? {} : { result }) };
 };
 const vouch = (fetchImpl, extra = {}) => deploymentVouches({
-  project: 'mathmaster-live', headSha: HEAD, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], fetchImpl, ...extra,
+  project: 'mathmaster-live', headSha: HEAD, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], untracked: [], fetchImpl, ...extra,
 });
 
 test('the deployed functions name this commit, from a clean tree, and nothing is uncommitted: it vouches', async () => {
@@ -75,7 +75,7 @@ test('functions deployed from a dirty tree, or an answer that is not one, refuse
     assert.match(answer.problem, expected);
   }
   for (const headSha of ['', null, 'abc', HEAD.slice(1)]) {
-    const answer = await deploymentVouches({ project: 'mathmaster-live', headSha, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], fetchImpl: functionsSay({ gitSha: headSha, treeClean: true }) }); // eslint-disable-line no-await-in-loop
+    const answer = await deploymentVouches({ project: 'mathmaster-live', headSha, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], untracked: [], fetchImpl: functionsSay({ gitSha: headSha, treeClean: true }) }); // eslint-disable-line no-await-in-loop
     assert.deepEqual([answer.vouches, /cannot be read \(git rev-parse HEAD\)/.test(answer.problem)], [false, true], String(headSha));
   }
 });
@@ -113,8 +113,11 @@ const refusedForHidden = async (checkout, expected) => {
 test('a clean made-up checkout vouches; reading it changes nothing', async () => {
   const { dir } = madeUpCheckout();
   try {
+    // An installed package is ignored where this repository expects it: neither untracked nor unexpected.
+    fs.mkdirSync(path.join(dir, 'node_modules/some-package'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'node_modules/some-package/index.js'), 'module.exports = 1;\n');
     const clean = readCheckout(dir);
-    assert.deepEqual([clean.porcelain, clean.hidden, clean.differs, clean.unexpectedIgnored], ['', [], [], []]);
+    assert.deepEqual([clean.porcelain, clean.hidden, clean.differs, clean.unexpectedIgnored, clean.untracked], ['', [], [], [], []]);
     assert.equal((await vouch(functionsSay({ gitSha: clean.headSha, treeClean: true }), clean)).vouches, true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -218,12 +221,34 @@ test('the re-attack of 1afd2ede: a clean filter, a replace object, a planted ign
   }
 });
 
+test('the fourth pass on 393ab921, N5: untracked files hidden from git status by the checkout\'s own config are refused', async () => {
+  for (const setting of ['no', 'normal']) {
+    const { dir, git } = madeUpCheckout();
+    try {
+      git('config', 'status.showUntrackedFiles', setting);
+      fs.mkdirSync(path.join(dir, 'functions/lib/more'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'functions/lib/more/loadedFirst.js'), 'exports.SEAL_TEACHER_TOKENS = true;\n');
+      if (setting === 'no') assert.equal(git('status', '--porcelain'), '', 'the checkout\'s config hides the untracked file from a plain git status');
+      const planted = readCheckout(dir);
+      assert.deepEqual(planted.untracked, ['functions/lib/more/loadedFirst.js'], `${setting}: listed, file by file`);
+      assert.match(planted.porcelain, /\?\? functions\/lib\/more\/loadedFirst\.js/, `${setting}: git status is asked for every untracked file`);
+      await refusedForHidden(planted, /changes that are not committed/);
+      // With git status's answer taken away, the untracked list alone still refuses.
+      await refusedForHidden({ ...planted, porcelain: '' }, /1 untracked file\(s\) .*functions\/lib\/more\/loadedFirst\.js/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test('a checkout whose state cannot be read refuses', async () => {
   for (const [extra, expected] of [
     [{ hidden: null }, /index cannot be read \(git ls-files -v\)/],
     [{ differs: null }, /could not be compared with its commit's/],
     [{ differs: ['x.js'] }, /1 file\(s\) of this checkout are not, byte for byte/],
     [{ unexpectedIgnored: null }, /ignored files could not be listed/],
+    [{ untracked: null }, /untracked files could not be listed/],
+    [{ untracked: ['scripts/new.mjs'] }, /1 untracked file\(s\) \(scripts\/new\.mjs\)/],
     [{ unexpectedIgnored: ['scripts/node_modules/'] }, /1 ignored path\(s\) that its \.gitignore files do not expect \(scripts\/node_modules\/\)/],
   ]) {
     const answer = await vouch(functionsSay({ gitSha: HEAD, treeClean: true }), extra); // eslint-disable-line no-await-in-loop
@@ -233,7 +258,7 @@ test('a checkout whose state cannot be read refuses', async () => {
   const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'not-a-checkout-'));
   try {
     const unreadable = readCheckout(notACheckout);
-    assert.deepEqual([unreadable.headSha, unreadable.differs, unreadable.hidden, unreadable.unexpectedIgnored], [null, null, null, null]);
+    assert.deepEqual([unreadable.headSha, unreadable.differs, unreadable.hidden, unreadable.unexpectedIgnored, unreadable.untracked], [null, null, null, null, null]);
   } finally {
     fs.rmSync(notACheckout, { recursive: true, force: true });
   }
