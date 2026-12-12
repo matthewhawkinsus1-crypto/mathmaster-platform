@@ -22,7 +22,8 @@
 // ledger may not list a switch the code no longer has.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,6 +31,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { LEDGER_BOXES, classifyHunks, hunksOfDiff, recordWithPending } from '../../scripts/lib/switchLedgerHunks.mjs';
+import {
+  RECORD_DIR, blockMarkers, formatRecordFile, listRecordFiles, readLiveRecord, recordCounts, recordPathFor, withGeneratedBlocks, writeLiveRecord,
+} from '../../scripts/lib/switchLedgerRecords.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LEDGER = 'docs/plans/2026-12-11-what-changes-with-every-switch-off.md';
@@ -141,73 +145,74 @@ test('the finder catches a new switch object, and the comparison catches each ki
   assert.deepEqual([...rows], [['A_SWITCHES.x', 'off']], 'rows are read from that section only, bold or not');
 });
 
-// THE RECORD BEHIND THE COUNTS (docs/plans/switch-ledger-classes.json).
+// THE RECORDS BEHIND THE COUNTS (docs/plans/switch-ledger/<source file>.json,
+// scripts/lib/switchLedgerRecords.mjs).
 //
-// `node scripts/switch-ledger.mjs` re-runs the ledger on merge day: it diffs
-// the branch against main and looks each hunk up in the record by what it
-// says. These tests need no git: the record and the ledger's own tables must
-// agree, every recorded hunk has a box, none is (e), and the hunk keys stay
-// put when lines only move.
-const RECORD = 'docs/plans/switch-ledger-classes.json';
+// `npm run ledger:switches` diffs the branch against main and looks each hunk
+// up in its source file's record by what it says. These tests need no git: the
+// records are well formed (each names a source file of this checkout, sorted,
+// one entry per line, every entry boxed, none (e), no key twice), and the
+// document's two generated blocks are exactly what the records generate.
+// Records of pull requests already on main (on-main/) are history, never counted.
 
-/** The ledger's "Per file" rows: { file -> { a..e } } (blank cells are 0). */
-export const ledgerPerFileRows = (markdown) => {
-  const start = markdown.indexOf('\n## Per file');
-  assert.ok(start >= 0, `${LEDGER} has a section "## Per file"`);
-  const end = markdown.indexOf('\n## ', start + 5);
-  const rows = new Map();
-  for (const line of markdown.slice(start, end < 0 ? undefined : end).split('\n')) {
-    const cells = line.split('|').map((cell) => cell.trim());
-    const file = /^`([^`]+)`$/.exec(cells[1] || '')?.[1];
-    if (file) rows.set(file, Object.fromEntries(LEDGER_BOXES.map((box, index) => [box, Number(cells[3 + index] || 0)])));
-  }
-  return rows;
-};
-
-/** The ledger's answer table: { a..e, total }. */
-export const ledgerAnswerCounts = (markdown) => {
-  const start = markdown.indexOf('\n## The answer');
-  assert.ok(start >= 0, `${LEDGER} has a section "## The answer"`);
-  const section = markdown.slice(start, markdown.indexOf('\n## ', start + 5));
-  const counts = {};
-  for (const line of section.split('\n')) {
-    const cells = line.split('|').map((cell) => cell.replace(/\*/g, '').trim());
-    const box = /^\(([a-e])\)/.exec(cells[1] || '')?.[1];
-    if (box) counts[box] = Number(cells[2]);
-    if ((cells[1] || '').startsWith('Total')) counts.total = Number(cells[2]);
-  }
-  return counts;
-};
-
-test('the record behind the counts agrees with the ledger: every hunk has a box, none is (e), and each file and the total match', () => {
-  const record = JSON.parse(readFileSync(path.join(repoRoot, RECORD), 'utf8'));
-  const markdown = readFileSync(path.join(repoRoot, LEDGER), 'utf8');
-  const totals = Object.fromEntries([...LEDGER_BOXES, 'total'].map((box) => [box, 0]));
-  const perFile = new Map();
-  const noBox = [];
-  for (const [file, entries] of Object.entries(record.files)) {
-    const row = Object.fromEntries(LEDGER_BOXES.map((box) => [box, 0]));
-    const keys = new Set();
+test('every record names a source file, is written one entry per line in key order, and every entry has a box that is not (e)', () => {
+  const records = listRecordFiles(repoRoot);
+  const keys = new Map();
+  for (const { recordPath, sourceFile } of records) {
+    assert.match(sourceFile, /^(functions|src)\//, `${recordPath}: a record is for a file under functions/ or src/`);
+    const text = readFileSync(path.join(repoRoot, recordPath), 'utf8');
+    const entries = JSON.parse(text);
+    assert.ok(Array.isArray(entries) && entries.length, `${recordPath}: a JSON array with at least one entry (an empty record is removed)`);
+    assert.equal(text, formatRecordFile(entries), `${recordPath}: one entry per line, sorted by key, as --write-pending writes it`);
+    const removed = entries.every((entry) => entry.at === '(removed)');
+    assert.ok(removed || existsSync(path.join(repoRoot, sourceFile)), `${recordPath}: ${sourceFile} exists (or every entry is a removed file)`);
     for (const entry of entries) {
-      assert.ok(!keys.has(entry.key), `${file}: hunk ${entry.key} is recorded once`);
-      keys.add(entry.key);
-      if (!LEDGER_BOXES.includes(entry.box)) {
-        noBox.push(`${file} ${entry.at}`);
-        continue;
-      }
-      row[entry.box] += 1;
-      totals[entry.box] += 1;
-      totals.total += 1;
+      assert.ok(LEDGER_BOXES.includes(entry.box), `${recordPath} ${entry.at}: a recorded hunk without a box: classify it`);
+      assert.notEqual(entry.box, 'e', `${recordPath} ${entry.at}: no hunk is unexplained`);
+      assert.ok(!keys.has(entry.key), `hunk ${entry.key} is recorded once (also in ${keys.get(entry.key)})`);
+      keys.set(entry.key, recordPath);
     }
-    perFile.set(file, row);
   }
-  assert.deepEqual(noBox, [], 'a recorded hunk without a box: classify it');
-  assert.equal(totals.e, 0, 'no hunk is unexplained');
-  assert.deepEqual(ledgerAnswerCounts(markdown), totals, `"The answer" in ${LEDGER} gives the record's counts`);
-  const rows = ledgerPerFileRows(markdown);
-  const empty = Object.fromEntries(LEDGER_BOXES.map((box) => [box, 0]));
-  for (const [file, row] of perFile) assert.deepEqual(rows.get(file), row, `${file}: the ledger's "Per file" row gives the record's counts`);
-  for (const [file, row] of rows) if (!perFile.has(file)) assert.deepEqual(row, empty, `${file}: the ledger counts hunks the record does not have`);
+  assert.ok(existsSync(path.join(repoRoot, RECORD_DIR, 'on-main')), 'the history of pull requests already on main is kept');
+});
+
+test('the document\'s generated blocks are what the records generate, byte for byte', () => {
+  const markdown = readFileSync(path.join(repoRoot, LEDGER), 'utf8');
+  assert.equal(markdown, withGeneratedBlocks(markdown, readLiveRecord(repoRoot)),
+    `${LEDGER}: run \`npm run ledger:switches -- --write\` (after a merge conflict in a generated block: take either side, then --write)`);
+});
+
+test('the generator catches a hand-edited count, a missing or doubled block, and keeps records apart by file', () => {
+  const record = { files: { 'functions/x.js': [{ key: 'b2', at: '+9', box: 'b', what: 'two' }, { key: 'a1', at: '+3', box: 'd', what: 'one' }], 'src/y.jsx': [{ key: 'c3', at: '+1', box: 'a', what: 'three' }] } };
+  const { open, close } = blockMarkers('answer');
+  const perFile = blockMarkers('per-file');
+  const skeleton = `# x\n\n${open}\nold\n${close}\n\n${perFile.open}\nold\n${perFile.close}\n`;
+  const written = withGeneratedBlocks(skeleton, record);
+  assert.match(written, /\| \(a\) owner-approved visible change \| 1 \|/);
+  assert.match(written, /\| \(d\) a fix \| 1 \|/);
+  assert.match(written, /\| Total, `functions\/` and `src\/` \| 3 \|/);
+  assert.match(written, /\| `functions\/x\.js` \|  \| 1 \|  \| 1 \|  \|/);
+  assert.equal(withGeneratedBlocks(written, record), written, 'generating twice changes nothing');
+  assert.notEqual(withGeneratedBlocks(written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), record),
+    written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), 'a hand-edited count is put back, so the byte-for-byte test fails on it');
+  assert.throws(() => withGeneratedBlocks(skeleton.replace(close, ''), record), /must hold the "answer" block once/);
+  assert.throws(() => withGeneratedBlocks(`${skeleton}${open}\n${close}\n`, record), /must hold the "answer" block once/);
+  assert.match(withGeneratedBlocks(skeleton, { files: {} }), /No file has a recorded hunk/);
+  assert.equal(formatRecordFile(record.files['functions/x.js']), '[\n{"key":"a1","at":"+3","box":"d","what":"one"},\n{"key":"b2","at":"+9","box":"b","what":"two"}\n]\n', 'sorted by key, one entry per line, fields in order');
+  assert.equal(recordPathFor('functions/lib/a.js'), `${RECORD_DIR}/functions/lib/a.js.json`);
+
+  const scratch = mkdtempSync(path.join(os.tmpdir(), 'switch-ledger-records-'));
+  try {
+    mkdirSync(path.join(scratch, RECORD_DIR, 'on-main'), { recursive: true });
+    writeFileSync(path.join(scratch, RECORD_DIR, 'on-main', 'pr1.json'), '{"files":{"functions/x.js":[{"key":"zz","box":"a"}]}}\n');
+    writeLiveRecord(scratch, record);
+    assert.deepEqual(listRecordFiles(scratch).map((entry) => entry.sourceFile), ['functions/x.js', 'src/y.jsx'], 'on-main/ is history, not a record');
+    assert.deepEqual(recordCounts(readLiveRecord(scratch)).totals, { a: 1, b: 1, c: 0, d: 1, e: 0, total: 3 });
+    writeLiveRecord(scratch, { files: { 'src/y.jsx': record.files['src/y.jsx'] } });
+    assert.deepEqual(listRecordFiles(scratch).map((entry) => entry.sourceFile), ['src/y.jsx'], 'a record left with no entry is removed');
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 });
 
 test('a hunk keeps its key when lines only move, a changed hunk gets a new one, and a new file is one hunk', () => {

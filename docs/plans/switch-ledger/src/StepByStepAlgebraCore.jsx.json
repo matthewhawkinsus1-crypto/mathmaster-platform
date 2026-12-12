@@ -1,0 +1,6 @@
+[
+{"key":"3e74c11017d549ca","at":"+172","box":"c","what":"mathPart, describedStep and balancedStep (the board's words for a committed step) moved unchanged to committedWorkSteps.js"},
+{"key":"80e2855b1b2d5dd0","at":"+515,2","box":"c","what":"a committed step joins the history through appendCommittedWorkStep: the same entry, the same cap, the same skip without a complete equation"},
+{"key":"bb84c8cf32faad38","at":"+20","box":"c","what":"the board's work-history helpers, imported from committedWorkSteps.js (moved unchanged)"},
+{"key":"ef4175d0a58c1ef0","at":"+81,0","box":"c","what":"MAX_WORK_STEPS is now read by committedWorkSteps.js, which keeps the history to it as the board did"}
+]
