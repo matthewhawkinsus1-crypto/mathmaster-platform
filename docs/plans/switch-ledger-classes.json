@@ -2457,7 +2457,7 @@
   "functions/shared/studentSignInKey.mjs": [
    {
     "key": "95f4021136fc1981",
-    "at": "+1,184 (added)",
+    "at": "+1,178 (added)",
     "box": "b",
     "what": "district+typed-id sign-in key (pure, no database)"
    }
@@ -4221,9 +4221,9 @@
   "functions/lib/studentOwnWorkErasure.js": [
    {
     "key": "89ecd27e9f3066f2",
-    "at": "+1,184 (added)",
+    "at": "+1,178 (added)",
     "box": "d",
-    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger; outside ids deleted"
+    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8)"
    }
   ],
   "functions/lib/studentKeptRecords.js": [

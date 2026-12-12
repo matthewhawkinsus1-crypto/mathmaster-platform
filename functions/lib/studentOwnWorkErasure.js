@@ -18,7 +18,11 @@
  *   teamsSyncTargets           target.rows / withheld / excused / unresolved entries
  *                              that carry the student id or district number
  *   teamsSyncLedger            entry.cells.{id} and entry.cells.{district number}
- *   outsideIds                 the district's ids for the student (deleted)
+ *
+ * Not here: the outside-ids lookup (`outsideIds`). By the lead's decision (O8 of
+ * docs/plans/2026-12-10-outside-ids-lookup-design.md) no live function is changed
+ * for it until something writes an entry; its lifecycle test is red that day until
+ * this deletion handles it, and only the store may name the collection (O4).
  *
  * The district number (sisStudentId) is read from the roster row by the caller
  * BEFORE the row is deleted. Each read-modify-write runs in its own transaction,
@@ -40,7 +44,6 @@ const TEST_CYCLE_ANSWER_RELEASES = "testCycleAnswerReleases";
 const TEST_CYCLE_RECORDS = "testCycleRecords";
 const TEAMS_SYNC_TARGETS = "teamsSyncTargets";
 const TEAMS_SYNC_LEDGER = "teamsSyncLedger";
-const OUTSIDE_IDS = "outsideIds";
 const TARGET_LISTS = Object.freeze(["rows", "withheld", "excused", "unresolved"]);
 
 const count = (deleted, label, by = 1) => {
@@ -168,15 +171,6 @@ async function eraseStudentOwnWork({ db, studentId, districtNumber = "", FieldPa
     ledgerEntries += 1;
   });
   count(deleted, `${TEAMS_SYNC_LEDGER}Entries`, ledgerEntries);
-
-  // The district's own ids for the student (the outside-ids lookup; nothing writes it yet).
-  const outside = await db.collection(OUTSIDE_IDS).where("record.id", "==", id).get();
-  const ownOutside = outside.docs.filter((document) => document.data()?.record?.kind === "student");
-  for (const document of ownOutside) {
-    // eslint-disable-next-line no-await-in-loop
-    await document.ref.delete();
-  }
-  count(deleted, OUTSIDE_IDS, ownOutside.length);
 
   return deleted;
 }

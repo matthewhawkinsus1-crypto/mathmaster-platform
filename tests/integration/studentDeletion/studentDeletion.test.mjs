@@ -61,6 +61,11 @@ export const LEFTOVERS = Object.freeze({
   teamsSyncClasses: 'id',
   disciplineSettings: 'id',
   'districts/status': 'id',
+  // Not group 2: the outside-ids lookup, which nothing writes yet. By the lead's
+  // decision (O8 of the outside-ids design) the deletion learns it in the change that
+  // writes the first entry, when its lifecycle test turns red; only its store may
+  // name the collection (O4).
+  outsideIds: 'id',
 });
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
