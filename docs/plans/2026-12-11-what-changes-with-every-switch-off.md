@@ -27,11 +27,11 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 9 |
-| (b) behind a switch that is off, or loaded by nothing | 29 |
-| (c) no behaviour change for today's district | 5 |
+| (b) behind a switch that is off, or loaded by nothing | 49 |
+| (c) no behaviour change for today's district | 11 |
 | (d) a fix | 24 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 67 |
+| Total, `functions/` and `src/` | 93 |
 
 19 files. What they are (section "Round 31" at the end has each one):
 - **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
@@ -45,12 +45,12 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 | | Hunks |
 | --- | --- |
-| (a) owner-approved visible change | 70 |
-| (b) behind a switch that is off, or loaded by nothing | 134 |
-| (c) no behaviour change for today's district | 378 |
-| (d) a fix | 83 |
+| (a) owner-approved visible change | 9 |
+| (b) behind a switch that is off, or loaded by nothing | 49 |
+| (c) no behaviour change for today's district | 11 |
+| (d) a fix | 24 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 665 |
+| Total, `functions/` and `src/` | 93 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -198,24 +198,36 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
+| `functions/classroomFunctions.js` | M |  | 10 |  |  |  |
 | `functions/lib/disciplineFormBatch.js` | M |  | 2 |  |  |  |
 | `functions/lib/districtGuard.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtRequest.js` | M |  |  | 2 |  |  |
 | `functions/lib/jobWalkScope.js` | A |  | 1 |  |  |  |
 | `functions/lib/pathRouting.js` | M |  |  |  | 1 |  |
+| `functions/lib/pilotReportGatherer.js` | A |  | 1 |  |  |  |
+| `functions/lib/pilotSnapshotStore.js` | A |  | 1 |  |  |  |
+| `functions/lib/testCycleAnswersHold.js` | M |  | 1 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
 | `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 3 |  |
 | `functions/lib/weeklyPathSync.js` | M |  |  |  | 2 |  |
 | `functions/liveChallengeFunctions.js` | M |  | 5 |  |  |  |
 | `functions/mathPathFunctions.js` | M | 1 |  |  | 9 |  |
+| `functions/shared/districtFeatureGate.mjs` | M |  |  | 2 |  |  |
+| `functions/shared/districtFeatures.mjs` | M |  |  | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
+| `functions/shared/pilotReport.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/rosterContract.mjs` | M |  |  | 2 |  |  |
+| `functions/shared/rosterMembership.mjs` | M |  |  | 1 |  |  |
+| `functions/shared/testCyclePolicy.mjs` | M |  | 3 |  |  |  |
+| `functions/shared/testCycleStages.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/weeklyPathHistory.mjs` | M | 3 |  |  | 4 |  |
+| `functions/testCycleFunctions.js` | M |  | 7 |  |  |  |
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
 | `src/firebaseApp.js` | M |  |  | 1 |  |  |
+| `src/platform/district/districtLaterScreens.js` | M |  |  | 2 |  |  |
+| `src/platform/gradeTransfer/gradeTransferProjection.js` | M |  | 2 |  |  |  |
 | `src/platform/mastery/progressPresentation.js` | M | 1 |  |  |  |  |
 
 ## What #777 changed, per file (on main since 2026-12-12)
