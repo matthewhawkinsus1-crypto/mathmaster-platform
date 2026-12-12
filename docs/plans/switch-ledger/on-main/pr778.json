@@ -1,7 +1,7 @@
 {
  "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #778 changed (squash-merged as 7a5d4732a, the tree of the spine 515a4b949), against the main it was merged into (15e6927c2), as recorded when it merged (rounds 31 and 32 and the lead's two review fixes). Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "5cb5ca97d",
+ "head": "a282dd5d7",
  "base": "15e6927c2",
  "files": {
   "functions/accountsFunctions.js": [
@@ -98,6 +98,12 @@
   ],
   "functions/classroomFunctions.js": [
    {
+    "key": "2b1f52ae11b89d6e",
+    "at": "+3998",
+    "box": "b",
+    "what": "grade checkpoint helper takes walkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
     "key": "7bf47bd07e8d6120",
     "at": "+4007,2",
     "box": "b",
@@ -122,94 +128,40 @@
     "what": "assignment field mask gains district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
    },
    {
+    "key": "675cbc1cd2794abf",
+    "at": "+4153",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
+    "key": "675cbc1cd2794abf#2",
+    "at": "+4182",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
+    "key": "675cbc1cd2794abf#3",
+    "at": "+4212",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
     "key": "0c5a019e8635a825",
     "at": "+9",
     "box": "b",
     "what": "requires jobWalkScope (null and the fields unchanged while scopeJobWalks is off)"
-   },
-   {
-    "key": "2b97734b8c8a0909",
-    "at": "+3998,3",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "d3706413ace2d810",
-    "at": "+4002,0",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "1ea3f3192d091e14",
-    "at": "+4012,2",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "1577185a283e849c",
-    "at": "+4019",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "c31e9dfe1f8fc10b",
-    "at": "+4116",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "99d058d1d0711936",
-    "at": "+4121,3",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "fb7dfc2fe07a55ac",
-    "at": "+4125,3",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "1d598bf5ae268c69",
-    "at": "+4129,7",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "9354147a6330a52e",
-    "at": "+4137,4",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "f83405be3ed7bfe4",
-    "at": "+4142,29",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "38836e71b3d80830",
-    "at": "+4172,56",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "ff932eda765ba1fa",
-    "at": "+4229,0",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "0287b5abcb140425",
-    "at": "+4247,2",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
    }
   ],
   "functions/classroomSectionEntry.js": [
    {
     "key": "7e6019b4bff60bbe",
     "at": "+9",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "7bc0c2aa45c3254f",
+    "at": "+388,2",
     "box": "b",
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    },
@@ -238,70 +190,16 @@
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    },
    {
-    "key": "e0b03933c9d1fbf9",
-    "at": "+1542,2",
+    "key": "34827e6560f63437",
+    "at": "+1515",
     "box": "b",
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    },
    {
-    "key": "6a0088328227e4ae",
-    "at": "+388,4",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "3ca34b2806d50d1f",
-    "at": "+394",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "c8165cd9da288210",
-    "at": "+417",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "2fecaa7996112706",
-    "at": "+423,4",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "75fd86dc975738af",
-    "at": "+1460",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "3cbfa569e9a48111",
-    "at": "+1472,3",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "a99061e5918be2c7",
-    "at": "+1476,12",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "696bb13432ff0b93",
-    "at": "+1489,27",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "4bcf794a7cbd0f4d",
-    "at": "+1517,19",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
-   },
-   {
-    "key": "6f5618524a8c3313",
-    "at": "+1545,2",
-    "box": "d",
-    "what": "audit items 10 and 11 (decision 63, the lead's): as the whole-assignment scheduler; the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"
+    "key": "e0b03933c9d1fbf9",
+    "at": "+1542,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/disciplineFunctions.js": [
@@ -382,20 +280,6 @@
     "at": "+39,11",
     "box": "d",
     "what": "six more per-student collections deleted with the student (group 1)"
-   }
-  ],
-  "functions/lib/classroomCheckpointScan.js": [
-   {
-    "key": "65716a18281ba706",
-    "at": "+84,12",
-    "box": "d",
-    "what": "audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"
-   },
-   {
-    "key": "fc1ffc5568831b5a",
-    "at": "+97",
-    "box": "d",
-    "what": "audit item 10: failIfAnyRefused, the run failing at the end naming each assignment set aside"
    }
   ],
   "functions/lib/classroomPushQueue.js": [
@@ -500,44 +384,6 @@
     "at": "+363",
     "box": "d",
     "what": "drain fix: DRAIN_LEASE_MS exported for the suite's timeout check (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
-   },
-   {
-    "key": "cf325daf13a2c797",
-    "at": "+65,23",
-    "box": "d",
-    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
-   },
-   {
-    "key": "4b5f13d84d20f0df",
-    "at": "+103,3",
-    "box": "d",
-    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
-   },
-   {
-    "key": "1eea7231266ebdf6",
-    "at": "+107,3",
-    "box": "d",
-    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
-   },
-   {
-    "key": "116e8d857195f794",
-    "at": "+114,33",
-    "box": "d",
-    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
-   },
-   {
-    "key": "4e7844aee0cf18fd",
-    "at": "+414,2",
-    "box": "d",
-    "what": "audit item 11 (decision 63, the lead's): enqueueClassroomPushesWithState, the entries and the checkpoint state in one transaction; entriesFor shared with enqueueClassroomPushes, whose entries are unchanged"
-   }
-  ],
-  "functions/lib/creationStamp.js": [
-   {
-    "key": "5b5eaf5b3c7f80a1",
-    "at": "+1,109 (added)",
-    "box": "b",
-    "what": "the creation stamp for the four collections the browser creates unstamped: loaded by nothing (its four triggers await the owner's yes), and off unless requestDistrictFromAccount and stampNewWrites are on; creationStamp.test.mjs, tests/integration/districtJobs"
    }
   ],
   "functions/lib/disciplineFormBatch.js": [
@@ -642,58 +488,16 @@
   ],
   "functions/lib/districtRequest.js": [
    {
-    "key": "51c28b1d4859f6e6",
-    "at": "+392,3",
-    "box": "b",
-    "what": "a grade or an assignment is decided by what the browser cannot write (its class, or its owner's staff record; kept a minute), a mismatch or a missing anchor refused; only with requestDistrictFromAccount on, no read when off; districtRequest.test.mjs, tests/integration/recordDistrict"
-   },
-   {
-    "key": "d727efe30c04814a",
-    "at": "+453,5",
+    "key": "7e2114443da995a3",
+    "at": "+333,2",
     "box": "c",
-    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
+    "what": "comment: an empty district list fails the job"
    },
    {
-    "key": "6e4f4cd3b7acf3c2",
-    "at": "+468,3",
+    "key": "d15a071f00465646",
+    "at": "+350,6",
     "box": "c",
-    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
-   },
-   {
-    "key": "aa527620306e6c06",
-    "at": "+473,18",
-    "box": "c",
-    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
-   },
-   {
-    "key": "b8362f38999b4fc6",
-    "at": "+492,5",
-    "box": "c",
-    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
-   },
-   {
-    "key": "c4f465a7b9911875",
-    "at": "+501,6",
-    "box": "c",
-    "what": "audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"
-   },
-   {
-    "key": "b490bb9072ee80a5",
-    "at": "+535",
-    "box": "b",
-    "what": "an unstamped grade or assignment stamped from its anchor by syncGradeToClassroom or absorbSharedStudentControls, in a transaction that never overwrites a stamp; only with stampNewWrites and requestDistrictFromAccount on; tests/integration/recordDistrict"
-   },
-   {
-    "key": "ad7eced565bbb27d",
-    "at": "+304,108",
-    "box": "b",
-    "what": "record district (the lead's order of 2026-12-12): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and an assignment (its owner's staff record), the stamp from the anchor, and withRecordDistrict refusing a record of no known active district or a missing or mismatched anchor; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/integration/recordDistrict"
-   },
-   {
-    "key": "54d6a6fce6048508",
-    "at": "+426,37",
-    "box": "b",
-    "what": "record district (the lead's order of 2026-12-12): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and an assignment (its owner's staff record), the stamp from the anchor, and withRecordDistrict refusing a record of no known active district or a missing or mismatched anchor; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/integration/recordDistrict"
+    "what": "withEachDistrict fails a job on an empty district list; every caller lists the current district only (currentDistrictOnly), so the list is never empty as shipped"
    }
   ],
   "functions/lib/jobWalkScope.js": [
@@ -1106,16 +910,16 @@
   ],
   "functions/shared/districtTenancy.mjs": [
    {
-    "key": "2fda4eda0eda08b0",
-    "at": "+116,42",
+    "key": "1a07d21b0d824adc",
+    "at": "+98,16",
     "box": "b",
-    "what": "jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"
+    "what": "the scopeJobWalks switch, false; read only by jobWalkDistrict"
    },
    {
-    "key": "a947edbca806e896",
-    "at": "+98,22",
+    "key": "4651f5df4311c959",
+    "at": "+116,40",
     "box": "b",
-    "what": "the scopeJobWalks switch, false (read only by jobWalkDistrict), with its comment that it must not go on until the creation stamp is deployed"
+    "what": "JOB_WALKED_COLLECTIONS and jobWalksReadiness: pure, called by the readiness script only, nothing in functions/ calls it"
    }
   ],
   "functions/shared/liveChallengeClassPoints.mjs": [
