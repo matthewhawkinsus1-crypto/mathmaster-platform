@@ -76,6 +76,7 @@ Two more students cover the weeks after:
 - *As a district record:* it lives on `pathSessions`, which is already stamped, in the tenancy inventory, exported and purged per district, and on the student-deletion list (`functions/lib/admin.js:9`, by `studentId`). So it is no new collection. The data map names the fields (`scripts/lib/districtDataMapNotes.mjs`, `docs/commercial/data-map.md`).
 - *Held by:*
   - `tests/platform/pathActiveTime.test.mjs`: the rule, the bound, the switch off and its stand-in, and the source of the write;
+  - with the switch off, as shipped, the browser still counts and sends; a suite test sends 600 seconds an answer, and the session, every reply, the student's week, the teacher's rows and the history hold none of it (the lead, 2026-12-12; the condition for boxing the browser's half (c) in the switch ledger). Mutation: the server recording regardless turns it red;
   - the suite's forging browser (the lead, 2026-12-11):
     - a claim of 10 hours on a session started an hour ago is held to 900;
     - the same claim 40 seconds after the start is held to the real 40;
@@ -109,6 +110,7 @@ Two more students cover the weeks after:
 - *What a student who finishes late sees:*
   - work finished after the due time but before the moment counts as late, as the policy says: toward quality, not completion;
   - work finished after the moment is in no number. The week's row adds "· 1 finished after this week was graded" to "2 of 3 done by the deadline" (`src/platform/mastery/progressPresentation.js`).
+  - That wording goes to the owner with F6's sentence: **it awaits the owner's yes** (the lead, 2026-12-12).
 - *A teacher's hand re-run* grades every student already published as of that student's first publish moment. So it writes nothing new: "this score is already published", and with the lead's F3 fix not even a rewrite. A student published for the first time by a later hand run is graded as of the Monday job's time, or as of that run if it came sooner.
   - *Recommendation:* keep it so; the first publish's moment wins. A number a family has seen changes only by the teacher's own hand in Classroom, which the publisher never overwrites (F12) and the history then reports (F6).
 - *Held by:*

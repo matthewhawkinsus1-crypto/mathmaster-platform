@@ -545,7 +545,7 @@
         "key": "0d3f445012c56ea3",
         "at": "+136,4",
         "box": "a",
-        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: \"N finished after this week was graded\"; the activeSeconds field is absent with PATH_ACTIVE_TIME_SWITCHES.record off"
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student (wording awaits the owner's yes, with F6's sentence): \"N finished after this week was graded\"; the activeSeconds field is absent with PATH_ACTIVE_TIME_SWITCHES.record off"
       },
       {
         "key": "7fc147d5892399f4",
@@ -671,31 +671,31 @@
         "key": "8c4695e6bed945ec",
         "at": "+13",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       },
       {
         "key": "2167e4db082900c1",
         "at": "+305",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       },
       {
         "key": "701f2ca63efba80a",
         "at": "+314",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       },
       {
         "key": "8873ae32c8363da1",
         "at": "+317",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       },
       {
         "key": "23130f2f341d966a",
         "at": "+335",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       }
     ],
     "src/firebaseApp.js": [
@@ -717,7 +717,7 @@
         "key": "c2ac66b0126039fe",
         "at": "+140,3",
         "box": "a",
-        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: the words \" · N finished after this week was graded\""
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student (wording awaits the owner's yes, with F6's sentence): the words \" · N finished after this week was graded\""
       }
     ],
     "src/platform/mastery/serverMasteryRecord.js": [
@@ -749,7 +749,7 @@
         "key": "38c573bdce321d91",
         "at": "+1,43 (added)",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek): the browser clock (new)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\"): the browser clock (new)"
       }
     ],
     "src/platform/path/weeklyPathGoal.js": [
@@ -777,13 +777,13 @@
         "key": "9176690dfb89ce88",
         "at": "+237,3",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       },
       {
         "key": "a4c7d2eb712edb34",
         "at": "+283",
         "box": "c",
-        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (weeksAndBoundaries.test.mjs, \"active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them\")"
       }
     ]
   }

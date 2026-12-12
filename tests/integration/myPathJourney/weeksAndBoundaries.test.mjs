@@ -138,6 +138,34 @@ test('a class whose week starts on Sunday: its students\' weeks are published an
   assert.deepEqual([week.hasGoal, week.completed, week.grade, week.gradeSource], [true, 3, 100, 'classroom']);
 });
 
+test('active time with its switch OFF, as shipped: the browser sends seconds, and the server stores and returns none of them (F7; the lead, 2026-12-12)', async () => {
+  // The browser's half of active time (usePathActiveSeconds, MyMathPathProductionContainer, pathSessionService) runs
+  // whatever the switch says: it counts and sends. The switch-off ledger boxes it (c) on this test's word. With the
+  // switch off, nothing of what is sent is kept on the session, nor returned by any read.
+  await h.emptyProject();
+  const sender = { id: 'jw-sends-seconds' };
+  await h.writeAll(h.classWorld([sender]));
+  assert.equal(h.pathActiveTime.recordingPathActiveTime(), false, 'off as shipped');
+  const goal = (await h.freezeWeek(sender.id)).goal;
+  const ACTIVE = /activeSeconds|activeCountedAt/;
+  const work = await h.workSession(sender.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[0].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 600 });
+  assert.ok(work.results.length > 0 && work.results.every((r) => r.submitted && !r.submitted.refused), 'every answer accepted');
+  assert.equal(work.session.status, 'completed');
+  // Stored: nothing on the session.
+  assert.equal(ACTIVE.test(JSON.stringify(work.session)), false, JSON.stringify(Object.keys(work.session)));
+  // Returned: nothing in any answer's reply, the student's week, the teacher's rows or the history.
+  assert.equal(ACTIVE.test(JSON.stringify(work.results)), false);
+  const mine = await h.asStudent(sender.id, 'getMyWeeklyPathCompletions', { weekKey: goal.weekKey });
+  assert.equal(mine.completions.length, 1);
+  assert.equal(ACTIVE.test(JSON.stringify(mine)), false);
+  const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: goal.weekKey });
+  assert.equal(teacher.byStudentId[sender.id].length, 1);
+  assert.equal(ACTIVE.test(JSON.stringify(teacher)), false);
+  const history = await h.asStudent(sender.id, 'getMyWeeklyPathHistory', {});
+  assert.ok(history.weeks.some((w) => w.weekKey === goal.weekKey));
+  assert.equal(ACTIVE.test(JSON.stringify(history)), false);
+});
+
 test('active time on My Path, with its switch on: counted per session and per week, bounded by the wall clock (F7)', async () => {
   await h.emptyProject();
   const active = { id: 'jw-active' };
