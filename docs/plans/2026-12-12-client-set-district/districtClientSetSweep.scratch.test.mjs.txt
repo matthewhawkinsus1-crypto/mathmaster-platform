@@ -1,0 +1,118 @@
+// SCRATCH (security sweep, not for commit): does a client-set `district`
+// that differs from the caller's claim get refused? Runs every case with the
+// district switch OFF (as shipped) and ON, with district = the caller's own
+// ('south', the control) and a mismatched one ('tx-desoto'), and where noted
+// with no district at all ('absent'). RULES env picks the rules file.
+import test, { after, before } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+
+const RULES = process.env.RULES || 'firestore.rules.district-draft';
+const PORT = Number(process.env.FS_PORT || 18311);
+const TE = 'teacher.a@example.test';
+const HOME = 'south';
+const OTHER = 'tx-desoto';
+
+const T = { uid: 'uid-ta', claims: { role: 'teacher', email: TE, district: HOME } };
+const ROOT = { uid: 'uid-root', claims: { role: 'teacher', admin: true, rootAdmin: true, email: 'root@example.test', district: HOME } };
+const S = { uid: 'uid-s1', claims: { role: 'student', studentId: 'S1', district: HOME } };
+const S3 = { uid: 'uid-s3', claims: { role: 'student', studentId: 'S3', district: HOME } };
+
+let env;
+const seed = (path, data) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), data));
+const withD = (data, D) => (D === 'absent' ? data : { ...data, district: D });
+
+const baseSeeds = async () => {
+  await seed('grades/S1', { classId: 'class-a', classPeriod: 'P1', assignedTeacherEmail: TE, status: 'active', district: HOME });
+  await seed('classes/class-a', { name: 'Alg', teacherOfRecord: TE, status: 'active', district: HOME });
+  await seed('assignments/A1', { title: 'A1', assignedClassIds: ['class-a'], questions: [{ p: 1 }, { p: 2 }], district: HOME });
+};
+
+const ckpt = { studentId: 'S1', secure: false, schemaVersion: 2, status: 'active', candidateFinalizeAt: null, isComplete: false, previousTotalAttempts: 0, assignmentId: 'A1', questionIndex: 0, questionId: 'q0', variantIndex: 0, generationKey: 'g', activityRole: 'classwork' };
+
+// [name, who, setup(), write(db, D), Ds]
+const CASES = [
+  ['grades create (teacher)', T, null, (db, D) => setDoc(doc(db, 'grades/S2'), withD({ status: 'active', classId: 'class-a' }, D)), [HOME, OTHER, 'absent']],
+  ['grades update: change district (teacher of record)', T, null, (db, D) => setDoc(doc(db, 'grades/S1'), { district: D }, { merge: true })],
+  ['grades create (student, own row)', S3, null, (db, D) => setDoc(doc(db, 'grades/S3'), withD({ status: 'active' }, D)), [HOME, OTHER, 'absent']],
+  ['assignments create', T, null, (db, D) => setDoc(doc(db, 'assignments/A2'), withD({ title: 'x', assignedClassIds: ['class-a'] }, D)), [HOME, OTHER, 'absent']],
+  ['assignments update: change district', T, null, (db, D) => setDoc(doc(db, 'assignments/A1'), { district: D }, { merge: true })],
+  ['walkthroughSessions create', T, null, (db, D) => setDoc(doc(db, 'walkthroughSessions/W1'), withD({ sessionId: 'W1', ownerUid: 'uid-ta', teacherEmail: TE, classId: 'class-a', assignmentId: 'A1' }, D))],
+  ['walkthroughSessions update: change district', T, () => seed('walkthroughSessions/W0', { sessionId: 'W0', ownerUid: 'uid-ta', teacherEmail: TE, classId: 'class-a', assignmentId: 'A1', district: HOME }),
+    (db, D) => setDoc(doc(db, 'walkthroughSessions/W0'), { district: D }, { merge: true })],
+  ['studentSupportEvents create', T, null, (db, D) => setDoc(doc(db, 'studentSupportEvents/E1'), withD({ studentId: 'S1', createdByEmail: TE, authorizedTeacherEmails: [TE], classId: 'class-a' }, D))],
+  ['liveSpotlightRequests create (class teacher)', T, null, (db, D) => setDoc(doc(db, 'liveSpotlightRequests/R1'), withD({ requestId: 'R1', classId: 'class-a', studentId: 'S1', teacherUid: 'uid-ta', teacherEmail: TE, status: 'requested', assignmentId: 'A1', requestedAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + 120000) }, D))],
+  ['liveSpotlightRequests update: change district (rootAdmin)', ROOT, () => seed('liveSpotlightRequests/R0', { requestId: 'R0', classId: 'class-a', studentId: 'S1', teacherUid: 'uid-ta', teacherEmail: TE, status: 'requested', assignmentId: 'A1', district: HOME }),
+    (db, D) => setDoc(doc(db, 'liveSpotlightRequests/R0'), { district: D }, { merge: true })],
+  ['liveSpotlightRequests update: change district (student accepts + district)', S, () => seed('liveSpotlightRequests/R0', { requestId: 'R0', classId: 'class-a', studentId: 'S1', teacherUid: 'uid-ta', teacherEmail: TE, status: 'requested', assignmentId: 'A1', expiresAt: Timestamp.fromMillis(Date.now() + 120000), district: HOME }),
+    (db, D) => setDoc(doc(db, 'liveSpotlightRequests/R0'), { status: 'accepted', respondedAt: serverTimestamp(), district: D }, { merge: true })],
+  ['pathHistory create (student)', S, null, (db, D) => setDoc(doc(db, 'pathHistory/S1'), withD({ entries: [] }, D))],
+  ['pathHistory update: change district (student)', S, () => seed('pathHistory/S1', { entries: [], district: HOME }), (db, D) => setDoc(doc(db, 'pathHistory/S1'), { district: D }, { merge: true })],
+  ['studentResponseCheckpoints create (student)', S, null, (db, D) => setDoc(doc(db, 'studentResponseCheckpoints/C1'), withD({ ...ckpt, documentId: 'C1', revision: 1, serverAcknowledgedAt: serverTimestamp() }, D))],
+  ['studentResponseCheckpoints update: change district (student)', S, () => seed('studentResponseCheckpoints/C0', { ...ckpt, documentId: 'C0', revision: 1, serverAcknowledgedAt: Timestamp.now(), district: HOME }),
+    (db, D) => setDoc(doc(db, 'studentResponseCheckpoints/C0'), { revision: 2, serverAcknowledgedAt: serverTimestamp(), district: D }, { merge: true })],
+  ['studentWorkspaceDrafts create (student)', S, null, (db, D) => setDoc(doc(db, 'studentWorkspaceDrafts/S1__A1'), withD({ studentId: 'S1', documentId: 'S1__A1', assignmentId: 'A1', secure: false, schemaVersion: 1, updatedAt: serverTimestamp() }, D))],
+  ['studentWorkspaceDrafts update: change district (student)', S, () => seed('studentWorkspaceDrafts/S1__A1', { studentId: 'S1', documentId: 'S1__A1', assignmentId: 'A1', secure: false, schemaVersion: 1, updatedAt: Timestamp.now(), district: HOME }),
+    (db, D) => setDoc(doc(db, 'studentWorkspaceDrafts/S1__A1'), { updatedAt: serverTimestamp(), district: D }, { merge: true })],
+  ['assignmentAuthoringDrafts create', T, null, (db, D) => setDoc(doc(db, 'assignmentAuthoringDrafts/D1'), withD({ authoringReview: { ownerUid: 'uid-ta' } }, D))],
+  ['assignmentAuthoringDrafts update: change district', T, () => seed('assignmentAuthoringDrafts/D0', { authoringReview: { ownerUid: 'uid-ta' }, district: HOME }), (db, D) => setDoc(doc(db, 'assignmentAuthoringDrafts/D0'), { district: D }, { merge: true })],
+  ['assignmentQuestionReviews create', T, null, (db, D) => setDoc(doc(db, 'assignmentQuestionReviews/Q1'), withD({ ownerUid: 'uid-ta', assignmentId: 'A1' }, D))],
+  ['assignmentQuestionReviews update: change district', T, () => seed('assignmentQuestionReviews/Q0', { ownerUid: 'uid-ta', assignmentId: 'A1', district: HOME }), (db, D) => setDoc(doc(db, 'assignmentQuestionReviews/Q0'), { district: D }, { merge: true })],
+  ['assignmentReviewScreenshots create', T, null, (db, D) => setDoc(doc(db, 'assignmentReviewScreenshots/X1'), withD({ ownerUid: 'uid-ta', assignmentId: 'A1' }, D))],
+  ['assignmentReviewScreenshots update: change district', T, () => seed('assignmentReviewScreenshots/X0', { ownerUid: 'uid-ta', assignmentId: 'A1', district: HOME }), (db, D) => setDoc(doc(db, 'assignmentReviewScreenshots/X0'), { district: D }, { merge: true })],
+  ['modelingLabDefinitions create', T, null, (db, D) => setDoc(doc(db, 'modelingLabDefinitions/L1'), withD({ title: 'lab' }, D))],
+  ['modelingLabDefinitions update: change district', T, () => seed('modelingLabDefinitions/L0', { title: 'lab', district: HOME }), (db, D) => setDoc(doc(db, 'modelingLabDefinitions/L0'), { district: D }, { merge: true })],
+  ['examQuestionBank create', T, null, (db, D) => setDoc(doc(db, 'examQuestionBank/X1'), withD({ prompt: 'p' }, D))],
+  ['examQuestionBank update: change district', T, () => seed('examQuestionBank/X0', { prompt: 'p', district: HOME }), (db, D) => setDoc(doc(db, 'examQuestionBank/X0'), { district: D }, { merge: true })],
+  ['gradeTransferSnapshots create', T, null, (db, D) => setDoc(doc(db, 'gradeTransferSnapshots/G1'), withD({ transferId: 'G1', teacherUid: 'uid-ta', teacherEmail: TE, createdAt: serverTimestamp(), classId: 'class-a', assignmentId: 'A1', assignmentTitle: 't', exportKind: 'k', rows: [], withheld: [], fileName: 'f', packageId: 'p' }, D))],
+  ['gradeTransferSnapshots update: confirm + change district', T, () => seed('gradeTransferSnapshots/G0', { transferId: 'G0', teacherUid: 'uid-ta', teacherEmail: TE, createdAt: Timestamp.now(), classId: 'class-a', assignmentId: 'A1', assignmentTitle: 't', exportKind: 'k', rows: [], withheld: [], fileName: 'f', packageId: 'p', district: HOME }),
+    (db, D) => setDoc(doc(db, 'gradeTransferSnapshots/G0'), { uploadConfirmedAt: serverTimestamp(), uploadConfirmedByUid: 'uid-ta', uploadConfirmedByEmail: TE, district: D }, { merge: true })],
+  ['grades/S1/responseDetail create (teacher of record)', T, null, (db, D) => setDoc(doc(db, 'grades/S1/responseDetail/A1'), withD({ studentId: 'S1', assignmentId: 'A1', questions: {} }, D))],
+  ['grades/S1/responseDetail update: change district', T, () => seed('grades/S1/responseDetail/A1', { studentId: 'S1', assignmentId: 'A1', questions: {}, district: HOME }), (db, D) => setDoc(doc(db, 'grades/S1/responseDetail/A1'), { district: D }, { merge: true })],
+  ['grades/S1/scratchpads create (student)', S, null, (db, D) => setDoc(doc(db, 'grades/S1/scratchpads/P1'), withD({ strokes: [] }, D))],
+  ['grades/S1/scratchpads update: change district (student)', S, () => seed('grades/S1/scratchpads/P0', { strokes: [], district: HOME }), (db, D) => setDoc(doc(db, 'grades/S1/scratchpads/P0'), { district: D }, { merge: true })],
+  ['settings/classSchedule create', T, null, (db, D) => setDoc(doc(db, 'settings/classSchedule'), withD({ periods: [] }, D))],
+  ['settings/classSchedule update: change district', T, () => seed('settings/classSchedule', { periods: [], district: HOME }), (db, D) => setDoc(doc(db, 'settings/classSchedule'), { district: D }, { merge: true })],
+  ['pathQuestionBank create', T, null, (db, D) => setDoc(doc(db, 'pathQuestionBank/PQ1'), withD({ prompt: 'p' }, D))],
+  ['pathQuestionBank update: change district', T, () => seed('pathQuestionBank/PQ0', { prompt: 'p', district: HOME }), (db, D) => setDoc(doc(db, 'pathQuestionBank/PQ0'), { district: D }, { merge: true })],
+  // Key-list rules (districtKeyIsCallers): expected refused in both states.
+  ['helpAcknowledgements create (teacher)', T, () => seed('presence/S1', { studentId: 'S1', helpRequestedAt: 1234, assignmentId: 'A1', district: HOME }),
+    (db, D) => setDoc(doc(db, 'helpAcknowledgements/S1'), withD({ studentId: 'S1', assignmentId: 'A1', helpRequestedAt: 1234, status: 'seen', teacherEmail: TE, acknowledgedAt: serverTimestamp() }, D)), [HOME, OTHER, 'absent']],
+  ['presence create (student)', S, null, (db, D) => setDoc(doc(db, 'presence/S1'), withD({ studentId: 'S1', name: 'x' }, D)), [HOME, OTHER, 'absent']],
+  ['presence update: change district (student)', S, () => seed('presence/S1', { studentId: 'S1', name: 'x', district: HOME }), (db, D) => setDoc(doc(db, 'presence/S1'), { district: D }, { merge: true })],
+  ['parentContactLogs create', T, null, (db, D) => setDoc(doc(db, 'parentContactLogs/PC1'), withD({ schemaVersion: 1, studentId: 'S1', classId: 'class-a', recordType: 'contact', createdByEmail: TE, originTeacherEmail: TE, originClassId: 'class-a', authorizedTeacherEmails: [TE], method: 'phone', category: 'other' }, D))],
+  ['teacherPreferences create', T, null, (db, D) => setDoc(doc(db, 'teacherPreferences/uid-ta'), withD({ classroomTopicStyle: 'module', updatedAt: serverTimestamp() }, D))],
+  ['askTeacherQuestions create (student)', S, null, (db, D) => setDoc(doc(db, 'askTeacherQuestions/S1__A1__0'), withD({ schemaVersion: 1, studentId: 'S1', classId: 'class-a', teacherEmail: TE, assignmentId: 'A1', questionIndex: 0, text: 'hi', status: 'open', createdAt: serverTimestamp(), updatedAt: serverTimestamp() }, D))],
+  ['askTeacherQuestions update: student rewords + change district', S, () => seed('askTeacherQuestions/S1__A1__0', { schemaVersion: 1, studentId: 'S1', classId: 'class-a', teacherEmail: TE, assignmentId: 'A1', questionIndex: 0, text: 'hi', status: 'open', district: HOME }),
+    (db, D) => setDoc(doc(db, 'askTeacherQuestions/S1__A1__0'), { text: 'hi2', updatedAt: serverTimestamp(), district: D }, { merge: true })],
+];
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-district-sweep',
+    firestore: { rules: await readFile(new URL(`../../${RULES}`, import.meta.url), 'utf8'), host: '127.0.0.1', port: PORT },
+  });
+});
+after(async () => { await env?.cleanup(); });
+
+test(`client-set district sweep on ${RULES}`, async () => {
+  const lines = [];
+  for (const flag of ['off', 'on']) {
+    for (const [name, who, setup, write, Ds = [HOME, OTHER]] of CASES) {
+      const cells = [];
+      for (const D of Ds) {
+        await env.clearFirestore();
+        await baseSeeds();
+        if (setup) await setup();
+        if (flag === 'on') await seed('platformFlags/districtTenancy', { enforced: true });
+        const db = env.authenticatedContext(who.uid, who.claims).firestore();
+        let outcome;
+        try { await write(db, D); outcome = 'ALLOWED'; } catch (error) { outcome = error?.code === 'permission-denied' ? 'REFUSED' : `ERROR(${error?.code ?? error?.message})`; }
+        cells.push(`${D}=${outcome}`);
+      }
+      lines.push(`[${RULES}] switch=${flag} | ${name} | ${cells.join(' ')}`);
+    }
+  }
+  console.log(lines.join('\n'));
+});

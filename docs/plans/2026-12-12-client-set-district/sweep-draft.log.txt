@@ -1,0 +1,225 @@
+⚠  emulators: You are not currently authenticated so some features may not work correctly. Please run firebase login to authenticate the CLI.
+(node:30287) MetadataLookupWarning: received unexpected error = Request failed with status code 502 code = UNKNOWN
+(Use `node --trace-warnings ...` to show where the warning was created)
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-district-sweep", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator UI websocket is running on 19461.
+i  Running script: node --test tests/rules-sweep/districtClientSetSweep.test.mjs
+TAP version 13
+# [2026-12-12T05:29:37.308Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf781a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:37.392Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf781e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:39.100Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf786c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1624, false for 'create' @ L2765, evaluation error at L1642:24 for 'update' @ L1642, false for 'update' @ L2765, false for 'update' @ L1642, false for 'update' @ L2765
+# [2026-12-12T05:29:43.003Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf790e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2643:24 for 'create' @ L2643, false for 'create' @ L2765, evaluation error at L2651:24 for 'update' @ L2651, false for 'update' @ L2765, false for 'update' @ L2651, false for 'update' @ L2765
+# [2026-12-12T05:29:44.645Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7960 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1398:32 for 'create' @ L1398, false for 'create' @ L2765, evaluation error at L1398:32 for 'update' @ L1398, false for 'update' @ L2765, false for 'create' @ L1398, false for 'create' @ L2765
+# [2026-12-12T05:29:44.934Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf796d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1380, false for 'create' @ L2765, false for 'update' @ L1380, false for 'update' @ L2765
+# [2026-12-12T05:29:45.219Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf797b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1380:32 for 'create' @ L1380, false for 'create' @ L2765, evaluation error at L1380:32 for 'update' @ L1380, false for 'update' @ L2765, false for 'update' @ L1380, false for 'update' @ L2765
+# [2026-12-12T05:29:45.369Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7983 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1177, false for 'create' @ L2765, false for 'update' @ L1199, false for 'update' @ L2765
+# [2026-12-12T05:29:45.558Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf798b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2444:32 for 'create' @ L2444, false for 'create' @ L2765, evaluation error at L2444:32 for 'update' @ L2444, false for 'update' @ L2765, false for 'create' @ L2444, false for 'create' @ L2765
+# [2026-12-12T05:29:45.731Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7993 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1521:24 for 'create' @ L1521, false for 'create' @ L2765, evaluation error at L1524:9 for 'update' @ L1524, false for 'update' @ L2765, false for 'create' @ L1521, false for 'create' @ L2765
+# [2026-12-12T05:29:45.953Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf799d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1521:24 for 'create' @ L1521, false for 'create' @ L2765, evaluation error at L1524:9 for 'update' @ L1524, false for 'update' @ L2765, false for 'update' @ L1524, false for 'update' @ L2765
+# [2026-12-12T05:29:46.124Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79a7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L963:24 for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:46.243Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79ac error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L963:24 for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:46.448Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79b6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L963:24 for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'update' @ L949, false for 'update' @ L2765
+# [2026-12-12T05:29:46.536Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79bb error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:46.621Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79c0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:46.706Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79c5 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L963:24 for 'create' @ L963, false for 'create' @ L2765, evaluation error at L949:24 for 'update' @ L949, false for 'update' @ L2765, false for 'create' @ L963, false for 'create' @ L2765
+# [2026-12-12T05:29:46.887Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79cf error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2077:24 for 'create' @ L2077, false for 'create' @ L2765, evaluation error at L2081:24 for 'update' @ L2081, false for 'update' @ L2765, false for 'create' @ L2077, false for 'create' @ L2765
+# [2026-12-12T05:29:46.976Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79d4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2077:24 for 'create' @ L2077, false for 'create' @ L2765, evaluation error at L2081:24 for 'update' @ L2081, false for 'update' @ L2765, false for 'create' @ L2077, false for 'create' @ L2765
+# [2026-12-12T05:29:47.149Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79de error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2077:24 for 'create' @ L2077, false for 'create' @ L2765, evaluation error at L2081:24 for 'update' @ L2081, false for 'update' @ L2765, false for 'update' @ L2081, false for 'update' @ L2765
+# [2026-12-12T05:29:47.359Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79e8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1572:24 for 'create' @ L1572, false for 'create' @ L2765, evaluation error at L1580:24 for 'update' @ L1580, false for 'update' @ L2765, false for 'create' @ L1572, false for 'create' @ L2765
+# [2026-12-12T05:29:47.602Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79f4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1572:24 for 'create' @ L1572, false for 'create' @ L2765, evaluation error at L1580:24 for 'update' @ L1580, false for 'update' @ L2765, false for 'update' @ L1580, false for 'update' @ L2765
+# [2026-12-12T05:29:47.823Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf79fe error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1145:24 for 'create' @ L1145, false for 'create' @ L2765, false for 'update' @ L1169, false for 'update' @ L2765, false for 'create' @ L1145, false for 'create' @ L2765
+# [2026-12-12T05:29:48.132Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a08 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1624:24 for 'create' @ L1624, false for 'create' @ L2765, evaluation error at L1642:24 for 'update' @ L1642, false for 'update' @ L2765, false for 'create' @ L1624, false for 'create' @ L2765
+# [2026-12-12T05:29:48.425Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a14 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1624:24 for 'create' @ L1624, false for 'create' @ L2765, evaluation error at L1642:24 for 'update' @ L1642, false for 'update' @ L2765, false for 'update' @ L1642, false for 'update' @ L2765
+# [2026-12-12T05:29:48.690Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a20 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1624, false for 'create' @ L2765, evaluation error at L1642:24 for 'update' @ L1642, false for 'update' @ L2765, false for 'update' @ L1642, false for 'update' @ L2765
+# [2026-12-12T05:29:48.898Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a2a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1884:32 for 'create' @ L1884, false for 'create' @ L2765, evaluation error at L1884:32 for 'update' @ L1884, false for 'update' @ L2765, false for 'create' @ L1884, false for 'create' @ L2765
+# [2026-12-12T05:29:49.142Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a36 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1884:32 for 'create' @ L1884, false for 'create' @ L2765, evaluation error at L1884:32 for 'update' @ L1884, false for 'update' @ L2765, false for 'update' @ L1884, false for 'update' @ L2765
+# [2026-12-12T05:29:49.346Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a40 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2184:24 for 'create' @ L2184, false for 'create' @ L2765, evaluation error at L2202:24 for 'update' @ L2202, false for 'update' @ L2765, false for 'create' @ L2184, false for 'create' @ L2765
+# [2026-12-12T05:29:49.567Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a4c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2184:24 for 'create' @ L2184, false for 'create' @ L2765, evaluation error at L2202:24 for 'update' @ L2202, false for 'update' @ L2765, false for 'update' @ L2202, false for 'update' @ L2765
+# [2026-12-12T05:29:49.751Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a56 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2259:24 for 'create' @ L2259, false for 'create' @ L2765, evaluation error at L2269:24 for 'update' @ L2269, false for 'update' @ L2765, false for 'create' @ L2259, false for 'create' @ L2765
+# [2026-12-12T05:29:50.049Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a62 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2259:24 for 'create' @ L2259, false for 'create' @ L2765, evaluation error at L2269:24 for 'update' @ L2269, false for 'update' @ L2765, false for 'update' @ L2269, false for 'update' @ L2765
+# [2026-12-12T05:29:50.263Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a6c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2350:24 for 'create' @ L2350, false for 'create' @ L2765, evaluation error at L2358:24 for 'update' @ L2358, false for 'update' @ L2765, false for 'create' @ L2350, false for 'create' @ L2765
+# [2026-12-12T05:29:50.499Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a78 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2350:24 for 'create' @ L2350, false for 'create' @ L2765, evaluation error at L2358:24 for 'update' @ L2358, false for 'update' @ L2765, false for 'update' @ L2358, false for 'update' @ L2765
+# [2026-12-12T05:29:50.684Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a82 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2371:24 for 'create' @ L2371, false for 'create' @ L2765, evaluation error at L2380:24 for 'update' @ L2380, false for 'update' @ L2765, false for 'create' @ L2371, false for 'create' @ L2765
+# [2026-12-12T05:29:50.941Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a8e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2371:24 for 'create' @ L2371, false for 'create' @ L2765, evaluation error at L2380:24 for 'update' @ L2380, false for 'update' @ L2765, false for 'update' @ L2380, false for 'update' @ L2765
+# [2026-12-12T05:29:51.150Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7a98 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2398:24 for 'create' @ L2398, false for 'create' @ L2765, evaluation error at L2407:24 for 'update' @ L2407, false for 'update' @ L2765, false for 'create' @ L2398, false for 'create' @ L2765
+# [2026-12-12T05:29:51.388Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7aa4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2398:24 for 'create' @ L2398, false for 'create' @ L2765, evaluation error at L2407:24 for 'update' @ L2407, false for 'update' @ L2765, false for 'update' @ L2407, false for 'update' @ L2765
+# [2026-12-12T05:29:51.587Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7aae error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2559:46 for 'create' @ L2559, false for 'create' @ L2765, evaluation error at L2559:46 for 'update' @ L2559, false for 'update' @ L2765, false for 'create' @ L2559, false for 'create' @ L2765
+# [2026-12-12T05:29:51.794Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7aba error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2559:46 for 'create' @ L2559, false for 'create' @ L2765, evaluation error at L2559:46 for 'update' @ L2559, false for 'update' @ L2765, false for 'update' @ L2559, false for 'update' @ L2765
+# [2026-12-12T05:29:51.976Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7ac4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2566:46 for 'create' @ L2566, false for 'create' @ L2765, evaluation error at L2566:46 for 'update' @ L2566, false for 'update' @ L2765, false for 'create' @ L2566, false for 'create' @ L2765
+# [2026-12-12T05:29:52.153Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7ad0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2566:46 for 'create' @ L2566, false for 'create' @ L2765, evaluation error at L2566:46 for 'update' @ L2566, false for 'update' @ L2765, false for 'update' @ L2566, false for 'update' @ L2765
+# [2026-12-12T05:29:52.339Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7ada error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2643:24 for 'create' @ L2643, false for 'create' @ L2765, evaluation error at L2651:24 for 'update' @ L2651, false for 'update' @ L2765, false for 'create' @ L2643, false for 'create' @ L2765
+# [2026-12-12T05:29:52.560Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7ae6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2643:24 for 'create' @ L2643, false for 'create' @ L2765, evaluation error at L2651:24 for 'update' @ L2651, false for 'update' @ L2765, false for 'update' @ L2651, false for 'update' @ L2765
+# [2026-12-12T05:29:52.991Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7afc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L984:34 for 'create' @ L984, false for 'create' @ L2765, evaluation error at L984:34 for 'update' @ L984, false for 'update' @ L2765, false for 'update' @ L984, false for 'update' @ L2765
+# [2026-12-12T05:29:53.444Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b12 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1104:34 for 'create' @ L1104, false for 'create' @ L2765, evaluation error at L1104:34 for 'update' @ L1104, false for 'update' @ L2765, false for 'update' @ L1104, false for 'update' @ L2765
+# [2026-12-12T05:29:54.413Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b4a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1398:32 for 'create' @ L1398, false for 'create' @ L2765, evaluation error at L1398:32 for 'update' @ L1398, false for 'update' @ L2765, false for 'create' @ L1398, false for 'create' @ L2765
+# [2026-12-12T05:29:54.705Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b5a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1380, false for 'create' @ L2765, false for 'update' @ L1380, false for 'update' @ L2765
+# [2026-12-12T05:29:54.790Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b5f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1380:32 for 'create' @ L1380, false for 'create' @ L2765, evaluation error at L1380:32 for 'update' @ L1380, false for 'update' @ L2765, false for 'create' @ L1380, false for 'create' @ L2765
+# [2026-12-12T05:29:54.991Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b6b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1380:32 for 'create' @ L1380, false for 'create' @ L2765, evaluation error at L1380:32 for 'update' @ L1380, false for 'update' @ L2765, false for 'update' @ L1380, false for 'update' @ L2765
+# [2026-12-12T05:29:55.164Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b75 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L1177, false for 'create' @ L2765, false for 'update' @ L1199, false for 'update' @ L2765
+# [2026-12-12T05:29:55.329Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b7f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L2444:32 for 'create' @ L2444, false for 'create' @ L2765, evaluation error at L2444:32 for 'update' @ L2444, false for 'update' @ L2765, false for 'create' @ L2444, false for 'create' @ L2765
+# [2026-12-12T05:29:55.507Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b89 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1521:24 for 'create' @ L1521, false for 'create' @ L2765, evaluation error at L1524:9 for 'update' @ L1524, false for 'update' @ L2765, false for 'create' @ L1521, false for 'create' @ L2765
+# [2026-12-12T05:29:55.795Z]  @firebase/firestore: Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x43cf7b95 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L1521:24 for 'create' @ L1521, false for 'create' @ L2765, evaluation error at L1524:9 for 'update' @ L1524, false for 'update' @ L2765, false for 'update' @ L1524, false for 'update' @ L2765
+# [firestore.rules.district-draft] switch=off | grades create (teacher) | south=ALLOWED tx-desoto=ALLOWED absent=ALLOWED
+# [firestore.rules.district-draft] switch=off | grades update: change district (teacher of record) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | grades create (student, own row) | south=REFUSED tx-desoto=REFUSED absent=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignments create | south=ALLOWED tx-desoto=ALLOWED absent=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignments update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | walkthroughSessions create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | walkthroughSessions update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | studentSupportEvents create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | liveSpotlightRequests create (class teacher) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | liveSpotlightRequests update: change district (rootAdmin) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | liveSpotlightRequests update: change district (student accepts + district) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | pathHistory create (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | pathHistory update: change district (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | studentResponseCheckpoints create (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | studentResponseCheckpoints update: change district (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | studentWorkspaceDrafts create (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | studentWorkspaceDrafts update: change district (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentAuthoringDrafts create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentAuthoringDrafts update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentQuestionReviews create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentQuestionReviews update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentReviewScreenshots create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | assignmentReviewScreenshots update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | modelingLabDefinitions create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | modelingLabDefinitions update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | examQuestionBank create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | examQuestionBank update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | gradeTransferSnapshots create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | gradeTransferSnapshots update: confirm + change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | grades/S1/responseDetail create (teacher of record) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | grades/S1/responseDetail update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | grades/S1/scratchpads create (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | grades/S1/scratchpads update: change district (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | settings/classSchedule create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | settings/classSchedule update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | pathQuestionBank create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | pathQuestionBank update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=off | helpAcknowledgements create (teacher) | south=ALLOWED tx-desoto=REFUSED absent=ALLOWED
+# [firestore.rules.district-draft] switch=off | presence create (student) | south=ALLOWED tx-desoto=REFUSED absent=ALLOWED
+# [firestore.rules.district-draft] switch=off | presence update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | parentContactLogs create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | teacherPreferences create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | askTeacherQuestions create (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=off | askTeacherQuestions update: student rewords + change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | grades create (teacher) | south=ALLOWED tx-desoto=REFUSED absent=REFUSED
+# [firestore.rules.district-draft] switch=on | grades update: change district (teacher of record) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | grades create (student, own row) | south=REFUSED tx-desoto=REFUSED absent=REFUSED
+# [firestore.rules.district-draft] switch=on | assignments create | south=ALLOWED tx-desoto=REFUSED absent=REFUSED
+# [firestore.rules.district-draft] switch=on | assignments update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | walkthroughSessions create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | walkthroughSessions update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | studentSupportEvents create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | liveSpotlightRequests create (class teacher) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | liveSpotlightRequests update: change district (rootAdmin) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | liveSpotlightRequests update: change district (student accepts + district) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | pathHistory create (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | pathHistory update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | studentResponseCheckpoints create (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | studentResponseCheckpoints update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | studentWorkspaceDrafts create (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | studentWorkspaceDrafts update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentAuthoringDrafts create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentAuthoringDrafts update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentQuestionReviews create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentQuestionReviews update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentReviewScreenshots create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | assignmentReviewScreenshots update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | modelingLabDefinitions create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | modelingLabDefinitions update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | examQuestionBank create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | examQuestionBank update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | gradeTransferSnapshots create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | gradeTransferSnapshots update: confirm + change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | grades/S1/responseDetail create (teacher of record) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | grades/S1/responseDetail update: change district | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | grades/S1/scratchpads create (student) | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | grades/S1/scratchpads update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | settings/classSchedule create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | settings/classSchedule update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | pathQuestionBank create | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | pathQuestionBank update: change district | south=ALLOWED tx-desoto=ALLOWED
+# [firestore.rules.district-draft] switch=on | helpAcknowledgements create (teacher) | south=ALLOWED tx-desoto=REFUSED absent=ALLOWED
+# [firestore.rules.district-draft] switch=on | presence create (student) | south=ALLOWED tx-desoto=REFUSED absent=REFUSED
+# [firestore.rules.district-draft] switch=on | presence update: change district (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | parentContactLogs create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | teacherPreferences create | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | askTeacherQuestions create (student) | south=ALLOWED tx-desoto=REFUSED
+# [firestore.rules.district-draft] switch=on | askTeacherQuestions update: student rewords + change district | south=ALLOWED tx-desoto=REFUSED
+# Subtest: client-set district sweep on firestore.rules.district-draft
+ok 1 - client-set district sweep on firestore.rules.district-draft
+  ---
+  duration_ms: 22289.741601
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22538.371096
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
