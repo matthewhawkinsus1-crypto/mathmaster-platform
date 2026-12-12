@@ -2550,6 +2550,45 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
  * purpose; reports written before that key existed are not reachable by query
  * and are recorded as a known gap in docs/architecture/live-challenge-engine.md.
  */
+// The rooms and player keys the class's own Live Challenge tables know this
+// student by, read without changing anything. The clean-up below deletes what
+// names them (the invite, the student's place in the match results and the
+// private rounds), and the scrub of the class's tables runs several steps
+// later: a deletion that stops in between and is run again would find no room
+// to scrub. So the deletion writes these on the roster row first, which stays
+// until the scrub is done, and a second run reads them back.
+const LIVE_CHALLENGE_SCRUB_TARGETS = "permanentDeletionLiveChallengeTargets";
+async function liveChallengeScrubTargetsOf(db, studentId) {
+  const roomIds = new Set();
+  const playerKeys = new Set();
+  const keyOf = (row) => (row?.studentId === studentId && row?.playerKey ? playerKeys.add(String(row.playerKey)) : null);
+  const invite = (await db.collection(LIVE_CHALLENGE_INVITES).doc(studentId).get()).data() || {};
+  const invitedRoomId = String(invite.roomId || "").trim();
+  if (invitedRoomId) {
+    roomIds.add(invitedRoomId);
+    const rosterRow = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(invitedRoomId).collection("players").doc(studentId).get();
+    const playerKey = String(rosterRow.data()?.playerKey || invite.playerKey || "").trim();
+    if (playerKey) playerKeys.add(playerKey);
+  } else if (String(invite.playerKey || "").trim()) {
+    playerKeys.add(String(invite.playerKey).trim());
+  }
+  const played = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS).where("studentIds", "array-contains", studentId).get();
+  played.docs.forEach((resultDoc) => {
+    roomIds.add(resultDoc.id);
+    (resultDoc.data()?.standings || []).forEach(keyOf);
+  });
+  for (const roomId of roomIds) {
+    // eslint-disable-next-line no-await-in-loop
+    const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
+    rounds.docs.forEach((roundDoc) => (Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : []).forEach(keyOf));
+  }
+  return { roomIds: [...roomIds], playerKeys: [...playerKeys] };
+}
+const mergedScrubTargets = (...targets) => ({
+  roomIds: [...new Set(targets.flatMap((entry) => (Array.isArray(entry?.roomIds) ? entry.roomIds : [])).map(String).filter(Boolean))],
+  playerKeys: [...new Set(targets.flatMap((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys : [])).map(String).filter(Boolean))],
+});
+
 async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   // The match they are in now (lobby or running) has no result yet, so the
   // results query below cannot find it: their invite names the room. They
@@ -2738,7 +2777,14 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   if (Number(challengeCleanup?.jobsDeleted) > 0) {
     deleted.liveChallengeAchievementJobsDeleted = Number(challengeCleanup.jobsDeleted);
   }
-  const liveChallengeRooms = await deleteStudentLiveChallengeFootprint(db, studentId, deleted);
+  // What names their rooms is written down before it is deleted, and read back
+  // on a second run (see liveChallengeScrubTargetsOf).
+  const scrubTargets = mergedScrubTargets(
+    rosterSnapshot.data()?.[LIVE_CHALLENGE_SCRUB_TARGETS],
+    await liveChallengeScrubTargetsOf(db, studentId),
+  );
+  if (rosterSnapshot.exists) await rosterRef.update({ [LIVE_CHALLENGE_SCRUB_TARGETS]: scrubTargets });
+  const liveChallengeRooms = mergedScrubTargets(scrubTargets, await deleteStudentLiveChallengeFootprint(db, studentId, deleted));
 
   // Resolve every Firebase Auth identity attached to this MathMaster student.
   // A teacher/root identity is never deleted even if bad legacy data linked it
