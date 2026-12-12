@@ -175,11 +175,17 @@ test('every collection of the inventory: a district\'s is exported, a platform\'
   // One document at every collection path the inventory lists (a subcollection under a parent that exists).
   const seed = {};
   Object.keys(TENANCY_COLLECTIONS).forEach((collectionPath) => {
-    const [top, sub] = collectionPath.split('/');
+    const [top, ...subs] = collectionPath.split('/');
     // A district's own record is found by its id: the one seeded is this district's.
     const parentId = top === 'settings' ? DISTRICT_SETTINGS_DOCS[0] : top === 'districts' ? CURRENT : 'p';
     seed[`${top}/${parentId}`] = { of: top };
-    if (sub) seed[`${top}/${parentId}/${sub}/s`] = { of: collectionPath };
+    // A subcollection, at any depth (districts/pilots/weeks), under parents that exist; one document at the end.
+    let place = `${top}/${parentId}`;
+    subs.forEach((sub, index) => {
+      const last = index === subs.length - 1;
+      place = `${place}/${sub}/s`;
+      if (!seed[place]) seed[place] = { of: last ? collectionPath : subs.slice(0, index + 1).join('/') };
+    });
   });
   const db = new FakeDistrictDatabase(seed);
   const { manifest } = await run(db);

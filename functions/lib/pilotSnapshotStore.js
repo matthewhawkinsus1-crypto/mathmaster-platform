@@ -24,10 +24,6 @@
  * Nothing here is run against a real project by the lane that wrote it.
  */
 
-const PILOTS = "pilots";
-const WEEKS = "weeks";
-const KEYS = "keys";
-const KEYS_DOC = "students";
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const WEEK_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const FORGOTTEN_PREFIX = "forgotten-";
@@ -50,13 +46,14 @@ async function gate() {
 const pilotPath = (district, pilotId) => {
   if (!ID.test(text(district))) throw new PilotStoreRefusal("invalid-argument", "A pilot record needs its district's id.");
   if (!ID.test(text(pilotId))) throw new PilotStoreRefusal("invalid-argument", "A pilot needs an id of lowercase letters, numbers and dashes.");
-  return `districts/${district}/${PILOTS}/${pilotId}`;
+  return `districts/${district}/pilots/${pilotId}`;
 };
 const weekPath = (district, pilotId, week) => {
   if (!WEEK_KEY.test(text(week))) throw new PilotStoreRefusal("invalid-argument", "A week is a Monday date (YYYY-MM-DD).");
-  return `${pilotPath(district, pilotId)}/${WEEKS}/${week}`;
+  pilotPath(district, pilotId);
+  return `districts/${district}/pilots/${pilotId}/weeks/${week}`;
 };
-const keysPath = (district, pilotId) => `${pilotPath(district, pilotId)}/${KEYS}/${KEYS_DOC}`;
+const keysPath = (district, pilotId) => { pilotPath(district, pilotId); return `districts/${district}/pilots/${pilotId}/keys/students`; };
 
 async function requireSwitchOn(district) {
   const { districtFeatureOnFor } = await gate();
@@ -105,8 +102,8 @@ async function writeWeekSnapshot({ db, district, pilotId, snapshot, execute = fa
   if (!db) throw new Error("writeWeekSnapshot needs a database.");
   const path = weekPath(district, pilotId, snapshot?.week);
   await requireSwitchOn(district);
-  const keysRef = db.doc(keysPath(district, pilotId));
-  const weekRef = db.doc(path);
+  const keysRef = db.doc(`districts/${district}/pilots/${pilotId}/keys/students`);
+  const weekRef = db.doc(`districts/${district}/pilots/${pilotId}/weeks/${snapshot.week}`);
   if (!execute) {
     const [keysSnapshot, weekSnapshot] = await Promise.all([keysRef.get(), weekRef.get()]);
     if (weekSnapshot.exists) throw new PilotStoreRefusal("already-exists", `Week ${snapshot.week} is already stored. Nothing was written.`);
@@ -125,12 +122,14 @@ async function writeWeekSnapshot({ db, district, pilotId, snapshot, execute = fa
 
 /** The stored weeks of a pilot, read back with ids: { [weekKey]: snapshot }. Weeks with none are left out. */
 async function readWeekSnapshots({ db, district, pilotId, weeks = [] } = {}) {
-  const keysSnapshot = await db.doc(keysPath(district, pilotId)).get();
+  keysPath(district, pilotId);
+  const keysSnapshot = await db.doc(`districts/${district}/pilots/${pilotId}/keys/students`).get();
   const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
   const found = {};
   for (const week of weeks) {
+    weekPath(district, pilotId, week);
     // eslint-disable-next-line no-await-in-loop
-    const stored = await db.doc(weekPath(district, pilotId, week)).get();
+    const stored = await db.doc(`districts/${district}/pilots/${pilotId}/weeks/${week}`).get();
     if (stored.exists) found[week] = weekFromStorage(stored.data(), keyMap);
   }
   return found;
@@ -144,7 +143,8 @@ async function readWeekSnapshots({ db, district, pilotId, weeks = [] } = {}) {
 async function forgetStudent({ db, district, pilotId, studentId, execute = false } = {}) {
   const id = text(studentId);
   if (!id) throw new PilotStoreRefusal("invalid-argument", "Which student?");
-  const keysRef = db.doc(keysPath(district, pilotId));
+  keysPath(district, pilotId);
+  const keysRef = db.doc(`districts/${district}/pilots/${pilotId}/keys/students`);
   const keysSnapshot = await keysRef.get();
   const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
   if (!Object.hasOwn(keyMap.keys || {}, id)) return { forgotten: false, held: false };
@@ -168,7 +168,7 @@ async function writePilotRecord({ db, district, pilotId, record = {}, execute = 
   if (!classIds.length) throw new PilotStoreRefusal("invalid-argument", "A pilot needs at least one class.");
   const document = { ...record, classIds, district, pilotId };
   if (!execute) return { written: false, path, document };
-  await db.doc(path).set(document);
+  await db.doc(`districts/${district}/pilots/${pilotId}`).set(document);
   return { written: true, path, document };
 }
 

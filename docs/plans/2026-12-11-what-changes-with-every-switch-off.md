@@ -26,11 +26,11 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 70 |
-| (b) behind a switch that is off, or loaded by nothing | 133 |
+| (b) behind a switch that is off, or loaded by nothing | 134 |
 | (c) no behaviour change for today's district | 378 |
 | (d) a fix | 83 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 664 |
+| Total, `functions/` and `src/` | 665 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -199,6 +199,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/latePassSteps.js` | M |  | 1 | 3 |  |  |
 | `functions/lib/outsideIdStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/pilotReportGatherer.js` | A |  | 1 |  |  |  |
+| `functions/lib/pilotSnapshotStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/retroactiveAccommodation.js` | M |  |  |  |  |  |
 | `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
 | `functions/lib/schoolStore.js` | A |  | 1 |  |  |  |

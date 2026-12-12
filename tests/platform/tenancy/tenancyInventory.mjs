@@ -208,6 +208,11 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   districts: 'districtRecord',
   'districts/settings': 'districtRecord',
   'districts/status': 'districtRecord',
+  // The pilot results report's records (functions/lib/pilotSnapshotStore.js, loaded by nothing): a pilot, its ended
+  // weeks (numbers, no student id) and the map from a student's id to their number. The district's, under its record.
+  'districts/pilots': 'districtRecord',
+  'districts/pilots/weeks': 'districtRecord',
+  'districts/pilots/keys': 'districtRecord',
 
   // platform (14)
   adminControl: 'platform',

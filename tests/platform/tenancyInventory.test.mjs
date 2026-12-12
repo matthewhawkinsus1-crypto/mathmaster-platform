@@ -169,7 +169,9 @@ test('the classification says what the tenancy design says', () => {
   assert.equal(tenancyScopeOf('districts/status'), SCOPES.DISTRICT_RECORD);
   assert.equal(isDistrictCollection('districts'), false);
   assert.ok(!DISTRICT_COLLECTIONS.includes('districts'));
-  assert.deepEqual(Object.keys(TENANCY_COLLECTIONS).filter((path) => TENANCY_COLLECTIONS[path] === SCOPES.DISTRICT_RECORD), ['districts', 'districts/settings', 'districts/status']);
+  // The pilot results report's records (functions/lib/pilotSnapshotStore.js): beneath the district's record too.
+  assert.equal(tenancyScopeOf('districts/pilots/weeks'), SCOPES.DISTRICT_RECORD);
+  assert.deepEqual(Object.keys(TENANCY_COLLECTIONS).filter((path) => TENANCY_COLLECTIONS[path] === SCOPES.DISTRICT_RECORD), ['districts', 'districts/settings', 'districts/status', 'districts/pilots', 'districts/pilots/weeks', 'districts/pilots/keys']);
   assert.equal(tenancyScopeOf('neverHeardOfIt'), null);
   assert.equal(isDistrictCollection('neverHeardOfIt'), false);
   assert.ok(DISTRICT_COLLECTIONS.includes('grades') && !DISTRICT_COLLECTIONS.includes('pathQuestionBank') && !DISTRICT_COLLECTIONS.includes('settings'));

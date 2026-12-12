@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "848489431",
+ "head": "f6dc883f6",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1256,6 +1256,14 @@
     "what": "pilot report gatherer: loaded by nothing"
    }
   ],
+  "functions/lib/pilotSnapshotStore.js": [
+   {
+    "key": "126001a5e645b66a",
+    "at": "+1,179 (added)",
+    "box": "b",
+    "what": "pilot report snapshot store: loaded by nothing, writes only with pilotReport on"
+   }
+  ],
   "functions/lib/schoolStore.js": [
    {
     "key": "5189d301558aa3b0",
@@ -2110,10 +2118,10 @@
   ],
   "functions/shared/districtFeatureGate.mjs": [
    {
-    "key": "ae0c1dfe24f95883",
-    "at": "+1,162 (added)",
+    "key": "e0cb7e0c1adc41d6",
+    "at": "+1,169 (added)",
     "box": "c",
-    "what": "server feature-switch table and check; pilotReport listed with no function"
+    "what": "server feature-switch table and check; pilotReport listed with no function; districtFeatureOnFor, used only by the snapshot store"
    }
   ],
   "functions/shared/districtFeatures.mjs": [

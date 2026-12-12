@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
-- **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
+- **165 collections** in all: **151 belong to a district** and **14 belong to the platform**.
+- **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (148)
+## A district's collections (151)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,9 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `disciplineSettings` | One teacher's discipline tracker settings: the principal's name and email and the teacher's display name. Record id: teacher email. | none | teacher email and name; principal name and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `disciplineStatus` | A platform status record for the discipline tracker: whether the district form could be read, and the family messaging mode. Record id: fixed names (form, familyMessaging). | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `districts` | A district's own record: its name, state, status, the outside systems it is connected to and what it has switched on. Written by the platform. No record has been written yet. Record id: the district's permanent id. | none | The names of the district's outside systems; no person's data. | Kept after the district's data is deleted: it is the platform's record that the district existed and that its contract ended. |
+| `districts/pilots` | A pilot of the pilot results report: its first and last week, the weeks with no school, its classes, its target and joiner rule. Written by the server only (functions/lib/pilotSnapshotStore.js); none has been written. Record id: a pilot id. | none | Class ids. | Kept with the district while it is a customer; deleted with the district's data. |
+| `districts/pilots/keys` | The map from a student's id to the number their pilot weeks use. Written by the server only; none has been written. Record id: fixed name (students). | ID | none | Kept with the district while it is a customer; deleted with the district's data. A student's id is removed from it under whichever deletion rule the owner sets (forgetStudent). |
+| `districts/pilots/weeks` | One ended week of a pilot, written once: for each class, the numbers of the students on its roster and of those active, and the assignments due with their due dates then. Written by the server only; none has been written. Record id: the week (its Monday). | none | Each student is a number given for the pilot; their id is only in the map beside it (districts/pilots/keys). | Kept with the district while it is a customer; deleted with the district's data. A week names no student, so a student's deletion leaves it as it is. |
 | `districts/settings` | A district's policy settings: its time zone, passing score, the names it uses for a term and its gradebook. Record id: fixed names (policy). | none | none | The policy settings are kept with the district's record; anything else here is deleted with the district's data. |
 | `districts/status` | A district's own copy of three platform status documents: whether its discipline form could be read, its family messaging mode, and its Teams notice switch (functions/shared/sharedSettingsDocs.mjs, DISTRICT_SETTINGS_PLACES). Written by the server only; no copy has been written yet. Record id: fixed names (disciplineForm, familyMessaging, teamsNotices). | ID | The family messaging copy, in test mode, lists the district student ids of the test students. | Deleted with the district's data (a purge keeps only the district's record and its policy settings). |
 | `examIntegrityEvents` | One integrity event during a secure exam (for example leaving the test window) for one student session. Record id: hash of exam session id + event id. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
