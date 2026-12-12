@@ -4,7 +4,7 @@
 
 The owner's words, as relayed by the lead: "(1) a student who never opened My Path counts as 0 sessions; (2) goal changes and new joiners count from the next week". The owner also said yes to the one new function, the trigger `recordWeeklyPathClassWeekGoals`, and to the two sentences as written (13:39 UTC). The journey doc has each item: `docs/plans/2026-12-11-my-path-journey.md`, F1 and F2.
 
-54 hunks against `main`: a 23, d 31.
+54 hunks against `main`: a 21, d 33.
 
 **(a): what a student, a teacher or Google Classroom sees**
 - Classroom grades, only where weekly Path to Classroom is on for a class:
@@ -18,6 +18,8 @@ The owner's words, as relayed by the lead: "(1) a student who never opened My Pa
   - a never-opened closed week shows what Classroom was sent, and only where something was sent;
   - a joined week has no grade and is neither in the streak nor in the counts.
   - Test: `weeklyPathHistory.test.mjs`.
+- The teacher's table and the gradebook get each student's goal for the week as the publisher grades it. The server folds it in, by the one rule both use (`weekGoalAsGraded` and `weekGoalsAsGraded` in `weeklyPathClassGoal.mjs`). It still sends the two fields it folds from.
+  - Tests: `weeklyPathGradedGoal.test.mjs` (the publisher and the table agree on a never-opened student and a joiner; both deploy orders), the journey's `classWeek` (the same agreement on the emulator).
 - The two sentences, approved on 2026-12-12: "You joined this class during this week, so this week is not graded." and "Joined this class this week: not graded until next week."
   - Tests: `myMathPathProgress.test.mjs`, `weeklyPathGoal.test.mjs`, and the rendered check `tests/browser/weeklyJoinedThisWeek.mjs` (screenshots in `docs/plans/2026-12-11-my-path-journey-f1f2/`).
 
@@ -29,6 +31,16 @@ The owner's words, as relayed by the lead: "(1) a student who never opened My Pa
 - The account merge's way back. It puts the retired account back in its class with setStudentClass, which now stamps `classJoinedAt`. The merge snapshot now keeps the retired account's `classJoinedAt`, and a last undo step sets it back, or deletes it where it was absent, so the restored account is not read as a joiner. The undo steps are stored with each merge record and read only in the console.
   - Tests: `studentAccountMerge.test.mjs`, the account-merge emulator journey `combineStudentAccounts.test.mjs` (red without the step).
 - The pure helpers (`weeklyPathClassGoal.mjs`, `weekOpensAt`, `weeklyDueAtFor`, held equal to the browser's `dueAtFor`), the loaders and the parameters that carry them.
+
+### Nothing added to the first load (the lead, 2026-12-12)
+
+F1 and F2 had first put the teacher's fold (`teacherWeekGoals`), the joined rows and the teacher's sentence in `weeklyPathGoal.js` and `pathStore.js`. Both are in a student's and a teacher's first load, and the two grew by 157 bytes gzip. They are now the same text as `main`, so they have no ledger records.
+- The fold moved to the server, with the lead's OK, as above.
+- The joined rows and the sentence moved to the lazy screens that show them:
+  - `weeklyPathJoinedWeek.js`, imported only by the gradebook, so it stays inside that screen's chunk;
+  - the same rows written in `WeeklyPathControls.jsx`. A module both screens imported would become a chunk of its own, and its name would join the first load's preload lists (33 bytes, measured).
+  - `weeklyPathGoal.test.mjs` checks that the two copies agree and that neither is in `weeklyPathGoal.js`.
+- Measured with `npm run build && node scripts/check-first-load-budget.mjs`: studentHome 690.4 KB and teacherHome 802.6 KB, as before the F1/F2 merge. The exact gzip totals are 16 and 5 bytes under the old ones, from lazy chunks' hashed names inside first-load files.
 
 ## My Math Path: a failing week freeze is not asked for again on every render (the lead's report from the rehearsal lane, 2026-12-12)
 
