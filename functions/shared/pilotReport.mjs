@@ -233,6 +233,16 @@ const shareIsSafe = (numerator, denominator, studentsBehind) => studentsBehind >
   && numerator >= SMALL_COUNT && denominator - numerator >= SMALL_COUNT;
 const hideShare = (numerator, denominator, studentsBehind) => (shareIsSafe(numerator, denominator, studentsBehind)
   ? round3(numerator / denominator) : HIDDEN_SHARE);
+// "All 12" or "none of 12" active in a week: hidden by default (every child's week is known). A pilot may say
+// printWeeklyAllOrNone for the CLASS version's weekly active share only, the district's own weekly use; never for
+// completion (every child's result) and never in the pilot version the company may quote. A group too small is
+// hidden either way. Put to the owner with the report's first sample (the lead, 2026-12-12).
+const weeklyShare = (numerator, denominator, studentsBehind, allowAllOrNone) => {
+  if (allowAllOrNone && studentsBehind >= SMALL_GROUP && denominator >= SMALL_GROUP && (numerator === 0 || numerator === denominator)) {
+    return round3(numerator / denominator);
+  }
+  return hideShare(numerator, denominator, studentsBehind);
+};
 const median = (values) => {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -338,7 +348,8 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   const stateOf = (studentId, assignmentId) => completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
 
   // The numbers for a set of students and the (student, assignment) pairs they are responsible for.
-  const numbersFor = (studentIds, pairs, groupClassIds) => {
+  const allowAllOrNone = pilot.printWeeklyAllOrNone === true;
+  const numbersFor = (studentIds, pairs, groupClassIds, { classVersion = false } = {}) => {
     const weekSets = weeks.map((week) => enrolledSet(groupClassIds, week));
     // Behind each figure: everyone on the roster now, and everyone a snapshot week had.
     const everyoneBehind = new Set(studentIds);
@@ -349,7 +360,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     // On an earlier week's roster and on no roster of the group now.
     const current = new Set(studentIds);
     const left = [...everyoneBehind].filter((id) => !current.has(id)).length;
-    const shares = weeks.map((_, index) => hideShare(activeByWeek[index], enrolledByWeek[index], behind));
+    const shares = weeks.map((_, index) => weeklyShare(activeByWeek[index], enrolledByWeek[index], behind, classVersion && allowAllOrNone));
     const byAssignment = new Map();
     pairs.forEach(([studentId, assignmentId]) => {
       const entry = byAssignment.get(assignmentId) || { complete: 0, total: 0 };
@@ -399,7 +410,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const members = [...membersOf.get(classId)].sort();
     const classAssignments = assignmentsOf.get(classId);
     const pairs = members.flatMap((studentId) => classAssignments.map((assignmentId) => [studentId, assignmentId]));
-    const numbers = numbersFor(members, pairs, [classId]);
+    const numbers = numbersFor(members, pairs, [classId], { classVersion: true });
     classVersions[classId] = Object.fromEntries(PILOT_CLASS_FIELDS.map((field) => [field, field === 'course' ? (text(entry.course) || null) : numbers[field]]));
     teacherVersions[classId] = {
       classId,

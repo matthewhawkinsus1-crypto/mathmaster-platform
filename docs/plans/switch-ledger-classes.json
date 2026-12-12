@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "f6dc883f6",
+ "head": "979fcf4d7",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1258,7 +1258,7 @@
   ],
   "functions/lib/pilotSnapshotStore.js": [
    {
-    "key": "126001a5e645b66a",
+    "key": "c212dd80780336ad",
     "at": "+1,179 (added)",
     "box": "b",
     "what": "pilot report snapshot store: loaded by nothing, writes only with pilotReport on"

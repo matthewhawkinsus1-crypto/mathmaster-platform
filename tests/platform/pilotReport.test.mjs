@@ -432,3 +432,21 @@ test('a past week read from its snapshot does not change when a student leaves, 
   const backdated = buildPilotReport({ pilot: { weeks: WEEKS }, ...after, assignments: [{ assignmentId: 'y', classIds: ['a'], dueWeek: WEEKS[1], dueAt: '2027-01-20T06:00:00.000Z' }], weekSnapshots });
   assert.equal(backdated.class['class-1'].assignmentsCounted, 1, 'x only');
 });
+
+test('the weekly "all" or "none" may be printed in the class version only when the pilot says so: never for completion, never in the pilot version', () => {
+  const made = merge(makeClass('a', 12), makeClass('b', 12));
+  const completion = Object.fromEntries(Object.keys(made.students).map((id) => [id, { x: COMPLETION_STATE.COMPLETE }]));
+  const assignments = [{ assignmentId: 'x', classIds: ['a', 'b'] }];
+  // Off (the default): 12 of 12 is hidden.
+  const strict = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments, completion });
+  assert.equal(classOf(strict, 'a').activeShareByWeek[0], HIDDEN_SHARE);
+  // On: the class version prints "all 12" for each week; completion (all finished) and the pilot version stay hidden.
+  const allowed = buildPilotReport({ pilot: { weeks: WEEKS, printWeeklyAllOrNone: true }, ...made, assignments, completion });
+  assert.deepEqual(classOf(allowed, 'a').activeShareByWeek, [1, 1, 1, 1]);
+  assert.equal(classOf(allowed, 'a').weeksAtOrAboveTarget, 4);
+  assert.equal(classOf(allowed, 'a').completionShare, HIDDEN_SHARE, 'all finished: every child\'s result, never printed');
+  assert.deepEqual(allowed.pilot.activeShareByWeek, Array(4).fill(HIDDEN_SHARE), 'the version the company may quote: never');
+  // Still never for a group too small: 4 of 4.
+  const small = buildPilotReport({ pilot: { weeks: WEEKS, printWeeklyAllOrNone: true }, ...merge(makeClass('c', 4)) });
+  assert.equal(small.class['class-1'].activeShareByWeek[0], HIDDEN_SHARE);
+});
