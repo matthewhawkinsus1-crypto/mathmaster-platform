@@ -288,6 +288,8 @@ const worldFor = async (nowMs) => {
     const wholeLink = publicationDocumentId(`${p}-classroom-assignment`, `${p}-course`);
     records[`classroomLinks/${wholeLink}`] = { ...records[`classroomLinks/${wholeLink}`], publicationId: wholeLink, gradePassbackEnabled: true };
     records[`classroomLinks/${p}-section-link`] = { ...records[`classroomLinks/${p}-section-link`], sectionGradePassbackEnabled: true };
+    // Released an hour ago: the section checkpoints' release wake-up is due (the whole post's reconcile is due regardless).
+    records[`assignments/${p}-classroom-assignment`] = { ...records[`assignments/${p}-classroom-assignment`], releaseAt: new Date(nowMs - 60 * MINUTE).toISOString() };
     records[`classroomCourseMappings/${p}-course`] = { classId: `${p}-class`, courseId: `${p}-course`, teacherUid: `${p}-teacher-uid`, [DISTRICT_FIELD]: district };
     records[`districts/${district}`] = districtRecordFromProfile(buildDistrictProfile(district, { name: `District ${district}`, shortName: district, state: 'TX' }), { status: 'active' }).record;
   }
@@ -370,7 +372,9 @@ before(async () => {
 /*
  * WHAT EACH JOB'S PASSES DID, MEASURED (2026-12-11). B's pass runs first (the list is in id order).
  * Per pass: the collections it read records of the OTHER district from (the guard's otherDistrict
- * count), the other district's records it wrote ({p} is that district's id prefix), the records it
+ * count), the collections it read with the district left out of the selection (unplaced: the guard's
+ * notSelected count, records that may be either district's; added 2026-12-12, when the audit found
+ * the section checkpoints' link read crossing unseen), the other district's records it wrote ({p} is that district's id prefix), the records it
  * left carrying the wrong district, how many calls it made outside the database, and its error.
  *
  * "shipped": the switches as they are today. "twoDistricts": requestDistrictFromAccount and
@@ -384,149 +388,152 @@ before(async () => {
 const MEASURED = {
   finalizeStudentResponseCheckpoints: {
     shipped: [
-      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], unplaced: [], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], unplaced: [], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   closeOverdueLiveChallengeRounds: {
     shipped: [
-      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], unplaced: ['liveChallengePrivate'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveChallengePrivate','liveChallengeRooms'], unplaced: ['liveChallengePrivate'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   drainClassroomPushQueue: {
     shipped: [
-      { pass: 'B', readOther: ['classroomPushQueue'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['classroomPushQueue'], unplaced: ['classroomLinks','grades'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classroomPushQueue'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['classroomPushQueue'], unplaced: ['classroomLinks','grades'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   queueClassroomGradeCheckpoints: {
     shipped: [
-      { pass: 'B', readOther: [], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: [], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: ['classroomGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)','classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)'], network: 0, error: null },
-      { pass: 'A', readOther: ['classroomGradeCheckpointState'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: ['classroomGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)','classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)'], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   queueClassroomSectionGradeCheckpoints: {
     shipped: [
-      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile','created classroomSectionGradeCheckpointState/{p}-classroom-assignment'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile','created classroomSectionGradeCheckpointState/{p}-classroom-assignment'], stampedWrong: ['classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)','classroomSectionGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)'], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomSectionGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   expireStaleStudentPresence: {
     shipped: [
-      { pass: 'B', readOther: ['presence'], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['presence'], unplaced: [], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['presence'], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['presence'], unplaced: [], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   deleteExpiredStudentSpotlightFrames: {
     shipped: [
-      { pass: 'B', readOther: ['liveSpotlightFrames'], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveSpotlightFrames'], unplaced: [], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['liveSpotlightFrames'], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['liveSpotlightFrames'], unplaced: [], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   finalizeAbandonedSecureExams: {
     shipped: [
-      { pass: 'B', readOther: ['examSessions'], wroteOther: ['changed examSessions/{p}-exam'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['examSessions'], unplaced: [], wroteOther: ['changed examSessions/{p}-exam'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['examSessions'], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['examSessions'], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['examSessions'], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   submitDisciplineFormsOnSchedule: {
     shipped: [
-      { pass: 'B', readOther: ['classes','disciplineIncidents'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['classes','disciplineIncidents'], unplaced: ['grades'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classes','disciplineIncidents'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['classes','disciplineIncidents'], unplaced: ['grades'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   retryLiveChallengeAchievementJobs: {
     shipped: [
-      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','changed liveChallengeMatchResults/{p}-room-finished','created liveChallengeReports/{p}-room-finished','changed liveChallengeRooms/{p}-room-finished'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], unplaced: [], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','changed liveChallengeMatchResults/{p}-room-finished','created liveChallengeReports/{p}-room-finished','changed liveChallengeRooms/{p}-room-finished'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','created liveChallengeReports/{p}-room-finished'], stampedWrong: ['liveChallengeAchievementJobs/{p}-room-finished (of A, stamped B)','liveChallengeReports/{p}-room-finished (of A, stamped B)'], network: 0, error: 'That record belongs to another district.' },
-      { pass: 'A', readOther: ['liveChallengeAchievementJobs','liveChallengeRooms'], wroteOther: [], stampedWrong: [], network: 0, error: 'That record belongs to another district.' },
+      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], unplaced: [], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','created liveChallengeReports/{p}-room-finished'], stampedWrong: ['liveChallengeAchievementJobs/{p}-room-finished (of A, stamped B)','liveChallengeReports/{p}-room-finished (of A, stamped B)'], network: 0, error: 'That record belongs to another district.' },
+      { pass: 'A', readOther: ['liveChallengeAchievementJobs','liveChallengeRooms'], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: 'That record belongs to another district.' },
     ],
   },
   publishTeamsSyncTargetsOnSchedule: {
     shipped: [
-      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: ['changed teamsSyncClasses/{p}-class','created teamsSyncTargets/{p}-class~06c6f4746a79b635ef68501719fe931e550cfc92','created teamsSyncTargets/{p}-class~7f63d99ca1e3605ef8e2be6e87517a47db3efa5d'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: ['changed teamsSyncClasses/{p}-class'], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], unplaced: ['grades'], wroteOther: ['changed teamsSyncClasses/{p}-class','created teamsSyncTargets/{p}-class~06c6f4746a79b635ef68501719fe931e550cfc92','created teamsSyncTargets/{p}-class~7f63d99ca1e3605ef8e2be6e87517a47db3efa5d'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses'], unplaced: ['grades'], wroteOther: ['changed teamsSyncClasses/{p}-class'], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: [], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses','teamsSyncTargets'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], unplaced: ['grades'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses','teamsSyncTargets'], unplaced: ['grades'], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   expireAskTeacherQuestions: {
     shipped: [
-      { pass: 'B', readOther: ['askTeacherQuestions'], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['askTeacherQuestions'], unplaced: [], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['askTeacherQuestions'], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'B', readOther: ['askTeacherQuestions'], unplaced: [], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   // Runs once, as the current district (its records are the platform's).
   prunePlatformHealth: {
     shipped: [
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
     twoDistricts: [
-      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
   publishWeeklyPathGrades: {
     shipped: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
   },
 };
 
+// A read that leaves the district out of its selection is one the guard cannot place (notSelected): it
+// may be of either district. A scoped walk names the district in every selection (decision 6).
+const unplacedReads = (pass) => Object.entries(pass.summary?.reads?.byCollection || {}).filter(([, entry]) => entry?.notSelected).map(([collection]) => collection).sort();
 const asPinned = (pass) => {
   const seen = measured(pass);
   return {
-    pass: seen.district === A ? 'A' : 'B', readOther: seen.otherDistrictCollections, wroteOther: seen.changedOtherDistrict,
+    pass: seen.district === A ? 'A' : 'B', readOther: seen.otherDistrictCollections, unplaced: unplacedReads(pass), wroteOther: seen.changedOtherDistrict,
     stampedWrong: seen.stampedWrong, network: seen.network.length, error: seen.error ? seen.error.slice(0, 60) : null,
   };
 };
@@ -547,17 +554,17 @@ test('what each job\'s pass reads and writes of the other district, counted, as 
  * A job on neither list is scoped.
  */
 const NOT_YET_SCOPED = new Set([]);
-// Crosses nothing already, and why: its records are the platform's (prunePlatformHealth); or it found no
-// work in this world, so its crossing is not measured here (queueClassroomSectionGradeCheckpoints).
+// Crosses nothing already, and why, with the only collections it writes: a job is here only with the
+// test below proving it reads no district's collection and writes nothing else ("not measured" is no
+// reason).
 const NOTHING_TO_CROSS = Object.freeze({
-  prunePlatformHealth: 'its records are the platform\'s, no district\'s',
-  queueClassroomSectionGradeCheckpoints: 'scoped as job 1 is, but no work in this world: its crossing is not measured here',
+  prunePlatformHealth: { why: 'its records are the platform\'s, no district\'s', touches: ['platformHealthDaily'] },
 });
 const crossingOf = (run) => run.passes.map((pass) => {
   const seen = asPinned(pass);
-  return { pass: seen.pass, readOther: seen.readOther, wroteOther: seen.wroteOther, stampedWrong: seen.stampedWrong, error: seen.error };
+  return { pass: seen.pass, readOther: seen.readOther, unplaced: seen.unplaced, wroteOther: seen.wroteOther, stampedWrong: seen.stampedWrong, error: seen.error };
 });
-const NO_CROSSING = ['B', 'A'].map((pass) => ({ pass, readOther: [], wroteOther: [], stampedWrong: [], error: null }));
+const NO_CROSSING = ['B', 'A'].map((pass) => ({ pass, readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], error: null }));
 
 test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does its own district\'s work; a job not yet scoped still crosses (pinned)', () => {
   // A job on neither list is a scoped job. The lists name real jobs, and no job twice.
@@ -576,6 +583,20 @@ test('with scopeJobWalks on, a scoped job\'s passes cross nothing and each does 
     // A scoped job still does every district's work, each in its own pass.
     // (Its own records changed, or its own calls made: weekly Path's work here is its call to Classroom.)
     runs.scoped.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0 || pass.network.length > 0, `${name}: ${pass.district}'s pass does ${pass.district}'s work`));
+  }
+});
+
+test('a job said to cross nothing reads no district\'s collection and writes only the platform collections it names, in every run', () => {
+  for (const [name, { touches }] of Object.entries(NOTHING_TO_CROSS)) {
+    for (const [runName, run] of Object.entries(RESULTS[name])) {
+      for (const pass of run.passes) {
+        // The guard counts a read of a collection that is no district's (the tenancy inventory's) apart.
+        assert.deepEqual(Object.keys(pass.summary?.reads?.byCollection || {}), [], `${name} (${runName}): it reads no district's collection`);
+        assert.ok(pass.summary.notADistricts > 0, `${name} (${runName}): it did read, the platform's records`);
+        const written = [...new Set(pass.changed.map((entry) => entry.where.split('/')[0]))];
+        assert.deepEqual(written.filter((collection) => !touches.includes(collection)), [], `${name} (${runName}): it writes only ${touches.join(', ')}`);
+      }
+    }
   }
 });
 

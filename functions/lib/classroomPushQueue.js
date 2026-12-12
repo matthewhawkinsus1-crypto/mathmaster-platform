@@ -298,7 +298,7 @@ async function drainUnderLease(db, { nowMs, walkDistrict, empty }) {
   const plan = planClassroomPushDrain(entries, costByAssignment);
 
   const gradeSnapshots = plan.release.length
-    ? await db.getAll(...plan.release.map((entry) => db.doc(`grades/${entry.studentId}`)), { fieldMask: [] })
+    ? await db.getAll(...plan.release.map((entry) => db.doc(`grades/${entry.studentId}`)), { fieldMask: walkDistrict ? ["district"] : [] })
     : [];
   const releasedAt = new Date(nowMs).toISOString();
   let missingGradeRecords = 0;

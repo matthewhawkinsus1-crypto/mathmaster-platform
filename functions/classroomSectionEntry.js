@@ -8,7 +8,7 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { jobWalkDistrict } = require("./lib/jobWalkScope");
+const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
@@ -389,6 +389,8 @@ async function queueGradeSignalForAssignmentAudience({
   // A reconcile run: its id and the caller, carried on every entry.
   run = null,
   beforeEnqueue = null,
+  // The scheduled pass's district with scopeJobWalks on: the read names it, so the guard counts it.
+  walkDistrict = null,
 }) {
   const classIds = assignmentClassIds(assignment);
   if (!classIds.length) {
@@ -402,7 +404,7 @@ async function queueGradeSignalForAssignmentAudience({
   const byPath = new Map();
   for (const classId of classIds) {
     // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...projection).get();
+    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...withDistrictField(projection, walkDistrict)).get();
     snapshot.docs.forEach((doc) => byPath.set(doc.ref.path, doc));
   }
   const gradeDocs = [...byPath.values()].filter((gradeDoc) => (
@@ -1516,6 +1518,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       assignmentId,
       assignment,
       reason,
+      walkDistrict,
     });
     // eslint-disable-next-line no-await-in-loop
     await stateRef.set(stamp(stateRef, {

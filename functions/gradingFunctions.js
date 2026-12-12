@@ -9,7 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { jobWalkDistrict } = require("./lib/jobWalkScope");
+const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -3976,7 +3976,7 @@ exports.setTeamsSyncSections = onCall(withCallerDistrict("setTeamsSyncSections",
  * recorded on the class (`makeupRaised`) and kept from then on. A class with
  * no raise rule and none on record stores exactly what it stored before.
  */
-async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy }) {
+async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy, walkDistrict = null }) {
   const classRef = db.collection("teamsSyncClasses").doc(classId);
   const recordsOf = (snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
   // The teacher's whole roster, whoever is publishing (a root administrator
@@ -3986,9 +3986,10 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     classRef.get().then((snapshot) => snapshot.data() || {}),
     // `mergedInto`: an account combined into another holds no district ID
     // (studentDistrictId.mjs isMergedStudentRecord), so teamsRosterIndex skips it.
-    db.collection("grades").where("classId", "==", classId).select("sisStudentId", "mergedInto").get(),
+    // A scheduled pass with scopeJobWalks on names the district too, so the guard counts the read (decision 6).
+    db.collection("grades").where("classId", "==", classId).select(...withDistrictField(["sisStudentId", "mergedInto"], walkDistrict)).get(),
     rosterEmail
-      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select("sisStudentId", "mergedInto").get()
+      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select(...withDistrictField(["sisStudentId", "mergedInto"], walkDistrict)).get()
       : Promise.resolve({ docs: [] }),
     // The class's Practice Pass uses, read here and never taken from the
     // browser: a Grade Export tab opened before the teacher undid a pass
@@ -4131,12 +4132,13 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   const db = getFirestore();
   const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
+  // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
   const result = await publishScheduledTeamsSyncTargets({
     db,
     logger,
-    publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy }),
-    // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
-    walkDistrict: await jobWalkDistrict(),
+    publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy, walkDistrict }),
+    walkDistrict,
   });
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,

@@ -409,7 +409,7 @@ Continued by a successor session (2026-12-10).
     | 10 | `expireStaleStudentPresence` | `where district` | **`presence (district, updatedAt)`** |
     | 11 | `deleteExpiredStudentSpotlightFrames` | `where district` | **`liveSpotlightFrames (district, expiresAt)`** |
     | 12 | `expireAskTeacherQuestions` | `where district` | **`askTeacherQuestions (district, updatedAt)`** |
-    | 13 | `queueClassroomSectionGradeCheckpoints` | as 1 (not measured: no section work in the suite's world) | as 1 |
+    | 13 | `queueClassroomSectionGradeCheckpoints` | as 1; its audience's grade read names the district (measured since 2026-12-12: the suite's assignment is released an hour before the run) | as 1 |
     | — | `prunePlatformHealth` | runs once, as the current district, whatever the districts (platform records) | — |
 
     **All indexes are ascending and all are in `firestore.indexes.json`:** six new composites. They are harmless unused and deploy with a release. Three walks are expected to need none and must be confirmed on a real project before the switch goes on (1, 13, and 8's sweep).
@@ -428,6 +428,7 @@ Continued by a successor session (2026-12-10).
 
     **Mutations, each red:** every job's filter removed (1 to 12); the drain lease shared; the exam cursor shared (red only once the suite pinned each district's own singletons: no old session in the world to cross on); prune per district.
 
+
 36. **The Classroom push drain's overlap, fixed (in production on `main` today; a plain fix, behind no switch).** The drain runs every minute with a 120-second timeout. As shipped, it read the queue before it took its 55-second lease, and it deleted each entry with no precondition. A new emulator suite, `tests/integration/classroomPushDrain` (`npm run test:classroom-push-drain:emulator`, port 8178, a workflow step), runs the real drain twice, holding one run's commit, with no clock fakes. On `origin/main` (15e6927c2) it showed two things, reported to the lead before the fix:
     - a run starting a minute into a slow run released the same push again (two release signals, so two grade pushes to Google);
     - a run that outlived its lease deleted the quota retry queued in the meantime (the grade never reached Classroom).
@@ -439,6 +440,15 @@ Continued by a successor session (2026-12-10).
     - Cost: one more lease transaction a minute when the queue is empty.
 
     **Mutations, each red:** the lease at 55 s; the lease not given back; given back without the holder check; given back with no pacing; the queue read before the lease; no precondition; the one-at-a-time fallback rethrowing; the job's timeout raised past the lease.
+
+37. **The audit of the scoped jobs (2026-12-12, at `ba5e0d031`), items 1, 2 and 4.**
+    - **Item 1, the section checkpoints.** The suite's world now releases the Classroom assignment an hour before the run, so `queueClassroomSectionGradeCheckpoints` has work. As shipped, B's pass creates A's section state and push entry; with stamping on, both are stamped B (pinned). Its link and assignment reads went unseen because they leave out the district.
+      - Each pinned row now has `unplaced`: the collections a pass read with the district left out of the selection (the guard's `notSelected`).
+      - The scoped check requires `unplaced` to be empty. That found three scoped reads naming no district, now fixed: the section audience's grade read, the drain's grade read, and the scheduled TEAMS publish's two roster reads (`writeTeamsSyncTargets` takes the pass's `walkDistrict`; the button's call is unchanged).
+      - `NOTHING_TO_CROSS` now names only `prunePlatformHealth`, with a test that, in every run, it reads no district's collection (the guard counts its reads as `notADistricts`) and writes only `platformHealthDaily`.
+      - **Mutations, each red:** the section filter removed; the section audience's district dropped; the drain's mask; the TEAMS select; the section job put back on `NOTHING_TO_CROSS`.
+    - **Item 2.** `jobWalkDistrict` refuses a pass whose `requestDistrict()` is not the pass's own district. That is the case with `requestDistrictFromAccount` off, where every write is stamped as the current district's. `jobWalksReadiness` names that switch.
+    - **Item 4.** `jobWalksReadiness` requires `stampNewWrites` with `scopeJobWalks` and names it. The switch's test asserted "ready" with it off; that assertion is now the other way round.
 
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
