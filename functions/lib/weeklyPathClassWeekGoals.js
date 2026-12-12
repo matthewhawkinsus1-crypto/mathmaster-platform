@@ -12,13 +12,19 @@
  * kept, so the record always says how the week opened. One write per class
  * changed; a write that changes no class's goal writes nothing.
  *
+ * A trigger has no caller, so each record takes the current district's stamp
+ * (with the switch off, as shipped, the record as given).
+ *
  * Read back by loadClassGoalForWeek (weeklyPathFreezeInputs.js) through
  * classGoalForWeek (functions/shared/weeklyPathClassGoal.mjs).
  */
 
+const { districtStampFor } = require("./districtStamp");
+
 const ALREADY_EXISTS = 6;
 
-async function recordClassWeekGoals({ db, before = null, after = null, now = Date.now(), stamp = (_place, record) => record } = {}) {
+async function recordClassWeekGoals({ db, before = null, after = null, now = Date.now() } = {}) {
+  const stamp = await districtStampFor();
   const { CLASS_WEEK_GOALS_COLLECTION, classWeekGoalRecordsFor } = await import("../shared/weeklyPathClassGoal.mjs");
   const planned = classWeekGoalRecordsFor({ before, after, now });
   const kept = [];

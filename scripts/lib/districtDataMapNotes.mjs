@@ -1325,6 +1325,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     readFrom: 'functions/mathPathFunctions.js',
     confirmed: true,
   },
+  weeklyPathClassWeekGoals: {
+    holds: 'A class\'s My Math Path weekly goal as one week opened, kept on the first change to that goal within the week (decision 65), so a mid-week change counts from the next week.',
+    keyedBy: 'class id or period + week',
+    studentData: [],
+    other: 'the class\'s weekly goal settings (session count, selection mode, week start)',
+    readFrom: 'functions/lib/weeklyPathClassWeekGoals.js, functions/lib/weeklyPathFreezeInputs.js',
+    confirmed: true,
+  },
   weeklyPathClassroomSyncs: {
     holds: 'The record of one week\'s My Math Path points published to Google Classroom for a class, per student.',
     keyedBy: 'sync id (class + week)',

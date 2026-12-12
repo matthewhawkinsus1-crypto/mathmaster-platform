@@ -200,6 +200,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   testCycleRetestPlans: 'district',
   walkthroughSessions: 'district',
   weeklyPathClassroomConfig: 'district',
+  weeklyPathClassWeekGoals: 'district',
   weeklyPathClassroomSyncs: 'district',
   weeklyPathGoalSnapshots: 'district',
   // districtSettings (1)
