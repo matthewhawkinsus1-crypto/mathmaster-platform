@@ -269,6 +269,16 @@ const FIRST_ATTEMPT_FAILURES = Object.freeze({
     };
     return () => { proto.recursiveDelete = recursiveDelete; };
   },
+  // Last of all: at the identity records, after the audit entry was written.
+  atTheIdentityRecords: () => {
+    const proto = Object.getPrototypeOf(db);
+    const recursiveDelete = proto.recursiveDelete;
+    proto.recursiveDelete = function failing(ref, ...rest) {
+      if (String(ref?.path || '').startsWith('studentDirectory/')) return Promise.reject(new Error('made to fail: the database did not answer'));
+      return recursiveDelete.call(this, ref, ...rest);
+    };
+    return () => { proto.recursiveDelete = recursiveDelete; };
+  },
 });
 
 const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFailsAtTheAccount = false } = {}) => {
@@ -346,6 +356,11 @@ const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFa
   assert.equal(after['teamsNoticeJobs/JOBHASH32'].state, 'cancelled', 'the unsent notice is cancelled');
   assert.equal(after['teamsNoticeJobs/JOBHASH32'].history.at(-1).by, 'student deletion');
   assert.equal(after['teamsNoticeJobs/JOBSENT32'].state, 'sent', 'a sent notice stays sent');
+
+  // One deletion, one receipt: the audit entry and every placeholder it wrote carry the receipt it returns,
+  // however many runs it took (the receipt is kept on the roster row and read back).
+  const receipts = [...new Set((JSON.stringify(after).match(/deleted-student:[0-9a-f]{16}/g) || []))];
+  assert.deepEqual(receipts, [`deleted-student:${result.receipt}`], 'every placeholder and the audit entry carry one receipt');
 
   // Nothing in the database is computable from the student's id.
   const everywhere = JSON.stringify(Object.entries(after)).toLowerCase();
@@ -426,5 +441,12 @@ test('a deletion that failed part-way and is run again still takes the student o
 test('a deletion that failed late, at the per-student collections, is finished by running it again', async () => {
   // The identity records go last (the roster row the very last), so the second run still finds the student.
   const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atThePerStudentCollections });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+test('a deletion that failed after its audit entry is finished by running it again, with one audit entry and one receipt', async () => {
+  // The first run wrote the audit entry and stopped at the identity records; the second reads the receipt back
+  // from the roster row and finds the entry by it, so it writes no second one (deleteAndRead: one record written).
+  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
 });

@@ -15,9 +15,9 @@ test('a deleted player keeps their numbers under a placeholder, and nothing they
     roundPoints: 120, matchPointsAwarded: 6, participated: true, finished: true, completed: 4, accuracyPercent: 80,
     answers: ['x=4'], submissionReceipts: { 4: { answer: 'x=4' } }, metrics: { performance: 1 }, codeAlias: 'Swift Falcon',
   };
-  assert.deepEqual(anonymousLiveChallengeRow(row, 'deleted-student-0123456789abcdef'), {
+  assert.deepEqual(anonymousLiveChallengeRow(row, 'deleted-student:0123456789abcdef'), {
     rank: 3, position: 3, tied: false, score: 640, roundPoints: 120, matchPointsAwarded: 6, participated: true,
-    finished: true, completed: 4, accuracyPercent: 80, playerKey: 'deleted-student-0123456789abcdef', alias: DELETED_STUDENT_LABEL,
+    finished: true, completed: 4, accuracyPercent: 80, playerKey: 'deleted-student:0123456789abcdef', alias: DELETED_STUDENT_LABEL,
   });
 });
 

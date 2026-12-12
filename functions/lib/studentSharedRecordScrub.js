@@ -29,10 +29,11 @@
  *       (TEAMS's page as the extension last read it), rewritten without their row.
  *   districts/{id}/status/*  testDistrictIds.
  *
- * The placeholder id is random, made once per deletion: unlike the deletion
- * receipt (a digest of the student id, which anyone holding the id can recompute),
- * it cannot be traced back to the student. Each read-modify-write is its own
- * transaction, so another student's concurrent change is never lost.
+ * The placeholder is `deleted-student:<receipt>`: the deletion's own receipt,
+ * random and made once per deletion (kept on the roster row, so a second run
+ * after a stop writes the same one), which cannot be traced back to the student.
+ * Each read-modify-write is its own transaction, so another student's
+ * concurrent change is never lost.
  */
 
 const crypto = require("crypto");
@@ -58,7 +59,8 @@ const count = (deleted, label, by = 1) => {
   if (by > 0) deleted[label] = (deleted[label] || 0) + by;
 };
 
-const newPlaceholderId = () => `deleted-student-${crypto.randomBytes(8).toString("hex")}`;
+/** The placeholder: the deletion's receipt when the caller has one (one value for the whole deletion), else random. */
+const placeholderIdFor = (receipt) => `deleted-student:${/^[0-9a-f]{16}$/.test(String(receipt || "")) ? receipt : crypto.randomBytes(8).toString("hex")}`;
 
 /** The row a standings table keeps for a deleted player: its numbers, under a placeholder. */
 const anonymousLiveChallengeRow = (row, placeholderId) => {
@@ -280,12 +282,12 @@ async function removeFromDistrictStatus({ db, ids, FieldValue, deleted }) {
  */
 async function scrubStudentFromSharedRecords({
   db, studentId, districtNumber = "", roster = {}, rooms = { roomIds: [], playerKeys: [] },
-  projectionDigest = null, FieldPath, FieldValue, deleted = {}, nowMs = Date.now(),
+  projectionDigest = null, FieldPath, FieldValue, deleted = {}, nowMs = Date.now(), receipt = null,
 }) {
   const id = String(studentId);
   const ids = new Set([id, String(districtNumber || "").trim()].filter(Boolean));
   const traces = studentTraces({ studentId: id, districtNumber, roster });
-  const placeholderId = newPlaceholderId();
+  const placeholderId = placeholderIdFor(receipt);
 
   await anonymiseLiveChallengeRooms({
     db, roomIds: [...new Set(rooms.roomIds || [])], playerKeys: new Set((rooms.playerKeys || []).map(String)),

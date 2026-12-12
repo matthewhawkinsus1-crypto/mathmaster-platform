@@ -154,7 +154,7 @@ test('rewards: a student being deleted is neither staged nor paid', async () => 
 
 test('the roster mark is permanent deletion\'s first write', () => {
   const deletion = region(SERVER, 'exports.permanentlyDeleteStudent = onCall(', 'await writeAdminAudit(db, actor, "student_permanently_deleted"', 'permanentlyDeleteStudent');
-  const mark = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp() });');
+  const mark = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
   assert.ok(mark > -1, 'the deletion marks the roster row');
   const before = deletion.slice(0, mark);
   // Nothing is erased or written before it: only the reads that find the student.

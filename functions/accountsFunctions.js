@@ -2558,6 +2558,8 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
 // to scrub. So the deletion writes these on the roster row first, which stays
 // until the scrub is done, and a second run reads them back.
 const LIVE_CHALLENGE_SCRUB_TARGETS = "permanentDeletionLiveChallengeTargets";
+// The deletion's receipt, kept on the roster row until the row itself goes (last).
+const PERMANENT_DELETION_RECEIPT = "permanentDeletionReceipt";
 async function liveChallengeScrubTargetsOf(db, studentId) {
   const roomIds = new Set();
   const playerKeys = new Set();
@@ -2756,9 +2758,15 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // while this runs reads the row in each effect's transaction and pays,
   // credits and reports this student no more (studentDeletionMark.mjs). The
   // row, mark and all, is deleted below; a retry finds it marked and goes on.
+  // The receipt is made ONCE per deletion and kept on the roster row with the mark
+  // (the lead's decision of 2026-12-12): a second run after a stop reads it back, so
+  // the audit entry and every placeholder the deletion writes carry one receipt. It
+  // is random: nothing derived from the student's id is kept (a digest of the id
+  // could be recomputed by anyone holding it).
+  const receipt = String(rosterSnapshot.data()?.[PERMANENT_DELETION_RECEIPT] || "") || crypto.randomBytes(8).toString("hex");
   if (rosterSnapshot.exists) {
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
-    await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp() });
+    await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
   }
 
   // Class Points must be erased while the student's ordinary identity records
@@ -2835,12 +2843,6 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     }
   }
 
-  // Preserve accountability without retaining the deleted student's ID in the
-  // audit collection. The receipt is random, made once per deletion: nothing
-  // derived from the student's id is kept (a digest of the id could be
-  // recomputed by anyone holding it). It stands for the student in the audit
-  // entry and in the shared records the deletion rewrites below.
-  const receipt = crypto.randomBytes(8).toString("hex");
   // The student's entries on shared assignments go FIRST. The absorber trigger
   // copies whatever a shared assignment still names into private storage
   // (studentAssignmentOverrides.mjs); removing the entries before the private
@@ -2860,7 +2862,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // row, read before it is deleted below.
   await studentSharedRecordScrub().scrubStudentFromSharedRecords({
     db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", roster: rosterSnapshot.data() || {},
-    rooms: liveChallengeRooms, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
+    rooms: liveChallengeRooms, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest, receipt,
     FieldPath, FieldValue, deleted,
   });
 
@@ -2883,11 +2885,16 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
   else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
 
-  await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
-    deletedAuthUsers,
-    deletedRecords: deleted,
-    keptRecords,
-  });
+  // One audit entry per deletion: a second run after the entry was written finds it by its receipt.
+  const audited = await db.collection(authLib.ADMIN_AUDIT_COLLECTION)
+    .where("target", "==", `deleted-student:${receipt}`).where("action", "==", "student_permanently_deleted").limit(1).get();
+  if (audited.empty) {
+    await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
+      deletedAuthUsers,
+      deletedRecords: deleted,
+      keptRecords,
+    });
+  }
 
   // THE IDENTITY RECORDS GO LAST, the roster row the very last (the lead's decision of
   // 2026-12-12). Until then the gate at the top still finds the student, so a run that
