@@ -368,6 +368,10 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes to each.
 - **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, same message):** yes to all three. Each is built behind what is already there and changes nothing a student or teacher sees until it is released. **Still open:** the two My Path grading rules (a student who never opened My Path; a goal changed mid-week). The owner's message says these are not answered by it.
 
+**59. Faults fixed in weekly Path to Classroom and My Path before any student has used them** (the lead's, reported to the owner; `docs/plans/2026-12-11-my-path-journey.md`, F3, F6, F9, F11, F12)
+- What changed: a grade a teacher typed in Google Classroom before MathMaster's first write is never overwritten (F12); a re-run no longer writes every grade again when the Classroom post is not out of 100 points (F3); a class whose week starts on Sunday is published and has a history (F9; no screen sets a Sunday start today); a log label names the question just answered (F11). None changes what anyone sees today: the owner's students have not used My Path, and publishing runs only where weekly Path to Classroom is switched on for a class.
+- **Awaits the owner's yes (asked 2026-12-11, 23:10 UTC):** F6 adds a sentence a student sees in their My Path history when a teacher changes a published grade in Classroom: "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." Wording students see is the owner's.
+
 ---
 
 ## Needs a lawyer
