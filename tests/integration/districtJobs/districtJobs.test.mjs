@@ -111,7 +111,7 @@ let failIn = null;
 let listed = [];
 
 const { initializeApp } = functionsRequire('firebase-admin/app');
-const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
 const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-jobs-test'));
 
 /** The stand-in for knownDistrictsFromRecords: the active districts' records, as the design decides. */
@@ -358,10 +358,12 @@ const TWO_DISTRICTS = { requestDistrictFromAccount: true, stampNewWrites: true }
 const SCOPED = { ...TWO_DISTRICTS, scopeJobWalks: true };
 
 /** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
-const runJob = async (name, { switches = SHIPPED, failing = null } = {}) => {
+const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null } = {}) => {
   await clearEmulator();
   const nowMs = Date.now();
   await seedEmulator(db, await worldFor(nowMs), { project: PROJECT });
+  // Anything a case does to the world before the job runs (outside every request).
+  if (prepare) await outsideAnyRequest(() => prepare(nowMs));
   passes.length = 0;
   network.length = 0;
   failIn = failing;
@@ -769,3 +771,45 @@ test('the discipline form is the pass\'s own district\'s: with the request\'s di
     standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
   }
 });
+
+/*
+ * A RECORD THE BROWSER CREATES, AS THE APP CREATES IT TODAY (no district), WITH scopeJobWalks ON (the lead's
+ * order of 2026-12-12). The creation stamp (functions/lib/creationStamp.js, deployed as triggers only with
+ * the owner's yes) stamps it from the student's class; the job's pass of that district then finalizes,
+ * archives, expires or deletes it, and the other district's pass leaves it alone. A record a student wrote
+ * with another district is restamped first.
+ */
+const creationStamp = functionsRequire('./lib/creationStamp.js');
+const BROWSER_CREATED = Object.freeze({
+  finalizeStudentResponseCheckpoints: (p) => ['studentResponseCheckpoints', `${p}-student__${p}-assignment__w1`],
+  expireStaleStudentPresence: (p) => ['presence', `${p}-student`],
+  expireAskTeacherQuestions: (p) => ['askTeacherQuestions', `${p}-question`],
+  deleteExpiredStudentSpotlightFrames: (p) => ['liveSpotlightFrames', `${p}-frame`],
+});
+
+for (const [name, recordOf] of Object.entries(BROWSER_CREATED)) {
+  test(`with scopeJobWalks on, ${name}: a record the browser creates with no district (or another) is stamped from its student's class, and only its own district's pass acts on it`, async () => {
+    const outcomes = [];
+    const run = await runJob(name, {
+      switches: SCOPED,
+      prepare: async () => {
+        for (const [p, written] of [['iso-a', undefined], ['iso-bb', A]]) {
+          const [collection, id] = recordOf(p);
+          // As the app creates it: no district (A's), or a district the student wrote that is not theirs (B's).
+          // eslint-disable-next-line no-await-in-loop
+          await db.collection(collection).doc(id).update({ [DISTRICT_FIELD]: written === undefined ? FieldValue.delete() : written });
+          const restore = standInDistrictTenancyForTest(SCOPED);
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            outcomes.push([p, (await creationStamp.stampCreatedRecord({ db, collection, id })).outcome]);
+          } finally {
+            restore();
+          }
+        }
+      },
+    });
+    assert.deepEqual(outcomes, [['iso-a', 'stamped'], ['iso-bb', 'corrected']]);
+    assert.deepEqual(crossingOf(run), NO_CROSSING, `${name}: no pass acts on the other district's record`);
+    run.passes.forEach((pass) => assert.ok(measured(pass).changedThisDistrict > 0, `${name}: ${pass.district}'s pass acts on its own record`));
+  });
+}
