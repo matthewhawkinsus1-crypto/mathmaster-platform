@@ -574,7 +574,9 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
   - It is one transaction that writes only while the record still has no district, so a stamp written meanwhile is kept (proven).
   - The stamp's own write fires the record's triggers again, and they write nothing and call nothing (proven, in the same limited world as step 1).
 
-## For the owner: four new server functions, the creation stamp (awaiting his yes; not exported)
+## For the owner: four new server functions, the creation stamp (approved 2026-12-12; exported)
+
+**Approved by the owner on 2026-12-12** ("the server, not the student's browser, decides the district"). The four triggers below are now exported from `functions/platformFunctions.js` under these names, and each returns at once while `requestDistrictFromAccount` or `stampNewWrites` is off. They are not under `withRecordDistrict`, on purpose: a record naming an unknown district must still be corrected. Proof: `tests/integration/recordDistrict` fires each as exported. The functions manifest now differs from `main` by exactly these four additions. The text below is the proposal as the owner saw it.
 
 Four walked collections are created by a student's browser with no `district`. Once scopeJobWalks is on, a job walking them by district would never see a new record. The stamp is built and tested as a library (`functions/lib/creationStamp.js`). It runs only from these four triggers, and they are not exported until the owner says yes. The functions manifest is unchanged.
 

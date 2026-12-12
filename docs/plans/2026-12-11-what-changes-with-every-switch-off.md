@@ -28,11 +28,11 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 0 |
-| (b) behind a switch that is off, or loaded by nothing | 6 |
+| (b) behind a switch that is off, or loaded by nothing | 9 |
 | (c) no behaviour change for today's district | 7 |
 | (d) a fix | 30 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 43 |
+| Total, `functions/` and `src/` | 46 |
 <!-- /ledger:answer -->
 
 ## What #778 changed: its answer (on main since 2026-12-12)
@@ -147,7 +147,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
 | `DISTRICT_TENANCY.dualWriteDistrictSettings` | same | off | write a settings document to the district's copy and the shared one | same |
 | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
-| `DISTRICT_TENANCY.scopeJobWalks` | same | off | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is today's); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection. **It must not go on yet:** four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`), so every new one would be invisible to its job until the creation stamp lands as deployed triggers (the export-purge lane's design of 2026-12-12; the triggers await the owner's yes) | `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off"), `jobWalkScope.test.mjs` |
+| `DISTRICT_TENANCY.scopeJobWalks` | same | off | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is today's); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection. **It must not go on yet:** four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`), so every new one would be invisible to its job until the creation stamps (`stampCreated*`, the owner's yes of 2026-12-12) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue | `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off"), `jobWalkScope.test.mjs` |
 | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
 | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
@@ -227,6 +227,7 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/lib/classroomPushQueue.js` |  |  |  | 5 |  |
 | `functions/lib/creationStamp.js` |  | 1 |  |  |  |
 | `functions/lib/districtRequest.js` |  | 4 | 6 |  |  |
+| `functions/platformFunctions.js` |  | 3 |  |  |  |
 | `functions/shared/districtTenancy.mjs` |  | 1 | 1 |  |  |
 <!-- /ledger:per-file -->
 

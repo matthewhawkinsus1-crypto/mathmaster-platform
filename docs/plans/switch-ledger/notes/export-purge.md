@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 43 hunks in 7 files: (b) 6, (c) 7, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 46 hunks in 8 files: (b) 9, (c) 7, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -14,9 +14,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
 ## (c) no behaviour change for today's district: 7
 
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
-- **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamp is deployed as triggers, which await the owner's yes, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
+- **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 6
+## (b) behind a switch that is off, or loaded by nothing: 9
 
 - **`functions/lib/districtRequest.js` (4): the record's district** (the lead's order of 2026-12-12). These hunks act only with `requestDistrictFromAccount` on, which is off as shipped.
   - A trigger refuses a record whose district is no known active district.
@@ -24,5 +24,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
   - An assignment is decided by its owner's staff record, kept a minute. A missing or mismatched anchor is refused.
   - With `stampNewWrites` also on, `syncGradeToClassroom` and `absorbSharedStudentControls` stamp an unstamped record from its anchor, and never overwrite.
   - Off, nothing is read and every trigger runs as today. Tests: `districtRequest.test.mjs` and `tests/integration/recordDistrict` (each of the 7 wrapped triggers, shipped against switch on).
-- **`functions/lib/creationStamp.js` (1): the creation stamp library** for the four browser-created collections. Nothing loads it: its four triggers (`stampCreated*`) are not exported until the owner says yes, so the functions manifest is unchanged (`node scripts/functions-manifest.mjs --compare origin/main`). Tests: `creationStamp.test.mjs` and the district-jobs emulator suite.
+- **`functions/lib/creationStamp.js` (1) and `functions/platformFunctions.js` (3): the creation stamps** for the four browser-created collections. With the owner's yes of 2026-12-12, four `onDocumentCreated` triggers are exported, one per collection: `stampCreatedResponseCheckpoint`, `stampCreatedPresence`, `stampCreatedAskTeacherQuestion` and `stampCreatedSpotlightFrame`.
+  - Each stamps a new record from its student's class (`grades/{studentId}.classId`, then `classes/{classId}.district`). A district the browser wrote is overwritten and logged, never trusted.
+  - With `requestDistrictFromAccount` or `stampNewWrites` off, as shipped, each returns at once and reads and writes nothing. They are four new deployed functions, invoked on every create (about 26,000 a day for 600 students; the assumption is in the lane's status file).
+  - They are deliberately not under `withRecordDistrict`, because that wrapper refuses a record naming an unknown district, which is exactly what the stamp must correct.
+  - Tests: `tests/integration/recordDistrict` fires each as exported, shipped, one switch only and on, against no district, another, an unknown one and no class. It also shows none runs under `withRecordDistrict`. Mutation-checked: no stamp is red, and wrapping is red. Also `creationStamp.test.mjs` and the district-jobs suite.
 - **`functions/shared/districtTenancy.mjs` (1): `jobWalksReadiness` refuses a count that is not a whole number of zero or more** (audit item 6). Only the readiness script calls it.

@@ -444,3 +444,54 @@ test('syncGradeToClassroom: the first firing on an unstamped grade calls Classro
   assert.deepEqual(network, [], 'the stamp\'s own write calls Classroom no more');
   assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
 });
+
+/* --- The four creation stamps, as exported (the owner's yes of 2026-12-12) ---------------------- */
+
+const STAMPS = Object.freeze({
+  stampCreatedResponseCheckpoint: { collection: 'studentResponseCheckpoints', param: 'checkpointId', record: (student) => ({ studentId: student, answers: {} }) },
+  stampCreatedPresence: { collection: 'presence', param: 'studentId', record: () => ({ status: 'active' }) },
+  stampCreatedAskTeacherQuestion: { collection: 'askTeacherQuestions', param: 'questionId', record: (student) => ({ studentId: student, question: 'Why?' }) },
+  stampCreatedSpotlightFrame: { collection: 'liveSpotlightFrames', param: 'requestId', record: (student) => ({ studentId: student, frame: 'x' }) },
+});
+
+test('the four creation stamps are exported', () => {
+  assert.deepEqual(Object.keys(fns).filter((name) => name.startsWith('stampCreated')).sort(), Object.keys(STAMPS).sort());
+});
+
+test('each creation stamp, fired as deployed and not under withRecordDistrict (a record naming an unknown district must still be corrected): off (as shipped, or one switch only) writes nothing; on, the student\'s class decides, whatever the browser wrote', async () => {
+  const outcomes = {};
+  for (const [name, { collection, param, record }] of Object.entries(STAMPS)) {
+    for (const [mode, switches] of [['shipped', MODES.shipped], ['one switch', { requestDistrictFromAccount: true }], ['on', ON]]) {
+      for (const [held, student] of [[undefined, 'stamp-student'], [B, 'stamp-student'], [UNKNOWN, 'stamp-student'], [undefined, 'stamp-student-no-class']]) {
+        /* eslint-disable no-await-in-loop */
+        await clearEmulator();
+        await seedEmulator(db, {
+          'grades/stamp-student': { classId: 'stamp-class', [DISTRICT_FIELD]: A },
+          'grades/stamp-student-no-class': { [DISTRICT_FIELD]: A },
+          'classes/stamp-class': { name: 'A class', [DISTRICT_FIELD]: A },
+        }, { project: PROJECT });
+        const id = collection === 'presence' ? student : `${name}-record`;
+        await db.doc(`${collection}/${id}`).set({ ...record(student), ...(held === undefined ? {} : { [DISTRICT_FIELD]: held }) });
+        const created = await db.doc(`${collection}/${id}`).get();
+        const restore = standInDistrictTenancyForTest(switches);
+        observed = { ranAs: undefined };
+        try {
+          await fns[name].run({ params: { [param]: id }, data: created });
+          assert.equal(observed.ranAs, undefined, `${name} ran under withRecordDistrict`);
+        } finally {
+          restore();
+          observed = null;
+        }
+        const after = await db.doc(`${collection}/${id}`).get();
+        outcomes[`${name} ${mode} ${named(held)}${student.endsWith('no-class') ? ', no class' : ''}`] = named(after.get(DISTRICT_FIELD));
+        /* eslint-enable no-await-in-loop */
+      }
+    }
+  }
+  const expected = {};
+  for (const name of Object.keys(STAMPS)) {
+    for (const mode of ['shipped', 'one switch']) Object.assign(expected, { [`${name} ${mode} none`]: 'none', [`${name} ${mode} B`]: 'B', [`${name} ${mode} unknown`]: 'unknown', [`${name} ${mode} none, no class`]: 'none' });
+    Object.assign(expected, { [`${name} on none`]: 'A', [`${name} on B`]: 'A', [`${name} on unknown`]: 'A', [`${name} on none, no class`]: 'none' });
+  }
+  assert.deepEqual(outcomes, expected);
+});

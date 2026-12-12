@@ -113,8 +113,10 @@ export const DISTRICT_TENANCY = Object.freeze({
    * with no district (studentResponseCheckpoints, presence,
    * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
    * record with none, so every new one would be invisible to its job (no
-   * finalize, archive or expiry) until the creation stamp is deployed as
-   * triggers (functions/lib/creationStamp.js; the triggers await the owner).
+   * finalize, archive or expiry) until the creation stamps
+   * (functions/platformFunctions.js, stampCreated*; the owner's yes of
+   * 2026-12-12) are deployed, with requestDistrictFromAccount and
+   * stampNewWrites on, and readiness line 11 says no record is overdue.
    */
   scopeJobWalks: false,
 });
