@@ -10,6 +10,7 @@
   ],
   "host_permissions": [
     "https://mathmaster-aleks.web.app/*",
+    "https://app.mathmasterlearning.org/*",
     "https://desoto.teams.hosting/*",
     "https://secure.schoolstatus.com/*"
   ],

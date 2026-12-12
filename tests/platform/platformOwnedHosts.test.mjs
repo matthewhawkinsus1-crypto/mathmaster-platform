@@ -40,6 +40,8 @@ test('every MathMaster address an extension names is one the owner holds, and th
     // eslint-disable-next-line no-await-in-loop
     const urls = await mathmasterUrlsOf(extension);
     assert.deepEqual(foreignHosts(urls.map(hostOf)), [], `${extension}: MATHMASTER_URLS`);
+    // Both of the platform's addresses (the new one a second door to the same site, 2026-12-12): a teacher on either is served.
+    assert.deepEqual(urls.map(hostOf).sort(), [...OWNED_PLATFORM_HOSTS].sort(), `${extension}: MATHMASTER_URLS names both owned addresses`);
     const permissions = manifestOf(extension).host_permissions;
     urls.forEach((url) => assert.ok(permissions.includes(url), `${extension}: the manifest asks for ${url}`));
     const platformPermissions = permissions.filter((pattern) => /mathmaster/i.test(hostOf(pattern)));
@@ -51,6 +53,7 @@ test('the outbound-services list calls only owned addresses the platform\'s own'
   const own = SERVICE_CATALOGUE.filter((service) => service.kind === 'own').flatMap((service) => service.hosts);
   // `*.web.app` stands for Firebase Hosting's preview channels of the owned project; every exact host is owned.
   assert.deepEqual(foreignHosts(own.filter((host) => !host.startsWith('*.'))), []);
+  assert.ok(OWNED_PLATFORM_HOSTS.every((host) => own.includes(host) || own.some((pattern) => pattern.startsWith('*.') && host.endsWith(pattern.slice(1)))), 'each owned address is in the list');
 });
 
 test('the check finds a host the owner does not hold', () => {

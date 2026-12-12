@@ -6,7 +6,7 @@ import { teamsAttendancePage } from './teams/teamsAttendancePage.js';
 import { teamsPage } from './teams/teamsPage.js';
 import { schoolStatusPage } from './schoolstatus/schoolStatusPage.js';
 
-export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*'];
+export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://app.mathmasterlearning.org/*'];
 export const TEAMS_URLS = ['https://desoto.teams.hosting/*'];
 // The teacher's SchoolStatus, as they signed in to it on 2026-11-27.
 export const SCHOOLSTATUS_URLS = ['https://secure.schoolstatus.com/*'];
