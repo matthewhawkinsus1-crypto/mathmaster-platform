@@ -28,10 +28,12 @@
  *                                  judged on this checkout's switches, how many districts' records are active
  *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
  *                                  (line 3): records without a district, per collection
- *  10. records no pass walks       REPORT ONLY (scripts/lib/districtUnwalkedRecords.mjs): per walked collection,
- *                                  the records stamped with a district no pass runs for (ended, suspended,
- *                                  unknown) or with an active district's id in another letter case. NOTED,
- *                                  never judged: what to do about them is decided with the lead first
+ *  10. records no pass walks       (scripts/lib/districtUnwalkedRecords.mjs): per walked collection, the records
+ *                                  stamped with a district no pass runs for (ended, suspended, unknown) or with
+ *                                  an active district's id in another letter case. Unknown and other-letter
+ *                                  records are NOT READY once stampNewWrites, scopeJobWalks or the rules' flag is
+ *                                  to go on (--expect ... =true) or is on in this checkout; otherwise, and for
+ *                                  ended and suspended districts always, NOTED: nothing is changed
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -273,11 +275,22 @@ export const readinessLines = (facts) => {
     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
 
-  // 10. Records no pass walks: reported, never judged.
+  // 10. Records no pass walks. Those of no known active district (unknown, or an id in other letters) are
+  // judged once stamping, scoped walks or the rules' flag is to go on (expected, or on in this checkout): no
+  // trigger or pass may act on them as a district. Ended and suspended districts' records are reported only.
   const unwalked = unwalkedSummary(facts.unwalked);
-  lines.push(line(10, 'records no pass walks', READINESS.NOTED, unwalked.length
-    ? `${plural(facts.unwalked.unwalked, 'record')} carry a district no scheduled job's pass runs for (report only; nothing is changed): ${unwalked.join('; ')}`
-    : 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none'));
+  const notKnown = (facts.unwalked.collections ?? []).flatMap((entry) => Object.values(entry.unwalked))
+    .filter(({ why }) => why === 'unknown' || why === 'letter case').reduce((sum, { records }) => sum + records, 0);
+  const goingOn = expect.stampNewWrites === true || expect.scopeJobWalks === true || expect.enforced === true
+    || facts.switches.tenancy?.stampNewWrites === true || facts.switches.tenancy?.scopeJobWalks === true;
+  if (notKnown && goingOn) {
+    lines.push(line(10, 'records no pass walks', READINESS.NOT_READY,
+      `${plural(notKnown, 'record')} carry a district that is no known active district (unknown or in other letters), which no trigger or pass may act on: ${unwalked.join('; ')}`));
+  } else {
+    lines.push(line(10, 'records no pass walks', READINESS.NOTED, unwalked.length
+      ? `${plural(facts.unwalked.unwalked, 'record')} carry a district no scheduled job's pass runs for (report only; nothing is changed): ${unwalked.join('; ')}`
+      : 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none'));
+  }
   return lines;
 };
 

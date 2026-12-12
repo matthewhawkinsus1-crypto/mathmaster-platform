@@ -279,3 +279,47 @@ test('10. records no pass walks: noted with what holds them, never judged', () =
     + 'examSessions: 2 of "gone-district" (unknown; written "gone-district", "GONE-district")');
   assert.equal(readinessReport(facts).ready, true, 'reported, not judged');
 });
+
+test('10. records of no active district: unknown or mis-cased judged NOT READY once stamping, scoped walks or the rules\' flag is to go on (expected, or on in this checkout); ended and suspended stay noted', () => {
+  const unwalked = {
+    unwalked: 4,
+    collections: [{ collection: 'grades', records: 9, none: 0, unwalked: {
+      'district-d': { why: 'ended', records: 2, spellings: ['district-d'] },
+      'district-a': { why: 'letter case', records: 1, spellings: ['District-A'] },
+      gone: { why: 'unknown', records: 1, spellings: ['gone'] },
+    } }],
+  };
+  const judged = (setup) => {
+    const facts = READY_FACTS();
+    facts.unwalked = unwalked;
+    setup(facts);
+    return topic(readinessLines(facts), 'records no pass walks');
+  };
+  assert.equal(judged(() => {}).status, READINESS.NOTED, 'nothing about to go on: reported only');
+  for (const [label, setup] of [
+    ['--expect stampNewWrites=true', (facts) => { facts.expect = { stampNewWrites: true }; }],
+    ['--expect scopeJobWalks=true', (facts) => { facts.expect = { scopeJobWalks: true }; }],
+    ['--expect enforced=true', (facts) => { facts.expect = { enforced: true }; }],
+    ['stamping on in this checkout', (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, stampNewWrites: true }; }],
+  ]) {
+    const line = judged(setup);
+    assert.equal(line.status, READINESS.NOT_READY, label);
+    assert.match(line.why, /^2 records carry a district that is no known active district \(unknown or in other letters\), which no trigger or pass may act on: /, label);
+  }
+  // Only ended and suspended: noted whatever is to go on.
+  const onlyEnded = { unwalked: 2, collections: [{ collection: 'grades', records: 2, none: 0, unwalked: { 'district-d': { why: 'ended', records: 2, spellings: ['district-d'] } } }] };
+  const facts = READY_FACTS();
+  facts.unwalked = onlyEnded;
+  facts.expect = { stampNewWrites: true };
+  assert.equal(topic(readinessLines(facts), 'records no pass walks').status, READINESS.NOTED);
+});
+
+test('3. records with no district on grades and assignments are NOT READY (line 3): so a second district\'s record is never made active over them', () => {
+  const facts = READY_FACTS();
+  facts.others = [{ id: 'district-b', found: true, status: 'active', problems: [] }];
+  facts.completeness.report.collections = [{ collection: 'grades', none: 3 }, { collection: 'assignments', none: 1 }];
+  const lines = readinessLines(facts);
+  assert.equal(topic(lines, 'backfill grades').status, READINESS.NOT_READY);
+  assert.equal(topic(lines, 'backfill assignments').status, READINESS.NOT_READY);
+  assert.equal(readinessReport(facts).ready, false);
+});
