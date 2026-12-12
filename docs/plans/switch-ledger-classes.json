@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "6f26d8e1b",
+ "head": "848489431",
  "base": "f1d410d13",
  "files": {
   "functions/accountsFunctions.js": [
@@ -1250,8 +1250,8 @@
   ],
   "functions/lib/pilotReportGatherer.js": [
    {
-    "key": "9331448ffbdc6ebd",
-    "at": "+1,206 (added)",
+    "key": "5c36157a0681fb31",
+    "at": "+1,231 (added)",
     "box": "b",
     "what": "pilot report gatherer: loaded by nothing"
    }
@@ -2318,8 +2318,8 @@
   ],
   "functions/shared/pilotReport.mjs": [
    {
-    "key": "b005596137b3e89d",
-    "at": "+1,359 (added)",
+    "key": "fc7588bfed79b485",
+    "at": "+1,496 (added)",
     "box": "b",
     "what": "pilot report calculation: loaded only by the gatherer, which nothing loads"
    }
