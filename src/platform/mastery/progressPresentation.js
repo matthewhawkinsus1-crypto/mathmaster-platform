@@ -122,7 +122,12 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
   };
 };
 
+// F2 (decision 65): the owner's sentence, approved 2026-12-12.
+export const JOINED_THIS_WEEK_SENTENCE = 'You joined this class during this week, so this week is not graded.';
+
 const weekStatus = (week) => {
+  // A week the student joined their class in: no chip, the sentence says it (F2).
+  if (week.joinedThisWeek) return { key: 'notGraded', label: null };
   if (!week.hasGoal) return { key: 'noGoal', label: week.current ? 'Not set yet' : 'No goal' };
   if (week.hit) return { key: 'hit', label: 'Goal hit' };
   if (!week.closed) return { key: 'open', label: 'In progress' };
@@ -130,6 +135,7 @@ const weekStatus = (week) => {
 };
 
 const weekProgress = (week) => {
+  if (week.joinedThisWeek) return JOINED_THIS_WEEK_SENTENCE;
   if (!week.hasGoal) {
     return week.current ? 'Open your Path to set this week’s goal.' : 'No weekly goal was set this week.';
   }
@@ -160,8 +166,8 @@ export const describeWeeklyHistoryForStudent = (history = null) => {
       progress: weekProgress(week),
       // The number Classroom was sent when it was sent; otherwise, once the week
       // is closed, the MathMaster weekly grade — and the row says which.
-      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom' || week.gradeSource === 'classroomChangedByTeacher') ? `${week.score}` : null,
-      gradeNote: week.gradeSource === 'classroomChangedByTeacher'
+      grade: !week.joinedThisWeek && week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom' || week.gradeSource === 'classroomChangedByTeacher') ? `${week.score}` : null,
+      gradeNote: week.joinedThisWeek ? null : week.gradeSource === 'classroomChangedByTeacher'
         ? 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.'
         : week.gradeSource === 'classroom'
         ? 'Sent to Google Classroom'

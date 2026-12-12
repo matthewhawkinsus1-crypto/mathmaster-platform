@@ -193,6 +193,7 @@ const WIRED = Object.freeze({
   'functions/classroomFunctions.js': ['oauthStates', 'classroomCourseMappings', 'classroomRosterLinks', 'classroomGradeSyncs', 'grades'],
   'functions/classroomSectionEntry.js': ['classroomGradeSyncs'],
   'functions/mathPathFunctions.js': ['pathSessions', 'grades'],
+  'functions/lib/weeklyPathClassWeekGoals.js': ['weeklyPathClassWeekGoals'],
   'functions/platformFunctions.js': [],
   // This file already had a `stamp` of its own (a draft's), so the district stamp is `districtStamp` here.
   'functions/testCycleFunctions.js': ['examSessions', 'testCycleRecords'],

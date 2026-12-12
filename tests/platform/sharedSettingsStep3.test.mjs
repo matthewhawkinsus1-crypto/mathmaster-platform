@@ -183,6 +183,8 @@ const PINNED = [
   'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
   // The class's week start, read the same way for the publisher and the history (F9, docs/plans/2026-12-11-my-path-journey.md).
   'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
+  // The class's goal for a week, one interface (loadClassGoalForWeek; F1 and F2, docs/plans/2026-12-11-my-path-journey.md).
+  'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
   'functions/lib/weeklyPathServerPlan.js get classPacing',
   'functions/lib/weeklyPathServerPlan.js get skillOverrides',
   'functions/mathPathFunctions.js get courseProfiles',
@@ -241,7 +243,7 @@ const withSwitches = async (switches, run) => {
 test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
   const found = serverReferences().map(label);
   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
-  assert.equal(found.length, 37);
+  assert.equal(found.length, 38);
   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
 });
 

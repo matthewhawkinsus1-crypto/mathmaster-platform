@@ -5,8 +5,10 @@
 // The public site says "a student's records can be deleted when the district
 // asks" (docs/commercial/2026-12-11-site-claims-ledger.md, P9). This seeds ONE
 // made-up student everywhere the code writes about one student
-// (studentDeletionSeed.json: 105 documents, one per collection a writer stores
-// a student in, built from each writer's own shape), and a sign-in account and
+// (studentDeletionSeed.json: 106 documents, one per collection a writer stores
+// a student in, built from each writer's own shape, and a second audit entry,
+// targeted at a grade of the student's as `<studentId>__<assignmentId>`, the
+// one shape the kept-records sweep finds by a range), and a sign-in account and
 // a linked Google account. It then runs the real permanentlyDeleteStudent as
 // the root administrator, and reads back everything in Firestore and Auth, and
 // every line the functions logged, for any trace of that student: the id (in
@@ -783,4 +785,42 @@ test('the batch contract: the actor is recorded in each audit entry as given, a 
   const audit = (await db.collection('adminAuditLog').where('target', '==', `deleted-student:${results[0].receipt}`).get()).docs[0].data();
   assert.equal(audit.actorUid, 'operator-tool:purge-students');
   assert.equal(audit.actorEmail, null);
+});
+
+test('the fresh-start purge: a batch that deletes the kept records too leaves no contact, message, conduct record or audit entry naming a student', async () => {
+  // The owner's decision for the fresh start: the batch runs with deleteKeptRecords
+  // for every student. Three worlds, so a record found for one student but not the
+  // next, or a query that finds none of them, shows.
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  const everyTrace = [...new Set(students.flatMap((unused, k) => TRACES.map(renameForWorld(k))))];
+  const namesAStudent = (text) => everyTrace.some((trace) => String(text).toLowerCase().includes(trace.toLowerCase()));
+  const seeded = await seedWorlds();
+  const keptPlaces = Object.keys(seeded).filter((place) => Object.keys(KEPT).includes(place.split('/')[0]));
+  // Every kind of kept record is there for each student before: one of each per world, two audit entries.
+  for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
+    assert.equal(keptPlaces.filter((place) => place.split('/').length === 2 && place.startsWith(`${name}/`)).length, WORLDS, `${name}: one per student seeded`);
+  }
+  const audits = keptPlaces.filter((place) => place.startsWith('adminAuditLog/'));
+  assert.equal(audits.length, 2 * WORLDS, 'two audit entries per student seeded, one targeted at the student and one at a grade of theirs');
+
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { results, totals } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords: true });
+  assert.deepEqual(results.map((result) => result.status), students.map(() => 'done'));
+  results.forEach((result) => assert.deepEqual(result.keptRecords, {}, `${result.studentId}: nothing kept`));
+  assert.equal(totals.deleted['kept.adminAuditLog.redacted'], 2 * WORLDS, 'both audit entries of each student taken out of');
+  for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
+    assert.equal(totals.deleted[`kept.${name}`], WORLDS, `${name}: each student's deleted`);
+  }
+
+  const after = await everything();
+  for (const name of ['parentContactLogs', 'familyMessages', 'disciplineIncidents', 'studentAccountMerges']) {
+    assert.deepEqual(Object.keys(after).filter((place) => place.startsWith(`${name}/`)), [], `${name}: none left`);
+  }
+  // The audit entries stay, as events, each naming no student: the seeded ones and the batch's own.
+  const auditsAfter = Object.entries(after).filter(([place]) => place.startsWith('adminAuditLog/'));
+  assert.equal(auditsAfter.length, 2 * WORLDS + WORLDS, 'each seeded entry stays, and one deletion entry per student is added');
+  assert.deepEqual(auditsAfter.filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place), [], 'no audit entry names a student');
+  // Anything else that still names one of them is only what LEFTOVERS pins.
+  const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place.split('/')[0]))].sort();
+  assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
 });

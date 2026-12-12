@@ -165,3 +165,48 @@ The printing code and the store are those of `0dfe8fc93` (the joiner rule is now
 **D.** R3 and R9 still open, as the lane states; R4 fixed for the grading counts and completion; R5 rounded, but exact in the cases of A.
 
 **Fix directions sent to the lead:** rounding alone cannot stop a difference against an exact teacher total: round the teacher version the same way for any figure the district sees for that class, or print no per-class figure to the district, or add noise; print a count of students under 10 as "fewer than 10"; give the property test week snapshots, pilot-level checks, completion figures and several seeds.
+
+## Fourth pass, on the report lane's `976b7d85c` (2026-12-12): the printing rule holds; three faults and two open points
+
+Read: `functions/shared/pilotReport.mjs` and `functions/lib/pilotSnapshotStore.js` at `976b7d85c`, run with made-up data only. The real `buildWeekSnapshots` and `buildPilotReport` were used; no database was touched. Nothing was committed on the report's branch. Evidence (scripts and their outputs, as `.txt`): `docs/plans/2026-12-12-pilot-report-adversarial-read/recheck-976b7d85c/`.
+
+**The mutations are now caught: 16 of 16** (`mutate4.out.txt`; M17 in that script adds `+ 0`, a no-op control, and is not counted). Each mutation, with the test that catches it:
+
+| | Mutation | Caught by |
+|---|---|---|
+| M1 | every share from unrounded counts | the joiner test, the completion test, "a student in two classes" (5 fail) |
+| M2 | small classes not left out of the pilot | "a class of 4 …", "a class that drops under 10 …", the four-seed property test |
+| M3 | completion counted from hidden weeks too | "a class of 4 …", the property test |
+| M4 | each assignment's share (the median) from unrounded counts | the completion test, the property test |
+| M5 | every week judged by the latest week's enrolled count | "two exports either side of a leave, a move or a deletion" (D7), "a class that drops under 10", the property test |
+| M6 | a stored week prints its enrolled count exactly | the joiner tests, "a student in two classes" (7 fail) |
+| M7 | weeks at target from the raw ratio, hidden weeks too | "a class of 4", "a week with fewer than 10 enrolled prints nothing", "weeks at target are counted from the printed shares" |
+| M8 | grading counts summed over hidden weeks too | the property test only |
+| M9 | grading counts not rounded (control) | "a week with fewer than 10 …", the property test |
+| M10 | the threshold 10 → 5 (control) | "a class that drops under 10", the property test, "a small class is in no pilot figure" |
+| M11 | the threshold 10 → 9 | as M10 |
+| M12 | the stop rule gone (a class that drops under 10 prints again) | "a class that drops under 10", the property test |
+| M13 | a count of students under 10 rounded, not "fewer than 10" | "a class of 4", "a count of students under 10 prints as …", the property test |
+| M14 | the teacher's version counts a moved-in student from week 1 | "the teacher's version shows a student who moved in only from the week they joined" (D10) |
+| M15 | the rolling record restarts each student's "since" every week | as M14 |
+| M16 | `studentsInSmallClassesNotIncluded` printed exactly | "a class of 4", "a count of students under 10 …", the property test |
+
+M8 and M14/M15 each rest on one test; a second check for each would be cheap.
+
+**Two exports either side of a leave, a move or a deletion: every figure for a week is the same in both.** Every per-week figure is read from the stored week alone (the `prints` flag, the enrolled and active counts). M5 is caught by the lane's D7 test. What can differ between two exports is not a week's figure: the totals over weeks (a sum of frozen weeks, rounded once), `classesCount`, `teachersCount` and `studentsInSmallClassesNotIncluded` (from the latest week and today's class list), and a class's `course` (read live).
+
+**F1. MEDIUM (wrong, and in the quotable version). When a class stops printing, the pilot counts its students as leavers.** The stored week's pilot `left` is "in last week's included classes, not in this week's". A class that drops under 10 is no longer included, so every student still in it counts as having left the pilot. In `probe4.out.txt` (P1), one student moves from a class of 10 into a class of 20 and nobody leaves any roster: the stored pilot week records `left: 9`. A class that starts printing at 10 adds its students as `joined` in the same way, but that count is not printed. `leftDuringPilot` is in the pilot version, the one the company may quote. **Fix:** count the pilot's leavers as students on no roster of the pilot this week, not "not in an included class". Report the students whose class stopped printing under `studentsInSmallClassesNotIncluded`, which already says that.
+
+**F2. LOW (false label). A class that stops prints "fewer than 5" for its enrolled count in every later week**, whether it has 9 or 15 (P2: a class of 10, 9, 15, 15 prints `[10, "fewer than 5", "fewer than 5", "fewer than 5"]`). This is finding 11 again in a new place. **Fix:** a word that is true for a stopped or hidden week, such as "not shown". Keep "fewer than 5" for a count that is.
+
+**F3. MEDIUM (a deleted student's id comes back). Still open from the third pass (C, second caveat).** `writeWeekSnapshot` builds the new members record from the roster the gatherer read before the transaction. Inside the transaction it reads only the week and the previous members record. A deletion that marks the student and runs `forgetStudent` between the gathering and that transaction is undone: the id is written back, and stays until the next week's write. After the pilot's last week, it stays for good. **Fix direction:** in the same transaction, read the roster row of each student in the new record and leave out any that is gone or marked. A deletion's mark written after that read makes the transaction retry. Also, when `forgetStudent` is wired into the deletion, it must run over every pilot of the district, including pilots that a newer record replaced (their members records keep their ids).
+
+**F4. Owner's point (what "counts only" keeps). A stored week keeps exact counts for classes that never print.** For a class of 1, its stored week is that student's week: whether they were active, their answers, the grades sent and changed, and each assignment complete or not. It stays after the student is deleted, and `studentDeletionCoverage` lists `districts/pilots/weeks` as holding no one student. Those counts are never printed. They are used only for `weeksNotShown`, and for whether any assignment was due. **Recommendation:** for a class week that does not print, store `{ prints: false }` and no counts. That makes the coverage line true for small classes too.
+
+**F5. Conditional (re-identification, if a class CSV reaches a teacher).** Under the design, a teacher gets only their own version and an administrator gets all three; an administrator already sees every class exactly, so nothing is exposed as designed. But suppose a teacher of class A also holds class B's printed version and the pilot version, in a pilot of two printing classes. Then B's own rounded figure and the pilot's rounded figure minus A's exact figure give two windows five wide, which can meet in one number. In P3 this pins B's exact enrolled count in 7.7% of weeks and B's exact active count in 9.0%. **Recommendation:** the export of class versions stays with district administrators. Say so on the export screen.
+
+**The stop rule ("can stopping reveal who left?").** Stopping is decided from the stored week's enrolled count alone. The week a class stops, its export shows a printed count the week before (10 or more) and a hidden one this week. Anyone reading the export learns that at least one student left that class that week, and nothing more: later weeks stay hidden, so they hide later changes. A deletion and a leave look the same. The cost is that a class that dips to 9 for one week is hidden for the rest of the pilot (P2). That is deliberate, and it is the reason for F2's label.
+
+**The pilot lane's edit to this lane's deletion files is what I would have made.** The rolling members record is pinned in `LEFTOVERS` as `'id'` until `forgetStudent` is wired into the deletion, and the seeded record has ids and join weeks only. `districts/pilots` and `districts/pilots/weeks` were added to the no-student list, but the `weeks` line holds only once F4 is done. The edit merges cleanly with this lane's `798e18983` (a second audit entry in the same seed). The branch conflicts with the spine in two switch-ledger files, which is theirs to merge.
+
+**Held:** `firestore.rules` has no match for pilots, so every pilot path is server-only (the lane's rules test checks this). Weeks are create-only and stored in order. The pilot record is written once. Class keys carry over to a replacing record.

@@ -101,6 +101,8 @@ export default function WeeklyPathControls({
         // teacher sees "not started" rather than a student who has vanished.
         || { goalSessions: config.sessions, profile: learningProfilesByStudentId[student.id] || null },
       completions: completionsByStudentId[student.id] || [],
+      // F2 (decision 65): joined the class this week, so not graded for it.
+      joinedThisWeek: goalsByStudentId[student.id]?.joinedThisWeek === true,
     })),
     { now },
   ), [studentsInClass, goalsByStudentId, completionsByStudentId, learningProfilesByStudentId, config.sessions, now]);
@@ -285,6 +287,11 @@ export default function WeeklyPathControls({
                           {row.swaps.map((swap) => swap.sentence).join(' · ')}
                         </div>
                       )}
+                      {row.joinedThisWeekNote && (
+                        <div data-joined-this-week style={{ marginTop: 3, minWidth: 'min(16em, 60vw)', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
+                          {row.joinedThisWeekNote}
+                        </div>
+                      )}
                       {row.shortWeekNote && (
                         <div data-short-week style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-warning-text)' }}>
                           {row.shortWeekNote}
@@ -304,8 +311,8 @@ export default function WeeklyPathControls({
                         onClick={onOpenStudent ? () => onOpenStudent(row.studentId) : null}
                       />
                     </td>
-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
-                      {progressLoading ? '…' : `${Math.round(row.grade)}%`}
+                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.grade === null ? 'var(--mm-text-muted)' : row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
+                      {progressLoading ? '…' : row.grade === null ? '—' : `${Math.round(row.grade)}%`}
                     </td>
                     <td style={{ padding: 10, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
                       {row.overdue ? 'Needs Follow-Up' : row.engagement}

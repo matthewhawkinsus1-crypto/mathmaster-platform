@@ -12,6 +12,22 @@
    "weeklySlotKey": null
   }
  },
+ "adminAuditLog/h7d41c0e2a95b38f6e104": {
+  "collection": "adminAuditLog",
+  "data": {
+   "action": "student_persistence_hold_resolved",
+   "actorEmail": "zzp.teacher@district.example.test",
+   "actorUid": "h5b21272bd78474626eea",
+   "createdAt": "hd23c9781be8a1f3781d2",
+   "details": {
+    "canonicalAttempted": 3,
+    "classId": "zzp-class-1",
+    "reason": "Quillon was absent for the retake; the teacher accepted the attempts that saved.",
+    "worked": 4
+   },
+   "target": "zz-probe-7731__zzp-assign-1"
+  }
+ },
  "adminAuditLog/hae00636bbd6a19565198": {
   "collection": "adminAuditLog",
   "data": {

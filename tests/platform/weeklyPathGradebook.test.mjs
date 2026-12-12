@@ -195,3 +195,34 @@ test('completion and performance are carried apart into the payload', () => {
   assert.equal(grade.required, 5);
   assert.equal(grade.score, 66);
 });
+
+// F1 and F2 on the teacher's screens (decision 65; the owner, 2026-12-12).
+const { teacherWeekGoals } = await import('../../src/platform/path/weeklyPathGoal.js');
+
+test('the teacher\'s goals for the week: frozen goals as sent; the class\'s goal for a student who has not opened My Path; joiners marked', () => {
+  const classWeekGoal = { goalSessions: 3, sessions: [], fromClassGoal: true };
+  const goals = teacherWeekGoals({
+    byStudentId: { s1: [], s2: [], s3: [] },
+    goalsByStudentId: { s1: goalFor(4) },
+    classWeekGoal,
+    joinedThisWeekByStudentId: { s3: true },
+  });
+  assert.deepEqual(goals.s1, goalFor(4));
+  assert.deepEqual(goals.s2, classWeekGoal, 'the week\'s goal, not the live setting');
+  assert.deepEqual(goals.s3, { ...classWeekGoal, joinedThisWeek: true });
+  // An older server, without either: exactly the frozen goals.
+  assert.deepEqual(teacherWeekGoals({ byStudentId: { s1: [], s2: [] }, goalsByStudentId: { s1: goalFor(4) } }), { s1: goalFor(4) });
+});
+
+test('a student who joined this week: a gradebook row with no grade, and nothing prepared for Classroom', () => {
+  const rows = weeklyPathGradebookRows({
+    students: [{ id: 's1', displayName: 'A' }, { id: 's2', displayName: 'B' }],
+    goalsByStudentId: { s1: goalFor(4), s2: { ...goalFor(4), joinedThisWeek: true } },
+    completionsByStudentId: { s1: [completion(0)], s2: [completion(0)] },
+    now: NOW,
+  });
+  assert.equal(rows[1].grade, null);
+  assert.equal(rows[1].joinedThisWeekNote, 'Joined this class this week: not graded until next week.');
+  const payload = prepareClassroomSync({ classId: 'c-1', weekKey: '2026-08-17', rows, weekComplete: true, classroomLinked: true });
+  assert.deepEqual(payload.grades.map((grade) => grade.studentId), ['s1']);
+});

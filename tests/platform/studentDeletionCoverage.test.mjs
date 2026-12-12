@@ -60,6 +60,7 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "schools": "a district's school records: name, campus number, grades (no student)",
   "secureTestManifests": "a test blueprint",
   "settings": "shared settings",
+  "weeklyPathClassWeekGoals": "a class's weekly goal as a week opened",
   "teacherDirectory": "a teacher's directory entry",
   "teacherIntegrations": "a teacher's integrations",
   "teacherPreferences": "a teacher's preferences",

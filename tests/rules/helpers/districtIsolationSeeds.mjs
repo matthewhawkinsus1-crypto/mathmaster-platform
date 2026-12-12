@@ -443,6 +443,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   testCycleRecords: generic(SERVER_ONLY),
   testCycleRetestPlans: generic(SERVER_ONLY),
   weeklyPathClassroomConfig: generic(NO_MATCH),
+  weeklyPathClassWeekGoals: generic(NO_MATCH),
   weeklyPathClassroomSyncs: generic(NO_MATCH),
   weeklyPathGoalSnapshots: generic(SERVER_ONLY),
 });

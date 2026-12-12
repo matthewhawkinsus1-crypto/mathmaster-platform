@@ -229,3 +229,19 @@ test('past weeks say whether their grade is the one Classroom received, and no d
     assert.doesNotMatch(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')), /Sunday/, `${file} assumes a Sunday deadline`);
   }
 });
+
+// F2 (decision 65; the owner, 2026-12-12): a student who joined their class during a week is not graded for
+// it, and the history says so in the owner's words, with no status chip of new wording.
+test('a week the student joined their class in: not graded, and the row says why in the owner\'s sentence', () => {
+  const view = describeWeeklyHistoryForStudent({
+    weeks: [
+      { weekKey: '2026-10-05', current: true, hasGoal: true, closed: false, hit: false, required: 3, completed: 0, completedOnTime: 0, score: null, gradeSource: null },
+      { weekKey: '2026-09-28', current: false, hasGoal: true, closed: true, hit: false, joinedThisWeek: true, required: 3, completed: 1, completedOnTime: 1, score: null, gradeSource: null },
+    ],
+  });
+  const joined = view.rows.find((row) => row.weekKey === '2026-09-28');
+  assert.equal(joined.progress, 'You joined this class during this week, so this week is not graded.');
+  assert.equal(joined.status.label, null, 'no chip: the sentence says it');
+  assert.equal(joined.grade, null);
+  assert.equal(joined.gradeNote, null);
+});

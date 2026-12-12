@@ -41,8 +41,10 @@ const DAY = 86400000;
 const STUDENT = 'S1';
 const CLASS = { classId: 'class-1', period: '2', course: 'algebra1', courseLevel: 'standard' };
 
-// Documents by path, the one query these helpers run (the class's
-// assignments), and a log of every read so a test can say what was NOT read.
+// Documents by path, the two queries these helpers run (the class's
+// assignments, and the class's weekly goal as it stood each week: decision 65's
+// `classKey in [classId, period]`), and a log of every read so a test can say
+// what was NOT read.
 const fakeDb = (documents) => {
   const reads = [];
   const all = (name) => Object.entries(documents)
@@ -60,6 +62,11 @@ const fakeDb = (documents) => {
       }),
       where: (field, op, value) => ({
         get: async () => {
+          if (op === 'in') {
+            assert.ok(Array.isArray(value), 'an in query takes a list');
+            reads.push(`${name}?${field} in ${value.join(',')}`);
+            return { docs: all(name).filter((entry) => value.includes(entry.data()?.[field])) };
+          }
           assert.equal(op, 'array-contains');
           reads.push(`${name}?${field}=${value}`);
           return { docs: all(name).filter((entry) => (entry.data()?.[field] || []).includes(value)) };

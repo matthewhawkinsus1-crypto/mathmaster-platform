@@ -1,0 +1,5 @@
+[
+{"key":"3bc52964ec32d1f0","at":"+63,30","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: loadClassGoalForWeek and classGoalForWeekFrom: the class's goal for a week as it opened"},
+{"key":"8d3ed5286ff56fc5","at":"+160","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: exports"},
+{"key":"8d80494f7fb0e19d","at":"+104,6","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: a student opening My Path after a mid-week goal change is frozen on the week's goal (the count of sessions the student is asked for), not the new one"}
+]

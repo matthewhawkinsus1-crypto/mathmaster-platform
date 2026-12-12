@@ -406,6 +406,11 @@ test('the snapshot splits into parts under the size limit and joins back whole',
   assert.deepEqual(back.keepFieldsBefore.sisStudentId, { value: TYPO });
   assert.deepEqual(back.retireFieldsBefore.classId, { value: 'class-p6' });
   assert.deepEqual(back.retireFieldsBefore.deactivatedAt, { absent: true });
+  assert.deepEqual(back.retireFieldsBefore.classJoinedAt, { absent: true });
+  // A join time the retired account had is kept, so the way back can set it again (UNDO_STEPS' last step).
+  const joinedAt = { seconds: 1797000000, nanoseconds: 0 };
+  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, classJoinedAt: joinedAt }, merge.RETIRE_FIELDS_CHANGED).classJoinedAt, { value: joinedAt });
+  assert.match(merge.UNDO_STEPS.at(-1), /classJoinedAt back from retireFieldsBefore/);
   assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
   assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
   assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');

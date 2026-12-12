@@ -101,8 +101,9 @@ const clientProposal = ({
   return buildWeeklyGoal({ plan, config, honors, studentId: STUDENT, courseId, now });
 };
 
-// Documents by path, and the one query the server's plan runs
-// (assignments whose assignedClassIds contain the class id).
+// Documents by path, and the two queries the freeze runs: the server's plan's
+// (assignments whose assignedClassIds contain the class id), and the class's
+// weekly goal records by class key (decision 65; weeklyPathClassWeekGoals).
 const fakeDb = (documents) => ({
   collection: (name) => {
     const all = () => Object.entries(documents)
@@ -116,6 +117,10 @@ const fakeDb = (documents) => ({
         },
       }),
       where: (field, op, value) => {
+        if (name === 'weeklyPathClassWeekGoals') {
+          assert.deepEqual([field, op], ['classKey', 'in']);
+          return { get: async () => ({ docs: all().filter((entry) => value.includes(entry.data()?.[field])) }) };
+        }
         assert.equal(op, 'array-contains');
         return { get: async () => ({ docs: all().filter((entry) => (entry.data()?.[field] || []).includes(value)) }) };
       },
