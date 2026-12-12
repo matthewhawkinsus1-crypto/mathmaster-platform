@@ -152,6 +152,11 @@ export const weekRange = (weekKey, { timeZone = WEEK_TIME_ZONE } = {}) => {
   return { startMs, endMs };
 };
 
+/** The pilot's weeks that have ENDED at `nowMs`: the week in progress is not scored (audit finding 12). */
+export const completedPilotWeeks = (weeks, nowMs, { timeZone = WEEK_TIME_ZONE } = {}) => (
+  (weeks || []).filter((week) => weekRange(week, { timeZone }).endMs <= nowMs)
+);
+
 // --- Completion, as the gradebook says it ------------------------------------------------
 
 export const ASSIGNMENT_OVERRIDE_KEY = '__assignment';

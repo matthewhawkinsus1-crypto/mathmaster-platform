@@ -47,7 +47,7 @@ const CURRENT = resolveDistrictProfile().id;
 
 const PILOT = { firstWeek: '2027-01-11', lastWeek: '2027-02-08', skipWeeks: [] };
 const WEEKS = pilotWeeks(PILOT); // five weeks
-const NOW = Date.parse('2027-02-14T18:00:00Z'); // the Sunday of the last week
+const NOW = Date.parse('2027-02-15T18:00:00Z'); // the Monday after the last week: every pilot week has ended
 const inWeek = (week, day = 2) => weekRange(week).startMs + day * 24 * 3600 * 1000 + 15 * 3600 * 1000;
 const BEFORE_PILOT = Date.parse('2026-12-08T16:00:00Z');
 const AFTER_NOW = Date.parse('2027-03-01T16:00:00Z');
@@ -151,6 +151,10 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(input.students.b0.recordCreatedWeek, '2026-12-07');
   assert.equal(input.students.a0.recordCreatedWeek, null, 'a record with no date');
   assert.equal(report.joinerRule, 'firstAnswer', 'the default until the owner answers');
+
+  // The week in progress is not scored (audit finding 12): on the Wednesday of the last week, four weeks.
+  const midWeek = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a'] }, nowMs: inWeek(WEEKS[4], 2) });
+  assert.deepEqual(midWeek.report.class['alg-a'].weeks, WEEKS.slice(0, 4));
 
   // Class A: 12 enrolled every week, 7 active (5 not): 0.583 each week, no week at 80%.
   const a = report.class['alg-a'];

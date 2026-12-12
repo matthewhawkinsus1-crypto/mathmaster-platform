@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COMPLETION_STATE, DEFAULT_JOINER_RULE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, JOINER_RULES, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
-  buildPilotReport, pilotWeeks, weekKeyOf, weekRange,
+  buildPilotReport, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -348,4 +348,12 @@ test('the count of answers is named for what it counts: every answer the server 
   // grading from a person's, so it is not called "graded automatically".
   assert.ok(PILOT_CLASS_FIELDS.includes('answersRecorded') && PILOT_WHOLE_FIELDS.includes('answersRecorded'));
   assert.ok(!PILOT_CLASS_FIELDS.includes('answersGradedAutomatically') && !PILOT_WHOLE_FIELDS.includes('answersGradedAutomatically'));
+});
+
+test('the week in progress is not scored: only weeks that have ended count (audit finding 12)', () => {
+  const lastMonday = WEEKS[WEEKS.length - 1];
+  const wednesday = weekRange(lastMonday).startMs + 2 * 24 * 3600 * 1000;
+  assert.deepEqual(completedPilotWeeks(WEEKS, wednesday), WEEKS.slice(0, -1), 'Wednesday of the last week: three weeks');
+  assert.deepEqual(completedPilotWeeks(WEEKS, weekRange(lastMonday).endMs), WEEKS, 'the Monday after: all four');
+  assert.deepEqual(completedPilotWeeks(WEEKS, weekRange(WEEKS[0]).endMs - 1), [], 'before the first week ends: none');
 });

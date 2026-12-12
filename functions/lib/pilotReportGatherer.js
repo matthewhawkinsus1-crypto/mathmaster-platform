@@ -116,10 +116,11 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
   const ours = (record) => districtOf(record) === text(district);
   const timeZone = text(pilot.timeZone) || undefined;
   const allWeeks = calc.pilotWeeks(pilot);
-  const weeks = allWeeks.filter((week) => calc.weekRange(week, { timeZone }).startMs <= nowMs);
-  if (!weeks.length) throw new Error("The pilot has not started yet.");
+  // Only weeks that have ended: the week in progress is not scored (audit finding 12).
+  const weeks = calc.completedPilotWeeks(allWeeks, nowMs, { timeZone });
+  if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No week of the pilot has ended yet.");
   const windowStart = calc.weekRange(weeks[0], { timeZone }).startMs;
-  const windowEnd = Math.min(nowMs, calc.weekRange(weeks[weeks.length - 1], { timeZone }).endMs);
+  const windowEnd = calc.weekRange(weeks[weeks.length - 1], { timeZone }).endMs;
   const classIds = [...new Set((pilot.classIds || []).map(text).filter(Boolean))].sort();
   if (!classIds.length) throw new Error("A pilot needs at least one class.");
   const meter = readMeter();
