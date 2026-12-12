@@ -14,13 +14,14 @@
 // The class and pilot versions are fixed lists of named numbers
 // (PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS); tests/platform/pilotReport.test.mjs
 // fails if either gains another field or carries any text that is not a week,
-// a course or one of the two "hidden" words.
+// a course or one of the two words for a figure not printed.
 //
 // ONE PRINTING RULE (decision D1, 2026-12-12, after the audit's second pass)
 // for the class and pilot versions, what a district sees and exports: every
 // printed count is rounded to the nearest 5, every share is a whole percent
 // computed from rounded counts, and a figure with fewer than 10 students
-// behind it prints nothing ("fewer than 5", "too few to show"). The students
+// behind it prints nothing ("not shown"; a count OF students under 10 prints
+// "fewer than 10"). The students
 // behind a figure are that week's enrolled set for a weekly figure and today's
 // roster for the others, never the leavers (D3). A class under 10 is left out
 // of the pilot's figures (D2). The teacher's version stays exact, as a teacher
@@ -56,9 +57,12 @@ import { resolveStudentWorkload, workloadItemsFromAssignment } from './reducedWo
 import { isTestCycleAssignment } from './testCyclePolicy.mjs';
 import { WEEK_TIME_ZONE, shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
 
-/** A figure of a week or group that does not print (audit, fourth pass, F2): it is not shown, which says nothing of its size. */
+/**
+ * A figure of a week or group that does not print (audit, fourth and fifth passes, F2): it is not shown, which says
+ * nothing of its size. Counts and shares alike: in a printed week every share has 10 or more behind it, so the only
+ * thing a hidden figure can be is one not shown.
+ */
 export const NOT_SHOWN = 'not shown';
-export const HIDDEN_SHARE = 'too few to show';
 /** A count OF students under 10 (the leavers, the students left out in small classes): decision D9. */
 export const FEWER_THAN_TEN = 'fewer than 10';
 export const SMALL_COUNT = 5;
@@ -373,7 +377,7 @@ const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToF
 
 const share = (numerator, denominator) => {
   const below = roundToFive(denominator);
-  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
+  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : NOT_SHOWN;
 };
 
 /** The class or pilot version from one group's stored weeks (each entry a week's counts, or null). */
@@ -381,7 +385,7 @@ const versionFrom = (entries, { weeks, target }) => {
   const prints = entries.map((entry) => Boolean(entry && entry.enrolledCount >= SMALL_GROUP && entry.prints !== false));
   const printed = entries.filter((_, index) => prints[index]);
   const enrolledByWeek = entries.map((entry, index) => (prints[index] ? roundToFive(entry.enrolledCount) : NOT_SHOWN));
-  const activeShareByWeek = entries.map((entry, index) => (prints[index] ? share(entry.activeCount, entry.enrolledCount) : HIDDEN_SHARE));
+  const activeShareByWeek = entries.map((entry, index) => (prints[index] ? share(entry.activeCount, entry.enrolledCount) : NOT_SHOWN));
   const byAssignment = new Map();
   printed.forEach((entry) => (entry.assignmentsDue || []).forEach(({ assignmentId, assigned, complete }) => {
     const sum = byAssignment.get(assignmentId) || { assigned: 0, complete: 0 };
@@ -406,10 +410,10 @@ const versionFrom = (entries, { weeks, target }) => {
     weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,
     weeksNotShown: prints.filter((value) => !value).length,
     assignmentsCounted: byAssignment.size,
-    // Nothing due in a printed week: "too few to show" if a week was not shown (a week that does not print stores no
+    // Nothing due in a printed week: "not shown" if a week was not shown (a week that does not print stores no
     // count, so whether anything was due in it is not known: F4), and nothing if every week printed.
-    completionShare: byAssignment.size ? share(totals.complete, totals.assigned) : prints.includes(false) ? HIDDEN_SHARE : null,
-    completionMedianByAssignment: byAssignment.size ? Math.round(median(assignmentShares)) : prints.includes(false) ? HIDDEN_SHARE : null,
+    completionShare: byAssignment.size ? share(totals.complete, totals.assigned) : prints.includes(false) ? NOT_SHOWN : null,
+    completionMedianByAssignment: byAssignment.size ? Math.round(median(assignmentShares)) : prints.includes(false) ? NOT_SHOWN : null,
     ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, summed(field)])),
   };
 };

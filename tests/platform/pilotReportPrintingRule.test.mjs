@@ -22,7 +22,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  COMPLETION_STATE, FEWER_THAN_TEN, NOT_SHOWN, HIDDEN_SHARE, buildPilotReport, buildWeekSnapshots, pilotWeeks,
+  COMPLETION_STATE, FEWER_THAN_TEN, NOT_SHOWN, buildPilotReport, buildWeekSnapshots, pilotWeeks,
 } from '../../functions/shared/pilotReport.mjs';
 
 const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-08' }); // five weeks
@@ -108,7 +108,7 @@ const reportAfter = (world, weeks) => {
 // --- The oracle: the rules as the decisions state them ----------------------------------------
 
 const r5 = (count) => 5 * Math.round(count / 5);
-const shareOf = (numerator, denominator) => (r5(denominator) > 0 ? Math.round((100 * r5(numerator)) / r5(denominator)) : HIDDEN_SHARE);
+const shareOf = (numerator, denominator) => (r5(denominator) > 0 ? Math.round((100 * r5(numerator)) / r5(denominator)) : NOT_SHOWN);
 const studentCount = (count) => (count < TEN ? FEWER_THAN_TEN : r5(count));
 const medianOf = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -121,17 +121,17 @@ const figuresOf = (world, weeks, groupWeeks) => {
   const printed = groupWeeks.filter((entry) => entry.prints);
   const enrolledByWeek = groupWeeks.map((entry) => (entry.prints ? r5(entry.ids.size) : NOT_SHOWN));
   const activeShareByWeek = groupWeeks.map((entry, index) => (entry.prints
-    ? shareOf([...entry.ids].filter((id) => world.students[id].activeWeeks.includes(weeks[index])).length, entry.ids.size) : HIDDEN_SHARE));
+    ? shareOf([...entry.ids].filter((id) => world.students[id].activeWeeks.includes(weeks[index])).length, entry.ids.size) : NOT_SHOWN));
   const sumOver = (count) => printed.reduce((sum, entry) => sum + count(entry), 0);
   const byAssignment = new Map();
   printed.forEach((entry) => entry.due.forEach(({ assignmentId, ids }) => {
     const sum = byAssignment.get(assignmentId) || { assigned: 0, complete: 0 };
     byAssignment.set(assignmentId, { assigned: sum.assigned + ids.length, complete: sum.complete + ids.filter((id) => world.completion[id][assignmentId] === COMPLETION_STATE.COMPLETE).length });
   }));
-  // Nothing due in a printed week: "too few to show" if any week was not shown, otherwise nothing (F4).
-  const noneDue = groupWeeks.some((entry) => !entry.prints) ? HIDDEN_SHARE : null;
+  // Nothing due in a printed week: "not shown" if any week was not shown, otherwise nothing (F4).
+  const noneDue = groupWeeks.some((entry) => !entry.prints) ? NOT_SHOWN : null;
   const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
-  const shares = [...byAssignment.values()].map((entry) => (entry.assigned >= TEN ? shareOf(entry.complete, entry.assigned) : HIDDEN_SHARE));
+  const shares = [...byAssignment.values()].map((entry) => (entry.assigned >= TEN ? shareOf(entry.complete, entry.assigned) : NOT_SHOWN));
   return {
     enrolledByWeek,
     activeShareByWeek,
@@ -141,8 +141,8 @@ const figuresOf = (world, weeks, groupWeeks) => {
     weeksNotShown: groupWeeks.filter((entry) => !entry.prints).length,
     leftDuringPilot: printed.length ? studentCount(sumOver((entry) => [...entry.previous].filter((id) => !(entry.stillIn || entry.ids).has(id)).length)) : NOT_SHOWN,
     assignmentsCounted: byAssignment.size,
-    completionShare: !byAssignment.size ? noneDue : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : HIDDEN_SHARE),
-    completionMedianByAssignment: !shares.length ? noneDue : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : HIDDEN_SHARE),
+    completionShare: !byAssignment.size ? noneDue : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : NOT_SHOWN),
+    completionMedianByAssignment: !shares.length ? noneDue : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : NOT_SHOWN),
     ...Object.fromEntries(FIELDS.map((field) => [field, printed.length
       ? r5(sumOver((entry) => [...entry.ids].reduce((sum, id) => sum + (world.students[id].gradingByWeek[weeks[groupWeeks.indexOf(entry)]][field] || 0), 0)))
       : NOT_SHOWN])),
@@ -208,7 +208,7 @@ const checkAgainstOracle = (world, weeks, report, label) => {
   // Every printed count a multiple of 5, every share a whole percent of 0 to 100.
   for (const version of [...Object.values(report.class), report.pilot]) {
     version.enrolledByWeek.forEach((value) => assert.ok(value === NOT_SHOWN || value % 5 === 0, `${label}: enrolled ${value}`));
-    version.activeShareByWeek.forEach((value) => assert.ok(value === HIDDEN_SHARE || (Number.isInteger(value) && value >= 0 && value <= 100), `${label}: share ${value}`));
+    version.activeShareByWeek.forEach((value) => assert.ok(value === NOT_SHOWN || (Number.isInteger(value) && value >= 0 && value <= 100), `${label}: share ${value}`));
   }
 };
 
