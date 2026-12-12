@@ -111,8 +111,8 @@ test('forgetting a student removes their id from the rolling record and nothing 
     await countAndStore(WEEKS[0]);
     await countAndStore(WEEKS[1]);
     const weeksBefore = await store.readWeekSnapshots({ db, district: DISTRICT, pilotId: PILOT, weeks: WEEKS });
-    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03' }), { forgotten: false, held: true }, 'a dry run');
-    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: true, held: true });
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03' }), { forgotten: [], held: [PILOT] }, 'a dry run');
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true }), { forgotten: [PILOT], held: [PILOT] });
     const members = (await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data();
     assert.ok(!JSON.stringify(members).includes('made-up-03'), 'the id is gone from the only place it was');
     assert.equal(Object.keys(members.classes['class-x']).length, 29);
@@ -121,7 +121,7 @@ test('forgetting a student removes their id from the rolling record and nothing 
     const classes = [{ classId: 'class-x', course: 'Algebra I', teachers: ['t@example.org'] }];
     const reportOf = (weekSnapshots) => buildPilotReport({ pilot: { weeks: WEEKS }, classes, weekSnapshots });
     assert.equal(JSON.stringify(reportOf(weeksAfter)), JSON.stringify(reportOf(weeksBefore)));
-    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: false, held: false });
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true }), { forgotten: [], held: [] });
   } finally {
     restore();
   }
@@ -166,4 +166,48 @@ test('a pilot\'s record is written once; a change is a new record naming the one
   } finally {
     restore();
   }
+});
+
+test('a deletion between the week\'s read and its write is not undone: the writer reads each new member\'s roster row inside its transaction (audit, fourth pass, F3)', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    await countAndStore(WEEKS[0]);
+    // The week is read; then the student's deletion starts and forgets them; then the week is written.
+    const { input } = await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], nowMs: NOW });
+    assert.ok(input.memberships.some((m) => m.studentId === 'made-up-03'), 'read before the deletion');
+    await db.doc('grades/made-up-03').set({ permanentDeletionStartedAt: new Date() }, { merge: true });
+    await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true });
+    const { stored } = await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], input, execute: true });
+    const members = (await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data();
+    assert.ok(!JSON.stringify(members).includes('made-up-03'), 'the forgotten id is not written back');
+    assert.equal(stored.classes['class-x'].enrolledCount, 29, 'nor counted');
+    // A record that is gone is left out the same way.
+    const { input: next } = await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[2], nowMs: NOW });
+    await db.doc('grades/made-up-04').delete();
+    await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-04', execute: true });
+    await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[2], input: next, execute: true });
+    assert.ok(!JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data()).includes('made-up-04'));
+  } finally {
+    restore();
+  }
+});
+
+test('forgetting a student runs over every pilot of the district, including one a newer record replaced (audit, fourth pass, F3)', async () => {
+  await clearDatabase();
+  const holding = (pilotId) => ({ week: WEEKS[0], included: ['class-x'], printed: ['class-x'], stopped: [], classes: { 'class-x': { 'made-up-03': WEEKS[0], 'made-up-05': WEEKS[0] } }, district: DISTRICT, pilotId });
+  await db.doc(`districts/${DISTRICT}/pilots/${PILOT}`).set({ firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], district: DISTRICT, pilotId: PILOT });
+  await db.doc(`districts/${DISTRICT}/pilots/${PILOT}-b`).set({ firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], replaces: PILOT, reason: 'A class joined.', district: DISTRICT, pilotId: `${PILOT}-b` });
+  await db.doc(store.membersPath(DISTRICT, PILOT)).set(holding(PILOT));
+  await db.doc(store.membersPath(DISTRICT, `${PILOT}-b`)).set(holding(`${PILOT}-b`));
+  await db.doc(store.membersPath('district-other', PILOT)).set(holding(PILOT));
+  assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03' }), { forgotten: [], held: [PILOT, `${PILOT}-b`] }, 'a dry run');
+  assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true }), { forgotten: [PILOT, `${PILOT}-b`], held: [PILOT, `${PILOT}-b`] });
+  for (const pilotId of [PILOT, `${PILOT}-b`]) {
+    // eslint-disable-next-line no-await-in-loop
+    const record = (await db.doc(store.membersPath(DISTRICT, pilotId)).get()).data();
+    assert.ok(!JSON.stringify(record).includes('made-up-03') && JSON.stringify(record).includes('made-up-05'), pilotId);
+  }
+  assert.ok(JSON.stringify((await db.doc(store.membersPath('district-other', PILOT)).get()).data()).includes('made-up-03'), 'another district\'s pilot is not this deletion\'s');
 });

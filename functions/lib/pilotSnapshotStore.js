@@ -39,6 +39,7 @@
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const WEEK_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const STUDENT_DELETION_MARK = "permanentDeletionStartedAt"; // functions/shared/studentDeletionMark.mjs
 
 const text = (value) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
 
@@ -100,7 +101,21 @@ async function writeWeekSnapshot({ db, district, pilotId, week, input = {}, exec
     if (previous?.week && text(previous.week) >= week) {
       throw new PilotStoreRefusal("failed-precondition", `Week ${week} is not after the last week stored (${previous.week}). Nothing was written.`);
     }
-    return calc.buildWeekSnapshot({ ...input, week, previous });
+    // The input was read before this transaction. A student forgotten since then is not in the rolling record just
+    // read, so they are NEW here: each new member's roster row is read again, inside the transaction, and one gone or
+    // marked for deletion is left out (audit, fourth pass, F3). A mark written after this read makes the transaction
+    // retry, so a deletion's forgetStudent is never undone.
+    const memberships = (input.memberships || []).filter((m) => text(m.studentId));
+    const known = (m) => Object.hasOwn(previous?.classes?.[text(m.classId)] || {}, text(m.studentId));
+    const fresh = [...new Set(memberships.filter((m) => !known(m)).map((m) => text(m.studentId)))].sort();
+    const rows = await Promise.all(fresh.map((id) => read(db.collection("grades").doc(id))));
+    const gone = new Set(fresh.filter((id, index) => {
+      const row = rows[index];
+      const data = row.exists ? row.data() || {} : {};
+      return !row.exists || Boolean(data[STUDENT_DELETION_MARK]) || (Boolean(text(data.district)) && text(data.district) !== text(district));
+    }));
+    const students = Object.fromEntries(Object.entries(input.students || {}).filter(([id]) => !gone.has(id)));
+    return calc.buildWeekSnapshot({ ...input, students, memberships: memberships.filter((m) => !gone.has(text(m.studentId))), week, previous });
   };
   if (!execute) {
     const { snapshot } = await plan((ref) => ref.get());
@@ -128,14 +143,30 @@ async function readWeekSnapshots({ db, district, pilotId, weeks = [] } = {}) {
 }
 
 /**
- * Forget a student: remove their id from the pilot's rolling record, the only
- * place it is (D8). No stored week changes: weeks hold counts only. Answers
- * whether the record held them. Called, once the owner's yes is built, from
- * permanentlyDeleteStudent.
+ * Forget a student: remove their id from the rolling record of EVERY pilot of
+ * the district, including pilots a newer record replaced (audit, fourth pass,
+ * F3): the only place it is (D8). No stored week changes: weeks hold counts
+ * only. Answers which pilots' records held them, and which were changed.
+ * Called, once the owner's yes is built, from permanentlyDeleteStudent.
  */
-async function forgetStudent({ db, district, pilotId, studentId, execute = false } = {}) {
+async function forgetStudent({ db, district, studentId, execute = false } = {}) {
   const id = text(studentId);
   if (!id) throw new PilotStoreRefusal("invalid-argument", "Which student?");
+  if (!ID.test(text(district))) throw new PilotStoreRefusal("invalid-argument", "A pilot record needs its district's id.");
+  // Every pilot, with a record or not (listDocuments also gives one that has only its members record).
+  const pilots = (await db.collection(`districts/${district}/pilots`).listDocuments()).map((ref) => ref.id).filter((pilotId) => ID.test(pilotId)).sort();
+  const held = [];
+  const forgotten = [];
+  for (const pilotId of pilots) {
+    // eslint-disable-next-line no-await-in-loop
+    const result = await forgetInPilot({ db, district, pilotId, id, execute });
+    if (result.held) held.push(pilotId);
+    if (result.forgotten) forgotten.push(pilotId);
+  }
+  return { forgotten, held };
+}
+
+async function forgetInPilot({ db, district, pilotId, id, execute }) {
   membersPath(district, pilotId);
   const membersRef = db.doc(`districts/${district}/pilots/${pilotId}/members/current`);
   const plan = (snapshot) => {
