@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD, DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
-  BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
+  BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
   DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
   backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, stampingForRun,
 } from '../../scripts/lib/districtBackfill.mjs';
@@ -338,6 +338,41 @@ test('B10: --resume continues from the journal; a finished collection run again 
   const again = await run(db);
   assert.deepEqual(updates(db), []);
   assert.deepEqual([again.counters.alreadyStamped, again.counters.stamped, again.outcome], [7, 0, 'complete']);
+});
+
+test('the re-check of 1afd2ede: a link planted at the journal\'s or the list\'s name is never written through', async () => {
+  const victims = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-victims-'));
+  try {
+    // An interrupted run, then the journal replaced by a link to someone else's file holding the same text.
+    const db = school({ classes: 7 });
+    const outDir = newDirectory();
+    await assert.rejects(run(db, { batchSize: 3, outDir, sleep: async () => { throw new Error('The connection was lost.'); } }), /connection was lost/);
+    const journalFile = path.join(outDir, BACKFILL_JOURNAL_FILE);
+    const victim = path.join(victims, 'someone-elses.json');
+    fs.copyFileSync(journalFile, victim);
+    const victimBefore = fs.readFileSync(victim, 'utf8');
+    fs.rmSync(journalFile);
+    fs.symlinkSync(victim, journalFile);
+    const resumed = await run(db, { batchSize: 3, outDir, resume: true });
+    assert.equal(resumed.resumed, true);
+    assert.equal(fs.readFileSync(victim, 'utf8'), victimBefore, 'the file the link pointed at is unchanged');
+    assert.equal(fs.lstatSync(journalFile).isSymbolicLink(), false, 'the link was replaced by the journal itself');
+    // The list of what was stamped replaced by a link: the run stops before stamping anything, the file untouched.
+    const db2 = school({ classes: 7 });
+    const outDir2 = newDirectory();
+    await assert.rejects(run(db2, { batchSize: 3, outDir: outDir2, sleep: async () => { throw new Error('The connection was lost.'); } }), /connection was lost/);
+    const listFile = path.join(outDir2, BACKFILL_STAMPED_LIST_FILE);
+    const victim2 = path.join(victims, 'someone-elses.jsonl');
+    fs.writeFileSync(victim2, 'theirs\n');
+    fs.rmSync(listFile);
+    fs.symlinkSync(victim2, listFile);
+    db2.calls = [];
+    await assert.rejects(run(db2, { batchSize: 3, outDir: outDir2, resume: true }), /ELOOP|symbolic link/);
+    assert.equal(fs.readFileSync(victim2, 'utf8'), 'theirs\n', 'nothing was appended to the file the link pointed at');
+    assert.deepEqual(updates(db2), [], 'nothing was stamped');
+  } finally {
+    fs.rmSync(victims, { recursive: true, force: true });
+  }
 });
 
 test('B11: a record that cannot be stamped is counted with its path and reason and left; the run is not complete', async () => {

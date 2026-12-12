@@ -267,23 +267,52 @@ export const writableByOthersProblem = (target, flag = '--out') => {
 };
 
 /**
- * A sentence when ANY directory above an --out (its parent, or for one not
- * made yet the nearest part of its path that exists, and every directory
- * above that, up to /) can be written by others WITHOUT the sticky bit, or ''.
- * Whoever can write such a directory can rename or replace anything below it,
- * a private --out included (the re-checks of c64d500b and 6e60d81b). /tmp
- * (mode 1777) is writable by all but sticky: only an entry's owner may remove
- * it, so it may be used.
+ * A sentence when the place an --out is (or will be) made in can be changed by
+ * someone else, or ''. The REAL place is judged: the deepest part of the path
+ * that exists is resolved through every link (realpath), and then its real
+ * parent (or itself, for an --out not made yet) and every real directory above
+ * it, up to /, must be:
+ *   - not writable by group or others without the sticky bit (/tmp, mode
+ *     1777, is writable by all but sticky: only an entry's owner may remove it);
+ *   - owned by this user or by root: another user owns what is in it, and can
+ *     change its mode at will.
+ * An --out with a `..` in it is refused outright: what it names depends on
+ * links the reader cannot see. (The re-checks of c64d500b, 6e60d81b and
+ * 1afd2ede.)
  */
 export const openParentProblem = (target, flag = '--out') => {
   if (typeof target !== 'string' || !target) return '';
+  if (target.split(/[\\/]+/).includes('..')) return `${flag} ${target} has a ".." in it. Give the place itself, with no "..": what it names depends on links that cannot be seen from the path.`;
   let place = path.resolve(target);
-  if (fs.existsSync(place)) place = path.dirname(place);
-  while (!fs.existsSync(place) && path.dirname(place) !== place) place = path.dirname(place);
-  for (let above = place; ; above = path.dirname(above)) {
-    const mode = fs.statSync(above).mode & 0o7777;
+  const exists = (candidate) => {
+    try {
+      fs.lstatSync(candidate);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  let made = exists(place);
+  while (!made && path.dirname(place) !== place) {
+    place = path.dirname(place);
+    made = exists(place);
+  }
+  let real;
+  try {
+    real = fs.realpathSync(place);
+  } catch {
+    return `${flag} ${target} goes through a link that leads nowhere (${place}). Give a real directory.`;
+  }
+  if (place === path.resolve(target)) real = path.dirname(real);
+  const me = typeof process.getuid === 'function' ? process.getuid() : null;
+  for (let above = real; ; above = path.dirname(above)) {
+    const { mode: fullMode, uid } = fs.statSync(above);
+    const mode = fullMode & 0o7777;
     if (mode & 0o022 && !(mode & 0o1000)) {
       return `${flag} ${target} is under ${above}, which others can write to without the sticky bit (mode ${mode.toString(8).padStart(4, '0')}): anyone could rename or replace what this writes there. What this tool writes names students and staff: give a directory under ones only you can write to.`;
+    }
+    if (me !== null && uid !== me && uid !== 0) {
+      return `${flag} ${target} is under ${above}, which belongs to another user (uid ${uid}), who can change it at will. What this tool writes names students and staff: give a directory under ones that are yours or root's.`;
     }
     if (path.dirname(above) === above) return '';
   }

@@ -185,3 +185,48 @@ test('the re-attack of 6e60d81b: ANY directory above --out that others can write
   fs.chmodSync(sticky, 0o700);
   fs.rmSync(sticky, { recursive: true, force: true });
 });
+
+test('the re-check of 1afd2ede: the REAL place is judged; a link, a "..", another user\'s directory, a link to nothing are refused', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'real-place-'));
+  try {
+    const safe = path.join(base, 'safe');
+    const open = path.join(base, 'open');
+    fs.mkdirSync(safe, { mode: 0o700 });
+    fs.mkdirSync(open);
+    fs.chmodSync(open, 0o777);
+    // The audit's case: every directory on the path as written is the owner's, but a link in it leads into an open one.
+    fs.symlinkSync(open, path.join(safe, 'link'));
+    for (const target of [path.join(safe, 'link', 'new-out'), path.join(safe, 'link', 'a', 'b'), path.join(safe, 'link')]) {
+      // Under the link: its real parent is open. The link itself: it IS the open directory (the --out's own check).
+      const problem = target === path.join(safe, 'link') ? writableByOthersProblem(target) : openParentProblem(target);
+      assert.match(problem, target === path.join(safe, 'link') ? /can be written by others/ : new RegExp(`is under ${open.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which others can write to without the sticky bit`), target);
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${target}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+      }
+    }
+    assert.deepEqual(fs.readdirSync(open), [], 'nothing was made through the link');
+    // ".." anywhere in --out.
+    assert.match(openParentProblem(`${safe}/x/../new-out`), /has a "\.\." in it/);
+    const viaTool = spawnSync(process.execPath, ['scripts/export-district-data.mjs', ...WRITERS['export-district-data.mjs'], '--out', `${safe}/x/../new-out`], { cwd: repoRoot, encoding: 'utf8', env });
+    assert.match(viaTool.stderr, /has a "\.\." in it/);
+    assert.match(openParentProblem('../somewhere/new-out'), /has a "\.\." in it/);
+    // A link that leads nowhere.
+    fs.symlinkSync(path.join(base, 'nothing-here'), path.join(safe, 'dangling'));
+    assert.match(openParentProblem(path.join(safe, 'dangling')), /goes through a link that leads nowhere/);
+    // A directory above that belongs to another user (not root), even with no write bit for others.
+    if (typeof process.getuid === 'function' && process.getuid() === 0) {
+      const theirs = path.join(base, 'theirs');
+      fs.mkdirSync(path.join(theirs, 'mine'), { recursive: true, mode: 0o755 });
+      fs.chownSync(theirs, 54321, 54321);
+      assert.match(openParentProblem(path.join(theirs, 'mine', 'new-out')), /belongs to another user \(uid 54321\)/);
+      fs.chownSync(theirs, 0, 0);
+      assert.equal(openParentProblem(path.join(theirs, 'mine', 'new-out')), '', 'root\'s is allowed');
+    }
+    // The safe place itself, reached plainly, is allowed.
+    assert.equal(openParentProblem(path.join(safe, 'new-out')), '');
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
