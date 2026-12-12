@@ -138,6 +138,13 @@ export const districtFeatureEnabled = (feature, auth = null) => {
   return featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
 };
 
+/**
+ * Whether a feature is on for a district named by its id, for a tool or library that has no request to read it
+ * from (the pilot report's snapshot store). The same switches and the same test stand-in as districtFeatureEnabled;
+ * a district the platform does not have throws.
+ */
+export const districtFeatureOnFor = (feature, districtId) => featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
+
 /** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
 export const assertDistrictFeatureOn = (feature, auth = null) => {
   if (!districtFeatureEnabled(feature, auth)) throw new DistrictFeatureOffError(feature);
