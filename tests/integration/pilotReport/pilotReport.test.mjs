@@ -231,7 +231,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(report.pilot.classesCount, 2);
   assert.equal(report.pilot.teachersCount, 1, 'one teacher has both Algebra classes');
   assert.deepEqual(report.pilot.enrolledByWeek, Array(5).fill(25), '23, 23, 24, 24, 24 rounded to 5');
-  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 5, '4 rounded to 5');
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 'fewer than 10', '4 students (decision D9)');
   const outside = JSON.stringify({ class: report.class, pilot: report.pilot });
   for (const forbidden of ['a0', 'moved', 'joiner', 'Made', 'teacher.one', 'Made-up Algebra', 'lesson-1']) {
     assert.ok(!outside.includes(`"${forbidden}`) && !outside.includes(forbidden === 'a0' ? '"a0"' : forbidden), `${forbidden} reached a no-names version`);
@@ -394,6 +394,7 @@ test('a stored week is read, never recomputed: a leaver, a late finish and a bac
   assert.equal(report.teacher['alg-a'].classKey, 'class-2', 'the record\'s key, not class id order');
   assert.deepEqual(a.enrolledByWeek, [15, 15, 10, 10, 10], '13 in the weeks stored before a12 left, 12 since');
   assert.deepEqual(a.enrolledByWeek.slice(0, 2), early.report.class['class-2'].enrolledByWeek.slice(0, 2));
+  assert.equal(a.leftDuringPilot, 'fewer than 10', 'one leaver (decision D9)');
   assert.equal(a.completionShare, 33, 'lesson-1 as it stood when week 2 was counted: 6 of 13 (5 of 15 from rounded counts), not the 12 of 13 finished since');
   assert.equal(a.assignmentsCounted, 1, 'lesson-1 only: week 1 was counted before the backdated one existed');
   assert.equal(report.teacher['alg-a'].students.length, 12);

@@ -12,7 +12,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  COMPLETION_STATE, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, buildWeekSnapshots, pilotWeeks,
+  COMPLETION_STATE, FEWER_THAN_TEN, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, buildWeekSnapshots, pilotWeeks,
 } from '../../functions/shared/pilotReport.mjs';
 
 const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
@@ -75,7 +75,7 @@ const reportOf = (world) => {
   return buildPilotReport({ pilot: { weeks: WEEKS }, classes: world.classes, weekSnapshots: snapshots, teacher: world });
 };
 
-const printedCount = (value) => value !== HIDDEN_COUNT && value !== null && value !== undefined;
+const printedCount = (value) => value !== HIDDEN_COUNT && value !== FEWER_THAN_TEN && value !== null && value !== undefined;
 
 const checkExport = (report, world, label) => {
   const versions = [...Object.entries(report.class).map(([key, version]) => [`class ${key}`, version]), ['pilot', report.pilot]];

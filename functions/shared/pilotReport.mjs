@@ -58,6 +58,8 @@ import { WEEK_TIME_ZONE, shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs'
 
 export const HIDDEN_COUNT = 'fewer than 5';
 export const HIDDEN_SHARE = 'too few to show';
+/** A count OF students under 10 (the leavers, the students left out in small classes): decision D9. */
+export const FEWER_THAN_TEN = 'fewer than 10';
 export const SMALL_COUNT = 5;
 export const SMALL_GROUP = 10;
 export const DEFAULT_WEEKLY_TARGET = 0.8;
@@ -301,11 +303,16 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
       })),
     };
   };
+  // A class that DROPS under 10 (it printed a week, then has fewer than 10) stops printing from that week on
+  // (decision D9); a class that starts under 10 prints from the first week it has 10. The rolling record carries the
+  // classes that have printed and those that have stopped.
+  const stopped = new Set((previous?.stopped || []).map(text));
+  const printedBefore = new Set((previous?.printed || []).map(text));
   const entries = classIds.map((classId) => {
     const ids = [...membersOf.get(classId)].sort(byId);
     const dueFor = due.filter((entry) => entry.classIds.includes(classId)).map(({ assignmentId }) => ({ assignmentId, ids }));
     const counts = countsOf(ids, previousOf(classId), dueFor);
-    return [classId, { ...counts, prints: counts.enrolledCount >= SMALL_GROUP }];
+    return [classId, { ...counts, prints: !stopped.has(classId) && counts.enrolledCount >= SMALL_GROUP }];
   });
   const classCounts = Object.fromEntries(entries);
   // The pilot: the classes that print this week, each student once, each (student, assignment) pair once.
@@ -329,6 +336,8 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const members = {
     week,
     included,
+    printed: sortedUnique([...printedBefore, ...included]),
+    stopped: sortedUnique([...stopped, ...classIds.filter((classId) => printedBefore.has(classId) && !classCounts[classId].prints)]),
     classes: Object.fromEntries(classIds.map((classId) => {
       const earlier = previous?.classes?.[classId] || {};
       return [classId, Object.fromEntries([...membersOf.get(classId)].sort(byId).map((id) => [id, text(earlier[id]) || week]))];
@@ -354,6 +363,9 @@ export const buildWeekSnapshots = (weeks, weekly) => {
 
 // --- The report ------------------------------------------------------------------------------
 
+/** A count OF students: under 10, "fewer than 10"; otherwise rounded to 5 (decision D9). */
+const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToFive(count));
+
 const share = (numerator, denominator) => {
   const below = roundToFive(denominator);
   return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
@@ -373,7 +385,8 @@ const versionFrom = (entries, { weeks, target }) => {
   const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
   const assignmentShares = [...byAssignment.values()].map((entry) => (entry.assigned >= SMALL_GROUP ? share(entry.complete, entry.assigned) : HIDDEN_SHARE));
   const anyDue = entries.some((entry) => entry && (entry.assignmentsDue || []).length);
-  const summed = (field) => (printed.length ? roundToFive(printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0)) : HIDDEN_COUNT);
+  const total = (field) => printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);
+  const summed = (field) => (printed.length ? roundToFive(total(field)) : HIDDEN_COUNT);
   return {
     weeks,
     weeksCounted: weeks.length,
@@ -381,10 +394,10 @@ const versionFrom = (entries, { weeks, target }) => {
     enrolledFirstWeek: enrolledByWeek[0],
     enrolledLastWeek: enrolledByWeek[enrolledByWeek.length - 1],
     enrolledByWeek,
-    leftDuringPilot: summed('left'),
+    leftDuringPilot: printed.length ? studentCount(total('left')) : HIDDEN_COUNT,
     activeShareByWeek,
-    // Over the printed weeks only, on the share itself (399 of 499 is below 80%: audit finding 10).
-    weeksAtOrAboveTarget: entries.filter((entry, index) => prints[index] && entry.activeCount / entry.enrolledCount >= target).length,
+    // From the PRINTED shares, over the printed weeks only (decision D9): what is counted is what is printed.
+    weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,
     weeksNotShown: prints.filter((value) => !value).length,
     assignmentsCounted: byAssignment.size,
     completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= SMALL_GROUP ? share(totals.complete, totals.assigned) : HIDDEN_SHARE),
@@ -439,7 +452,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], weekSnapshots = {},
   const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
     if (field === 'classesCount') return [field, included.length];
     if (field === 'teachersCount') return [field, teachers.size];
-    if (field === 'studentsInSmallClassesNotIncluded') return [field, roundToFive(Number(latest.studentsInSmallClassesNotIncluded) || 0)];
+    if (field === 'studentsInSmallClassesNotIncluded') return [field, studentCount(Number(latest.studentsInSmallClassesNotIncluded) || 0)];
     return [field, pilotNumbers[field]];
   }));
 

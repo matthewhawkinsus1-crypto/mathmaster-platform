@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
+  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, FEWER_THAN_TEN, HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
   buildPilotReport, buildWeekSnapshot, buildWeekSnapshots, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
@@ -64,6 +64,7 @@ const reportOf = ({ pilot = {}, classes, memberships, students, assignments = []
   return buildPilotReport({ pilot: { ...pilot, weeks }, classes, weekSnapshots: snapshots, teacher: { memberships, students, assignments, completion } });
 };
 
+const classOf2 = (report, key) => report.class[key];
 const merge = (...made) => ({
   classes: made.map((m) => m.entry),
   students: Object.assign({}, ...made.map((m) => m.students)),
@@ -85,7 +86,7 @@ test('pilotWeeks: Monday to Monday, skipping the weeks with no school; weekRange
 test('the class and pilot versions carry exactly their fixed fields, and every text in them is a week, a course or a hidden word', () => {
   const made = merge(makeClass('a', 12), makeClass('b', 11, { course: 'Grade 8' }));
   const report = reportOf({ pilot: { weeks: WEEKS }, ...made, assignments: [], completion: {} });
-  const allowedText = new Set([...WEEKS, 'Algebra I', 'Grade 8', HIDDEN_COUNT, HIDDEN_SHARE]);
+  const allowedText = new Set([...WEEKS, 'Algebra I', 'Grade 8', HIDDEN_COUNT, HIDDEN_SHARE, FEWER_THAN_TEN]);
   const textsIn = (value) => (Array.isArray(value) ? value.flatMap(textsIn)
     : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn)
       : typeof value === 'string' ? [value] : []);
@@ -234,14 +235,14 @@ test('a class of 4 shows no student number at all, and is left out of the pilot\
   assert.equal(report.pilot.answersRecorded, 120, 'class a\'s 12 students, 10 answers each');
   assert.equal(report.pilot.classesCount, 1);
   assert.equal(report.pilot.teachersCount, 1);
-  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 5, 'about 5 (4 rounded to 5)');
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, FEWER_THAN_TEN, '4 students (decision D9)');
   assert.deepEqual(classOf(report, 'a'), reportOf({ pilot: { weeks: WEEKS }, ...merge(makeClass('a', 12)), assignments: [{ assignmentId: 'x', classIds: ['a'] }], completion: {} }).class['class-1']);
   // A student of the small class who is also in an included class is in the pilot through it, and not counted twice.
   const shared = merge(makeClass('a', 12), makeClass('tiny', 4));
   shared.memberships.push({ studentId: 'a-student-0', classId: 'tiny' });
   shared.memberships = shared.memberships.filter((m) => m.studentId !== 'tiny-student-0' || m.classId !== 'tiny');
   const sharedReport = reportOf({ pilot: { weeks: WEEKS }, ...shared });
-  assert.equal(sharedReport.pilot.studentsInSmallClassesNotIncluded, 5, '3 rounded to 5');
+  assert.equal(sharedReport.pilot.studentsInSmallClassesNotIncluded, FEWER_THAN_TEN, '3 students');
   // The teacher's own version is not hidden: it is their students.
   assert.equal(report.teacher.tiny.students.length, 4);
 });
@@ -364,13 +365,16 @@ test('a share is computed from rounded counts, so it names no child: 1 of 12 act
   assert.deepEqual([8, 9, 10, 11, 12].map(shareFor), [100, 100, 100, 100, 100], 'all 12 looks the same as 8 of 12');
 });
 
-test('a week reaches the target on the share itself, not its rounding: 399 of 499 (79.96%) is not 80% (audit finding 10)', () => {
+test('weeks at target are counted from the PRINTED shares, over printed weeks only (decision D9)', () => {
+  // 399 of 499 is 79.96%, printed from rounded counts (400 of 500) as 80%: what is printed is what is counted, so a
+  // reader can check it, and the count carries nothing the printed shares do not.
   const made = merge(makeClass('a', 499, { activeFor: (i) => (i < 399 ? WEEKS : []) }));
   const version = reportOf({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
-  assert.equal(version.activeShareByWeek[0], 80, 'printed from rounded counts (400 of 500) as 80%');
-  assert.equal(version.weeksAtOrAboveTarget, 0, 'but below the target');
-  const exactly = merge(makeClass('b', 500, { activeFor: (i) => (i < 400 ? WEEKS : []) }));
-  assert.equal(reportOf({ pilot: { weeks: WEEKS }, ...exactly }).class['class-1'].weeksAtOrAboveTarget, 4, '400 of 500 is');
+  assert.equal(version.activeShareByWeek[0], 80);
+  assert.equal(version.weeksAtOrAboveTarget, 4, 'every printed share is 80%');
+  const below = merge(makeClass('b', 500, { activeFor: (i) => (i < 397 ? WEEKS : []) }));
+  assert.deepEqual(reportOf({ pilot: { weeks: WEEKS }, ...below }).class['class-1'].activeShareByWeek, [79, 79, 79, 79], '395 of 500');
+  assert.equal(reportOf({ pilot: { weeks: WEEKS }, ...below }).class['class-1'].weeksAtOrAboveTarget, 0);
 });
 
 test('the count of answers is named for what it counts: every answer the server recorded (audit finding 8)', () => {
@@ -505,4 +509,38 @@ test('two exports either side of a leave, a move or a deletion: every figure of 
       assert.deepEqual(weeklyFigures(exportThree.pilot), weeklyFigures(exportOne.pilot), `${label}, pilot: weeks 1 to 3 after week 4 was added`);
     }
   }
+});
+
+test('a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9)', () => {
+  const weeks = WEEKS;
+  const made = merge(makeClass('a', 30), makeClass('tiny', 4));
+  // Three of class a leave after week 2.
+  const gone = ['a-student-0', 'a-student-1', 'a-student-2'];
+  const { snapshots } = buildWeekSnapshots(weeks, (week) => ({
+    ...made,
+    memberships: made.memberships.filter((m) => week < weeks[2] || !gone.includes(m.studentId)),
+  }));
+  const report = buildPilotReport({ pilot: { weeks }, classes: made.classes, weekSnapshots: snapshots });
+  assert.equal(classOf2(report, 'class-1').leftDuringPilot, FEWER_THAN_TEN, '3 leavers');
+  assert.equal(report.pilot.leftDuringPilot, FEWER_THAN_TEN);
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, FEWER_THAN_TEN, '4 students');
+  // Twelve leave: 10, rounded.
+  const many = Array.from({ length: 12 }, (_, i) => `a-student-${i}`);
+  const later = buildWeekSnapshots(weeks, (week) => ({ ...made, memberships: made.memberships.filter((m) => week < weeks[2] || !many.includes(m.studentId)) }));
+  assert.equal(buildPilotReport({ pilot: { weeks }, classes: made.classes, weekSnapshots: later.snapshots }).class['class-1'].leftDuringPilot, 10);
+});
+
+test('a class that drops under 10 stops printing from that week on; its past weeks, and the pilot\'s, stay as they were (decision D9)', () => {
+  const made = merge(makeClass('a', 12), makeClass('b', 20));
+  // Class a: 12, then 9 in week 2, then 12 again from week 3.
+  const away = ['a-student-0', 'a-student-1', 'a-student-2'];
+  const weekly = (week) => ({ ...made, memberships: made.memberships.filter((m) => week !== WEEKS[1] || !away.includes(m.studentId)) });
+  const two = buildWeekSnapshots(WEEKS.slice(0, 2), weekly);
+  const all = buildWeekSnapshots(WEEKS, weekly);
+  const early = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: two.snapshots });
+  const late = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: all.snapshots });
+  assert.deepEqual(late.class['class-1'].enrolledByWeek, [10, HIDDEN_COUNT, HIDDEN_COUNT, HIDDEN_COUNT], 'back to 12, but it stopped in week 2');
+  assert.deepEqual(late.class['class-1'].enrolledByWeek.slice(0, 2), early.class['class-1'].enrolledByWeek);
+  assert.deepEqual(late.pilot.enrolledByWeek.slice(0, 2), early.pilot.enrolledByWeek, 'the pilot\'s past weeks do not change');
+  assert.deepEqual(late.pilot.enrolledByWeek, [30, 20, 20, 20], 'from week 2 the pilot is class b only');
 });
