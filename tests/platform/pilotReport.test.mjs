@@ -577,3 +577,28 @@ test('the teacher\'s version shows a student who moved in only from the week the
   assert.equal(newcomer.weeksEnrolled, 0);
   assert.equal(newcomer.answersRecorded, null, 'their counts are not attributed to this class');
 });
+
+test('a student who moves into a class that prints is no pilot leaver, and a stopped class\'s students are not leavers either (audit, fourth pass, F1)', () => {
+  // The audit's case: one student moves from a class of 10 to a class of 20; nobody leaves the pilot.
+  const small = makeClass('class-a', 10);
+  const large = makeClass('class-b', 20);
+  const { classes, students, memberships } = merge(small, large);
+  const mover = 'class-a-student-0';
+  const weekly = (week) => ({
+    classes,
+    memberships: week === WEEKS[0] ? memberships : memberships.map((m) => (m.studentId === mover ? { ...m, classId: 'class-b' } : m)),
+    students: Object.fromEntries(Object.keys(students).map((id) => [id, { activeWeeks: WEEKS, grading: {} }])),
+  });
+  const { snapshots } = buildWeekSnapshots(WEEKS.slice(0, 2), weekly);
+  const second = snapshots[WEEKS[1]];
+  assert.equal(second.classes['class-a'].prints, false, 'class-a dropped to 9 and stopped');
+  assert.equal(second.pilot.left, 0, 'nobody is on no roster of the pilot');
+  assert.equal(second.pilot.joined, 0);
+  assert.equal(second.pilot.studentsInSmallClassesNotIncluded, 9, 'the stopped class\'s nine');
+  // A student who really leaves every roster is a pilot leaver.
+  const { snapshots: gone } = buildWeekSnapshots(WEEKS.slice(0, 2), (week) => ({
+    ...weekly(week),
+    memberships: week === WEEKS[0] ? memberships : memberships.filter((m) => m.studentId !== 'class-b-student-3'),
+  }));
+  assert.equal(gone[WEEKS[1]].pilot.left, 1);
+});

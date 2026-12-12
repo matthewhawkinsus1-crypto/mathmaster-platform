@@ -138,7 +138,7 @@ const figuresOf = (world, weeks, groupWeeks) => {
     enrolledLastWeek: enrolledByWeek[enrolledByWeek.length - 1],
     weeksAtOrAboveTarget: activeShareByWeek.filter((value) => typeof value === 'number' && value >= TARGET_PERCENT).length,
     weeksNotShown: groupWeeks.filter((entry) => !entry.prints).length,
-    leftDuringPilot: printed.length ? studentCount(sumOver((entry) => [...entry.previous].filter((id) => !entry.ids.has(id)).length)) : HIDDEN_COUNT,
+    leftDuringPilot: printed.length ? studentCount(sumOver((entry) => [...entry.previous].filter((id) => !(entry.stillIn || entry.ids).has(id)).length)) : HIDDEN_COUNT,
     assignmentsCounted: byAssignment.size,
     completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : HIDDEN_SHARE),
     completionMedianByAssignment: !anyDue ? null : !shares.length ? HIDDEN_SHARE : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : HIDDEN_SHARE),
@@ -179,6 +179,8 @@ const oracle = (world, weeks) => {
     return {
       ids,
       previous: index ? unionOf(index - 1, includedAt(index - 1)) : new Set(),
+      // A pilot leaver is on no roster of the pilot (audit, fourth pass, F1).
+      stillIn: unionOf(index, classIds),
       prints: ids.size >= TEN,
       due: dueIn(week, ids, includedAt(index)),
     };

@@ -288,13 +288,15 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const due = assignments.map((entry) => ({ assignmentId: text(entry.assignmentId), classIds: (entry.classIds || []).map(text) }))
     .filter((entry) => entry.assignmentId).sort((left, right) => byId(left.assignmentId, right.assignmentId));
   const complete = (id, assignmentId) => completion?.[id]?.[assignmentId] === COMPLETION_STATE.COMPLETE;
-  const countsOf = (ids, before, dueFor) => {
-    const now = new Set(ids);
+  // `stillIn`: who is not a leaver. For a class, its students now; for the pilot, everyone on any of its rosters, so
+  // a student who moves to a class that does not print, or whose class stops printing, is not a pilot leaver (audit,
+  // fourth pass, F1): they are among the students in small classes not included.
+  const countsOf = (ids, before, dueFor, stillIn = new Set(ids)) => {
     return {
       enrolledCount: ids.length,
       activeCount: ids.filter(active).length,
       joined: ids.filter((id) => !before.has(id)).length,
-      left: [...before].filter((id) => !now.has(id)).length,
+      left: [...before].filter((id) => !stillIn.has(id)).length,
       ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, ids.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0)])),
       assignmentsDue: dueFor.map(({ assignmentId, ids: responsible }) => ({
         assignmentId,
@@ -330,7 +332,7 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
     schemaVersion: WEEK_SNAPSHOT_SCHEMA,
     week,
     classes: classCounts,
-    pilot: { ...countsOf(inPilot, before, pilotDue), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
+    pilot: { ...countsOf(inPilot, before, pilotDue, new Set(classIds.flatMap((classId) => [...membersOf.get(classId)]))), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
   };
   // The rolling record: each class's students now, with the week each has been in it since.
   const members = {

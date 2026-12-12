@@ -279,6 +279,12 @@ The audit attacked again. Rounding cannot beat differencing: a teacher knows the
 - **The property test (D11)** (`tests/platform/pilotReportPrintingRule.test.mjs`) works every figure out again from generated worlds, by the rules as written here, sharing no code with the calculation: four seeds, students who join late, sit in two classes, leave, move or are deleted, each week counted from the one before. It also checks that the pilot without its small classes is the same pilot, and that two exports agree on every week in both. Fifteen mutations of the calculation each turn it or another named test red; the list is in `docs/handoffs/lanes/pilot-report.md`.
 - **The stated limit.** Within one export, a teacher can sometimes work out another class's total exactly (the pilot's figure less their own class, where the rounding windows meet). That is a figure about ten or more students, not about a child, and it is accepted.
 
+## 15. The fourth audit (2026-12-12): leavers, hidden weeks, the rolling record
+
+The printing rule held, and all 16 of the audit's mutations were caught. Three faults and two points remained; the lead decided:
+
+- **Pilot leavers (F1).** A pilot leaver is a student on no roster of the pilot. A student who moves to a class that does not print, or whose class stops printing, is not a leaver: they are among the students in small classes not included.
+
 ## Decisions
 
 | # | Decision | Recommendation | Whose, and the outcome |
