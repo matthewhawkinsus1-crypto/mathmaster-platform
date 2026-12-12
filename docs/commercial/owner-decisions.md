@@ -393,6 +393,35 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - **The extensions** (1.2.6, 0.8.4, 0.1.4) are republished by the owner once the `.com` removal is released; the owner adds `app.mathmasterlearning.org` to the sign-in service's allowed domains.
 - **Asked of the lead, answered in the lead's chat:** a one-line pick for the two My Path grading rules, the pilot joiner rule and new server functions; whether a student was ever permanently deleted; what student data the platform holds; a demo teacher sign-in with made-up classes by 2026-12-17.
 
+**65. My Path: the class's weekly goal is fixed when the week starts, and a student who joins mid-week starts counting the next week** (decided 2026-12-12, 13:28 and 13:39 UTC, relayed with the owner's Allow)
+- A student who never opened My Path counts as 0 sessions. A goal changed mid-week, and a student who joins mid-week, count from the next week; a pilot student counts from the week their account was created.
+- To make that true the owner approved one new server function, `recordWeeklyPathClassWeekGoals`, a record of when a student joined their class (`classJoinedAt`, written only by the server when an account is created or a student is moved), the rules change that keeps a browser from writing it, and two new lines a student can see. Condition: the final wording of any new line a student sees is shown to him when it is ready.
+- New server functions from here on are added one named list at a time, each list shown to the owner first.
+
+**66. The platform's address becomes `app.mathmasterlearning.org`, in the same Firebase project** (decided 2026-12-12, 13:52 and 17:11 UTC)
+- Over the winter break: the new address is the main one, Google sign-in points at it, the server writes new links to it, the extensions are republished, and the old address keeps working. No new project. The forward from the old address (about 300 bytes on the first page) is accepted under the first-load rule.
+- The owner's own steps (the console settings, the district's whitelist, the lawyer's question about the back-end name) are in `docs/plans/2026-12-12-platform-address.md`. The code is held off `main` until his "before" steps are done.
+
+**67. The pilot report's three server functions and its deletion hook: yes, with two conditions** (decided 2026-12-12, 13:36 UTC)
+- `createPilot`, `storePilotWeeks`, `getPilotReport` and the hook that removes a deleted student from a pilot's member list. Built only after the audit lane's attack on the report comes back clean, and released on their own, not mixed into another batch.
+- State on 2026-12-12, 19:15 UTC: the fourth attack found the printing rule sound and three faults (a class that stops printing was counted as students leaving; a false "fewer than 5" label; a deletion could be undone by a week being stored at the same moment). The lead also decided that a class-week that does not print stores no counts at all. A fifth pass follows the fixes; nothing is built before it.
+
+**68. The fresh start over the winter break** (decided 2026-12-12, 13:44, 13:49 and 17:11 UTC; the plan is `docs/plans/2026-12-12-fresh-start-break-plan.md`)
+- The fall's student records are backed up and purged, and district separation is finished on an empty platform. Losing the fall's My Path and mastery history is accepted.
+- The purge also removes contact logs, family messages and discipline incidents (further than decision 60, knowingly). The managed export is kept until 2027-06-30, then deleted by the owner.
+- The four creation-stamp triggers are approved.
+- **The production purge happens only on the owner's explicit yes at the time, after he has seen the dry-run counts.** Nothing above is that yes.
+
+**69. TEKS & Mastery: fix the Student Matrix and Item Analysis for today's assignments, on the dashboard only** (decided 2026-12-12, 17:11 UTC)
+- Both views read a list of questions that today's assignments no longer carry, so they come up empty. The fix reads the questions where they are now. Its own change. It does not alter mastery profiles or what My Path chooses.
+- Left for a later decision: whether assignment work should count toward mastery and My Path (a half page is being written).
+
+**70. The demo for the video** (decided 2026-12-12, 13:33 and 17:11 UTC)
+- A made-up school inside the platform, with made-up names (approved), reachable by a demo sign-in that can open no real class, teacher or student. Link ready by 2026-12-28. After separation the demo becomes its own district (decision 62).
+- Film what the product does today. The teacher's view of a flagged one-side move on the balance board is not built for the video.
+
+**Pull request #778 was merged into `main`** on 2026-12-12, 14:53 UTC, with the owner's yes of 13:06 UTC (decision 64). The merge deployed nothing. No further pull request or merge is approved; each is asked for.
+
 **Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
 
 ---

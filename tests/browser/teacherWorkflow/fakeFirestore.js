@@ -257,6 +257,13 @@ const inspectorScenario = new URLSearchParams(window.location.search).get('inspe
   ? await import('./inspectorFixture.js')
   : null;
 
+// `&demo=1`: the demo school's lessons and the Algebra I class's work on the
+// balance board (demoSchoolPage.js). Loaded only then: it pulls in the lesson
+// compiler and the graders.
+const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') === '1'
+  ? await import('./demoSchoolPage.js')
+  : null;
+
 const loadOrSeed = () => {
   const params = new URLSearchParams(window.location.search);
   const saved = params.get('reset') ? null : localStorage.getItem(STORAGE_KEY);
@@ -269,6 +276,7 @@ const loadOrSeed = () => {
   }
   const fixture = buildTeacherWorkflowFixture({ now: Date.now(), Timestamp, params, compiledSections });
   if (inspectorScenario) inspectorScenario.addResponseInspectorScenario({ fixture, now: Date.now() });
+  if (demoSchoolPage) demoSchoolPage.addDemoSchool({ fixture, now: Date.now() });
   Object.entries(fixture).forEach(([path, data]) => put(path, clone(data)));
   persist();
 };
