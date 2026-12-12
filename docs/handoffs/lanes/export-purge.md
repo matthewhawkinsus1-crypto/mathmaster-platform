@@ -496,6 +496,22 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 
 Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `src/` was touched. The tenancy inventory was not edited.
 
+## Deployed config this round changes
+
+`firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.
+
+| Collection | Fields | Job |
+| --- | --- | --- |
+| `studentResponseCheckpoints` | `district`, `status`, `candidateFinalizeAt` | `finalizeStudentResponseCheckpoints` |
+| `classroomPushQueue` | `district`, `notBefore` | `drainClassroomPushQueue` |
+| `examSessions` | `district`, `autoFinalizeAt` | `finalizeAbandonedSecureExams` |
+| `liveChallengePrivate` | `district`, `serverSweepDueAt` | `closeOverdueLiveChallengeRounds` |
+| `presence` | `district`, `updatedAt` | `expireStaleStudentPresence` |
+| `liveSpotlightFrames` | `district`, `expiresAt` | `deleteExpiredStudentSpotlightFrames` |
+| `askTeacherQuestions` | `district`, `updatedAt` | `expireAskTeacherQuestions` |
+
+Nothing else in deployed config changes. The Classroom push drain fix (owner-decisions 63) changes no index, schedule or timeout: the job keeps `every 1 minutes` and `timeoutSeconds: 120`, and its lease (130 s) is data.
+
 ## What is left
 
 ### Mechanical: any model can do this
