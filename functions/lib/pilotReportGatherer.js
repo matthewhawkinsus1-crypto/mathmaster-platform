@@ -27,9 +27,18 @@
  * (tests/platform/pilotReport.test.mjs holds that); adding the callable is
  * the owner's. The district switch `pilotReport` is for that callable.
  *
- * A DISTRICT FILTER. Everything is read by the pilot's class ids, so a
- * district's report reads only its own classes. When records carry
- * `district`, each query gains it through districtScope.
+ * ONE DISTRICT (audit of ffbc0eb2e, finding 4). The caller says whose report
+ * it is (`district`, the request's district); there is no default. A record's
+ * district is its own `district` field, or, while records may still carry none
+ * (DISTRICT_TENANCY.claimRequired off), the current district. Every record
+ * read is checked: a requested class of another district refuses the whole
+ * report (permission-denied, naming it); a student record, an assignment or a
+ * Classroom post of another district that a query returns is left out. A
+ * student's answers and overrides are read under their own record, so they
+ * are only ever read for a student already kept. The queries themselves are
+ * not filtered by `district` (records written before stamping carry none, and
+ * the grades index guard holds the fields grades are queried by), so what is
+ * billed is what the query returns, before the check.
  */
 
 const PARALLEL_STUDENTS = 20;
@@ -37,13 +46,22 @@ const PARALLEL_STUDENTS = 20;
 let sharedModules = null;
 async function shared() {
   if (!sharedModules) {
-    const [report, roster] = await Promise.all([
+    const [report, roster, tenancy, profile] = await Promise.all([
       import("../shared/pilotReport.mjs"),
       import("../shared/rosterMembership.mjs"),
+      import("../shared/districtTenancy.mjs"),
+      import("../shared/districtProfile.mjs"),
     ]);
-    sharedModules = { report, roster };
+    sharedModules = { report, roster, tenancy, profile };
   }
   return sharedModules;
+}
+
+class PilotReportRefusal extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
 }
 
 const text = (value) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
@@ -89,9 +107,13 @@ async function inBatches(items, size, work) {
  * `nowMs`: the report's date; assignments due after it, and weeks that have
  * not started, are left out.
  */
-async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
+async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district = null } = {}) {
   if (!db) throw new Error("gatherPilotReport needs a database.");
-  const { report: calc, roster } = await shared();
+  if (!text(district)) throw new PilotReportRefusal("invalid-argument", "A pilot report is for one district: say which.");
+  const { report: calc, roster, tenancy, profile } = await shared();
+  const currentDistrict = profile.resolveDistrictProfile().id;
+  const districtOf = (record) => text(record?.district) || (tenancy.districtTenancy().claimRequired ? null : currentDistrict);
+  const ours = (record) => districtOf(record) === text(district);
   const timeZone = text(pilot.timeZone) || undefined;
   const allWeeks = calc.pilotWeeks(pilot);
   const weeks = allWeeks.filter((week) => calc.weekRange(week, { timeZone }).startMs <= nowMs);
@@ -109,6 +131,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
     const snapshot = await meter.doc(db.collection("classes").doc(classId));
     if (!snapshot.exists) continue;
     const record = snapshot.data() || {};
+    if (!ours(record)) throw new PilotReportRefusal("permission-denied", `Class ${classId} is not in this district.`);
     classes.push({
       classId,
       course: text(record.course) || null,
@@ -123,7 +146,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
   for (const filter of roster.rosterFiltersForClasses(knownClassIds)) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await meter.query(db.collection("grades").where(filter.field, filter.op, filter.values));
-    snapshot.docs.forEach((doc) => gradeRecords.set(doc.id, doc.data() || {}));
+    snapshot.docs.forEach((doc) => { if (ours(doc.data())) gradeRecords.set(doc.id, doc.data() || {}); });
   }
   const pilotClassIds = new Set(knownClassIds);
   const memberships = [];
@@ -137,7 +160,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
   for (let start = 0; start < knownClassIds.length; start += 30) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await meter.query(db.collection("assignments").where("assignedClassIds", "array-contains-any", knownClassIds.slice(start, start + 30)));
-    snapshot.docs.forEach((doc) => assignmentRecords.set(doc.id, { id: doc.id, ...doc.data() }));
+    snapshot.docs.forEach((doc) => { if (ours(doc.data())) assignmentRecords.set(doc.id, { id: doc.id, ...doc.data() }); });
   }
   const assignments = [...assignmentRecords.values()]
     .filter((assignment) => calc.isCountedAssignment(assignment))
@@ -174,6 +197,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
     const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
       const data = doc.data() || {};
+      if (!ours(data)) return false;
       const at = millisOf(data.syncedAt ?? data.updatedAt);
       return data.status === "synced" && at !== null && at >= windowStart && at < windowEnd;
     }).length;
@@ -203,4 +227,4 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now() } = {}) {
   return { report: calc.buildPilotReport(input), input, reads: meter.reads };
 }
 
-module.exports = { gatherPilotReport, PARALLEL_STUDENTS };
+module.exports = { gatherPilotReport, PilotReportRefusal, PARALLEL_STUDENTS };

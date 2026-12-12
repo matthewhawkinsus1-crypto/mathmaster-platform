@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
@@ -41,6 +42,8 @@ const { initializeApp } = functionsRequire('firebase-admin/app');
 const { Timestamp, getFirestore } = functionsRequire('firebase-admin/firestore');
 const db = getFirestore(initializeApp({ projectId: PROJECT }));
 const { gatherPilotReport } = functionsRequire('./lib/pilotReportGatherer.js');
+// Records written here carry no district, as today's do: they are the current district's.
+const CURRENT = resolveDistrictProfile().id;
 
 const PILOT = { firstWeek: '2027-01-11', lastWeek: '2027-02-08', skipWeeks: [] };
 const WEEKS = pilotWeeks(PILOT); // five weeks
@@ -135,7 +138,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   writes.push([db.collection('grades').doc('a9').collection('gradeOverrideAudits').doc('old'), { at: new Date(BEFORE_PILOT).toISOString() }]);
   await writeAll(writes);
 
-  const { report, input, reads } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['alg-a', 'alg-b', 'tiny'] }, nowMs: NOW });
+  const { report, input, reads } = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a', 'alg-b', 'tiny'] }, nowMs: NOW });
 
   // What was read: the pilot's classes, their students, and the four counted assignments' neighbours left out.
   assert.deepEqual(input.classes.map((entry) => entry.classId), ['alg-a', 'alg-b', 'tiny']);
@@ -218,7 +221,7 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   }
   await writeAll(writes);
   const started = Date.now();
-  const { report, reads } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds }, nowMs: NOW });
+  const { report, reads } = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds }, nowMs: NOW });
   const seconds = (Date.now() - started) / 1000;
   t.diagnostic(`600 students, ${WEEKS.length} weeks: ${reads} reads, ${(reads / 600).toFixed(1)} per student, ${seconds.toFixed(1)} s against the emulator`);
   assert.equal(report.pilot.enrolledFirstWeek, 600);
@@ -228,4 +231,46 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   assert.equal(reads, 6 + 600 + 6 + 600 * (WEEKS.length + 4));
   // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 612.
   assert.ok((reads - 612) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
+});
+
+test('a district\'s report reads only its district: another district\'s class is refused, and its records that turn up are left out (audit finding 4)', async () => {
+  await clearDatabase();
+  const NORTH = 'district-north';
+  const SOUTH = 'district-south';
+  const writes = [
+    [db.collection('classes').doc('north-1'), { classId: 'north-1', name: 'North class', course: 'Algebra I', teacherOfRecord: 'north.teacher@example.org', district: NORTH }],
+    [db.collection('classes').doc('south-1'), { classId: 'south-1', name: 'South class', course: 'Algebra I', teacherOfRecord: 'south.teacher@example.org', district: SOUTH }],
+    // An assignment stamped south but naming the north class (a record that should never exist; it must not count).
+    [db.collection('assignments').doc('north-lesson'), { ...lesson('north-lesson', ['north-1'], new Date(inWeek(WEEKS[1])).toISOString()), district: NORTH }],
+    [db.collection('assignments').doc('stray-lesson'), { ...lesson('stray-lesson', ['north-1'], new Date(inWeek(WEEKS[1])).toISOString()), district: SOUTH }],
+  ];
+  for (let i = 0; i < 12; i += 1) {
+    const rows = student(`n${i}`, 'north-1', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))], trackers: i < 6 ? { 'north-lesson': answered, 'stray-lesson': answered } : {} });
+    rows[0][1].district = NORTH;
+    writes.push(...rows);
+    writes.push([db.collection('classroomGradeSyncs').doc(`p_n${i}`), { studentId: `n${i}`, status: 'synced', syncedAt: Timestamp.fromMillis(inWeek(WEEKS[2])), district: NORTH }]);
+  }
+  // A south student whose record names the north class, and a south Classroom post for a north student.
+  const stray = student('south-stray', 'north-1', { answersAt: WEEKS.map((week) => inWeek(week)) });
+  stray[0][1].district = SOUTH;
+  writes.push(...stray);
+  writes.push([db.collection('classroomGradeSyncs').doc('q_n0'), { studentId: 'n0', status: 'synced', syncedAt: Timestamp.fromMillis(inWeek(WEEKS[2])), district: SOUTH }]);
+  for (let i = 0; i < 12; i += 1) {
+    const rows = student(`s${i}`, 'south-1', { answersAt: WEEKS.map((week) => inWeek(week)) });
+    rows[0][1].district = SOUTH;
+    writes.push(...rows);
+  }
+  await writeAll(writes);
+
+  await assert.rejects(
+    gatherPilotReport({ db, district: NORTH, pilot: { ...PILOT, classIds: ['north-1', 'south-1'] }, nowMs: NOW }),
+    (error) => error.code === 'permission-denied' && /south-1/.test(error.message),
+    'a class of another district is refused, naming it',
+  );
+  const { report, input } = await gatherPilotReport({ db, district: NORTH, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW });
+  assert.deepEqual(Object.keys(input.students).sort(), Array.from({ length: 12 }, (_, i) => `n${i}`).sort(), 'only north\'s students');
+  assert.deepEqual(input.assignments.map((entry) => entry.assignmentId), ['north-lesson'], 'only north\'s assignments');
+  assert.equal(input.students.n0.grading.gradesSentToGradebook, 1, 'only north\'s Classroom posts');
+  assert.equal(report.class['north-1'].enrolledFirstWeek, 12);
+  await assert.rejects(gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW }), (error) => error.code === 'invalid-argument', 'a report must say whose it is');
 });
