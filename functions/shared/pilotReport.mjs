@@ -69,6 +69,8 @@ export const PILOT_CLASS_FIELDS = Object.freeze([
   'enrolledFirstWeek',
   'enrolledLastWeek',
   'enrolledByWeek',
+  'leftDuringPilot',
+  'weeksReconstructed',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
   'weeksNotShown',
@@ -90,6 +92,8 @@ export const PILOT_WHOLE_FIELDS = Object.freeze([
   'enrolledFirstWeek',
   'enrolledLastWeek',
   'enrolledByWeek',
+  'leftDuringPilot',
+  'weeksReconstructed',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
   'weeksNotShown',
@@ -249,7 +253,35 @@ const median = (values) => {
  *   assignments  [{ assignmentId, classIds: [classId] }]   (counted ones only)
  *   completion   { [studentId]: { [assignmentId]: COMPLETION_STATE } }
  */
-export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], students = {}, assignments = [], completion = {} } = {}) => {
+/**
+ * ONE PILOT WEEK, AS IT WAS (design section 11; audit findings 5, 6, 7, 9): for each class, who was on the roster,
+ * who was active, and the assignments due that week with their due dates then. Built when the week has ended and
+ * stored once; buildPilotReport reads a week that has one from it and never recomputes it. Every list is sorted and
+ * every key in a fixed order, so the same week gives the same document byte for byte.
+ *
+ *   week         weekKey
+ *   classes      [{ classId }]
+ *   memberships  [{ studentId, classId }]   (the roster at the week's end; a disabled student is not on it)
+ *   students     { [studentId]: { activeWeeks: [weekKey] } }
+ *   assignments  [{ assignmentId, classIds, dueWeek, dueAt }]   (published, not archived, due that week)
+ */
+export const WEEK_SNAPSHOT_SCHEMA = 1;
+export const buildWeekSnapshot = ({ week, classes = [], memberships = [], students = {}, assignments = [] } = {}) => {
+  if (!WEEK_KEY.test(text(week))) throw new Error('A week snapshot needs its week (a Monday date).');
+  const classIds = [...new Set(classes.map((entry) => text(entry.classId)).filter(Boolean))].sort();
+  const entries = classIds.map((classId) => {
+    const members = [...new Set(memberships.filter((m) => text(m.classId) === classId).map((m) => text(m.studentId)).filter(Boolean))].sort();
+    const active = members.filter((id) => (students[id]?.activeWeeks || []).includes(week));
+    const assignmentsDue = assignments
+      .filter((assignment) => text(assignment.dueWeek) === week && (assignment.classIds || []).map(text).includes(classId))
+      .map((assignment) => ({ assignmentId: text(assignment.assignmentId), dueAt: text(assignment.dueAt) || null }))
+      .sort((left, right) => (left.assignmentId < right.assignmentId ? -1 : left.assignmentId > right.assignmentId ? 1 : 0));
+    return [classId, { members, active, assignmentsDue }];
+  });
+  return { schemaVersion: WEEK_SNAPSHOT_SCHEMA, week, classes: Object.fromEntries(entries) };
+};
+
+export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], students = {}, assignments = [], completion = {}, weekSnapshots = {} } = {}) => {
   const weeks = [...(pilot.weeks || [])];
   if (!weeks.length) throw new Error('A pilot report needs at least one week.');
   const target = Number.isFinite(Number(pilot.target)) ? Number(pilot.target) : DEFAULT_WEEKLY_TARGET;
@@ -262,11 +294,21 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const id = text(studentId);
     if (id && membersOf.has(text(classId)) && students[id]) membersOf.get(text(classId)).add(id);
   });
+  // A week with a snapshot is read from it (design section 11): who was enrolled, who was active, what was due.
+  const snapshotOf = (week) => {
+    const snapshot = weekSnapshots?.[week];
+    return snapshot && snapshot.week === week ? snapshot : null;
+  };
   const assignmentsOf = new Map(classes.map((entry) => [text(entry.classId), []]));
+  const countAssignment = (classId, assignmentId) => {
+    if (assignmentsOf.has(classId) && !assignmentsOf.get(classId).includes(assignmentId)) assignmentsOf.get(classId).push(assignmentId);
+  };
+  weeks.forEach((week) => Object.entries(snapshotOf(week)?.classes || {}).forEach(([classId, entry]) => (
+    (entry.assignmentsDue || []).forEach(({ assignmentId }) => countAssignment(text(classId), text(assignmentId)))
+  )));
   assignments.forEach((assignment) => {
-    (assignment.classIds || []).map(text).forEach((classId) => {
-      if (assignmentsOf.has(classId)) assignmentsOf.get(classId).push(text(assignment.assignmentId));
-    });
+    if (assignment.dueWeek && snapshotOf(text(assignment.dueWeek))) return; // that week's snapshot says what was due
+    (assignment.classIds || []).map(text).forEach((classId) => countAssignment(classId, text(assignment.assignmentId)));
   });
 
   const joinerRule = text(pilot.joinerRule) || DEFAULT_JOINER_RULE;
@@ -277,14 +319,36 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     return joined && joined > firstWeek ? joined : firstWeek;
   };
   const enrolledIn = (studentId, week) => week >= startWeekOf(studentId);
-  const activeIn = (studentId, week) => (students[studentId]?.activeWeeks || []).includes(week);
+  const activeIn = (studentId, week) => {
+    const snapshot = snapshotOf(week);
+    if (snapshot) return Object.values(snapshot.classes || {}).some((entry) => (entry.active || []).includes(studentId));
+    return (students[studentId]?.activeWeeks || []).includes(week);
+  };
+  // Who was enrolled in some classes in a week: the week's snapshot, or today's roster and the joiner rule.
+  const enrolledSet = (classIds, week) => {
+    const snapshot = snapshotOf(week);
+    const set = new Set();
+    classIds.forEach((classId) => {
+      if (snapshot) (snapshot.classes?.[classId]?.members || []).forEach((id) => set.add(text(id)));
+      else membersOf.get(classId).forEach((id) => { if (enrolledIn(id, week)) set.add(id); });
+    });
+    return set;
+  };
+  const weeksReconstructed = weeks.filter((week) => !snapshotOf(week)).length;
   const stateOf = (studentId, assignmentId) => completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
 
   // The numbers for a set of students and the (student, assignment) pairs they are responsible for.
-  const numbersFor = (studentIds, pairs) => {
-    const behind = studentIds.length;
-    const enrolledByWeek = weeks.map((week) => studentIds.filter((id) => enrolledIn(id, week)).length);
-    const activeByWeek = weeks.map((week) => studentIds.filter((id) => enrolledIn(id, week) && activeIn(id, week)).length);
+  const numbersFor = (studentIds, pairs, groupClassIds) => {
+    const weekSets = weeks.map((week) => enrolledSet(groupClassIds, week));
+    // Behind each figure: everyone on the roster now, and everyone a snapshot week had.
+    const everyoneBehind = new Set(studentIds);
+    weekSets.forEach((set) => set.forEach((id) => everyoneBehind.add(id)));
+    const behind = everyoneBehind.size;
+    const enrolledByWeek = weekSets.map((set) => set.size);
+    const activeByWeek = weekSets.map((set, index) => [...set].filter((id) => activeIn(id, weeks[index])).length);
+    // On an earlier week's roster and on no roster of the group now.
+    const current = new Set(studentIds);
+    const left = [...everyoneBehind].filter((id) => !current.has(id)).length;
     const shares = weeks.map((_, index) => hideShare(activeByWeek[index], enrolledByWeek[index], behind));
     const byAssignment = new Map();
     pairs.forEach(([studentId, assignmentId]) => {
@@ -309,6 +373,8 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       enrolledFirstWeek: hideCount(enrolledByWeek[0], behind),
       enrolledLastWeek: hideCount(enrolledByWeek[enrolledByWeek.length - 1], behind),
       enrolledByWeek: enrolledByWeek.map((count) => hideCount(count, behind)),
+      leftDuringPilot: hideCount(left, behind),
+      weeksReconstructed,
       activeShareByWeek: shares,
       // Over the PRINTED weeks only, on the share itself, never its rounding (399 of 499 prints as 0.8 and is below
       // 80%: audit finding 10); a hidden week is counted in weeksNotShown and says nothing about its group (finding 11).
@@ -333,7 +399,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const members = [...membersOf.get(classId)].sort();
     const classAssignments = assignmentsOf.get(classId);
     const pairs = members.flatMap((studentId) => classAssignments.map((assignmentId) => [studentId, assignmentId]));
-    const numbers = numbersFor(members, pairs);
+    const numbers = numbersFor(members, pairs, [classId]);
     classVersions[classId] = Object.fromEntries(PILOT_CLASS_FIELDS.map((field) => [field, field === 'course' ? (text(entry.course) || null) : numbers[field]]));
     teacherVersions[classId] = {
       classId,
@@ -344,10 +410,10 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       students: members.map((studentId) => ({
         studentId,
         name: text(students[studentId]?.name) || null,
-        countedFrom: startWeekOf(studentId),
-        weeksEnrolled: weeks.filter((week) => enrolledIn(studentId, week)).length,
-        weeksActive: weeks.filter((week) => enrolledIn(studentId, week) && activeIn(studentId, week)).length,
-        activeWeeks: weeks.filter((week) => enrolledIn(studentId, week) && activeIn(studentId, week)),
+        countedFrom: weeks.find((week) => enrolledSet([classId], week).has(studentId)) || null,
+        weeksEnrolled: weeks.filter((week) => enrolledSet([classId], week).has(studentId)).length,
+        weeksActive: weeks.filter((week) => enrolledSet([classId], week).has(studentId) && activeIn(studentId, week)).length,
+        activeWeeks: weeks.filter((week) => enrolledSet([classId], week).has(studentId) && activeIn(studentId, week)),
         assignmentsComplete: classAssignments.filter((assignmentId) => stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE).length,
         assignmentsAssigned: classAssignments.length,
         ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, Number(students[studentId]?.grading?.[field]) || 0])),
@@ -366,7 +432,8 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       if (!pairKeys.has(key)) { pairKeys.add(key); pilotPairs.push([studentId, assignmentId]); }
     }));
   });
-  const wholeNumbers = numbersFor(everyone, pilotPairs);
+  const allClassIds = classes.map((entry) => text(entry.classId));
+  const wholeNumbers = numbersFor(everyone, pilotPairs, allClassIds);
 
   // NO FIGURE OF THE PILOT GIVES BACK A HIDDEN CLASS BY SUBTRACTION (audit of ffbc0eb2e, finding 1). A reader can
   // subtract from each pilot figure the same figure of every class that prints it; what is left describes the pilot's
@@ -381,10 +448,17 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     return groupOf(everyone).filter((id) => !covered.has(id)).length;
   };
   const unsafe = (left) => left > 0 && left < SMALL_GROUP;
+  // A week's groups are its enrolled sets (a snapshot's, or today's roster's).
+  const leftInWeek = (week, classValueOf) => {
+    const covered = new Set();
+    allClassIds.forEach((classId) => {
+      if (printed(classValueOf(classVersions[classId]))) enrolledSet([classId], week).forEach((id) => covered.add(id));
+    });
+    return [...enrolledSet(allClassIds, week)].filter((id) => !covered.has(id)).length;
+  };
   weeks.forEach((week, index) => {
-    const inWeek = (ids) => ids.filter((id) => enrolledIn(id, week));
-    if (unsafe(leftAfterSubtracting(inWeek, (version) => version.enrolledByWeek[index]))) wholeNumbers.enrolledByWeek[index] = HIDDEN_COUNT;
-    if (unsafe(leftAfterSubtracting(inWeek, (version) => version.activeShareByWeek[index]))) wholeNumbers.activeShareByWeek[index] = HIDDEN_SHARE;
+    if (unsafe(leftInWeek(week, (version) => version.enrolledByWeek[index]))) wholeNumbers.enrolledByWeek[index] = HIDDEN_COUNT;
+    if (unsafe(leftInWeek(week, (version) => version.activeShareByWeek[index]))) wholeNumbers.activeShareByWeek[index] = HIDDEN_SHARE;
   });
   wholeNumbers.enrolledFirstWeek = wholeNumbers.enrolledByWeek[0];
   wholeNumbers.enrolledLastWeek = wholeNumbers.enrolledByWeek[wholeNumbers.enrolledByWeek.length - 1];
@@ -397,6 +471,14 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     wholeNumbers.completionShare = HIDDEN_SHARE;
     wholeNumbers.completionMedianByAssignment = HIDDEN_SHARE;
   }
+  // The leavers: the pilot's (on an earlier week's roster, on none now) less those of each class printing its count.
+  const leaversOf = (classIds) => {
+    const now = new Set(classIds.flatMap((classId) => [...membersOf.get(classId)]));
+    const ever = new Set(weeks.flatMap((week) => [...enrolledSet(classIds, week)]));
+    return [...ever].filter((id) => !now.has(id));
+  };
+  const leaversCovered = new Set(allClassIds.filter((classId) => printed(classVersions[classId].leftDuringPilot)).flatMap((classId) => leaversOf([classId])));
+  if (unsafe(leaversOf(allClassIds).filter((id) => !leaversCovered.has(id)).length)) wholeNumbers.leftDuringPilot = HIDDEN_COUNT;
   GRADING_COUNTS.forEach((field) => {
     if (unsafe(leftAfterSubtracting((ids) => ids, (version) => version[field]))) wholeNumbers[field] = HIDDEN_COUNT;
   });

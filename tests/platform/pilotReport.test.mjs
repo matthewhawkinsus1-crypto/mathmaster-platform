@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COMPLETION_STATE, DEFAULT_JOINER_RULE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, JOINER_RULES, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
-  buildPilotReport, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
+  buildPilotReport, buildWeekSnapshot, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
@@ -209,7 +209,7 @@ test('a class of 4 shows no student number at all, and the pilot hides what it c
   // Weeks at target counts printed weeks, and none is printed: 0, with all four not shown (finding 11).
   assert.equal(tiny.weeksAtOrAboveTarget, 0);
   assert.equal(tiny.weeksNotShown, 4);
-  const studentNumbers = ['enrolledFirstWeek', 'enrolledLastWeek', 'enrolledByWeek', 'activeShareByWeek',
+  const studentNumbers = ['enrolledFirstWeek', 'enrolledLastWeek', 'enrolledByWeek', 'leftDuringPilot', 'activeShareByWeek',
     'completionShare', 'completionMedianByAssignment', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'];
   for (const field of studentNumbers) {
     [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
@@ -388,4 +388,45 @@ test('the class versions are keyed class-1, class-2, ...: no class id, which can
   assert.equal(report.teacher['period-3-smith'].classKey, 'class-2');
   const outside = JSON.stringify({ class: report.class, pilot: report.pilot });
   assert.ok(!/period|smith|jones/i.test(outside), outside.slice(0, 200));
+});
+
+/*
+ * WHO WAS IN EACH WEEK, AND WHAT WAS COUNTED (audit findings 5, 6, 7, 9; design section 11). A week that has a
+ * snapshot is read from it and never recomputed: a past week's figures are the same whenever the report is made.
+ */
+const snapshotFor = (week, made, assignments = []) => buildWeekSnapshot({ week, ...made, assignments });
+
+test('a week snapshot is the same document whatever order its inputs come in', () => {
+  const made = merge(makeClass('a', 12), makeClass('b', 12));
+  const assignments = [{ assignmentId: 'x', classIds: ['a', 'b'], dueWeek: WEEKS[0], dueAt: '2027-01-13T06:00:00.000Z' }];
+  const one = snapshotFor(WEEKS[0], made, assignments);
+  const shuffled = { ...made, classes: [...made.classes].reverse(), memberships: [...made.memberships].reverse() };
+  assert.equal(JSON.stringify(snapshotFor(WEEKS[0], shuffled, assignments)), JSON.stringify(one));
+  assert.equal(one.week, WEEKS[0]);
+  assert.deepEqual(one.classes.a.members.length, 12);
+  assert.deepEqual(one.classes.a.assignmentsDue, [{ assignmentId: 'x', dueAt: '2027-01-13T06:00:00.000Z' }]);
+});
+
+test('a past week read from its snapshot does not change when a student leaves, an answer arrives late, or an assignment is archived', () => {
+  const made = merge(makeClass('a', 30, { activeFor: (i) => (i < 20 ? WEEKS : []) }));
+  const assignments = [{ assignmentId: 'x', classIds: ['a'], dueWeek: WEEKS[0], dueAt: '2027-01-13T06:00:00.000Z' }];
+  const weekSnapshots = { [WEEKS[0]]: snapshotFor(WEEKS[0], made, assignments), [WEEKS[1]]: snapshotFor(WEEKS[1], made, assignments) };
+  const before = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments, weekSnapshots });
+  // Five students leave; one late answer is recorded in week 1 for a student who was not active; x is archived.
+  const after = {
+    ...made,
+    memberships: made.memberships.filter((m) => !['a-student-0', 'a-student-1', 'a-student-2', 'a-student-3', 'a-student-4'].includes(m.studentId)),
+    students: { ...made.students, 'a-student-25': { ...made.students['a-student-25'], activeWeeks: [WEEKS[0]] } },
+  };
+  const later = buildPilotReport({ pilot: { weeks: WEEKS }, ...after, assignments: [], weekSnapshots });
+  const pastWeeks = (version) => JSON.stringify([version.enrolledByWeek.slice(0, 2), version.activeShareByWeek.slice(0, 2)]);
+  assert.equal(pastWeeks(later.class['class-1']), pastWeeks(before.class['class-1']), 'weeks 1 and 2 are as they were');
+  assert.deepEqual(later.class['class-1'].enrolledByWeek, [30, 30, 25, 25], 'the leavers are in the weeks they were enrolled');
+  assert.equal(later.class['class-1'].leftDuringPilot, 5);
+  assert.equal(later.class['class-1'].assignmentsCounted, 1, 'x was due in a snapshot week: still counted after it was archived');
+  assert.equal(later.class['class-1'].weeksReconstructed, 2, 'weeks 3 and 4 have no snapshot');
+  // An assignment made later with a due date in a snapshot week the snapshot does not list: the snapshot says what
+  // was due that week, so it is not counted.
+  const backdated = buildPilotReport({ pilot: { weeks: WEEKS }, ...after, assignments: [{ assignmentId: 'y', classIds: ['a'], dueWeek: WEEKS[1], dueAt: '2027-01-20T06:00:00.000Z' }], weekSnapshots });
+  assert.equal(backdated.class['class-1'].assignmentsCounted, 1, 'x only');
 });
