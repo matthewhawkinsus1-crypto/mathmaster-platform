@@ -1,0 +1,16 @@
+NOT NOTICED  S0 control: no change
+caught (4)  S1 F3 undone: no re-read inside the transaction
+      by: a deletion between the week's read and its write is not undone: the writer reads each new member's roster row inside its transaction (audit, fourth pass, F3) | DURING, a new member: the mark and forget start while the transaction reads the rolling record | DURING, a new member: the mark and forget start while the transaction reads the week document
+caught (4)  S2 F3: the deletion mark is ignored
+      by: a deletion between the week's read and its write is not undone: the writer reads each new member's roster row inside its transaction (audit, fourth pass, F3) | DURING, a new member: the mark and forget start while the transaction reads the rolling record | DURING, a new member: the mark and forget start while the transaction reads the week document
+caught (1)  S3 F3: a roster row that is gone is accepted
+      by: a deletion between the week's read and its write is not undone: the writer reads each new member's roster row inside its transaction (audit, fourth pass, F3)
+caught (2)  S4 F3: the rows re-read OUTSIDE the transaction
+      by: DURING, a new member: the mark and forget start while the transaction reads the member's roster row | the mark lands after the roster row was read inside the transaction, before its commit
+NOT NOTICED  S5 F3: a student known in ANY class of last week is not re-read
+caught (2)  S6 F3: forgetStudent forgets in the first pilot only
+      by: forgetting a student runs over every pilot of the district, including one a newer record replaced (audit, fourth pass, F3) | NEW: a student in two pilots, one replaced; stale input written to the REPLACED pilot after the forget
+NOT NOTICED  S7 F3: forgetStudent skips a pilot with no pilot document
+NOT NOTICED  S8 F3: a row of another district is accepted
+NOT NOTICED  S9 F3: the gone student left in the memberships (students filtered only)
+restored byte for byte: true
