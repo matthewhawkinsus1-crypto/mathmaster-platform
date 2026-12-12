@@ -254,6 +254,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:classroom-push-drain:emulator
 
+      # The seven document triggers on a record whose own `district` is absent,
+      # unknown or another known district's, with the switches as shipped and
+      # with the request's district and stamping on: what each runs as and
+      # writes (tests/integration/recordDistrict).
+      - name: Measure the triggers on a record's own district
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:record-district:emulator
+
       # The district record reader (functions/lib/districtRecords.js, loaded by
       # nothing yet) against Firestore: records written by the operator's own
       # writer come back as written, only active districts are listed, each

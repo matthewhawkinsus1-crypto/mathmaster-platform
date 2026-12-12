@@ -1,0 +1,116 @@
+// SCRATCH (uncommitted): task A, part 2.
+// (1) Exhaustive residue sweep, two classes (teacher's A exact, B with the leaver): over every T mod 5, every
+//     S (B without x) mod 5 and c = 0..40, how often is c pinned exactly, and the candidate count distribution.
+// (2) Constructed worst worlds for 2..6 classes, built and read through the REAL buildPilotReport: one leaver's
+//     answersRecorded pinned exactly with every other class at a rounding edge.
+// (3) Weekly activity of the leaver (is x active in week w?) from the class/pilot weekly figures of two exports,
+//     the teacher's class exact: (a) weeks reconstructed (no stored week), (b) weeks stored.
+// node tests/scratch-pilot3/pinweekly.mjs
+import { buildPilotReport, buildWeekSnapshot, HIDDEN_COUNT, HIDDEN_SHARE, pilotWeeks, roundToFive as r5 } from '../../functions/shared/pilotReport.mjs';
+
+const inWin = (v, b) => v >= 0 && v >= b - 2 && v <= b + 2;
+// ---- (1)
+{
+  const hist = {}; let exact = 0; let total = 0; let exactPos = 0;
+  for (let T = 200; T < 205; T += 1) for (let S = 300; S < 305; S += 1) for (let c = 0; c <= 40; c += 1) {
+    const b1 = r5(S + c); const b2 = r5(S); const p1 = r5(T + S + c); const p2 = r5(T + S);
+    const cands = [];
+    for (let cc = 0; cc <= 200; cc += 1) {
+      let ok = false;
+      for (let s = b2 - 2; s <= b2 + 2 && !ok; s += 1) ok = inWin(s, b2) && inWin(s + cc, b1) && inWin(T + s + cc, p1) && inWin(T + s, p2);
+      if (ok) cands.push(cc);
+    }
+    total += 1; hist[cands.length] = (hist[cands.length] || 0) + 1;
+    if (cands.length === 1) { exact += 1; if (c > 0) exactPos += 1; }
+  }
+  console.log(`(1) two classes, leave: ${total} cases (T mod 5 x S mod 5 x c 0..40): exact ${exact} (${(100 * exact / total).toFixed(1)}%), of which c>0: ${exactPos}; candidates histogram ${JSON.stringify(hist)}`);
+  // which residues give exact: B pinned when T mod 5 and B mod 5 put the two windows edge to edge
+  const pinB = {};
+  for (let t = 0; t < 5; t += 1) for (let b = 0; b < 5; b += 1) {
+    const B = 300 + b; const T = 200 + t; const wb = r5(B); const wp = r5(T + B);
+    const set = []; for (let x = wb - 2; x <= wb + 2; x += 1) if (inWin(T + x, wp)) set.push(x);
+    pinB[`T%5=${t},B%5=${b}`] = set.length;
+  }
+  console.log('(1) candidates for ONE export\'s class total B, by residue:', JSON.stringify(pinB));
+}
+
+// ---- (2)
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
+const world = (sums, sizes) => {
+  const classes = []; const memberships = []; const students = {};
+  sums.forEach((sum, k) => {
+    const classId = `c${k}`; classes.push({ classId, course: 'Algebra I', teachers: [`t${k}@example.org`] });
+    for (let i = 0; i < sizes[k]; i += 1) {
+      const id = `${classId}-s${i}`;
+      const share = Math.floor(sum / sizes[k]) + (i < sum % sizes[k] ? 1 : 0);
+      students[id] = { recordCreatedWeek: null, activeWeeks: WEEKS, grading: { answersRecorded: share, gradesSentToGradebook: 0, gradesChangedByHand: 0 } };
+      memberships.push({ studentId: id, classId });
+    }
+  });
+  return { classes, memberships, students, assignments: [], completion: {} };
+};
+{
+  for (let m = 0; m <= 4; m += 1) {
+    // x = c1-s0 with c = 17 answers. Others O_j = 303 (rounds to 305: +2 edge). Choose T and S so both exports pin.
+    let found = null;
+    for (const c of [17, 15]) for (const O of [303, 302]) for (let T = 250; T < 260 && !found; T += 1) for (let S = 400; S < 410 && !found; S += 1) { const sizes = [20, 21, ...Array(m).fill(15)];
+      const w = world([T, S + c, ...Array(m).fill(O)], sizes);
+      // make x's own count exactly c (move the surplus into s1)
+      const xs = w.students['c1-s0']; const diff = xs.grading.answersRecorded - c; xs.grading.answersRecorded = c; w.students['c1-s1'].grading.answersRecorded += diff;
+      if (w.students['c1-s1'].grading.answersRecorded < 0) continue;
+      const w2 = { ...w, memberships: w.memberships.filter((mm) => mm.studentId !== 'c1-s0') };
+      const r1 = buildPilotReport({ pilot: { weeks: WEEKS }, ...w }); const r2 = buildPilotReport({ pilot: { weeks: WEEKS }, ...w2 });
+      const k = (r, cid) => r.class[r.teacher[cid].classKey].answersRecorded;
+      const Tseen = r1.teacher.c0.students.reduce((a, s) => a + s.answersRecorded, 0);
+      const o = Array.from({ length: m }, (_, j) => k(r1, `c${j + 2}`));
+      const b1 = k(r1, 'c1'); const b2 = k(r2, 'c1'); const p1 = r1.pilot.answersRecorded; const p2 = r2.pilot.answersRecorded;
+      const lo = o.reduce((a, v) => a + v - 2, 0); const hi = o.reduce((a, v) => a + v + 2, 0);
+      const cands = [];
+      for (let cc = 0; cc <= 200; cc += 1) {
+        let ok = false;
+        for (let s = b2 - 2; s <= b2 + 2 && !ok; s += 1) for (let R = lo; R <= hi && !ok; R += 1) ok = inWin(s, b2) && inWin(s + cc, b1) && inWin(Tseen + s + cc + R, p1) && inWin(Tseen + s + R, p2);
+        if (ok) cands.push(cc);
+      }
+      if (!found && cands.length === 1) found = { classes: m + 2, teacherExactT: Tseen, classB: [b1, b2], others: o, pilot: [p1, p2], truth: { T, Bbefore: S + c, Bafter: S, eachOther: O, c }, cands };
+    }
+    console.log(`(2) ${m + 2} classes:`, JSON.stringify(found));
+  }
+}
+
+// ---- (3) weekly activity of the leaver, through the real calculation
+{
+  const W1 = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-11' }); // the export after week 1: one week
+  const mk = (eA, aA, eB, aB, xActive) => {
+    const classes = [{ classId: 'a', course: 'Algebra I', teachers: ['a@example.org'] }, { classId: 'b', course: 'Algebra I', teachers: ['b@example.org'] }];
+    const students = {}; const memberships = [];
+    const add = (cid, n, act) => { for (let i = 0; i < n; i += 1) { const id = `${cid}-s${i}`; students[id] = { recordCreatedWeek: null, activeWeeks: i < act ? W1 : [], grading: { answersRecorded: 0, gradesSentToGradebook: 0, gradesChangedByHand: 0 } }; memberships.push({ studentId: id, classId: cid }); } };
+    add('a', eA, aA); add('b', eB, aB);
+    students.x = { recordCreatedWeek: null, activeWeeks: xActive ? W1 : [], grading: { answersRecorded: 0, gradesSentToGradebook: 0, gradesChangedByHand: 0 } };
+    memberships.push({ studentId: 'x', classId: 'b' });
+    return { classes, memberships, students, assignments: [], completion: {} };
+  };
+  const view = (w, snaps) => {
+    const r = buildPilotReport({ pilot: { weeks: W1 }, ...w, weekSnapshots: snaps });
+    const cb = r.class[r.teacher.b.classKey];
+    return JSON.stringify([cb.enrolledByWeek, cb.activeShareByWeek, cb.weeksAtOrAboveTarget, r.pilot.enrolledByWeek, r.pilot.activeShareByWeek, r.pilot.weeksAtOrAboveTarget, r.teacher.a.students.map((s) => s.weeksActive)]);
+  };
+  for (const stored of [false, true]) {
+    let n = 0; let pinned = 0; let example = null;
+    const eA = 20; // the teacher's class: 20 students, its actives exact in the teacher's version
+    for (let aA = 0; aA <= eA; aA += 1) {
+      const groups = new Map(); const worlds = [];
+      for (let eB = 4; eB <= 36; eB += 1) for (let aB = 0; aB <= eB; aB += 1) for (const y of [0, 1]) {
+        const w = mk(eA, aA, eB, aB, y); const w2 = { ...w, memberships: w.memberships.filter((mm) => mm.studentId !== 'x') };
+        const snaps = stored ? { [W1[0]]: buildWeekSnapshot({ week: W1[0], ...w }) } : {};
+        const seen = view(w, snaps) + '|' + view(w2, snaps);
+        if (!groups.has(seen)) groups.set(seen, new Set()); groups.get(seen).add(y);
+        if (eB >= 10 && eB <= 30) worlds.push({ eB, aB, y, seen });
+      }
+      for (const wd of worlds) {
+        n += 1;
+        if (groups.get(wd.seen).size === 1) { pinned += 1; if (!example && wd.y === 1 && wd.aB > 0) example = { eA, aA, ...wd }; }
+      }
+    }
+    console.log(`(3) weekly activity, weeks ${stored ? 'STORED' : 'RECONSTRUCTED'}: ${n} worlds (A=20 exact, B 10..30 + x, every active count, x active or not; candidates B 4..36); x's week pinned in ${pinned} (${(100 * pinned / Math.max(1, n)).toFixed(1)}%). Example: ${JSON.stringify(example)}`);
+  }
+}

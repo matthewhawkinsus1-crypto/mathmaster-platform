@@ -179,6 +179,7 @@ const db = admin.firestore();
 const auth = admin.auth();
 const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { studentIdKey } = require(path.join(repo, 'functions/lib/auth.js'));
+const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
 
 /**
  * NOTHING COMPUTABLE FROM THE STUDENT'S ID IS KEPT (the lead's decision, 2026-12-12):
@@ -254,7 +255,52 @@ const assertAnonymised = (place, before, after, changes) => {
 };
 
 /** Seeds the student and the classmate, runs the real deletion with `request`, and checks what every deletion must hold. */
-const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } = {}) => {
+/**
+ * WAYS A FIRST ATTEMPT CAN STOP PART-WAY. Each installs the failure and returns what undoes it; the deletion
+ * is then run again and held to every check a deletion that ran once is held to.
+ */
+const FIRST_ATTEMPT_FAILURES = Object.freeze({
+  // After the Live Challenge clean-up took what names the student's rooms and player keys (the lead's case).
+  atTheAccount: () => {
+    const deleteUser = auth.deleteUser;
+    auth.deleteUser = async () => { throw new Error('made to fail: the sign-in service did not answer'); };
+    return () => { auth.deleteUser = deleteUser; };
+  },
+  // Late: at the student's own per-student collections, after the scrubs.
+  atThePerStudentCollections: () => {
+    const proto = Object.getPrototypeOf(db);
+    const recursiveDelete = proto.recursiveDelete;
+    proto.recursiveDelete = function failing(ref, ...rest) {
+      if (String(ref?.path || '').startsWith('latePassUses/')) return Promise.reject(new Error('made to fail: the database did not answer'));
+      return recursiveDelete.call(this, ref, ...rest);
+    };
+    return () => { proto.recursiveDelete = recursiveDelete; };
+  },
+  // HALF-WAY THROUGH the largest stage, the class's shared records: the Live Challenge tables and the grade
+  // exports are already rewritten when the notice jobs' write is refused.
+  halfwayThroughTheSharedRecords: () => {
+    const { Transaction } = admin.firestore;
+    const update = Transaction.prototype.update;
+    Transaction.prototype.update = function failing(ref, ...rest) {
+      if (String(ref?.path || '').startsWith('teamsNoticeJobs/')) throw new Error('made to fail: the database refused a write half-way through the shared records');
+      return update.call(this, ref, ...rest);
+    };
+    return () => { Transaction.prototype.update = update; };
+  },
+  // Last of all: at the identity records, after the audit entry was written.
+  atTheIdentityRecords: () => {
+    const proto = Object.getPrototypeOf(db);
+    const recursiveDelete = proto.recursiveDelete;
+    proto.recursiveDelete = function failing(ref, ...rest) {
+      if (String(ref?.path || '').startsWith('studentDirectory/')) return Promise.reject(new Error('made to fail: the database did not answer'));
+      return recursiveDelete.call(this, ref, ...rest);
+    };
+    return () => { proto.recursiveDelete = recursiveDelete; };
+  },
+});
+
+/** Seeds the student and the classmate (and the student's sign-in accounts) in empty emulators; gives everything stored. */
+const seedWorld = async () => {
   await clearEmulators();
   const operation = operationPath(SEED);
   const withClassmate = (place, data) => {
@@ -270,19 +316,22 @@ const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } 
   await auth.createUser({ uid: GOOGLE_UID, email: GOOGLE_EMAIL, displayName: 'Quillon Vantress' });
   const before = await everything();
   assert.equal(Object.keys(SEED).filter((place) => Object.hasOwn(before, place)).length, Object.keys(SEED).length, 'every seeded document is there');
+  return { before, withClassmate, operation };
+};
 
-  if (firstAttemptFailsAtTheAccount) {
-    // A first attempt that stops part-way: after the Live Challenge clean-up took the student's invite and their
-    // place in the match results (what names their rooms and player keys), and before the shared records are scrubbed.
-    const deleteUser = auth.deleteUser;
-    auth.deleteUser = async () => { throw new Error('made to fail: the sign-in service did not answer'); };
+const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFailsAtTheAccount = false } = {}) => {
+  if (firstAttemptFailsAtTheAccount) firstAttemptFails = FIRST_ATTEMPT_FAILURES.atTheAccount;
+  const { before, withClassmate, operation } = await seedWorld();
+
+  if (firstAttemptFails) {
+    const restore = firstAttemptFails();
     try {
       await assert.rejects(
         fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...request })),
         /made to fail/,
       );
     } finally {
-      auth.deleteUser = deleteUser;
+      restore();
     }
   }
   logged.length = 0;
@@ -331,6 +380,11 @@ const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } 
   assert.equal(after['teamsNoticeJobs/JOBHASH32'].state, 'cancelled', 'the unsent notice is cancelled');
   assert.equal(after['teamsNoticeJobs/JOBHASH32'].history.at(-1).by, 'student deletion');
   assert.equal(after['teamsNoticeJobs/JOBSENT32'].state, 'sent', 'a sent notice stays sent');
+
+  // One deletion, one receipt: the audit entry and every placeholder it wrote carry the receipt it returns,
+  // however many runs it took (the receipt is kept on the roster row and read back).
+  const receipts = [...new Set((JSON.stringify(after).match(/deleted-student:[0-9a-f]{16}/g) || []))];
+  assert.deepEqual(receipts, [`deleted-student:${result.receipt}`], 'every placeholder and the audit entry carry one receipt');
 
   // Nothing in the database is computable from the student's id.
   const everywhere = JSON.stringify(Object.entries(after)).toLowerCase();
@@ -406,4 +460,324 @@ test('a deletion that failed part-way and is run again still takes the student o
   // the public rounds, host rounds and standings are anonymised, and the classmate's are as they were.
   const { left } = await deleteAndRead({}, { firstAttemptFailsAtTheAccount: true });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+test('a deletion that failed late, at the per-student collections, is finished by running it again', async () => {
+  // The identity records go last (the roster row the very last), so the second run still finds the student.
+  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atThePerStudentCollections });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+test('a deletion that failed after its audit entry is finished by running it again, with one audit entry and one receipt', async () => {
+  // The first run wrote the audit entry and stopped at the identity records; the second reads the receipt back
+  // from the roster row and finds the entry by it, so it writes no second one (deleteAndRead: one record written).
+  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+/*
+ * A DELETION STOPPED AT EVERY STAGE, AND RUN AGAIN (the lead's decision of 2026-12-12).
+ * Generated from the deletion's own list of stages (functions/lib/studentDeletionStages.js),
+ * not listed here: each case fails the first run just before one stage (everything before
+ * it written, nothing after), runs the deletion again, and holds the result to every check
+ * a deletion that ran once is held to. The first case proves the list is the code's.
+ */
+test('a deletion passes through every stage of its list, in order, once', async () => {
+  const stop = deletionStages.recordStagesForTest();
+  let passed;
+  try {
+    await deleteAndRead({});
+  } finally {
+    passed = stop();
+  }
+  assert.deepEqual(passed, [...deletionStages.PERMANENT_DELETION_STAGES]);
+});
+for (const name of deletionStages.PERMANENT_DELETION_STAGES) {
+  test(`a deletion that stopped just before the stage "${name}" is finished by running it again`, async () => {
+    const { left } = await deleteAndRead({}, { firstAttemptFails: () => deletionStages.standInStageFailureForTest(name) });
+    assertLeft(left, { ...KEPT, ...LEFTOVERS });
+  });
+}
+
+test('a dry run writes nothing and says what a deletion would do, collection by collection', async () => {
+  const { before } = await seedWorld();
+  const usersBefore = (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+  // Root only, as the deletion itself.
+  await assert.rejects(
+    fns.permanentlyDeleteStudent.run({ ...rootRequest({ studentId: STUDENT, dryRun: true }), auth: { uid: 'teacher-1', token: { role: 'teacher', email: 'teacher.a@example.test', email_verified: true } } }),
+    (error) => ['permission-denied', 'unauthenticated'].includes(error.code),
+  );
+  const dry = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, dryRun: true }));
+  assert.deepEqual(await everything(), before, 'not one document written, changed or deleted');
+  assert.deepEqual((await auth.listUsers(1000)).users.map((user) => user.uid).sort(), usersBefore, 'no sign-in account deleted');
+  assert.equal(dry.dryRun, true);
+  assert.equal(dry.signInAccounts, 2, 'the student account and the linked Google account');
+
+  // What a real deletion then does, collection by collection, is what the dry run said it would.
+  const { result, after } = await deleteAndRead({});
+  const touched = { wouldDelete: {}, wouldRewrite: {} };
+  for (const place of Object.keys(before)) {
+    const name = SEED[place]?.collection ?? (place.startsWith('districts/') && place.split('/').length === 2 ? 'districts' : null);
+    if (!name) continue;
+    if (!Object.hasOwn(after, place)) touched.wouldDelete[name] = (touched.wouldDelete[name] || 0) + 1;
+    else if (JSON.stringify(after[place]) !== JSON.stringify(before[place])) touched.wouldRewrite[name] = (touched.wouldRewrite[name] || 0) + 1;
+  }
+  assert.deepEqual(dry.wouldDelete, touched.wouldDelete, 'deleted, by collection, as the dry run said');
+  assert.deepEqual(Object.keys(dry.wouldRewrite).filter((name) => name !== 'adminAuditLog' && name !== 'grades').sort(), Object.keys(touched.wouldRewrite).sort(), 'rewritten in place, by collection, as the dry run said');
+  assert.deepEqual(dry.keptRecords, result.keptRecords, 'kept, as the dry run said');
+});
+
+/*
+ * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
+ * Three worlds made from the seed by renaming every id in it (the student, their names,
+ * the classes, rooms, assignments and documents), all in the one district and with one
+ * teacher, so the district's own records and the teacher's (their principal reports)
+ * hold all three students. Deleted one at a time through
+ * the callable, then (in empty emulators, seeded again) together through
+ * functions/lib/studentDeletionBatch.js: the two databases are the same, receipts and
+ * the moment of the deletion aside, and so is each student's result.
+ */
+const WORLDS = 3;
+const worldStudent = (k) => (k === 0 ? STUDENT : `zz-probe-773${k + 1}`);
+const renameForWorld = (k) => (text) => (k === 0 ? text : text
+  .replace(/zz-probe-7731/g, worldStudent(k))
+  .replace(/(pk|g)-zzprobe7731/g, `$1-zzprobe773${k + 1}`)
+  .replace(/Quillon/g, `Quillon${'XYZ'[k]}`).replace(/quillon/g, `quillon${'xyz'[k]}`)
+  .replace(/Vantress/g, `Vantress${'XYZ'[k]}`).replace(/vantress/g, `vantress${'xyz'[k]}`)
+  .replace(/990077311/g, `99007731${k + 1}`)
+  .replace(/zz-classmate-4410/g, `zz-classmate-441${k}`).replace(/pk-classmate4410/g, `pk-classmate441${k}`).replace(/880044101/g, `88004410${k + 1}`)
+  .replace(/zzp-/g, `zzp${k + 1}-`)
+  .replace(/h[0-9a-f]{20}/g, (hash) => `${hash}w${k}`).replace(/x[0-9a-f]{12}/g, (id) => `${id}w${k}`)
+  .replace(/JOBHASH32|JOBSENT32|BATCH_UUID|SECTION_REF|SHA40|TEACHER_UID/g, (id) => `${id}_w${k}`));
+const mergeWorlds = (left, right) => {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    const seen = new Set(left.map((entry) => JSON.stringify(entry)));
+    return [...left, ...right.filter((entry) => !seen.has(JSON.stringify(entry)))];
+  }
+  if (left && right && typeof left === 'object' && typeof right === 'object') {
+    const out = { ...left };
+    for (const [key, value] of Object.entries(right)) out[key] = Object.hasOwn(out, key) ? mergeWorlds(out[key], value) : value;
+    return out;
+  }
+  return left;
+};
+const seedWorlds = async () => {
+  await clearEmulators();
+  const operation = operationPath(SEED);
+  const withClassmate = (place, data) => {
+    if (CLASSMATE_ENTRIES[place]) return CLASSMATE_ENTRIES[place](data);
+    if (place === operation) return { ...data, targetStudentIds: [...data.targetStudentIds, CLASSMATE], results: { ...data.results, [CLASSMATE]: { at: 1765400000000, outcome: 'applied' } } };
+    return data;
+  };
+  const documents = {};
+  for (let k = 0; k < WORLDS; k += 1) {
+    const rename = renameForWorld(k);
+    for (const [place, { data }] of Object.entries(SEED)) {
+      const renamedPlace = rename(place);
+      const renamed = JSON.parse(rename(JSON.stringify(withClassmate(place, data))));
+      documents[renamedPlace] = Object.hasOwn(documents, renamedPlace) ? mergeWorlds(documents[renamedPlace], renamed) : renamed;
+    }
+  }
+  await db.doc(DISTRICT_RECORD).set({ name: 'A made-up district' });
+  for (const [place, data] of Object.entries(documents)) await db.doc(place).set(data);
+  for (let k = 0; k < WORLDS; k += 1) {
+    const rename = renameForWorld(k);
+    const studentUid = `student:${worldStudent(k).toUpperCase()}`;
+    await auth.createUser({ uid: studentUid });
+    await auth.setCustomUserClaims(studentUid, { role: 'student', studentId: worldStudent(k) });
+    await auth.createUser({ uid: rename(GOOGLE_UID), email: rename(GOOGLE_EMAIL), displayName: rename('Quillon Vantress') });
+  }
+  return documents;
+};
+/** The database as compared: each receipt as the student it is for, the moment of the deletion taken out, audit entries by what they say. */
+const comparable = (stored, receipts) => {
+  const audits = [];
+  const rest = {};
+  for (const [place, data] of Object.entries(stored)) {
+    const text = JSON.stringify(data).replace(/deleted-student:([0-9a-f]{16})/g, (match, receipt) => `deleted-student:of-student-${receipts.indexOf(receipt)}`);
+    const value = JSON.parse(text, (key, item) => (item && typeof item === 'object' && item.by === 'student deletion' ? { ...item, atMs: 0 } : item));
+    // The class's standings snapshot carries a digest of its rows, and a placeholder's key carries the receipt.
+    if (place.includes('/standings/')) delete value.digest;
+    if (place.startsWith('adminAuditLog/') && value.action === 'student_permanently_deleted') {
+      delete value.createdAt;
+      audits.push(JSON.stringify(value));
+    } else rest[place] = value;
+  }
+  return { rest, audits: audits.sort() };
+};
+const resultOf = ({ deletedAuthUsers, deletedRecords, keptRecords }) => ({ deletedAuthUsers, deletedRecords, keptRecords });
+const BATCH_ACTOR = Object.freeze({ uid: 'student-deletion-root', email: ROOT_ADMIN_EMAIL });
+/** The collections a deletion can only read whole (functions/lib/studentDeletionBatch.js). */
+const READ_WHOLE = Object.freeze(['teamsSyncTargets', 'teamsSyncLedger', 'gradeTransferSnapshots', 'teamsNoticeJobs', 'disciplineSettings', 'teamsSyncClasses']);
+/** Counts the first page of each whole-collection read (`orderBy('__name__')` with no filter) while `fn` runs. */
+const countWholeReads = async (fn) => {
+  const proto = Object.getPrototypeOf(db.collection('x').orderBy('__name__'));
+  const get = proto.get;
+  const reads = {};
+  proto.get = function counted(...args) {
+    const options = this._queryOptions;
+    const first = !options?.startAt && !options?.fieldFilters?.length && !options?.filters?.length;
+    if (first && READ_WHOLE.includes(options?.collectionId) && options?.parentPath?.relativeName === '') reads[options.collectionId] = (reads[options.collectionId] || 0) + 1;
+    return get.apply(this, args);
+  };
+  try {
+    const result = await fn();
+    return { result, reads };
+  } finally {
+    proto.get = get;
+  }
+};
+
+test('a batch of three students equals three single deletions: the same database, the same result for each', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const singles = [];
+  const singleReads = (await countWholeReads(async () => {
+    for (const studentId of students) singles.push(await fns.permanentlyDeleteStudent.run(rootRequest({ studentId, confirmation: `DELETE ${studentId}` })));
+  })).reads;
+  const afterSingles = comparable(await everything(), singles.map((result) => result.receipt));
+  const accountsAfterSingles = (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+
+  await seedWorlds();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { result: batch, reads: batchReads } = await countWholeReads(() => permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students }));
+  // Each collection that can only be read whole: three times one at a time, once in the batch.
+  assert.deepEqual(singleReads, Object.fromEntries(READ_WHOLE.map((name) => [name, WORLDS])), 'one at a time: each read whole once per student');
+  assert.deepEqual(batchReads, Object.fromEntries(READ_WHOLE.map((name) => [name, 1])), 'the batch: each read whole once');
+  const afterBatch = comparable(await everything(), batch.results.map((result) => result.receipt));
+
+  assert.deepEqual(batch.results.map((result) => result.status), students.map(() => 'done'));
+  assert.deepEqual(batch.results.map(({ counts, keptRecords, deletedAuthUsers }) => ({ deletedAuthUsers, deletedRecords: counts, keptRecords })), singles.map(resultOf), 'each student: the same counts, kept records and accounts');
+  assert.equal(new Set(batch.results.map((result) => result.receipt)).size, WORLDS, 'each student their own receipt');
+  assert.deepEqual(Object.keys(afterBatch.rest).sort(), Object.keys(afterSingles.rest).sort(), 'the same documents left');
+  assert.deepEqual(afterBatch.rest, afterSingles.rest, 'each document the same');
+  assert.deepEqual(afterBatch.audits, afterSingles.audits, 'the same audit entries');
+  assert.deepEqual((await auth.listUsers(1000)).users.map((user) => user.uid).sort(), accountsAfterSingles);
+  assert.ok(Object.keys(afterBatch.rest).some((place) => /zzp2-|zzp3-/.test(place)), 'the three worlds were there');
+  const reports = afterBatch.rest['disciplineSettings/zzp.teacher@district.example.test'].principalReports;
+  assert.equal(reports.flatMap((report) => report.studentIds).filter((id) => String(id).startsWith('deleted-student:')).length, WORLDS, 'one document held all three, each anonymised');
+});
+
+test('a deletion that failed half-way through its largest stage is finished by running it again', async () => {
+  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.halfwayThroughTheSharedRecords });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+/*
+ * THE BATCH'S CONTRACT (functions/lib/studentDeletionBatch.js), clause by clause, for the
+ * operator tool that is built against it.
+ */
+test('the batch contract: a student is reported done only once fully done, and only then', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const reported = [];
+  const { results, totals } = await permanentlyDeleteStudents({
+    db, auth, actor: BATCH_ACTOR, studentIds: [...students, students[0]],
+    onStudentDone: async (studentId, { receipt, counts }) => {
+      // Fully done: the roster row (deleted last) is gone, and the audit entry carries the receipt.
+      assert.equal((await db.doc(`grades/${studentId}`).get()).exists, false, `${studentId}: the roster row is gone before it is reported`);
+      const audit = await db.collection('adminAuditLog').where('target', '==', `deleted-student:${receipt}`).get();
+      assert.equal(audit.size, 1, `${studentId}: its one audit entry is written before it is reported`);
+      reported.push({ studentId, receipt, counts });
+    },
+  });
+  assert.deepEqual(reported.map((entry) => entry.studentId), students, 'each student reported once, a repeated id counted once');
+  assert.deepEqual(results.map((result) => [result.studentId, result.status]), students.map((id) => [id, 'done']));
+  results.forEach((result, index) => {
+    assert.equal(result.receipt, reported[index].receipt);
+    assert.deepEqual(result.counts, reported[index].counts);
+  });
+  const sum = {};
+  results.forEach((result) => Object.entries(result.counts).forEach(([name, value]) => { sum[name] = (sum[name] || 0) + value; }));
+  assert.deepEqual(totals.deleted, sum, 'the totals are the sums');
+  // Run again: every student is already gone.
+  const again = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students });
+  assert.deepEqual(again.results.map((result) => result.status), students.map(() => 'notFound'));
+});
+
+test('the batch contract: one student\'s failure does not stop the others, and running again finishes them', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const proto = Object.getPrototypeOf(db);
+  const recursiveDelete = proto.recursiveDelete;
+  proto.recursiveDelete = function failing(ref, ...rest) {
+    if (/^latePassUses\/.*w1$/.test(String(ref?.path || ''))) return Promise.reject(new Error('made to fail: the database did not answer'));
+    return recursiveDelete.call(this, ref, ...rest);
+  };
+  const reported = [];
+  let first;
+  try {
+    first = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, onStudentDone: (studentId) => { reported.push(studentId); } });
+  } finally {
+    proto.recursiveDelete = recursiveDelete;
+  }
+  assert.deepEqual(first.results.map((result) => result.status), ['done', 'failed', 'done'], 'the others go on');
+  assert.match(first.results[1].error.message, /made to fail/, 'the error is kept on that student');
+  assert.deepEqual(reported, [students[0], students[2]], 'a failed student is not reported done');
+  const again = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, onStudentDone: (studentId) => { reported.push(studentId); } });
+  assert.deepEqual(again.results.map((result) => result.status), ['notFound', 'done', 'notFound'], 'running again finishes the one that failed');
+  assert.equal(again.results[1].receipt.length, 16);
+  const audits = await db.collection('adminAuditLog').where('action', '==', 'student_permanently_deleted').get();
+  assert.equal(audits.size, WORLDS, 'one audit entry per student, however many runs');
+  const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !/^(parentContactLogs|familyMessages|adminAuditLog|studentAccountMerges|disciplineIncidents|outsideIds)\//.test(place));
+  assert.deepEqual(left.map(([place]) => place), [], 'nothing names any of them but the kept records and the pinned leftover');
+});
+
+test('the batch contract: a failure in the shared phase stops the batch, and running again finishes it', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const restore = FIRST_ATTEMPT_FAILURES.halfwayThroughTheSharedRecords();
+  const reported = [];
+  let first;
+  try {
+    first = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, onStudentDone: (studentId) => { reported.push(studentId); } });
+  } finally {
+    restore();
+  }
+  assert.deepEqual(first.results.map((result) => result.status), students.map(() => 'failed'), 'the shared phase stops the batch');
+  assert.deepEqual(reported, [], 'nobody reported done');
+  const again = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students });
+  assert.deepEqual(again.results.map((result) => result.status), students.map(() => 'done'));
+});
+
+test('the batch contract: a dry run writes nothing and counts each student and the total', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const before = await everything();
+  const usersBefore = (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const reported = [];
+  const { results, totals } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, dryRun: true, onStudentDone: (studentId) => { reported.push(studentId); } });
+  assert.deepEqual(await everything(), before, 'not one document written, changed or deleted');
+  assert.deepEqual((await auth.listUsers(1000)).users.map((user) => user.uid).sort(), usersBefore, 'no sign-in account deleted');
+  assert.deepEqual(reported, [], 'a dry run reports nobody done');
+  assert.deepEqual(results.map((result) => result.status), students.map(() => 'planned'));
+  const sum = (key) => {
+    const out = {};
+    results.forEach((result) => Object.entries(key === 'kept' ? result.keptRecords : result.counts[key]).forEach(([name, value]) => { out[name] = (out[name] || 0) + value; }));
+    return out;
+  };
+  assert.deepEqual(totals, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept') });
+  assert.ok(results.every((result) => result.counts.wouldDelete.grades === 1), "each student's own roster row");
+});
+
+test('the batch contract: bad input is refused before anything is read or written', async () => {
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [] }), /needs the students/);
+  await assert.rejects(permanentlyDeleteStudents({ db, auth, studentIds: [STUDENT] }), /needs the actor/);
+  await assert.rejects(permanentlyDeleteStudents({ db, actor: BATCH_ACTOR, studentIds: [STUDENT] }), /needs an Auth instance/);
+  await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: ['test_connection'] }), /connection-test/);
+});
+
+test('the batch contract: the actor is recorded in each audit entry as given, a missing email as null', async () => {
+  await seedWorld();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { results } = await permanentlyDeleteStudents({ db, auth, actor: { uid: 'operator-tool:purge-students' }, studentIds: [STUDENT] });
+  assert.equal(results[0].status, 'done');
+  const audit = (await db.collection('adminAuditLog').where('target', '==', `deleted-student:${results[0].receipt}`).get()).docs[0].data();
+  assert.equal(audit.actorUid, 'operator-tool:purge-students');
+  assert.equal(audit.actorEmail, null);
 });

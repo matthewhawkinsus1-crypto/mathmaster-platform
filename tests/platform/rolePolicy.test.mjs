@@ -149,8 +149,10 @@ test('every root-admin callable in the server is declared administrative', async
   // as its first statement (setFamilyMessagingMode and setTeamsNoticeSwitch
   // check the teacher and the feature first, and a scan of the first
   // statement never saw them).
+  // A callable that carries something with it (permanentlyDeleteStudent carries
+  // its deletion runner, Object.assign(onCall(...), ...)) is still a callable.
   const source = functionsBackendSource();
-  const callables = [...source.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
+  const callables = [...source.matchAll(/^exports\.(\w+) = (?:Object\.assign\()?onCall\(/gm)].map((match) => match[1]);
   assert.ok(callables.length >= 200, `expected the server's callables to be found, saw ${callables.length}`);
   const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(functionsDeclaration(name))));
 

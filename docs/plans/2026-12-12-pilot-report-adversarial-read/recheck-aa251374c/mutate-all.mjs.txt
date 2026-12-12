@@ -1,0 +1,64 @@
+// SCRATCH (uncommitted): task B. Apply one mutation at a time to functions/shared/pilotReport.mjs, run the
+// property test (tests/platform/pilotReportPrintingRule.test.mjs), restore the file byte for byte.
+// node tests/scratch-pilot3/mutate.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+const FILE = new URL('../../functions/shared/pilotReport.mjs', import.meta.url).pathname;
+const ORIGINAL = readFileSync(FILE, 'utf8');
+const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+
+const MUTATIONS = [
+  ['M1 every share from UNROUNDED counts',
+    'const below = roundToFive(denominator);\n  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;',
+    'const below = denominator;\n  return below > 0 ? Math.round((100 * numerator) / below) : HIDDEN_SHARE;'],
+  ['M2 small classes NOT left out of the pilot',
+    'const included = classes.filter((entry) => membersOf.get(text(entry.classId)).size >= SMALL_GROUP);',
+    'const included = classes;'],
+  ['M3 completionShare prints for any group (a class of 1 included)',
+    'completionShare: pairs.length ? printShare(completeCount, pairs.length, withWork) : null,',
+    'completionShare: pairs.length ? printShare(completeCount, pairs.length, 99) : null,'],
+  ['M4 completionMedianByAssignment prints for any group',
+    'const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, entry.total));',
+    'const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, 99));'],
+  ['M5 weekly figures judged by today\'s roster, not the week\'s enrolled set (a week of 1-9 prints)',
+    'const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], enrolledByWeek[index]));',
+    'const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], roster));'],
+  ['M6 a STORED week prints its enrolled count exactly',
+    'const enrolledPrinted = enrolledByWeek.map((count) => printCount(count, count));',
+    'const enrolledPrinted = enrolledByWeek.map((count, index) => (snapshotOf(weeks[index]) ? count : printCount(count, count)));'],
+  ['M7 weeksAtOrAboveTarget counts the hidden weeks too',
+    "weeksAtOrAboveTarget: weeks.filter((_, index) => typeof shares[index] === 'number' && activeByWeek[index] / enrolledByWeek[index] >= target).length,",
+    'weeksAtOrAboveTarget: weeks.filter((_, index) => activeByWeek[index] / enrolledByWeek[index] >= target).length,'],
+  ['M8 grading counts judged by everyone ever on the roster (leavers counted as "behind": the old R4)',
+    'printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),',
+    'printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), Math.max(roster, ever.size)),'],
+  ['M9 control: grading counts not rounded',
+    'printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),',
+    '(roster < SMALL_GROUP ? HIDDEN_COUNT : studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0)),'],
+  ['M10 control: the small-group threshold 10 -> 5',
+    'export const SMALL_GROUP = 10;', 'export const SMALL_GROUP = 5;'],
+  ['M11 the small-group threshold 10 -> 9 (a group of exactly 9 prints)',
+    'export const SMALL_GROUP = 10;', 'export const SMALL_GROUP = 9;'],
+  ['M12 the forgotten students\' stored counts ignored (stored weeks only)',
+    "const count = (stored, list) => (Number.isInteger(stored) ? Math.max(0, stored - (list || []).length) : 0);",
+    'const count = () => 0;'],
+];
+
+const results = [];
+try {
+  for (const [name, from, to] of MUTATIONS) {
+    if (ORIGINAL.split(from).length !== 2) throw new Error(`${name}: anchor not found exactly once`);
+    writeFileSync(FILE, ORIGINAL.replace(from, to));
+    const run = spawnSync(process.execPath, ['--test', 'tests/platform/pilotReport.test.mjs', 'tests/platform/pilotReportPrintingRule.test.mjs', 'tests/platform/pilotReportCompletionParity.test.mjs'], { encoding: 'utf8' });
+    const pass = /# fail 0/.test(run.stdout) && /# fail 0/.test(run.stdout);
+    const why = pass ? '' : (run.stdout.match(/not ok \d+ - ([^\n]*)/) || [''])[0].slice(0, 160);
+    results.push({ name, testPasses: pass, why });
+    console.log(`${pass ? 'NOT NOTICED (test passes)' : 'caught      (test fails) '}  ${name}${why ? `  -- ${why}` : ''}`);
+    console.log(`    - ${from.trim()}\n    + ${to.trim()}`);
+  }
+} finally {
+  writeFileSync(FILE, ORIGINAL);
+  console.log('restored:', sha(readFileSync(FILE, 'utf8')) === sha(ORIGINAL));
+}

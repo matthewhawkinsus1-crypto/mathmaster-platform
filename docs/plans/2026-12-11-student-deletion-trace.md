@@ -189,6 +189,36 @@ A possible middle answer, also the owner's: keep the record but redact it. Names
 | An operator's disk | District exports, journals and certificates | name | Covered by the operator tools audit (findings 10 and 11). |
 | Firebase Storage | Nothing per student. The only path written is `classroomResources/{teacherUid}/{assignmentId}/…` (`functions/classroomFunctions.js:1115`). | — | Nothing to do. |
 
+## Run again after a failure (retry safety), 2026-12-12
+
+The owner expects to run this deletion for every current student over the break, so a run that fails part-way must be finishable by running it again. Read step by step at `dd3b1179d` (`permanentlyDeleteStudent`, `functions/accountsFunctions.js`), asking for each step: does it depend on something an earlier step deletes, and is it safe to run twice?
+
+| # | Finding | Evidence | Smallest fix |
+|---|---|---|---|
+| D1 | **HIGH. A retry is refused once the identity records are gone.** The gate at the top answers `not-found` when the roster row, the directory entries and the aliases are all missing. Those are deleted in the middle, before the per-student collections, the kept records and the audit entry. A failure in that late stretch leaves the rest undeletable from the callable, with no audit entry. | `docs/plans/2026-12-11-student-deletion-trace/retry-after-identity-deleted.scratch.test.mjs.txt`, in the emulators: the student seeded without those three records (what such a failure leaves); the retry answered `REFUSED: not-found`; `testCycleRecords`, `latePassUses` and `studentResponseCheckpoints` still named the student; 0 deletion audit entries. | Write the deletion's own progress record first (the targets, the steps done, the first receipt), and let the gate pass while it exists; or delete the identity records last, just before the audit entry. |
+| D2 | **Same class as the fault the lead fixed on the spine.** The group-2 Live Challenge anonymisation gets its rooms and player keys from what the footprint step deletes (the invite, the match results). A retry after that step would skip the class's rounds and standings. | Reading. | The lead's fix (targets written on the roster row and read back) covers it if it keeps the rooms and the player keys; a suite case once it lands. |
+| D3 | Groups 1 and 2 read the district number and the names from the roster row: safe only because both run before the row is deleted. | Reading. | Keep them in the progress record of D1. |
+| D4 | The receipt and the placeholder id are random per run: a retry writes a new receipt, and placeholders of the failed run keep the old one, with no audit entry naming it. No privacy cost. | Reading. | Keep the first run's receipt in the progress record. |
+
+Every other step is safe twice: query-driven deletes, transactions, a missing sign-in account ignored, scrubs that skip rows already anonymised.
+
+**Cost per student.** Some steps read whole collections for each student: `teamsSyncTargets` and `teamsSyncLedger` (group 1); `gradeTransferSnapshots`, `teamsNoticeJobs`, `disciplineSettings`, `teamsSyncClasses` with its `gradebook`, `reportCard` and `mirror` copies, and `districts/*/status` (group 2). Reads per student are about the sum of those collections' sizes plus the per-student queries, so deleting N students reads them N times. For a purge of every student: narrow the scans to the student's classes (kept in the progress record), or a batch mode that scans each collection once for a set of students.
+
+**A dry run.** There is none. `dryRun: true` could run every finder and return the counts per collection (deleted, anonymised, kept) and write nothing; the three modules already have their finders.
+
+### Built, as the lead decided (2026-12-12)
+
+| | What | Proven by |
+|---|---|---|
+| D1 | **The identity records go last** (the roster row the very last), after the per-student collections, the kept records and the audit entry, so the gate still finds the student and a stopped deletion is finished by running it again. Presence is now deleted while the roster row stands, so the presence archive also refuses a row marked for deletion. | The suite's case that fails a first run at the per-student collections (red on the old order); `tests/platform/deletedStudentResidue.test.mjs` (red without the archive guard). |
+| D2 | The lead's fix (`515a4b949`): the Live Challenge rooms and player keys are written on the roster row first and read back. | The lead's suite case. |
+| D3, D4 | **One receipt per deletion,** made once and kept on the roster row with the mark: a second run reads it back, the shared-record placeholders use it, and the audit entry is written once (a second run finds it by its receipt). | The case that fails a first run after its audit entry (red before); every run is checked for one receipt. |
+| (c) | **Every stage, generated.** The deletion names its fifteen stages (`functions/lib/studentDeletionStages.js`); the suite fails a first run just before each in turn, runs it again and holds it to every check a single run is held to, and proves a run passes through exactly those stages in order. | 15 generated cases; mutations caught: no receipt read-back (6 red), no Live Challenge targets read-back (5), the roster row deleted early (4), two stages out of order (1). |
+| Dry run | `dryRun: true` on the same callable (root only): every finder runs, every database write is recorded instead of made (`functions/lib/dryRunWrites.js`), no sign-in account is deleted, and the answer is what would be deleted and rewritten, by collection, and what would be kept. | The database and the accounts are unchanged, and a real deletion then does exactly what the dry run said; mutations caught: writes let through, accounts deleted, recursive deletes not counted. |
+| Batch | `permanentlyDeleteStudents` (`functions/lib/studentDeletionBatch.js`), the callable's own runner for a set of students: the collections that can only be read whole are read once. Nothing calls it yet; the operator tool that runs it for a fresh start comes after, with the owner's yes at the time. | Three students made from the seed (one teacher, one district) deleted one at a time and then as a batch: the same database, the same result for each, their own receipts; each whole collection read three times against once. Mutations caught: scans per student, only the first student counted, one receipt for all. |
+
+**Reads per student.** With S students in one batch, Q a student's own queries (a few dozen, each answered from an index) and W the sum of the collections that can only be read whole (`teamsSyncTargets`, `teamsSyncLedger`, `gradeTransferSnapshots`, `teamsNoticeJobs`, `disciplineSettings`, `teamsSyncClasses` with its `gradebook`, `reportCard` and `mirror` copies, and `districts` with their `status` documents): one at a time, Q + W per student; in a batch, Q + W / S per student.
+
 ## Who can run it
 
 Only the single root administrator account (`requireRootAdmin`, `functions/accountsFunctions.js:2660`). The district cannot run it, and no teacher can.
