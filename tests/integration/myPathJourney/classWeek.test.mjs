@@ -172,18 +172,19 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   const mark = h.googleCalls.length;
   const second = await h.asTeacher('runWeeklyPathClassroomSyncNow', { classId: h.CLASS_ID, weekKey: closed });
   const writes = h.googleCalls.slice(mark).filter((c) => c.call === 'patchGrade' || c.call === 'returnSubmission');
-  // FINDING F3: with Classroom points other than 100 a re-run writes every grade again and returns every
-  // submission again (stored points compared with the score). Only the student at 0 is skipped as already sent.
-  assert.equal(writes.length, 12, 'FINDING F3 pinned: should be 0');
-  assert.deepEqual(second.results.filter((r) => r.reason === 'this_score_is_already_published').map((r) => r.studentId), ['jr-opened-only']);
+  // RIGHT (F3, fixed): with Classroom points other than 100 a re-run writes nothing again: what was sent is
+  // compared in points with what would be sent.
+  assert.equal(writes.length, 0);
+  assert.deepEqual(second.results.filter((r) => r.reason === 'this_score_is_already_published').map((r) => r.studentId).sort(),
+    ['jr-accommodated', 'jr-half', 'jr-joins-midweek', 'jr-late', 'jr-meets', 'jr-opened-only', 'jr-retry']);
 
   // RIGHT: the teacher changes the meets student's grade in Classroom; the Monday job leaves it alone.
   h.teacherTypesGrade(work.id, S.meets.googleUserId, 30);
   const before = h.googleCalls.length;
   await h.fns.publishWeeklyPathGrades.run({});
   assert.equal(h.classroomGradeOf(work.id, S.meets.googleUserId).assignedGrade, 30);
-  // FINDING F3 again: the Monday job writes the five others once more.
-  assert.deepEqual(h.googleCalls.slice(before).filter((c) => c.call === 'patchGrade').map((c) => c.userId).sort(), ['g-acc', 'g-half', 'g-joiner', 'g-late', 'g-retry']);
+  // RIGHT (F3, fixed): the Monday job writes nobody's grade again.
+  assert.deepEqual(h.googleCalls.slice(before).filter((c) => c.call === 'patchGrade').map((c) => c.userId).sort(), []);
 
   // RIGHT (F12, fixed): the teacher grades the unlinked student in Classroom by hand, then the student is linked.
   // MathMaster has never written a grade for them, and a grade is already there: it is the teacher's, and kept.
