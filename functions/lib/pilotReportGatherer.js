@@ -170,7 +170,7 @@ function rangesOf(calc, weeks, timeZone) {
  * The classes' students, records and assignments, and per student over `weeks`: which weeks they answered in,
  * the grading counts, completion. A student whose record is marked for permanent deletion is left out.
  */
-async function readClassRecords({ db, district, classIds, weeks, timeZone, meter }) {
+async function readClassRecords({ db, district, classIds, weeks, timeZone, meter, startOf = () => weeks[0] }) {
   const { report: calc, roster } = await shared();
   const foreign = foreignTo(district);
   const ranges = rangesOf(calc, weeks, timeZone);
@@ -212,10 +212,16 @@ async function readClassRecords({ db, district, classIds, weeks, timeZone, meter
   const students = {};
   const completion = {};
   await inBatches(studentIds, PARALLEL_STUDENTS, async (studentId) => {
+    const record = gradeRecords.get(studentId) || {};
+    // Only from the week this student joined the class (decision D10); none, if they are in no counted week of it.
+    const start = startOf(studentId, roster.classIdsOfStudent(record).filter((classId) => wanted.has(classId)));
+    const theirWeeks = start ? weeks.filter((week) => week >= start) : [];
+    const theirRanges = rangesOf(calc, theirWeeks, timeZone);
+    const inTheirWeek = (ms) => ms !== null && theirRanges.some((range) => ms >= range.startMs && ms < range.endMs);
     const gradeRef = db.collection("grades").doc(studentId);
     const evidence = gradeRef.collection("evidenceEvents");
     const activeWeeks = [];
-    for (const week of weeks) {
+    for (const week of theirWeeks) {
       const { startMs, endMs } = calc.weekRange(week, { timeZone });
       // eslint-disable-next-line no-await-in-loop
       const found = await meter.query(evidence.where("occurredAt", ">=", startMs).where("occurredAt", "<", endMs).select().limit(1));
@@ -223,19 +229,18 @@ async function readClassRecords({ db, district, classIds, weeks, timeZone, meter
     }
     let answersRecorded = 0;
     let gradesChangedByHand = 0;
-    for (const { startMs, endMs } of ranges) {
+    for (const { startMs, endMs } of theirRanges) {
       // eslint-disable-next-line no-await-in-loop
       answersRecorded += await meter.count(evidence.where("occurredAt", ">=", startMs).where("occurredAt", "<", endMs));
       // eslint-disable-next-line no-await-in-loop
       gradesChangedByHand += await meter.count(gradeRef.collection("gradeOverrideAudits")
         .where("at", ">=", new Date(startMs).toISOString()).where("at", "<", new Date(endMs).toISOString()));
     }
-    const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
+    const syncs = theirWeeks.length ? await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId)) : { docs: [] };
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
       const data = doc.data() || {};
-      return !foreign(data) && data.status === "synced" && inCountedWeek(millisOf(data.syncedAt ?? data.updatedAt));
+      return !foreign(data) && data.status === "synced" && inTheirWeek(millisOf(data.syncedAt ?? data.updatedAt));
     }).length;
-    const record = gradeRecords.get(studentId) || {};
     students[studentId] = {
       name: nameOf(record),
       // A student counts from their account-creation week (the owner's decision, 2026-12-12). createStudentAccount
@@ -296,9 +301,14 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No stored week yet: the report is made only from weeks counted when they ended.");
   const pilotClassIds = classes.map((entry) => entry.classId);
   const teacherFor = teacherClassIds === null ? pilotClassIds : [...new Set(teacherClassIds.map(text))].filter((classId) => pilotClassIds.includes(classId));
-  const teacher = teacherFor.length
-    ? { classIds: teacherFor, ...await readClassRecords({ db, district, classIds: teacherFor, weeks, timeZone, meter }) }
-    : null;
+  let teacher = null;
+  if (teacherFor.length) {
+    // Since when each student has been in each class: the rolling members record (decision D10).
+    const membersSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/members/current`));
+    const since = membersSnapshot.exists ? (membersSnapshot.data().classes || {}) : {};
+    const startOf = (studentId, studentClasses) => studentClasses.map((classId) => text(since[classId]?.[studentId])).filter(Boolean).sort()[0] || null;
+    teacher = { classIds: teacherFor, since, ...await readClassRecords({ db, district, classIds: teacherFor, weeks, timeZone, meter, startOf }) };
+  }
   const input = {
     pilot: { weeks, target: pilot.target, ...(pilot.classKeys ? { classKeys: pilot.classKeys } : {}) },
     classes,

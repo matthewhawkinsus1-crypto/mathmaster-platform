@@ -544,3 +544,36 @@ test('a class that drops under 10 stops printing from that week on; its past wee
   assert.deepEqual(late.pilot.enrolledByWeek.slice(0, 2), early.pilot.enrolledByWeek, 'the pilot\'s past weeks do not change');
   assert.deepEqual(late.pilot.enrolledByWeek, [30, 20, 20, 20], 'from week 2 the pilot is class b only');
 });
+
+test('the teacher\'s version shows a student who moved in only from the week they joined this class, and says the earlier weeks are not shown (decision D10)', () => {
+  const made = merge(makeClass('a', 12), makeClass('b', 12));
+  // a-student-0 was in class a for weeks 1 and 2, and in class b from week 3: the rolling record says so.
+  made.memberships = made.memberships.filter((m) => m.studentId !== 'a-student-0');
+  made.memberships.push({ studentId: 'a-student-0', classId: 'b' });
+  const weekly = (week) => ({ ...made, memberships: week < WEEKS[2]
+    ? [...made.memberships.filter((m) => m.studentId !== 'a-student-0'), { studentId: 'a-student-0', classId: 'a' }]
+    : made.memberships });
+  const { snapshots, members } = buildWeekSnapshots(WEEKS, weekly);
+  assert.equal(members.classes.b['a-student-0'], WEEKS[2]);
+  const assignments = [{ assignmentId: 'early', classIds: ['a', 'b'], dueWeek: WEEKS[0] }, { assignmentId: 'late', classIds: ['b'], dueWeek: WEEKS[3] }];
+  const completion = { 'a-student-0': { early: COMPLETION_STATE.COMPLETE, late: COMPLETION_STATE.COMPLETE } };
+  const report = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: snapshots, teacher: { ...made, assignments, completion, since: members.classes } });
+  const row = report.teacher.b.students.find((entry) => entry.studentId === 'a-student-0');
+  assert.equal(row.inClassSince, WEEKS[2]);
+  assert.equal(row.earlierWeeksNotShown, true, 'the page says: joined this class in week 3; earlier work is not shown');
+  assert.deepEqual(row.activeWeeks, WEEKS.slice(2), 'weeks 1 and 2 were earned in class a');
+  assert.equal(row.weeksEnrolled, 2);
+  assert.equal(row.assignmentsAssigned, 1, 'only the assignment due since they joined');
+  assert.equal(row.assignmentsComplete, 1);
+  const stayer = report.teacher.b.students.find((entry) => entry.studentId === 'b-student-0');
+  assert.equal(stayer.inClassSince, WEEKS[0]);
+  assert.equal(stayer.earlierWeeksNotShown, false);
+  assert.equal(stayer.assignmentsAssigned, 2);
+  // On a roster now but in no stored week of this class: nothing is shown for them, and the page says so.
+  const newcomer = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: snapshots, teacher: { ...made, memberships: [...made.memberships, { studentId: 'a-student-1', classId: 'b' }], assignments, completion, since: members.classes } })
+    .teacher.b.students.find((entry) => entry.studentId === 'a-student-1');
+  assert.equal(newcomer.inClassSince, null);
+  assert.equal(newcomer.earlierWeeksNotShown, true);
+  assert.equal(newcomer.weeksEnrolled, 0);
+  assert.equal(newcomer.answersRecorded, null, 'their counts are not attributed to this class');
+});

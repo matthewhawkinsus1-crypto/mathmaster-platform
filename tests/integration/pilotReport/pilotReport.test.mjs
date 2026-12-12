@@ -242,8 +242,11 @@ test('the report for a made-up district comes back with the numbers worked out b
   // teachers' versions only, the roster query's 28 records, the assignments query's 5 records (the pilot's six, less
   // the one for another class), and per student one per week, two counts, and the Classroom posts (at least one).
   const syncsOf = { a0: 1, a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1 };
-  const perStudent = Object.keys(input.teacher.students).reduce((sum, id) => sum + WEEKS.length + 2 + (syncsOf[id] || 1), 0);
-  assert.equal(reads, 1 + 3 + WEEKS.length + 28 + 5 + perStudent);
+  // Each student is read from the week they joined their class (decision D10): the joiner from week 3.
+  const weeksOf = (id) => WEEKS.filter((week) => week >= Object.values(input.teacher.since).map((members) => members[id]).find(Boolean)).length;
+  assert.equal(weeksOf('joiner'), 3);
+  const perStudent = Object.keys(input.teacher.students).reduce((sum, id) => sum + weeksOf(id) + 2 + (syncsOf[id] || 1), 0);
+  assert.equal(reads, 1 + 3 + WEEKS.length + 1 + 28 + 5 + perStudent, 'the record, the classes, the stored weeks, the members record, then the teachers\' records');
   // Without the teachers' versions: the class and pilot versions come from the stored weeks alone.
   const countsOnly = await gatherPilotReport({ db, district: CURRENT, pilotId: 'spring-2027', nowMs: NOW, teacherClassIds: [] });
   assert.equal(countsOnly.reads, 1 + 3 + WEEKS.length);
@@ -282,10 +285,11 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   assert.equal(report.pilot.enrolledFirstWeek, 600);
   assert.equal(report.pilot.activeShareByWeek[0], 80);
   assert.equal(report.pilot.completionShare, 67, '400 of 600');
-  // the pilot record + 6 classes + 5 stored weeks + 600 roster records + 6 assignments, then per student: 5 weeks + 2 counts + 1 (no posts).
-  const fixed = 1 + 6 + WEEKS.length + 600 + 6;
+  // the pilot record + 6 classes + 5 stored weeks + the members record + 600 roster records + 6 assignments, then per
+  // student: 5 weeks + 2 counts + 1 (no posts).
+  const fixed = 1 + 6 + WEEKS.length + 1 + 600 + 6;
   assert.equal(reads, fixed + 600 * (WEEKS.length + 3));
-  // With every teacher's version, 10 weeks: 600 x 13 + 622 = 8,422.
+  // With every teacher's version, 10 weeks: 600 x 13 + 623 = 8,423.
   assert.ok((reads - fixed) / 600 <= WEEKS.length + 3, 'per student: one read a week and three more');
 });
 
@@ -428,4 +432,29 @@ test('a skipped week is not counted: its answers, grades changed by hand and ass
   assert.equal(input.teacher.students.a0.grading.gradesChangedByHand, 1);
   assert.equal(input.teacher.students.a0.grading.gradesSentToGradebook, 0);
   assert.deepEqual(input.teacher.assignments.map((entry) => entry.assignmentId), ['kept']);
+});
+
+test('the teacher\'s version shows a student who moved in only from the week they joined the class: their answers and grades before it are not counted there (decision D10)', async () => {
+  await clearDatabase();
+  const writes = [
+    [db.collection('classes').doc('alg-a'), { classId: 'alg-a', name: 'Made-up A', course: 'Algebra I', teacherOfRecord: 'one@example.org' }],
+    [db.collection('classes').doc('alg-b'), { classId: 'alg-b', name: 'Made-up B', course: 'Algebra I', teacherOfRecord: 'two@example.org' }],
+  ];
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`a${i}`, 'alg-a', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`b${i}`, 'alg-b', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  // a0 is changed by hand in week 1, in class A.
+  writes.push([db.collection('grades').doc('a0').collection('gradeOverrideAudits').doc('o1'), { at: new Date(inWeek(WEEKS[0])).toISOString() }]);
+  await writeAll(writes);
+  await writePilotRecord(CURRENT, 'moves', ['alg-a', 'alg-b']);
+  await storeWeeks(CURRENT, 'moves', WEEKS.slice(0, 2));
+  await db.doc('grades/a0').set({ classId: 'alg-b' }, { merge: true });
+  await storeWeeks(CURRENT, 'moves', WEEKS.slice(2));
+  const { report } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'moves', nowMs: NOW });
+  const row = report.teacher['alg-b'].students.find((entry) => entry.studentId === 'a0');
+  assert.equal(row.inClassSince, WEEKS[2]);
+  assert.equal(row.earlierWeeksNotShown, true);
+  assert.deepEqual(row.activeWeeks, WEEKS.slice(2));
+  assert.equal(row.answersRecorded, 3, 'weeks 3 to 5 only: weeks 1 and 2 were answered in class A');
+  assert.equal(row.gradesChangedByHand, 0, 'the change by hand was in class A');
+  assert.ok(!report.teacher['alg-a'].students.some((entry) => entry.studentId === 'a0'), 'not on class A\'s roster now');
 });

@@ -459,14 +459,15 @@ export const buildPilotReport = ({ pilot = {}, classes = [], weekSnapshots = {},
   return { firstWeek, lastWeek, teacher: teacherVersions({ teacher, classes, classKeyOf, weeks, firstWeek }), class: keyedClassVersions, pilot: pilotVersion };
 };
 
-/** The teacher's version: their own students by name, exact, from their own records; no pilot or other class's figure. */
+/**
+ * The teacher's version: their own students by name, exact, from their own records; no pilot or other class's
+ * figure. A student is shown only from the week they joined THIS class (decision D10): the rolling members record
+ * (`teacher.since`, { classId: { studentId: week } }) says since when. A student on the roster now but in no stored
+ * week of this class is shown with nothing, and each row says whether earlier weeks are not shown.
+ */
 const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => {
   if (!teacher) return {};
   const students = teacher.students || {};
-  const startWeekOf = (studentId) => {
-    const joined = text(students[studentId]?.recordCreatedWeek);
-    return joined && joined > firstWeek ? joined : firstWeek;
-  };
   const stateOf = (studentId, assignmentId) => teacher.completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
   // The classes whose records were read for this version (the gatherer says which); all, if it does not say.
   const wanted = teacher.classIds ? new Set(teacher.classIds.map(text)) : null;
@@ -475,7 +476,12 @@ const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => 
     const classId = text(entry.classId);
     if (wanted && !wanted.has(classId)) return;
     const members = sortedUnique((teacher.memberships || []).filter((m) => text(m.classId) === classId && students[text(m.studentId)]).map((m) => m.studentId));
-    const classAssignments = (teacher.assignments || []).filter((assignment) => (assignment.classIds || []).map(text).includes(classId)).map((assignment) => text(assignment.assignmentId));
+    const sinceOf = (studentId) => {
+      if (!teacher.since) return firstWeek;
+      const week = text(teacher.since?.[classId]?.[studentId]);
+      return week || null;
+    };
+    const classAssignments = (teacher.assignments || []).filter((assignment) => (assignment.classIds || []).map(text).includes(classId));
     versions[classId] = {
       classId,
       classKey: classKeyOf.get(classId),
@@ -483,18 +489,25 @@ const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => 
       course: text(entry.course) || null,
       weeks,
       students: members.map((studentId) => {
-        const enrolled = weeks.filter((week) => week >= startWeekOf(studentId));
+        const since = sinceOf(studentId);
+        const created = text(students[studentId]?.recordCreatedWeek);
+        const start = since && created > since ? created : since;
+        const enrolled = start ? weeks.filter((week) => week >= start) : [];
         const activeWeeks = enrolled.filter((week) => (students[studentId]?.activeWeeks || []).includes(week));
+        const due = classAssignments.filter((assignment) => start && (!assignment.dueWeek || text(assignment.dueWeek) >= start)).map((assignment) => text(assignment.assignmentId));
         return {
           studentId,
           name: text(students[studentId]?.name) || null,
+          inClassSince: since,
+          earlierWeeksNotShown: !since || since > firstWeek,
           countedFrom: enrolled[0] || null,
           weeksEnrolled: enrolled.length,
           weeksActive: activeWeeks.length,
           activeWeeks,
-          assignmentsComplete: classAssignments.filter((assignmentId) => stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE).length,
-          assignmentsAssigned: classAssignments.length,
-          ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, Number(students[studentId]?.grading?.[field]) || 0])),
+          assignmentsComplete: due.filter((assignmentId) => stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE).length,
+          assignmentsAssigned: due.length,
+          // Counted by the gatherer from the week they joined this class; not attributed when there is none.
+          ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, since ? Number(students[studentId]?.grading?.[field]) || 0 : null])),
         };
       }),
     };
