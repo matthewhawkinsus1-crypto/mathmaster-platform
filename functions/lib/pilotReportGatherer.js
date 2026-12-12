@@ -7,9 +7,10 @@
  *
  *   gatherPilotWeek({ db, district, pilotId, week, nowMs })     ->  { input, reads }
  *     one ended week, read to be counted and stored (pilotSnapshotStore.writeWeekSnapshot)
- *   gatherPilotReport({ db, district, pilotId, nowMs, teacherClassIds })  ->  { report, input, reads }
+ *   gatherPilotReport({ db, district, pilotId, nowMs, audience, teacherClassIds })  ->  { report, reads }
  *     the report: the class and pilot versions from the stored weeks ONLY (decision D7: nothing is
- *     reconstructed; no stored week, no report), and the teachers' versions from live records
+ *     reconstructed; no stored week, no report), and the teachers' versions from live records. With no
+ *     audience decided by the server, the whole-pilot version alone (audit, fifth pass, F5)
  *
  * Reads only records MathMaster already keeps, by the pilot's classes, and
  * writes nothing. The pilot's record, each class once, and either each stored
@@ -279,13 +280,11 @@ async function gatherPilotWeek({ db, district = null, pilotId = null, week = nul
 }
 
 /**
- * THE REPORT. `district`: whose report (the request's district). `pilotId`: the pilot, whose record
- * (districts/{district}/pilots/{pilotId}, the server's) gives its classes, weeks, target and time zone. `nowMs`:
- * the report's date. The class and pilot versions are read ONLY from the stored weeks (D7); none stored yet, it
- * refuses. `teacherClassIds`: the classes whose teacher's version (by name, from live records) is made; all the
- * pilot's classes unless said, none for [].
+ * THE REPORT'S RECORDS, as read: the stored weeks, and the teachers' records of `teacherClassIds` (none unless
+ * named). INTERNAL: it holds every class's counts and, for the classes named, students by name. Only
+ * gatherPilotReport and the tests call it; it is never handed to a caller.
  */
-async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), teacherClassIds = null, pilot: callerPilot } = {}) {
+async function readPilotReportInput({ db, district = null, pilotId = null, nowMs = Date.now(), teacherClassIds = [], pilot: callerPilot } = {}) {
   const meter = readMeter();
   const { pilot, classes } = await readPilot({ db, district, pilotId, callerPilot, meter });
   const { report: calc } = await shared();
@@ -300,7 +299,7 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   const weeks = ended.filter((week) => weekSnapshots[week]);
   if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No stored week yet: the report is made only from weeks counted when they ended.");
   const pilotClassIds = classes.map((entry) => entry.classId);
-  const teacherFor = teacherClassIds === null ? pilotClassIds : [...new Set(teacherClassIds.map(text))].filter((classId) => pilotClassIds.includes(classId));
+  const teacherFor = [...new Set((Array.isArray(teacherClassIds) ? teacherClassIds : []).map(text))].filter((classId) => pilotClassIds.includes(classId));
   let teacher = null;
   if (teacherFor.length) {
     // Since when each student has been in each class: the rolling members record (decision D10).
@@ -315,7 +314,35 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     weekSnapshots,
     teacher,
   };
-  return { report: calc.buildPilotReport(input), input, reads: meter.reads };
+  return { input, reads: meter.reads };
 }
 
-module.exports = { gatherPilotReport, gatherPilotWeek, PilotReportRefusal, PARALLEL_STUDENTS };
+/**
+ * THE REPORT. `district`: whose report (the request's district). `pilotId`: the pilot, whose record
+ * (districts/{district}/pilots/{pilotId}, the server's) gives its classes, weeks, target and time zone. `nowMs`:
+ * the report's date. The class and pilot versions are read ONLY from the stored weeks (D7); none stored yet, it
+ * refuses.
+ *
+ * THE SAFE THING IS THE DEFAULT (audit, fifth pass, F5). `audience` is the SERVER's decision, never the request's:
+ *   none                                       the whole-pilot version alone: no class, no name
+ *   { role: 'teacher', ownClassIds }           that teacher's own classes, by name, and nothing else
+ *   { role: 'districtAdministrator' }          the class and pilot versions, and the teacher's version of
+ *                                              `teacherClassIds` (none unless named)
+ * A role that is not exactly one of these is refused (N12). The callable decides the role from the verified token
+ * and the teacher's classes from the class records (design, section 16).
+ */
+async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), audience = null, teacherClassIds = [], pilot } = {}) {
+  const { report: calc } = await shared();
+  if (audience !== null && !calc.isPilotReportRole(audience?.role)) {
+    throw new PilotReportRefusal("permission-denied", "This caller may not have the pilot report.");
+  }
+  const role = audience?.role || null;
+  const ownClassIds = role === "teacher" ? (Array.isArray(audience.ownClassIds) ? audience.ownClassIds : []) : [];
+  const namesFor = role === "teacher" ? ownClassIds : role === "districtAdministrator" ? teacherClassIds : [];
+  const { input, reads } = await readPilotReportInput({ db, district, pilotId, nowMs, teacherClassIds: namesFor, pilot });
+  const full = calc.buildPilotReport(input);
+  const report = role ? calc.reportFor(full, { role, ownClassIds }) : calc.pilotOnly(full);
+  return { report, reads };
+}
+
+module.exports = { gatherPilotReport, gatherPilotWeek, readPilotReportInput, PilotReportRefusal, PARALLEL_STUDENTS };

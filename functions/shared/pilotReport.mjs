@@ -536,20 +536,28 @@ const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => 
   return versions;
 };
 
-// --- Who may ask for which version (audit, fourth pass, F5: the design as it is) ----------------------------
+// --- Who may ask for which version (audit, fourth and fifth passes, F5) -----------------------------------
 //
 // A teacher gets only their own classes' version, their students by name. The class-by-class versions and the
 // whole pilot stay with the district's administrators. Widening who sees what is the owner's call.
+//
+// The role is the SERVER's decision, from the caller's verified token, and is matched exactly: a role that is not
+// exactly one of these names (" teacher", "TEACHER", an inherited name such as "toString") is refused (N12). A
+// teacher's classes come from the class records, never from the request (design, section 16).
 
 export const PILOT_REPORT_AUDIENCES = Object.freeze({
   teacher: Object.freeze(['teacher']),
   districtAdministrator: Object.freeze(['teacher', 'class', 'pilot']),
 });
 
+/** Whether `role` is exactly one of PILOT_REPORT_AUDIENCES' names. */
+export const isPilotReportRole = (role) => typeof role === 'string' && Object.hasOwn(PILOT_REPORT_AUDIENCES, role);
+
 /** The part of a report one caller may have. `ownClassIds`: the classes a teacher teaches. Any other role is refused. */
 export const reportFor = (report, { role, ownClassIds = [] } = {}) => {
-  if (!Object.hasOwn(PILOT_REPORT_AUDIENCES, text(role))) throw new Error(`A ${text(role) || 'caller without a role'} may not have the pilot report.`);
+  if (!isPilotReportRole(role)) throw new Error(`A ${typeof role === 'string' && role.trim() ? JSON.stringify(role) : 'caller without a role'} may not have the pilot report.`);
   if (role === 'districtAdministrator') return report;
+  if (!Array.isArray(ownClassIds)) throw new Error('A teacher\'s classes are a list of class ids.');
   const own = new Set(ownClassIds.map(text));
   const teacher = Object.fromEntries(Object.entries(report.teacher || {}).filter(([classId]) => own.has(classId))
     .map(([classId, version]) => {
@@ -559,3 +567,6 @@ export const reportFor = (report, { role, ownClassIds = [] } = {}) => {
     }));
   return { firstWeek: report.firstWeek, lastWeek: report.lastWeek, teacher };
 };
+
+/** The whole-pilot version alone: what a caller with no role decided by the server gets (no class, no name). */
+export const pilotOnly = (report) => ({ firstWeek: report.firstWeek, lastWeek: report.lastWeek, pilot: report.pilot });

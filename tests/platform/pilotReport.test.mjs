@@ -793,3 +793,11 @@ test('a stored pilot week keeps the students in small classes as the count print
   const report = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, classes: all.classes, weekSnapshots: stopped });
   assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 15, 'printed as stored');
 });
+
+test('a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited name or a non-string is refused, never given a version (audit, fifth pass, N12)', async () => {
+  const { reportFor } = await import('../../functions/shared/pilotReport.mjs');
+  const report = reportOf(merge(makeClass('class-a', 12), makeClass('class-b', 14)));
+  const near = [' teacher', 'teacher ', 'TEACHER', ' districtAdministrator', 'districtAdministrator\n', 'toString', '__proto__', 'constructor', { toString: () => 'districtAdministrator' }, ['teacher'], null];
+  for (const role of near) assert.throws(() => reportFor(report, { role, ownClassIds: ['class-a'] }), /may not/, JSON.stringify(String(role)));
+  assert.throws(() => reportFor(report, { role: 'teacher', ownClassIds: 'class-a' }), /classes/, 'a teacher\'s classes are a list');
+});
