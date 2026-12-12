@@ -16,6 +16,7 @@
 // The words on those screens that are the district's (what it calls its
 // gradebook, a term, the pass mark) come from its profile.
 
+import { LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -117,7 +118,8 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
   // The new view reads the first-load copy of the switches. A switch that only
   // a later-loaded screen asks about is not in the copy (it is read through
   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
-  const laterOnly = ['aiAssist'];
+  const laterOnly = Object.keys(LATER_DISTRICT_SWITCHES);
+  assert.ok(laterOnly.includes('aiAssist') && laterOnly.includes('pilotReport'));
   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
