@@ -24,7 +24,8 @@ const { FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore")
 const { districtStampFor } = require("./districtStamp");
 
 const CLASSROOM_PUSH_QUEUE = "classroomPushQueue";
-const CLASSROOM_PUSH_DRAIN_LEASE = "classroomPushQueueState/drain";
+const CLASSROOM_PUSH_QUEUE_STATE = "classroomPushQueueState";
+const CLASSROOM_PUSH_DRAIN_LEASE_ID = "drain";
 
 // Google: 600 requests a minute per teacher, 3,000 per project.
 const TEACHER_REQUESTS_PER_DRAIN = 400;
@@ -219,15 +220,15 @@ function releaseSignalFor(entry, releasedAt) {
  * would otherwise hold the lease when the next district's pass asks. The
  * current district keeps today's id.
  */
-async function drainLeasePath(walkDistrict) {
-  if (!walkDistrict) return CLASSROOM_PUSH_DRAIN_LEASE;
+async function drainLeaseId(walkDistrict) {
+  if (!walkDistrict) return CLASSROOM_PUSH_DRAIN_LEASE_ID;
   const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
-  return walkDistrict === resolveDistrictProfile().id ? CLASSROOM_PUSH_DRAIN_LEASE : `${CLASSROOM_PUSH_DRAIN_LEASE}-${walkDistrict}`;
+  return walkDistrict === resolveDistrictProfile().id ? CLASSROOM_PUSH_DRAIN_LEASE_ID : `${CLASSROOM_PUSH_DRAIN_LEASE_ID}-${walkDistrict}`;
 }
 
 // Scheduler runs can overlap if one is slow; the second one then does nothing.
 async function acquireDrainLease(db, nowMs, leaseMs = 55_000, walkDistrict = null) {
-  const ref = db.doc(await drainLeasePath(walkDistrict));
+  const ref = db.collection(CLASSROOM_PUSH_QUEUE_STATE).doc(await drainLeaseId(walkDistrict));
   const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
