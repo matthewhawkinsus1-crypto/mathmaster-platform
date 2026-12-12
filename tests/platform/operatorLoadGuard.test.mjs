@@ -175,6 +175,10 @@ test('a child process is guarded through NODE_OPTIONS; a worker thread is refuse
     fs.writeFileSync(path.join(root, 'tests/loadsTheSdk.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('TEST LOADED');\n");
     const runsATest = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../tests/loadsTheSdk.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
     assert.match(runIn(root, runsATest).out, /TEST LOADED/);
+    // ...nor what that test starts in turn (a test's own node -e child, as tests of the functions entry do).
+    fs.writeFileSync(path.join(root, 'tests/startsAChild.mjs'), "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['-e', \"require('firebase-admin'); console.log('TEST CHILD LOADED')\"], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n");
+    const runsATestWithAChild = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../tests/startsAChild.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
+    assert.match(runIn(root, runsATestWithAChild).out, /TEST CHILD LOADED/);
     // Anything else it runs is: a file elsewhere in the repository, say.
     fs.writeFileSync(path.join(root, 'functions/lib/runMe.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('google-auth-library');\nconsole.log('ELSEWHERE LOADED');\n");
     const runsElsewhere = runIn(root, "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../functions/lib/runMe.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n");

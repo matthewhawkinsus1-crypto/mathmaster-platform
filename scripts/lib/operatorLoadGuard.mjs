@@ -203,3 +203,8 @@ const main = entryOf();
 const mainIsAScript = main.startsWith('scripts/');
 const mainIsATest = main.startsWith('tests/');
 if (mainIsAScript || (process.env[INHERITED] && !mainIsATest)) installOperatorLoadGuard();
+else if (process.env[INHERITED] && mainIsATest) {
+  // A test does not pass on a guard it did not install: what it starts is part of the test.
+  process.env.NODE_OPTIONS = (process.env.NODE_OPTIONS ?? '').split(/\s+/).filter((option) => option !== `--import=${GUARD_URL}`).join(' ');
+  delete process.env[INHERITED];
+}
