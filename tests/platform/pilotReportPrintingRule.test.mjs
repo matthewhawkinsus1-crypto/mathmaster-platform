@@ -1,13 +1,23 @@
-// THE ONE PRINTING RULE OF THE PILOT REPORT (the lead's decision D1, 2026-12-12, after the audit's second pass):
-// in the class and pilot versions, which a district sees and exports, every printed count is rounded to the
-// nearest 5, every share is a whole percent computed from rounded counts, and a figure about fewer than 10
-// students prints nothing. Then no arithmetic over printed figures, across versions, weeks and two exports, pins
-// a group of 1 to 9 students' count more tightly than plus or minus 2: each printed count carries at least that.
+// THE PILOT REPORT'S PRINTING RULE AND FROZEN WEEKS, HELD OVER GENERATED WORLDS (the lead's decisions D1, D2, D7,
+// D8, D9 and D11, 2026-12-12; functions/shared/pilotReport.mjs).
 //
-// A property test over generated worlds (a fixed seed, so it is the same run every time): two to four classes of
-// 1 to 30 students, activity, joiners, assignments and grading counts drawn at random; each world exported twice,
-// before and after one student leaves, moves to another class, or is deleted. The groups behind each figure are
-// worked out here from the world, not from the calculation. Mutation-checked by breaking the rounding.
+// Each world: two to four classes of 1 to 30 students; accounts made in different weeks; activity, grading counts
+// and completion drawn at random; assignments due in chosen weeks, one of them shared by two classes; and, after
+// week 2, one student who leaves, moves to another class, or is deleted. Each week is counted as the weekly job
+// counts it (buildWeekSnapshot, each from the one before) from the world as it stands that week, and the report is
+// made from the stored weeks only.
+//
+// The figures are then worked out AGAIN HERE, from the world, by the rules as the decisions state them (an oracle
+// that shares no code with the calculation): which weeks a class prints (10 or more enrolled, and never again once a
+// class that printed drops under 10), the rounding to 5, every share from rounded counts, weeks at target from the
+// printed shares, "fewer than 10" for counts of students, the pilot over the classes that print each week, sums over
+// printed weeks only. Every figure of every class and pilot version must equal the oracle's.
+//
+// And D7: an export made after week 2 and one made after week 4 (the change between them) agree on every figure of
+// weeks 1 and 2, byte for byte.
+//
+// Several seeds. Mutation-checked against the audit's list; which test catches which mutation is in
+// docs/handoffs/lanes/pilot-report.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -15,102 +25,234 @@ import {
   COMPLETION_STATE, FEWER_THAN_TEN, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, buildWeekSnapshots, pilotWeeks,
 } from '../../functions/shared/pilotReport.mjs';
 
-const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
-const COUNT_FIELDS = ['enrolledFirstWeek', 'enrolledLastWeek', 'leftDuringPilot', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand', 'studentsInSmallClassesNotIncluded'];
-const SHARE_FIELDS = ['completionShare', 'completionMedianByAssignment'];
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-08' }); // five weeks
+const FIELDS = ['answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'];
+const TEN = 10; // the rule's 10, written here, not imported: a change to it must change this test
+const TARGET_PERCENT = 80;
 
-/** A small linear congruential generator: the same worlds every run. */
+/** A small linear congruential generator: the same worlds every run of a seed. */
 const generator = (seed) => {
   let state = seed;
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
 };
+const pick = (random, list) => list[Math.floor(random() * list.length)];
 
 const makeWorld = (random) => {
   const classCount = 2 + Math.floor(random() * 3);
   const classes = [];
-  const memberships = [];
   const students = {};
-  const completion = {};
-  const assignments = [];
+  const homeOf = {};
+  const alsoIn = {};
   for (let c = 0; c < classCount; c += 1) {
     const classId = `class-${String.fromCharCode(97 + c)}`;
     classes.push({ classId, course: 'Algebra I', teachers: [`t${c}@example.org`] });
-    assignments.push({ assignmentId: `lesson-${c}`, classIds: [classId] });
     const size = 1 + Math.floor(random() * 30);
     for (let i = 0; i < size; i += 1) {
       const studentId = `${classId}-s${i}`;
-      const joins = random() < 0.15 ? WEEKS[1 + Math.floor(random() * 3)] : '2026-12-07';
+      homeOf[studentId] = classId;
+      // About one student in twelve is also in another class (today's rosters cannot say so; memberships will).
+      if (classCount > 1 && random() < 0.08) alsoIn[studentId] = `class-${String.fromCharCode(97 + ((c + 1) % classCount))}`;
       students[studentId] = {
-        recordCreatedWeek: joins,
-        activeWeeks: WEEKS.filter((week) => week >= joins && random() < 0.7),
-        grading: { answersRecorded: Math.floor(random() * 40), gradesSentToGradebook: Math.floor(random() * 4), gradesChangedByHand: Math.floor(random() * 2) },
+        createdWeek: random() < 0.2 ? pick(random, WEEKS.slice(1)) : null,
+        activeWeeks: WEEKS.filter(() => random() < 0.7),
+        gradingByWeek: Object.fromEntries(WEEKS.map((week) => [week, {
+          answersRecorded: Math.floor(random() * 12), gradesSentToGradebook: random() < 0.3 ? 1 : 0, gradesChangedByHand: random() < 0.1 ? 1 : 0,
+        }])),
       };
-      memberships.push({ studentId, classId });
-      completion[studentId] = { [`lesson-${c}`]: random() < 0.6 ? COMPLETION_STATE.COMPLETE : COMPLETION_STATE.IN_PROGRESS };
     }
   }
-  return { classes, memberships, students, completion, assignments };
+  const assignments = classes.map((entry, c) => ({ assignmentId: `lesson-${c}`, classIds: [entry.classId], dueWeek: pick(random, WEEKS) }));
+  assignments.push({ assignmentId: 'shared', classIds: classes.slice(0, 2).map((entry) => entry.classId), dueWeek: pick(random, WEEKS) });
+  const completion = Object.fromEntries(Object.keys(students).map((id) => [id, Object.fromEntries(assignments.map((a) => [a.assignmentId, random() < 0.6 ? COMPLETION_STATE.COMPLETE : COMPLETION_STATE.IN_PROGRESS]))]));
+  // After week 2, one student leaves, moves to another class, or is deleted.
+  const victim = pick(random, Object.keys(students));
+  const kind = pick(random, ['leaves', 'moves', 'deleted']);
+  const elsewhere = classes.find((entry) => entry.classId !== homeOf[victim])?.classId;
+  return { classes, students, homeOf, alsoIn, assignments, completion, change: { victim, kind, elsewhere, after: WEEKS[1] } };
 };
 
-/** The same world after one student leaves, moves to another class, or is deleted. */
-const afterOneChange = (world, random) => {
-  const victim = world.memberships[Math.floor(random() * world.memberships.length)];
-  const kind = ['leaves', 'moves', 'deleted'][Math.floor(random() * 3)];
-  const others = world.classes.filter((entry) => entry.classId !== victim.classId);
-  const memberships = world.memberships.filter((m) => m.studentId !== victim.studentId);
-  if (kind === 'moves' && others.length) memberships.push({ studentId: victim.studentId, classId: others[0].classId });
-  const students = { ...world.students };
-  if (kind === 'deleted') delete students[victim.studentId];
-  return { ...world, memberships, students };
+/** Who is on each class's roster when `week` is counted. */
+const rosterAt = (world, week) => {
+  const roster = new Map(world.classes.map((entry) => [entry.classId, new Set()]));
+  Object.keys(world.students).forEach((id) => {
+    const created = world.students[id].createdWeek;
+    if (created && created > week) return;
+    let classId = world.homeOf[id];
+    if (id === world.change.victim && week > world.change.after) {
+      if (world.change.kind !== 'moves' || !world.change.elsewhere) return;
+      classId = world.change.elsewhere;
+    }
+    roster.get(classId).add(id);
+    if (world.alsoIn?.[id] && roster.has(world.alsoIn[id])) roster.get(world.alsoIn[id]).add(id);
+  });
+  return roster;
 };
 
-/** The report as the real path makes it: each week counted from the world as it stands, the report from the counts. */
-const reportOf = (world) => {
-  const { snapshots } = buildWeekSnapshots(WEEKS, (week) => ({
-    ...world,
-    memberships: world.memberships.filter((m) => !world.students[m.studentId]?.recordCreatedWeek || world.students[m.studentId].recordCreatedWeek <= week),
-    students: Object.fromEntries(Object.entries(world.students).map(([id, student]) => [id, { activeWeeks: student.activeWeeks, grading: week === WEEKS[0] ? student.grading : {} }])),
-    assignments: week === WEEKS[WEEKS.length - 1] ? world.assignments : [],
+/** The week's input, as the gatherer reads it from the world as it stands. */
+const weekInput = (world) => (week) => {
+  const roster = rosterAt(world, week);
+  return {
+    classes: world.classes,
+    memberships: [...roster.entries()].flatMap(([classId, ids]) => [...ids].map((studentId) => ({ studentId, classId }))),
+    students: Object.fromEntries(Object.entries(world.students).map(([id, student]) => [id, { activeWeeks: student.activeWeeks, grading: student.gradingByWeek[week] }])),
+    assignments: world.assignments.filter((assignment) => assignment.dueWeek === week),
+    completion: world.completion,
+  };
+};
+
+const reportAfter = (world, weeks) => {
+  const { snapshots } = buildWeekSnapshots(weeks, weekInput(world));
+  return buildPilotReport({ pilot: { weeks: WEEKS }, classes: world.classes, weekSnapshots: snapshots });
+};
+
+// --- The oracle: the rules as the decisions state them ----------------------------------------
+
+const r5 = (count) => 5 * Math.round(count / 5);
+const shareOf = (numerator, denominator) => (r5(denominator) > 0 ? Math.round((100 * r5(numerator)) / r5(denominator)) : HIDDEN_SHARE);
+const studentCount = (count) => (count < TEN ? FEWER_THAN_TEN : r5(count));
+const medianOf = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+/** One group's figures from its weekly sets: [{ ids, previous, prints, due: [{ assignmentId, ids }] }]. */
+const figuresOf = (world, weeks, groupWeeks) => {
+  const printed = groupWeeks.filter((entry) => entry.prints);
+  const enrolledByWeek = groupWeeks.map((entry) => (entry.prints ? r5(entry.ids.size) : HIDDEN_COUNT));
+  const activeShareByWeek = groupWeeks.map((entry, index) => (entry.prints
+    ? shareOf([...entry.ids].filter((id) => world.students[id].activeWeeks.includes(weeks[index])).length, entry.ids.size) : HIDDEN_SHARE));
+  const sumOver = (count) => printed.reduce((sum, entry) => sum + count(entry), 0);
+  const byAssignment = new Map();
+  printed.forEach((entry) => entry.due.forEach(({ assignmentId, ids }) => {
+    const sum = byAssignment.get(assignmentId) || { assigned: 0, complete: 0 };
+    byAssignment.set(assignmentId, { assigned: sum.assigned + ids.length, complete: sum.complete + ids.filter((id) => world.completion[id][assignmentId] === COMPLETION_STATE.COMPLETE).length });
   }));
-  return buildPilotReport({ pilot: { weeks: WEEKS }, classes: world.classes, weekSnapshots: snapshots, teacher: world });
+  const anyDue = groupWeeks.some((entry) => entry.due.length);
+  const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
+  const shares = [...byAssignment.values()].map((entry) => (entry.assigned >= TEN ? shareOf(entry.complete, entry.assigned) : HIDDEN_SHARE));
+  return {
+    enrolledByWeek,
+    activeShareByWeek,
+    enrolledFirstWeek: enrolledByWeek[0],
+    enrolledLastWeek: enrolledByWeek[enrolledByWeek.length - 1],
+    weeksAtOrAboveTarget: activeShareByWeek.filter((value) => typeof value === 'number' && value >= TARGET_PERCENT).length,
+    weeksNotShown: groupWeeks.filter((entry) => !entry.prints).length,
+    leftDuringPilot: printed.length ? studentCount(sumOver((entry) => [...entry.previous].filter((id) => !entry.ids.has(id)).length)) : HIDDEN_COUNT,
+    assignmentsCounted: byAssignment.size,
+    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : HIDDEN_SHARE),
+    completionMedianByAssignment: !anyDue ? null : !shares.length ? HIDDEN_SHARE : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : HIDDEN_SHARE),
+    ...Object.fromEntries(FIELDS.map((field) => [field, printed.length
+      ? r5(sumOver((entry) => [...entry.ids].reduce((sum, id) => sum + (world.students[id].gradingByWeek[weeks[groupWeeks.indexOf(entry)]][field] || 0), 0)))
+      : HIDDEN_COUNT])),
+  };
 };
 
-const printedCount = (value) => value !== HIDDEN_COUNT && value !== FEWER_THAN_TEN && value !== null && value !== undefined;
+const oracle = (world, weeks) => {
+  const rosters = weeks.map((week) => rosterAt(world, week));
+  const classIds = world.classes.map((entry) => entry.classId);
+  // Which weeks each class prints: 10 or more, and never again once a class that printed drops under 10.
+  const prints = new Map(classIds.map((classId) => {
+    let printedBefore = false;
+    let stopped = false;
+    return [classId, rosters.map((roster) => {
+      const n = roster.get(classId).size;
+      if (printedBefore && n < TEN) stopped = true;
+      const value = !stopped && n >= TEN;
+      if (value) printedBefore = true;
+      return value;
+    })];
+  }));
+  const dueIn = (week, ids, classes) => world.assignments.filter((a) => a.dueWeek === week && a.classIds.some((c) => classes.includes(c)))
+    .map((a) => ({ assignmentId: a.assignmentId, ids: [...new Set(a.classIds.filter((c) => classes.includes(c)).flatMap((c) => [...rosters[weeks.indexOf(week)].get(c)]))] }))
+    .filter((entry) => entry.ids.length && ids.size);
+  const classFigures = Object.fromEntries(classIds.map((classId) => [classId, figuresOf(world, weeks, weeks.map((week, index) => ({
+    ids: rosters[index].get(classId),
+    previous: index ? rosters[index - 1].get(classId) : new Set(),
+    prints: prints.get(classId)[index],
+    due: dueIn(week, rosters[index].get(classId), [classId]),
+  })))]));
+  const includedAt = (index) => classIds.filter((classId) => prints.get(classId)[index]);
+  const unionOf = (index, classes) => new Set(classes.flatMap((classId) => [...rosters[index].get(classId)]));
+  const pilotFigures = figuresOf(world, weeks, weeks.map((week, index) => {
+    const ids = unionOf(index, includedAt(index));
+    return {
+      ids,
+      previous: index ? unionOf(index - 1, includedAt(index - 1)) : new Set(),
+      prints: ids.size >= TEN,
+      due: dueIn(week, ids, includedAt(index)),
+    };
+  }));
+  const last = weeks.length - 1;
+  const inPilot = unionOf(last, includedAt(last));
+  const leftOut = new Set(classIds.filter((classId) => !includedAt(last).includes(classId)).flatMap((classId) => [...rosters[last].get(classId)]).filter((id) => !inPilot.has(id)));
+  return { classFigures, pilotFigures, studentsInSmallClassesNotIncluded: studentCount(leftOut.size), classesCount: includedAt(last).length };
+};
 
-const checkExport = (report, world, label) => {
-  const versions = [...Object.entries(report.class).map(([key, version]) => [`class ${key}`, version]), ['pilot', report.pilot]];
-  for (const [name, version] of versions) {
-    for (const field of COUNT_FIELDS) {
-      if (!(field in version) || !printedCount(version[field])) continue;
-      assert.equal(version[field] % 5, 0, `${label}, ${name}: ${field} printed ${version[field]}, not rounded to 5`);
-    }
-    for (const [index, value] of (version.enrolledByWeek || []).entries()) {
-      if (printedCount(value)) assert.equal(value % 5, 0, `${label}, ${name}: week ${index + 1} enrolled ${value}, not rounded to 5`);
-    }
-    for (const value of [...(version.activeShareByWeek || []), ...SHARE_FIELDS.map((field) => version[field])]) {
-      if (value === HIDDEN_SHARE || value === null || value === undefined) continue;
-      assert.ok(Number.isInteger(value) && value >= 0 && value <= 100, `${label}, ${name}: a share printed as ${value}, not a whole percent`);
+const keyOf = (world, classId) => `class-${[...world.classes.map((entry) => entry.classId)].sort().indexOf(classId) + 1}`;
+
+const checkAgainstOracle = (world, weeks, report, label) => {
+  const expected = oracle(world, weeks);
+  for (const { classId } of world.classes) {
+    const version = report.class[keyOf(world, classId)];
+    for (const [field, value] of Object.entries(expected.classFigures[classId])) {
+      assert.deepEqual(version[field], value, `${label}, ${classId}: ${field}`);
     }
   }
-  // A class version is about its roster now (and, week by week, that week's set): fewer than 10 prints nothing.
-  const teacherOf = (key) => Object.values(report.teacher).find((entry) => entry.classKey === key);
-  for (const [key, version] of Object.entries(report.class)) {
-    const roster = world.memberships.filter((m) => m.classId === teacherOf(key).classId && world.students[m.studentId]).length;
-    if (roster > 0 && roster < 10) { // the rule's 10, written here, not imported: a change to it must change this test
-      for (const field of COUNT_FIELDS.filter((name) => name in version)) assert.ok(!printedCount(version[field]), `${label}, class of ${roster}: ${field} printed`);
-      version.activeShareByWeek.forEach((value) => assert.equal(value, HIDDEN_SHARE, `${label}, class of ${roster}: a weekly share printed`));
-    }
+  for (const [field, value] of Object.entries(expected.pilotFigures)) assert.deepEqual(report.pilot[field], value, `${label}, the pilot: ${field}`);
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, expected.studentsInSmallClassesNotIncluded, `${label}, the pilot: studentsInSmallClassesNotIncluded`);
+  assert.equal(report.pilot.classesCount, expected.classesCount, `${label}, the pilot: classesCount`);
+  // Every printed count a multiple of 5, every share a whole percent of 0 to 100.
+  for (const version of [...Object.values(report.class), report.pilot]) {
+    version.enrolledByWeek.forEach((value) => assert.ok(value === HIDDEN_COUNT || value % 5 === 0, `${label}: enrolled ${value}`));
+    version.activeShareByWeek.forEach((value) => assert.ok(value === HIDDEN_SHARE || (Number.isInteger(value) && value >= 0 && value <= 100), `${label}: share ${value}`));
   }
 };
 
-test('every printed count is rounded to 5, every share a whole percent, and nothing about 1 to 9 students prints: 200 worlds, two exports each', () => {
-  const random = generator(20261212);
-  for (let w = 0; w < 200; w += 1) {
-    const world = makeWorld(random);
-    const before = reportOf(world);
-    const changed = afterOneChange(world, random);
-    const after = reportOf(changed);
-    checkExport(before, world, `world ${w}, first export`);
-    checkExport(after, changed, `world ${w}, second export`);
+const SEEDS = [20261212, 7, 424242, 99991];
+
+test('every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)', () => {
+  for (const seed of SEEDS) {
+    const random = generator(seed);
+    for (let w = 0; w < 120; w += 1) {
+      const world = makeWorld(random);
+      checkAgainstOracle(world, WEEKS, reportAfter(world, WEEKS), `seed ${seed}, world ${w}`);
+    }
+  }
+});
+
+test('a small class is in no pilot figure: the pilot of a world equals the pilot of the same world without its classes that never print (D2)', () => {
+  let compared = 0;
+  for (const seed of SEEDS) {
+    const random = generator(seed);
+    for (let w = 0; w < 150; w += 1) {
+      const world = makeWorld(random);
+      const never = world.classes.filter(({ classId }) => WEEKS.every((week) => rosterAt(world, week).get(classId).size < TEN)).map((entry) => entry.classId);
+      if (!never.length || never.length === world.classes.length) continue;
+      if (never.includes(world.homeOf[world.change.victim]) || never.includes(world.change.elsewhere)) continue;
+      if (Object.entries(world.alsoIn).some(([id, classId]) => never.includes(classId) || never.includes(world.homeOf[id]))) continue;
+      const students = Object.fromEntries(Object.entries(world.students).filter(([id]) => !never.includes(world.homeOf[id])));
+      const without = { ...world, students, classes: world.classes.filter((entry) => !never.includes(entry.classId)), assignments: world.assignments.map((a) => ({ ...a, classIds: a.classIds.filter((c) => !never.includes(c)) })).filter((a) => a.classIds.length) };
+      const pilotOf = (report) => { const { studentsInSmallClassesNotIncluded: _left, teachersCount: _t, ...rest } = report.pilot; return rest; };
+      assert.deepEqual(pilotOf(reportAfter(world, WEEKS)), pilotOf(reportAfter(without, WEEKS)), `seed ${seed}, world ${w}`);
+      compared += 1;
+    }
+  }
+  assert.ok(compared >= 20, `only ${compared} worlds had a small class to leave out`);
+});
+
+test('two exports either side of a leave, a move or a deletion: every figure of a week in both is byte-identical (D7)', () => {
+  for (const seed of SEEDS) {
+    const random = generator(seed);
+    for (let w = 0; w < 120; w += 1) {
+      const world = makeWorld(random);
+      const early = reportAfter(world, WEEKS.slice(0, 2));
+      const late = reportAfter(world, WEEKS);
+      const firstTwo = (version) => JSON.stringify([version.enrolledByWeek.slice(0, 2), version.activeShareByWeek.slice(0, 2)]);
+      for (const [key, version] of Object.entries(early.class)) {
+        assert.equal(firstTwo(late.class[key]), firstTwo(version), `seed ${seed}, world ${w}, ${key}`);
+      }
+      assert.equal(firstTwo(late.pilot), firstTwo(early.pilot), `seed ${seed}, world ${w}, the pilot`);
+    }
   }
 });

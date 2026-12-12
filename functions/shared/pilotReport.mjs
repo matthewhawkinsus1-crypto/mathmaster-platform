@@ -310,7 +310,7 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const printedBefore = new Set((previous?.printed || []).map(text));
   const entries = classIds.map((classId) => {
     const ids = [...membersOf.get(classId)].sort(byId);
-    const dueFor = due.filter((entry) => entry.classIds.includes(classId)).map(({ assignmentId }) => ({ assignmentId, ids }));
+    const dueFor = ids.length ? due.filter((entry) => entry.classIds.includes(classId)).map(({ assignmentId }) => ({ assignmentId, ids })) : [];
     const counts = countsOf(ids, previousOf(classId), dueFor);
     return [classId, { ...counts, prints: !stopped.has(classId) && counts.enrolledCount >= SMALL_GROUP }];
   });
@@ -383,7 +383,9 @@ const versionFrom = (entries, { weeks, target }) => {
     byAssignment.set(assignmentId, { assigned: sum.assigned + (Number(assigned) || 0), complete: sum.complete + (Number(complete) || 0) });
   }));
   const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
-  const assignmentShares = [...byAssignment.values()].map((entry) => (entry.assigned >= SMALL_GROUP ? share(entry.complete, entry.assigned) : HIDDEN_SHARE));
+  // Only printed weeks count, and in a printed week each assignment was given to the group's 10 or more students, so
+  // every assignment's share, and their sum's, has 10 or more behind it.
+  const assignmentShares = [...byAssignment.values()].map((entry) => share(entry.complete, entry.assigned));
   const anyDue = entries.some((entry) => entry && (entry.assignmentsDue || []).length);
   const total = (field) => printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);
   const summed = (field) => (printed.length ? roundToFive(total(field)) : HIDDEN_COUNT);
@@ -400,9 +402,8 @@ const versionFrom = (entries, { weeks, target }) => {
     weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,
     weeksNotShown: prints.filter((value) => !value).length,
     assignmentsCounted: byAssignment.size,
-    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= SMALL_GROUP ? share(totals.complete, totals.assigned) : HIDDEN_SHARE),
-    completionMedianByAssignment: !anyDue ? null : !assignmentShares.length ? HIDDEN_SHARE
-      : (assignmentShares.every((value) => typeof value === 'number') ? Math.round(median(assignmentShares)) : HIDDEN_SHARE),
+    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : share(totals.complete, totals.assigned),
+    completionMedianByAssignment: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : Math.round(median(assignmentShares)),
     ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, summed(field)])),
   };
 };
