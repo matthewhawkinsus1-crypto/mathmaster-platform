@@ -138,6 +138,7 @@ import { OUTLOOK_NOTHING } from '../../../functions/shared/classTeamsOutlook.mjs
 import { LATE_PASS_STAYS_CLOSED, latePassSectionsSentence, latePassTimeWords } from '../../../functions/shared/latePass.mjs';
 import { buildClassTeamsOutlookFixture, buildStudentTeamsGradesFixture } from '../../platform/fixtures/classTeamsOutlook.mjs';
 import { withLongGameForStudent, withLongGameOutlook } from '../../platform/fixtures/longGame.mjs';
+import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
 
 const iso = (value) => (value instanceof Timestamp ? value.toDate().toISOString() : value || null);
 const harness = (typeof window !== 'undefined' && (window.__mmHarness = window.__mmHarness || {})) || {};
@@ -216,7 +217,8 @@ const writeFamilyContact = (message, logContact, nowMs) => {
 };
 // Scenario knobs: fail the next N snapshot saves; make weekly Path fail like production did.
 harness.failNextPersists = harness.failNextPersists || 0;
-harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok';
+// The demo school (demoSchool.js) answers as production does now.
+harness.weeklyPathFails = new URLSearchParams(window.location.search).get('weeklyPath') !== 'ok' && !DEMO_SCHOOL;
 harness.calls = [];
 harness.unimplementedCalls = [];
 // The signed-in teacher is a teacher of record, not the root administrator.
@@ -401,7 +403,7 @@ const handlers = {
         record: context.record,
         section,
         action,
-        actor: { uid: 'harness-teacher-uid', email: TEACHER_EMAIL, name: 'Harness Teacher' },
+        actor: { uid: 'harness-teacher-uid', email: TEACHER_EMAIL, name: DEMO_SCHOOL ? DEMO_TEACHER.name : 'Harness Teacher' },
         note,
         replacements,
         policy: context.policy,

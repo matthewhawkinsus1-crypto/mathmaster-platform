@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MathMaster teacher-workflow harness (in-memory, no production)</title>
+    <!-- The demo school (`&demo=1`, demoSchool.js): the tab reads as the app's own until the app names the page. -->
+    <script>if (new URLSearchParams(location.search).get('demo') === '1') document.title = 'MathMaster';</script>
     <!-- The app's own icon (index.html). Without one Chromium asks for /favicon.ico,
          which does not exist, and its 404 is a console error the journeys count:
          the message carries no URL, so their "favicon" filter cannot see it. -->
