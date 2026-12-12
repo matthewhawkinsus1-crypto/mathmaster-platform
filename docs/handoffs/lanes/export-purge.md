@@ -562,6 +562,18 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
 4. The anchors (3).
 5. The stamping triggers (4).
 
+**Built** (2026-12-12; the lead said yes with conditions). Every part is behind `requestDistrictFromAccount` or `stampNewWrites`, both off. Ledger class (b).
+- **Step 1, the emulator cases:** the new suite `tests/integration/recordDistrict` (port 8177, a workflow step). It runs the seven real triggers, each in four cases (absent, unknown, other letters, another known district) and two modes (as shipped, and with the request's district and stamping on). For each run it pins the district the request ran as, the error, and every write with its district.
+  - Limit: in its world the grade and assignment events end before Classroom work (no roster link or sign-in is seeded), so for those triggers what the suite shows is the district each request is decided as. The presence archive does write, and shows the stamp following that decision.
+- **Step 2, the refusal:** a record naming no known active district is refused by its trigger and logged; it does not run.
+- **Step 3, readiness:** line 10 judges unknown and other-letter records NOT READY once stamping, scoped walks or the rules' flag is to go on (expected, or on in this checkout). Line 3 already makes grades and assignments with no district NOT READY, including before a second district is made active; a new test pins that.
+- **Step 4, the anchors:** a grade is decided by its class (else its teacher of record's staff record), an assignment by its owner's staff record.
+  - The anchor is kept a minute, and the code says so.
+  - A mismatch is refused, and so is a missing anchor (never a fall-back to the record's own value).
+- **Step 5, stamping from the anchor:** `syncGradeToClassroom` stamps a grade that has no district, and `absorbSharedStudentControls` an assignment.
+  - It is one transaction that writes only while the record still has no district, so a stamp written meanwhile is kept (proven).
+  - The stamp's own write fires the record's triggers again, and they write nothing and call nothing (proven, in the same limited world as step 1).
+
 ## Deployed config this round changes
 
 `firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.

@@ -27,15 +27,15 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 9 |
-| (b) behind a switch that is off, or loaded by nothing | 74 |
+| (b) behind a switch that is off, or loaded by nothing | 76 |
 | (c) no behaviour change for today's district | 9 |
 | (d) a fix | 68 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 160 |
+| Total, `functions/` and `src/` | 162 |
 
 28 files. What they are (section "Round 31" at the end has each one):
 - **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
-- **(b)** with `requestDistrictFromAccount` (off), a trigger refuses a record naming no known active district, and a grade or an assignment is decided by its class or its owner's staff record; `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
+- **(b)** with `requestDistrictFromAccount` (off), a trigger refuses a record naming no known active district, a grade or an assignment is decided by its class or its owner's staff record and, with `stampNewWrites` (off), stamped from it when it has none; `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
 - **(c)** `withEachDistrict` runs a district listed twice once and gives a district the server does not know no pass (as shipped the list is the one current district); `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
 - **(d)** the Classroom push drain's overlap fix (owner-decisions 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; 14 hunks in `functions/lib/classroomPushQueue.js`, proven by `tests/integration/classroomPushDrain`), and the checkpoint schedulers' audit items 10 and 11 under the same decision (one refused assignment no longer stops a pass; a class's pushes and its state written in one transaction); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
 
@@ -205,7 +205,7 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 | `functions/lib/classroomPushQueue.js` | M |  | 3 |  | 19 |  |
 | `functions/lib/disciplineFormBatch.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtGuard.js` | M |  | 8 |  |  |  |
-| `functions/lib/districtRequest.js` | M |  | 2 | 5 |  |  |
+| `functions/lib/districtRequest.js` | M |  | 4 | 5 |  |  |
 | `functions/lib/jobWalkScope.js` | A |  | 1 |  |  |  |
 | `functions/lib/liveSpotlight.js` | M |  | 1 |  |  |  |
 | `functions/lib/pathRouting.js` | M |  |  |  | 1 |  |

@@ -77,7 +77,7 @@ functionsRequire.cache[requestPath] = standIn;
 const fns = functionsRequire('./index.js');
 const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
 const { initializeApp } = functionsRequire('firebase-admin/app');
-const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
 const db = getFirestore(initializeApp({ projectId: PROJECT }, 'record-district-test'));
 const { publicationDocumentId } = functionsRequire('./lib/publication.js');
 
@@ -140,14 +140,15 @@ const gradeEvent = async (value, nowMs) => {
   const was = (await ref.get()).data();
   const next = withDistrict({ ...was, classroomReleaseSignals: { [ISO.classroomAssignment]: { requestedAt: new Date(nowMs).toISOString(), reason: 'manual', source: 'record-district-suite' } } }, value);
   await ref.set(next);
-  return { params: { studentId: ISO.student }, data: { before: heldSnapshot(gradePath, was), after: await ref.get() } };
+  // The record had the case's district before the write too (a record never stamped has none either side).
+  return { params: { studentId: ISO.student }, data: { before: heldSnapshot(gradePath, withDistrict(was, value)), after: await ref.get() } };
 };
 /** An assignment write: its title changed, and its district the case's. */
 const assignmentEvent = async (value) => {
   const ref = db.doc(assignmentPath);
   const was = (await ref.get()).data();
   await ref.set(withDistrict({ ...was, title: `${was.title} (edited)` }, value));
-  return { params: { assignmentId: ISO.classroomAssignment }, data: { before: heldSnapshot(assignmentPath, was), after: await ref.get() } };
+  return { params: { assignmentId: ISO.classroomAssignment }, data: { before: heldSnapshot(assignmentPath, withDistrict(was, value)), after: await ref.get() } };
 };
 /** A piece of evidence the server records for A's student. */
 const evidenceEvent = async (value, nowMs) => {
@@ -232,7 +233,8 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
 /*
  * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
  * district is refused since step 2: the trigger logs and does not run; a grade or an assignment naming a
- * district its class's or its owner's staff record does not, since step 4). Per trigger, per mode, per case: the district the request
+ * district its class's or its owner's staff record does not, since step 4; an unstamped grade or assignment
+ * stamped from that record by syncGradeToClassroom and absorbSharedStudentControls, since step 5). Per trigger, per mode, per case: the district the request
  * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
  * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
  * the district each request is decided as. The presence archive writes, and shows the stamp following it.
@@ -246,7 +248,7 @@ const OUTCOMES = {
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
-      absent: { ranAs: "A", error: null, wrote: [] },
+      absent: { ranAs: "A", error: null, wrote: ["changed grades/{p}-student (A)"] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "not run", error: null, wrote: [] },
@@ -288,7 +290,7 @@ const OUTCOMES = {
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
-      absent: { ranAs: "A", error: null, wrote: [] },
+      absent: { ranAs: "A", error: null, wrote: ["changed assignments/{p}-classroom-assignment (A)"] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "not run", error: null, wrote: [] },
@@ -348,3 +350,61 @@ test('what each trigger does with a record of no district, an unknown one, or an
     }
   }
 });
+
+/*
+ * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point 4, step 5). With stamping and
+ * the request's district on, syncGradeToClassroom stamps an unstamped grade with its class's district, and
+ * absorbSharedStudentControls an unstamped assignment with its owner's. The stamp's own write fires the
+ * triggers again: they then do nothing new. A stamp that appeared meanwhile is never overwritten.
+ */
+const ON = MODES.requestDistrictOn;
+const runWith = async (switches, fn, event) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  observed = { ranAs: undefined };
+  try {
+    await fn.run(event);
+  } finally {
+    restore();
+    observed = null;
+  }
+};
+
+for (const [name, path, eventOf, others] of [
+  ['syncGradeToClassroom', gradePath, gradeEvent, ['syncSectionGradeToClassroom']],
+  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose']],
+]) {
+  test(`${name}: an unstamped record is stamped once from its anchor, and the stamp's own write does nothing new`, async () => {
+    await clearEmulator();
+    const nowMs = Date.now();
+    await seedWorld(nowMs);
+    const event = await eventOf(undefined, nowMs);
+    await runWith(ON, TRIGGERS[name].fn(), event);
+    const stamped = await db.doc(path).get();
+    assert.equal(stamped.get(DISTRICT_FIELD), A, 'stamped with its anchor\'s district');
+    // The stamp's write wakes every trigger on the record again: none does anything new.
+    const refire = { params: event.params, data: { before: heldSnapshot(path, event.data.after.data()), after: stamped } };
+    const was = await everyDocument();
+    network.length = 0;
+    for (const trigger of [name, ...others]) {
+      // eslint-disable-next-line no-await-in-loop
+      await runWith(ON, TRIGGERS[trigger].fn(), refire);
+    }
+    assert.deepEqual(changedBetween(was, await everyDocument()), [], 'no write: no second stamp, no loop');
+    assert.equal(network.length, 0, 'no call to Classroom');
+    // As shipped: nothing is stamped.
+    await db.doc(path).update({ [DISTRICT_FIELD]: FieldValue.delete() });
+    await runWith(null, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), undefined, 'switches off: no stamp');
+  });
+
+  test(`${name}: a stamp that appeared since the event is never overwritten`, async () => {
+    await clearEmulator();
+    const nowMs = Date.now();
+    await seedWorld(nowMs);
+    const event = await eventOf(undefined, nowMs);
+    // Meanwhile another write stamped the record (the event still shows it unstamped).
+    await db.doc(path).update({ [DISTRICT_FIELD]: B });
+    await runWith(ON, TRIGGERS[name].fn(), event);
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), B, 'the stamp written meanwhile is kept');
+  });
+}

@@ -352,6 +352,32 @@ function anchorOf(where, data) {
   return undefined;
 }
 
+/*
+ * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point
+ * 4). A browser creates these with no district: no server path stamps them
+ * afterwards, and a re-run of the backfill would stamp them as the district it
+ * runs for. With stampNewWrites (and the request's district) on, the one
+ * trigger that answers every write of each stamps it: syncGradeToClassroom a
+ * grade, absorbSharedStudentControls an assignment. In a transaction that
+ * re-reads the record and writes only while it still has no district, so a
+ * stamp that appeared meanwhile is never overwritten. The stamp's own write
+ * fires the record's triggers again; each then finds nothing changed but the
+ * district, and does nothing.
+ */
+const STAMPS_FROM_ANCHOR = new Set(["syncGradeToClassroom", "absorbSharedStudentControls"]);
+let stampFromAnchor = async (where, district) => {
+  const { getFirestore } = require("firebase-admin/firestore");
+  const db = getFirestore();
+  const ref = db.doc(where);
+  return db.runTransaction(async (transaction) => {
+    const stored = await transaction.get(ref);
+    const held = stored.exists ? stored.data()?.[DISTRICT_FIELD] : undefined;
+    if (!stored.exists || (held !== undefined && held !== null && held !== "")) return false;
+    transaction.update(ref, { [DISTRICT_FIELD]: district });
+    return true;
+  });
+};
+
 /** TESTS ONLY: read anchors with `reader(path)` (and forget what was kept) until the returned function is called. */
 function standInRecordAnchorReaderForTest(reader) {
   const original = readRecordAnchor;
@@ -403,6 +429,10 @@ function withRecordDistrict(name, handler) {
           return undefined;
         }
         district = anchored;
+        // The record as written now has none (never stamped, or a browser took it off): stamp it.
+        if (isChange && data.after?.exists !== false && districtOn(data.after) === undefined && STAMPS_FROM_ANCHOR.has(name) && loaded.districtTenancy().stampNewWrites) {
+          await stampFromAnchor(where, anchored);
+        }
       }
     }
     return runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
