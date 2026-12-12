@@ -27,10 +27,10 @@ With every switch as shipped, does today's district get exactly what `main` give
 | --- | --- |
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
-| (c) no behaviour change for today's district | 378 |
+| (c) no behaviour change for today's district | 380 |
 | (d) a fix | 83 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 645 |
+| Total, `functions/` and `src/` | 647 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -176,6 +176,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/entry.js` | M |  |  | 2 |  |  |
 | `functions/functionsCommon.js` | M |  | 4 | 2 |  |  |
 | `functions/gradingFunctions.js` | M |  | 11 | 36 |  |  |
+| `functions/index.js` | M |  |  | 1 |  |  |
 | `functions/lib/assignmentKeyShadow.js` | M |  |  |  |  |  |
 | `functions/lib/auth.js` | M |  |  |  |  |  |
 | `functions/lib/classRewardStore.js` | M |  |  |  |  |  |
@@ -303,6 +304,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `src/components/teacher/next/teacherNext.css` | M | 2 |  |  | 2 |  |
 | `src/components/teacher/teamsFailureNotices.css` | M | 3 |  |  |  |  |
 | `src/dev/MathToolsLab.jsx` | M |  |  |  | 1 |  |
+| `src/firebaseApp.js` | M |  |  | 1 |  |  |
 | `src/platform/district/districtLaterScreens.js` | A |  |  | 1 |  |  |
 | `src/platform/district/districtProfile.js` | M |  |  | 4 |  |  |
 | `src/platform/district/districtSettings.js` | A |  |  | 1 |  |  |
@@ -1167,3 +1169,11 @@ At `1f376beb`. Rows that replace an earlier row of the same file say so by being
 | functions/lib/weeklyPathClassroom.js, functions/lib/weeklyPathSync.js | (the lead's `67c5300e5`) | d | decision 38; `weeklyPathSync.test.mjs` "a second run changes nothing when the post is not out of 100 points" (in the lead's commit) | "already published" is decided in the post's own points: on a post not out of 100 points, every re-run rewrote the grade and returned the submission |
 
 Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
+
+### Round 32 (the rostering-designs lane, on the spine's `0ec4ac542`)
+
+| File | head lines | Box | Evidence | What |
+| --- | --- | --- | --- | --- |
+| functions/index.js | +55,10 | c | `tests/platform/functionsRegion.test.mjs`; `node scripts/functions-manifest.mjs --compare origin/main` identical (every endpoint resolves to us-central1 before and after) | `FUNCTIONS_REGION = "us-central1"` stated in `setGlobalOptions` (the lead's decision, `docs/plans/2026-12-11-functions-region-proposal.md`) |
+| src/firebaseApp.js | +31,0 | c | `tests/platform/siteClaimsNoTracking.test.mjs`; nothing imported `firebase/analytics` | the unused Analytics `measurementId` removed from the web config |
+

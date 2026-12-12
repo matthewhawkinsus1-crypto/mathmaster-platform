@@ -4157,6 +4157,22 @@
     "box": "a",
     "what": "new hook: Escape closes a dialog, and asks first when something is typed"
    }
+  ],
+  "functions/index.js": [
+   {
+    "key": "4e33bacbc0d4a0ef",
+    "at": "+55,10",
+    "box": "c",
+    "what": "FUNCTIONS_REGION = \"us-central1\" stated in setGlobalOptions: the region the CLI already gives every function (functionsRegion.test.mjs; manifest compare identical)"
+   }
+  ],
+  "src/firebaseApp.js": [
+   {
+    "key": "3fd815d86546b918",
+    "at": "+31,0",
+    "box": "c",
+    "what": "the unused Analytics measurementId removed from the web config (nothing loaded analytics; siteClaimsNoTracking.test.mjs)"
+   }
   ]
  }
 }
