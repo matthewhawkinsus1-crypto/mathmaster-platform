@@ -130,6 +130,7 @@ The owner's words: "same Firebase project, no new project. Over the break make a
 - **Size.** The script is 317 bytes as written (indentation included). `npm run build && node scripts/check-first-load-budget.mjs` passes with the baseline untouched:
   - JavaScript chunks are unchanged, within the build's own variation of a few bytes: before 136,860 / 707,012 / 821,862 gzip bytes for signIn / studentHome / teacherHome; after 136,854 / 706,992 / 821,832.
   - `index.html` grows from 6,057 to 6,379 bytes, which is 2,240 to 2,382 gzip.
+  - **The owner's answer (2026-12-12 17:11 UTC, decision 66):** the forward on the first page, about 300 bytes, is acceptable under his first-load rule.
 
 **Still showing the project id afterwards.** Each is a later option, not done now.
 
