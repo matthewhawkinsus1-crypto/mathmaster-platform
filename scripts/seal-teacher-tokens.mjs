@@ -13,7 +13,8 @@
  * before anything is opened, while SEAL_TEACHER_TOKENS is false in this
  * checkout (operator tools safety audit, finding 9). And against a live
  * project, --execute is refused before anything opens unless this checkout
- * has nothing uncommitted AND the deployed functions' own platformBuildInfo
+ * has nothing uncommitted (git status, no assume-unchanged or skip-worktree
+ * marks, and its files make HEAD's tree) AND the deployed functions' own platformBuildInfo
  * names exactly this commit, deployed from a clean tree: a switch that is on
  * only in a working tree, or in a commit whose functions were never deployed
  * (a Hosting-only deploy included), is not a deployment that can unseal (the
@@ -37,13 +38,13 @@
  * Against the emulators only, SEAL_TEACHER_TOKENS_EMULATOR=on stands the
  * switch in as on, for a demo- project with the Firestore emulator set.
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { deploymentVouches } from './lib/deploymentVouches.mjs';
+import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
 import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
 
 const SEAL_RECEIPT_FILE = 'seal-receipt.json';
@@ -107,18 +108,9 @@ if (execute) {
 }
 // R9: against a live project, the DEPLOYMENT must vouch that it is this checkout (whose switch was just read):
 // a checkout with the switch on that was never deployed would seal what the deployed functions cannot unseal.
-// Both read from THIS tool's checkout (whose switch was read), wherever it is run from; null when git cannot say.
-const checkoutGit = (gitArgs) => {
-  try {
-    return execFileSync('git', gitArgs, { cwd: new URL('..', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  } catch {
-    return null;
-  }
-};
 if (execute && decideBackend({ project, services: ['firestore'] }).backend === 'live') {
-  const vouched = await deploymentVouches({
-    project, headSha: (checkoutGit(['rev-parse', 'HEAD']) ?? '').trim(), porcelain: checkoutGit(['status', '--porcelain']),
-  });
+  // Read from THIS tool's checkout (whose switch was read), wherever it is run from.
+  const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
   if (!vouched.vouches) {
     console.error('REFUSED. Nothing was read or written.');
     console.error(`  - ${vouched.problem}`);
