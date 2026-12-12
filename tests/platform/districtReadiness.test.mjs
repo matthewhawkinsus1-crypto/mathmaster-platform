@@ -14,6 +14,8 @@
 //   7. the rules' flag: NOTED, or judged against --expect enforced=…;
 //   --expect: only this checkout's switch names and `enforced`, only true or false, one value per name;
 //   8. known to the server: the server's own decision for a sign-in labelled with the district;
+//   9. the scheduled jobs: the switches' own readiness rule (jobWalksReadiness), from this checkout's switches,
+//      the active districts' records and the completeness count of the collections the jobs walk;
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
@@ -49,7 +51,7 @@ test('a district with everything in place: every line ready or noted, and the re
   assert.deepEqual(report.lines.map((entry) => [entry.number, entry.topic, entry.status]), [
     [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
-    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'],
+    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -234,4 +236,24 @@ test('8. known to the server: ready when the server accepts a sign-in labelled w
   assert.equal(line.why, 'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
     + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)');
   assert.equal(readinessReport(facts).ready, false);
+});
+
+test('9. the scheduled jobs: the switches\' readiness rule, judged on the active districts and the walked collections\' counts', () => {
+  const facts = READY_FACTS();
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, 'the switches\' rule for the scheduled jobs holds (1 active district)');
+  // Stamping with a second active district, the walks unscoped.
+  facts.switches.tenancy = { ...facts.switches.tenancy, stampNewWrites: true };
+  facts.others = [{ id: 'district-b', found: true, status: 'active', problems: [] }, { id: 'district-c', found: true, status: 'ended', problems: [] }];
+  const unscoped = topic(readinessLines(facts), 'scheduled jobs');
+  assert.equal(unscoped.status, READINESS.NOT_READY);
+  assert.equal(unscoped.why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.');
+  assert.equal(readinessReport(facts).ready, false);
+  // Scoped without the request's district from the account: named; the counts come from the completeness report.
+  facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true };
+  facts.completeness.report.collections = [...facts.completeness.report.collections, { collection: 'presence', none: 2 }];
+  const scoped = topic(readinessLines(facts), 'scheduled jobs');
+  assert.equal(scoped.status, READINESS.NOT_READY);
+  assert.match(scoped.why, /requestDistrictFromAccount is off/);
+  assert.match(scoped.why, /presence \(2\)/, 'a walked collection with records without a district');
+  assert.match(scoped.why, /have no count of records without a district: classroomLinks, /, 'a walked collection the report does not count');
 });

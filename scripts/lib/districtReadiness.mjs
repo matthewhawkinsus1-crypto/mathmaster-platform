@@ -24,6 +24,10 @@
  *                                  (knownDistrictsFromRecords, the rehearsal lane's piece 5). With that switch
  *                                  on, the active records' profiles are handed to the server's module first,
  *                                  as the request wrapper does (functions/lib/districtRequest.js)
+ *   9. the scheduled jobs          the switches' own rule (jobWalksReadiness, functions/shared/districtTenancy.mjs),
+ *                                  judged on this checkout's switches, how many districts' records are active
+ *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
+ *                                  (line 3): records without a district, per collection
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -43,7 +47,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtTenancy, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -251,6 +255,15 @@ export const readinessLines = (facts) => {
     ? line(8, 'known to the server', READINESS.READY, 'a sign-in labelled with this district is accepted by the server (this checkout\'s code)')
     : line(8, 'known to the server', READINESS.NOT_READY, `a sign-in labelled with this district is refused by the server (this checkout's code: ${facts.known?.reason ?? 'not known'}); `
       + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)'));
+
+  // 9. The scheduled jobs: the switches' own rule, on the active districts and the walked collections' counts.
+  const activeDistricts = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === 'active').length;
+  const countedNone = new Map((completeness.report.collections ?? []).map((entry) => [entry.collection, entry.none]));
+  const unstamped = Object.fromEntries(JOB_WALKED_COLLECTIONS.filter((name) => countedNone.has(name)).map((name) => [name, countedNone.get(name)]));
+  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped });
+  lines.push(jobs.ready
+    ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
+    : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
   return lines;
 };
 

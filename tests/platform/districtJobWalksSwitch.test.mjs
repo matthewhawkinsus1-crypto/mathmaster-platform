@@ -74,3 +74,11 @@ test('the switch on needs stamping on: a record written with no district is one 
   assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
   assert.ok(neither.problems.includes(STAMP));
 });
+
+test('a count that is not a count (negative, fractional, text) is not ready: named as not counted', () => {
+  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
+  for (const bad of [-1, 0.5, '0']) {
+    const answer = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, presence: bad } });
+    assert.deepEqual(answer, { ready: false, problems: ['scopeJobWalks is on, and these walked collections have no count of records without a district: presence.'] }, `presence: ${JSON.stringify(bad)}`);
+  }
+});

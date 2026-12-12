@@ -145,8 +145,10 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
     if (switches.stampNewWrites !== true) {
       problems.push('scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.');
     }
-    const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !Number.isInteger(unstamped?.[name]));
-    const left = JOB_WALKED_COLLECTIONS.filter((name) => Number.isInteger(unstamped?.[name]) && unstamped[name] > 0);
+    // A count is a whole number, zero or more: anything else (a negative, a fraction, text) counts nothing.
+    const counted = (name) => Number.isInteger(unstamped?.[name]) && unstamped[name] >= 0;
+    const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !counted(name));
+    const left = JOB_WALKED_COLLECTIONS.filter((name) => counted(name) && unstamped[name] > 0);
     if (notCounted.length) problems.push(`scopeJobWalks is on, and these walked collections have no count of records without a district: ${notCounted.join(', ')}.`);
     if (left.length) problems.push(`scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: ${left.map((name) => `${name} (${unstamped[name]})`).join(', ')}.`);
   }
