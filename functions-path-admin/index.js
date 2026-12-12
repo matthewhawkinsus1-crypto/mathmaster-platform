@@ -33,11 +33,21 @@ const { setGlobalOptions } = require("firebase-functions/v2/options");
 const { initializeApp, getApps } = require("firebase-admin/app");
 const { deployProvenanceLabels } = require("./lib/deployProvenance");
 
+// Where every function of this codebase runs: us-central1, the region the
+// Firebase CLI gives a function that names none, and where the live functions
+// already are (the web app calls them there: src/firebaseApp.js getFunctions).
+// Stated, so the region is a decision in the code, not a default of the
+// deploying machine; the same in both codebases
+// (tests/platform/functionsRegion.test.mjs; docs/plans/2026-12-11-functions-region-proposal.md).
+// The Firestore, Storage and Realtime Database locations are console settings,
+// not set here.
+const FUNCTIONS_REGION = "us-central1";
+
 // Every function in this codebase carries the commit it was deployed from, as
 // the Cloud labels mm-git-sha and mm-tree — the same labels the default
 // codebase sets (functions/index.js). The values come from the
 // deploy-provenance.json this codebase's first predeploy step writes.
-setGlobalOptions({ labels: deployProvenanceLabels });
+setGlobalOptions({ region: FUNCTIONS_REGION, labels: deployProvenanceLabels });
 
 if (!getApps().length) initializeApp();
 

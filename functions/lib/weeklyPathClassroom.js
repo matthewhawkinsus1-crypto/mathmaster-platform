@@ -126,7 +126,14 @@ function weeklyPathPublishDecision({
   weekEnded = false,
   score = null,
   alreadyPublishedScore = null,
+  // What would be written to Classroom now, and what was written last time, both in the
+  // post's own points. Classroom holds points, so "already published" is decided in points:
+  // a score of 80 on a 50-point post is 40 points, and comparing 40 with 80 re-wrote the
+  // grade and returned the submission on every run.
+  points = null,
+  alreadyPublishedPoints = null,
   teacherEdited = false,
+  teacherGradedFirst = false,
   absentThisWeek = false,
 } = {}) {
   if (!enabled) {
@@ -147,11 +154,22 @@ function weeklyPathPublishDecision({
   if (teacherEdited) {
     return { publish: false, reason: "a_teacher_already_changed_this_grade_in_classroom" };
   }
+  // A grade already in Classroom before MathMaster ever wrote one for this
+  // student is the teacher's own: a teacher's grade in Classroom is never
+  // overwritten, whether it came before our first write or after it.
+  if (teacherGradedFirst) {
+    return { publish: false, reason: "a_teacher_already_graded_this_in_classroom" };
+  }
   // Idempotency. The job is retried, overlaps itself and gets re-run by hand;
   // none of those should produce a second write of the same number.
-  const published = realNumber(alreadyPublishedScore);
-  if (published !== null && published === realNumber(score)) {
-    return { publish: false, reason: "this_score_is_already_published" };
+  const publishedPoints = realNumber(alreadyPublishedPoints);
+  if (publishedPoints !== null && realNumber(points) !== null) {
+    if (publishedPoints === realNumber(points)) return { publish: false, reason: "this_score_is_already_published" };
+  } else {
+    const published = realNumber(alreadyPublishedScore);
+    if (published !== null && published === realNumber(score)) {
+      return { publish: false, reason: "this_score_is_already_published" };
+    }
   }
   // A student their teacher marked absent this week (excused or not) had less
   // of the week to do it in. A low weekly grade must not reach their family

@@ -2082,7 +2082,7 @@ exports.manageAssignmentLifecycle = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerD
   // Before the delete: nothing may come between deleting the assignment and logging that it was deleted.
   const districtStamp = await districtStampFor(request.auth);
   await ref.delete();
-  await db.collection("assignmentDeletionLog").doc(ref.id).set(districtStamp("assignmentDeletionLog", {
+  await db.collection("assignmentDeletionLog").doc(ref.id).set(districtStamp(db.collection("assignmentDeletionLog").doc(ref.id), {
     assignmentId: ref.id,
     title: String(assignment.title || "").slice(0, 200),
     deletedAt: now,

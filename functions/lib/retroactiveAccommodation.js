@@ -169,7 +169,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
           const existing = await tx.get(syncRef);
           if (existing.exists) return { status: "requested", duplicate: true, eventId: current.eventId };
           const at = new Date(now()).toISOString();
-          tx.set(syncRef, stamp(syncRef, { kind: "retroactive-grade-correction", action: "sync-requested", studentId, assignmentId, correctionEventId: current.eventId, actorUid: request.auth.uid, actorEmail: email, at, inputFingerprint, inputFingerprintWithoutTime, exportLink: `classroomReleaseSignals/${assignmentId}` }));
+          tx.set(syncRef, stamp(syncRef, { kind: "retroactive-grade-correction", action: "sync-requested", studentId, assignmentId, correctionEventId: current.eventId, actorUid: request.auth.uid, actorEmail: email, at, inputFingerprint, inputFingerprintWithoutTime, exportLink: `classroomReleaseSignals/${assignmentId}` }, { stored: existing }));
           tx.update(gradeRef, new FieldPath("classroomReleaseSignals", assignmentId), { requestedAt: at, reason: "manual-retry", source: "retroactive-accommodation", correctionEventId: current.eventId, correctionInputFingerprint: inputFingerprint });
           tx.update(gradeRef, new FieldPath("profile", "workloadCorrections", assignmentId, "syncAuthorization"), { eventId: current.eventId, inputFingerprint, inputFingerprintWithoutTime, at });
           return { status: "requested", eventId: current.eventId, syncEventId: syncId };

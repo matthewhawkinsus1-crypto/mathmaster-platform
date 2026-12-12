@@ -37,12 +37,14 @@ const makeLibrary = (documents) => {
     async get() { return this._get(); }
     async _get() { return { docs: this.paths.map(read), size: this.paths.length }; }
   }
+  // As the real library: getAll's last argument may be its options ({ fieldMask }), not a reference.
+  const refsOf = (args) => args.filter((entry) => entry && 'path' in entry);
   class Transaction {
     async get(refOrQuery) { return refOrQuery instanceof Query ? refOrQuery._get() : read(refOrQuery.path); }
-    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+    async getAll(...refs) { return refsOf(refs).map((ref) => read(ref.path)); }
   }
   class Firestore {
-    async getAll(...refs) { return refs.map((ref) => read(ref.path)); }
+    async getAll(...refs) { return refsOf(refs).map((ref) => read(ref.path)); }
     async recursiveDelete(ref) {
       const batch = new WriteBatch();
       Object.keys(documents).filter((documentPath) => documentPath === ref.path || documentPath.startsWith(`${ref.path}/`)).forEach((documentPath) => batch.delete({ path: documentPath }));
@@ -100,6 +102,31 @@ test('it counts each kind of read: this district, another, none, missing; under 
     name: 'loadThing', district: DISTRICT,
     reads: { byCollection: { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1, missing: 1 }, classes: { sameDistrict: 1 } }, parentChecked: 1, parentUnchecked: 1 },
     writes: { byCollection: {} }, notADistricts: 3, noDistrict: 0, recursiveDeletes: {}, aggregateQueries: {}, guardErrors: 0,
+  });
+});
+
+// A read whose own projection leaves the district field out comes back without it, whatever the
+// record holds: counted as notSelected, never as unstamped (the lead's decision of 2026-12-11).
+test('a read that does not select the district field is counted as notSelected, not unstamped; one that selects it is counted as usual', async () => {
+  const { db, Query, Transaction } = fresh();
+  const selecting = (paths, fields) => Object.assign(new Query(paths), { _queryOptions: { projection: { fields: fields.map((fieldPath) => ({ fieldPath })) } } });
+  const summary = await runWithDistrictRequest({ district: DISTRICT, name: 'masked' }, async () => {
+    // select('name'): the district left out (one of this district, one of another, one with none).
+    await selecting([`grades/${IDS[0]}`, `grades/${IDS[1]}`, `grades/${IDS[2]}`], ['name']).get();
+    // select(): only the id.
+    await selecting([`classes/${IDS[3]}`], ['__name__']).get();
+    // getAll with a field mask that leaves it out, by name and by FieldPath, in a transaction too.
+    await db.getAll(ref(`grades/${IDS[0]}`), { fieldMask: ['name'] });
+    await new Transaction().getAll(ref(`grades/${IDS[1]}`), { fieldMask: [{ formattedName: 'name' }] });
+    await new Transaction().get(selecting([`grades/${IDS[2]}`], ['name']));
+    // Selected: counted as usual.
+    await selecting([`grades/${IDS[0]}`, `grades/${IDS[1]}`], ['district', 'name']).get();
+    await db.getAll(ref(`grades/${IDS[2]}`), { fieldMask: ['district'] });
+    return currentRequestSummary();
+  });
+  assert.deepEqual(summary.reads.byCollection, {
+    grades: { notSelected: 6, sameDistrict: 1, otherDistrict: 1, unstamped: 1 },
+    classes: { notSelected: 1 },
   });
 });
 
@@ -278,8 +305,9 @@ test('its classify is the writers\' own rule, and its field is the district fiel
 
 // LOADED, NEVER INSTALLED. Since the first functions were wrapped
 // (functions/lib/districtRequest.js), the guard MODULE is loaded at start by
-// the wrapper, and only by it: that creates its AsyncLocalStorage and patches
-// nothing. Attaching it to the database library is installDistrictGuard, and
+// the wrappers, and only by them (since 2026-12-11 also the http function's,
+// functions/lib/districtHttpRequest.js): that creates its AsyncLocalStorage and
+// patches nothing. Attaching it to the database library is installDistrictGuard, and
 // nothing under functions/ calls it.
 const codeFilesUnder = (directory, found = []) => {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -291,7 +319,7 @@ const codeFilesUnder = (directory, found = []) => {
   return found;
 };
 
-test('LOADED, NEVER INSTALLED: only the request wrapper requires the guard, and nothing under functions/ calls installDistrictGuard', () => {
+test('LOADED, NEVER INSTALLED: only the request wrappers require the guard, and nothing under functions/ calls installDistrictGuard', () => {
   const requiring = [];
   const installing = [];
   for (const full of codeFilesUnder(path.join(repoRoot, 'functions'))) {
@@ -301,19 +329,20 @@ test('LOADED, NEVER INSTALLED: only the request wrapper requires the guard, and 
     if (/districtGuard/.test(code)) requiring.push(path.relative(repoRoot, full));
     if (/installDistrictGuard/.test(code)) installing.push(path.relative(repoRoot, full));
   }
-  assert.deepEqual(requiring, ['functions/lib/districtRequest.js'], 'the wrapper alone loads it');
+  assert.deepEqual(requiring.sort(), ['functions/lib/districtHttpRequest.js', 'functions/lib/districtRequest.js'], 'the two wrappers alone load it');
   assert.deepEqual(installing, [], 'attaching the guard is a later step, the lead\'s decision');
 });
 
-test('LOADED, NEVER INSTALLED: loading the guard and the wrapper changes nothing in the database library', () => {
+test('LOADED, NEVER INSTALLED: loading the guard and the wrappers changes nothing in the database library', () => {
   const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
   const library = functionsRequire('@google-cloud/firestore');
   const aggregate = new library.Firestore({ projectId: 'demo-not-used' }).collection('x').count().constructor;
   const classes = { Firestore: library.Firestore, Query: library.Query, Transaction: library.Transaction, WriteBatch: library.WriteBatch, AggregateQuery: aggregate };
   const methods = () => Object.fromEntries(Object.entries(classes).flatMap(([name, Class]) => Object.getOwnPropertyNames(Class.prototype).map((key) => [`${name}.${key}`, Object.getOwnPropertyDescriptor(Class.prototype, key).value ?? Object.getOwnPropertyDescriptor(Class.prototype, key).get])));
   const before = methods();
-  for (const file of ['functions/lib/districtGuard.js', 'functions/lib/districtRequest.js']) delete functionsRequire.cache[path.join(repoRoot, file)];
+  for (const file of ['functions/lib/districtGuard.js', 'functions/lib/districtRequest.js', 'functions/lib/districtHttpRequest.js']) delete functionsRequire.cache[path.join(repoRoot, file)];
   functionsRequire('./lib/districtRequest.js');
+  functionsRequire('./lib/districtHttpRequest.js');
   const after = methods();
   assert.deepEqual(Object.keys(after), Object.keys(before));
   for (const key of Object.keys(before)) assert.equal(after[key], before[key], `${key} is the library's own`);

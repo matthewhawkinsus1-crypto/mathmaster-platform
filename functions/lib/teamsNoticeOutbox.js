@@ -354,7 +354,7 @@ async function startTeamsNotice({ db, teacherEmail, jobId, attemptId, nowMs }) {
 function writeSent(db, transaction, { ref, stored, update, logContacts, nowMs, serverTimestamp, notices, stamp }) {
   const contacts = notices.parentContactsForTeamsNotice({ ...stored, ...update }, { ...logContacts, nowMs });
   contacts.forEach(({ id, record }) => {
-    transaction.set(db.collection("parentContactLogs").doc(id), stamp("parentContactLogs", { ...record, createdAtServer: serverTimestamp() }));
+    transaction.set(db.collection("parentContactLogs").doc(id), stamp(db.collection("parentContactLogs").doc(id), { ...record, createdAtServer: serverTimestamp() }));
   });
   const parentContactIds = contacts.map(({ id }) => id);
   transaction.update(ref, { ...update, parentContactIds });

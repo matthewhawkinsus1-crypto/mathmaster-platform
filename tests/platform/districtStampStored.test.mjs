@@ -59,7 +59,7 @@ const NOT_HELD = Object.freeze({
   "functions/entry.js :: record.privateRef": { count: 1, kind: 'under' },
   "functions/entry.js :: record.inviteRef": { count: 1, kind: 'none', who: 'bulk' },
   "functions/entry.js :: record.publicRef": { count: 1, kind: 'under' },
-  "functions/gradingFunctions.js :: \"teamsSyncClasses\"": { count: 1, kind: 'none', who: 'named' },
+  "functions/gradingFunctions.js :: \"teamsSyncClasses\"": { count: 1, kind: 'none', who: 'bulk' }, // the scheduled publish writes every linked class (the lead, 2026-12-11)
   "functions/lib/classroomStudentCheckpoints.js :: stateRef": { count: 1, kind: 'none', who: 'noCaller' },
   "functions/lib/disciplineFormBatch.js :: \"disciplineStatus\"": { count: 1, kind: 'none', who: 'noCaller' },
   "functions/lib/familyMessageOutbox.js :: SETTINGS_PATH[0]": { count: 1, kind: 'none', who: 'noCaller' },

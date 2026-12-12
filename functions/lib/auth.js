@@ -187,7 +187,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
       windowStart: withinWindow ? windowStart || now : now,
       lockedUntil: locked ? now + LOCKOUT_MS : 0,
       updatedAt: now,
-    }));
+    }, { stored: snapshot }));
 
     return {
       locked,

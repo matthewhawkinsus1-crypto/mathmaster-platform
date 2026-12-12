@@ -171,7 +171,7 @@ async function deliverGrowthPoints(db, modules, award, nowMs) {
       awardedBy: "system",
       awardedByType: "server",
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: existing }));
     return { outcome: "delivered" };
   });
 }
@@ -214,7 +214,7 @@ async function deliverGrowthBadge(db, modules, award, nowMs) {
       // ISO, the same instant as awardedAt (the wallet orders grants by it).
       createdAt: new Date(nowMs).toISOString(),
       updatedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: existing }));
     return { outcome: "delivered" };
   });
 }

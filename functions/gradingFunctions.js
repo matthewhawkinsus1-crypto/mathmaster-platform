@@ -9,6 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -419,7 +420,10 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
   withEachDistrict("finalizeStudentResponseCheckpoints", undefined, async () => {
     const db = getFirestore();
     const now = Date.now();
-    const due = await db.collection(CHECKPOINT_COLLECTION)
+    // With scopeJobWalks on, this district's checkpoints only (the jobs design, decision 1).
+    const walkDistrict = await jobWalkDistrict();
+    const checkpoints = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
+    const due = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
       .where("candidateFinalizeAt", "<=", new Date(now))
       .orderBy("candidateFinalizeAt")
@@ -438,7 +442,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
      * proven the finalizer holds them, which also stamps a real hint and moves
      * them into the query above.
      */
-    const unhinted = await db.collection(CHECKPOINT_COLLECTION)
+    const unhinted = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
       .where("candidateFinalizeAt", "==", null)
       .limit(CHECKPOINT_BATCH_LIMIT)
@@ -711,7 +715,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: decision.disposition,
@@ -758,7 +762,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-        }));
+        }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
           disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
@@ -860,7 +864,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      }));
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
@@ -971,7 +975,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: receiptSnapshot }));
 
     return {
       actionId: envelope.actionId,
@@ -1538,7 +1542,8 @@ exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSecti
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), stamp(gradeRef.collection("gradeOverrideAudits").doc(), {
+      const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
+      transaction.set(auditRef, stamp(auditRef, {
         scope: "sectionRecovery",
         sectionRole: section,
         assignmentId,
@@ -2464,10 +2469,11 @@ exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStuden
       nowMs: grantedAtMs,
       storageMode,
     });
-    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnap }));
     transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(grantsRef.doc(), stamp(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() }));
+    const grantRef = grantsRef.doc();
+    transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
@@ -2663,7 +2669,7 @@ exports.reportStudentDeviceQueue = onCall(withCallerDistrict("reportStudentDevic
       // Tuesday".
       firstReportedAt: previousData.firstReportedAt || FieldValue.serverTimestamp(),
       reportedAt: FieldValue.serverTimestamp(),
-    }));
+    }, { stored: previousSnapshot }));
     return {
       applied: true,
       reason: null,
@@ -3836,7 +3842,7 @@ exports.persistGradeTransferSnapshot = onCall(withCallerDistrict("persistGradeTr
       }
       return;
     }
-    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }));
+    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }, { stored: existing }));
   });
   return { transferId };
 }));
@@ -3970,7 +3976,7 @@ exports.setTeamsSyncSections = onCall(withCallerDistrict("setTeamsSyncSections",
  * recorded on the class (`makeupRaised`) and kept from then on. A class with
  * no raise rule and none on record stores exactly what it stored before.
  */
-async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy }) {
+async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfRecord = email, targetsInput, publishedBy, walkDistrict = null }) {
   const classRef = db.collection("teamsSyncClasses").doc(classId);
   const recordsOf = (snapshot) => snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
   // The teacher's whole roster, whoever is publishing (a root administrator
@@ -3980,9 +3986,10 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
     classRef.get().then((snapshot) => snapshot.data() || {}),
     // `mergedInto`: an account combined into another holds no district ID
     // (studentDistrictId.mjs isMergedStudentRecord), so teamsRosterIndex skips it.
-    db.collection("grades").where("classId", "==", classId).select("sisStudentId", "mergedInto").get(),
+    // A scheduled pass with scopeJobWalks on names the district too, so the guard counts the read (decision 6).
+    db.collection("grades").where("classId", "==", classId).select(...withDistrictField(["sisStudentId", "mergedInto"], walkDistrict)).get(),
     rosterEmail
-      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select("sisStudentId", "mergedInto").get()
+      ? db.collection("grades").where("assignedTeacherEmail", "==", rosterEmail).select(...withDistrictField(["sisStudentId", "mergedInto"], walkDistrict)).get()
       : Promise.resolve({ docs: [] }),
     // The class's Practice Pass uses, read here and never taken from the
     // browser: a Grade Export tab opened before the teacher undid a pass
@@ -4058,7 +4065,7 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const writes = [
     ...changed.map((target) => (batch) => batch.set(
       db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)),
-      stamp("teamsSyncTargets", { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
+      stamp(db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)), { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
     )),
     ...removed.map((entry) => (batch) => batch.delete(entry.ref)),
     (batch) => batch.set(classRef, stamp(classRef, {
@@ -4125,10 +4132,13 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   const db = getFirestore();
   const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
+  // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
   const result = await publishScheduledTeamsSyncTargets({
     db,
     logger,
-    publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy }),
+    publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy, walkDistrict }),
+    walkDistrict,
   });
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
@@ -4479,7 +4489,7 @@ exports.teamsSyncStep = onCall(withCallerDistrict("teamsSyncStep", async (reques
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
-    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp("teamsSyncLedger", {
+    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
       classId: authority.classId, key, entry: teamsSyncPlain(result.ledger[key]), updatedAt: FieldValue.serverTimestamp(),
     })));
     transaction.set(classRef, stamp(classRef, {

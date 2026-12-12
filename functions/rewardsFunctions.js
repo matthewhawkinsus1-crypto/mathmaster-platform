@@ -167,12 +167,12 @@ exports.awardClassPoints = onCall(withCallerDistrict("awardClassPoints", async (
     };
 
     transaction.set(transactionRef, stamp(transactionRef, transactionData));
-    transaction.set(accountRef, stamp(accountRef, nextAccount));
+    transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
     transaction.set(idempotencyRef, stamp(idempotencyRef, {
       transactionId: transactionRef.id,
       payloadFingerprint,
       createdAt: nowIso,
-    }));
+    }, { stored: idempotencySnap }));
 
     let announcementId = null;
     if (announce) {
@@ -315,8 +315,8 @@ exports.reverseClassPointAward = onCall(withCallerDistrict("reverseClassPointAwa
       authorizedTeacherEmails: authorization.authorizedTeacherEmails,
     };
 
-    transaction.set(reversalRef, stamp(reversalRef, reversalData));
-    transaction.set(accountRef, stamp(accountRef, nextAccount));
+    transaction.set(reversalRef, stamp(reversalRef, reversalData, { stored: reversalSnap }));
+    transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
 
     return {
       transactionId: reversalRef.id,

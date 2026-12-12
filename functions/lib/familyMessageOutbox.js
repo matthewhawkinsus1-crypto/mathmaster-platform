@@ -388,7 +388,7 @@ async function startFamilyMessage({ db, teacherEmail, messageId, attemptId, nowM
 function writeSent(db, transaction, { ref, stored, update, logContact, nowMs, serverTimestamp, messages, stamp }) {
   const contactId = contactIdFor(stored.id);
   const contact = messages.parentContactForFamilyMessage({ ...stored, ...update }, { ...logContact, nowMs });
-  transaction.set(db.collection("parentContactLogs").doc(contactId), stamp("parentContactLogs", { ...contact, createdAtServer: serverTimestamp() }));
+  transaction.set(db.collection("parentContactLogs").doc(contactId), stamp(db.collection("parentContactLogs").doc(contactId), { ...contact, createdAtServer: serverTimestamp() }));
   transaction.update(ref, { ...update, parentContactId: contactId });
   return contactId;
 }

@@ -231,7 +231,7 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
       updatedAt: FieldValue.serverTimestamp(),
       ...(accountSnap.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
     }, { stored: accountSnap }), { merge: true });
-    transaction.set(ledgerRef, stamp(ledgerRef, { ...entry, id: payment.id, awardedBy: 'system', awardedByType: 'server', updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(ledgerRef, stamp(ledgerRef, { ...entry, id: payment.id, awardedBy: 'system', awardedByType: 'server', updatedAt: FieldValue.serverTimestamp() }, { stored: ledgerSnap }));
     return { outcome: 'paid' };
   });
 }

@@ -33,7 +33,7 @@ export async function transitionRewardGrant(db, grantId, transition = {}, { nowM
     const snapshot = await transaction.get(ref);
     const plan = planGrantTransition(snapshot.exists ? snapshot.data() : null, transition, nowMs);
     if (plan.outcome === GRANT_OUTCOME.APPLY) {
-      transaction.set(ref, stamp(ref, { ...plan.next, updatedAt: FieldValue.serverTimestamp() }));
+      transaction.set(ref, stamp(ref, { ...plan.next, updatedAt: FieldValue.serverTimestamp() }, { stored: snapshot }));
     }
     return plan;
   });

@@ -14,6 +14,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
@@ -336,7 +337,7 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
         // from an older question shape behind when a question changed type, so
         // a refresh could report success while Firestore still contained stale
         // tool/grading metadata. Replace the document instead.
-        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp("pathQuestionBank", {
+        batch.set(db.collection("pathQuestionBank").doc(recordId), stamp(db.collection("pathQuestionBank").doc(recordId), {
           ...fields,
           seededAt: FieldValue.serverTimestamp(),
           seededBy: actor.uid,
@@ -531,7 +532,7 @@ async function rebuildStoredPathCoverage(db, { courses = PATH_COURSE_IDS } = {})
       generatedAt: Date.now(),
     });
     // eslint-disable-next-line no-await-in-loop
-    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(COVERAGE_COLLECTION, index));
+    await db.collection(COVERAGE_COLLECTION).doc(courseId).set(stamp(db.collection(COVERAGE_COLLECTION).doc(courseId), index));
     indexes[courseId] = index;
   }
   return {
@@ -1351,7 +1352,7 @@ exports.resolveWeeklyPathGoalSnapshot = onCall(withCallerDistrict("resolveWeekly
     if (existing.exists) return existing.data();
     const createdAt = Date.now();
     const next = { ...proposed, createdAt, updatedAt: createdAt, assignmentState: "assigned" };
-    transaction.set(ref, stamp(ref, next));
+    transaction.set(ref, stamp(ref, next, { stored: existing }));
     return next;
   });
   return { success: true, goal: assigned };
@@ -1384,9 +1385,12 @@ exports.getStudentWeeklyPathGoalSnapshot = onCall(withCallerDistrict("getStudent
 exports.getMyWeeklyPathHistory = onCall(withCallerDistrict("getMyWeeklyPathHistory", (request) => withPathCallableDiagnostics("getMyWeeklyPathHistory", async () => {
   const { studentId } = requireStudent(request);
   const { loadWeeklyPathHistory } = require("./lib/weeklyPathHistory");
-  const history = await loadWeeklyPathHistory(getFirestore(), {
+  const db = getFirestore();
+  const studentRecord = await db.collection("grades").doc(studentId).get();
+  const history = await loadWeeklyPathHistory(db, {
     studentId,
     now: Date.now(),
+    weekStartsOn: await loadClassWeekStartsOn(db, studentRecord.data()?.classId),
     displayTeks: mathPath.displayAlignmentKey,
     goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS,
   });
@@ -1471,7 +1475,7 @@ exports.setMyCcmrPlan = onCall(withCallerDistrict("setMyCcmrPlan", (request) => 
       studentId, plan: validated.plan, existing: existing.exists ? existing.data() : null, student, classRecord, now: Date.now(),
     });
     if (unchanged) return existing.data();
-    transaction.set(ref, stamp(ref, record));
+    transaction.set(ref, stamp(ref, record, { stored: existing }));
     return record;
   });
   return { success: true, plan: ccmrPlan.publicCcmrPlan(saved) };
@@ -1576,7 +1580,21 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
   // `truncated` is returned rather than swallowed: if it is ever true the grades
   // on this screen are incomplete, and the screen has to be able to say so
   // instead of presenting a short count as fact.
-  return { classId, weekKey, byStudentId, goalsByStudentId, truncated };
+  // The moment each student's week is graded at (F5): when it was published, else the Monday job's time for the
+  // week. The teacher's table grades with it (never past its own now), so a closed week reads as Classroom does.
+  const { scheduledPublishAt } = await import("./shared/weeklyPathGrade.mjs");
+  const [syncSnapshot, weekStartsOn] = await Promise.all([
+    db.collection(WEEKLY_PATH_CLASSROOM_SYNCS).doc(`${classId}__${weekKey}`).get(),
+    loadClassWeekStartsOn(db, classId),
+  ]);
+  const sent = syncSnapshot.exists ? (syncSnapshot.data()?.publishedByStudentId || {}) : {};
+  const scheduled = scheduledPublishAt(weekKey, weekStartsOn);
+  const gradedAsOfByStudentId = Object.fromEntries([...studentIds].map((studentId) => {
+    const entry = sent[studentId] || null;
+    const at = Number(entry?.gradedAsOf ?? entry?.at);
+    return [studentId, Number.isFinite(at) && at > 0 ? at : scheduled];
+  }));
+  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId, truncated };
 }));
 
 // --- Weekly Path in Google Classroom ---------------------------------------
@@ -1720,11 +1738,17 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
  * earlier week is ever sent (the owner, 2026-12-10: "publishing from the coming
  * week only").
  */
-async function closedWeeklyPathWeekKey(now = Date.now()) {
-  // Built on the weekKeyFor the student's week was built with: a second
-  // definition here would let the job grade a week nobody was ever assigned.
+/** The day a class's week starts, as its students' weeks were frozen with (weeklyPathFreezeInputs.js). */
+async function loadClassWeekStartsOn(db, classId) {
+  return require("./lib/weeklyPathFreezeInputs").loadClassWeekStartsOn(db, classId);
+}
+
+async function closedWeeklyPathWeekKey(now = Date.now(), weekStartsOn = 1) {
+  // Built on the weekKeyFor the student's week was built with, on the class's
+  // own week start: a second definition here would let the job grade a week
+  // nobody was ever assigned (a Sunday-start class's weeks are keyed by Sunday).
   const { closedWeekKeyFor } = await import("./shared/weeklyPathGrade.mjs");
-  return closedWeekKeyFor(now);
+  return closedWeekKeyFor(now, weekStartsOn);
 }
 
 /**
@@ -1754,7 +1778,8 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
 
   const data = await loadWeeklyPathClassWeek(db, { classId, weekKey });
   const classroom = await classroomLib().getClassroomClient(teacherUid);
-  const { gradeWeeklyGoal } = await import("./shared/weeklyPathGrade.mjs");
+  const { gradeWeeklyGoalAsOf, weeklyGradeMoment } = await import("./shared/weeklyPathGrade.mjs");
+  const weekStartsOn = await loadClassWeekStartsOn(db, classId);
 
   const report = await weeklyPathSync.syncWeeklyPathClassWeek({
     classId,
@@ -1772,7 +1797,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     truncated: data.truncated,
     now,
     dryRun,
-    gradeWeeklyGoal,
+    // One moment per student and week (F5): the first publish's, else the Monday job's scheduled time.
+    gradeWeeklyGoal: gradeWeeklyGoalAsOf,
+    gradeMoment: (previous) => weeklyGradeMoment({ weekKey, weekStartsOn, publishedAt: previous?.gradedAsOf ?? previous?.at ?? null, now }),
     logger,
     findCourseWork: (course, marker) => classroomLib().findCourseWorkByPublicationMarker(classroom, course, marker),
     createCourseWork: (course, work) => classroomLib().createCourseWork(classroom, {
@@ -1790,10 +1817,17 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const stamp = await districtStampFor();
 
   if (!dryRun && report.ok) {
-    const nextPublished = { ...publishedByStudentId };
-    report.results.filter((entry) => entry.published).forEach((entry) => {
-      nextPublished[entry.studentId] = { points: entry.points, score: entry.score, at: Date.now() };
-    });
+    // A grade written and returned, and a grade written whose return did not go
+    // through (kept as ours, returnPending, so the next run finishes it).
+    const nextPublished = weeklyPathSync.nextPublishedByStudentId(publishedByStudentId, report.results, Date.now());
+    // The teacher has since changed a grade MathMaster sent: kept on our record
+    // of that send (the score stays what we sent; the teacher's is in Classroom),
+    // so the student's history can say so instead of repeating our number.
+    report.results
+      .filter((entry) => entry.reason === "a_teacher_already_changed_this_grade_in_classroom" && nextPublished[entry.studentId])
+      .forEach((entry) => {
+        nextPublished[entry.studentId] = { ...nextPublished[entry.studentId], teacherChangedAt: nextPublished[entry.studentId].teacherChangedAt || Date.now() };
+      });
     await db.collection(WEEKLY_PATH_CLASSROOM_SYNCS).doc(syncId).set(stamp(WEEKLY_PATH_CLASSROOM_SYNCS, {
       classId,
       weekKey,
@@ -1827,7 +1861,8 @@ exports.runWeeklyPathClassroomSyncNow = onCall({
   // Only the preview may look at any week. Publishing is for the week that has
   // just closed, the same one the Monday job publishes: never an earlier week
   // (no catch-up) and never the open one (an incomplete grade).
-  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey()) {
+  const weekStartsOn = await loadClassWeekStartsOn(getFirestore(), classId);
+  if (request.data?.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey(Date.now(), weekStartsOn)) {
     throw new HttpsError("failed-precondition", "Weekly Path grades are published only for the week that has just closed. Preview any week; publish this one on Monday.");
   }
   return runWeeklyPathClassroomSync({
@@ -1853,10 +1888,13 @@ exports.expireAskTeacherQuestions = onSchedule({
   const db = getFirestore();
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
   const cutoff = new Date(Date.now() - lifecycle.ASK_TEACHER_RETENTION_MS);
+  // With scopeJobWalks on, this district's questions only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const questions = walkDistrict ? db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("district", "==", walkDistrict) : db.collection(lifecycle.ASK_TEACHER_COLLECTION);
   let removed = 0;
   for (let round = 0; round < 10; round += 1) {
     // eslint-disable-next-line no-await-in-loop
-    const expired = await db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("updatedAt", "<", cutoff).limit(400).get();
+    const expired = await questions.where("updatedAt", "<", cutoff).limit(400).get();
     if (expired.empty) break;
     const batch = db.batch();
     expired.docs.forEach((entry) => batch.delete(entry.ref));
@@ -1886,20 +1924,26 @@ exports.publishWeeklyPathGrades = onSchedule({
 }, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
-  const enabledClasses = await db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true).get();
+  // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const enabledQuery = db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true);
+  const enabledClasses = await (walkDistrict ? enabledQuery.where("district", "==", walkDistrict) : enabledQuery).get();
   if (enabledClasses.empty) {
     logger.info("Weekly Path grade publishing: no classes have it enabled");
     return;
   }
 
-  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey).
+  // The week that just ended, not the one starting now (closedWeeklyPathWeekKey),
+  // on each class's own week start.
   const now = Date.now();
-  const weekKey = await closedWeeklyPathWeekKey(now);
-  logger.info("Weekly Path grade publishing starting", { weekKey, classes: enabledClasses.size });
+  logger.info("Weekly Path grade publishing starting", { weekKey: await closedWeeklyPathWeekKey(now), classes: enabledClasses.size });
 
   for (const classDoc of enabledClasses.docs) {
     const classId = classDoc.id;
+    let weekKey = null;
     try {
+      // eslint-disable-next-line no-await-in-loop
+      weekKey = await closedWeeklyPathWeekKey(now, await loadClassWeekStartsOn(db, classId));
       // eslint-disable-next-line no-await-in-loop
       const report = await runWeeklyPathClassroomSync({ classId, weekKey, now });
       logger.info("Weekly Path grades published", {
@@ -2332,7 +2376,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
         }
         transaction.set(
           existingRef,
-          stamp(existingRef, pathContentRelease.supersedeSessionForContentRelease(existing.data(), assessmentReleaseState.release, now)),
+          stamp(existingRef, pathContentRelease.supersedeSessionForContentRelease(existing.data(), assessmentReleaseState.release, now), { stored: existing }),
         );
         replacingOpenCheck = existing.data()?.sessionKind === "retentionProbe";
       }
@@ -2418,7 +2462,7 @@ exports.startMyMathPathSession = onCall(withCallerDistrict("startMyMathPathSessi
       updatedAt: now,
     };
     transaction.set(proposedSessionRef, stamp(proposedSessionRef, next));
-    transaction.set(lockRef, stamp(lockRef, { sessionId: proposedSessionRef.id, studentId, targetAlignmentKey, sessionKind, assessmentFramework, weekKey: requestedWeekKey, weeklySlotKey: requestedWeeklySlotKey, updatedAt: now }));
+    transaction.set(lockRef, stamp(lockRef, { sessionId: proposedSessionRef.id, studentId, targetAlignmentKey, sessionKind, assessmentFramework, weekKey: requestedWeekKey, weeklySlotKey: requestedWeeklySlotKey, updatedAt: now }, { stored: lock }));
     return next;
   });
 
@@ -2511,7 +2555,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
         const now = Date.now();
         transaction.set(
           sessionRef,
-          stamp(sessionRef, pathContentRelease.supersedeSessionForContentRelease(freshData, issueReleaseState.release, now)),
+          stamp(sessionRef, pathContentRelease.supersedeSessionForContentRelease(freshData, issueReleaseState.release, now), { stored: fresh }),
         );
         return { rollover: rolloverPayload };
       });
@@ -2956,6 +3000,9 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   const retentionSchedules = retentionSnapshotForRouting.data()?.schedules || {};
   const stamp = await districtStampFor();
 
+  // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
+  const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
+  const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
   const transactionResult = await db.runTransaction(async (transaction) => {
     const [sessionSnapshot, submissionSnapshot] = await Promise.all([
       transaction.get(sessionRef),
@@ -3157,6 +3204,14 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       } : {}),
       updatedAt: now,
       completedAt: nextStatus === "completed" ? now : session.completedAt || null,
+      // Active seconds the browser counted since the last counted answer, bounded by the wall clock since then and
+      // fifteen minutes (shared/pathActiveTime.mjs). Only with the switch on.
+      ...(activeTime ? {
+        activeSeconds: (Number(session.activeSeconds) || 0) + activeTime.boundedActiveSeconds({
+          reported: request.data?.activeSeconds, since: Number(session.activeCountedAt) || Number(session.createdAt) || now, now,
+        }),
+        activeCountedAt: now,
+      } : {}),
     };
     const evidenceKey = mathPath.opaqueId("ev", sessionId, questionInstanceId, attemptNumber);
     const evidenceRef = db.collection("grades").doc(studentId).collection("evidenceEvents").doc(evidenceKey);
@@ -3260,7 +3315,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
     }
 
     transaction.set(evidenceRef, stamp(evidenceRef, event));
-    transaction.set(sessionRef, stamp(sessionRef, nextSession));
+    transaction.set(sessionRef, stamp(sessionRef, nextSession, { stored: sessionSnapshot }));
     if (nextStatus === "completed") {
       // The lock the session recorded, or (a session started before locks
       // were recorded) the one its launch took then (lib/pathSessionLock.js).
@@ -3294,7 +3349,7 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       closedAt: now,
       onError: (error) => logger.warn("Path recap entry was not recorded", { sessionId, questionInstanceId, message: error?.message || String(error) }),
     });
-    transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }));
+    transaction.set(submissionRef, stamp(submissionRef, { studentId, sessionId, submissionId, createdAt: now, result, ...(recapJson ? { recapJson } : {}) }, { stored: submissionSnapshot }));
     return { duplicate: false, result };
   });
 
@@ -3469,7 +3524,7 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
       // At most MODELING_LAB_MAX_ATTEMPTS entries: one per counted attempt.
       requests: requestToken ? { ...requests, [requestToken]: submissionId } : requests,
       updatedAt: now,
-    }));
+    }, { stored: ledgerSnapshot }));
     return publicResult;
   });
   return result;
@@ -3541,7 +3596,7 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
         studentId,
         ...authorization,
         updatedAt: Date.now(),
-      }));
+      }, { stored: profileSnapshot }));
       // An addition, never a gate: if a snapshot cannot be built, the profile
       // update above still lands and the history simply skips this answer.
       let historyDocument = null;
@@ -3558,8 +3613,8 @@ exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
         logger.warn("Mastery history snapshot skipped", { studentId, eventKey, message: error?.message || String(error) });
       }
       // Whole, not merged: the pruned weeks map replaces the old one.
-      if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument));
-      transaction.set(applicationRef, stamp(applicationRef, { studentId, eventKey, appliedAt: Date.now() }));
+      if (historyDocument) transaction.set(historyRef, stamp(historyRef, historyDocument, { stored: historySnapshot }));
+      transaction.set(applicationRef, stamp(applicationRef, { studentId, eventKey, appliedAt: Date.now() }, { stored: application }));
     });
   }),
 );

@@ -7,6 +7,7 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -1150,7 +1151,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
         return { claimed: false, roomId: otherRoomId };
       }
     }
-    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: pointer }));
     return { claimed: true };
   });
   if (!claim.claimed) {
@@ -1183,7 +1184,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
           answeredRound: -1,
           updatedAt: FieldValue.serverTimestamp(),
         }));
-        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(LIVE_CHALLENGE_INVITES, {
+        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), {
           roomId: roomRef.id,
           title,
           teacherEmail,
@@ -2139,7 +2140,7 @@ function applyLiveChallengeMatchFinalization(transaction, { districtStamp,
   const recognitions = finished && engine.rewardRules.recognitionsEnabled(engine.rewardRules.storedRewardPolicy(privateState.rewardPolicy || null))
     ? engine.recognitions.publicRecognitions(engine.recognitions.matchRecognitions(matchResult))
     : [];
-  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(LIVE_CHALLENGE_MATCH_RESULTS, {
+  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), {
     ...matchResult,
     standings: resultStandings,
     ...(finished ? { recognitions } : {}),
@@ -2313,7 +2314,7 @@ async function writeClassMemoryFromResult(db, result) {
   await db.runTransaction(async (transaction) => {
     const stored = await transaction.get(memoryRef);
     if (stored.exists && memoryRules.memoryIsNewer(stored.data(), memory)) return;
-    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }));
+    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }, { stored: stored }));
   });
 }
 
@@ -3254,7 +3255,7 @@ const liveChallengeSweepSwitchRef = (db, serverSweep) => db
   .collection(serverSweep.SWEEP_SETTINGS_COLLECTION)
   .doc(serverSweep.SWEEP_SETTINGS_FLAG);
 
-async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now() }) {
+async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now(), walkDistrict = null }) {
   const { serverSweep } = await liveChallengeEngine();
   // The switch, read on every run: off, the run does nothing (and says so).
   const switchSnapshot = await liveChallengeSweepSwitchRef(db, serverSweep).get();
@@ -3265,10 +3266,12 @@ async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now() 
   }
   // One single-field range: no composite index, and an idle minute is one read.
   // Only the two fields the sweep reads: never a room's questions or solutions.
-  const due = await db.collection(LIVE_CHALLENGE_PRIVATE)
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's games only, the district named in
+  // what is read (the jobs design, decisions 1 and 6).
+  const due = await (walkDistrict ? db.collection(LIVE_CHALLENGE_PRIVATE).where("district", "==", walkDistrict) : db.collection(LIVE_CHALLENGE_PRIVATE))
     .where("serverSweepDueAt", "<=", new Date(Math.min(dueByMs, nowMs)))
     .orderBy("serverSweepDueAt")
-    .select("serverSweepDueAt", "hostHeardAt")
+    .select(...["serverSweepDueAt", "hostHeardAt"], ...(walkDistrict ? ["district"] : []))
     .limit(serverSweep.SERVER_SWEEP_LIMIT)
     .get();
   const outcomes = {};
@@ -3299,6 +3302,7 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   const result = await sweepOverdueLiveChallengeRooms(getFirestore(), {
     dueByMs: Number.isFinite(scheduledMs) ? scheduledMs : nowMs,
     nowMs,
+    walkDistrict: await jobWalkDistrict(),
   });
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
@@ -3559,7 +3563,7 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
       sourceReadMs,
       publishedAt: FieldValue.serverTimestamp(),
       publishedAtMs: nowMs,
-    }));
+    }, { stored: latestSnapshot }));
     return { published: true, sourceReadMs, count: projection.count };
   });
 }
@@ -4934,9 +4938,13 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   // idempotent, so resuming them here can never double a report, a credit, an
   // evidence event or a reward. Very recent results are left to the request
   // that is still finishing them.
+  // With scopeJobWalks on, this district's matches, jobs and rooms only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
   try {
-    const pendingResults = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS)
-      .where("effectsPending", "==", true)
+    let pendingQuery = db.collection(LIVE_CHALLENGE_MATCH_RESULTS)
+      .where("effectsPending", "==", true);
+    if (walkDistrict) pendingQuery = pendingQuery.where("district", "==", walkDistrict);
+    const pendingResults = await pendingQuery
       .limit(20)
       .get();
     for (const resultDoc of pendingResults.docs) {
@@ -4953,7 +4961,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   }
 
   try {
-    await rewards.retryPendingLiveChallengeAchievementJobs(db);
+    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
   } catch (error) {
     logger.error("liveChallenge.classPoints.retryJobs.failed", {
       message: error?.message || String(error),
@@ -4964,8 +4972,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   // room when its achievement plan could not be staged and kept its private
   // state; this recovers those from that private state.
   const challengeRules = await liveChallengeRules();
-  const recoveryRooms = await db.collection(LIVE_CHALLENGE_ROOMS)
-    .where("classPointsRecoveryPending", "==", true)
+  let recoveryQuery = db.collection(LIVE_CHALLENGE_ROOMS)
+    .where("classPointsRecoveryPending", "==", true);
+  if (walkDistrict) recoveryQuery = recoveryQuery.where("district", "==", walkDistrict);
+  const recoveryRooms = await recoveryQuery
     .limit(20)
     .get();
   const districtStamp = await districtStampFor();
