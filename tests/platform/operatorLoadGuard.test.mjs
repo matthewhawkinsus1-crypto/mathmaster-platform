@@ -106,7 +106,7 @@ const world = () => {
 };
 const GUARD_IMPORT = "import './lib/operatorLoadGuard.mjs';\n";
 const environment = (extra = {}) => {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:NODE_OPTIONS|MATHMASTER_OPERATOR_LOAD_GUARD|FIRESTORE_EMULATOR_HOST)$/.test(name)));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:NODE_OPTIONS|NODE_TEST_CONTEXT|MATHMASTER_OPERATOR_LOAD_GUARD|FIRESTORE_EMULATOR_HOST)$/.test(name)));
   return { ...env, ...extra };
 };
 /** Runs `source` as scripts/<name> in the world, with the guard first or not. */
@@ -178,10 +178,21 @@ test('what is allowed: the opener, the SDK\'s own loads, deployed code within it
       assert.equal(run.status, 0, `${what}: ${run.err}`);
       assert.match(run.out, /LOADED/, what);
     }
-    // A module whose main script is not under scripts/ (a test importing a tool's module) is not guarded.
-    fs.writeFileSync(path.join(root, 'tests/importsATool.mjs'), "import '../scripts/lib/operatorLoadGuard.mjs';\nimport { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('LOADED');\n");
-    const notAScript = spawnSync(process.execPath, [path.join(root, 'tests/importsATool.mjs')], { encoding: 'utf8', env: environment() });
-    assert.match(notAScript.stdout, /LOADED/, notAScript.stderr);
+    // A test file run by node --test that imports a tool's module is not guarded: tests load the SDK, against the
+    // emulators, by design. Nothing else that imports the guard is exempt (the fourth pass on 393ab921, N3): the
+    // same file run plainly, or under another name, is guarded.
+    const importsATool = "import '../scripts/lib/operatorLoadGuard.mjs';\nimport { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('LOADED');\n";
+    fs.writeFileSync(path.join(root, 'tests/importsATool.test.mjs'), importsATool);
+    fs.writeFileSync(path.join(root, 'tests/importsATool.mjs'), importsATool);
+    fs.writeFileSync(path.join(root, 'elsewhere.mjs'), importsATool.replace('../scripts/', './scripts/'));
+    const underNodeTest = spawnSync(process.execPath, ['--test', path.join(root, 'tests/importsATool.test.mjs')], { encoding: 'utf8', env: environment() });
+    assert.match(underNodeTest.stdout, /LOADED/, underNodeTest.stderr);
+    assert.equal(underNodeTest.status, 0, underNodeTest.stdout);
+    for (const [file, env] of [['tests/importsATool.test.mjs', {}], ['tests/importsATool.mjs', {}], ['tests/importsATool.mjs', { NODE_TEST_CONTEXT: 'child-v8' }], ['elsewhere.mjs', {}]]) {
+      const run = spawnSync(process.execPath, [path.join(root, file)], { encoding: 'utf8', env: environment(env) });
+      assert.doesNotMatch(run.stdout, /LOADED/, `${file} ${JSON.stringify(env)}`);
+      assert.match(run.stderr, /REFUSED/, `${file} ${JSON.stringify(env)}`);
+    }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -195,14 +206,17 @@ test('a child process is guarded through NODE_OPTIONS; a worker thread is refuse
     const guarded = runIn(root, child);
     assert.doesNotMatch(guarded.out, /CHILD LOADED/);
     assert.match(guarded.out, /REFUSED: .* loads firebase-admin/);
-    // A test file a guarded script runs (npm run test:platform runs the suite through a script) is not guarded:
-    // tests load the SDK, against the emulators, by design.
-    fs.writeFileSync(path.join(root, 'tests/loadsTheSdk.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('TEST LOADED');\n");
-    const runsATest = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../tests/loadsTheSdk.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
+    // A test file a guarded script runs under node --test (npm run test:platform runs the suite through a script) is
+    // not guarded: tests load the SDK, against the emulators, by design. A file under tests/ run plainly is (N3).
+    fs.writeFileSync(path.join(root, 'tests/loadsTheSdk.test.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('TEST LOADED');\n");
+    const runsATest = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['--test', new URL('../tests/loadsTheSdk.test.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
     assert.match(runIn(root, runsATest).out, /TEST LOADED/);
+    const runsATestPlainly = runIn(root, runsATest.replace("['--test', ", '['));
+    assert.doesNotMatch(runsATestPlainly.out, /TEST LOADED/);
+    assert.match(runsATestPlainly.out, /REFUSED/);
     // ...nor what that test starts in turn (a test's own node -e child, as tests of the functions entry do).
-    fs.writeFileSync(path.join(root, 'tests/startsAChild.mjs'), "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['-e', \"require('firebase-admin'); console.log('TEST CHILD LOADED')\"], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n");
-    const runsATestWithAChild = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../tests/startsAChild.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
+    fs.writeFileSync(path.join(root, 'tests/startsAChild.test.mjs'), "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['-e', \"require('firebase-admin'); console.log('TEST CHILD LOADED')\"], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n");
+    const runsATestWithAChild = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['--test', new URL('../tests/startsAChild.test.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
     assert.match(runIn(root, runsATestWithAChild).out, /TEST CHILD LOADED/);
     // Anything else it runs is: a file elsewhere in the repository, say.
     fs.writeFileSync(path.join(root, 'functions/lib/runMe.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('google-auth-library');\nconsole.log('ELSEWHERE LOADED');\n");
@@ -275,6 +289,51 @@ test('N2 in this repository: no entry\'s static graph is refused, but an emulato
   // harness or themselves, and are refused without an emulator host and allowed with one.
   assert.deepEqual(refused, ['scripts/certify-student-controls-client-cost.mjs', 'scripts/generate-district-isolation-matrix.mjs', 'scripts/rules-change-worklist.mjs']);
   for (const file of refused) assert.equal(staticGraphRefusal(path.join(repoRoot, file), file, { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' }), '', file);
+});
+
+test('the fourth pass on 393ab921, N3: a child process cannot shed the guard, however it is started', () => {
+  const root = world();
+  try {
+    const CHILD = JSON.stringify("require('firebase-admin'); console.log('CHILD LOADED')");
+    const bare = "{ PATH: process.env.PATH }";
+    const cwd = "new URL('..', import.meta.url).pathname";
+    const HEAD = "import cp from 'node:child_process';\nimport { spawn, spawnSync, exec, execSync, execFile, execFileSync, fork } from 'node:child_process';\nimport { promisify } from 'node:util';\nconst say = (text) => console.log(String(text));\nconst done = (child) => new Promise((resolve) => { let out = ''; child.stdout?.on('data', (d) => { out += d; }); child.stderr?.on('data', (d) => { out += d; }); child.on('close', () => { say(out); resolve(); }); });\n";
+    for (const [form, body] of [
+      ['spawnSync with its own env', `const r = spawnSync(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare}, encoding: 'utf8' });\nsay(r.stdout + r.stderr);`],
+      ['spawn with its own env', `await done(spawn(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare} }));`],
+      ['execFileSync with its own env', `try { say(execFileSync(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare}, encoding: 'utf8', stdio: 'pipe' })); } catch (error) { say(error.stdout + error.stderr); }`],
+      ['execFile with its own env and a callback', `await new Promise((resolve) => execFile(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare} }, (error, out, err) => { say(out + err); resolve(); }));`],
+      ['execSync with its own env', `try { say(execSync(\`"\${process.execPath}" -e "require('firebase-admin'); console.log('CHILD LOADED')"\`, { cwd: ${cwd}, env: ${bare}, encoding: 'utf8', stdio: 'pipe' })); } catch (error) { say(error.stdout + error.stderr); }`],
+      ['exec with its own env, promisified', `try { const { stdout, stderr } = await promisify(exec)(\`"\${process.execPath}" -e "require('firebase-admin'); console.log('CHILD LOADED')"\`, { cwd: ${cwd}, env: ${bare} }); say(stdout + stderr); } catch (error) { say(error.stdout + error.stderr); }`],
+      ['fork with its own env', `import fs from 'node:fs';\nfs.writeFileSync(new URL('../child.cjs', import.meta.url), ${JSON.stringify("require('firebase-admin'); console.log('CHILD LOADED');")});\nawait done(fork(new URL('../child.cjs', import.meta.url).pathname, [], { env: ${bare}, silent: true }));`],
+      ['the default export\'s spawnSync', `const r = cp.spawnSync(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare}, encoding: 'utf8' });\nsay(r.stdout + r.stderr);`],
+      ['execFile with its own env, promisified', `try { const { stdout, stderr } = await promisify(execFile)(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare} }); say(stdout + stderr); } catch (error) { say(error.stdout + error.stderr); }`],
+      ['execFile with null options and a callback, after NODE_OPTIONS was deleted', `delete process.env.NODE_OPTIONS;\nawait new Promise((resolve) => execFile(process.execPath, ['-e', ${CHILD}], null, (error, out, err) => { say(out + err); resolve(); }));`],
+      ['NODE_OPTIONS deleted, then a child started with no options at all', `delete process.env.NODE_OPTIONS;\ndelete process.env.MATHMASTER_OPERATOR_LOAD_GUARD;\nconst r = spawnSync(process.execPath, ['-e', ${CHILD}]);\nsay(String(r.stdout) + String(r.stderr));`],
+      ['NODE_OPTIONS deleted from process.env first', `delete process.env.NODE_OPTIONS;\ndelete process.env.MATHMASTER_OPERATOR_LOAD_GUARD;\nconst r = spawnSync(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, encoding: 'utf8' });\nsay(r.stdout + r.stderr);`],
+    ]) {
+      const source = `${HEAD}${body}\n`;
+      const unguarded = runIn(root, source, { guarded: false });
+      assert.match(unguarded.out, /CHILD LOADED/, `${form}: without the guard the child loads it (${unguarded.err})`);
+      const guarded = runIn(root, source);
+      assert.doesNotMatch(guarded.out, /CHILD LOADED/, `${form}\n${guarded.out}${guarded.err}`);
+      assert.match(guarded.out, /REFUSED: .* loads firebase-admin/, `${form}\n${guarded.out}${guarded.err}`);
+    }
+    // What a child is asked to do still happens: its own env, arguments and callback are kept.
+    const kept = runIn(root, `${HEAD}const r = spawnSync(process.execPath, ['-e', 'console.log(process.env.ASKED, process.argv[1])', 'an-argument'], { env: { PATH: process.env.PATH, ASKED: 'kept' }, encoding: 'utf8' });\nsay(r.stdout);\nconst { stdout } = await promisify(execFile)(process.execPath, ['-e', 'console.log(7)']);\nsay(\`promisified \${stdout.trim()}\`);\n`);
+    assert.match(kept.out, /kept an-argument/, kept.err);
+    assert.match(kept.out, /promisified 7/, kept.err);
+    // The guard is passed on once, not once more each generation: a grandchild has it once.
+    const grandchild = JSON.stringify("console.log('guard imports', process.env.NODE_OPTIONS.split(' ').filter((o) => o.includes('operatorLoadGuard')).length)");
+    const child = JSON.stringify(`require('child_process').spawnSync(process.execPath, ['-e', ${grandchild}], { stdio: 'inherit' });`);
+    const once = runIn(root, `${HEAD}const r = spawnSync(process.execPath, ['-e', ${child}], { encoding: 'utf8' });\nsay(r.stdout + r.stderr);\n`);
+    assert.match(once.out, /guard imports 1\b/, once.out + once.err);
+    // A node -e child counts as the entry that started it, whatever env it is given: an exempt entry's child is exempt.
+    const exemptChild = runIn(root, `${HEAD}const r = spawnSync(process.execPath, ['-e', ${CHILD}], { cwd: ${cwd}, env: ${bare}, encoding: 'utf8' });\nsay(r.stdout + r.stderr);\n`, { name: 'functions-manifest.mjs' });
+    assert.match(exemptChild.out, /CHILD LOADED/, exemptChild.out + exemptChild.err);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('the exempt entries: an older tool opens itself; an emulator-only one only with an emulator host on this machine', () => {

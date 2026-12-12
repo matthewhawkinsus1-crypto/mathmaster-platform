@@ -8,8 +8,10 @@
 // an operator who deliberately evades it: that person can run their own code.
 //
 // Every entry under scripts/ imports this file FIRST (a test holds each to it).
-// When the process's main script is under scripts/, or a guarded process
-// started this one (it passes the guard on in NODE_OPTIONS), it registers a
+// Whenever it is imported (but in a *.test.mjs file run by node --test), and
+// in every child a guarded process starts (child_process's starters are
+// wrapped, so the guard goes on in NODE_OPTIONS whatever env a child is
+// given), it reads the main script's static imports, then registers a
 // module hook (module.registerHooks: in this thread, for require, import,
 // module.require, createRequire'd requires and Module._load alike) that judges
 // every load BY WHERE IT RESOLVES and BY WHO ASKS:
@@ -56,6 +58,8 @@ import { createRequire, registerHooks, syncBuiltinESMExports } from 'node:module
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import childProcess from 'node:child_process';
+import { promisify } from 'node:util';
 import workerThreads from 'node:worker_threads';
 
 import { googleClientPackageInPath, packageOfSpecifier } from './googleClientPackages.mjs';
@@ -289,6 +293,44 @@ export const staticGraphRefusal = (mainFile, entry, environment = process.env) =
   return '';
 };
 
+/** An environment for a child: the given one (or this process's), with the guard in NODE_OPTIONS and the marker set. */
+const guardedEnvironment = (environment, entry) => {
+  const given = environment ?? process.env;
+  const options = String(given.NODE_OPTIONS ?? '');
+  return { ...given, NODE_OPTIONS: options.includes(`--import=${GUARD_URL}`) ? options : `${options} --import=${GUARD_URL}`.trim(), [INHERITED]: entry || '1' };
+};
+
+/**
+ * child_process's starters, wrapped so whatever starts a child passes the guard on: an env given in the options
+ * (or none, after process.env was changed) gets the guard and the marker back (the fourth pass on 393ab921, N3).
+ * The options sit after the command and its argument array, when there is one; a callback after them is kept.
+ */
+const wrapChildProcess = (entry) => {
+  const withArguments = (args) => (Array.isArray(args[0]) || (args[0] == null && args.length > 1) ? 1 : 0);
+  // exec and execSync take no argument array, so their options come first all the same. (Node's own exec starts its
+  // child through the exported execFile, so it would pass the guard on even unwrapped; it is wrapped regardless.)
+  const starters = ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork', 'exec', 'execSync'];
+  const passOn = (optionsAt, rest) => {
+    const args = [...rest];
+    const at = optionsAt(args);
+    if (args[at] && typeof args[at] === 'object') args[at] = { ...args[at], env: guardedEnvironment(args[at].env, entry) };
+    else if (args[at] == null && at < args.length) args[at] = { env: guardedEnvironment(undefined, entry) };
+    else args.splice(at, 0, { env: guardedEnvironment(undefined, entry) });
+    return args;
+  };
+  for (const name of starters) {
+    const optionsAt = withArguments;
+    const original = childProcess[name];
+    const wrapped = function startGuarded(command, ...rest) {
+      return original.call(this, command, ...passOn(optionsAt, rest));
+    };
+    // util.promisify(exec) and (execFile) resolve with { stdout, stderr } through this; keep it, guarded too.
+    const custom = original[promisify.custom];
+    if (custom) wrapped[promisify.custom] = (command, ...rest) => custom(command, ...passOn(optionsAt, rest));
+    childProcess[name] = wrapped;
+  }
+};
+
 let installed = false;
 export const installOperatorLoadGuard = () => {
   if (installed) return;
@@ -311,10 +353,8 @@ export const installOperatorLoadGuard = () => {
       return result;
     },
   });
-  // A child process starts guarded too; a worker thread would not, so none is started.
-  const options = process.env.NODE_OPTIONS ?? '';
-  if (!options.includes(GUARD_URL)) process.env.NODE_OPTIONS = `${options} --import=${GUARD_URL}`.trim();
-  process.env[INHERITED] = entry || '1';
+  // A child process starts guarded too, whatever env it is given; a worker thread would not, so none is started.
+  wrapChildProcess(entry);
   workerThreads.Worker = class RefusedWorker {
     constructor() {
       throw Object.assign(new Error('REFUSED: an operator tool starts no worker thread (the load guard does not cross into one).'), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
@@ -323,15 +363,14 @@ export const installOperatorLoadGuard = () => {
   syncBuiltinESMExports();
 };
 
-// Installed when the process runs a script under scripts/, or was started by a guarded process and is not running
-// a test file under tests/: a script that runs the test suite (npm run test:platform) is not an operator tool, and
-// tests load the SDK, against the emulators, by design. A child running anything else (node -e, a file elsewhere,
-// another script, a package's program) is guarded.
-const main = entryOf();
-const mainIsAScript = main.startsWith('scripts/');
-const mainIsATest = main.startsWith('tests/');
-if (mainIsAScript || (process.env[INHERITED] && !mainIsATest)) installOperatorLoadGuard();
-else if (process.env[INHERITED] && mainIsATest) {
+// Installed whenever this file is imported (every entry under scripts/ imports it first, and a guarded process passes
+// it on to every child), except in a test file run by node --test: tests load the SDK, against the emulators, by
+// design, and a script that runs the suite (npm run test:platform) is not an operator tool. Nothing else is exempt
+// (the fourth pass on 393ab921, N3): a file under tests/ run plainly, node -e, a file elsewhere, another script and a
+// package's program are all guarded.
+const runByNodeTest = /\.test\.mjs$/.test(entryOf()) && Boolean(process.env.NODE_TEST_CONTEXT);
+if (!runByNodeTest) installOperatorLoadGuard();
+else if (process.env[INHERITED] || String(process.env.NODE_OPTIONS ?? '').includes(GUARD_URL)) {
   // A test does not pass on a guard it did not install: what it starts is part of the test.
   process.env.NODE_OPTIONS = (process.env.NODE_OPTIONS ?? '').split(/\s+/).filter((option) => option !== `--import=${GUARD_URL}`).join(' ');
   delete process.env[INHERITED];
