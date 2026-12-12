@@ -74,7 +74,7 @@ export const PILOT_CLASS_FIELDS = Object.freeze([
   'assignmentsCounted',
   'completionShare',
   'completionMedianByAssignment',
-  'answersGradedAutomatically',
+  'answersRecorded',
   'gradesSentToGradebook',
   'gradesChangedByHand',
 ]);
@@ -94,13 +94,13 @@ export const PILOT_WHOLE_FIELDS = Object.freeze([
   'assignmentsCounted',
   'completionShare',
   'completionMedianByAssignment',
-  'answersGradedAutomatically',
+  'answersRecorded',
   'gradesSentToGradebook',
   'gradesChangedByHand',
 ]);
 
 /** The grading counts the gatherer gives for each student, over the pilot's weeks. */
-export const GRADING_COUNTS = Object.freeze(['answersGradedAutomatically', 'gradesSentToGradebook', 'gradesChangedByHand']);
+export const GRADING_COUNTS = Object.freeze(['answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand']);
 
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 const WEEK_KEY = /^\d{4}-\d{2}-\d{2}$/;

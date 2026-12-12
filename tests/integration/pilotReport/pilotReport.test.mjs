@@ -164,7 +164,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(a.completionShare, 0.458);
   assert.equal(a.completionMedianByAssignment, 0.458);
   // Grading: 7 students x 5 weeks of answers in the pilot; 6 grades sent; 5 changed by hand.
-  assert.equal(a.answersGradedAutomatically, 35);
+  assert.equal(a.answersRecorded, 35);
   assert.equal(a.gradesSentToGradebook, 6);
   assert.equal(a.gradesChangedByHand, 5);
 

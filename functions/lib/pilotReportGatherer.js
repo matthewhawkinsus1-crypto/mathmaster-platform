@@ -14,7 +14,7 @@
  *   grades/{student}/evidenceEvents           one "any answer this week?" per week
  *                                             (limit 1), the first answer ever
  *                                             (limit 1), and a count of answers in
- *                                             the pilot (the answers the server graded)
+ *                                             the pilot (every answer the server recorded)
  *   grades/{student}/gradeOverrideAudits      a count of grades changed by hand
  *   classroomGradeSyncs (studentId ==)        grades sent to Google Classroom
  *
@@ -192,7 +192,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
     }
     const first = await meter.query(evidence.orderBy("occurredAt", "asc").select("occurredAt").limit(1));
     const firstAt = first.empty ? null : millisOf(first.docs[0].get("occurredAt"));
-    const answersGradedAutomatically = await meter.count(evidence.where("occurredAt", ">=", windowStart).where("occurredAt", "<", windowEnd));
+    const answersRecorded = await meter.count(evidence.where("occurredAt", ">=", windowStart).where("occurredAt", "<", windowEnd));
     const gradesChangedByHand = await meter.count(gradeRef.collection("gradeOverrideAudits").where("at", ">=", startIso).where("at", "<", endIso));
     const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
@@ -208,7 +208,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
       // createStudentAccount stamps createdAt; an older record has none (it then counts from week 1).
       recordCreatedWeek: millisOf(record.createdAt) === null ? null : calc.weekKeyOf(millisOf(record.createdAt), { timeZone }),
       activeWeeks,
-      grading: { answersGradedAutomatically, gradesSentToGradebook, gradesChangedByHand },
+      grading: { answersRecorded, gradesSentToGradebook, gradesChangedByHand },
     };
     const studentClasses = new Set(roster.classIdsOfStudent(record));
     completion[studentId] = Object.fromEntries(assignments
