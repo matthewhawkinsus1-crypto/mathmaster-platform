@@ -721,7 +721,10 @@ test('the batch contract: one student\'s failure does not stop the others, and r
   assert.equal(again.results[1].receipt.length, 16);
   const audits = await db.collection('adminAuditLog').where('action', '==', 'student_permanently_deleted').get();
   assert.equal(audits.size, WORLDS, 'one audit entry per student, however many runs');
-  const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !/^(parentContactLogs|familyMessages|adminAuditLog|studentAccountMerges|disciplineIncidents|outsideIds)\//.test(place));
+  // A document's collection, without the document ids: districts/x/pilots/y/members/z → districts/pilots/members.
+  const collectionOf = (place) => place.split('/').filter((part, index) => index % 2 === 0).join('/');
+  const allowed = new Set([...Object.keys(KEPT), ...Object.keys(LEFTOVERS)]);
+  const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !allowed.has(collectionOf(place)));
   assert.deepEqual(left.map(([place]) => place), [], 'nothing names any of them but the kept records and the pinned leftover');
 });
 
