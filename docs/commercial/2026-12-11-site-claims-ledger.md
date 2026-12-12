@@ -90,7 +90,7 @@ Recount every number with the commands in "Recount commands" below, or run `node
 
 | # | Claim | Status | Evidence | Pinned by | Safe rewording |
 |---|---|---|---|---|---|
-| P1 | no advertising, no tracking code, no sale of student data | **TRUE TODAY** (advertising, tracking); **CANNOT BE SHOWN** (sale) | No analytics, advertising or session-recording code in the app, its pages, its functions or its extensions. `index.html` loads no outside script, stylesheet or font. The Firebase config still carries an unused Analytics `measurementId` (`src/firebaseApp.js:32`): inert while nothing imports `firebase/analytics`. | `siteClaimsNoTracking.test.mjs` (new). Before it: nothing; `outboundServices.test.mjs` files every `firebase/` module under Firebase and would not catch `getAnalytics()`. | Keep "no advertising, no tracking code". Say "we do not sell student data" only as the contract's promise. Removing the `measurementId` is a one-line cleanup for the owner. |
+| P1 | no advertising, no tracking code, no sale of student data | **TRUE TODAY** (advertising, tracking); **CANNOT BE SHOWN** (sale) | No analytics, advertising or session-recording code in the app, its pages, its functions or its extensions. `index.html` loads no outside script, stylesheet or font. The Firebase config's unused Analytics `measurementId` was removed on 2026-12-11. It was inert: only the config literal held it, and nothing imported `firebase/analytics`. The test now fails if a measurement id comes back. | `siteClaimsNoTracking.test.mjs` (new). Before it: nothing; `outboundServices.test.mjs` files every `firebase/` module under Firebase and would not catch `getAnalytics()`. | Keep "no advertising, no tracking code". Say "we do not sell student data" only as the contract's promise. |
 | P2 | student records are stored with Google Cloud (Firebase) in the United States and nowhere else | **NOT TRUE** ("nowhere else"); **CANNOT BE SHOWN** ("United States") | No function sets a region (`functions/index.js:55`, `functions-path-admin/index.js:40`), so they run in the default region. The Firestore, Storage and Realtime Database locations are console settings. Student data leaves Firebase by every route in "Outbound" below. | `tests/platform/outboundServices.test.mjs:44`, `:52` pin that every literal outside host is named. Nothing pins region or what data is sent. | "Student records are stored in Google's cloud (Firebase) in a United States region [owner: confirm Firestore, Storage and Functions regions in the console]. Where your district turns them on, grades, messages and conduct reports go to the services your district uses (Google Classroom, your gradebook, your messaging system, your Google Form)." |
 | P3 | teachers see only their own students, and role-based access is covered by automated tests | **PARTLY**; the assignment part **cannot be shown** | Student records are scoped to the teacher of record (`firestore.rules:878` and helpers `:75-115`). But any signed-in account, of any role or none, can read and list every class (`firestore.rules:2409-2410`; class name, period, course and teacher email; no student names). `listClasses` returns every class to any teacher (`functions/accountsFunctions.js:1068-1077`). Assignments are readable and listable by any signed-in account unless `platformFlags/assignmentReadScope` is set (`firestore.rules:1994-2002`; its live value is not in the repository). Every teacher can list every assignment, read every answer key (`:2069`) and update any assignment (`:2008-2011`). Until `assignmentOverrideStorage.sharedRetired` is set, an assignment can carry per-student ids (`:1871-1889`). No sign-up blocking function exists, so any Google account counts as signed in. | Scoped: `tests/rules/securityRules.test.mjs:165-212`. Open, pinned as it is: `securityRules.test.mjs:758`; `assignmentPrivacyRules.test.mjs:127`, `:136`, `:200`, `:235`; `assignmentKeysRules.test.mjs:106`. These go red when the rules are narrowed, which forces this row to be revisited. No test covers a role-less signed-in account. | "Teachers see the work, grades, supports and history only of students in classes they teach. Class lists, assignments and answer keys are shared among the platform's teachers. Access rules are covered by automated tests." |
 | P4 | student PINs are stored scrambled and cannot be read back | **TRUE TODAY** | scrypt with a 16-byte random salt per credential (`functions/lib/auth.js:135-142`), constant-time compare (`:144-150`). `studentCredentials` is server-only (`firestore.rules` server-only block). No path returns a PIN; a teacher can reset one (`functions/accountsFunctions.js:577`). | Read side: `tests/rules/securityRules.test.mjs:800`. Nothing pins the hashing itself. | Keep, or "student PINs are stored only as salted one-way hashes". |
@@ -140,14 +140,39 @@ node --input-type=module -e "import * as T from './functions/shared/texasStandar
 node -e "for(const f of ['digitalSAT','act','tsia2','asvab']){const d=require('./functions/seeds/pathQuestionBank/'+f+'_pathQuestionBank_seed.json').documents;console.log(f,d.length,d.filter(x=>x.active!==false).length)}"
 ```
 
+### Written, and what a student can get
+
+A family is served only while it is active: `active !== false` is the filter for course practice (`functions/shared/pathCoverage.mjs:71`, `:121`) and for CCMR (`functions/lib/ccmrAssignmentBank.js:72`). For each number the site prints, the honest one to quote is the right-hand column.
+
+| The site prints | Written (in the data) | A student can get it (active) | Quote |
+|---|---|---|---|
+| 272 Texas math expectations | 272 loaded | 225 content expectations with active practice (272 less 35 process, less the 12 personal financial literacy gaps) | "272 loaded; 225 with practice" |
+| 1,161 practice question families | 1,161 | 1,161 | 1,161 |
+| Algebra I 49 of 49, Algebra II 48 of 48, Grade 8 43 of 45, Grade 7 40 of 43, Grade 6 45 of 52 | (counted on active families) | the same | as printed |
+| SAT math 664 | **664** | **663** (one family, `mathmaster:sat:A.3H:ccmr-challenge-intersection-feasible-vertex`, is `active: false`) | **663** |
+| ACT math 136 | 136 | 136 | 136 |
+| TSIA2 math 200 | 200 | 200 | 200 |
+| ASVAB math 1,176 | 1,176 | 1,176 | 1,176 |
+| All Algebra II practice at DOK 2 or 3 | 240 families | 240 | as printed |
+
+One command prints both columns:
+
+```
+node --input-type=module -e "import * as T from './functions/shared/texasStandards.mjs'; import fs from 'fs'; const seed=(c)=>JSON.parse(fs.readFileSync('functions/seeds/pathQuestionBank/'+c+'_pathQuestionBank_seed.json')).documents; const C=['grade6','grade7','grade8','algebra1','algebra2']; let w=0,a=0,p=0; for(const c of C){const d=seed(c); w+=d.length; a+=d.filter(x=>x.active!==false).length; const t=new Set(d.filter(x=>x.active!==false).flatMap(x=>x.alignmentKeys.map(k=>k.replace(/^texas:/,'')))); p+=T.getTexasStandardsForCourse(c).filter(s=>s.classification!=='process'&&t.has(s.code)).length;} console.log('expectations loaded',T.ALL_TEXAS_MATH_STANDARDS.length,'| with practice',p); console.log('course families written',w,'| active',a); for(const c of ['digitalSAT','act','tsia2','asvab']){const d=seed(c); console.log(c,'written',d.length,'| active',d.filter(x=>x.active!==false).length)}"
+```
+
+Result on `f2d40398d`: `expectations loaded 272 | with practice 225`; `course families written 1161 | active 1161`; `digitalSAT written 664 | active 663`; `act 136 | 136`; `tsia2 200 | 200`; `asvab 1176 | 1176`.
+
+`tests/platform/siteClaimsStandards.test.mjs` pins the active column (`PUBLISHED.ccmrActiveFamilies`, and every course family active). It fails if a family goes inactive and the site still prints the old number.
+
 ## Tests added
 
 Both run in the platform shards (`tests/platform/`), so they are part of the required CI gate.
 
 - **`tests/platform/siteClaimsStandards.test.mjs`.** Every figure the site prints is in one place, `PUBLISHED`, and is recounted from the data files: 272 and the course split; 1,161 with one TEKS content tag and a DOK each; each course's coverage fraction, with every gap personal financial literacy; the Algebra I labels; Algebra II at DOK 2 or 3 down to every variant; every Algebra I and II content expectation linked to an earlier course; the active CCMR family counts.
   - **Mutations: 14 of 14 red.** A second tag; a family without DOK; a tag to a process standard; a tag to another course; a family made inactive; a family dropped; a duplicate id; a gap outside personal financial literacy; an Algebra II family at DOK 1; an Algebra II variant at DOK 1; a link removed; a link to the same course; a SAT family deactivated; a reporting category lost.
-- **`tests/platform/siteClaimsNoTracking.test.mjs`.** No analytics, advertising or session-recording code in `src/`, `public/`, `functions/`, `extensions/` or `index.html`; no outside script or stylesheet on the app page; no tracking dependency.
-  - **Mutations: 8 of 8 red.** Analytics imported in the app; a gtag snippet; an outside stylesheet; a tracking dependency; a session recorder in an extension; performance monitoring in functions; the detection losing a pattern; the scan reaching nothing.
+- **`tests/platform/siteClaimsNoTracking.test.mjs`.** No analytics measurement id, and no analytics, advertising or session-recording code in `src/`, `public/`, `functions/`, `extensions/` or `index.html`; no outside script or stylesheet on the app page; no tracking dependency.
+  - **Mutations: 8 of 8 red, and 3 more for the measurement id** (the id put back in the config, an id in the page, the pattern dropped). Analytics imported in the app; a gtag snippet; an outside stylesheet; a tracking dependency; a session recorder in an extension; performance monitoring in functions; the detection losing a pattern; the scan reaching nothing.
 
 Proposed and not written, because each is emulator-bound or needs a product change first:
 - A rules test with a role-less signed-in account against `classes`, `settings` and `assignments`, asserting today's open reads. It would go red when the rules are narrowed.
@@ -163,10 +188,10 @@ Reported, not fixed. Each is a product or owner decision.
 1. **Classes are readable by any signed-in account,** including a Google account with no MathMaster role. Assignments are too, unless the two `platformFlags/assignmentReadScope` flags are on. Fix: narrow `classes` to staff and the class's own students, and confirm both flags are on in production (`firestore.rules:2409-2410`, `:1994-2002`).
 2. **AI is on for any new district's teachers on this deployment** until sign-ins carry a district (`districtTenancy.mjs:140-145`). Fix: issue district claims before a second district signs in, or turn `aiAssist` off for unclaimed callers.
 3. **The server posts student names and ids to a Google Form** (`disciplineFormBatch.js:205-214`). That is a data flow the "nowhere else" sentence misses, and the privacy pages must name it.
-4. **No region is set in code.** Set `region` explicitly in both `setGlobalOptions` calls, and record the Firestore, Storage and Realtime Database locations from the console.
-5. **The Firebase config carries an Analytics `measurementId`** (`src/firebaseApp.js:32`). It is inert; removing it is one line.
-6. **Per-student deletion leaves several stores behind** (P9), and only the root administrator account can run it.
+4. **No region is set in code.** Set `region` explicitly in both `setGlobalOptions` calls, and record the Firestore, Storage and Realtime Database locations from the console. The proposal, with proof that the explicit value is today's (`us-central1`) and changes no deployed function: `docs/plans/2026-12-11-functions-region-proposal.md`.
+5. ~~The Firebase config carries an Analytics `measurementId`.~~ **Done on 2026-12-11:** removed and pinned by `siteClaimsNoTracking.test.mjs`. The first load went down by about 0.1 KB gzip; the baseline was not raised.
+6. **Per-student deletion leaves several stores behind** (P9), and only the root administrator account can run it. **Measured on 2026-12-11:** 32 collections still name the student afterwards, 10 of them by name. Ranked, with the smallest fix for each, in `docs/plans/2026-12-11-student-deletion-trace.md`, and pinned by `npm run test:student-deletion:emulator`.
 7. **AI prompts are not filtered for student data** (P6). A teacher's free text goes to the provider verbatim.
 8. **"Does not ship" has an override** (`MATHMASTER_DEPLOY_ALLOW_UNVERIFIED_CI`), and a raw `firebase deploy` skips the check. Branch protection is not visible in the repository.
 9. **Live Challenge read-aloud is not recorded as support evidence** (`LiveChallengeStudent.jsx:615-623`).
-10. **One Digital SAT family is inactive**, so the site's 664 is one more than students can get.
+10. **One Digital SAT family is inactive**, so the site's 664 is one more than students can get. **Done on 2026-12-11:** "Written, and what a student can get" gives both numbers for every count; the site should quote 663.

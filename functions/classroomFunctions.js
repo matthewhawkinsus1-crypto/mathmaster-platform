@@ -9,6 +9,7 @@ const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
 const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
+const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
@@ -4010,6 +4011,7 @@ async function queueClassroomGradeSignalForAudience({
   assignment,
   reason,
   requestedAt,
+  walkDistrict = null,
 }) {
   const classIds = assignmentAudience(assignment).classIds;
   if (!classIds.length) return 0;
@@ -4018,7 +4020,8 @@ async function queueClassroomGradeSignalForAudience({
   for (const classId of classIds) {
     // References only: a grade document is a student's whole year.
     // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("grades").where("classId", "==", classId).select().get();
+    // (Scoped, the district is named too, so the read can be counted as this district's.)
+    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...withDistrictField([], walkDistrict)).get();
     snapshot.docs.forEach((gradeDoc) => studentIds.add(gradeDoc.id));
   }
 
@@ -4062,9 +4065,11 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   // them, a page at a time, as the section scheduler reads its own: one
   // unordered limit(1000) would have dropped classes' checkpoints past 1,000
   // links (lib/classroomCheckpointScan.js).
+  // With scopeJobWalks on, this district's links only (the jobs design, decision 1); off, every link, as before.
+  const walkDistrict = await jobWalkDistrict();
   const scan = await classroomCheckpointScan.scanPublishedLinks(db, {
-    filters: [["status", "published"], ["gradePassbackEnabled", true]],
-    fields: CLASSROOM_GRADE_CHECKPOINT_LINK_FIELDS,
+    filters: [["status", "published"], ["gradePassbackEnabled", true], ...(walkDistrict ? [["district", walkDistrict]] : [])],
+    fields: withDistrictField(CLASSROOM_GRADE_CHECKPOINT_LINK_FIELDS, walkDistrict),
   });
   const scanConcerns = classroomCheckpointScan.checkpointScanConcerns({ links: scan.docs.length, complete: scan.complete });
   if (!scan.complete) {
@@ -4091,7 +4096,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   const assignmentSnapshots = await classroomCheckpointScan.getAllInBatches(
     db,
     classroomAssignmentIds.map((assignmentId) => db.doc(`assignments/${assignmentId}`)),
-    { fieldMask: CLASSROOM_GRADE_CHECKPOINT_ASSIGNMENT_FIELDS }
+    { fieldMask: withDistrictField(CLASSROOM_GRADE_CHECKPOINT_ASSIGNMENT_FIELDS, walkDistrict) }
   );
 
   // The assignments a checkpoint can be owed for: those that exist, with a
@@ -4162,6 +4167,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         assignment,
         reason: "final-deadline",
         requestedAt,
+        walkDistrict,
       });
       // eslint-disable-next-line no-await-in-loop
       await stateRef.set(stamp(stateRef, {
@@ -4190,6 +4196,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         assignment,
         reason: "due-checkpoint",
         requestedAt,
+        walkDistrict,
       });
       // eslint-disable-next-line no-await-in-loop
       await stateRef.set(stamp(stateRef, {
@@ -4219,6 +4226,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         assignment,
         reason: "initial-reconcile",
         requestedAt,
+        walkDistrict,
       });
       // eslint-disable-next-line no-await-in-loop
       await stateRef.set(stamp(stateRef, {

@@ -209,7 +209,10 @@ test('two requests at once are kept apart; a nested call keeps the outer request
 const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
-  'functions/lib/districtSignIn.js'];
+  'functions/lib/districtSignIn.js',
+  // Wraps nothing: it reads the request's district for a scheduled job's scoped walk
+  // (docs/plans/2026-12-11-jobs-walk-their-own-district.md).
+  'functions/lib/jobWalkScope.js'];
 
 test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the named ones, and it installs no guard', () => {
   const found = [];
