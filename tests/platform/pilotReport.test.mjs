@@ -622,3 +622,34 @@ test('a week that does not print says "not shown", never "fewer than 5": a class
   ['enrolledFirstWeek', 'leftDuringPilot', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'].forEach((field) => assert.equal(never.class['class-1'][field], NOT_SHOWN, field));
   assert.ok(!JSON.stringify(report).includes('fewer than 5') && !JSON.stringify(never).includes('fewer than 5'));
 });
+
+test('a class-week that does not print stores { prints: false } and nothing else: a class of 1\'s stored week does not differ with that student\'s activity (audit, fourth pass, F4)', () => {
+  const big = makeClass('class-big', 12);
+  const lone = makeClass('class-lone', 1);
+  const { classes, memberships } = merge(big, lone);
+  const loneId = 'class-lone-student-0';
+  const storedWith = (busy) => buildWeekSnapshots(WEEKS.slice(0, 2), (week) => ({
+    classes,
+    memberships,
+    students: {
+      ...Object.fromEntries(Object.keys(big.students).map((id) => [id, { activeWeeks: WEEKS, grading: { answersRecorded: 3 } }])),
+      [loneId]: busy
+        ? { activeWeeks: WEEKS, grading: { answersRecorded: 40, gradesSentToGradebook: 6, gradesChangedByHand: 2 } }
+        : { activeWeeks: [], grading: {} },
+    },
+    assignments: week === WEEKS[1] ? [{ assignmentId: 'lone-a', classIds: ['class-lone'] }, { assignmentId: 'big-a', classIds: ['class-big'] }] : [],
+    completion: busy ? { [loneId]: { 'lone-a': COMPLETION_STATE.COMPLETE } } : {},
+  })).snapshots;
+  const busy = storedWith(true);
+  const idle = storedWith(false);
+  WEEKS.slice(0, 2).forEach((week) => {
+    assert.deepEqual(busy[week].classes['class-lone'], { prints: false }, `${week}: the lone class stores only that it does not print`);
+    assert.equal(JSON.stringify(busy[week]), JSON.stringify(idle[week]), `${week}: nothing stored differs with the lone student's activity`);
+  });
+  // The report reads the flag alone: the lone class is not shown, and its completion is "too few to show".
+  const report = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 2) }, classes, weekSnapshots: busy });
+  const loneVersion = Object.values(report.class).find((version) => version.weeksNotShown === 2);
+  assert.ok(loneVersion);
+  assert.equal(loneVersion.completionShare, HIDDEN_SHARE);
+  assert.deepEqual(loneVersion.enrolledByWeek, [NOT_SHOWN, NOT_SHOWN]);
+});

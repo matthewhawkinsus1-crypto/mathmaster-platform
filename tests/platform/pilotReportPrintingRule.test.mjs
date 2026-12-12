@@ -128,7 +128,8 @@ const figuresOf = (world, weeks, groupWeeks) => {
     const sum = byAssignment.get(assignmentId) || { assigned: 0, complete: 0 };
     byAssignment.set(assignmentId, { assigned: sum.assigned + ids.length, complete: sum.complete + ids.filter((id) => world.completion[id][assignmentId] === COMPLETION_STATE.COMPLETE).length });
   }));
-  const anyDue = groupWeeks.some((entry) => entry.due.length);
+  // Nothing due in a printed week: "too few to show" if any week was not shown, otherwise nothing (F4).
+  const noneDue = groupWeeks.some((entry) => !entry.prints) ? HIDDEN_SHARE : null;
   const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
   const shares = [...byAssignment.values()].map((entry) => (entry.assigned >= TEN ? shareOf(entry.complete, entry.assigned) : HIDDEN_SHARE));
   return {
@@ -140,8 +141,8 @@ const figuresOf = (world, weeks, groupWeeks) => {
     weeksNotShown: groupWeeks.filter((entry) => !entry.prints).length,
     leftDuringPilot: printed.length ? studentCount(sumOver((entry) => [...entry.previous].filter((id) => !(entry.stillIn || entry.ids).has(id)).length)) : NOT_SHOWN,
     assignmentsCounted: byAssignment.size,
-    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : HIDDEN_SHARE),
-    completionMedianByAssignment: !anyDue ? null : !shares.length ? HIDDEN_SHARE : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : HIDDEN_SHARE),
+    completionShare: !byAssignment.size ? noneDue : (totals.assigned >= TEN ? shareOf(totals.complete, totals.assigned) : HIDDEN_SHARE),
+    completionMedianByAssignment: !shares.length ? noneDue : (shares.every((value) => typeof value === 'number') ? Math.round(medianOf(shares)) : HIDDEN_SHARE),
     ...Object.fromEntries(FIELDS.map((field) => [field, printed.length
       ? r5(sumOver((entry) => [...entry.ids].reduce((sum, id) => sum + (world.students[id].gradingByWeek[weeks[groupWeeks.indexOf(entry)]][field] || 0), 0)))
       : NOT_SHOWN])),

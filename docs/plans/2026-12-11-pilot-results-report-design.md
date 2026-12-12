@@ -285,6 +285,7 @@ The printing rule held, and all 16 of the audit's mutations were caught. Three f
 
 - **Pilot leavers (F1).** A pilot leaver is a student on no roster of the pilot. A student who moves to a class that does not print, or whose class stops printing, is not a leaver: they are among the students in small classes not included.
 - **A week that does not print says "not shown" (F2).** Not "fewer than 5", which was false (a class running 10, 9, 15, 15 printed 10 and then "fewer than 5" three times). The same word marks the sums and leavers of a class with no printed week.
+- **A class-week that does not print stores no count (F4, the lead's decision; the lead tells the owner).** It stores `{ prints: false }` and nothing else. Before, a stored week kept exact counts for a class that never printed: for a class of 1, that was one student's week, and it outlived their deletion. Weeks not shown are counted from the flag. Completion with nothing due in a printed week is "too few to show" if a week was not shown (whether anything was due in it is not stored), and nothing if every week printed. A test holds a class of 1 and checks that its stored weeks do not differ with that student's activity.
 
 ## Decisions
 

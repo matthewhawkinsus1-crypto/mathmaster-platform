@@ -314,8 +314,10 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const entries = classIds.map((classId) => {
     const ids = [...membersOf.get(classId)].sort(byId);
     const dueFor = ids.length ? due.filter((entry) => entry.classIds.includes(classId)).map(({ assignmentId }) => ({ assignmentId, ids })) : [];
-    const counts = countsOf(ids, previousOf(classId), dueFor);
-    return [classId, { ...counts, prints: !stopped.has(classId) && counts.enrolledCount >= SMALL_GROUP }];
+    // A class-week that does not print stores that, and no count (audit, fourth pass, F4): for a class of 1 a count
+    // would be one student's week, and it would outlive their deletion.
+    if (stopped.has(classId) || ids.length < SMALL_GROUP) return [classId, { prints: false }];
+    return [classId, { ...countsOf(ids, previousOf(classId), dueFor), prints: true }];
   });
   const classCounts = Object.fromEntries(entries);
   // The pilot: the classes that print this week, each student once, each (student, assignment) pair once.
@@ -389,7 +391,6 @@ const versionFrom = (entries, { weeks, target }) => {
   // Only printed weeks count, and in a printed week each assignment was given to the group's 10 or more students, so
   // every assignment's share, and their sum's, has 10 or more behind it.
   const assignmentShares = [...byAssignment.values()].map((entry) => share(entry.complete, entry.assigned));
-  const anyDue = entries.some((entry) => entry && (entry.assignmentsDue || []).length);
   const total = (field) => printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);
   const summed = (field) => (printed.length ? roundToFive(total(field)) : NOT_SHOWN);
   return {
@@ -405,8 +406,10 @@ const versionFrom = (entries, { weeks, target }) => {
     weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,
     weeksNotShown: prints.filter((value) => !value).length,
     assignmentsCounted: byAssignment.size,
-    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : share(totals.complete, totals.assigned),
-    completionMedianByAssignment: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : Math.round(median(assignmentShares)),
+    // Nothing due in a printed week: "too few to show" if a week was not shown (a week that does not print stores no
+    // count, so whether anything was due in it is not known: F4), and nothing if every week printed.
+    completionShare: byAssignment.size ? share(totals.complete, totals.assigned) : prints.includes(false) ? HIDDEN_SHARE : null,
+    completionMedianByAssignment: byAssignment.size ? Math.round(median(assignmentShares)) : prints.includes(false) ? HIDDEN_SHARE : null,
     ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, summed(field)])),
   };
 };

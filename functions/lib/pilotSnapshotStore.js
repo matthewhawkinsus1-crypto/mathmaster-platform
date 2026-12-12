@@ -12,6 +12,8 @@
  * were enrolled, active, joined and left, the grading counts and, per
  * assignment due that week, how many were assigned it and how many finished.
  * No list of students, no number for a student: a week holds no student data.
+ * A class-week that does not print (fewer than 10, or stopped) stores
+ * { prints: false } and no count (audit, fourth pass, F4).
  *
  * The ONE place a student's id lives is the rolling record, replaced each
  * week with each class's students and the week each has been in it since. It

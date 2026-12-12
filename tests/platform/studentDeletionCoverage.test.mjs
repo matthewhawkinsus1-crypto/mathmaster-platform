@@ -44,7 +44,7 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "districts": "the district's own record",
   "districts/settings": "the district's shared settings",
   "districts/pilots": "a pilot's dates, class ids and target (PILOT_RECORD_FIELDS); no student",
-  "districts/pilots/weeks": "counts only, per class and for the pilot (D8 of the pilot report design)",
+  "districts/pilots/weeks": "counts of 10 or more only; a class-week that does not print stores only that (D8, F4 of the pilot report design; tests/platform/pilotReport.test.mjs, the class of 1)",
   "examQuestionBank": "question content",
   "familyOutreachSettings": "a teacher's outreach settings",
   "latePassClassPolicies": "a class's late-pass policy",

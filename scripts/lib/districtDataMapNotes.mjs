@@ -393,7 +393,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   'districts/pilots/weeks': {
-    holds: 'One ended week of a pilot, counted once when it ended: for each class and for the pilot, how many students were enrolled, active, joined and left, the grading counts, and per assignment due that week how many were given it and how many finished. Counts only: no student\'s id, list or number. Written by the server only; none has been written.',
+    holds: 'One ended week of a pilot, counted once when it ended: for each class and for the pilot, how many students were enrolled, active, joined and left, the grading counts, and per assignment due that week how many were given it and how many finished. Counts only, and only for a class of 10 or more that week: a class-week that does not print stores that it does not print, and no count. No student\'s id, list or number. Written by the server only; none has been written.',
     keyedBy: 'the week (its Monday)',
     studentData: [],
     other: 'Class ids and assignment ids.',
