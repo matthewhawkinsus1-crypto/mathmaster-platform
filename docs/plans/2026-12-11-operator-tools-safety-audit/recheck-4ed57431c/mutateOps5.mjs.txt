@@ -1,0 +1,41 @@
+// Connectors fifth pass: one mutation at a time to the guard, the package list and the vouch at 4ed57431c; run the
+// lane's operator-tool tests; restore byte for byte. node mutateOps5.mjs <worktree>
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const ROOT = process.argv[2];
+const TESTS = ['operatorLoadGuard', 'googleClientClosure', 'operatorToolsOneOpener', 'deploymentVouches', 'operatorToolPrivacy', 'operatorToolConfirmProject', 'operatorToolDefaults'].map((t) => `tests/platform/${t}.test.mjs`);
+const G = 'scripts/lib/operatorLoadGuard.mjs', P = 'scripts/lib/googleClientPackages.mjs', V = 'scripts/lib/deploymentVouches.mjs', D = 'scripts/lib/districtDataCli.mjs';
+const M = [
+  ['G0 control: no change', G, 'export const THE_OPENER', 'export const THE_OPENER'],
+  ['G1 RUNS_TEST_FILES: any guarded parent exempts a test file', G, "RUNS_TEST_FILES.includes(process.env[INHERITED] ?? '')", 'Boolean(process.env[INHERITED])'],
+  ['G2 the exemption takes any *.test.mjs, not only under tests/', G, 'const runByNodeTest = /^tests\\/.*\\.test\\.mjs$/.test(entryOf())', 'const runByNodeTest = /\\.test\\.mjs$/.test(entryOf())'],
+  ['G3 RUNS_TEST_FILES: a runner swapped for another script (the count unchanged)', G, "'scripts/audit-text-pinned-tests.mjs', 'scripts/check-text-pinned-tests.mjs']", "'scripts/functions-manifest.mjs', 'scripts/check-text-pinned-tests.mjs']"],
+  ['G4 OPENS_THE_SDK_ITSELF: an older tool swapped for a newer one (the count unchanged)', G, "'scripts/student-identity-repair.mjs',\n]", "'scripts/report-roster-file.mjs',\n]"],
+  ['G5 READS_THE_FUNCTIONS_CODEBASE: an entry swapped for another (the count unchanged)', G, "'scripts/switch-ledger.mjs'", "'scripts/report-roster-file.mjs'"],
+  ['G6 N1 undone: firebase-tools not guarded', P, "'firebase', 'firebase-tools', '@firebase/*'", "'firebase', '@firebase/*'"],
+  ['G7 N1: @grpc/* not guarded', P, "'@googleapis/*', '@grpc/*',", "'@googleapis/*',"],
+  ['G8 N2 undone: the static graph not read', G, 'export const staticGraphRefusal = (mainFile, entry, environment = process.env) => {\n', "export const staticGraphRefusal = (mainFile, entry, environment = process.env) => {\n  return '';\n"],
+  ['G9 N3 undone: children not guarded', G, '  wrapChildProcess(entry);\n', '\n'],
+  ['G10 N4 undone: a re-export not read as a static load', G, '\\s*(?:import|export)\\s*(?:', '\\s*(?:import)\\s*(?:'],
+  ['G11 N5 undone: untracked files not refused', V, '  if (!Array.isArray(untracked) || untracked.length) {', '  if (false) {'],
+  ['G12 N6 undone: another user\'s --out allowed', D, '  if (me !== null && uid !== me) return', '  if (false) return'],
+  ['G13 N7 undone: a linked node_modules refused', V, " || (/(?:^|\\/)node_modules$/.test(place) && IGNORED_PLACES.includes(`${place}/`))", ''],
+  ['G14 N7 overdone: any link named node_modules accepted', V, '&& IGNORED_PLACES.includes(`${place}/`))', ')'],
+];
+const originals = Object.fromEntries([G, P, V, D].map((f) => [f, readFileSync(path.join(ROOT, f), 'utf8')]));
+try {
+  for (const [name, file, from, to] of M) {
+    const original = originals[file];
+    if (original.split(from).length !== 2) { console.log(`ANCHOR MISSING  ${name}`); continue; }
+    writeFileSync(path.join(ROOT, file), original.replace(from, to));
+    const run = spawnSync(process.execPath, ['--test', ...TESTS], { cwd: ROOT, encoding: 'utf8', timeout: 1500000 });
+    writeFileSync(path.join(ROOT, file), original);
+    const fails = Number((run.stdout.match(/# fail (\d+)/) || [0, -1])[1]);
+    const which = [...run.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).slice(0, 2);
+    console.log(`${fails === 0 ? 'NOT NOTICED' : fails < 0 ? 'RUN FAILED' : `caught (${fails})`}  ${name}${which.length ? `\n      by: ${which.join(' | ')}` : ''}`);
+  }
+} finally {
+  for (const [file, text] of Object.entries(originals)) writeFileSync(path.join(ROOT, file), text);
+  console.log('restored byte for byte:', Object.entries(originals).every(([file, text]) => readFileSync(path.join(ROOT, file), 'utf8') === text));
+}
