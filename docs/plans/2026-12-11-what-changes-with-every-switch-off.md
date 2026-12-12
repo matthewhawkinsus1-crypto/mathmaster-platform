@@ -26,15 +26,15 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 | | Hunks |
 | --- | --- |
-| (a) owner-approved visible change | 36 |
+| (a) owner-approved visible change | 56 |
 | (b) behind a switch that is off, or loaded by nothing | 85 |
 | (c) no behaviour change for today's district | 21 |
 | (d) a fix | 71 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 213 |
+| Total, `functions/` and `src/` | 233 |
 
-47 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
-- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: the owner approved its wording on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
+52 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`", "The rules-matrix lane: decision 58" and "The platform's address: decision 66" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
+- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: the owner approved its wording on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same). Decision 66 (the owner's, 2026-12-12 13:52 UTC): MathMaster's own address, `https://app.mathmasterlearning.org`, is the main one: every link and redirect the server writes opens it, a Classroom post's link goes through it (Hosting rewrites), and Google sign-in names it; seen only after the owner's release (`docs/plans/2026-12-12-platform-address.md`, "Phase 2: the owner's checklist").
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing); My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (decision 58, B, F7).
 - **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed; the stated functions region and the readers of a deleted student's placeholder (the rostering lane); the browser's half of active time (it counts and sends seconds the server ignores while its switch is off).
 - **(d)** the Classroom push drain's overlap fix (decision 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; proven by `tests/integration/classroomPushDrain`); the per-student deletion rule (decision 60); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11); decision 58 A's plumbing (the moment passed through, recorded with the send).
@@ -76,6 +76,7 @@ Everything here is on `main` since 2026-12-12, except the items marked "round 31
 Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
 
 **Everyone (the sign-in page)**
+- (Not yet on `main`; seen only after the owner's release over the break, decision 66.) MathMaster's address is `https://app.mathmasterlearning.org`. The old address, `mathmaster-aleks.web.app`, sends anyone on to the same page there, so each person signs in once more. Google's sign-in window says "to continue to app.mathmasterlearning.org". A Classroom link, old or new, opens the same assignment there, and a new Classroom post's link shows that address instead of the function host. A teacher's Classroom diagnostics name the new address.
 - The blue panel beside the sign-in form is a slightly deeper blue, and its smaller text is full white instead of faded white, so it is easier to read. Four colour values change (decision 47).
 
 **A teacher**
@@ -157,7 +158,9 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `firestore.rules` | `districts/<built-in function id>` with `settings` and `status` beneath: no browser reads or writes | (c) | A new collection, closed: `tests/rules/districtRecordRules.test.mjs` |
 | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
 | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
-| `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+| `firestore.indexes.json`, `storage.rules` | none | | |
+| `firebase.json` | three Hosting rewrites before the app's: `/oauthCallback`, `/resolveLaunchToken`, `/resolveClassroomSectionLaunchToken` to their functions in us-central1 | (a) 66 | `appUrlRoutes.test.mjs` (none shadows an app address), `serverWrittenLinksOnNewOrigin.test.mjs` (both forms of a launch link reach the function) |
+| `index.html` | a first script: on exactly `mathmaster-aleks.web.app` or `mathmaster-aleks.firebaseapp.com`, `location.replace` to the same path, query and hash on `https://app.mathmasterlearning.org`; never `/__/` | (a) 66 | `oldAddressRedirect.test.mjs`; the first-load budget passes with its baseline untouched |
 | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
 | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
 | root `package-lock.json` | none | | |
@@ -203,14 +206,18 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
+| `functions/.env.example` | M | 1 |  |  |  |  |
 | `functions/accountsFunctions.js` | M |  |  |  | 15 |  |
-| `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
-| `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
+| `functions/classroomFunctions.js` | M | 7 | 9 |  |  |  |
+| `functions/classroomSectionEntry.js` | M | 2 | 8 |  |  |  |
+| `functions/classroomSectionForceEntry.js` | M | 2 |  |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
+| `functions/env.mathmaster-aleks.example` | M | 1 |  |  |  |  |
 | `functions/gradingFunctions.js` | M |  | 8 |  |  |  |
 | `functions/index.js` | M |  |  | 1 |  |  |
 | `functions/lib/admin.js` | M |  |  |  | 1 |  |
 | `functions/lib/classroomPushQueue.js` | M |  | 3 |  | 14 |  |
+| `functions/lib/config.js` | M | 5 |  |  |  |  |
 | `functions/lib/disciplineFormBatch.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtGuard.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtRequest.js` | M |  |  | 2 |  |  |
@@ -241,7 +248,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
 | `src/TexasStandardsDashboard.jsx` | M | 15 |  |  |  |  |
 | `src/components/student/MyMathPathProductionContainer.jsx` | M |  |  | 5 |  |  |
-| `src/firebaseApp.js` | M |  |  | 1 |  |  |
+| `src/firebaseApp.js` | M | 1 |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |
 | `src/platform/mastery/progressPresentation.js` | M | 2 |  |  |  |  |
 | `src/platform/mastery/serverMasteryRecord.js` | A | 1 |  |  |  |  |
@@ -249,6 +256,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 | `src/platform/path/pathStore.js` | M | 1 |  |  |  |  |
 | `src/platform/path/usePathActiveSeconds.js` | A |  |  | 1 |  |  |
 | `src/platform/path/weeklyPathGoal.js` | M | 1 |  |  | 2 |  |
+| `src/platform/runtime/buildFreshness.js` | M | 1 |  |  |  |  |
 | `src/services/pathSessionService.js` | M |  |  | 2 |  |  |
 
 ## What #777 changed, per file (on main since 2026-12-12)
@@ -1326,3 +1334,15 @@ At `6b725b3b0` (the lane, with the spine `af5c7881a` merged). 53 new hunks; `npm
 | the rest of A's hunks in the same files (11) | d | decision 58 (A) | plumbing: the moment passed through, `gradedAsOf` kept on the sync record, imports |
 | `functions/lib/pathActiveTime.js`, `functions/shared/pathActiveTime.mjs`, `functions/mathPathFunctions.js` (2), `functions/shared/weeklyPathCompletion.mjs` (3) | b | `PATH_ACTIVE_TIME_SWITCHES.record` off; `pathActiveTime.test.mjs`, the journey's `classWeek` (off: no session holds active time) | active time on a My Path session, bounded: at most 15 minutes an answer, never more than the real time since the last counted answer |
 | `src/platform/path/usePathActiveSeconds.js`, `src/components/student/MyMathPathProductionContainer.jsx` (5), `src/services/pathSessionService.js` (2) | c | the server ignores the field with the switch off; nothing is stored or shown | the browser counts active seconds on a Path session and sends them with each answer |
+
+### The platform's address: decision 66
+
+At `db5de2a20` (the spine `515a4b949`, then this lane's phase 2 of the platform's address). 20 new hunks, every one (a) under decision 66, the owner's, 2026-12-12 13:52 UTC: "same Firebase project, no new project. Over the break make app.mathmasterlearning.org the main address, point Google sign-in at it, have the server write new links to it, republish the extensions, and keep the old address working." Nobody sees any of it until the owner releases it, following `docs/plans/2026-12-12-platform-address.md` ("Phase 2: the owner's checklist").
+
+| Files | Box | Evidence | What |
+| --- | --- | --- | --- |
+| `functions/lib/config.js` (5) | a | decision 66; `serverWrittenLinksOnNewOrigin.test.mjs`, `classroomCanonicalLaunchUrl.test.mjs` | `CANONICAL_STUDENT_APP_BASE_URL` is `https://app.mathmasterlearning.org`; `readFunctionsBaseUrl()` (new) gives it in production whatever `FUNCTIONS_BASE_URL` says |
+| `functions/classroomFunctions.js` (7), `functions/classroomSectionEntry.js` (2), `functions/classroomSectionForceEntry.js` (2) | a | decision 66; `serverWrittenLinksOnNewOrigin.test.mjs` | a Classroom post's launch link is built on `readFunctionsBaseUrl()`; the diagnostics report a stale `FUNCTIONS_BASE_URL` instead of a missing one |
+| `functions/.env.example`, `functions/env.mathmaster-aleks.example` | a | decision 66; `classroomCanonicalLaunchUrl.test.mjs` | the deploy templates name the new address for the app, the launch links and the OAuth return |
+| `src/firebaseApp.js` | a | decision 66; `oldAddressRedirect.test.mjs` | `authDomain` `app.mathmasterlearning.org` (the owner's console steps B1 and B2 come first) |
+| `src/platform/runtime/buildFreshness.js` | a | decision 66; `oldAddressRedirect.test.mjs`, `buildFreshness.test.mjs` | `CANONICAL_ORIGIN` is the new address |
