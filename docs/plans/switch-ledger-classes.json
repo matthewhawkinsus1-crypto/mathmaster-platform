@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "3efdb255b",
+ "head": "1d4020f6a",
  "base": "15e6927c2",
  "files": {
   "functions/classroomFunctions.js": [
@@ -162,16 +162,16 @@
   ],
   "functions/lib/pilotReportGatherer.js": [
    {
-    "key": "f69ae43a8a02be94",
-    "at": "+1,231 (added)",
+    "key": "f8772fa1577716d7",
+    "at": "+1,276 (added)",
     "box": "b",
     "what": "pilot report gatherer: loaded by nothing"
    }
   ],
   "functions/lib/pilotSnapshotStore.js": [
    {
-    "key": "52f350ed540dccbd",
-    "at": "+1,179 (added)",
+    "key": "a5aaf714f58d60e2",
+    "at": "+1,279 (added)",
     "box": "b",
     "what": "pilot report snapshot store: loaded by nothing, writes only with pilotReport on"
    }
@@ -404,8 +404,8 @@
   ],
   "functions/shared/pilotReport.mjs": [
    {
-    "key": "f962b9a93fff9b92",
-    "at": "+1,507 (added)",
+    "key": "d91e123bdaa3ecc9",
+    "at": "+1,504 (added)",
     "box": "b",
     "what": "pilot report calculation: loaded only by the gatherer, which nothing loads"
    }
