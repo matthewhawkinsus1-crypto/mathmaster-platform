@@ -1,7 +1,0 @@
-{
- "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull requests #777 and #778 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json and docs/plans/switch-ledger-classes-pr778.json.",
- "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "",
- "base": "7a5d4732a",
- "files": {}
-}
