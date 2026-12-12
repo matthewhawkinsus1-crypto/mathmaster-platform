@@ -90,6 +90,21 @@ Before the roster row is deleted, a second step would read the student's `sisStu
 
 The lead put retention to the owner on 2026-12-11. These four groups are prepared so that either answer is cheap. Sizes are measured against `functions/accountsFunctions.js` and `functions/lib/admin.js` on `f2d40398d`. No product code is changed until the owner answers.
 
+### The owner's answer (2026-12-12, decision 60), and what is built
+
+The owner's rule: delete (i), scrub (ii), keep (iii) unless the district asks and delete it when the contract ends, and say (iv) plainly.
+
+| Group | State on `claude/lane-rostering-designs` | Checked by |
+|---|---|---|
+| (i) delete, 14 | **Built.** Six names added to `STUDENT_QUERY_COLLECTIONS`; `functions/lib/studentOwnWorkErasure.js` removes the student's entries from the eight shared records, in place, and leaves every classmate's entry as it was. | `tests/integration/studentDeletion`: the 14 are gone, a classmate's entries are unchanged field for field; 8 of 8 mutations go red. |
+| (ii) scrub, 12 | **Waiting on the lead.** A scrub of the Live Challenge standings and rounds, the grade transfer snapshots, the notice jobs and the principal reports changes a total a teacher sees, so it was put to the lead before building. | The 12 stay pinned as leftovers in the suite. |
+| (iii) keep, 6 | **Built.** Kept by default and counted in the deletion receipt (`keptRecords`), so the receipt never reads as complete. The district can ask for them to go: the same deletion with `deleteKeptRecords: true` and the typed confirmation `DELETE THE KEPT RECORDS OF <id>` deletes the five collections and turns each audit entry into a receipt with no student id. No new callable. At contract end, all six are `district` in the tenancy inventory, so the district purge deletes them (records with no district stamp need the backfill first). | The suite: kept by default and counted; refused with a wrong confirmation, writing nothing; gone with it. 6 of 6 mutations go red. |
+| (iv) outside the database | **Written down.** The data map (`docs/commercial/data-map.md`, "When one student is deleted") lists what is deleted, what is kept and why, and what MathMaster cannot reach. | `tests/platform/districtDataMap.test.mjs` |
+
+A new store of student ids (the pilot snapshot store, a new log) cannot slip past the suite: `tests/platform/studentDeletionCoverage.test.mjs` makes every district collection of the tenancy inventory either seeded in the suite or listed with why it holds nothing about one student. 4 of 4 mutations go red.
+
+**The sentence for the district** (group iv), as the data map gives it: "MathMaster has deleted this student's account and records. Copies held in your other systems (Google Classroom, your gradebook, your messaging system, your conduct form) are deleted there; MathMaster's backups and logs expire on their own schedule."
+
 ### (i) The student's own work, and what it produced: delete (14)
 
 Nothing here is a record about the student for anyone else. It is their work, or state derived from it. The only question is mechanism.
@@ -165,6 +180,6 @@ Only the single root administrator account (`requireRootAdmin`, `functions/accou
 
 ## What the site may say today
 
-"When the district asks, MathMaster deletes a student's account, sign-in and learning records (work, grades, Path, supports, Live Challenge, rewards). Some records are kept until we finish removing them: parent contact and family message logs, conduct records, test cycle records, gradebook-sync copies and audit entries. Records in your other systems (Google Classroom, your gradebook, your messaging system, your Google Form) are deleted there."
+Until group (ii) is built: "When the district asks, MathMaster deletes a student's account, sign-in, learning records and the work they produced. Parent contact and family message logs, conduct records and audit entries are kept unless the district asks for them to go too, and are deleted when the district's agreement ends. A few class-wide records (Live Challenge standings, gradebook-sync copies) still name the student until we finish removing them. Records in your other systems (Google Classroom, your gradebook, your messaging system, your Google Form) are deleted there."
 
-Or fix rows 1 to 32 first, and say only the first sentence.
+Once group (ii) is built, the last class-wide sentence goes.
