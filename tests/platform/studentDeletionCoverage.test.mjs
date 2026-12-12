@@ -43,6 +43,8 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "classroomReconcileRuns": "per-student counts under a hashed key; counts only",
   "districts": "the district's own record",
   "districts/settings": "the district's shared settings",
+  "districts/pilots": "a pilot's dates, class ids and target (PILOT_RECORD_FIELDS); no student",
+  "districts/pilots/weeks": "counts only, per class and for the pilot (D8 of the pilot report design)",
   "examQuestionBank": "question content",
   "familyOutreachSettings": "a teacher's outreach settings",
   "latePassClassPolicies": "a class's late-pass policy",

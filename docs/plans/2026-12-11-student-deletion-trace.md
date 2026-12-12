@@ -81,6 +81,7 @@
 | 30 | `disciplineSettings` | `principalReports[].studentIds[]` and `students[]` | id | Scrub. |
 | 31 | `districts/{id}/status/familyMessaging` | `testDistrictIds[]` (the district number, in test mode) | id | Scrub the district number. |
 | 32 | `outsideIds` | `record.id` = the student, `outsideId` = the district's number | id | Delete where `record.id` is the student. Nothing writes this yet (`functions/lib/outsideIdStore.js:188` is loaded by nothing and switched off). Fix it before it ships. |
+| 33 | `districts/{id}/pilots/{pilot}/members/current` | `classes.{classId}.{studentId}` (the week the student has been in the class since) | id | Remove the id from each pilot's rolling record (`forgetStudent`, `functions/lib/pilotSnapshotStore.js`). Nothing writes this yet: no function loads the store. The pilot weeks and the pilot record hold no student (D8). Wire it with the pilot functions, before they ship. |
 
 **One shape of fix covers most of them.** Rows 1, 2, 11 to 14, 20, 21 and 27 have a `studentId` field: each is one line in `STUDENT_QUERY_COLLECTIONS`.
 

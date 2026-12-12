@@ -54,6 +54,12 @@ export const LEFTOVERS = Object.freeze({
   // writes the first entry, when its lifecycle test turns red; only its store may
   // name the collection (O4).
   outsideIds: 'id',
+  // The pilot report's rolling members record: the only pilot record with a student id
+  // (D8 of the pilot report design). Nothing writes it yet: no function calls
+  // functions/lib/pilotSnapshotStore.js. The owner's yes (section 13) wires
+  // forgetStudent into this deletion, with this suite covering it, when the pilot
+  // functions are built; this turns red then and the pin comes off.
+  'districts/pilots/members': 'id',
 });
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
