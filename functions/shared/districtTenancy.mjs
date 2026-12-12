@@ -109,6 +109,12 @@ export const DISTRICT_TENANCY = Object.freeze({
    * pass finds them) and requestDistrictFromAccount on: off, every pass's
    * writes are stamped as the current district's (jobWalkDistrict refuses such a pass;
    * jobWalksReadiness answers all of these, for the readiness report).
+   * IT MUST NOT GO ON YET: four walked collections are created by the browser
+   * with no district (studentResponseCheckpoints, presence,
+   * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
+   * record with none, so every new one would be invisible to its job (no
+   * finalize, archive or expiry) until the creation stamp is deployed as
+   * triggers (functions/lib/creationStamp.js; the triggers await the owner).
    */
   scopeJobWalks: false,
 });
