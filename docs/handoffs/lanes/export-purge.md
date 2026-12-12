@@ -450,6 +450,18 @@ Continued by a successor session (2026-12-10).
     - **Item 2.** `jobWalkDistrict` refuses a pass whose `requestDistrict()` is not the pass's own district. That is the case with `requestDistrictFromAccount` off, where every write is stamped as the current district's. `jobWalksReadiness` names that switch.
     - **Item 4.** `jobWalksReadiness` requires `stampNewWrites` with `scopeJobWalks` and names it. The switch's test asserted "ready" with it off; that assertion is now the other way round.
 
+38. **The audit's items 5 to 11.**
+    - **Item 8 and 9.** `withEachDistrict` runs a district listed twice once, in the order first listed. A district the server does not know (`districtProfileOf` refuses it) gets no pass: it is logged as a failure, the others still run, and the job fails at the end naming it. Alone in the list, it is refused before the handler runs. Tests that ran jobs for made-up districts now stand those districts' profiles in.
+    - **Item 6.** Readiness line 9 judges `jobWalksReadiness` on three inputs: this checkout's switches, the count of active records, and the completeness count of the walked collections. A count that is negative, a fraction or text is "not counted".
+    - **Item 5.** Readiness line 10, NOTED and never judged, reports the records no pass walks (`scripts/lib/districtUnwalkedRecords.mjs`, read only):
+      - why: ended, suspended, unknown, or an active id in another letter case;
+      - how many, per walked collection;
+      - the value normalised, with each spelling kept.
+      Nothing is expired or restamped: what to do for an ended district is for the lead to decide.
+    - **Item 10.** The two checkpoint schedulers check the stored state against the stamp before queueing anything for an assignment. A refused or failing assignment is set aside, the others still run, and the pass fails at the end naming each one. The state is written in a transaction that reads it again (`writeCheckpointState`), which costs one more read per state written, pinned.
+    - **Item 7.** The jobs suite records every query a pass asks (collection, filters, order, limit, selection) and every getAll (collection, size, mask). `OFF_PATH` (`tests/integration/districtJobs/offPathShapes.mjs`) pins them, with every record each pass changed, as shipped. The run with the request's district and stamping on must ask the same queries.
+    - **Item 11, the design (not built):** a crash between queueing a class and writing its state re-queues the class on the next run. Fix: write the state in the same transaction as the class's queue entries. A transaction holds 500 writes, so a class of up to 499 students lands whole or not at all; a larger class keeps today's order (entries, then state) and is logged. The change touches the audience helper of both schedulers, so it waits for the lead's go-ahead.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked

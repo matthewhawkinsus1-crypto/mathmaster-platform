@@ -48,6 +48,7 @@ import { buildDistrictProfile } from '../../../functions/shared/districtProfile.
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+import { OFF_PATH } from './offPathShapes.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
@@ -130,6 +131,8 @@ standIn.exports = {
     const networkFrom = network.length;
     const before = await outsideAnyRequest(() => everyDocument());
     let error = null;
+    const queries = [];
+    passQueries = queries;
     try {
       if (failIn === district) throw new Error(`an injected failure in ${district}'s pass`);
       return await handler.apply(this, args);
@@ -137,9 +140,10 @@ standIn.exports = {
       error = caught;
       throw caught;
     } finally {
+      passQueries = null;
       const summary = guard.currentRequestSummary();
       const afterPass = await outsideAnyRequest(() => everyDocument());
-      passes.push({ name, district, summary, changed: changedBetween(before, afterPass), network: network.slice(networkFrom), error: error ? String(error.message) : null });
+      passes.push({ name, district, summary, queries, changed: changedBetween(before, afterPass), network: network.slice(networkFrom), error: error ? String(error.message) : null });
     }
   }),
 };
@@ -153,6 +157,52 @@ const sectionJobs = functionsRequire('./classroomSectionEntry.js').cloudFunction
 const library = functionsRequire('@google-cloud/firestore');
 guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: db.collection('grades').count().constructor });
 after(() => guard.uninstallDistrictGuardForTest());
+
+/*
+ * THE SHAPE OF EVERY QUERY A PASS ASKS (the audit of 2026-12-12, item 7): its collection, its filters (field,
+ * operator and value, with district ids and the world's id prefixes named, times and numbers left out), its
+ * order, its limit and its selection; and each getAll's collection, size and field mask. Recorded on top of
+ * the guard, only while a pass runs, so that "identical when off" is held to every read's shape, not only
+ * to what crossed.
+ */
+let passQueries = null;
+const named = (text) => String(text).replace(/iso-(a|bb)/g, '{p}').replace(new RegExp(`\\b${CURRENT_DISTRICT_ID}\\b`, 'g'), 'A').replace(/\brehearsal-b\b/g, 'B');
+const valueShape = (value) => {
+  if (typeof value === 'string') return JSON.stringify(named(value));
+  if (typeof value === 'boolean' || value === null) return String(value);
+  if (Array.isArray(value)) return `[${value.length}]`;
+  if (typeof value === 'number') return '<number>';
+  return '<time>';
+};
+const filterShape = (filter) => (Array.isArray(filter.filters)
+  ? `(${filter.filters.map(filterShape).join(` ${filter.operator} `)})`
+  : `${filter.field.formattedName} ${filter.op} ${valueShape(filter.value)}`);
+const queryShape = (options) => [
+  options.allDescendants ? `group ${options.collectionId}` : named(options.parentPath.relativeName ? `${options.parentPath.relativeName}/${options.collectionId}` : options.collectionId),
+  ...options.filters.map((filter) => `where ${filterShape(filter)}`),
+  ...options.fieldOrders.map((order) => `orderBy ${order.field.formattedName}${order.direction === 'DESCENDING' ? ' desc' : ''}`),
+  ...(options.startAt ? ['startAfter'] : []),
+  ...(options.limit !== undefined ? [`limit ${options.limit}`] : []),
+  ...(options.projection ? [`select ${options.projection.fields.map((field) => field.fieldPath).join(',') || '(none)'}`] : []),
+].join(' ');
+const libraryGet = library.Query.prototype.get;
+library.Query.prototype.get = function recordedGet(...args) {
+  if (passQueries && this._queryOptions) passQueries.push(queryShape(this._queryOptions));
+  return libraryGet.apply(this, args);
+};
+const libraryGetAll = library.Firestore.prototype.getAll;
+library.Firestore.prototype.getAll = function recordedGetAll(...args) {
+  if (passQueries) {
+    const refs = args.filter((entry) => entry && typeof entry.path === 'string');
+    const mask = args.find((entry) => entry && !entry.path && Array.isArray(entry.fieldMask))?.fieldMask;
+    passQueries.push(`getAll ${[...new Set(refs.map((ref) => ref.path.split('/')[0]))].join(',')} x${refs.length}${mask ? ` mask ${mask.map(String).join(',') || '(none)'}` : ''}`);
+  }
+  return libraryGetAll.apply(this, args);
+};
+after(() => {
+  library.Query.prototype.get = libraryGet;
+  library.Firestore.prototype.getAll = libraryGetAll;
+});
 
 const JOBS = Object.freeze({
   finalizeStudentResponseCheckpoints: fns.finalizeStudentResponseCheckpoints,
@@ -363,10 +413,10 @@ before(async () => {
   }
   if (process.env.PRINT_JOB_MEASURE) {
     const printed = Object.fromEntries(Object.entries(RESULTS).map(([name, runs]) => [name, Object.fromEntries(Object.entries(runs).map(([mode, run]) => [mode, {
-      outcome: run.outcome, listed: run.listed, network: run.network, passes: run.passes.map(measured),
+      outcome: run.outcome, listed: run.listed, network: run.network, passes: run.passes.map(measured), pinned: run.passes.map(asPinned),
     }]))]));
     fs.writeFileSync(process.env.PRINT_JOB_MEASURE, JSON.stringify(printed, null, 2));
-  }
+  }  if (process.env.PRINT_OFF_PATH) fs.writeFileSync(process.env.PRINT_OFF_PATH, JSON.stringify(Object.fromEntries(Object.entries(RESULTS).map(([name, runs]) => [name, offPathOf(runs.shipped)])), null, 2));
 });
 
 /*
@@ -423,7 +473,7 @@ const MEASURED = {
     ],
     twoDistricts: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: ['classroomGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)','classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)'], network: 0, error: null },
-      { pass: 'A', readOther: ['classroomGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: 'queueClassroomGradeCheckpoints: not checkpointed: iso-a-clas' },
     ],
   },
   queueClassroomSectionGradeCheckpoints: {
@@ -433,7 +483,7 @@ const MEASURED = {
     ],
     twoDistricts: [
       { pass: 'B', readOther: [], unplaced: ['assignments','classroomLinks','grades'], wroteOther: ['created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile','created classroomSectionGradeCheckpointState/{p}-classroom-assignment'], stampedWrong: ['classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)','classroomSectionGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)'], network: 0, error: null },
-      { pass: 'A', readOther: ['classroomSectionGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomSectionGradeCheckpointState'], unplaced: ['assignments','classroomLinks'], wroteOther: [], stampedWrong: [], network: 0, error: 'queueClassroomSectionGradeCheckpoints: not checkpointed: iso' },
     ],
   },
   expireStaleStudentPresence: {
@@ -529,6 +579,12 @@ const MEASURED = {
 
 // A read that leaves the district out of its selection is one the guard cannot place (notSelected): it
 // may be of either district. A scoped walk names the district in every selection (decision 6).
+// A run's passes as the off-path pin holds them: the queries each asked (sorted) and every record it changed.
+const offPathOf = (run) => run.passes.map((pass) => ({
+  pass: pass.district === A ? 'A' : 'B',
+  queries: [...pass.queries].sort(),
+  writes: pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`).sort(),
+}));
 const unplacedReads = (pass) => Object.entries(pass.summary?.reads?.byCollection || {}).filter(([, entry]) => entry?.notSelected).map(([collection]) => collection).sort();
 const asPinned = (pass) => {
   const seen = measured(pass);
@@ -597,6 +653,25 @@ test('a job said to cross nothing reads no district\'s collection and writes onl
         assert.deepEqual(written.filter((collection) => !touches.includes(collection)), [], `${name} (${runName}): it writes only ${touches.join(', ')}`);
       }
     }
+  }
+});
+
+/*
+ * WITH scopeJobWalks OFF, EVERY READ AND WRITE IS PINNED (the audit of 2026-12-12, item 7). "Identical when
+ * off" was held only to what crossed: a walk filtered by district with the switch off, or a limit dropped,
+ * crossed nothing new and went unseen. Each pass's queries (their shape: offPathShapes.mjs) and every record
+ * it changed are pinned as shipped, and the run with the request's district and stamping on asks
+ * no kind of query it does not ask as shipped (only the stamp, and how much is left to do, may differ).
+ */
+test('with scopeJobWalks off, each pass asks exactly the pinned queries and changes exactly the pinned records', () => {
+  assert.deepEqual(Object.keys(OFF_PATH).sort(), Object.keys(JOBS).sort(), 'every job is pinned');
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    assert.deepEqual(offPathOf(runs.shipped), OFF_PATH[name], `${name}, as shipped: its queries and writes`);
+    // No kind of query the job does not ask as shipped. (Which pass asks which, and how often, follows what is
+    // left to do: with stamping on, B's pass is refused A's records, so A's pass still finds its own.)
+    const shippedKinds = new Set(OFF_PATH[name].flatMap((pass) => pass.queries));
+    const newKinds = [...new Set(runs.twoDistricts.passes.flatMap((pass) => pass.queries))].filter((shape) => !shippedKinds.has(shape));
+    assert.deepEqual(newKinds, [], `${name}, with the request's district and stamping on: no query it does not ask as shipped`);
   }
 });
 
