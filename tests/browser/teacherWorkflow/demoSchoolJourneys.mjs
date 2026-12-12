@@ -11,7 +11,7 @@
 // The tour of the owner's demo video, at 1280x720, with `&demo=1`: the new
 // teacher view's Home, a class's Live view, Grading, a student with work, an
 // assignment, Families, the classic Grade Export and Weekly Path, and the
-// student's own My Math Path. On each, the rendered text is scanned: none of
+// student's own My Math Path and a lesson. On each, the rendered text is scanned: none of
 // demoSchool.js's forbidden words (harness, sample, sandbox, in-memory, mock,
 // fake, example, a test student…), not the real district's name or the
 // platform administrator's address (read from the code, never typed here),
@@ -24,7 +24,8 @@ import { DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfile
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../../functions/shared/rolePolicyIdentity.cjs');
 const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:8080';
-const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1`;
+// The address `npm run demo:school` opens (scripts/demo-school.mjs DEMO_SCHOOL_PATH).
+const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&fullClass=1&demo=1&questions=systems`;
 const REAL = [ROOT_ADMIN_EMAIL, ...Object.values(DISTRICT_PROFILE_DATA).flatMap((profile) => [profile?.name, profile?.shortName])]
   .filter(Boolean).map((name) => String(name).toLowerCase());
 
@@ -109,6 +110,13 @@ await session.page.close();
 session = await open('&as=student');
 await step(session, 'Student: My Math Path', async () => session.page.getByRole('button', { name: /My Math Path/ }).or(session.page.getByRole('link', { name: /My Math Path/ })).first().click({ timeout: 10000 }),
   { allowErrors: /resolveWeeklyPathGoalSnapshot/ });
+await session.page.close();
+
+// The student's lesson, opened from Home's "Continue": the Systems Workspace.
+session = await open('&as=student');
+await step(session, 'Student: a lesson', async () => session.page.getByRole('button', { name: 'Continue' }).first().click({ timeout: 10000 }));
+const unshown = await session.page.getByText('This question could not be displayed').count().catch(() => 0);
+if (unshown) failures.push('Student: a lesson: a question says it could not be displayed');
 await session.page.close();
 
 await browser.close();

@@ -14,7 +14,7 @@
  *                                        minutes to build)
  *
  * Both listen on port 8080, the port Google Cloud Shell's Web Preview opens,
- * and send `/` to the demo school's page. In Cloud Shell (CLOUD_SHELL=true)
+ * and send `/` to the demo school's page (DEMO_SCHOOL_PATH). In Cloud Shell (CLOUD_SHELL=true)
  * they listen on every address of the Cloud Shell machine, which Web Preview
  * needs; anywhere else, on 127.0.0.1 only. PORT=<n> and HOST=<address>
  * change either.
@@ -31,8 +31,12 @@ const port = Number(process.env.PORT || 8080);
 const inCloudShell = process.env.CLOUD_SHELL === 'true';
 const host = process.env.HOST || (inCloudShell ? '0.0.0.0' : '127.0.0.1');
 const HARNESS_PAGE = '/tests/browser/teacherWorkflow/index.html';
-/** The demo school, built fresh from the time it is opened, with Algebra II Period 3 at its full size. */
-export const DEMO_SCHOOL_PATH = `${HARNESS_PAGE}?reset=1&fullClass=1&demo=1`;
+/**
+ * The demo school, built fresh from the time it is opened, with Algebra II Period 3 at its full size and
+ * the lessons' real Systems questions (the default fixture's are shapes for tests, which a student's page
+ * says it cannot show).
+ */
+export const DEMO_SCHOOL_PATH = `${HARNESS_PAGE}?reset=1&fullClass=1&demo=1&questions=systems`;
 
 // The build stamp the app shows ("Build 1a2b3c4"), as a deployed build shows it, instead of "Build dev".
 if (!process.env.VITE_MATHMASTER_GIT_SHA) {
