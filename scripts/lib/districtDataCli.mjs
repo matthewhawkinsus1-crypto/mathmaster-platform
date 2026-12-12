@@ -256,14 +256,20 @@ export const outsideRepositoryProblem = (target, flag = '--out', root = REPOSITO
 
 /**
  * A sentence when an --out that already exists can be written by anyone but
- * its owner (group- or world-writable), or ''. Such a place is refused, never
- * chmodded: it is someone's directory (the audit's R10). A place that does
- * not exist yet is created private (keepOutputPrivate).
+ * its owner (group- or world-writable), or belongs to someone other than the
+ * user running the tool (who could change its mode, or what is in it, at
+ * will: the fourth pass on 393ab921, N6), or ''. Such a place is refused,
+ * never chmodded or chowned: it is someone's directory (the audit's R10). A
+ * place that does not exist yet is created private (keepOutputPrivate).
+ * `me` is the user id judged against (this process's, unless a test says).
  */
-export const writableByOthersProblem = (target, flag = '--out') => {
+export const writableByOthersProblem = (target, flag = '--out', me = typeof process.getuid === 'function' ? process.getuid() : null) => {
   if (typeof target !== 'string' || !target || !fs.existsSync(target)) return '';
-  const mode = fs.statSync(target).mode & 0o777;
-  return mode & 0o022 ? `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.` : '';
+  const { mode: fullMode, uid } = fs.statSync(target);
+  const mode = fullMode & 0o777;
+  if (mode & 0o022) return `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.`;
+  if (me !== null && uid !== me) return `${flag} ${target} belongs to another user (uid ${uid}), who can change it at will. What this tool writes names students and staff: give a new directory, or one of your own.`;
+  return '';
 };
 
 /**
@@ -319,7 +325,7 @@ export const openParentProblem = (target, flag = '--out') => {
 };
 
 /** Every reason an --out may not be used: inside the repository, writable by others, or in a place others can change. '' when it may. */
-export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag) || openParentProblem(target, flag);
+export const outputPlaceProblem = (target, flag = '--out', me = undefined) => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag, me) || openParentProblem(target, flag);
 
 /**
  * FieldValue, FieldPath and Timestamp, the three values a tool may take from firebase-admin/firestore: read

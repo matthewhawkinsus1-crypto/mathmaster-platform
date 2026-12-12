@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPOSITORY_ROOT, openParentProblem, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
+import { REPOSITORY_ROOT, openParentProblem, outputPlaceProblem, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
@@ -226,6 +226,17 @@ test('the re-check of 1afd2ede: the REAL place is judged; a link, a "..", anothe
     }
     // The safe place itself, reached plainly, is allowed.
     assert.equal(openParentProblem(path.join(safe, 'new-out')), '');
+    // The fourth pass on 393ab921, N6: an --out that already exists is judged by its own owner too, not only its mode
+    // and the directories above it. As someone other than its owner (the user id is a parameter, so this runs as
+    // any user), a 0700 directory under safe parents is refused; as its owner, allowed.
+    const existing = path.join(safe, 'existing-out');
+    fs.mkdirSync(existing, { mode: 0o700 });
+    const owner = fs.statSync(existing).uid;
+    assert.equal(openParentProblem(existing), '', 'its parents are safe');
+    assert.equal(writableByOthersProblem(existing, '--out', owner), '');
+    assert.match(writableByOthersProblem(existing, '--out', owner + 1), new RegExp(`belongs to another user \\(uid ${owner}\\)`));
+    assert.equal(writableByOthersProblem(path.join(safe, 'not-made-yet'), '--out', owner + 1), '', 'a place not made yet is made by this user');
+    assert.match(outputPlaceProblem(existing, '--out', owner + 1), /belongs to another user/);
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
