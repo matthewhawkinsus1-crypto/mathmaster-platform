@@ -343,6 +343,19 @@ test('the fourth pass on 393ab921, N3: a child process cannot shed the guard, ho
   }
 });
 
+test('the guard\'s four lists are pinned by number, so one grows only with this test (the fourth pass on 393ab921)', async () => {
+  const guard = await import('../../scripts/lib/operatorLoadGuard.mjs');
+  const lists = [guard.OPENS_THE_SDK_ITSELF, guard.EMULATOR_ONLY, guard.READS_THE_FUNCTIONS_CODEBASE, guard.DEPLOYED_ENTRIES];
+  // EMULATOR_ONLY is 8, not the 6 it was at 393ab921: N1 found two more tools reaching the client SDK, both refusing
+  // without an emulator host (tests/platform/operatorToolsOneOpener.test.mjs runs each one bare).
+  assert.deepEqual(lists.map((list) => list.length), [25, 8, 7, 4]);
+  for (const list of lists) {
+    assert.ok(Object.isFrozen(list), 'frozen');
+    assert.equal(new Set(list).size, list.length, 'no entry twice');
+    for (const file of list) assert.ok(fs.existsSync(path.join(repoRoot, file)), `${file} exists`);
+  }
+});
+
 test('the exempt entries: an older tool opens itself; an emulator-only one only with an emulator host on this machine', () => {
   const root = world();
   try {
