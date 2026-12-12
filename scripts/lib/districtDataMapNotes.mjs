@@ -910,7 +910,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   pathSessions: {
-    holds: 'One student\'s My Math Path practice session: the target skill, questions issued, answers so far and progress.',
+    holds: 'One student\'s My Math Path practice session: the target skill, questions issued, answers so far and progress; with its switch on (functions/lib/pathActiveTime.js, off as shipped), the bounded active seconds the student\'s browser counted on it (activeSeconds, activeCountedAt).',
     keyedBy: 'random id',
     studentData: ['ids', 'work', 'grades'],
     other: '',

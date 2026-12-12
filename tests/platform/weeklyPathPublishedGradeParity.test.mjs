@@ -142,5 +142,6 @@ test('both client screens grade through publishedWeeklyGoal', () => {
   assert.match(panel, /describeWeeklyGradeForStudent\(\{ goal: publishedWeeklyGoal\(goal\), completions \}\)/);
   assert.match(panel, /import \{[^}]*\bpublishedWeeklyGoal\b[^}]*\} from '..\/..\/platform\/path\/weeklyPathGoal.js';/);
   const teacher = region(executableSource(read('src/platform/path/weeklyPathGoal.js')), 'export const buildTeacherWeeklyView', 'export default', 'teacher view');
-  assert.match(teacher, /gradeWeeklyGoal\(\{ goal: publishedWeeklyGoal\(goal\), completions, now \}\)/);
+  // As of the server's moment for the week (F5, docs/plans/2026-12-11-my-path-journey.md), still the published goal.
+  assert.match(teacher, /gradeWeeklyGoalAsOf\(\{ goal: publishedWeeklyGoal\(goal\), completions, moment: gradedAsOf, now \}\)/);
 });

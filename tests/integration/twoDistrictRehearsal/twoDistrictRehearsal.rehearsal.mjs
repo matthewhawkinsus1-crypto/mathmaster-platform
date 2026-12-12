@@ -918,14 +918,49 @@ test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s ba
   assert.deepEqual(leftOfB, [], 'no record saying B is left');
   // MEASURED: what the purge cannot see, because it does not say B: the alias the refused PIN sign-in wrote into A (3d).
   assert.equal(after[`studentAliases/${B_STUDENTS[1]}`]?.[DISTRICT_FIELD], A);
-  const accountsLeft = (await adminAuth.listUsers(1000)).users.filter((user) => (user.email ?? '').endsWith('rehearsal-b.test') || user.uid === `student:${B_STUDENTS[1]}`).length;
+  // B's sign-in accounts and stored files (runbook H, step 5; gap 18): two runs. The first writes the list and
+  // deletes nothing; the second, with the list's sha256, deletes exactly that list.
+  const isB = (user) => (user.email ?? '').endsWith('rehearsal-b.test') || B_STUDENTS.some((id) => user.uid === `student:${id}`);
+  const users = async () => (await adminAuth.listUsers(1000)).users;
+  const usersBefore = await users();
+  const bBefore = usersBefore.filter(isB).map((user) => user.uid).sort();
+  const accountsOut = newOut('accounts-b');
+  const accountsRun = ['--district', B, '--export', exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', accountsOut];
+  const planning = tool('scripts/purge-district-accounts.mjs', accountsRun);
+  assert.equal(planning.status, 0, `${planning.stdout}\n${planning.stderr}`);
+  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\./);
+  assert.ok(!bBefore.some((uid) => `${planning.stdout}${planning.stderr}`.includes(uid)), 'no account is named on the screen');
+  assert.deepEqual((await users()).map((user) => user.uid).sort(), usersBefore.map((user) => user.uid).sort(), 'the planning run deletes nothing');
+  const plannedList = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-purge-plan.json'), 'utf8'));
+  const sha = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
+  const accountsPurged = tool('scripts/purge-district-accounts.mjs', [...accountsRun, '--plan', sha]);
+  assert.equal(accountsPurged.status, 0, `${accountsPurged.stdout}\n${accountsPurged.stderr}`);
+  assert.match(accountsPurged.stderr, /^Backend: the EMULATORS \(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\) for /m);
+  const usersAfter = await users();
+  const goneUids = usersBefore.map((user) => user.uid).filter((uid) => !usersAfter.some((user) => user.uid === uid)).sort();
+  assert.deepEqual(goneUids, [...plannedList.accounts].sort(), 'exactly the reviewed list is deleted');
+  assert.ok(goneUids.every((uid) => bBefore.includes(uid)), 'only B\'s accounts');
+  const accountsLeft = usersAfter.filter(isB).map((user) => user.uid).sort();
+  // MEASURED: the purge proves none of B's five accounts, so it deletes none. B's people were written by hand here,
+  // as no server path makes another district's people (gap 6): B's staff record carries no uid, so its teacher's
+  // account is no one's it can prove; an account with an email is never a provable student account; and the PIN
+  // student's account, whose sign-ins were refused (3d, 4c), has no claims naming the student, so it is listed as
+  // unproven, with the session account of 4a that names the student in its claims. The certificate says why.
+  assert.deepEqual([plannedList.accounts, plannedList.files], [[], []], 'nothing of B\'s is provable from its export');
+  assert.deepEqual(accountsLeft, bBefore, 'all five of B\'s sign-in accounts stay');
+  const certificate = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-deletion-certificate.json'), 'utf8'));
+  assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.why).sort(), [
+    'Its claims do not say it is the student "2002".',
+    `Its claims name the district's student "2002", but it is not that student's sign-in account (student:<ID>).`,
+  ]);
   // The record goes last (the record's own undo), and A's backfill now runs to the end.
   await db.recursiveDelete(db.doc(`districts/${B}`));
   const clean = backfill('classes');
   assert.equal(clean.status, 0, clean.stderr);
   saw('5a4 end B with the tools', {
     deletedTopLevel: deleted.filter(TOP_LEVEL).length, deletedUnder: deleted.filter((docPath) => !TOP_LEVEL(docPath)).length,
-    leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsLeft: accountsLeft, backfillForA: clean.report.outcome,
+    leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsDeleted: goneUids.length, signInAccountsLeft: accountsLeft.length, unproven: certificate.notDeleted.unproven.length, backfillForA: clean.report.outcome,
   });
 });
 

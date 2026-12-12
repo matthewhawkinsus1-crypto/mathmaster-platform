@@ -83,13 +83,16 @@ async function loadWeeklyPathHistory(db, {
   )));
   syncSnapshots.forEach((snapshot, index) => {
     const entry = snapshot.exists ? snapshot.data()?.publishedByStudentId?.[id] : null;
-    if (!entry || !Number.isFinite(Number(entry.score))) return;
+    // A grade written to Classroom but not yet returned to the student is not sent yet.
+    if (!entry || entry.returnPending || !Number.isFinite(Number(entry.score))) return;
     publishedByWeekKey[syncTargets[index].weekKey] = {
       score: Number(entry.score),
       points: Number.isFinite(Number(entry.points)) ? Number(entry.points) : null,
       at: Number(entry.at) || null,
       // Set when a later sync saw the teacher change this grade in Classroom.
       ...(Number.isFinite(Number(entry.teacherChangedAt)) ? { teacherChangedAt: Number(entry.teacherChangedAt) } : {}),
+      // The moment the publisher graded it at (F5).
+      ...(Number.isFinite(Number(entry.gradedAsOf)) ? { gradedAsOf: Number(entry.gradedAsOf) } : {}),
     };
   });
 

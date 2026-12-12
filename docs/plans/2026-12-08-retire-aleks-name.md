@@ -28,26 +28,30 @@ Students and teachers see `mathmaster-aleks` in three places:
 | Google sign-in ("continue to …") | `mathmaster-aleks.firebaseapp.com` | `src/firebaseApp.js` `authDomain` |
 
 The Chrome extensions (`extensions/*/manifest.json`, `lib/chromeTabs.js`)
-already accept `https://mathmasterlearning.com/*` beside the old address.
+accepted `https://mathmasterlearning.com/*` beside the old address until
+2026-12-12. The owner does not hold that domain ("Only .org is mine"), so it
+is removed; the platform's new address is `app.mathmasterlearning.org`
+(docs/plans/2026-12-12-platform-address.md).
 
 **Changing these constants before the steps below breaks sign-in and every
 Classroom link.** In order:
 
-1. Firebase console → Hosting → Add custom domain → `mathmasterlearning.com`
-   (and `www.` if wanted). Add the DNS records it asks for; wait for the
-   certificate. Check `https://mathmasterlearning.com/` serves the app.
+1. Firebase console → Hosting → Add custom domain → `app.mathmasterlearning.org`.
+   Add the DNS records it asks for; wait for the certificate. Check
+   `https://app.mathmasterlearning.org/` serves the app. (Done by 2026-12-12:
+   the platform answers there.)
 2. Firebase console → Authentication → Settings → Authorized domains → add
-   `mathmasterlearning.com`.
+   `app.mathmasterlearning.org`.
 3. Google Cloud console → APIs & Services → Credentials → the OAuth 2.0 web
    client Firebase uses → Authorized redirect URIs → add
-   `https://mathmasterlearning.com/__/auth/handler`; Authorized JavaScript
-   origins → add `https://mathmasterlearning.com`.
+   `https://app.mathmasterlearning.org/__/auth/handler`; Authorized JavaScript
+   origins → add `https://app.mathmasterlearning.org`.
 4. The Classroom OAuth client (`GOOGLE_OAUTH_REDIRECT_URI` in
    `functions/.env.mathmaster-aleks`): add the new redirect URI beside the old.
 5. OAuth consent screen: app name, logo and home page say MathMaster and the
    new domain.
 6. Then one pull request: `CANONICAL_ORIGIN`, `CANONICAL_STUDENT_APP_BASE_URL`
-   and its test, `authDomain` → `mathmasterlearning.com`; `APP_BASE_URL` in the
+   and its test, `authDomain` → `app.mathmasterlearning.org`; `APP_BASE_URL` in the
    functions env; release Functions, then Hosting.
 7. Keep `mathmaster-aleks.web.app` serving (Firebase cannot remove it) and
    decide whether it redirects to the new domain. Old Classroom links keep

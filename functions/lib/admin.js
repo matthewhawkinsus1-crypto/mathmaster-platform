@@ -36,6 +36,17 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
   "studentSubmissionReceipts",
   "studentDevicePersistenceReports",
   "studentPersistenceResolutions",
+  // The student's own work and what it produced, one record per student, each with a
+  // `studentId` (the owner's deletion rule, 2026-12-12, group 1 of
+  // docs/plans/2026-12-11-student-deletion-trace.md): their Test Cycle records,
+  // correction plans (their own sentences) and retest plans, their weekly Path goal
+  // snapshots, their late-pass uses and their queued Classroom pushes.
+  "testCycleRecords",
+  "testCycleCorrectionPlans",
+  "testCycleRetestPlans",
+  "weeklyPathGoalSnapshots",
+  "latePassUses",
+  "classroomPushQueue",
 ]);
 
 const STUDENT_DIRECT_COLLECTIONS = Object.freeze([

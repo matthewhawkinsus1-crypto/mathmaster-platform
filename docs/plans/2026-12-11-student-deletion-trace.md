@@ -86,6 +86,95 @@
 
 Before the roster row is deleted, a second step would read the student's `sisStudentId` and Live Challenge `playerKey`s. It would then scrub the shared documents (rows 3, 4, 7 to 10, 15 to 18, 22 to 26 and 28 to 31), as `removeStudentFromAssignmentDocuments` already does for assignments.
 
+## The 32, grouped for the owner's decision
+
+The lead put retention to the owner on 2026-12-11. These four groups are prepared so that either answer is cheap. Sizes are measured against `functions/accountsFunctions.js` and `functions/lib/admin.js` on `f2d40398d`. No product code is changed until the owner answers.
+
+### The owner's answer (2026-12-12, decision 60), and what is built
+
+The owner's rule: delete (i), scrub (ii), keep (iii) unless the district asks and delete it when the contract ends, and say (iv) plainly.
+
+| Group | State on `claude/lane-rostering-designs` | Checked by |
+|---|---|---|
+| (i) delete, 14 | **Built, 13 of 14.** Six names added to `STUDENT_QUERY_COLLECTIONS`; `functions/lib/studentOwnWorkErasure.js` removes the student's entries from seven shared records, in place, and leaves every classmate's entry as it was. The fourteenth, `outsideIds`, waits by the lead's decision O8 (`docs/plans/2026-12-10-outside-ids-lookup-design.md`): nothing writes it yet, only its store may name it (O4), and its lifecycle test turns red the day a writer lands, until this deletion handles it. | `tests/integration/studentDeletion`: the 13 are gone, `outsideIds` is pinned as a leftover, a classmate's entries are unchanged field for field; 8 of 8 mutations go red. |
+| (ii) scrub, 12 | **Built, as the lead decided (anonymise in place where a shown number counts the student; remove elsewhere).** `functions/lib/studentSharedRecordScrub.js`. *Anonymised:* Live Challenge class rounds, host rounds and the standings snapshot keep the row's rank, position and points under "A deleted student" and a placeholder key (the snapshot's digest is recomputed); grade-export snapshots keep a placeholder row with no grade; TEAMS notice jobs keep a placeholder student, lose the student's district number from the send confirmation and any reason that names them, and a job not sent yet is cancelled as a teacher would cancel it; principal reports keep "covered N students" with a placeholder. *Removed:* the TEAMS sync class record's pass and make-up entries, send requests and exceptions; the gradebook, report-card and mirror copies are rewritten without the student's row; family-messaging test lists. The placeholder id is random per deletion, never the receipt. *Readers:* "Send again" drops a placeholder (refused when no one else is left), "Marked sent" logs no contact for one, "Download again" writes no line for one. *Class-point announcements* were already deleted by the class-points cleanup: the leftover was the seed's mismatched transaction id. | The suite: nothing in these records names the student; every list keeps its length; a classmate's entry is unchanged field for field; a placeholder holds no grade (in a standings table, only the numbers shown, unchanged); the unsent notice is cancelled. 19 emulator mutations go red (a player key dropped from every source the deletion reads it from; one source alone is covered by the others); the 20th, a table row keeping every field, cannot be seen with today's writers (they write only shown fields) and is pinned by `tests/platform/studentSharedRecordScrub.test.mjs` instead; 6 of 6 unit mutations go red. |
+| (iii) keep, 6 | **Built.** Kept by default and counted in the deletion receipt (`keptRecords`), so the receipt never reads as complete. The district can ask for them to go: the same deletion with `deleteKeptRecords: true` and the typed confirmation `DELETE THE KEPT RECORDS OF <id>` deletes the five collections and turns each audit entry into a receipt with no student id. No new callable. At contract end, all six are `district` in the tenancy inventory, so the district purge deletes them (records with no district stamp need the backfill first). | The suite: kept by default and counted; refused with a wrong confirmation, writing nothing; gone with it. 6 of 6 mutations go red. |
+| (iv) outside the database | **Written down.** The data map (`docs/commercial/data-map.md`, "When one student is deleted") lists what is deleted, what is kept and why, and what MathMaster cannot reach. | `tests/platform/districtDataMap.test.mjs` |
+
+**Guardian contact.** No writer of the class's shared records, or of any record seeded here, stores a guardian's email or phone: MathMaster has no such field, and families are reached through the district's own systems (TEAMS, SchoolStatus). So the suite has no guardian contact to look for.
+
+**The deletion receipt is random (the lead's decision, 2026-12-12).** It was the first 16 hex digits of a SHA-256 of the student's id key (`functions/accountsFunctions.js`, `permanentlyDeleteStudent`), so anyone holding a student's id (for many students, their district number) could recompute it and tie `deleted-student:<receipt>` back to the child. It is now 8 random bytes, made once per deletion, and nothing derived from the id is kept. The suite checks it: the same student deleted in two fresh worlds gets two receipts, and no SHA-256, SHA-1 or MD5 digest of the id (in any of its forms) is anywhere in the database (a hashed receipt: 3 tests red; a fixed one: 1 red).
+
+*Receipts written before this change can be recomputed from a student id.* Where they can already exist in production, if a permanent deletion was ever run there (nothing is run to fix them; for the owner):
+
+| Where | What holds the old receipt |
+|---|---|
+| `adminAuditLog`, entries with action `student_permanently_deleted` | `target`: `deleted-student:<receipt>` |
+| `assignments/{id}`, `dol.recoveryAudit[]` | an entry's `studentIds`, the keys of its per-student maps, and the student part of its `id` (`planStudentRemovalFromAssignment`, `functions/shared/assignmentPrivacy.mjs`) |
+| `assignmentOverrideArchives/{id}` | `recoveryAuditStudentEntries[]`: ids, the student part of an entry's `id`, and the keys of `previous`/`next` `extraAttemptsByStudent` (`scrubStudentFromArchive`, `functions/shared/studentAssignmentOverrides.mjs`) |
+
+The group-2 placeholders and the group-3 audit redaction were never in production: they were built with the random receipt (group 2 uses its own random id).
+
+A new store of student ids (the pilot snapshot store, a new log) cannot slip past the suite: `tests/platform/studentDeletionCoverage.test.mjs` makes every district collection of the tenancy inventory either seeded in the suite or listed with why it holds nothing about one student. 4 of 4 mutations go red.
+
+**The sentence for the district** (group iv), as the data map gives it: "MathMaster has deleted this student's account and records. Copies held in your other systems (Google Classroom, your gradebook, your messaging system, your conduct form) are deleted there; MathMaster's backups and logs expire on their own schedule."
+
+### (i) The student's own work, and what it produced: delete (14)
+
+Nothing here is a record about the student for anyone else. It is their work, or state derived from it. The only question is mechanism.
+
+| Collection | Change | Size |
+|---|---|---|
+| `testCycleRecords`, `testCycleCorrectionPlans`, `testCycleRetestPlans`, `weeklyPathGoalSnapshots`, `latePassUses`, `classroomPushQueue` | Each has a `studentId` field: add the six names to `STUDENT_QUERY_COLLECTIONS` (`functions/lib/admin.js:5`). | 6 lines |
+| `outsideIds` | Query `record.kind == 'student' && record.id == studentId`, and recursive delete. Nothing writes it yet: land this before it ships. | about 6 lines |
+| `classroomGradeCheckpointState`, `classroomSectionGradeCheckpointState` | Remove the entries keyed by the student: `where(new FieldPath('pendingStudentDueAt', id), '!=', null)` and the same for `pendingStudentFinalAt`, then `FieldValue.delete()` on both. | about 15 lines |
+| `weeklyPathClassroomSyncs` | The same, on `publishedByStudentId.{id}`. | about 8 lines |
+| `testCycleOperations` | `where('targetStudentIds', 'array-contains', id)`, then `arrayRemove(id)` and `FieldValue.delete()` on `results.{id}`. | about 10 lines |
+| `testCycleAnswerReleases` | For each assignment of the student's test-cycle records (read before they are deleted), remove the `coveredKeys` that start with `id#`. | about 15 lines |
+| `teamsSyncTargets`, `teamsSyncLedger` | For each of the student's classes (read from the roster row first), remove the rows carrying the student id or district number, and the ledger cells keyed by the district number. | about 30 lines |
+
+**Group total:** 6 list lines, and one helper of about 85 lines that runs before the roster row is deleted, with an emulator case each in `tests/integration/studentDeletion` (LEFTOVERS shrinks by 14).
+
+### (ii) Shared documents where the student is one entry among others: scrub, do not delete (12)
+
+Each document belongs to a class, a room or a teacher, and stays. Only the student's entry goes.
+
+| Collection | Change | Size |
+|---|---|---|
+| `liveChallengeRooms/{room}/standings`, `/rounds`, `/hostRounds` | In `deleteStudentLiveChallengeFootprint`, collect the student's `playerKey`s from `liveChallengePrivate/{room}/players/{id}` before they are deleted. Drop the rows carrying those keys, as the private rounds are scrubbed today. | about 30 lines |
+| `classes/{class}/classPointAnnouncements` | In `deleteStudentClassPointsFootprint`, collect the student's transaction ids before they are deleted, then delete the announcements whose `awardTransactionId` is one of them (`classPointAnnouncementsGroup`, in batches of 30). | about 15 lines |
+| `teamsSyncClasses/{class}`, and its `gradebook`, `reportCard` and `mirror` | For each of the student's classes: delete `passRaised.*.{id}` and `makeupRaised.*.{id}`, and the `sendRequests` and `lastStep.exceptions` entries. Rewrite each JSON `copy`/`mirror` without the rows for the student's district number or id. | about 50 lines |
+| `gradeTransferSnapshots` | For the student's classes: remove `rows[]` and `withheld[]` entries with the student id. | about 15 lines |
+| `teamsNoticeJobs` | `where('recipients', 'array-contains', id)`, plus the jobs of the student's sections: drop the `students[]` entry, and delete a job left with no student. | about 20 lines |
+| `disciplineSettings/{teacher}` | Read the teacher from the roster row; remove the student from `principalReports[].studentIds` and `students[]`. | about 10 lines |
+| `districts/{id}/status/familyMessaging` | Remove the student's district number from `testDistrictIds`. | about 5 lines |
+
+**Group total:** about 145 lines in the two existing footprint helpers and one new scrub helper, with an emulator case each (LEFTOVERS shrinks by 12).
+
+### (iii) Records about the student that a district may be required to keep (6)
+
+The owner's decision, per district, written into the agreement. Either answer is one small change.
+
+| Collection | If the district wants them deleted | If the district must keep them |
+|---|---|---|
+| `parentContactLogs`, `familyMessages`, `disciplineIncidents` | Add the three to `STUDENT_QUERY_COLLECTIONS` (3 lines). | Leave them. The deletion's result and receipt then list them as kept, by count (about 10 lines), so the receipt never reads as complete. |
+| `studentAccountMerges`, and its `parts` | Two queries, `keepStudentId ==` and `retireStudentId ==`, with recursive delete (about 8 lines). | The same as above. |
+| `adminAuditLog` | Keep each event; replace `target` with the deletion receipt and remove names and district numbers from `details`, for entries whose target is the student or `<id>__<assignment>` (about 20 lines). | Keep them whole, and list them as kept. |
+
+A possible middle answer, also the owner's: keep the record but redact it. Names out, id replaced by the receipt. That is about 20 lines per collection, and it keeps "what happened" without "to whom".
+
+### (iv) Outside the database: what MathMaster can reach at all
+
+| Where | Reachable by MathMaster? | What can be done |
+|---|---|---|
+| Cloud Logging: the 14 lines that print a student id (listed below) | **Only going forward.** Single log entries cannot be deleted; they expire with the log bucket's retention (30 days by default). | Print a short hash instead of the id: 14 one-line changes. After that, deletion leaves nothing new in the logs, and old lines age out. |
+| Google Classroom | **No.** The roster and grades belong to the district's Google Workspace. MathMaster only patches grades through a teacher's permission. | The district deletes in Classroom. Say so. |
+| Frontline TEAMS, SchoolStatus | **No.** Values were typed into the teacher's own signed-in tab by the extension; the server never holds a session there. | The district deletes there. Say so. |
+| The district's Google Form | **No.** The server only posts responses (`functions/lib/disciplineFormBatch.js:205-214`). | The form's owner deletes the responses. Say so. |
+| Firestore backups and point-in-time recovery | **No, not selectively.** A backup is restored whole or not at all. | State the backup and recovery retention. A restore after a deletion would bring the student back: the runbook must re-run the deletion after any restore. |
+| School devices (the Firestore IndexedDB cache, downloaded files) | **Only when that browser opens MathMaster again.** | Clear the local cache on sign-out (`terminate` plus `clearIndexedDbPersistence`, about 10 lines in the client). Downloaded files cannot be reached. |
+| An operator's disk (exports, journals) | **Only by the operator.** | Covered by the operator tools' 0600 files and the runbook. |
+
 ## Left outside Firestore, which this deletion cannot reach
 
 | Where | What | Ranked | What to say or do |
@@ -105,6 +194,6 @@ Only the single root administrator account (`requireRootAdmin`, `functions/accou
 
 ## What the site may say today
 
-"When the district asks, MathMaster deletes a student's account, sign-in and learning records (work, grades, Path, supports, Live Challenge, rewards). Some records are kept until we finish removing them: parent contact and family message logs, conduct records, test cycle records, gradebook-sync copies and audit entries. Records in your other systems (Google Classroom, your gradebook, your messaging system, your Google Form) are deleted there."
+"When the district asks, MathMaster deletes a student's account, sign-in, learning records and the work they produced, and takes them out of the class's shared records (where a class total counts them, it stays as "A deleted student"). Parent contact and family message logs, conduct records and audit entries are kept unless the district asks for them to go too, and are deleted when the district's agreement ends. Records in your other systems (Google Classroom, your gradebook, your messaging system, your Google Form) are deleted there."
 
-Or fix rows 1 to 32 first, and say only the first sentence.
+One leftover stays pinned: the outside-ids lookup, which nothing writes yet (O8 of the outside-ids design).
