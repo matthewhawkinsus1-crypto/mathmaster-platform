@@ -267,22 +267,26 @@ export const writableByOthersProblem = (target, flag = '--out') => {
 };
 
 /**
- * A sentence when the directory an --out is (or will be) made in can be written
- * by others WITHOUT the sticky bit, or ''. In such a directory anyone can rename
- * or replace what is in it, a private --out included (the re-check of c64d500b).
- * The directory is the --out's parent, or, for one not made yet, the nearest
- * part of its path that exists. /tmp (mode 1777) is writable by all but sticky:
- * only an entry's owner may remove it, so it may be used.
+ * A sentence when ANY directory above an --out (its parent, or for one not
+ * made yet the nearest part of its path that exists, and every directory
+ * above that, up to /) can be written by others WITHOUT the sticky bit, or ''.
+ * Whoever can write such a directory can rename or replace anything below it,
+ * a private --out included (the re-checks of c64d500b and 6e60d81b). /tmp
+ * (mode 1777) is writable by all but sticky: only an entry's owner may remove
+ * it, so it may be used.
  */
 export const openParentProblem = (target, flag = '--out') => {
   if (typeof target !== 'string' || !target) return '';
   let place = path.resolve(target);
   if (fs.existsSync(place)) place = path.dirname(place);
   while (!fs.existsSync(place) && path.dirname(place) !== place) place = path.dirname(place);
-  const mode = fs.statSync(place).mode & 0o7777;
-  return mode & 0o022 && !(mode & 0o1000)
-    ? `${flag} ${target} is in ${place}, which others can write to without the sticky bit (mode ${mode.toString(8).padStart(4, '0')}): anyone could rename or replace what this writes there. What this tool writes names students and staff: give a directory under one only you can write to.`
-    : '';
+  for (let above = place; ; above = path.dirname(above)) {
+    const mode = fs.statSync(above).mode & 0o7777;
+    if (mode & 0o022 && !(mode & 0o1000)) {
+      return `${flag} ${target} is under ${above}, which others can write to without the sticky bit (mode ${mode.toString(8).padStart(4, '0')}): anyone could rename or replace what this writes there. What this tool writes names students and staff: give a directory under ones only you can write to.`;
+    }
+    if (path.dirname(above) === above) return '';
+  }
 };
 
 /** Every reason an --out may not be used: inside the repository, writable by others, or in a place others can change. '' when it may. */

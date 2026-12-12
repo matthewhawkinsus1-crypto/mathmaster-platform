@@ -155,3 +155,33 @@ test('a NEW --out in a directory others can write to without the sticky bit is r
   }
   assert.equal(openParentProblem(os.tmpdir()), '', 'the system temporary directory\'s own parent');
 });
+
+test('the re-attack of 6e60d81b: ANY directory above --out that others can write to without the sticky bit is refused, however far up', () => {
+  for (const mode of [0o777, 0o775, 0o757]) {
+    const open = fs.mkdtempSync(path.join(os.tmpdir(), 'open-ancestor-'));
+    const own = path.join(open, 'mine', 'deeper');
+    fs.mkdirSync(own, { recursive: true, mode: 0o700 });
+    fs.chmodSync(path.join(open, 'mine'), 0o700);
+    fs.chmodSync(open, mode);
+    // The parent of each is the owner's alone; a directory further up is open.
+    for (const target of [path.join(own, 'new-out'), own, path.join(own, 'a', 'b')]) {
+      assert.match(openParentProblem(target), new RegExp(`is under ${open.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which others can write to without the sticky bit \\(mode 0${mode.toString(8)}\\)`), target);
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${target}`);
+        assert.match(run.stderr, /which others can write to without the sticky bit/, `${tool}\n${run.stderr}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+      }
+    }
+    assert.deepEqual(fs.readdirSync(own), [], 'nothing was made');
+    fs.chmodSync(open, 0o700);
+    fs.rmSync(open, { recursive: true, force: true });
+  }
+  // Sticky all the way up (as under /tmp): allowed.
+  const sticky = fs.mkdtempSync(path.join(os.tmpdir(), 'sticky-ancestor-'));
+  fs.mkdirSync(path.join(sticky, 'mine'), { mode: 0o700 });
+  fs.chmodSync(sticky, 0o1777);
+  assert.equal(openParentProblem(path.join(sticky, 'mine', 'new-out')), '');
+  fs.chmodSync(sticky, 0o700);
+  fs.rmSync(sticky, { recursive: true, force: true });
+});
