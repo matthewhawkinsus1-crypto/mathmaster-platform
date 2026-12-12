@@ -251,6 +251,20 @@ The audit lane attacked the fixes again and found ways to combine figures: acros
 - **The real path (D6).** The gatherer reads the stored weeks and gives each assignment its due week, so a stored week is read, never recomputed, on the real path too (R12). A skipped week is not counted: its answers, grades changed by hand, Classroom posts and assignments due are left out, by counting over runs of consecutive weeks (R13). The pilot's record is written once: its weeks, skipped weeks and target cannot change after the fact; a change is a new record that names the one it replaces and says why (R13). The record holds the class keys; a replacing record keeps them for the classes still in the pilot, and a class added later takes the next one, so no class's key moves (R14).
 - **What the rule does not promise.** Rounding gives each printed count at least plus or minus 2. A reader who already knows the exact counts of every other student in a figure can still narrow a group by subtraction, to the width of the rounding.
 
+## 13. The first list of server functions (for the owner, 2026-12-12)
+
+The owner agreed that new server functions may be added one named list at a time, each list shown to him first. This is the first list for the pilot report. **None of it is built.** Each function refuses unless the district's `pilotReport` switch is on. Costs are for the largest pilot: 600 students in 6 classes, 10 weeks, about 60 assignments. Database reads are billed at about 6 cents per 100,000.
+
+| Function | Kind | Who may call it | Reads | Writes | Cost per call (600 students) |
+| --- | --- | --- | --- | --- | --- |
+| `createPilot` | callable | the district's administrator (until district admins exist, the platform administrator) | the new pilot's record and, for a change, the record it replaces | **one pilot record**, once (a change is a new record naming the one it replaces, with a reason); checked as `writePilotRecord` does today | 2 reads, 1 write |
+| `storePilotWeeks` | scheduled job, Mondays 03:00 school time | nobody calls it; it runs for districts with the switch on | each live pilot's record and classes; the classes' rosters; per student, "any answer last week?" (one read) and their record (to leave out deleted students); the assignments due last week; the pilot's id map | **one week record and the id map**, per pilot per week, created once (`writeWeekSnapshot`) | about 1,900 reads, 2 writes, per pilot per week |
+| `getPilotReport` | callable | the teacher of record, for their own classes (their version by name); the district's administrator, for the whole pilot (all three versions) | as `gatherPilotReport` today: the pilot record, its classes, the id map and stored weeks, the rosters, the assignments, and per student one read a week plus three | nothing | about 8,500 reads, no writes (about half a cent); a teacher's own class of 100 is about 1,400 |
+
+**Not on this list, and each needs its own yes:**
+- Calling `forgetStudent` from `permanentlyDeleteStudent`. It changes an existing function and the deletion rule, which is the owner's. Its cost is about 12 reads and up to 11 writes per pilot the student was in.
+- Any screen, button or download. Those come with `getPilotReport`'s own slice and the first-load budget.
+
 ## Decisions
 
 | # | Decision | Recommendation | Whose, and the outcome |
