@@ -87,6 +87,9 @@ function student(studentId, classId, { answersAt = [], trackers = {}, firstName 
   return writes;
 }
 
+/** The pilot's record, as only the server writes it (functions/lib/pilotSnapshotStore.js writePilotRecord). */
+const writePilotRecord = (district, pilotId, classIds) => db.doc(`districts/${district}/pilots/${pilotId}`).set({ ...PILOT, classIds, district, pilotId });
+
 test('the report for a made-up district comes back with the numbers worked out by hand, and its reads as counted', async () => {
   await clearDatabase();
   const writes = [
@@ -141,7 +144,9 @@ test('the report for a made-up district comes back with the numbers worked out b
   writes.push([db.collection('grades').doc('a9').collection('gradeOverrideAudits').doc('old'), { at: new Date(BEFORE_PILOT).toISOString() }]);
   await writeAll(writes);
 
-  const { report, input, reads } = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a', 'alg-b', 'tiny'] }, nowMs: NOW });
+  await writePilotRecord(CURRENT, 'spring-2027', ['alg-a', 'alg-b', 'tiny']);
+  await writePilotRecord(CURRENT, 'only-a', ['alg-a']);
+  const { report, input, reads } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'spring-2027', nowMs: NOW });
 
   // What was read: the pilot's classes, their students, and the four counted assignments' neighbours left out.
   assert.deepEqual(input.classes.map((entry) => entry.classId), ['alg-a', 'alg-b', 'tiny']);
@@ -156,7 +161,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(report.joinerRule, 'firstAnswer', 'the default until the owner answers');
 
   // The week in progress is not scored (audit finding 12): on the Wednesday of the last week, four weeks.
-  const midWeek = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a'] }, nowMs: inWeek(WEEKS[4], 2) });
+  const midWeek = await gatherPilotReport({ db, district: CURRENT, pilotId: 'only-a', nowMs: inWeek(WEEKS[4], 2) });
   assert.deepEqual(classOf(midWeek.report, 'alg-a').weeks, WEEKS.slice(0, 4));
 
   // Class A: 12 enrolled every week, 7 active (5 not): printed by the one rule (decision D1) from rounded counts,
@@ -210,12 +215,12 @@ test('the report for a made-up district comes back with the numbers worked out b
   }
   assert.equal(report.teacher['alg-a'].students.find((row) => row.studentId === 'a0').name, 'Made Up a0');
 
-  // The reads, as the database bills them: 3 classes; the roster query's 28 records; the assignments query's 5
+  // The reads, as the database bills them: the pilot record; 3 classes; the roster query's 28 records; the assignments query's 5
   // records (the pilot's six, less the one for another class); then per student: one per week, the first answer,
   // two counts, and the Classroom posts (at least one).
   const syncsOf = { a0: 1, a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1 };
   const perStudent = Object.keys(input.students).reduce((sum, id) => sum + WEEKS.length + 1 + 2 + (syncsOf[id] || 1), 0);
-  assert.equal(reads, 3 + 28 + 5 + perStudent);
+  assert.equal(reads, 1 + 3 + 28 + 5 + perStudent, 'the pilot record, then as before');
 });
 
 test('600 made-up students in 6 classes: the report\'s reads, measured', async (t) => {
@@ -234,16 +239,17 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   }
   await writeAll(writes);
   const started = Date.now();
-  const { report, reads } = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds }, nowMs: NOW });
+  await writePilotRecord(CURRENT, 'big', classIds);
+  const { report, reads } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'big', nowMs: NOW });
   const seconds = (Date.now() - started) / 1000;
   t.diagnostic(`600 students, ${WEEKS.length} weeks: ${reads} reads, ${(reads / 600).toFixed(1)} per student, ${seconds.toFixed(1)} s against the emulator`);
   assert.equal(report.pilot.enrolledFirstWeek, 600);
   assert.equal(report.pilot.activeShareByWeek[0], 80);
   assert.equal(report.pilot.completionShare, 67, '400 of 600');
   // 6 classes + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
-  assert.equal(reads, 6 + 600 + 6 + 600 * (WEEKS.length + 4));
-  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 612.
-  assert.ok((reads - 612) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
+  assert.equal(reads, 1 + 6 + 600 + 6 + 600 * (WEEKS.length + 4));
+  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 613.
+  assert.ok((reads - 613) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
 });
 
 test('a district\'s report reads only its district: another district\'s class is refused, and its records that turn up are left out (audit finding 4)', async () => {
@@ -275,15 +281,45 @@ test('a district\'s report reads only its district: another district\'s class is
   }
   await writeAll(writes);
 
+  await writePilotRecord(NORTH, 'mixed', ['north-1', 'south-1']);
+  await writePilotRecord(NORTH, 'north-only', ['north-1']);
   await assert.rejects(
-    gatherPilotReport({ db, district: NORTH, pilot: { ...PILOT, classIds: ['north-1', 'south-1'] }, nowMs: NOW }),
+    gatherPilotReport({ db, district: NORTH, pilotId: 'mixed', nowMs: NOW }),
     (error) => error.code === 'permission-denied' && /south-1/.test(error.message),
     'a class of another district is refused, naming it',
   );
-  const { report, input } = await gatherPilotReport({ db, district: NORTH, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW });
+  const { report, input } = await gatherPilotReport({ db, district: NORTH, pilotId: 'north-only', nowMs: NOW });
   assert.deepEqual(Object.keys(input.students).sort(), Array.from({ length: 12 }, (_, i) => `n${i}`).sort(), 'only north\'s students');
   assert.deepEqual(input.assignments.map((entry) => entry.assignmentId), ['north-lesson'], 'only north\'s assignments');
   assert.equal(input.students.n0.grading.gradesSentToGradebook, 1, 'only north\'s Classroom posts');
   assert.equal(classOf(report, 'north-1').enrolledFirstWeek, 10, '12 rounded to 5');
-  await assert.rejects(gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW }), (error) => error.code === 'invalid-argument', 'a report must say whose it is');
+  await assert.rejects(gatherPilotReport({ db, pilotId: 'north-only', nowMs: NOW }), (error) => error.code === 'invalid-argument', 'a report must say whose it is');
+});
+
+
+test('the classes come only from the pilot\'s record, which only the server writes; a record\'s district field is never proof (decision D5, audit R3, R9)', async () => {
+  await clearDatabase();
+  const writes = [
+    [db.collection('classes').doc('alg-a'), { classId: 'alg-a', name: 'Made-up A', course: 'Algebra I', teacherOfRecord: 'one@example.org', district: CURRENT }],
+    // Stamped with this district, as a browser could stamp it, but not in the pilot: never read.
+    [db.collection('classes').doc('stamped'), { classId: 'stamped', name: 'Made-up stamped', course: 'Algebra I', teacherOfRecord: 'two@example.org', district: CURRENT }],
+  ];
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`a${i}`, 'alg-a', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`x${i}`, 'stamped', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  await writeAll(writes);
+  await writePilotRecord(CURRENT, 'spring-2027', ['alg-a']);
+
+  // A caller cannot name the classes: the report is of a pilot, by its id.
+  await assert.rejects(
+    gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a', 'stamped'] }, nowMs: NOW }),
+    (error) => error.code === 'invalid-argument' && /pilot's record/.test(error.message),
+  );
+  const { report, input } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'spring-2027', nowMs: NOW });
+  assert.deepEqual(input.classes.map((entry) => entry.classId), ['alg-a']);
+  assert.ok(Object.keys(input.students).every((id) => id.startsWith('a')), 'only the pilot classes\' rosters');
+  assert.deepEqual(Object.keys(report.teacher), ['alg-a']);
+  // No record, no report; and a pilot of another district is not this district's.
+  await assert.rejects(gatherPilotReport({ db, district: CURRENT, pilotId: 'no-such-pilot', nowMs: NOW }), (error) => error.code === 'not-found');
+  await writePilotRecord('district-elsewhere', 'their-pilot', ['alg-a']);
+  await assert.rejects(gatherPilotReport({ db, district: CURRENT, pilotId: 'their-pilot', nowMs: NOW }), (error) => error.code === 'not-found');
 });

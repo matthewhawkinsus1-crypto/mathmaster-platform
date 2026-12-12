@@ -5,7 +5,7 @@
  * (docs/plans/2026-12-11-pilot-results-report-design.md, decided by the owner
  * 2026-12-11; the calculation is functions/shared/pilotReport.mjs).
  *
- *   gatherPilotReport({ db, pilot, nowMs })  ->  { report, input, reads }
+ *   gatherPilotReport({ db, district, pilotId, nowMs })  ->  { report, input, reads }
  *
  * Reads only records MathMaster already keeps, by the pilot's classes, and
  * writes nothing. Per student, over the pilot's weeks:
@@ -27,18 +27,28 @@
  * (tests/platform/pilotReport.test.mjs holds that); adding the callable is
  * the owner's. The district switch `pilotReport` is for that callable.
  *
- * ONE DISTRICT (audit of ffbc0eb2e, finding 4). The caller says whose report
- * it is (`district`, the request's district); there is no default. A record's
- * district is its own `district` field, or, while records may still carry none
- * (DISTRICT_TENANCY.claimRequired off), the current district. Every record
- * read is checked: a requested class of another district refuses the whole
- * report (permission-denied, naming it); a student record, an assignment or a
- * Classroom post of another district that a query returns is left out. A
- * student's answers and overrides are read under their own record, so they
- * are only ever read for a student already kept. The queries themselves are
- * not filtered by `district` (records written before stamping carry none, and
- * the grades index guard holds the fields grades are queried by), so what is
- * billed is what the query returns, before the check.
+ * WHAT IS TRUSTED, EXACTLY (decision D5; audit R3, R9):
+ *   - THE PILOT'S RECORD, districts/{district}/pilots/{pilotId}. Only the
+ *     server writes it (no browser reads or writes it:
+ *     tests/rules/pilotRecordRules.test.mjs). It is read under the caller's
+ *     district, so it is that district's. Its classIds are the classes of the
+ *     report; a caller cannot name classes (passing `pilot` is refused).
+ *   - THOSE CLASSES' ROSTERS: grades records naming a pilot class. Today any
+ *     teacher can create a grades record naming any class (firestore.rules),
+ *     and an assignment naming any class; that rules gap is the spine's work,
+ *     not this file's. Until it is closed, a roster row or assignment written
+ *     from a browser into a pilot class is counted.
+ *   - Answers (evidenceEvents) and grades changed by hand
+ *     (gradeOverrideAudits) under each roster student's own record, and the
+ *     Classroom posts (classroomGradeSyncs): the server's alone.
+ *   - A RECORD'S `district` FIELD IS NEVER PROOF that it belongs: a browser
+ *     can write it. It is used only to leave out: a pilot class whose record
+ *     names another district refuses the whole report (permission-denied,
+ *     naming it); a roster row, an assignment or a Classroom post naming
+ *     another district is left out. The caller says whose report it is
+ *     (`district`); there is no default.
+ * The queries are not filtered by `district` (records written before
+ * stamping carry none), so what is billed is what a query returns.
  */
 
 const PARALLEL_STUDENTS = 20;
@@ -46,13 +56,11 @@ const PARALLEL_STUDENTS = 20;
 let sharedModules = null;
 async function shared() {
   if (!sharedModules) {
-    const [report, roster, tenancy, profile] = await Promise.all([
+    const [report, roster] = await Promise.all([
       import("../shared/pilotReport.mjs"),
       import("../shared/rosterMembership.mjs"),
-      import("../shared/districtTenancy.mjs"),
-      import("../shared/districtProfile.mjs"),
     ]);
-    sharedModules = { report, roster, tenancy, profile };
+    sharedModules = { report, roster };
   }
   return sharedModules;
 }
@@ -103,17 +111,26 @@ async function inBatches(items, size, work) {
 }
 
 /**
- * `pilot`: { classIds, firstWeek, lastWeek, skipWeeks?, target?, timeZone? }.
- * `nowMs`: the report's date; assignments due after it, and weeks that have
- * not started, are left out.
+ * `district`: whose report (the request's district). `pilotId`: the pilot,
+ * whose record (districts/{district}/pilots/{pilotId}, the server's) gives
+ * its classes, weeks, target, joiner rule and time zone. `nowMs`: the
+ * report's date; assignments due after it, and weeks that have not ended,
+ * are left out.
  */
-async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district = null } = {}) {
+async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), pilot: callerPilot } = {}) {
   if (!db) throw new Error("gatherPilotReport needs a database.");
   if (!text(district)) throw new PilotReportRefusal("invalid-argument", "A pilot report is for one district: say which.");
-  const { report: calc, roster, tenancy, profile } = await shared();
-  const currentDistrict = profile.resolveDistrictProfile().id;
-  const districtOf = (record) => text(record?.district) || (tenancy.districtTenancy().claimRequired ? null : currentDistrict);
-  const ours = (record) => districtOf(record) === text(district);
+  if (callerPilot !== undefined) throw new PilotReportRefusal("invalid-argument", "A pilot's classes and weeks are read from the pilot's record, not given by the caller: pass its pilotId.");
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text(pilotId)) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text(district))) {
+    throw new PilotReportRefusal("invalid-argument", "Which pilot? (its id: lowercase letters, numbers and dashes)");
+  }
+  const { report: calc, roster } = await shared();
+  // A record's district field leaves it out when it names another district; it never lets one in.
+  const foreign = (record) => Boolean(text(record?.district)) && text(record.district) !== text(district);
+  const meter = readMeter();
+  const pilotSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}`));
+  if (!pilotSnapshot.exists) throw new PilotReportRefusal("not-found", `This district has no pilot ${pilotId}.`);
+  const pilot = pilotSnapshot.data() || {};
   const timeZone = text(pilot.timeZone) || undefined;
   const allWeeks = calc.pilotWeeks(pilot);
   // Only weeks that have ended: the week in progress is not scored (audit finding 12).
@@ -123,7 +140,6 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
   const windowEnd = calc.weekRange(weeks[weeks.length - 1], { timeZone }).endMs;
   const classIds = [...new Set((pilot.classIds || []).map(text).filter(Boolean))].sort();
   if (!classIds.length) throw new Error("A pilot needs at least one class.");
-  const meter = readMeter();
 
   // The classes.
   const classes = [];
@@ -132,7 +148,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
     const snapshot = await meter.doc(db.collection("classes").doc(classId));
     if (!snapshot.exists) continue;
     const record = snapshot.data() || {};
-    if (!ours(record)) throw new PilotReportRefusal("permission-denied", `Class ${classId} is not in this district.`);
+    if (foreign(record)) throw new PilotReportRefusal("permission-denied", `Class ${classId} is not in this district.`);
     classes.push({
       classId,
       course: text(record.course) || null,
@@ -147,7 +163,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
   for (const filter of roster.rosterFiltersForClasses(knownClassIds)) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await meter.query(db.collection("grades").where(filter.field, filter.op, filter.values));
-    snapshot.docs.forEach((doc) => { if (ours(doc.data())) gradeRecords.set(doc.id, doc.data() || {}); });
+    snapshot.docs.forEach((doc) => { if (!foreign(doc.data())) gradeRecords.set(doc.id, doc.data() || {}); });
   }
   const pilotClassIds = new Set(knownClassIds);
   const memberships = [];
@@ -161,7 +177,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
   for (let start = 0; start < knownClassIds.length; start += 30) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await meter.query(db.collection("assignments").where("assignedClassIds", "array-contains-any", knownClassIds.slice(start, start + 30)));
-    snapshot.docs.forEach((doc) => { if (ours(doc.data())) assignmentRecords.set(doc.id, { id: doc.id, ...doc.data() }); });
+    snapshot.docs.forEach((doc) => { if (!foreign(doc.data())) assignmentRecords.set(doc.id, { id: doc.id, ...doc.data() }); });
   }
   const assignments = [...assignmentRecords.values()]
     .filter((assignment) => calc.isCountedAssignment(assignment))
@@ -198,7 +214,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
     const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
       const data = doc.data() || {};
-      if (!ours(data)) return false;
+      if (foreign(data)) return false;
       const at = millisOf(data.syncedAt ?? data.updatedAt);
       return data.status === "synced" && at !== null && at >= windowStart && at < windowEnd;
     }).length;
