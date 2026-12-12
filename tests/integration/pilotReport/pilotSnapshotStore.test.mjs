@@ -211,3 +211,63 @@ test('forgetting a student runs over every pilot of the district, including one 
   }
   assert.ok(JSON.stringify((await db.doc(store.membersPath('district-other', PILOT)).get()).data()).includes('made-up-03'), 'another district\'s pilot is not this deletion\'s');
 });
+
+test('the roster re-read is inside the write\'s transaction: a deletion that marks and forgets a new student just before the transaction starts is not undone (audit, fifth pass, race5b)', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  const runTransaction = db.runTransaction;
+  try {
+    await countAndStore(WEEKS[0]);
+    // A student new this week: in the week's input, in no rolling record yet.
+    await db.doc('grades/made-up-joiner').set({ studentId: 'made-up-joiner', classId: 'class-x', firstName: 'Made', lastName: 'Joiner' });
+    const { input } = await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], nowMs: NOW });
+    assert.ok(input.memberships.some((m) => m.studentId === 'made-up-joiner'), 'read before the deletion');
+    // The deletion marks the row and forgets the student after everything the writer does before its transaction,
+    // and before the transaction itself: a re-read made outside the transaction would miss it.
+    let armed = true;
+    db.runTransaction = async function racing(...args) {
+      if (armed) {
+        armed = false;
+        await db.doc('grades/made-up-joiner').set({ permanentDeletionStartedAt: new Date() }, { merge: true });
+        await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-joiner', execute: true });
+      }
+      return runTransaction.apply(this, args);
+    };
+    const { stored } = await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], input, execute: true });
+    assert.equal(armed, false, 'the deletion ran in the gap');
+    assert.ok(!JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data()).includes('made-up-joiner'), 'not written back');
+    assert.equal(stored.classes['class-x'].enrolledCount, 30, 'nor counted');
+  } finally {
+    db.runTransaction = runTransaction;
+    restore();
+  }
+});
+
+test('forgetting a student reaches a pilot whose record is gone but whose rolling record is kept (audit, fifth pass, S7)', async () => {
+  await clearDatabase();
+  const record = { week: WEEKS[0], included: ['class-x'], printed: ['class-x'], stopped: [], everIncluded: ['made-up-03', 'made-up-05'], classes: { 'class-x': { 'made-up-03': WEEKS[0], 'made-up-05': WEEKS[0] } }, district: DISTRICT, pilotId: PILOT };
+  await db.doc(store.membersPath(DISTRICT, PILOT)).set(record);
+  assert.equal((await db.doc(`districts/${DISTRICT}/pilots/${PILOT}`).get()).exists, false, 'no pilot record');
+  assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true }), { forgotten: [PILOT], held: [PILOT] });
+  const after = JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data());
+  assert.ok(!after.includes('made-up-03') && after.includes('made-up-05'));
+});
+
+test('a new member whose roster row now names another district is left out at the write (audit, fifth pass, S8)', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const { input } = await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[0], nowMs: NOW });
+    assert.ok(input.memberships.some((m) => m.studentId === 'made-up-07'));
+    await db.doc('grades/made-up-07').set({ district: 'district-other' }, { merge: true });
+    const { stored } = await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[0], input, execute: true });
+    assert.equal(stored.classes['class-x'].enrolledCount, 29);
+    assert.ok(!JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data()).includes('made-up-07'));
+    // A row naming this district, or none, is kept: the check is the district, not the field.
+    assert.ok(JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data()).includes('made-up-08'));
+  } finally {
+    restore();
+  }
+});

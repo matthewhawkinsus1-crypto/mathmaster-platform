@@ -106,9 +106,12 @@ async function writeWeekSnapshot({ db, district, pilotId, week, input = {}, exec
       throw new PilotStoreRefusal("failed-precondition", `Week ${week} is not after the last week stored (${previous.week}). Nothing was written.`);
     }
     // The input was read before this transaction. A student forgotten since then is not in the rolling record just
-    // read, so they are NEW here: each new member's roster row is read again, inside the transaction, and one gone or
-    // marked for deletion is left out (audit, fourth pass, F3). A mark written after this read makes the transaction
-    // retry, so a deletion's forgetStudent is never undone.
+    // read, so they are NEW here: each new member's roster row is read again, inside the transaction, and one gone,
+    // marked for deletion or in another district is left out (audit, fourth pass, F3).
+    // A mark written AFTER this read does not stop this write: the mark's write waits for this transaction to commit,
+    // and this week writes the id back. What removes it is the deletion's forgetStudent, which runs after the mark and
+    // so after this commit. So THE DELETION MUST CALL forgetStudent AFTER IT WRITES ITS MARK (design, section 16);
+    // called before, a week written in between would put the id back for good.
     const memberships = (input.memberships || []).filter((m) => text(m.studentId));
     const known = (m) => Object.hasOwn(previous?.classes?.[text(m.classId)] || {}, text(m.studentId));
     const fresh = [...new Set(memberships.filter((m) => !known(m)).map((m) => text(m.studentId)))].sort();
