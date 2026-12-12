@@ -508,6 +508,60 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 
 Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `src/` was touched. The tenancy inventory was not edited.
 
+## Design (to the lead before building): a record's own `district` is not trusted
+
+**The problem.** Today's rules let a browser write `district` on several collections, or leave it off. The rules lane's draft closes this only when its switch is on, and that is the last production step. Meanwhile the server takes a record's own `district` as its district in two places:
+- `withRecordDistrict` (`districtRequest.js` `districtOn`, then a fallback to the current district), which wraps seven triggers:
+  - `syncGradeToClassroom` and `syncSectionGradeToClassroom` (`grades`);
+  - `queueReleasedAssessmentGrades`, `absorbSharedStudentControls` and `expediteCheckpointsOnSectionClose` (`assignments`);
+  - `updateMyMathPathMasteryFromEvidence` (`grades/*/evidenceEvents`, which the server writes only);
+  - `archiveStudentPresenceSession` (`presence`, delete).
+- The scoped walks.
+
+**1. What each reader does today.** From the code; the emulator cases come first in the build, red where the rule below is broken.
+- **Every switch off (as shipped):** the record's `district` only names the request for the guard. `requestDistrict()` is the current district, stamping is off, and settings are the platform's. All three cases, (i) absent, (ii) unknown and (iii) another known district, behave exactly as today. Nothing reads the value as a decision.
+- **`requestDistrictFromAccount` on:**
+  - (i) Absent: the current district.
+  - (ii) Unknown: `requestDistrict()` returns the unknown id. Everything is decided by it:
+    - with `stampNewWrites` on, the trigger's writes are stamped with the unknown id;
+    - every `districtProfileOf()` throws ("No district profile"), so any feature check or district settings read fails the trigger part-way;
+    - none of the seven checks for a feature first; checking for one would simply fail the trigger.
+  - (iii) Another known district: the trigger runs wholly as that district. It uses that district's features and settings and stamps its writes with it, so a grade written by a teacher of A with `district: B` is pushed and stamped as B's.
+- **Scoped walks (`scopeJobWalks` on):** (i) and (ii) are never walked; readiness line 10 counts (ii), and the backfill count gives (i). (iii) is walked by the wrong district's pass.
+- **Who can forge it today:**
+  - `grades`: any teacher on create, and a teacher of the student on update. A student cannot (the field is not client-owned).
+  - `assignments`: any teacher on create and update.
+  - `presence`: closed already. `presenceKeysKnown` applies `districtKeyIsCallers`, so a sign-in without a claim cannot write `district`.
+  - `evidenceEvents` and `classes`: server-only.
+
+**2. The rule.** A record whose `district` is not a known ACTIVE district is never acted on as that district.
+- `withRecordDistrict`: an unknown, inactive or mis-cased value makes the trigger refuse. It logs an error naming the trigger, the path and the value, and returns without running. An absent value keeps today's fallback.
+- Scoped walks never pick such records up (they don't today).
+- Readiness: a new judged line, "records of no active district: unknown or mis-cased = 0". It is a condition of ready whenever any of stampNewWrites, scopeJobWalks or the rules switch is about to go on (`--expect`), so it holds at each step of that order. Ended and suspended stay NOTED. Line 10 keeps the report.
+- Behind `requestDistrictFromAccount`: off, the trigger runs exactly as today.
+
+**3. Checking (iii) against what the client cannot write.**
+- `grades/{studentId}`: the anchor is `classes/{classId}.district`. `classes` is server-only, and its district is server-stamped. One read per trigger, kept a minute per instance (a class's district does not move). A grade whose district is not its class's district is refused and logged. A grade with no `classId` falls back to the teacher directory row of `assignedTeacherEmail`, one more read.
+- `assignments/{assignmentId}`: the anchor is `teacherDirectory/{ownerEmail}.district` (server-only). One read, kept a minute. A shared assignment's other classes are not read.
+- Cost: today's `syncGradeToClassroom` reads 3 or more documents per grade write. This adds at most 1 cached read: with a minute's cache, at most 1 per class per instance per minute.
+- Worth it for `grades` and `assignments`, the two collections a teacher can forge that drive Classroom posts and checkpoint state. Not for `presence` (closed) or `evidenceEvents` (server-only).
+- Behind `requestDistrictFromAccount`, like the rule in 2.
+
+**4. A client-created record with no stamp after stampNewWrites is on.**
+- Today, no server path stamps a browser-created record afterwards. The stamp is applied only on the server's own writes.
+- The backfill re-run does not cover it once a second district exists. Its `count` mode (gap 16) stamps only the district it is run for, so it would stamp a B teacher's new record as A's.
+- Proposed: the anchors from 3 decide, in the two triggers that already fire on every write.
+  - `syncGradeToClassroom` (grades) and `absorbSharedStudentControls` (assignments) stamp an unstamped record from its anchor, one merge write with the stored record handed in.
+  - Only with stampNewWrites on; a record whose anchor has no district is left alone and logged.
+  - That covers the two forgeable collections. For the others in the audit's list, the rules switch is the close, and readiness line 10 plus the backfill count show any that slip through.
+
+**Order of building**, each behind the existing switches, red first:
+1. Emulator cases for 1.
+2. The trigger refusal (2).
+3. The readiness condition (2).
+4. The anchors (3).
+5. The stamping triggers (4).
+
 ## Deployed config this round changes
 
 `firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.
