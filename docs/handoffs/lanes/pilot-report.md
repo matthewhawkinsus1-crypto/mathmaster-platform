@@ -39,3 +39,13 @@ Each rested on a single test; each now has a second, independent one in `tests/p
 | M8 grading counts summed over hidden weeks | "grading counts are summed over printed weeks only, whatever a stored week that does not print holds" (hand-made stored weeks). Since F4 a week that does not print stores no count, so on real stored weeks the mutation changes nothing; the F4 test ("a class-week that does not print stores { prints: false } and nothing else") is the other guard. |
 | M14 a moved-in student counted from week 1 | the D10 test; "a student who moved in is counted from the week the rolling record gives" (a hand-written rolling record); and the two joiner tests |
 | M15 "since" reset every week | the D10 test; "the rolling record keeps the week each student has been in a class since" (the builder alone, four weeks, a student who leaves and comes back) |
+
+## Fifth pass (2026-12-12)
+
+One commit each, red test first, each mutation-checked:
+
+- **F2, rest.** "Not shown" is the one word for a figure not printed, shares included. HIDDEN_SHARE is gone.
+- **F1, undercount.** Leavers count against everyone ever in the pilot's figures (the rolling record's `everIncluded`). The property test's oracle counts the same way. The oracle did not catch the old rule on its own; the new unit test does.
+- **F4, rest.** The stored pilot week keeps the students in small classes as they print, never exact.
+- **F3, comment and order.** The comment is corrected, and the design states the rule: the deletion calls forgetStudent after it writes its mark. New store tests: race5b (catches S4, the re-read moved outside the transaction), S7 and S8.
+- **F5.** gatherPilotReport gives the whole pilot alone unless the server passes an audience. Roles match exactly (N12). A teacher's version is read only for classes named.
