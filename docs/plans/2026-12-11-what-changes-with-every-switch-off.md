@@ -26,17 +26,27 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 | | Hunks |
 | --- | --- |
-| (a) owner-approved visible change | 36 |
+| (a) owner-approved visible change | 56 |
 | (b) behind a switch that is off, or loaded by nothing | 85 |
 | (c) no behaviour change for today's district | 21 |
-| (d) a fix | 71 |
+| (d) a fix | 88 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 213 |
+| Total, `functions/` and `src/` | 250 |
 
-47 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
+54 files, with decision 65 (My Path F1 and F2, the rules-matrix lane, on top of the spine `515a4b949`: 52 hunks new or rewritten, a 24 and d 28; section "The rules-matrix lane: decision 65" at the end). What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
 - **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: the owner approved its wording on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing); My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (decision 58, B, F7).
 - **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed; the stated functions region and the readers of a deleted student's placeholder (the rostering lane); the browser's half of active time (it counts and sends seconds the server ignores while its switch is off).
+- **Decision 65 (the owner, 2026-12-12; F1 and F2 of My Path):**
+  - (a) what a student, a teacher or Google Classroom sees:
+    - where weekly Path to Classroom is on for a class, a student who never opened My Path is sent 0 on the class's goal for the week, and a student who joined the class that week is sent nothing;
+    - a mid-week goal change counts from the next week (the freeze, the teacher's table);
+    - the two owner-approved sentences;
+    - the student's history and streak for those weeks.
+  - (d) the plumbing:
+    - the trigger `recordWeeklyPathClassWeekGoals`, the one new function;
+    - `classJoinedAt`, a new stored field on the roster row, written on future class changes only;
+    - the pure helpers and the loaders.
 - **(d)** the Classroom push drain's overlap fix (decision 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; proven by `tests/integration/classroomPushDrain`); the per-student deletion rule (decision 60); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11); decision 58 A's plumbing (the moment passed through, recorded with the send).
 
 ## What #777 changed: its answer (on main since 2026-12-12)
@@ -182,7 +192,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | **Hosting content** | Yes: the new web app build, with the items in "What a person in today's district can see change" | first-load budget within its ceiling | **No.** The release's last step, `npm run deploy:hosting` |
 | **Scheduled jobs: schedule, time zone, retry** | No | functions manifest identical | No |
 | **What a scheduled job does** | **Yes, one.** The weekly Path to Google Classroom sync starts working (decision 38). Classes whose teacher has automatic publishing on start receiving Classroom grades the Monday after the release. | `weeklyPathClassroomSyncRuns.test.mjs`; `docs/commercial/owner-decisions.md`, "Still with you", item 11 | **Yes, before the release:** the owner's item 11, look up which teachers have automatic publishing on. |
-| **Function runtime options** (region, memory, timeout, concurrency, instances, labels, invoker) | No, in either codebase. No function is added or removed, so no browser-access grant is new. | functions manifest identical, both codebases | No. **Plan the time:** the planner's import graph cannot narrow this diff, so the release redeploys all 267 default-codebase functions (36 paced groups, about 81 minutes unthrottled), then `path-admin`. |
+| **Function runtime options** (region, memory, timeout, concurrency, instances, labels, invoker) | No change to any existing function in either codebase. **Decision 65 adds exactly one function:** `recordWeeklyPathClassWeekGoals`, a Firestore trigger on writes to `settings/weeklyPathGoals`. It is not a callable, so no browser-access grant is new. `node scripts/functions-manifest.mjs --compare <the spine>` prints exactly "added recordWeeklyPathClassWeekGoals" and nothing removed or changed (the lane's gate requires that output), and `districtRequestCoverage.test.mjs` pins every deployed function by name. | functions manifest identical, both codebases | No. **Plan the time:** the planner's import graph cannot narrow this diff, so the release redeploys all 267 default-codebase functions (36 paced groups, about 81 minutes unthrottled), then `path-admin`. |
 | **Secrets a function declares** | No. Each function's `secrets` are the same as on `main`, and no new `process.env` read was added. The token-sealing key is not created: `SEAL_TEACHER_TOKENS` is off. | functions manifest (it compares secrets); `teacherTokenSealing.test.mjs` | No. Create no new secret. |
 | **Server packages** | Lock files only (decision 34). The deploy installs from the lock files. | `docs/security/dependency-advisories-2026-12-10.md` | No |
 | **Data in production** | Nothing to copy, backfill or mark with every switch off. | the switch table above | **No.** Run none of the district scripts (`backfill-district`, `backfill-district-claims`, `mark-district-ended`, `copy-district-settings`): each is its own later go-ahead. |
@@ -204,7 +214,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  |  |  | 15 |  |
+| `functions/accountsFunctions.js` | M |  |  |  | 18 |  |
 | `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
 | `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
@@ -223,33 +233,40 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 | `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentSharedRecordScrub.js` | A |  |  |  | 1 |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 4 |  |  |  |
+| `functions/lib/weeklyPathClassWeekGoals.js` | A |  |  |  | 1 |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
-| `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
-| `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 4 |  |
-| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 8 |  |
+| `functions/lib/weeklyPathFreezeInputs.js` | M | 1 |  |  | 3 |  |
+| `functions/lib/weeklyPathHistory.js` | M | 2 |  |  | 3 |  |
+| `functions/lib/weeklyPathSync.js` | M | 4 |  |  | 10 |  |
 | `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 10 |  |
+| `functions/mathPathFunctions.js` | M | 4 | 6 |  | 17 |  |
 | `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
+| `functions/shared/classModel.mjs` | M |  |  |  | 1 |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/pathActiveTime.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/rosterContract.mjs` | M |  |  | 2 |  |  |
 | `functions/shared/teamsNotices.mjs` | M |  |  | 3 |  |  |
+| `functions/shared/weeklyPathClassGoal.mjs` | A |  |  |  | 1 |  |
 | `functions/shared/weeklyPathCompletion.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/weeklyPathGrade.mjs` | M | 1 |  |  |  |  |
-| `functions/shared/weeklyPathHistory.mjs` | M | 5 |  |  | 8 |  |
+| `functions/shared/weeklyPathHistory.mjs` | M | 9 |  |  | 8 |  |
 | `functions/testCycleFunctions.js` | M |  | 6 |  |  |  |
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
 | `src/TexasStandardsDashboard.jsx` | M | 15 |  |  |  |  |
 | `src/components/student/MyMathPathProductionContainer.jsx` | M |  |  | 5 |  |  |
+| `src/components/student/MyMathPathProgress.jsx` | M | 1 |  |  |  |  |
+| `src/components/teacher/WeeklyPathControls.jsx` | M | 2 |  |  | 1 |  |
+| `src/components/teacher/WeeklyPathGradePanel.jsx` | M | 1 |  |  |  |  |
 | `src/firebaseApp.js` | M |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |
-| `src/platform/mastery/progressPresentation.js` | M | 2 |  |  |  |  |
+| `src/platform/mastery/progressPresentation.js` | M | 5 |  |  |  |  |
 | `src/platform/mastery/serverMasteryRecord.js` | A | 1 |  |  |  |  |
 | `src/platform/mastery/teacherServerMasteryReads.js` | A | 1 |  |  |  |  |
-| `src/platform/path/pathStore.js` | M | 1 |  |  |  |  |
+| `src/platform/path/pathStore.js` | M | 1 |  |  | 1 |  |
 | `src/platform/path/usePathActiveSeconds.js` | A |  |  | 1 |  |  |
-| `src/platform/path/weeklyPathGoal.js` | M | 1 |  |  | 2 |  |
+| `src/platform/path/weeklyPathGoal.js` | M | 4 |  |  | 2 |  |
+| `src/platform/path/weeklyPathGradebook.js` | M | 1 |  |  | 1 |  |
 | `src/services/pathSessionService.js` | M |  |  | 2 |  |  |
 
 ## What #777 changed, per file (on main since 2026-12-12)
@@ -1327,3 +1344,17 @@ At `6b725b3b0` (the lane, with the spine `af5c7881a` merged). 53 new hunks; `npm
 | the rest of A's hunks in the same files (11) | d | decision 58 (A) | plumbing: the moment passed through, `gradedAsOf` kept on the sync record, imports |
 | `functions/lib/pathActiveTime.js`, `functions/shared/pathActiveTime.mjs`, `functions/mathPathFunctions.js` (2), `functions/shared/weeklyPathCompletion.mjs` (3) | b | `PATH_ACTIVE_TIME_SWITCHES.record` off; `pathActiveTime.test.mjs`, the journey's `classWeek` (off: no session holds active time) | active time on a My Path session, bounded: at most 15 minutes an answer, never more than the real time since the last counted answer |
 | `src/platform/path/usePathActiveSeconds.js`, `src/components/student/MyMathPathProductionContainer.jsx` (5), `src/services/pathSessionService.js` (2) | c | the server ignores the field with the switch off; nothing is stored or shown | the browser counts active seconds on a Path session and sends them with each answer |
+
+### The rules-matrix lane: decision 65
+
+On top of the spine `515a4b949` (the lead's returnPending fixes). 52 hunks are new or rewritten: a 24, d 28. Fifteen earlier records were rewritten where these hunks share lines with F5, F6 and F9, and each keeps its earlier decision alongside 65. `npm run ledger:switches` lists every hunk with its box and why.
+
+| What | Box | Evidence |
+| --- | --- | --- |
+| Google Classroom grades, only where weekly Path to Classroom is on for a class: a student who never opened My Path is sent 0 on the class's goal for the week (a class with no goal that week: nothing, as before); a student who joined the class during the week is sent nothing that week; a class where nobody opened My Path still gets its post | a | `weeklyPathSync.test.mjs`, the journey's `classWeek` |
+| A mid-week goal change counts from the next week: the freeze, and the teacher's table for a student who has not opened My Path | a | `weeklyPathClassGoal.test.mjs`, `weeklyPathGradebook.test.mjs`, the journey's `classWeek` |
+| The student's history: a never-opened closed week shows what Classroom was sent, and only such weeks; a joined week has no grade and is neither in the streak nor in the counts | a | `weeklyPathHistory.test.mjs` |
+| The two sentences, approved by the owner on 2026-12-12: "You joined this class during this week, so this week is not graded." and "Joined this class this week: not graded until next week." | a | `myMathPathProgress.test.mjs`, `weeklyPathGoal.test.mjs` |
+| The trigger `recordWeeklyPathClassWeekGoals`, the one new function; its writer; `weeklyPathClassWeekGoals` (tenancy inventory, data map, server-only) | d | `districtStampTriggers.test.mjs`, `districtRequestCoverage.test.mjs`, the journey suite |
+| `classJoinedAt`, a new stored field on the roster row. It is written by createStudentAccount and setStudentClass on future class changes only; rows before have none and count as joined before any week | d | `classJoinedAt.test.mjs`, `classJoinedAtRules.test.mjs` |
+| The pure helpers and the loaders | d | `weeklyPathClassGoal.test.mjs` |
