@@ -21,14 +21,13 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const HEAD = 'a'.repeat(40);
 const OLDER = 'b'.repeat(40);
 const CLEAN = '';
-const TREE = 'c'.repeat(40);
 const asked = [];
 const functionsSay = (result, status = 200) => async (url, options) => {
   asked.push({ url, options });
   return { ok: status >= 200 && status < 300, status, json: async () => (result === undefined ? {} : { result }) };
 };
 const vouch = (fetchImpl, extra = {}) => deploymentVouches({
-  project: 'mathmaster-live', headSha: HEAD, porcelain: CLEAN, workingTree: TREE, headTree: TREE, hidden: [], fetchImpl, ...extra,
+  project: 'mathmaster-live', headSha: HEAD, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], fetchImpl, ...extra,
 });
 
 test('the deployed functions name this commit, from a clean tree, and nothing is uncommitted: it vouches', async () => {
@@ -76,7 +75,7 @@ test('functions deployed from a dirty tree, or an answer that is not one, refuse
     assert.match(answer.problem, expected);
   }
   for (const headSha of ['', null, 'abc', HEAD.slice(1)]) {
-    const answer = await deploymentVouches({ project: 'mathmaster-live', headSha, porcelain: CLEAN, workingTree: TREE, headTree: TREE, hidden: [], fetchImpl: functionsSay({ gitSha: headSha, treeClean: true }) }); // eslint-disable-line no-await-in-loop
+    const answer = await deploymentVouches({ project: 'mathmaster-live', headSha, porcelain: CLEAN, hidden: [], differs: [], unexpectedIgnored: [], fetchImpl: functionsSay({ gitSha: headSha, treeClean: true }) }); // eslint-disable-line no-await-in-loop
     assert.deepEqual([answer.vouches, /cannot be read \(git rev-parse HEAD\)/.test(answer.problem)], [false, true], String(headSha));
   }
 });
@@ -91,36 +90,50 @@ test('the seal tool asks before it opens anything, on a live project only, after
   assert.match(source, /if \(!vouched\.vouches\) \{\n\s+console\.error\('REFUSED\. Nothing was read or written\.'\);\n\s+console\.error\(`  - \$\{vouched\.problem\}`\);\n\s+process\.exit\(1\);/);
 });
 
+/** A throwaway git repository holding functions/lib/classroom.js with the switch off, committed; and `git` for it. */
+const madeUpCheckout = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hidden-switch-'));
+  const git = (...gitArgs) => execFileSync('git', ['-c', 'user.name=Made Up', '-c', 'user.email=made-up@example.test', ...gitArgs], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1' } });
+  git('init', '-q');
+  fs.mkdirSync(path.join(dir, 'functions/lib'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'functions/lib/classroom.js'), 'exports.SEAL_TEACHER_TOKENS = false;\n');
+  fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\n*.local\n');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'made-up');
+  return { dir, git, flip: () => fs.writeFileSync(path.join(dir, 'functions/lib/classroom.js'), 'exports.SEAL_TEACHER_TOKENS = true;\n') };
+};
+const refusedForHidden = async (checkout, expected) => {
+  asked.length = 0;
+  const answer = await vouch(functionsSay({ gitSha: checkout.headSha, treeClean: true }), checkout);
+  assert.equal(answer.vouches, false);
+  assert.match(answer.problem, expected);
+  assert.equal(asked.length, 0, 'refused before the deployment is asked');
+};
+
+test('a clean made-up checkout vouches; reading it changes nothing', async () => {
+  const { dir } = madeUpCheckout();
+  try {
+    const clean = readCheckout(dir);
+    assert.deepEqual([clean.porcelain, clean.hidden, clean.differs, clean.unexpectedIgnored], ['', [], [], []]);
+    assert.equal((await vouch(functionsSay({ gitSha: clean.headSha, treeClean: true }), clean)).vouches, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the re-attack of 6e60d81b: a switch flipped under assume-unchanged or skip-worktree is hidden from git status, and refused all the same', async () => {
   for (const mark of ['--assume-unchanged', '--skip-worktree']) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hidden-switch-'));
+    const { dir, git, flip } = madeUpCheckout();
     try {
-      const git = (...gitArgs) => execFileSync('git', ['-c', 'user.name=Made Up', '-c', 'user.email=made-up@example.test', ...gitArgs], { cwd: dir, encoding: 'utf8' });
-      git('init', '-q');
-      fs.mkdirSync(path.join(dir, 'functions/lib'), { recursive: true });
-      fs.writeFileSync(path.join(dir, 'functions/lib/classroom.js'), 'exports.SEAL_TEACHER_TOKENS = false;\n');
-      git('add', '-A');
-      git('commit', '-q', '-m', 'made-up');
-      const clean = readCheckout(dir);
-      assert.equal(clean.porcelain, '');
-      assert.deepEqual(clean.hidden, []);
-      assert.equal(clean.workingTree, clean.headTree, 'a clean checkout makes its commit\'s tree');
-      assert.equal((await vouch(functionsSay({ gitSha: clean.headSha, treeClean: true }), clean)).vouches, true);
-      // The audit's case: the mark, then the switch flipped. git status sees nothing.
       git('update-index', mark, 'functions/lib/classroom.js');
-      fs.writeFileSync(path.join(dir, 'functions/lib/classroom.js'), 'exports.SEAL_TEACHER_TOKENS = true;\n');
+      flip();
       const hidden = readCheckout(dir);
       assert.equal(hidden.porcelain, '', `${mark}: git status shows nothing`);
       assert.deepEqual(hidden.hidden, ['functions/lib/classroom.js']);
-      assert.notEqual(hidden.workingTree, hidden.headTree, 'the working files make another tree');
-      asked.length = 0;
-      const refused = await vouch(functionsSay({ gitSha: hidden.headSha, treeClean: true }), hidden);
-      assert.equal(refused.vouches, false);
-      assert.match(refused.problem, /assume-unchanged or skip-worktree/);
-      assert.equal(asked.length, 0, 'refused before the deployment is asked');
-      // With the mark's report taken away, the tree alone still refuses.
-      const treeOnly = await vouch(functionsSay({ gitSha: hidden.headSha, treeClean: true }), { ...hidden, hidden: [] });
-      assert.match(treeOnly.problem, /do not make the tree of its commit/);
+      assert.deepEqual(hidden.differs, ['functions/lib/classroom.js'], 'its bytes are not HEAD\'s');
+      await refusedForHidden(hidden, /assume-unchanged or skip-worktree/);
+      // With the mark's report taken away, the bytes alone still refuse.
+      await refusedForHidden({ ...hidden, hidden: [] }, /not, byte for byte, its commit's/);
       assert.equal(readCheckout(dir).hidden.length, 1, 'reading the checkout changes nothing in its index');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -128,12 +141,90 @@ test('the re-attack of 6e60d81b: a switch flipped under assume-unchanged or skip
   }
 });
 
+test('the re-attack of 1afd2ede: a clean filter, a replace object, a planted ignored file and GIT_* variables each hide the flip from git status, and each is refused', async () => {
+  // (a) A clean filter that turns "true" back into "false": git status and git add see HEAD's bytes.
+  {
+    const { dir, git, flip } = madeUpCheckout();
+    try {
+      git('config', 'filter.hide.clean', 'sed s/true/false/');
+      git('config', 'filter.hide.smudge', 'cat');
+      fs.writeFileSync(path.join(dir, '.git/info/attributes'), 'functions/lib/classroom.js filter=hide\n');
+      flip();
+      git('add', '-u'); // records the filtered bytes, which are HEAD's: the index and git status are clean
+      const filtered = readCheckout(dir);
+      assert.equal(filtered.porcelain, '', 'the clean filter hides it from git status');
+      assert.deepEqual(filtered.differs, ['functions/lib/classroom.js'], 'its unfiltered bytes are not HEAD\'s');
+      await refusedForHidden(filtered, /not, byte for byte, its commit's/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  // (b) git replace stands a commit with the switch on in for HEAD's, so git status compares with it.
+  {
+    const { dir, git, flip } = madeUpCheckout();
+    try {
+      const head = git('rev-parse', 'HEAD').trim();
+      flip();
+      git('commit', '-q', '-am', 'switch on');
+      const on = git('rev-parse', 'HEAD').trim();
+      git('reset', '-q', '--soft', head);
+      git('replace', head, on);
+      assert.equal(git('status', '--porcelain'), '', 'with the replace object git status sees nothing');
+      const replaced = readCheckout(dir);
+      assert.equal(replaced.headSha, head, 'HEAD still names the commit that was deployed');
+      assert.notEqual(replaced.porcelain, '', 'with replace objects off, git status sees the change');
+      assert.deepEqual(replaced.differs, ['functions/lib/classroom.js']);
+      await refusedForHidden(replaced, /changes that are not committed|not, byte for byte/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  // (c) A module planted beside the code under an ignored name: in no commit, but loadable.
+  {
+    const { dir } = madeUpCheckout();
+    try {
+      fs.mkdirSync(path.join(dir, 'scripts/node_modules/firebase-admin'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'scripts/node_modules/firebase-admin/index.js'), 'module.exports = {};\n');
+      fs.writeFileSync(path.join(dir, 'functions/lib/settings.local'), 'planted\n');
+      const planted = readCheckout(dir);
+      assert.equal(planted.porcelain, '', 'git status does not show ignored files');
+      // Both plants are named (git may name the folder holding them as well; neither is a place this repository expects).
+      assert.ok(planted.unexpectedIgnored.includes('functions/lib/settings.local'), planted.unexpectedIgnored.join(', '));
+      assert.ok(planted.unexpectedIgnored.some((place) => place.startsWith('scripts/')), planted.unexpectedIgnored.join(', '));
+      await refusedForHidden(planted, /ignored path\(s\) that its \.gitignore files do not expect/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  // (d) GIT_DIR and GIT_WORK_TREE in the caller's environment, pointing at a clean copy: dropped.
+  {
+    const { dir, flip } = madeUpCheckout();
+    const { dir: elsewhere } = madeUpCheckout();
+    const saved = { GIT_DIR: process.env.GIT_DIR, GIT_WORK_TREE: process.env.GIT_WORK_TREE, GIT_INDEX_FILE: process.env.GIT_INDEX_FILE };
+    try {
+      flip();
+      Object.assign(process.env, { GIT_DIR: path.join(elsewhere, '.git'), GIT_WORK_TREE: elsewhere, GIT_INDEX_FILE: path.join(elsewhere, '.git/index') });
+      const steered = readCheckout(dir);
+      assert.deepEqual(steered.differs, ['functions/lib/classroom.js'], 'the checkout asked about is the one read');
+      await refusedForHidden(steered, /changes that are not committed/);
+    } finally {
+      for (const [name, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.rmSync(elsewhere, { recursive: true, force: true });
+    }
+  }
+});
+
 test('a checkout whose state cannot be read refuses', async () => {
   for (const [extra, expected] of [
     [{ hidden: null }, /index cannot be read \(git ls-files -v\)/],
-    [{ workingTree: null }, /do not make the tree of its commit/],
-    [{ workingTree: 'd'.repeat(40) }, /do not make the tree of its commit/],
-    [{ workingTree: 'not-a-tree', headTree: 'not-a-tree' }, /do not make the tree of its commit/],
+    [{ differs: null }, /could not be compared with its commit's/],
+    [{ differs: ['x.js'] }, /1 file\(s\) of this checkout are not, byte for byte/],
+    [{ unexpectedIgnored: null }, /ignored files could not be listed/],
+    [{ unexpectedIgnored: ['scripts/node_modules/'] }, /1 ignored path\(s\) that its \.gitignore files do not expect \(scripts\/node_modules\/\)/],
   ]) {
     const answer = await vouch(functionsSay({ gitSha: HEAD, treeClean: true }), extra); // eslint-disable-line no-await-in-loop
     assert.equal(answer.vouches, false);
@@ -142,8 +233,14 @@ test('a checkout whose state cannot be read refuses', async () => {
   const notACheckout = fs.mkdtempSync(path.join(os.tmpdir(), 'not-a-checkout-'));
   try {
     const unreadable = readCheckout(notACheckout);
-    assert.deepEqual([unreadable.headSha, unreadable.workingTree, unreadable.hidden], [null, null, null]);
+    assert.deepEqual([unreadable.headSha, unreadable.differs, unreadable.hidden, unreadable.unexpectedIgnored], [null, null, null, null]);
   } finally {
     fs.rmSync(notACheckout, { recursive: true, force: true });
   }
+});
+
+test('the places this repository ignores are the allowed ones: a checkout as built here has nothing else ignored', () => {
+  const here = readCheckout(repoRoot);
+  assert.ok(Array.isArray(here.unexpectedIgnored), 'read');
+  assert.deepEqual(here.unexpectedIgnored, [], 'an ignored place this repository makes is missing from IGNORED_PLACES');
 });

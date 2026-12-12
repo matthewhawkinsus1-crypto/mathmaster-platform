@@ -7,14 +7,25 @@
 // unseal. So before such a tool writes to a live project, all three hold, or
 // it refuses and says what to do first:
 //
-//   1. this checkout has NOTHING uncommitted, read three ways
-//      (readCheckout): `git status --porcelain` is empty; no file is marked
-//      assume-unchanged or skip-worktree (`git ls-files -v`: a lower-case
-//      tag or S), marks that hide a change from git status; and the tree the
-//      working files make (a fresh index built from them, `git write-tree`)
-//      is HEAD's tree, so nothing git status was told to skip differs. An
-//      uncommitted switch is in no commit, so no deployment can have it,
-//      whatever commit HEAD names (the re-attack of 6e60d81b);
+//   1. this checkout has NOTHING uncommitted, read by readCheckout with
+//      every GIT_* variable of the environment dropped (no GIT_DIR, no
+//      GIT_WORK_TREE, no GIT_INDEX_FILE steering it elsewhere) and replace
+//      objects off (GIT_NO_REPLACE_OBJECTS=1: no `git replace` standing a
+//      matching tree in for HEAD's):
+//        - `git status --porcelain` is empty;
+//        - no file is marked assume-unchanged or skip-worktree (`git
+//          ls-files -v`: a lower-case tag or S), marks that hide a change
+//          from git status;
+//        - every tracked file's BYTES, hashed with no filters (`git
+//          hash-object --no-filters`; a clean filter cannot make a changed
+//          file look like HEAD's), are HEAD's blob for that path (`git
+//          ls-tree -r HEAD`), and the two lists name the same files;
+//        - nothing ignored is there but the exact places this repository's
+//          own .gitignore files expect (IGNORED_PLACES: node_modules, the
+//          synced vendor folders, build output, logs), so no module planted
+//          beside the code under an ignored name can be loaded.
+//      An uncommitted switch is in no commit, so no deployment can have it,
+//      whatever commit HEAD names (the re-attacks of 6e60d81b and 1afd2ede);
 //   2. the deployed FUNCTIONS, not Hosting, name exactly this commit: their
 //      own platformBuildInfo callable (functions/platformFunctions.js; asked
 //      the way scripts/lib/releasePlan.mjs buildInfoRequest asks it, POST
@@ -28,40 +39,65 @@
 // not ask (its emulator stand-in is the only way a switch is on there).
 
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 
 export const BUILD_INFO_REGION = 'us-central1';
 
+/** The ignored paths this repository's own .gitignore files produce, as `git ls-files -o -i --directory` names them. */
+export const IGNORED_PLACES = Object.freeze([
+  '.firebase/', '.playwright-mcp/', 'dist/', 'dist-harness/', 'firebase-debug.log', 'firestore-debug.log', 'ui-debug.log',
+  'functions-path-admin/deploy-provenance.json', 'functions-path-admin/node_modules/', 'functions-path-admin/release/coursePathReleaseV2.documents.json',
+  'functions-path-admin/vendor/', 'functions/deploy-provenance.json', 'functions/node_modules/', 'functions/vendor/', 'node_modules/',
+  'release-reports/', 'tests/browser/artifacts/',
+]);
+
+/** The environment git is run with: none of the caller's GIT_* variables, replace objects off, and what is asked. */
+const gitEnvironment = (extra = {}) => ({
+  ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'))),
+  GIT_NO_REPLACE_OBJECTS: '1',
+  ...extra,
+});
+
 /**
- * What git says about the checkout at `dir`: { headSha, porcelain, workingTree, headTree, hidden }, each null when
- * git cannot say. `workingTree` is the tree a fresh index built from the working files makes (`git add -A` into a
- * temporary index, so no assume-unchanged or skip-worktree mark of the real index applies); `hidden` the files the
- * real index marks so git status does not look at them.
+ * What git says about the checkout at `dir`: { headSha, porcelain, hidden, differs, unexpectedIgnored }, each null
+ * when git cannot say. `hidden`: files the index marks so git status does not look at them. `differs`: tracked
+ * files whose bytes are not HEAD's blob, and files in one list and not the other. `unexpectedIgnored`: ignored paths
+ * that are not IGNORED_PLACES.
  */
 export const readCheckout = (dir) => {
-  const git = (gitArgs, env = {}) => {
+  const git = (gitArgs, input = undefined) => {
     try {
-      return execFileSync('git', gitArgs, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, ...env } });
+      return execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', ...gitArgs], {
+        cwd: dir, encoding: 'utf8', input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'ignore'], env: gitEnvironment(), maxBuffer: 256 * 1024 * 1024,
+      });
     } catch {
       return null;
     }
   };
   const headSha = git(['rev-parse', 'HEAD'])?.trim() ?? null;
-  const headTree = git(['rev-parse', 'HEAD^{tree}'])?.trim() ?? null;
   const porcelain = git(['status', '--porcelain']);
   const listed = git(['ls-files', '-v']);
   const hidden = listed === null ? null : listed.split('\n').filter((line) => /^(?:[a-z]|S) /.test(line)).map((line) => line.slice(2));
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'checkout-tree-'));
-  let workingTree = null;
-  try {
-    const env = { GIT_INDEX_FILE: path.join(scratch, 'index') };
-    if (git(['read-tree', 'HEAD'], env) !== null && git(['add', '-A', '.'], env) !== null) workingTree = git(['write-tree'], env)?.trim() ?? null;
-  } finally {
-    fs.rmSync(scratch, { recursive: true, force: true });
+  let differs = null;
+  const tracked = git(['ls-files', '-z']);
+  const tree = git(['ls-tree', '-r', '-z', 'HEAD']);
+  if (tracked !== null && tree !== null) {
+    const paths = tracked.split('\0').filter(Boolean);
+    const trackedSet = new Set(paths);
+    const inHead = new Map(tree.split('\0').filter(Boolean).map((entry) => {
+      const [meta, file] = [entry.slice(0, entry.indexOf('\t')), entry.slice(entry.indexOf('\t') + 1)];
+      return [file, meta.split(' ')[2]];
+    }));
+    const hashed = paths.some((file) => file.includes('\n')) ? null : git(['hash-object', '--no-filters', '--stdin-paths'], paths.length ? `${paths.join('\n')}\n` : '');
+    if (hashed !== null) {
+      const shas = hashed.split('\n').filter(Boolean);
+      differs = shas.length === paths.length
+        ? [...paths.filter((file, index) => inHead.get(file) !== shas[index]), ...[...inHead.keys()].filter((file) => !trackedSet.has(file))]
+        : null;
+    }
   }
-  return { headSha, porcelain, workingTree, headTree, hidden };
+  const ignored = git(['ls-files', '-o', '-i', '--exclude-standard', '--directory', '-z']);
+  const unexpectedIgnored = ignored === null ? null : ignored.split('\0').filter(Boolean).filter((place) => !IGNORED_PLACES.includes(place));
+  return { headSha, porcelain, hidden, differs, unexpectedIgnored };
 };
 export const BUILD_INFO_NAME = 'platformBuildInfo';
 
@@ -73,7 +109,7 @@ export const functionsBuildInfoRequest = (project) => ({
 
 /** { vouches, problem, liveSha } for a project, the commit this checkout is at, and its `git status --porcelain`. */
 export const deploymentVouches = async ({
-  project, headSha, porcelain, workingTree = null, headTree = null, hidden = null, fetchImpl = globalThis.fetch, timeoutMs = 20000,
+  project, headSha, porcelain, hidden = null, differs = null, unexpectedIgnored = null, fetchImpl = globalThis.fetch, timeoutMs = 20000,
 }) => {
   if (!/^[0-9a-f]{40}$/.test(String(headSha ?? ''))) {
     return { vouches: false, liveSha: null, problem: 'This checkout\'s commit cannot be read (git rev-parse HEAD), so no deployment can vouch for it.' };
@@ -98,11 +134,22 @@ export const deploymentVouches = async ({
       problem: `git is told not to look at ${hidden.length} file(s) of this checkout (assume-unchanged or skip-worktree), so git status cannot show their changes. Clear the marks (git update-index --no-assume-unchanged / --no-skip-worktree), commit and deploy what differs, then run this again.`,
     };
   }
-  if (!/^[0-9a-f]{40}$/.test(String(workingTree ?? '')) || workingTree !== headTree) {
+  if (!Array.isArray(differs) || differs.length) {
     return {
       vouches: false,
       liveSha: null,
-      problem: 'This checkout\'s files do not make the tree of its commit (git write-tree from the working files differs from HEAD^{tree}, or could not be read): something differs that git status does not show. Commit and deploy it, or discard it, then run this again.',
+      problem: Array.isArray(differs)
+        ? `${differs.length} file(s) of this checkout are not, byte for byte, its commit's (git hash-object --no-filters against git ls-tree HEAD): something differs that git status does not show. Commit and deploy it, or discard it, then run this again.`
+        : 'This checkout\'s files could not be compared with its commit\'s (git hash-object --no-filters, git ls-tree HEAD), so no deployment can vouch for it.',
+    };
+  }
+  if (!Array.isArray(unexpectedIgnored) || unexpectedIgnored.length) {
+    return {
+      vouches: false,
+      liveSha: null,
+      problem: Array.isArray(unexpectedIgnored)
+        ? `This checkout holds ${unexpectedIgnored.length} ignored path(s) that its .gitignore files do not expect (${unexpectedIgnored.slice(0, 5).join(', ')}${unexpectedIgnored.length > 5 ? ', ...' : ''}): code there is in no commit, but could be loaded. Remove them, then run this again.`
+        : 'This checkout\'s ignored files could not be listed (git ls-files -o -i), so no deployment can vouch for it.',
     };
   }
   const { url, init } = functionsBuildInfoRequest(project);
