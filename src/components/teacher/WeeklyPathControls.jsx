@@ -285,6 +285,11 @@ export default function WeeklyPathControls({
                           {row.swaps.map((swap) => swap.sentence).join(' · ')}
                         </div>
                       )}
+                      {row.joinedThisWeekNote && (
+                        <div data-joined-this-week style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
+                          {row.joinedThisWeekNote}
+                        </div>
+                      )}
                       {row.shortWeekNote && (
                         <div data-short-week style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-warning-text)' }}>
                           {row.shortWeekNote}
@@ -305,7 +310,7 @@ export default function WeeklyPathControls({
                       />
                     </td>
                     <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
-                      {progressLoading ? '…' : `${Math.round(row.grade)}%`}
+                      {progressLoading ? '…' : row.grade === null ? '—' : `${Math.round(row.grade)}%`}
                     </td>
                     <td style={{ padding: 10, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
                       {row.overdue ? 'Needs Follow-Up' : row.engagement}

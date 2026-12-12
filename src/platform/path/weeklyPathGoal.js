@@ -447,8 +447,11 @@ export const describeShortWeek = (goal = null, graded = null) => {
   return `Graded on ${count} of ${requested} requested sessions`;
 };
 
+// F2 (decision 65): the owner's sentence, approved 2026-12-12.
+export const JOINED_THIS_WEEK_TEACHER_NOTE = 'Joined this class this week: not graded until next week.';
+
 export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {}) => (
-  list(entries).map(({ studentId, studentName, goal, completions = [], gradedAsOf = null }) => {
+  list(entries).map(({ studentId, studentName, goal, completions = [], gradedAsOf = null, joinedThisWeek = false }) => {
     // Graded as the Classroom publisher grades it: the frozen goal, without
     // the teacher's live settings (publishedWeeklyGoal), and as of the moment
     // the server says the week is graded at (getTeacherWeeklyPathCompletions'
@@ -467,8 +470,10 @@ export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {}) 
         : 'Establishing Baseline',
       engagement: profile?.engagementLabel || 'On Track',
       overdue: grade.progress.overdue,
-      grade: grade.grade,
-      passing: grade.passing,
+      // A student who joined the class this week is not graded for it (F2).
+      grade: joinedThisWeek ? null : grade.grade,
+      passing: joinedThisWeek ? null : grade.passing,
+      joinedThisWeekNote: joinedThisWeek ? JOINED_THIS_WEEK_TEACHER_NOTE : null,
       // "Chose X instead of Y" for each slot a swapped session filled, so the
       // teacher can see the student made a choice, not only that it counted.
       swaps: describeWeeklySlotSwaps({ goal, completions }),
