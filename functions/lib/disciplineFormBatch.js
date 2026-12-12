@@ -51,10 +51,20 @@ const loadShared = async () => {
   return sharedModule;
 };
 let profileModule = null;
-/** The district's conduct form from its profile, or null when it has none. */
+let tenancyModule = null;
+/**
+ * The conduct form of the REQUEST's district, from its profile, or null when
+ * it has none (docs/plans/2026-12-11-jobs-walk-their-own-district.md,
+ * decision 4). requestDistrict() is the pass's own district in a scheduled
+ * job and the caller's in a callable, so district B's pass never posts B's
+ * students to A's form. With requestDistrictFromAccount off it is the current
+ * district, exactly as before.
+ */
 async function districtDisciplineForm() {
   if (!profileModule) profileModule = await import("../shared/districtProfile.mjs");
-  return profileModule.districtSetting("disciplineForm") || null;
+  if (!tenancyModule) tenancyModule = await import("../shared/districtTenancy.mjs");
+  const district = tenancyModule.requestDistrict();
+  return profileModule.districtSetting("disciplineForm", tenancyModule.districtProfileOf(district)) || null;
 }
 
 /**

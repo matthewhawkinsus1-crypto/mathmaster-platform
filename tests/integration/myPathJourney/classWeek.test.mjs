@@ -174,9 +174,8 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   const mark = h.googleCalls.length;
   const second = await h.asTeacher('runWeeklyPathClassroomSyncNow', { classId: h.CLASS_ID, weekKey: closed });
   const writes = h.googleCalls.slice(mark).filter((c) => c.call === 'patchGrade' || c.call === 'returnSubmission');
-  // RIGHT (F3, fixed by the lead in 67c5300e5: points compared with points): a re-run writes nothing, and every
-  // student already sent is skipped as already published. It wrote 12 times when the stored points were compared
-  // with the score.
+  // RIGHT (F3, fixed): with Classroom points other than 100 a re-run writes nothing again: what was sent is
+  // compared in points with what would be sent.
   assert.equal(writes.length, 0);
   assert.deepEqual(second.results.filter((r) => r.reason === 'this_score_is_already_published').map((r) => r.studentId).sort(),
     ['jr-accommodated', 'jr-half', 'jr-joins-midweek', 'jr-late', 'jr-meets', 'jr-opened-only', 'jr-retry']);
@@ -186,8 +185,8 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   const before = h.googleCalls.length;
   await h.fns.publishWeeklyPathGrades.run({});
   assert.equal(h.classroomGradeOf(work.id, S.meets.googleUserId).assignedGrade, 30);
-  // RIGHT (F3, fixed): the Monday job patches nobody; it wrote the five others again before the fix.
-  assert.deepEqual(h.googleCalls.slice(before).filter((c) => c.call === 'patchGrade').map((c) => c.userId), []);
+  // RIGHT (F3, fixed): the Monday job writes nobody's grade again.
+  assert.deepEqual(h.googleCalls.slice(before).filter((c) => c.call === 'patchGrade').map((c) => c.userId).sort(), []);
 
   // RIGHT (F12, fixed): the teacher grades the unlinked student in Classroom by hand, then the student is linked.
   // MathMaster has never written a grade for them, and a grade is already there: it is the teacher's, and kept.

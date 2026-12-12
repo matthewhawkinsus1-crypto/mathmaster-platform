@@ -124,8 +124,8 @@ Two more students cover the weeks after:
 - Held by `tests/platform/weeklyPathHistory.test.mjs`, `myMathPathProgress.test.mjs` and the suite: the teacher types 30 of 50, the Monday job records it, and the history says so.
 - Mutation: with the recording off, the suite turns red.
 
-**F3. FIXED (the lead, 67c5300e5: points compared with points): with Classroom points other than 100, every re-run wrote every weekly grade again and returned every submission again.**
-- *Now:* a re-run writes nothing; all seven students already sent are skipped as already published; the Monday job patches nobody (`classWeek.test.mjs`).
+**F3. FIXED (the lead, 2026-12-11; points are compared with points): with Classroom points other than 100, every re-run wrote every weekly grade again and returned every submission again.**
+- *Now:* a second sync-now and the Monday job write nothing again; every student already sent is skipped as already published (`tests/platform/weeklyPathSync.test.mjs`, "a second run changes nothing when the post is not out of 100 points"; this suite's class-week test). What follows is what was measured before the fix.
 - *Measured* (maxPoints 50): a second sync-now made 12 Google writes (patch and return for 6 students). The Monday job then re-patched 5.
 - Only the student at 0 was skipped as already sent, along with the student whose grade the teacher had changed, which was correctly left alone. With the default 100 points it does not happen, which is why `tests/platform/weeklyPathSync.test.mjs:94-105` passes.
 - *Where:* `functions/lib/weeklyPathSync.js:154` passes the stored POINTS as `alreadyPublishedScore`; `functions/lib/weeklyPathClassroom.js:152-153` compares it with the SCORE.

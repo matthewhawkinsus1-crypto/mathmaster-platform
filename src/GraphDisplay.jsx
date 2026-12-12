@@ -44,6 +44,10 @@ const buildMinorTicks = (min, max, step) => {
 };
 const isMajorTick = (value, majors) => majors.some((tick) => Math.abs(Number(tick) - Number(value)) <= 1e-8);
 
+// An axis number's edge: the plane's background drawn under the digits, so a
+// line passing a number stops just short of it (the shared plane's point labels).
+const AXIS_NUMBER_EDGE = Object.freeze({ stroke: 'var(--mm-graph-bg)', strokeWidth: 3, strokeLinejoin: 'round', paintOrder: 'stroke' });
+
 const normalizeFunctionList = (graph) => {
   const functions = Array.isArray(graph.functions) ? [...graph.functions] : [];
 
@@ -649,20 +653,6 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
         <line x1={plotLeft} y1={axisX} x2={plotLeft + innerWidth} y2={axisX} stroke={xAxisActive ? '#174ea6' : 'var(--mm-graph-axis)'} strokeWidth={xAxisActive ? '4' : '2'} data-mm-plane-part={xAxisActive ? 'cursor' : 'axis'} />
         <line x1={axisY} y1={PADDING} x2={axisY} y2={PADDING + innerHeight} stroke={yAxisActive ? '#9334e6' : 'var(--mm-graph-axis)'} strokeWidth={yAxisActive ? '4' : '2'} data-mm-plane-part={yAxisActive ? 'cursor' : 'axis'} />
 
-        {/* The axes' numbers after the axes, so no axis is drawn through one (WCAG 1.4.3, 2026-12-11). The
-            x axis's "0" sits where the axes cross, below the x axis and just left of the y axis, the corner of
-            the origin itself, as the shared plane draws it; the y axis has no "0" of its own. */}
-        {showXTickLabels && xTicks.map((tick) => (
-          <text key={`xn-${tick}`} x={tick === 0 ? axisY - 10 : toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)">
-            {tick}
-          </text>
-        ))}
-        {showYTickLabels && yTicks.filter((tick) => tick !== 0).map((tick) => (
-          <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)">
-            {tick}
-          </text>
-        ))}
-
         {showHighlightX && (
           <line
             x1={toScreenX(highlightX)}
@@ -833,6 +823,21 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
             />
           );
         })}
+
+        {/* The axes' numbers after the axes and every plotted line, curve and segment, so none is drawn through
+            one (WCAG 1.4.3, 2026-12-11), each on a thin edge of the plane's own background, as the shared plane
+            draws them. Points and endpoints stay on top. The x axis's "0" sits where the axes cross, below the
+            x axis and just left of the y axis, the corner of the origin itself; the y axis has no "0" of its own. */}
+        {showXTickLabels && xTicks.map((tick) => (
+          <text key={`xn-${tick}`} x={tick === 0 ? axisY - 10 : toScreenX(tick)} y={axisX + 20} textAnchor="middle" fontSize="12" fill="var(--mm-graph-axis)" style={AXIS_NUMBER_EDGE}>
+            {tick}
+          </text>
+        ))}
+        {showYTickLabels && yTicks.filter((tick) => tick !== 0).map((tick) => (
+          <text key={`yn-${tick}`} x={axisY - 9} y={toScreenY(tick) + 4} textAnchor="end" fontSize="12" fill="var(--mm-graph-axis)" style={AXIS_NUMBER_EDGE}>
+            {tick}
+          </text>
+        ))}
 
         {endpointRequirements.map((requirement, index) => {
           const point = requirement.point;

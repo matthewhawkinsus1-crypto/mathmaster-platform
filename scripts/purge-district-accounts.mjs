@@ -37,7 +37,7 @@
  * again with --resume: it finishes what it planned and nothing new.
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -48,7 +48,7 @@ const execute = args.flags.has('--execute');
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
 keepOutputPrivate();
-if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out: this step is for ONE district.');
 if (!args.values['--export']) problems.push('--export <export-directory> is needed: it is what proves which accounts and files are the district\'s.');
 if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
