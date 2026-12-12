@@ -69,7 +69,8 @@ const withRecords = async (reader, run) => {
 const insideEachWrapper = async (auth, ask) => ({
   callable: await withCallerDistrict('probe', async (request) => ask(request.auth))({ auth, data: {} }),
   trigger: await withRecordDistrict('probe', async () => ask(null))({ data: { data: () => ({ [DISTRICT_FIELD]: B }) } }),
-  job: await withEachDistrict('probe', async () => [B], async () => ask(null))({}),
+  // A district the server does not know gets no pass at all (withEachDistrict refuses it).
+  job: await withEachDistrict('probe', async () => [B], async () => ask(null))({}).catch((refusal) => ({ jobRefused: refusal.message })),
 });
 
 test('as shipped the switch is off, and the inactive-district switch now lives beside it, off', () => {
@@ -87,6 +88,7 @@ test('OFF: the wrappers do not load the records reader at all, and B is not know
     setDistrictRecordProfiles({ [B]: profileB });
     const seen = await insideEachWrapper(teacherOf(B), (auth) => outcome(() => callerDistrictId(auth)));
     assert.deepEqual(seen.callable, { refused: 'permission-denied: This account is not assigned to a district.' });
+    assert.match(seen.job.jobRefused, new RegExp(`^probe: ${B} is not a known district; its pass was not run`), 'no pass for an unknown district');
     assert.throws(() => districtProfileOf(B), /No district profile/);
     assert.equal(districtProfileOf(A), resolveDistrictProfile(), 'A is the checked-in profile, the very object');
   });

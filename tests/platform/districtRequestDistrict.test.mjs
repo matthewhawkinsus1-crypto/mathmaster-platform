@@ -37,6 +37,15 @@ const outcome = (run) => {
   }
 };
 const snapshot = (data) => ({ exists: data !== null, data: () => data });
+// A job's pass runs only for a district the server knows: the made-up one is stood in for the job.
+const asKnownElsewhere = async (run) => {
+  const restore = standInDistrictProfilesForTest({ 'district-elsewhere': { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
+  try {
+    return await run();
+  } finally {
+    restore();
+  }
+};
 /** A reader of callers' own records that counts its reads. */
 const recordsReader = (records = {}) => {
   const reads = [];
@@ -90,7 +99,7 @@ test('OFF: a trigger whose record names another district, and a job run for anot
   const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
   assert.deepEqual(trigger, { district: CURRENT });
   const seen = [];
-  await withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({});
+  await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({}));
   assert.deepEqual(seen, [{ district: CURRENT }]);
 });
 
@@ -123,7 +132,7 @@ test('ON: a trigger is in its record\'s district, a job in the district it runs 
     const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
     assert.deepEqual(trigger, { district: 'district-elsewhere' });
     const seen = [];
-    await withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({});
+    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({}));
     assert.deepEqual(seen, [{ district: 'district-elsewhere' }, { district: CURRENT }]);
   });
 });
@@ -190,7 +199,7 @@ test('ON (piece 2): a writer handed no caller stamps the request\'s district: a 
     );
     assert.deepEqual(fromTrigger, [{ [DISTRICT_FIELD]: 'district-elsewhere' }, { [DISTRICT_FIELD]: 'district-elsewhere' }]);
     const fromJob = [];
-    await withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({});
+    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({}));
     assert.deepEqual(fromJob, [{ [DISTRICT_FIELD]: 'district-elsewhere' }]);
     const refusedInside = await withCallerDistrict('probe', () => stampsOf(() => districtStamper())[0])({ auth: CALLERS['teacher, unknown district'], data: {} });
     assert.deepEqual(refusedInside, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a writer handed no caller is refused with its request, not stamped the current district');

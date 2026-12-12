@@ -21,11 +21,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
+// The made-up districts the jobs below run for: a pass runs only for a district the server knows.
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const { currentDistrictRequest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
@@ -183,6 +185,36 @@ test('withEachDistrict: an empty list of districts is a logged error and a faile
   const value = { swept: 1 };
   const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a'], async () => value)(event), value));
   assert.deepEqual(quiet, []);
+});
+
+test('withEachDistrict: a district listed twice runs once, in the order first listed', async () => {
+  const ran = [];
+  await withEachDistrict('nightly', () => ['district-b', 'district-a', 'district-b', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({});
+  assert.deepEqual(ran, ['district-b', 'district-a']);
+  // One district named twice is one district: its own value, no log line.
+  const value = { swept: 2 };
+  const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a', 'district-a'], async () => value)({}), value));
+  assert.deepEqual(quiet, []);
+});
+
+test('withEachDistrict: a district the server does not know gets no pass; the others run, and the job fails naming it', async () => {
+  const ran = [];
+  const logged = await loggedErrors(() => assert.rejects(
+    withEachDistrict('nightly', () => ['nowhere-district', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({}),
+    (error) => {
+      assert.match(error.message, /nightly failed for 1 of 2 district\(s\): nowhere-district\./);
+      assert.match(error.failures[0].error.message, /^nightly: nowhere-district is not a known district; its pass was not run/);
+      return true;
+    },
+  ));
+  assert.deepEqual(ran, ['district-a']);
+  assert.deepEqual(logged.map(([, details]) => details.district), ['nowhere-district']);
+  // Alone in the list: refused, logged, and the handler never runs.
+  let alone = 0;
+  const loggedAlone = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', () => ['nowhere-district'], async () => { alone += 1; })({}), /^Error: nightly: nowhere-district is not a known district/));
+  assert.equal(alone, 0);
+  assert.equal(loggedAlone.length, 1);
+  assert.equal(currentDistrictRequest(), null);
 });
 
 test('two requests at once are kept apart; a nested call keeps the outer request', async () => {

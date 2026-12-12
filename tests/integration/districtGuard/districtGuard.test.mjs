@@ -42,7 +42,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
 
 const PROVEN_ON = Object.freeze({ 'firebase-admin': '12.7.0', '@google-cloud/firestore': '7.11.6' });
 
@@ -272,7 +272,13 @@ test('a handler under the request wrapper is counted under its own name and dist
   const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
   assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
   const nightly = [];
-  await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
+  // A job's pass runs only for a district the server knows: the made-up other district is stood in.
+  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { name: 'North District', shortName: 'North', state: 'TX' } });
+  try {
+    await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
+  } finally {
+    restoreProfiles();
+  }
   assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
     ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
     ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],

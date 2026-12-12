@@ -7,11 +7,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-import { DISTRICT_TENANCY, requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
 const { jobWalkDistrict, withDistrictField } = require('../../functions/lib/jobWalkScope.js');
 const { currentDistrictRequest, withEachDistrict } = require('../../functions/lib/districtRequest.js');
+// The made-up second district: a pass runs only for a district the server knows.
+standInDistrictProfilesForTest({ 'north-district': { name: 'North District', shortName: 'North', state: 'TX' } });
 
 // Scoped walks are ready only with the request's district from the account and stamping on.
 const SCOPED = Object.freeze({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });

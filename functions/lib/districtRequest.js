@@ -331,6 +331,9 @@ async function currentDistrictOnly() {
  * later step, not built here.
  *
  * An empty list is a logged error and a failed run: no job stops in silence.
+ * A district listed twice runs once. A district this server does not know
+ * (districtProfileOf refuses it) gets no pass: it is a logged failure, the
+ * others still run, and the job fails at the end.
  *
  * With one district (today's only case) nothing is caught or logged: the
  * handler's own result and its own error object pass through unchanged. From
@@ -342,22 +345,45 @@ function withEachDistrict(name, listDistricts, handler) {
   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
   return async function eachDistrictHandler(event, ...rest) {
-    const districts = await list();
-    await loadTenancy();
-    if (!Array.isArray(districts) || districts.some((id) => typeof id !== "string" || id === "")) {
+    const listed = await list();
+    const loaded = await loadTenancy();
+    if (!Array.isArray(listed) || listed.some((id) => typeof id !== "string" || id === "")) {
       throw new Error(`${name}: the list of districts is not a list of district ids.`);
     }
+    // Each district once, in the order listed: a district named twice would run its pass twice.
+    const districts = [...new Set(listed)];
     // No district to run for (a mis-set status, or a read that finds none) would otherwise stop every job in
     // silence: a logged error and a failed run, which the platform's alerting sees (the jobs design, decision 5).
     if (!districts.length) {
       logger.error(`${name}: no district to run for; nothing was done.`, { name });
       throw new Error(`${name}: no district to run for.`);
     }
+    // A district this server does not know (no profile, no active record) never gets a pass: a pass is
+    // a request of its district, and the district's own settings decide what it does.
+    const unknown = (district) => {
+      try {
+        loaded.districtProfileOf(district);
+        return null;
+      } catch (refusal) {
+        return new Error(`${name}: ${district} is not a known district; its pass was not run (${String(refusal?.message ?? refusal).slice(0, 200)}).`);
+      }
+    };
     if (districts.length === 1) {
+      const refused = unknown(districts[0]);
+      if (refused) {
+        logger.error(refused.message, { name, district: districts[0] });
+        throw refused;
+      }
       return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));
     }
     const failures = [];
     for (const district of districts) {
+      const refused = unknown(district);
+      if (refused) {
+        failures.push({ district, error: refused });
+        logger.error(refused.message, { name, district });
+        continue;
+      }
       try {
         // eslint-disable-next-line no-await-in-loop
         await runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
