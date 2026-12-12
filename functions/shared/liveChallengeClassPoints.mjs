@@ -536,10 +536,13 @@ export async function processLiveChallengeClassPoints(db, roomId, roomData, play
  * (delivered, skipped, failed after MAX_AWARD_ATTEMPTS) take a job out of this
  * query, so a permanently undeliverable award cannot occupy a slot forever.
  */
-export async function retryPendingLiveChallengeAchievementJobs(db) {
-  const pendingSnap = await db
+export async function retryPendingLiveChallengeAchievementJobs(db, { walkDistrict = null } = {}) {
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's jobs only (the jobs design, decision 1).
+  let pending = db
     .collection(JOBS_COLLECTION)
-    .where('status', 'in', [...RETRYABLE_JOB_STATUSES])
+    .where('status', 'in', [...RETRYABLE_JOB_STATUSES]);
+  if (walkDistrict) pending = pending.where('district', '==', walkDistrict);
+  const pendingSnap = await pending
     .limit(20)
     .get();
 

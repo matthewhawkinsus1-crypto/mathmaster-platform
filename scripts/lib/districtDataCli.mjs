@@ -2,6 +2,7 @@
 // command line strictly, and opening the database only when told to.
 
 import { execFileSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -135,10 +136,26 @@ const settleBackend = (project, services) => {
 };
 
 let appsOpened = 0;
+/**
+ * Against the emulators, a stand-in credential: without one the Admin SDK goes
+ * looking for one and probes the cloud metadata server, so an emulator run
+ * reached off the machine. Firestore's admin client takes only a certificate
+ * or application-default credential, so the stand-in is a certificate for a
+ * key made here, used by nobody: the emulators accept any token and sign
+ * nothing. Never used against a live project (decideBackend).
+ */
+let emulatorKey = null;
+const emulatorCredential = (project, cert) => {
+  if (!emulatorKey) emulatorKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  return cert({ projectId: project, clientEmail: `emulator@${project}.iam.gserviceaccount.com`, privateKey: emulatorKey });
+};
+
 const openApp = (project, decision) => {
-  const { initializeApp, applicationDefault } = functionsRequire('firebase-admin/app');
+  const { initializeApp, applicationDefault, cert } = functionsRequire('firebase-admin/app');
   appsOpened += 1;
-  return initializeApp(decision.backend === 'emulator' ? { projectId: project } : { credential: applicationDefault(), projectId: project }, `operator-tool-${appsOpened}`);
+  return initializeApp(decision.backend === 'emulator'
+    ? { credential: emulatorCredential(project, cert), projectId: project }
+    : { credential: applicationDefault(), projectId: project }, `operator-tool-${appsOpened}`);
 };
 
 const CLIENT_OF = Object.freeze({ firestore: 'db', auth: 'auth', storage: 'bucket' });
@@ -236,6 +253,21 @@ export const outsideRepositoryProblem = (target, flag = '--out', root = REPOSITO
   const inside = place === repository || place.startsWith(`${repository}${path.sep}`);
   return inside ? `${flag} ${target} is inside the repository (${repository}). What this tool writes names students and staff: write it outside the repository, where it cannot be committed.` : '';
 };
+
+/**
+ * A sentence when an --out that already exists can be written by anyone but
+ * its owner (group- or world-writable), or ''. Such a place is refused, never
+ * chmodded: it is someone's directory (the audit's R10). A place that does
+ * not exist yet is created private (keepOutputPrivate).
+ */
+export const writableByOthersProblem = (target, flag = '--out') => {
+  if (typeof target !== 'string' || !target || !fs.existsSync(target)) return '';
+  const mode = fs.statSync(target).mode & 0o777;
+  return mode & 0o022 ? `${flag} ${target} can be written by others (mode ${mode.toString(8).padStart(3, '0')}). What this tool writes names students and staff: give a new directory, or one only you can write to. It is never chmodded here.` : '';
+};
+
+/** Every reason an --out may not be used: inside the repository, or writable by others. '' when it may. */
+export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag);
 
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {

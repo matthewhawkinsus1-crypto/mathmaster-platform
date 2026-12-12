@@ -383,10 +383,11 @@ test('platformBuildInfo is asked the way the client SDK asks any callable', () =
   assert.equal(buildInfoRequest({ project: 'p', region: 'europe-west1' }).url, 'https://europe-west1-p.cloudfunctions.net/platformBuildInfo');
 
   // The URL the plan prints is where the real function is deployed: the real
-  // codebase sets no region, so it goes to the CLI default.
+  // codebase states us-central1 (functions/index.js FUNCTIONS_REGION), the
+  // region the verify URL uses.
   const real = listDeployableFunctions().functions.find((fn) => fn.name === B);
   assert.equal(real.trigger, 'callable');
-  assert.equal(real.region, null, 'functions/index.js sets no region; the verify URL assumes the default');
+  assert.equal(real.region, DEFAULT_FUNCTIONS_REGION, 'functions/index.js states the region the verify URL uses');
   assert.equal(DEFAULT_FUNCTIONS_REGION, 'us-central1');
   const verify = buildReleasePlan({ targets: [T.FUNCTIONS], allFunctions: [B], expectedGitSha: HEAD }).find((step) => step.target === VERIFY_FUNCTIONS);
   assert.match(describeStep(verify, { project: 'mathmaster-aleks' }), /^POST https:\/\/us-central1-mathmaster-aleks\.cloudfunctions\.net\/platformBuildInfo \{"data":\{\}\} -> result\.gitSha must be c0ffee00c0ff/);

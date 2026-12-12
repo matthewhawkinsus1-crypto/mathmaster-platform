@@ -244,7 +244,9 @@ async function routeAfterFinalizedQuestion({
       contentUnavailableFor: strandedFrom,
     },
     routeEntry: {
-      at: `question ${completedQuestions + 1}`,
+      // The summary passed in already counts the question just finalized
+      // (submitPathResponse routes with nextSummary), so this is its number.
+      at: `question ${completedQuestions}`,
       action: decision.action,
       skillCode: nextSkillCode,
       reason: strandedFrom ? 'content_unavailable_returned_to_target' : decision.reason,

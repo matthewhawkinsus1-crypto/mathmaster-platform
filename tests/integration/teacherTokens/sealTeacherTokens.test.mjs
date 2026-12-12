@@ -11,7 +11,9 @@
 //      directory only its owner can open (0700, the file 0600), naming the
 //      project, the key id, the operator and the counts, and no token and
 //      no teacher;
-//   3. an execution that fails after the receipt is written marks it failed.
+//   3. an execution that fails after the receipt is written marks it failed;
+//   4. at the first write to Firestore the receipt already exists and says
+//      "pending" (receiptAtFirstWrite.mjs notes it at that moment).
 //
 //   npm run test:teacher-tokens:emulator
 
@@ -98,4 +100,18 @@ test('3. an execution that stops after its receipt is written leaves it marked f
   assert.equal(receipt.status, 'failed');
   assert.match(receipt.failure, /32 bytes/);
   assert.equal(isSealed((await stored())['uid-teacher-made-up-3']), false, 'nothing was sealed');
+});
+
+test('4. the receipt exists, as pending, before the first record is sealed', async () => {
+  await db.doc('teacherIntegrations/uid-teacher-made-up-4').set({ googleTokens: { access_token: ACCESS, refresh_token: REFRESH } });
+  const out = path.join(work, 'first-write');
+  const log = path.join(work, 'first-write.log');
+  const run = spawnSync(process.execPath, ['--import', './tests/integration/teacherTokens/receiptAtFirstWrite.mjs', 'scripts/seal-teacher-tokens.mjs',
+    '--project', PROJECT, '--confirm-project', PROJECT, '--key-id', 'key-1', '--operator', 'Made Up Operator', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'], {
+    cwd: repoRoot, encoding: 'utf8',
+    env: { ...process.env, SEAL_TEACHER_TOKENS_EMULATOR: 'on', TEACHER_TOKEN_SEALING_KEY: KEY, SEAL_RECEIPT_WATCH: path.join(out, 'seal-receipt.json'), SEAL_RECEIPT_LOG: log },
+  });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.equal(fs.readFileSync(log, 'utf8'), 'pending', 'at the first write the receipt said pending');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'seal-receipt.json'), 'utf8')).status, 'done');
 });

@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DEFAULT_PURGE_AFTER_END_DAYS, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
-import { exportDistrictData } from '../../scripts/lib/districtExport.mjs';
+import { canonicalJson, exportDistrictData, sha256 } from '../../scripts/lib/districtExport.mjs';
 import {
   ACCOUNT_CERTIFICATE_FILE, ACCOUNT_CERTIFICATE_TEXT_FILE, ACCOUNT_DELETION_CERTIFICATE_KIND, ACCOUNT_PURGE_JOURNAL_FILE, ACCOUNT_PURGE_PLAN_FILE,
   DistrictAccountPurgeRefused, PROOF_GAPS, accountCertificateChecksum, accountVerdict, districtIdentitiesFromExport, fileVerdict,
@@ -415,12 +415,44 @@ test('--execute without --plan writes the list for review and deletes nothing; w
   assert.deepEqual([plan.kind, plan.district, plan.project, plan.bucket, plan.planSha256], ['mathmaster-account-purge-plan', CURRENT, PROJECT, BUCKET, planned.planSha256]);
   assert.deepEqual(plan.accounts, [...OURS].filter((uid) => plan.accounts.includes(uid)).sort(), 'the accounts, by uid');
   // A wrong plan: refused, nothing deleted.
-  await assert.rejects(once(services, exportDir, { outDir, plan: '0'.repeat(64) }), (error) => error instanceof DistrictAccountPurgeRefused && /is not the plan reviewed \(--plan\)\. Nothing was deleted\./.test(error.reasons.join('\n')));
+  await assert.rejects(once(services, exportDir, { outDir, plan: '0'.repeat(64) }), (error) => error instanceof DistrictAccountPurgeRefused && /is not the list --plan was printed for[\s\S]*Nothing was deleted\./.test(error.reasons.join('\n')));
   assert.deepEqual(services.auth.dump(), authBefore);
   // The world changed after the plan was written (one more account is now provably the district's): the reviewed plan no longer matches.
   const changed = world();
   changed.auth.users.delete('student:STU-2');
-  await assert.rejects(once(changed, exportDir, { outDir: newDirectory('certificate'), plan: planned.planSha256 }), /is not the plan reviewed/);
+  const changedDir = newDirectory('certificate');
+  fs.mkdirSync(changedDir);
+  fs.copyFileSync(file, path.join(changedDir, ACCOUNT_PURGE_PLAN_FILE));
+  await assert.rejects(once(changed, exportDir, { outDir: changedDir, plan: planned.planSha256 }), /is not the plan reviewed/);
+  // R6: the reviewed file is read back. Each way it can differ from what --plan was printed for is refused, nothing deleted.
+  const reviewedCase = async (change, expected) => {
+    const services2 = world();
+    const exportDir2 = await exportOf(services2.db);
+    const dir = newDirectory('certificate');
+    const first = await once(services2, exportDir2, { outDir: dir });
+    const planFile = path.join(dir, ACCOUNT_PURGE_PLAN_FILE);
+    change(planFile, first.planSha256);
+    const before = services2.auth.dump();
+    await assert.rejects(once(services2, exportDir2, { outDir: dir, plan: first.planSha256 }), (error) => error instanceof DistrictAccountPurgeRefused && expected.test(error.reasons.join('\n')));
+    assert.deepEqual(services2.auth.dump(), before, 'nothing was deleted');
+    assert.equal(services2.auth.calls.filter((call) => call.op === 'deleteUser').length, 0);
+  };
+  const rewrite = (planFile, edit) => {
+    const list = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    edit(list);
+    fs.writeFileSync(planFile, `${JSON.stringify(list, null, 2)}\n`);
+  };
+  // The audit's case: one student taken out of the file, the printed sha256 typed.
+  await reviewedCase((planFile) => rewrite(planFile, (list) => { list.accounts = list.accounts.filter((uid) => uid !== 'student:STU-1'); }), /was edited, reordered or cut after it was written\. Nothing was deleted\./);
+  await reviewedCase((planFile) => rewrite(planFile, (list) => { list.accounts.reverse(); }), /was edited, reordered or cut/);
+  await reviewedCase((planFile) => fs.writeFileSync(planFile, fs.readFileSync(planFile, 'utf8').slice(0, 40)), /is not in .* or cannot be read/);
+  await reviewedCase((planFile) => fs.rmSync(planFile), /is not in .* or cannot be read/);
+  // Edited AND its own sha256 rewritten to match, with --plan the old one: still not what --plan was printed for.
+  await reviewedCase((planFile) => rewrite(planFile, (list) => {
+    list.accounts = list.accounts.filter((uid) => uid !== 'student:STU-1');
+    const { planSha256: _old, ...rest } = list;
+    list.planSha256 = sha256(canonicalJson(rest));
+  }), /was edited, reordered or cut/);
   // The plan's own directory, with the plan's sha256: deleted, exactly the list.
   const done = await once(services, exportDir, { outDir, plan: planned.planSha256 });
   assert.equal(done.outcome, 'deleted');

@@ -121,6 +121,12 @@ test('a teacher edit in Classroom outranks the platform, permanently', () => {
   assert.match(decision.reason, /teacher_already_changed/);
 });
 
+test('a grade the teacher gave before the platform ever wrote one is the teacher\'s (F12)', () => {
+  const base = { enabled: true, linked: true, weekEnded: true, score: 88 };
+  assert.deepEqual(weeklyPathPublishDecision({ ...base, teacherGradedFirst: true }), { publish: false, reason: 'a_teacher_already_graded_this_in_classroom' });
+  assert.equal(weeklyPathPublishDecision({ ...base, teacherGradedFirst: false }).publish, true);
+});
+
 test('re-running the job does not rewrite a score that is already there', () => {
   const base = { enabled: true, linked: true, weekEnded: true, score: 88 };
   assert.equal(weeklyPathPublishDecision({ ...base, alreadyPublishedScore: 88 }).publish, false);

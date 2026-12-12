@@ -109,7 +109,23 @@ Growth is the hard part. The weekly mastery history goes up with practice whethe
 
 **The report must not say:** "MathMaster raised achievement", "students grew N months", any comparison with students outside the pilot, or any growth figure from (a) alone.
 
-**Before (b) can be used, two things need checking in the code (not verified here):** that a test cycle can be set so its grade is **not** posted to Google Classroom or the gradebook (a pilot check should not count in a grade unless the teacher wants it to); and that the start check's answers are **not released** to students before the end check, so the end check is not practised. If either is not possible today, that is a small change to the test cycle's policy, built as part of slice 4.
+### What the test cycle does today, and the two options the checks need
+
+Checked in the code by another lane on 2026-12-11 and confirmed here (`functions/shared/testCyclePolicy.mjs`, `functions/lib/secureExam.js`, `functions/lib/testCycleAnswersHold.js`, `functions/testCycleFunctions.js`, integration test D15).
+
+- **Results can be held until the teacher releases them.** A test cycle's test is always secure, with feedback set to "teacher release": the score, right and wrong, review, corrections and the retest reach the student only after the teacher releases.
+- **But a release has no date, and does everything at once.** The teacher presses one button and the student gets everything. For a check that should have no corrections and no retest, the teacher must press "Disable retest" for each student.
+- **The correct answers and worked solutions open by themselves** as soon as no student on the roster is left to sit the test (`answersReleaseVerdict`, `testCycleAnswersHold.js`). For the start check, that means the solutions to the end check's question families would be open weeks before the end check.
+- **A test cycle cannot stay out of the gradebook.** Releasing always writes the recorded grade (`writeTestCycleRecord`, `testCycleFunctions.js`). From there it reaches Google Classroom (for linked posts with grade return on), the district gradebook (TEAMS), the in-app gradebook and Grade Export. No policy setting says otherwise.
+
+So the start and end checks need **two small policy options**, each allowed only when the district's `pilotReport` switch is on:
+
+| Option | What it does | Size |
+| --- | --- | --- |
+| **`gradebook: "none"`** | The record is still written, so the student's card and the pilot report can read it. The Classroom grade trigger, Grade Transfer, the TEAMS builders and the in-app gradebook projection each skip a cycle with this setting | about 3 days: one policy field and four places that skip it, each with a test that the grade does not reach it, and one that the record is still written |
+| **An answers hold of `"teacher"`** | The correct answers and worked solutions open only when the teacher releases them, never by themselves. With it, the check's own preset turns corrections and the retest off, so no per-student "Disable retest" is needed | about 2 days: the hold rule gains the setting, the preset sets the existing corrections and retest fields; tests that the answers stay closed after the last student sits, and open on release |
+
+**What the student and the teacher see between the two checks.** **Recommendation: the student sees nothing from the start check until both checks are done.** After the start check they read "Thanks. You will see how you did at the end of the pilot." At the end, the teacher releases both checks together and the student sees both scores side by side. Showing the start score alone would give nothing away. But one release does everything at once today, so showing the score means opening right and wrong as well, and those point at the question families the end check uses. **The teacher sees the start check's results at once**, as for any test cycle before release: each student's score and the class's result per standard. That is the point of a start check for the teacher. (Decision 16.)
 
 ## 4. STAAR
 
@@ -182,13 +198,15 @@ Each slice is invisible until the switch is on.
 | **1** | The pure calculation, `functions/shared/pilotReport.mjs`: the five measures, the three versions, the small-number rule | 3 days | made-up records with known answers; the fixed-field test; the "no name, id or email" test; joiners, leavers and holiday weeks | **No** |
 | **2** | The switch; `getPilotReport` reading the records by class; the teacher of record and the administrator only | 3 to 4 days | run through the callable harness for the usual kinds of caller (teacher of record, another teacher, student, another district's teacher, signed out); switch off refuses before reading; a count of reads per student held under a ceiling | **No** (it reads by class; the district filter is added when records carry it) |
 | **3** | The printed pages and CSVs (on demand), per class and whole pilot; the teacher's version with names | 4 days | the first-load check and `budget:exact`; source-reading tests that the button is drawn only with the switch on; `npm run lint` | **No** |
-| **4** | The start and end checks: a blueprint per pilot course; the test cycle's "not for grade" and "do not release until the end" settings, if missing | about 1 week (mostly content) | the two forms share a blueprint and differ in numbers; no grade is posted when the setting says so | **No** |
+| **4a** | The test cycle's `gradebook: "none"` option, allowed only with the pilot switch | 3 days | the grade reaches none of the Classroom trigger, Grade Transfer, TEAMS and the in-app gradebook; the record is still written | **No** |
+| **4b** | The answers hold `"teacher"` and the check preset (corrections and retest off) | 2 days | the answers stay closed after the last student sits and open on release; no retest or corrections are offered | **No** |
+| **4c** | The start and end checks: a blueprint per pilot course | about 1 week (content) | the two forms share a blueprint and differ in numbers | **No** |
 | **5** | The pilot record (`districts/{id}/pilots/{pilot}`), its rules cases, the data map row, and the callable that writes it | 2 days to build; **writing it in production is the owner's go-ahead** | rules emulator cases (no browser reads or writes it); the inventory and data map tests | **No** |
 | **6** | The demonstration (option A) | 2 days | the harness loads and the report draws from the fixture | **No** |
 | **7** | Separate faults: the college-readiness view; the TEKS view's second source | 2 and 3 days | each with its own callable tests and the dashboard's source tests | **No** |
 | **8** | The whole-pilot summary across districts for the company (fixed fields only, as the report-a-question tallies do) | 3 days | the two-district rehearsal: the company sees the fixed fields of two districts and nothing else | **Yes** |
 
-Slices 1 to 7 do not wait for the second-district work: they read by class and are useful to the current district. About four weeks in all for 1 to 6, plus a week for the two separate faults.
+Slices 1 to 7 do not wait for the second-district work: they read by class and are useful to the current district. About five weeks in all for 1 to 6 (4a and 4b add one), plus a week for the two separate faults.
 
 ## Decisions
 
@@ -209,3 +227,5 @@ Slices 1 to 7 do not wait for the second-district work: they read by class and a
 | 13 | Computed on demand or kept weekly | On demand; the printed page is the frozen copy | the lead |
 | 14 | The college-readiness and TEKS view faults | Separate faults, fixed before the pilots | the lead |
 | 15 | The demonstration | The teacher workflow harness with made-up data (option A); a made-up district in production only as the planned rehearsal | the owner |
+| 16 | Does a student see their start check score before the end check? | No: nothing until both are done, then both side by side; the teacher sees the start results at once | the owner (what students experience) |
+| 17 | The two test cycle options (`gradebook: "none"`, an answers hold of `"teacher"` with corrections and retest off), allowed only with the pilot switch | Yes, built as slices 4a and 4b before the first start check | the lead |

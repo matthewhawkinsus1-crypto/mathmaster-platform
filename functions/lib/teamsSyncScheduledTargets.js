@@ -88,8 +88,9 @@ const teacherEmailOf = (classRecord) => String(classRecord?.teacherOfRecord || "
  * where assignedTeacherEmail), with only what the shared-district-ID check
  * and the class filter read.
  */
-async function readTeacherRoster(db, email) {
-  return docsOf(await db.collection("grades").where("assignedTeacherEmail", "==", email).select("sisStudentId", "classId").get());
+async function readTeacherRoster(db, email, walkDistrict = null) {
+  // (Scoped, the district is named too, so the read can be counted as this district's.)
+  return docsOf(await db.collection("grades").where("assignedTeacherEmail", "==", email).select(...(walkDistrict ? ["sisStudentId", "classId", "district"] : ["sisStudentId", "classId"])).get());
 }
 
 /**
@@ -133,13 +134,14 @@ async function readTeamsSyncRecords(db, classId, { rosterFor = (email) => readTe
  * makes). A class is skipped, and keeps what it had, when its record or
  * roster cannot be read; one class failing never stops the others.
  */
-async function publishScheduledTeamsSyncTargets({ db, publish, now = Date.now(), builderOptions = {}, logger = console }) {
+async function publishScheduledTeamsSyncTargets({ db, publish, now = Date.now(), builderOptions = {}, logger = console, walkDistrict = null }) {
   const builder = await loadTeamsSyncTargetBuilder(builderOptions);
   if (!builder) {
     logger.warn("TEAMS sync: the target builder is not deployed; nothing was published.");
     return { published: [], skipped: [], failed: [], builder: false };
   }
-  const linked = (await db.collection("teamsSyncClasses").get()).docs
+  // With scopeJobWalks on, this district's linked classes only (the jobs design, decision 1).
+  const linked = (await (walkDistrict ? db.collection("teamsSyncClasses").where("district", "==", walkDistrict) : db.collection("teamsSyncClasses")).get()).docs
     .map((entry) => ({ classId: entry.id, ...entry.data() }))
     .filter((entry) => Array.isArray(entry.sections) && entry.sections.length > 0);
   const published = [];
@@ -148,7 +150,7 @@ async function publishScheduledTeamsSyncTargets({ db, publish, now = Date.now(),
   // A teacher with several linked classes has their roster read once a run.
   const rosters = new Map();
   const rosterFor = (email) => {
-    if (!rosters.has(email)) rosters.set(email, readTeacherRoster(db, email));
+    if (!rosters.has(email)) rosters.set(email, readTeacherRoster(db, email, walkDistrict));
     return rosters.get(email);
   };
   for (const entry of linked) {

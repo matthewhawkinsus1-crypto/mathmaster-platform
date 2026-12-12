@@ -5,6 +5,8 @@
 // machine, so a tool that wrongly opened a real project could not reach it.
 import dns from 'node:dns';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import Module, { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import tls from 'node:tls';
@@ -33,6 +35,24 @@ net.connect = guard('network', net.connect);
 net.createConnection = guard('network', net.createConnection);
 tls.connect = guard('network', tls.connect);
 dns.lookup = guard('dns', dns.lookup);
+// An HTTP request is checked by the host it names, not the socket it opens: through a proxy on this machine,
+// a request for the metadata server would otherwise pass as a loopback connection.
+const requestHost = (args) => {
+  const first = args[0];
+  if (typeof first === 'string' || first instanceof URL) return new URL(String(first)).hostname;
+  return String(first?.hostname ?? first?.host ?? 'localhost').replace(/:\d+$/, '');
+};
+for (const [module, name] of [[http, 'request'], [http, 'get'], [https, 'request'], [https, 'get']]) {
+  const original = module[name];
+  module[name] = function checkedRequest(...args) {
+    const host = requestHost(args);
+    if (!LOCAL.has(host.replace(/^\[|\]$/g, ''))) {
+      note('http', host);
+      throw new Error(`backend refusal preload: an HTTP request to ${host} refused`);
+    }
+    return Reflect.apply(original, this, args);
+  };
+}
 dns.promises.lookup = guard('dns', dns.promises.lookup);
 
 // Loading the SDK's modules is not opening anything (a tool may load server

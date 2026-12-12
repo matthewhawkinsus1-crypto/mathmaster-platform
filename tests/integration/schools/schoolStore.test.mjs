@@ -35,6 +35,7 @@ import { newSchoolId } from '../../../functions/shared/schools.mjs';
 import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
 import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
+import { recordingQueryReads } from '../support/queryReads.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-schools';
@@ -99,6 +100,12 @@ test('2 and 3. two districts each have a school with the same campus number, and
     assert.deepEqual(await store.listSchools(db, { district: A, status: 'closed' }), []);
     assert.deepEqual((await store.listSchools(db, { district: A, status: 'active' })).map((school) => school.id), [SCHOOL_A]);
     assert.deepEqual(await store.listSchools(db, { district: 'no-such-district' }), []);
+    // The list's QUERY reads only the asked district's schools, not every school filtered afterwards.
+    for (const district of [A, B]) {
+      const watched = recordingQueryReads(db);
+      await store.listSchools(watched.db, { district }); // eslint-disable-line no-await-in-loop
+      assert.deepEqual(watched.read.map((school) => school.district), [district], `a list for ${district} read no other district's school`);
+    }
     // One audit line per school, naming its id and not its name.
     const audit = (await all('adminAuditLog')).filter((line) => line.action === 'schoolCreated');
     assert.deepEqual(audit.map((line) => [line.school, line.district, line.by, line.reason]).sort(), [[SCHOOL_A, A, 'platform', 'made-up campus list'], [SCHOOL_B, B, 'platform', 'made-up campus list']]);

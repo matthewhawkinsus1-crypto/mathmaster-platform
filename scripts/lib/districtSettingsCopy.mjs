@@ -233,7 +233,25 @@ export const copySettings = async ({
       return { done: current };
     });
   } catch (error) {
-    notWritten(error.message);
+    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5): the copies are read again. Every copy
+    // this run was to make now holding its source's hash: "written"; none: "not written"; not readable (or, which one
+    // transaction cannot leave, some): "unknown". Never "not written" unread.
+    const meant = read.entries.filter((entry) => entry.status === COPY_STATUS.TO_COPY || (entry.status === COPY_STATUS.DIFFERS && overwrite));
+    let outcome = 'unknown';
+    try {
+      const now = planFrom(project, district, documents, await db.getAll(...refs));
+      const landed = meant.filter((entry) => now.entries.find((candidate) => candidate.to === entry.to)?.targetHash === entry.sourceHash).length;
+      outcome = landed === meant.length && meant.length ? 'written' : landed === 0 ? 'not written' : 'unknown';
+    } catch {
+      outcome = 'unknown';
+    }
+    fs.writeFileSync(reportFile, `${JSON.stringify({ ...base, outcome, finishedAt: now().toISOString(), why: error.message }, null, 2)}\n`, { mode: 0o600 });
+    if (outcome === 'written') {
+      throw new WrittenButReportFailed(`The copy WAS written (${meant.length} document(s)): the commit answered "${error.message}", and reading the copies again shows them. The report says "written".`);
+    }
+    if (outcome === 'unknown') {
+      throw new WrittenButReportFailed(`It is NOT KNOWN whether the copy was written: the commit answered "${error.message}", and the copies could not be read again to tell. The report says "unknown". Run the dry run before anything else.`);
+    }
     throw error;
   }
   const { done, refusal } = answer;

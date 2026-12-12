@@ -124,6 +124,11 @@ test('the authority lists do not overlap and name every grade field the server w
   // entry by entry (writeTeamsSyncTargets, functions/shared/teamsPracticePass.mjs):
   // a field of that document, never of a grade document.
   const TEAMS_SYNC_CLASS_DOCUMENT_FIELDS = new Set(['passRaised']);
+  // A deleted student's TEAMS ledger cells are removed from the server-only ledger
+  // document, `teamsSyncLedger/{id}.entry.cells[studentId or district number]`
+  // (eraseStudentOwnWork, functions/lib/studentOwnWorkErasure.js): a field of that
+  // document, never of a grade document.
+  const TEAMS_SYNC_LEDGER_DOCUMENT_FIELDS = new Set(['entry']);
   const functionsSources = [
     ...functionsBackendPaths(), 'functions/classroomSectionEntry.js', 'functions/classroomSectionForceEntry.js',
     ...readdirSync(new URL('../../functions/lib/', import.meta.url)).filter((name) => name.endsWith('.js')).map((name) => `functions/lib/${name}`),
@@ -132,7 +137,7 @@ test('the authority lists do not overlap and name every grade field the server w
   const unclassified = new Set();
   for (const path of functionsSources) {
     for (const match of executableSource(read(path)).matchAll(/new FieldPath\(\s*"([A-Za-z]+)"/g)) {
-      if (!ASSIGNMENT_DOCUMENT_FIELDS.has(match[1]) && !OPERATION_DOCUMENT_FIELDS.has(match[1]) && !RESPONSE_DETAIL_DOCUMENT_FIELDS.has(match[1]) && !TEAMS_SYNC_CLASS_DOCUMENT_FIELDS.has(match[1]) && !classified.has(match[1])) {
+      if (!ASSIGNMENT_DOCUMENT_FIELDS.has(match[1]) && !OPERATION_DOCUMENT_FIELDS.has(match[1]) && !RESPONSE_DETAIL_DOCUMENT_FIELDS.has(match[1]) && !TEAMS_SYNC_CLASS_DOCUMENT_FIELDS.has(match[1]) && !TEAMS_SYNC_LEDGER_DOCUMENT_FIELDS.has(match[1]) && !classified.has(match[1])) {
         unclassified.add(`${path}: ${match[1]}`);
       }
     }

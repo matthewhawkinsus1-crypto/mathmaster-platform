@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, callerRequest, compareCase, stateAfter, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { scheduledPublishAt } from '../../functions/shared/weeklyPathGrade.mjs';
 
 // Monday 2026-11-30, 07:00 in Chicago: the week of 2026-11-23 has just closed;
 // the week of 2026-11-30 is open; 2026-11-16 is an earlier week.
@@ -75,7 +76,9 @@ test('sync now publishes the week that has just closed: its course work, the gra
   const synced = await syncNow(await linkedClass(), CLOSED, false);
   assert.equal(synced.outcome.answered.ok, true);
   assert.equal(synced.outcome.answered.createdCourseWork, true);
-  assert.deepEqual(synced.outcome.answered.results, [{ studentId: 'u-ada', published: true, score: 0, points: 0, courseWorkId: 'google-3' }]);
+  // Graded as of the Monday job's time for the week, 07:00 in Texas (F5, docs/plans/2026-12-11-my-path-journey.md).
+  assert.deepEqual(synced.outcome.answered.results, [{ studentId: 'u-ada', published: true, score: 0, points: 0, courseWorkId: 'google-3', gradedAsOf: scheduledPublishAt(CLOSED) }]);
+  assert.equal(new Date(scheduledPublishAt(CLOSED)).toISOString(), '2026-11-30T13:00:00.000Z');
   assert.deepEqual(synced.extra.slice(0, 3).map(([call]) => call), ['getClassroomClient', 'courses.courseWork.list', 'courses.courseWork.create']);
   const created = synced.extra.find(([call]) => call === 'courses.courseWork.create')[1];
   assert.equal(created.courseId, 'course-1');

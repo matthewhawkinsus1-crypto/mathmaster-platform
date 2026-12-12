@@ -47,7 +47,7 @@ import { ROSTER_REPORT_SCOPES, describeRosterReport, planRosterReport } from '..
 import { MERGED_INTO_FIELD } from '../functions/shared/studentDistrictId.mjs';
 // The tenancy inventory sits beside the tests until the server reads it (its own header says why).
 import { tenancyScopeOf } from '../tests/platform/tenancy/tenancyInventory.mjs';
-import { keepOutputPrivate, openDatabase, outsideRepositoryProblem } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, openDatabase, outputPlaceProblem } from './lib/districtDataCli.mjs';
 
 export const REPORT_VERSION = 1;
 export const PAGE_SIZE = 500;
@@ -157,7 +157,7 @@ const main = async () => {
   const folder = valueOf('--folder');
   // Findings 10 and 11: --out names students; private, and never inside the repository.
   keepOutputPrivate();
-  const outProblem = outsideRepositoryProblem(valueOf('--out'))
+  const outProblem = outputPlaceProblem(valueOf('--out'))
     || (valueOf('--out') && existsSync(valueOf('--out')) ? `--out ${valueOf('--out')} already exists: the report is written to a new file, never over another (finding 13).` : '');
   if (outProblem) {
     console.error(outProblem);

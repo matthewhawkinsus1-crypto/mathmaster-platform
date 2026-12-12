@@ -5,7 +5,7 @@ import { teamsAttendancePage } from './teamsAttendancePage.js';
 import { teamsEmailPage } from './teamsEmailPage.js';
 import { teamsPage } from './teamsPage.js';
 
-export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://mathmasterlearning.com/*'];
+export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://app.mathmasterlearning.org/*'];
 export const TEAMS_URLS = ['https://desoto.teams.hosting/*'];
 
 export const findTab = async (urls, what) => {

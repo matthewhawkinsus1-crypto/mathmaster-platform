@@ -25,7 +25,8 @@ import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_FIELD, placeIsStamped, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -64,6 +65,9 @@ const { saveMessagingSettings } = functionsRequire('./lib/familyMessageOutbox.js
 const { setTeamsNoticeSwitch } = functionsRequire('./lib/teamsNoticeOutbox.js');
 
 const DISTRICT = 'district-s';
+// The discipline batch posts to the REQUEST's district's form (jobs design, decision 4), so the made-up district
+// has a profile here: the current district's, form included, since the form page stood in below is that form's.
+standInDistrictProfilesForTest({ [DISTRICT]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Stamped Callers District', shortName: 'Stamped S' } });
 const asDistrict = (run) => withRecordDistrict('stampedCallersTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: DISTRICT }) } });
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);

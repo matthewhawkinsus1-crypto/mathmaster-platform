@@ -279,3 +279,34 @@ test('a handler under the request wrapper is counted under its own name and dist
   ]);
   assert.equal(guard.currentRequestSummary(), null);
 });
+
+// A READ THAT DOES NOT SELECT THE DISTRICT FIELD (the lead's decision of 2026-12-11,
+// docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 6): its records come back without
+// the field whatever they hold, so they are counted as notSelected, never as unstamped. Held against the
+// real library: where a query keeps its select(), and getAll's and a transaction's fieldMask.
+test('a read that leaves the district field out is counted as notSelected; one that selects it is counted as usual', async () => {
+  await seed();
+  const summary = await guard.runWithDistrictRequest({ district: D, name: 'masked' }, async () => {
+    // select() of other fields: s1 (this district), s2 (another), s3 (none).
+    await db.collection('grades').where('name', 'in', ['Ada', 'Ben', 'Cy']).select('name', 'classId').get();
+    // select() of nothing: the ids alone.
+    await db.collection('classes').where('name', '==', 'Period 1').select().get();
+    // A field mask on a batched read, by name and by FieldPath, and in a transaction.
+    await db.getAll(db.doc('grades/s4'), { fieldMask: ['name'] });
+    await db.runTransaction(async (transaction) => {
+      await transaction.getAll(db.doc('grades/s5'), { fieldMask: [new library.FieldPath('classId')] });
+      await transaction.get(db.collection('assignments').where('title', '==', 'Lines').select('title'));
+    });
+    // The district selected: counted as usual (s1 this district, s2 another).
+    await db.collection('grades').where('name', 'in', ['Ada', 'Ben']).select('district', 'name').get();
+    await db.getAll(db.doc('grades/s3'), { fieldMask: ['district', 'name'] });
+    await db.getAll(db.doc('classes/c1'), { fieldMask: [new library.FieldPath('district')] });
+    return guard.currentRequestSummary();
+  });
+  assert.deepEqual(summary.reads.byCollection, {
+    grades: { notSelected: 5, sameDistrict: 1, otherDistrict: 1, unstamped: 1 },
+    classes: { notSelected: 1, sameDistrict: 1 },
+    assignments: { notSelected: 1 },
+  });
+  assert.equal(summary.guardErrors, 0);
+});

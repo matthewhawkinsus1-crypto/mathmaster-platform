@@ -69,14 +69,17 @@ test('the job grades the week that ended, using the same weekKeyFor students got
   // so the two can never publish different weeks.
   const closed = functionsDeclaration('closedWeeklyPathWeekKey');
   assert.match(closed, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
-  assert.match(closed, /return closedWeekKeyFor\(now\);/);
+  // On the class's own week start (F9, docs/plans/2026-12-11-my-path-journey.md): a Sunday-start class's weeks
+  // are keyed by Sunday, and a Monday default published none of them.
+  assert.match(closed, /return closedWeekKeyFor\(now, weekStartsOn\);/);
   assert.doesNotMatch(closed, /24 \* 60 \* 60/, 'no clock arithmetic of its own: the closed week is the week before this one');
   const scheduled = functionsDeclaration('publishWeeklyPathGrades');
-  assert.match(scheduled, /const weekKey = await closedWeeklyPathWeekKey\(now\);/);
+  assert.match(scheduled, /weekKey = await closedWeeklyPathWeekKey\(now, await loadClassWeekStartsOn\(db, classId\)\);/);
   assert.doesNotMatch(scheduled, /weekKeyFor\(|toISOString\(\)\.slice/);
   // "Sync now" publishes that week only; only its preview may look at another.
   const now = functionsDeclaration('runWeeklyPathClassroomSyncNow');
-  assert.match(now, /if \(request\.data\?\.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey\(\)\) \{\s*throw new HttpsError\("failed-precondition"/);
+  assert.match(now, /const weekStartsOn = await loadClassWeekStartsOn\(getFirestore\(\), classId\);/);
+  assert.match(now, /if \(request\.data\?\.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey\(Date\.now\(\), weekStartsOn\)\) \{\s*throw new HttpsError\("failed-precondition"/);
 });
 
 test('one broken class or student never costs the others their grade', () => {

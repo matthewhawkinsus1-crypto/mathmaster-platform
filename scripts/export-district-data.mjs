@@ -22,7 +22,7 @@
  * What the files are and what they do not hold: docs/commercial/data-export-and-deletion.md
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { exportDistrictData } from './lib/districtExport.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -36,7 +36,7 @@ const outDir = args.values['--out'] ?? '';
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
 keepOutputPrivate();
-if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!district) problems.push('--district <id> is needed, typed out: the export is of ONE district.');
 if (execute && !project) problems.push('--execute needs --project <project-id>, typed out.');
 if (execute && !outDir) problems.push('--execute needs --out <new-directory>, typed out.');

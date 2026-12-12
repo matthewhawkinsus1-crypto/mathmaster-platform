@@ -350,6 +350,51 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - The lead recommended: yes.
 - **Answer (accepted by the owner, 2026-12-11, about 13:19 UTC, "yes start the report a bad question design too", in the lead's session):** yes. Recorded here by the lead.
 
+**55. May the phone graph fix apply to all six older graph question types?**
+- What it means: on a phone, the older graph questions are sized to the screen. The fix was built for three types and reaches three more that share the same drawing code. Students on phones would see those six fit the screen; nothing changes on a laptop.
+- The lead recommended: yes, all six.
+- **Answer (accepted by the owner, 2026-12-11, 21:23 UTC, "Yes, all six", relayed to the lead from another of the owner's chats with the owner's Allow):** yes. This does not settle the person's look at Graph and scenario match or the screen-reader check; both stay open. It approves no merge to main and no deploy.
+
+**56. Report a bad question: decisions 1, 5, 6, 7 and 9** (`docs/plans/2026-12-11-report-a-bad-question-design.md`, the decisions list)
+- The lead recommended: yes to each as written on that page. (Decisions 2, 3, 4, 8, 10 and 11 are engineering choices the lead made.)
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, "Yes to all 9 of these, as you recommended", relayed with the owner's Allow):** all five as written. Nothing is built by this answer.
+
+**57. The pilot results report: the recommendations, decision 16 among them** (`docs/plans/2026-12-11-pilot-results-report-design.md`)
+- The lead recommended: yes to each as written on that page.
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, same message):** accepted as the lead put them. How it is built is left to the lead. Whether new server functions may be added for it is still open (asked separately).
+
+**58. Three My Path changes** (`docs/plans/2026-12-11-my-path-journey.md`)
+- What they are: (a) Path work counts on the TEKS dashboard and in exports; (b) active time is recorded for My Path; (c) a closed week is graded as it stood when it was published.
+- The lead recommended: yes to each.
+- **Answer (accepted by the owner, 2026-12-11, 21:49 UTC, same message):** yes to all three. Each is built behind what is already there and changes nothing a student or teacher sees until it is released. **Still open:** the two My Path grading rules (a student who never opened My Path; a goal changed mid-week). The owner's message says these are not answered by it.
+
+**59. Faults fixed in weekly Path to Classroom and My Path before any student has used them** (the lead's, reported to the owner; `docs/plans/2026-12-11-my-path-journey.md`, F3, F6, F9, F11, F12)
+- What changed: a grade a teacher typed in Google Classroom before MathMaster's first write is never overwritten (F12); a re-run no longer writes every grade again when the Classroom post is not out of 100 points (F3); a class whose week starts on Sunday is published and has a history (F9; no screen sets a Sunday start today); a log label names the question just answered (F11). None changes what anyone sees today: the owner's students have not used My Path, and publishing runs only where weekly Path to Classroom is switched on for a class.
+- **Awaits the owner's yes (asked 2026-12-11, 23:10 UTC):** F6 adds a sentence a student sees in their My Path history when a teacher changes a published grade in Classroom: "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." Wording students see is the owner's.
+
+**60. What happens to a student's records when the student is permanently deleted?** (`docs/plans/2026-12-11-student-deletion-trace.md` and the data map's "When one student is deleted")
+- The lead recommended three groups: delete the student's own work; scrub the student from shared documents; keep contact, discipline and audit records unless the district asks.
+- **Answer (accepted by the owner, 2026-12-12, 01:22 UTC, relayed with the owner's Allow):** yes, with one addition the owner approved: the kept records are also deleted when the district asks or when its contract ends, as Texas student data privacy agreements usually expect. How it is built was left to the lead.
+- Built by the lead's decisions: in shared records that show a count or a rank, the student becomes "A deleted student" with no id, name, district number or grade, so every number a teacher has seen stays true; the deletion receipt is random (the earlier receipt could be recomputed from a student's id); a queued TEAMS notice naming the student is cancelled; "Download again" of a past grade export leaves the student's line out. **Open with the owner:** whether a permanent deletion has ever been run in production (older receipts would be traceable), and the backup retention behind the sentence a district is told.
+
+**61. `mathmasterlearning.com` is not the owner's**
+- **Answer (the owner, 2026-12-12, 00:56 UTC, relayed with the owner's Allow, "Only .org is mine"):** what to do with the `.com` entries was left to the lead. Removed from the three extensions and the outbound-services list; a standing test allows only owned addresses. While the extensions listed it, a page at that address would have been treated as MathMaster by all three (it could receive gradebook rows read from TEAMS and have grade columns or family texts sent as the teacher). **The owner's steps:** republish the three extensions (1.2.6, 0.8.4, 0.1.4); check who holds that `.com` and register it if free.
+
+**62. The live teacher demo**
+- **Answer (the owner, 2026-12-12, 00:56 UTC, relayed with the owner's Allow):** the demo is to be its own district, built on district separation, not a separate project; it waits until separation is complete, and how it is designed then is the lead's. The old Demo tab stays until its replacement exists.
+
+**63. Classroom push queue: two overlapping runs could push a grade twice or delete a queued retry** (the lead's fix, reported to the owner 2026-12-12)
+- Found by the audit lane and reproduced on `main`: the every-minute job read its queue before taking a 55-second lease that a run could outlast. Fixed as a plain fix, not behind a switch: the lease is taken first and outlasts a run, and an entry is deleted only if it is the version that run read. Also under this number: a class's checkpoint state is written together with its queue entries, and one refused record no longer stops a district's whole pass.
+
+**64. The owner's answers of 2026-12-12, 13:06 UTC** (relayed with the owner's Allow)
+- **A new pull request to `main` for the work after #777: yes, and merge it once its checks pass.** Opened as #778.
+- **The two lines a student sees in the My Path weekly history are approved as written:** "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." (decision 59, F6) and "N finished after this week was graded" (decision 58, A).
+- **Backups:** point-in-time recovery is on with 7-day retention (since 2026-12-11); scheduled backups are off. So a district can be told that backup copies of a deleted student's data are gone within 7 days.
+- **The extensions** (1.2.6, 0.8.4, 0.1.4) are republished by the owner once the `.com` removal is released; the owner adds `app.mathmasterlearning.org` to the sign-in service's allowed domains.
+- **Asked of the lead, answered in the lead's chat:** a one-line pick for the two My Path grading rules, the pilot joiner rule and new server functions; whether a student was ever permanently deleted; what student data the platform holds; a demo teacher sign-in with made-up classes by 2026-12-17.
+
+**Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
+
 ---
 
 ## Needs a lawyer

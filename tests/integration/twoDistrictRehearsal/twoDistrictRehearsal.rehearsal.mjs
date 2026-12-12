@@ -52,6 +52,7 @@ import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/l
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
+import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
@@ -763,6 +764,77 @@ test('4d. a B teacher gives a B student a reward, written by a shared store that
   }
 });
 
+test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record; one that holds no usable copy is not refused (piece 4b)', async () => {
+  // Stamping and the label are on (as 4d leaves them). Each record below is where an A caller's own request writes,
+  // stored as B's. Three writers that hand the stamp the record they read in the same transaction, one for each kind
+  // of caller: an administrator's, a teacher's and a student's.
+  const unchanged = async (docPath, before, what) => assert.deepEqual(await data(docPath), before, `${what}: nothing written`);
+  const refusedAsB = { code: 'functions/permission-denied', message: 'That record belongs to another district.' };
+
+  // An administrator gives an A student an attendance extension; the student's private record for the assignment
+  // (stored B) is replaced. (A Class Points award was tried first: its account write carries the stored account's own
+  // fields forward, district included, so the stamp refuses it whatever is handed in. It proves nothing about the
+  // hand-in, and is not used.)
+  const override = `${STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION}/${studentAssignmentOverrideId(A_STUDENTS[0], A_ASSIGNMENT)}`;
+  await db.doc(override).set({ schemaVersion: 1, studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, [DISTRICT_FIELD]: B });
+  const overrideB = await data(override);
+  const grants = () => db.collection(`grades/${A_STUDENTS[0]}/attendanceExtensionGrants`).get().then((found) => found.size);
+  const grantsBefore = await grants();
+  // A fixed cutoff, years ahead: nothing here depends on today's date.
+  const extend = () => S.admin.call('applyStudentAttendanceExtension', {
+    classId: A_CLASS, studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, proposedLateDueAtMs: Date.UTC(2030, 0, 15, 22), extension: {},
+  });
+  assert.deepEqual(await refusalOf(extend()), refusedAsB, 'the administrator\'s extension over a B record');
+  await unchanged(override, overrideB, 'the student\'s record');
+  assert.equal(await grants(), grantsBefore, 'no grant either: the transaction is refused whole');
+
+  // A teacher saves their class's reward list; the class's catalog (stored B) is replaced.
+  const catalog = `classRewardCatalogs/${A_CLASS}`;
+  await db.doc(catalog).set({ schemaVersion: 1, classId: A_CLASS, items: [], revision: 3, [DISTRICT_FIELD]: B });
+  const catalogB = await data(catalog);
+  const save = () => S.teacherA3.call('saveClassRewardCatalog', { classId: A_CLASS, items: [] });
+  assert.deepEqual(await refusalOf(save()), refusedAsB, 'the teacher\'s save over a B catalog');
+  await unchanged(catalog, catalogB, 'the catalog');
+
+  // A student saves their own CCMR plan; their plan (stored B) is replaced.
+  const plan = `studentCcmrPlans/${A_STUDENTS[0]}`;
+  await db.doc(plan).set({ schemaVersion: 1, studentId: A_STUDENTS[0], goals: [], testDate: null, testFramework: null, [DISTRICT_FIELD]: B });
+  const planB = await data(plan);
+  const choose = () => S.studentA.call('setMyCcmrPlan', { goals: [{ framework: 'act' }] });
+  assert.deepEqual(await refusalOf(choose()), refusedAsB, 'the student\'s plan over a B plan');
+  await unchanged(plan, planB, 'the plan');
+
+  // The same three over the same records stored as A: each is written, and stamped A.
+  for (const docPath of [override, catalog, plan]) await db.doc(docPath).update({ [DISTRICT_FIELD]: A });
+  await extend();
+  await save();
+  await choose();
+  assert.equal(await grants(), grantsBefore + 1, 'the extension is written');
+  assert.deepEqual([await districtOf(override), await districtOf(catalog), await districtOf(plan)], [A, A, A]);
+  assert.deepEqual((await data(plan)).goals.map((goal) => goal.framework), ['act'], 'the plan is written');
+
+  // One of the 16 that read a copy but do not hand it in (read outside the transaction that writes): a PIN setup
+  // rewrites the student's sign-in credential. Stored as B, it is NOT refused: the stamp is not told, and the
+  // credential is moved to A. This is the gap enforcement must cover, measured.
+  const credential = `studentCredentials/${A_STUDENTS[1]}`;
+  const credentialBefore = await data(credential);
+  try {
+    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true }), [DISTRICT_FIELD]: B });
+    const { code: classCode } = await S.teacherA3.call('issueClassJoinCode', { classId: A_CLASS });
+    const setup = browser('student-a-pin-4e');
+    // A new PIN, as a student whose PIN was reset chooses one (the shared PIN is too easy for a new one).
+    const signedInAnswer = await setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
+    assert.equal(typeof signedInAnswer.token, 'string', 'the setup signs the student in');
+    const credentialAfter = await data(credential);
+    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false], 'MEASURED: the B credential is rewritten as A, not refused');
+  } finally {
+    // Put back what this part changed: the credential as it was (later steps sign in with it), and no join code left.
+    await db.doc(credential).set(credentialBefore);
+    for (const entry of (await db.collection(authLib.JOIN_CODE_COLLECTION).where('classId', '==', A_CLASS).get()).docs) await entry.ref.delete();
+  }
+  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, onA: [A, A, A], credentialNotHandedIn: A });
+});
+
 /* ---- 5. backward: each undo as the runbooks state it --------------------- */
 
 test('5a. undo B: delete its two records; A\'s tools no longer refuse, but the backfill stops at B\'s first record', async () => {
@@ -846,14 +918,49 @@ test('5a4. ending B: exported, checked, purged; then its record deleted; A\'s ba
   assert.deepEqual(leftOfB, [], 'no record saying B is left');
   // MEASURED: what the purge cannot see, because it does not say B: the alias the refused PIN sign-in wrote into A (3d).
   assert.equal(after[`studentAliases/${B_STUDENTS[1]}`]?.[DISTRICT_FIELD], A);
-  const accountsLeft = (await adminAuth.listUsers(1000)).users.filter((user) => (user.email ?? '').endsWith('rehearsal-b.test') || user.uid === `student:${B_STUDENTS[1]}`).length;
+  // B's sign-in accounts and stored files (runbook H, step 5; gap 18): two runs. The first writes the list and
+  // deletes nothing; the second, with the list's sha256, deletes exactly that list.
+  const isB = (user) => (user.email ?? '').endsWith('rehearsal-b.test') || B_STUDENTS.some((id) => user.uid === `student:${id}`);
+  const users = async () => (await adminAuth.listUsers(1000)).users;
+  const usersBefore = await users();
+  const bBefore = usersBefore.filter(isB).map((user) => user.uid).sort();
+  const accountsOut = newOut('accounts-b');
+  const accountsRun = ['--district', B, '--export', exportDir, '--execute', '--project', PROJECT, '--bucket', `${PROJECT}.appspot.com`,
+    '--i-understand-this-deletes', '--delete-sign-in-accounts-and-files', '--operator', 'Rehearsal Operator', '--out', accountsOut];
+  const planning = tool('scripts/purge-district-accounts.mjs', accountsRun);
+  assert.equal(planning.status, 0, `${planning.stdout}\n${planning.stderr}`);
+  assert.match(planning.stdout, /^PLAN WRITTEN\. Nothing was deleted\./);
+  assert.ok(!bBefore.some((uid) => `${planning.stdout}${planning.stderr}`.includes(uid)), 'no account is named on the screen');
+  assert.deepEqual((await users()).map((user) => user.uid).sort(), usersBefore.map((user) => user.uid).sort(), 'the planning run deletes nothing');
+  const plannedList = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-purge-plan.json'), 'utf8'));
+  const sha = /--plan ([0-9a-f]{64})/.exec(planning.stdout)[1];
+  const accountsPurged = tool('scripts/purge-district-accounts.mjs', [...accountsRun, '--plan', sha]);
+  assert.equal(accountsPurged.status, 0, `${accountsPurged.stdout}\n${accountsPurged.stderr}`);
+  assert.match(accountsPurged.stderr, /^Backend: the EMULATORS \(Firestore at [^,]+, Auth at [^,]+, Storage at [^)]+\) for /m);
+  const usersAfter = await users();
+  const goneUids = usersBefore.map((user) => user.uid).filter((uid) => !usersAfter.some((user) => user.uid === uid)).sort();
+  assert.deepEqual(goneUids, [...plannedList.accounts].sort(), 'exactly the reviewed list is deleted');
+  assert.ok(goneUids.every((uid) => bBefore.includes(uid)), 'only B\'s accounts');
+  const accountsLeft = usersAfter.filter(isB).map((user) => user.uid).sort();
+  // MEASURED: the purge proves none of B's five accounts, so it deletes none. B's people were written by hand here,
+  // as no server path makes another district's people (gap 6): B's staff record carries no uid, so its teacher's
+  // account is no one's it can prove; an account with an email is never a provable student account; and the PIN
+  // student's account, whose sign-ins were refused (3d, 4c), has no claims naming the student, so it is listed as
+  // unproven, with the session account of 4a that names the student in its claims. The certificate says why.
+  assert.deepEqual([plannedList.accounts, plannedList.files], [[], []], 'nothing of B\'s is provable from its export');
+  assert.deepEqual(accountsLeft, bBefore, 'all five of B\'s sign-in accounts stay');
+  const certificate = JSON.parse(fs.readFileSync(path.join(accountsOut, 'account-deletion-certificate.json'), 'utf8'));
+  assert.deepEqual(certificate.notDeleted.unproven.map((entry) => entry.why).sort(), [
+    'Its claims do not say it is the student "2002".',
+    `Its claims name the district's student "2002", but it is not that student's sign-in account (student:<ID>).`,
+  ]);
   // The record goes last (the record's own undo), and A's backfill now runs to the end.
   await db.recursiveDelete(db.doc(`districts/${B}`));
   const clean = backfill('classes');
   assert.equal(clean.status, 0, clean.stderr);
   saw('5a4 end B with the tools', {
     deletedTopLevel: deleted.filter(TOP_LEVEL).length, deletedUnder: deleted.filter((docPath) => !TOP_LEVEL(docPath)).length,
-    leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsLeft: accountsLeft, backfillForA: clean.report.outcome,
+    leftSayingB: 0, leftInA: [`studentAliases/${B_STUDENTS[1]}`], signInAccountsDeleted: goneUids.length, signInAccountsLeft: accountsLeft.length, unproven: certificate.notDeleted.unproven.length, backfillForA: clean.report.outcome,
   });
 });
 

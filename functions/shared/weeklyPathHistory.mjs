@@ -29,7 +29,8 @@
  * reward reader that needs "hit N weeks in a row".
  */
 
-import { gradeWeeklyGoal, shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
+import { gradeWeeklyGoalAsOf, shiftWeekKey, weekKeyFor, weeklyGradeMoment } from './weeklyPathGrade.mjs';
+import { weeklyActiveSeconds } from './pathActiveTime.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from './weeklyPathCompletion.mjs';
 
 export const WEEKLY_PATH_HISTORY_WEEKS = 12;
@@ -42,10 +43,10 @@ const isWeekKey = (value) => {
 };
 
 /** This week and the ones before it, newest first. Deterministic: no scan. */
-export const recentWeeklyPathWeekKeys = (now = Date.now(), count = WEEKLY_PATH_HISTORY_WEEKS) => {
-  const current = weekKeyFor(now);
+export const recentWeeklyPathWeekKeys = (now = Date.now(), count = WEEKLY_PATH_HISTORY_WEEKS, weekStartsOn = 1) => {
+  const current = weekKeyFor(now, weekStartsOn);
   const total = Math.max(1, Math.min(52, Math.round(Number(count) || WEEKLY_PATH_HISTORY_WEEKS)));
-  return Array.from({ length: total }, (_, index) => shiftWeekKey(current, -index));
+  return Array.from({ length: total }, (_, index) => shiftWeekKey(current, -index, weekStartsOn));
 };
 
 /** One time range covering every listed week's completion window, or null. */
@@ -82,6 +83,7 @@ export const summarizeWeeklyPathWeek = ({
   now = Date.now(),
   currentWeekKey = weekKeyFor(now),
   published = null,
+  weekStartsOn = 1,
 } = {}) => {
   const key = String(weekKey || '');
   const current = key === currentWeekKey;
@@ -97,6 +99,7 @@ export const summarizeWeeklyPathWeek = ({
       completed: 0,
       completedOnTime: 0,
       lateCompletions: 0,
+      finishedAfterGrading: 0,
       grade: null,
       score: null,
       gradeSource: null,
@@ -106,9 +109,14 @@ export const summarizeWeeklyPathWeek = ({
     };
   }
 
-  const graded = gradeWeeklyGoal({ goal, completions, now });
+  // As of the one moment the week is graded at (F5): its publish, else the Monday job's time, else now.
+  const moment = weeklyGradeMoment({ weekKey: key, weekStartsOn, publishedAt: published?.gradedAsOf ?? published?.at ?? null, now });
+  const graded = gradeWeeklyGoalAsOf({ goal, completions, moment, now });
   const dueAt = Number(goal.dueAt) || null;
   const publishedScore = published && Number.isFinite(Number(published.score)) ? Number(published.score) : null;
+  // Sent, and since changed by the teacher in Classroom (the sync saw the edit):
+  // the score is still what MathMaster sent, and the source says it was changed.
+  const teacherChanged = publishedScore !== null && Number.isFinite(Number(published?.teacherChangedAt));
   // Closed exactly when the grade is final. A goal frozen without a due date
   // never freezes its grade, so it closes with its calendar week instead. And
   // no week stays open past its completion window, whatever due date it was
@@ -125,13 +133,18 @@ export const summarizeWeeklyPathWeek = ({
     completed: graded.progress.completed,
     completedOnTime: graded.progress.completedOnTime,
     lateCompletions: graded.progress.lateCompletions,
+    // Sessions for this week finished after it was graded: in no number, named so the student knows (F5).
+    finishedAfterGrading: graded.afterGrading,
+    // Active seconds on the week's sessions, where recorded (F7; off as shipped, when it is absent).
+    ...(completions.some((entry) => Number.isFinite(Number(entry?.activeSeconds))) ? { activeSeconds: weeklyActiveSeconds(completions) } : {}),
     // The number Classroom was sent, when it was sent; otherwise, once the
     // week is closed, the MathMaster weekly grade.
     grade: publishedScore ?? (closed ? graded.grade : null),
     score: publishedScore ?? (closed ? graded.grade : null),
-    gradeSource: publishedScore !== null ? 'classroom' : (closed ? 'mathmaster' : null),
+    gradeSource: teacherChanged ? 'classroomChangedByTeacher' : publishedScore !== null ? 'classroom' : (closed ? 'mathmaster' : null),
     publishedAt: publishedScore !== null ? (Number(published?.at) || null) : null,
-    passing: publishedScore !== null
+    // The teacher's own grade is not ours to judge: no passing mark is given for it.
+    passing: teacherChanged ? null : publishedScore !== null
       ? publishedScore >= Number(graded.policy?.passingGrade ?? 0)
       : (closed ? graded.passing : null),
     dueAt,
@@ -179,9 +192,11 @@ export const buildWeeklyPathHistory = ({
   truncated = false,
   // weekKey → what the Classroom publisher sent this student ({ score, points, at }).
   publishedByWeekKey = {},
+  // The day the class's week starts (0 = Sunday); its weeks are keyed by that day.
+  weekStartsOn = 1,
 } = {}) => {
-  const currentWeekKey = weekKeyFor(now);
-  const requested = Array.isArray(weekKeys) && weekKeys.length ? weekKeys : recentWeeklyPathWeekKeys(now);
+  const currentWeekKey = weekKeyFor(now, weekStartsOn);
+  const requested = Array.isArray(weekKeys) && weekKeys.length ? weekKeys : recentWeeklyPathWeekKeys(now, undefined, weekStartsOn);
   const keys = [...new Set(requested.filter(isWeekKey))]
     .filter((key) => key <= currentWeekKey)
     .sort((a, b) => b.localeCompare(a));
@@ -190,7 +205,7 @@ export const buildWeeklyPathHistory = ({
     const completions = hasWeeklyGoal(goal)
       ? collectWeeklyPathSessions({ sessions, weekKey, displayTeks }).completions
       : [];
-    return summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null });
+    return summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null, weekStartsOn });
   });
   return {
     currentWeekKey,

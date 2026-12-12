@@ -227,3 +227,15 @@ test('a mixed backend is refused before anything opens: neither readiness nor th
   const ran = run(['--district', district, '--project', PROJECT]);
   assert.match(ran.stderr.split('\n')[0], new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^)]+\\) for ${PROJECT}, not a real project\\.$`));
 });
+
+test('against the emulators a tool reaches nothing off this machine: no metadata server, no Google endpoint (the lead\'s minor item)', () => {
+  const log = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'off-machine-')), 'notes.jsonl');
+  const ran = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/support/backendRefusalPreload.mjs'), 'scripts/district-readiness.mjs', '--district', resolveDistrictProfile().id, '--project', PROJECT, '--json'],
+    { cwd: repoRoot, encoding: 'utf8', env: { ...process.env, BACKEND_REFUSAL_LOG: log } });
+  assert.ok([0, 1].includes(ran.status), ran.stderr);
+  assert.equal(JSON.parse(ran.stdout).kind, 'mathmaster-district-readiness-report', 'it ran to its report');
+  const notes = fs.readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  assert.deepEqual(notes.filter((entry) => entry.kind !== 'initializeApp'), [], 'no request left the machine');
+  assert.ok(notes.some((entry) => entry.kind === 'initializeApp'), 'the app was opened, on the emulators');
+  assert.doesNotMatch(ran.stderr, /MetadataLookupWarning/);
+});

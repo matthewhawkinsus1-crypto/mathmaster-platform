@@ -441,7 +441,9 @@ test('a week is frozen only under the key its class\'s week starts on', () => {
   assert.equal(freezeWeeklyPathGoalProposal({ ...proposal(sessions), weekKey: '2026-10-06' }, CONTEXT).weekKey, '2026-10-06');
   // The callable hands the class's own week start to the freeze.
   const inputs = readFileSync(new URL('../../functions/lib/weeklyPathFreezeInputs.js', import.meta.url), 'utf8');
-  assert.match(inputs, /const weekStartsOn = Number\.isFinite\(Number\(config\?\.weekStartsOn\)\)/);
+  // One reading of the start, shared with the publisher and the history (F9).
+  assert.match(inputs, /const weekStartsOn = weekStartsOnFromConfig\(config\);/);
+  assert.match(inputs, /const weekStartsOnFromConfig = \(config\) => \(Number\.isFinite\(Number\(config\?\.weekStartsOn\)\)/);
   assert.match(inputs, /plannedSessions,\n\s*weekStartsOn,/);
   const index = functionsBackendSource();
   assert.match(index, /slotAuthority\.freezeWeeklyPathGoalProposal\(goal, \{[\s\S]{0,400}\.\.\.freezeInputs,/);

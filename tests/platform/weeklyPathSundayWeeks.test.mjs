@@ -39,7 +39,7 @@ test('a class\'s week start is read the way the server reads it', () => {
   assert.equal(normalizeWeeklyGoalConfig({}).weekStartsOn, 1);
   // The server's freeze reads the start with this same rule.
   assert.match(executableSource(read('functions/lib/weeklyPathFreezeInputs.js')),
-    /const weekStartsOn = Number\.isFinite\(Number\(config\?\.weekStartsOn\)\)\s*\? Math\.min\(6, Math\.max\(0, Math\.round\(Number\(config\.weekStartsOn\)\)\)\)\s*: 1;/);
+    /const weekStartsOnFromConfig = \(config\) => \(Number\.isFinite\(Number\(config\?\.weekStartsOn\)\)\s*\? Math\.min\(6, Math\.max\(0, Math\.round\(Number\(config\.weekStartsOn\)\)\)\)\s*: 1\);/);
 });
 
 test('in a Sunday class, every screen reads the week its students\' goals are frozen under', () => {

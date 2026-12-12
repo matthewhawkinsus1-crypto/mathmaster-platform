@@ -236,5 +236,37 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: broken, db: failing.proxy, profile: profileOf('receipt-third-isd'), project: PROJECT, completeness, fields }),
     (error) => error instanceof RecordWrittenButReceiptFailed && /The record was written, but its receipt could not be completed/.test(error.message));
   assert.equal((await db.doc('districts/receipt-third-isd').get()).exists, true, 'it was written');
+  // The audit's N5: a write that lands and then answers DEADLINE_EXCEEDED is "written", read again, never "not written".
+  const deadline = () => Object.assign(new Error('4 DEADLINE_EXCEEDED: Deadline exceeded'), { code: 4 });
+  let committed = false;
+  const ambiguous = (failReadsAfter) => new Proxy(db, {
+    get(target, property) {
+      if (property === 'batch') {
+        return () => {
+          const batch = target.batch();
+          const commit = batch.commit.bind(batch);
+          batch.commit = async () => { await commit(); committed = true; throw deadline(); };
+          return batch;
+        };
+      }
+      if (property === 'doc' && failReadsAfter) {
+        return (place) => {
+          const ref = target.doc(place);
+          return new Proxy(ref, { get: (refTarget, key) => (key === 'get' ? async () => { if (committed) throw new Error('14 UNAVAILABLE'); return refTarget.get(); } : (typeof refTarget[key] === 'function' ? refTarget[key].bind(refTarget) : refTarget[key])) });
+        };
+      }
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const landed = path.join(work, 'ambiguous-written');
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: landed, db: ambiguous(false), profile: profileOf('receipt-fourth-isd'), project: PROJECT, completeness, fields }),
+    (error) => error instanceof RecordWrittenButReceiptFailed && /The record WAS written[\s\S]*DEADLINE_EXCEEDED/.test(error.message));
+  assert.equal(read(landed).status, 'written');
+  committed = false;
+  const blind = path.join(work, 'ambiguous-unknown');
+  await assert.rejects(writeDistrictRecordWithReceipt({ outDir: blind, db: ambiguous(true), profile: profileOf('receipt-fifth-isd'), project: PROJECT, completeness, fields }),
+    (error) => error instanceof RecordWrittenButReceiptFailed && /It is NOT KNOWN whether the record was written/.test(error.message));
+  assert.equal(read(blind).status, 'unknown');
   fs.rmSync(work, { recursive: true, force: true });
 });

@@ -72,6 +72,24 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - The shards run in a checkout installed as CI's shard job installs it: root `npm ci` plus `npm --prefix functions ci`, nothing else.
     - No clock fakes in emulator suites, and no test that skips itself by the time of day.
     - test:challenge-finish is known red on the spine until the export lane's fix lands. It is reported, not chased.
+    - A gate is stopped by its process group: it starts under setsid, the whole group is killed, and no node --test, java or emulator may be left before the next run. On 2026-12-11 a gate stopped with pkill left its test:challenge-finish child running for 65 minutes against the same emulator and project, and a later gate's step failed from it.
+19. **My Math Path, end to end** (the lead, 2026-12-11): `tests/integration/myPathJourney/` (`npm run test:my-path-journey:emulator`, a step of firestore-certifications in CI), `docs/plans/2026-12-11-my-path-journey.md`.
+    - A class of nine made-up students does a week through the real callables, and the week is published to a Classroom stand-in. Further weeks, a winter break and the week's edges are covered. Earlier weeks are this week's records moved back whole; no clock fake.
+    - Findings F1-F12 are pinned as today's behaviour. F1-F3 were sent at once. Mutation: the F3 fix turns its pin red. Nothing under functions/ changed.
+20. **The journey's findings fixed, and the owner's three built** (the lead, 2026-12-11; the owner approved the functions edits). Every item has its own commit, its journey pin turned round, a unit test and a mutation check. The journey doc has the details.
+    - Pushed at 4d532cbed, gate 42/42:
+      - F11: a route step reads "question N".
+      - F12: a grade a teacher typed before the student was linked is kept.
+      - F6: a grade the teacher changed in Classroom shows as theirs.
+      - F9: a Sunday-start class's weeks are its own everywhere.
+      - The districtJobs pin gains the `classes` read; the jobs lane was told.
+    - Pushed at a20c46d6a, gate 42/42: **A (F5)**. A closed week is graded as of one moment, the first publish's, otherwise 07:00 Chicago on the first Monday after it. Later work is shown as "finished after this week was graded".
+    - At 13d79402a:
+      - **B (F7)**: My Path active time, behind `PATH_ACTIVE_TIME_SWITCHES.record`, which is off. There is no new callable and the manifest is identical. The bound is 15 minutes per answer, and never more than the real time since the last counted answer. A forging-browser test covers it.
+      - **C (F4)**: the TEKS dashboard shows the server's combined record (My Path, released tests, graded assignment evidence) beside the assignment evidence. It is read after the first load, and the rules are unchanged; a rules test proves the teacher's query is allowed. Export columns are appended and never replace one.
+    - Pushed at b0437d291, gate 45/45: B and C, with the spine at 0ec4ac542 merged first. Its F3 fix arrived, and the journey's F3 pins were turned round.
+    - The spine at af5c7881a (round 31) was merged, keeping the lead's F3 lines. The switch ledger boxes all 53 of this lane's hunks (decision 58): C is a. A is a where a student, a teacher or Classroom sees it and d for its plumbing. B's server side is b (the switch is off). B's browser side is c: it counts and sends, and the server ignores it with the switch off. `npm run ledger:switches` exits 0, and it and `check-text-pinned-tests` are in this lane's gate.
+    - F1, F2, F8 and F10 wait for the owner. F3 is fixed (the lead's, decision 59).
 
 ## Needs the lead
 

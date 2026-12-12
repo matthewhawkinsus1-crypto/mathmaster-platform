@@ -156,3 +156,30 @@ test('nothing in the script can write to the database, and it has no write mode'
   assert.doesNotMatch(source, /--execute|--apply/);
   assert.doesNotMatch(source, /scope\.stamp|\.stamp\(/);
 });
+
+test('what the script prints names no student number and no email, whatever the files hold (the audit\'s R11, the script\'s own header)', async () => {
+  const ids = ['7781001', '7781002', '7781003', 'made.up.teacher@example.test', 'other.teacher@example.test'];
+  const files = {
+    'algebra-roster.csv': [
+      'studentId,lastName,firstName,className,period,teacherEmail',
+      '7781001,Lovelace,Ada,Algebra I,3,made.up.teacher@example.test',
+      '7781001,Lovelace,Augusta,Algebra I,5,other.teacher@example.test',
+      'made.up.teacher@example.test,Ross,Ida,Algebra I,3,made.up.teacher@example.test',
+      '7781003,Noether,Emmy,Algebra I,3,7781002',
+      '7781002,Hopper,Grace,Algebra I,3,made.up.teacher@example.test',
+      '',
+    ].join('\n'),
+  };
+  const result = await runRosterFileReport({ files, profile: DISTRICT, today: TODAY });
+  const printed = [...result.read, ...(result.lines ?? [])].join('\n');
+  assert.match(printed, /Left out|another name/, 'the problems are told');
+  ids.forEach((id) => assert.ok(!printed.includes(id), `${id} is not printed`));
+  // And the OneRoster checks: a sourcedId used twice, and an enrollment pointing at a user the files do not hold.
+  const bundle = oneRosterBundle(northMiddleSchool());
+  const users = bundle['users.csv'].split('\n');
+  const duplicated = { ...bundle, 'users.csv': [...users.slice(0, 2), users[1], ...users.slice(2)].join('\n') };
+  const told = (await runRosterFileReport({ files: duplicated, profile: DISTRICT, today: TODAY })).read.join('\n');
+  assert.match(told, /is used by more than one record/);
+  const duplicatedId = users[1].split(',')[0];
+  assert.ok(duplicatedId && !told.includes(`"${duplicatedId}"`), 'the duplicated sourcedId is not printed');
+});

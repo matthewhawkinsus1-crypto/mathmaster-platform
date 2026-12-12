@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MathMaster",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Sends MathMaster grades to DeSoto TEAMS (by hand, or every 30 minutes), reads posted TEAMS attendance, and sends MathMaster's family messages through SchoolStatus, from your own signed-in tabs.",
   "permissions": [
     "scripting",
@@ -10,7 +10,7 @@
   ],
   "host_permissions": [
     "https://mathmaster-aleks.web.app/*",
-    "https://mathmasterlearning.com/*",
+    "https://app.mathmasterlearning.org/*",
     "https://desoto.teams.hosting/*",
     "https://secure.schoolstatus.com/*"
   ],

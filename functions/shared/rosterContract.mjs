@@ -203,7 +203,7 @@ export const buildRosterSnapshot = ({ source = {}, ...lists } = {}) => {
       const { sourcedId = '', record, dropped, notes = [] } = readRecord(name, raw);
       const where = { list: name, sourcedId, ...(isRecord(raw) && raw.row !== undefined ? { row: raw.row } : { index }) };
       if (dropped) { problems.push({ ...where, message: `Left out: ${dropped}.`, dropped: true }); return; }
-      if (seen.has(sourcedId)) { problems.push({ ...where, message: `Left out: the sourcedId "${sourcedId}" is used by more than one record of ${name}.`, dropped: true }); return; }
+      if (seen.has(sourcedId)) { problems.push({ ...where, message: `Left out: this record's sourcedId is used by more than one record of ${name}.`, dropped: true }); return; }
       seen.add(sourcedId);
       placeOf.set(record, where);
       notes.forEach((note) => problems.push({ ...where, message: `${note[0].toUpperCase()}${note.slice(1)}.`, dropped: false }));
@@ -222,7 +222,7 @@ export const buildRosterSnapshot = ({ source = {}, ...lists } = {}) => {
     for (const record of built[name]) {
       for (const [field, spec] of pointers) {
         (spec.kind === 'ref' ? [record[field]] : record[field]).filter(Boolean).filter((id) => !idsOf[spec.target].has(id))
-          .forEach((id) => problems.push({ ...placeOf.get(record), message: `${field} "${id}" is not in the roster's ${spec.target}.`, dropped: false }));
+          .forEach(() => problems.push({ ...placeOf.get(record), message: `${field} names an id that is not in the roster's ${spec.target}.`, dropped: false }));
       }
     }
   }

@@ -21,7 +21,7 @@
  * The operator's steps, in order: docs/commercial/data-export-and-deletion.md
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DistrictPurgeRefused, purgeDistrictData } from './lib/districtPurge.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -32,7 +32,7 @@ const execute = args.flags.has('--execute');
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
 keepOutputPrivate();
-if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out: the purge is of ONE district.');
 if (!args.values['--export']) problems.push('--export <export-directory> is needed: nothing is deleted that was not exported first.');
 if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
