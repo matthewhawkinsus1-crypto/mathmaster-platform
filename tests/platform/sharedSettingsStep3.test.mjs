@@ -27,7 +27,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsDeclarationAsWritten, withoutDistrictRequest } from './helpers/functionsBackendSource.mjs';
@@ -209,6 +209,9 @@ const runReference = async (reference, db) => {
   return { answer: typeof answer === 'string' ? answer : { exists: answer.exists, data: answer.data() }, args };
 };
 
+// The made-up districts a record names: with the request's district from the record on, a trigger runs only
+// for a district the server knows (withRecordDistrict refuses any other).
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const inDistrict = (district, run) => withRecordDistrict('settingsStep3Test', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
 const signedInTo = (district, run) => withCallerDistrict('settingsStep3Test', run)({ auth: { uid: 'u', token: { [DISTRICT_FIELD]: district } } });
 
@@ -479,7 +482,8 @@ test('loaded through its server loader, a store reads a district\'s own copy whe
       import { createRequire } from 'node:module';
       const require = createRequire(${JSON.stringify(path.join(root, loaderFile))});
       const loaded = await require(${JSON.stringify(path.join(root, loaderFile))}).${loader}();
-      const { standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
+      const { standInDistrictProfilesForTest, standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
+      standInDistrictProfilesForTest({ 'district-a': { name: 'District district-a', shortName: 'district-a', state: 'TX' } });
       const { withRecordDistrict } = require(${JSON.stringify(path.join(root, 'functions/lib/districtRequest.js'))});
       const { sharedSettingsDocs } = await import(${JSON.stringify(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'))});
       standInDistrictTenancyForTest({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true });

@@ -1,0 +1,4 @@
+[
+{"key":"4e7fc00bef707d44","at":"+112,6","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamp for the four browser-created walked collections is deployed (its triggers await the owner); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+{"key":"f247269019a8016c","at":"+154,4","box":"b","what":"jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"}
+]
