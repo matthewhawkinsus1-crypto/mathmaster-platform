@@ -59,7 +59,20 @@ Two more students cover the weeks after:
   - the browser harness: the note, the record-only student and the record lines, with nothing scrolling sideways at either width.
 - Mutation: with the record builder emptied, the suite and the unit test turn red.
 
-**F1. A student who never opens My Path gets no Classroom grade; one who opens it and does nothing gets 0.**
+**F1. FIXED (decision 65; the owner, 2026-12-12: "a student who never opened My Path counts as 0 sessions"): a student who never opened My Path got no Classroom grade; one who opened it and did nothing got 0.**
+- *Now:* a rostered student with no frozen goal for a closed week is graded zero sessions done against the class's goal for that week. That is 0, the same number a student who opened it and did nothing gets.
+  - The goal that applies is the class's goal as it stood when that week opened (`classGoalForWeek`, `functions/shared/weeklyPathClassGoal.mjs`; see F2). It is shaped as a frozen goal with no sessions (`classWeekGoal`), and is due when the class's week was (`weeklyDueAtFor`).
+  - A class with no goal that week: no grade, as before.
+  - A student marked absent: left for the teacher, as before.
+  - A student who joined that week: not graded (F2).
+  - A grade the teacher typed in Classroom first is kept (F12).
+  - A 0 of ours written but not returned (returnPending) is ours: the next run finishes the return and writes nothing again.
+- A class where nobody opened My Path still gets its post, naming the class's goal.
+- The teacher's table shows a not-yet-opened student on the week's goal, never the live setting (`teacherWeekGoals`).
+- The student's history shows a closed week they never opened as graded only when Classroom was sent a grade for it. A week nothing was sent for is shown as before, never given a 0 after the fact.
+- Classroom grades change only where weekly Path to Classroom is on for a class.
+- Held by `weeklyPathSync.test.mjs`, `weeklyPathClassGoal.test.mjs`, `weeklyPathHistory.test.mjs` and `weeklyPathGradebook.test.mjs`, and by the suite (`classWeek`: published 0 against the class's 3; a re-run counts it already published). Mutation: dropping the class goal in the publisher turns the suite red.
+- *Before:*
 - *Measured:* never-opened → `no_weekly_goal_for_this_student`, nothing written. opened-only → 0 published.
 - In the teacher's table the never-opened student has no goal; in their history the grade is null.
 - A blank is not averaged in Classroom, so the student who did least shows the best average, and a pilot's non-users drop out of every Classroom number.
@@ -90,7 +103,19 @@ Two more students cover the weeks after:
     - a repeated submission adds nothing.
 - Mutation: with the bound removed, the suite and the unit test turn red.
 
-**F2. One class and one week can have two goals; nothing prorates a mid-week join.**
+**F2. FIXED (decision 65; the owner, 2026-12-12: "goal changes and new joiners count from the next week"): one class and one week could have two goals, and nothing handled a mid-week join.**
+- *Goal changes:* a week is frozen, published and shown on the class's goal as it stood when the week opened.
+  - The new server function `recordWeeklyPathClassWeekGoals` fires only on writes to settings/weeklyPathGoals. On the first change to a class's goal within the class's current week, it keeps the goal from before the change in `weeklyPathClassWeekGoals/{class}__{week}`: one write per class changed.
+  - `classGoalForWeek` reads it: record(W), else the before-config of the earliest record after W, else the current goal.
+  - The freeze (`loadWeeklyFreezeInputs`) uses it, so a student who opens My Path after a mid-week change is frozen on the week's goal.
+- *Joiners:* the server stamps `classJoinedAt` on the roster row when it places a new account in a class (createStudentAccount) or moves a student (setStudentClass).
+  - The firestore.rules change (in the draft too) keeps the field server-only.
+  - A student who joined during a week (after its first midnight where the class is) is not graded for it. No grade is sent ("student_joined_this_class_during_this_week").
+  - The history says "You joined this class during this week, so this week is not graded." That week is neither a hit nor a miss.
+  - The teacher's table says "Joined this class this week: not graded until next week." The owner approved both sentences on 2026-12-12.
+  - A row without `classJoinedAt` (every row before this) counts as joined before any week.
+- Held by `classJoinedAt.test.mjs`, `classJoinedAtRules.test.mjs`, `weeklyPathClassGoal.test.mjs`, `weeklyPathSync.test.mjs`, `weeklyPathHistory.test.mjs`, `myMathPathProgress.test.mjs` and `weeklyPathGoal.test.mjs`, and by the suite (`classWeek`: the 3 to 4 change keeps the week on 3; the joiner is frozen at 3 and not graded). Mutation: freezing on the live goal turns the suite red.
+- *Before:*
 - *Measured:* the teacher raised the goal from 3 to 4 on Wednesday. The students who had already opened My Path keep 3. The joiner, who opened it after the change, is frozen at 4.
 - The same single completed session is graded 46.67 for the earlier students and 40.00 for the joiner. Published: 23.34 vs 20 points of 50.
 - *Where:* the count is read at each student's own freeze (`functions/lib/weeklyPathFreezeInputs.js:46-62`), and an earlier snapshot is kept (`functions/mathPathFunctions.js:1339-1340`).
