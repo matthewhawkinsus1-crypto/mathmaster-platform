@@ -616,6 +616,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
 const NOT_WIRED = Object.freeze({
   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
+  'functions/lib/pilotSnapshotStore.js': 'Writes only under a district\'s own record (districts/{id}/pilots/...), which is reached by its path and never stamped (the tenancy inventory\'s districtRecord scope); loaded by nothing.',
   'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
   'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
 });

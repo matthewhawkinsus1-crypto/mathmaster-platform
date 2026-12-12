@@ -382,6 +382,11 @@ export const ISOLATION_SEEDS = Object.freeze({
   districts: generic(SERVER_ONLY),
   'districts/settings': generic(SERVER_ONLY),
   'districts/status': generic(SERVER_ONLY),
+  // The pilot results report's records (functions/lib/pilotSnapshotStore.js): server only, under the district's record.
+  'districts/pilots': generic(SERVER_ONLY),
+  // Three levels down: the pilot they sit under is named, as a record seed's parent is.
+  'districts/pilots/weeks': Object.freeze({ ...generic(SERVER_ONLY), parent: 'districts/record-a/pilots/record-a' }),
+  'districts/pilots/keys': Object.freeze({ ...generic(SERVER_ONLY), parent: 'districts/record-a/pilots/record-a' }),
 
   // ---- the rest: server only, or no match at all ----
   activePathLocks: generic(SERVER_ONLY),
