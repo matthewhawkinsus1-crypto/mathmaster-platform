@@ -449,7 +449,7 @@ test('a stored week holds counts only: no student\'s id, list or number is in it
   const numbersOnly = (value, where) => {
     if (Array.isArray(value)) return value.forEach((item, index) => numbersOnly(item, `${where}[${index}]`));
     if (value && typeof value === 'object') return Object.entries(value).forEach(([key, item]) => numbersOnly(item, `${where}.${key}`));
-    assert.ok(typeof value === 'number' || typeof value === 'boolean' || ['a', 'b', 'x', WEEKS[0]].includes(value), `${where} holds ${value}`);
+    assert.ok(typeof value === 'number' || typeof value === 'boolean' || ['a', 'b', 'x', WEEKS[0], FEWER_THAN_TEN].includes(value), `${where} holds ${value}`);
     return undefined;
   };
   numbersOnly(snapshot, 'week');
@@ -594,7 +594,7 @@ test('a student who moves into a class that prints is no pilot leaver, and a sto
   assert.equal(second.classes['class-a'].prints, false, 'class-a dropped to 9 and stopped');
   assert.equal(second.pilot.left, 0, 'nobody is on no roster of the pilot');
   assert.equal(second.pilot.joined, 0);
-  assert.equal(second.pilot.studentsInSmallClassesNotIncluded, 9, 'the stopped class\'s nine');
+  assert.equal(second.pilot.studentsInSmallClassesNotIncluded, FEWER_THAN_TEN, 'the stopped class\'s nine, stored as they print');
   // A student who really leaves every roster is a pilot leaver.
   const { snapshots: gone } = buildWeekSnapshots(WEEKS.slice(0, 2), (week) => ({
     ...weekly(week),
@@ -770,4 +770,26 @@ test('a student who moves into a small class and then leaves the district is a p
   // Coming back after moving away and back again is not joining the pilot anew.
   const { snapshots: back } = run([memberships, rosterIn[1], memberships, memberships]);
   assert.deepEqual(WEEKS.map((week) => back[week].pilot.joined), [12, 0, 0, 0]);
+});
+
+test('a stored pilot week keeps the students in small classes as the count prints, never exact: a class of 4, a stopped class of 13 (audit, fifth pass, F4)', () => {
+  const big = makeClass('class-big', 12);
+  const small = makeClass('class-small', 4);
+  const { classes, memberships } = merge(big, small);
+  const quiet = (ids) => Object.fromEntries(ids.map((id) => [id, { activeWeeks: [], grading: {} }]));
+  const { snapshots } = buildWeekSnapshots(WEEKS.slice(0, 2), () => ({ classes, memberships, students: quiet(memberships.map((m) => m.studentId)) }));
+  WEEKS.slice(0, 2).forEach((week) => assert.equal(snapshots[week].pilot.studentsInSmallClassesNotIncluded, FEWER_THAN_TEN, week));
+  // A class that printed with 10, dropped to 9 and stopped, then grew to 13: its 13 are stored rounded, as they print.
+  const was = makeClass('class-was', 13);
+  const all = merge(big, was);
+  const sizes = [10, 9, 13];
+  const { snapshots: stopped } = buildWeekSnapshots(WEEKS.slice(0, 3), (week) => ({
+    classes: all.classes,
+    memberships: [...big.memberships, ...was.memberships.slice(0, sizes[WEEKS.indexOf(week)])],
+    students: quiet(all.memberships.map((m) => m.studentId)),
+  }));
+  assert.equal(stopped[WEEKS[2]].classes['class-was'].prints, false, 'the class stopped');
+  assert.deepEqual(WEEKS.slice(0, 3).map((week) => stopped[week].pilot.studentsInSmallClassesNotIncluded), [FEWER_THAN_TEN, FEWER_THAN_TEN, 15]);
+  const report = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, classes: all.classes, weekSnapshots: stopped });
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 15, 'printed as stored');
 });

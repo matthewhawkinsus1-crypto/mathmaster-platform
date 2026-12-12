@@ -262,6 +262,9 @@ const median = (values) => {
 
 export const WEEK_SNAPSHOT_SCHEMA = 3;
 
+/** A count OF students: under 10, "fewer than 10"; otherwise rounded to 5 (decision D9). */
+const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToFive(count));
+
 const byId = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
 const sortedUnique = (values) => [...new Set(values.map(text).filter(Boolean))].sort(byId);
 
@@ -335,6 +338,8 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const inPilotSet = new Set(inPilot);
   const leftOut = sortedUnique(classIds.filter((classId) => !included.includes(classId)).flatMap((classId) => [...membersOf.get(classId)]))
     .filter((id) => !inPilotSet.has(id));
+  // The students in small classes not included are stored as they print, never exact (audit, fifth pass, F4): one
+  // small class would otherwise store its exact size every week, and keep it after a student's deletion.
   // A pilot leaver is a student EVER in the pilot's figures (in a class that printed, any week since they last came
   // onto a roster of the pilot) who is now on no roster of it (audit, fifth pass, F1; the lead's decision). So a student
   // who moves into a small class and then leaves the district is counted, once, the week they leave. A student only
@@ -345,7 +350,7 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
     schemaVersion: WEEK_SNAPSHOT_SCHEMA,
     week,
     classes: classCounts,
-    pilot: { ...countsOf(inPilot, everIn, pilotDue, onAnyRoster), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
+    pilot: { ...countsOf(inPilot, everIn, pilotDue, onAnyRoster), classesIncluded: included, studentsInSmallClassesNotIncluded: studentCount(leftOut.length) },
   };
   // The rolling record: each class's students now, with the week each has been in it since.
   const members = {
@@ -379,8 +384,6 @@ export const buildWeekSnapshots = (weeks, weekly) => {
 
 // --- The report ------------------------------------------------------------------------------
 
-/** A count OF students: under 10, "fewer than 10"; otherwise rounded to 5 (decision D9). */
-const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToFive(count));
 
 const share = (numerator, denominator) => {
   const below = roundToFive(denominator);
@@ -470,7 +473,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], weekSnapshots = {},
   const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
     if (field === 'classesCount') return [field, included.length];
     if (field === 'teachersCount') return [field, teachers.size];
-    if (field === 'studentsInSmallClassesNotIncluded') return [field, studentCount(Number(latest.studentsInSmallClassesNotIncluded) || 0)];
+    if (field === 'studentsInSmallClassesNotIncluded') return [field, latest.studentsInSmallClassesNotIncluded === FEWER_THAN_TEN ? FEWER_THAN_TEN : studentCount(Number(latest.studentsInSmallClassesNotIncluded) || 0)];
     return [field, pilotNumbers[field]];
   }));
 

@@ -295,6 +295,7 @@ The printing rule held, and all 16 of the audit's mutations were caught. Three f
 
 - **"Not shown" is the one word for a figure not printed (F2).** Shares too: in a printed week every share has 10 or more students behind it, so "too few to show" could only ever mark a week not shown. A count of students under 10 still prints "fewer than 10" (D9).
 - **A pilot leaver is a student ever in the pilot's figures who is now on no roster of it (F1, the lead's decision).** Before, a student who moved into a small class and then left the district was never counted. The rolling record now also carries `everIncluded`: the students on a roster now who have been in a printed class since they last came onto a roster of the pilot. Such a student is counted once, the week they leave every roster. A student only ever in small classes was never in the pilot's figures and is not a pilot leaver. Forgetting a student removes their id from this list too.
+- **The students in small classes not included are stored as they print (F4, rest).** A stored pilot week kept their exact number: one small class was its exact size every week, kept after a deletion. It is now stored through the same rule that prints it: "fewer than 10" under 10, otherwise rounded to the nearest 5.
 
 ## Decisions
 

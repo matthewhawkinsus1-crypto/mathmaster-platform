@@ -14,6 +14,8 @@
  * No list of students, no number for a student: a week holds no student data.
  * A class-week that does not print (fewer than 10, or stopped) stores
  * { prints: false } and no count (audit, fourth pass, F4).
+ * The students in small classes not included are stored as they print
+ * ("fewer than 10", or rounded to 5), never exact (fifth pass, F4).
  *
  * The ONE place a student's id lives is the rolling record, replaced each
  * week with each class's students and the week each has been in it since, and
