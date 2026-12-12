@@ -1,0 +1,10 @@
+{
+  "emulators": {
+    "firestore": { "port": 18401, "websocketPort": 19461 },
+    "auth": { "port": 19401 },
+    "hub": { "port": 14611 },
+    "logging": { "port": 14711 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}
