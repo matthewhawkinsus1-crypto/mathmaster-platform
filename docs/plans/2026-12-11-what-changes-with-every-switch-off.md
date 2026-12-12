@@ -236,6 +236,7 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/lib/classroomCheckpointScan.js` |  |  |  | 2 |  |
 | `functions/lib/classroomPushQueue.js` |  |  |  | 5 |  |
 | `functions/lib/creationStamp.js` |  | 1 |  |  |  |
+| `functions/lib/disciplineFormBatch.js` |  | 2 |  |  |  |
 | `functions/lib/districtRequest.js` |  | 4 | 6 |  |  |
 | `functions/lib/dryRunWrites.js` |  |  |  | 1 |  |
 | `functions/lib/studentDeletionBatch.js` |  |  |  | 1 |  |

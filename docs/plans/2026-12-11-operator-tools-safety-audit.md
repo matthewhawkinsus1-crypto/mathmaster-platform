@@ -8,6 +8,8 @@
 
 No tool was run against a real project. The guard is now a standing test (see "The standing test").
 
+**Scope (the lead, 2026-12-12):** the tools defend against (i) an accident, a new or changed script that opens the live project without the opener's checks, and (ii) a checkout that is not what was reviewed and deployed. They do not defend against an operator who deliberately evades them: that person can run their own script.
+
 ## Which tools
 
 They are listed from the diff against `origin/main`, not from the request: every script added under `scripts/` that loads the Firebase Admin SDK, itself or through `scripts/lib/districtDataCli.mjs`.

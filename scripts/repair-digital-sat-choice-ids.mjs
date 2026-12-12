@@ -17,6 +17,7 @@
 // from family to family, and nothing in the payload marks it.
 //
 //   node scripts/repair-digital-sat-choice-ids.mjs [--check]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';

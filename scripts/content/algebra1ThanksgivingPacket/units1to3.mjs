@@ -5,6 +5,7 @@
  * Each unit goes from the building block to grade level. New numbers and new
  * situations throughout: no item here is an item of a taught lesson.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { sortBoard } from '../lib/lessonKit.mjs';
 import { WINDOW, board, item, meaning, teks, unit } from './shared.mjs';
 

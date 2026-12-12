@@ -3,6 +3,7 @@
 // generation yield, duplicate options, and that the expected choice actually
 // carries the family's answer variable. Every one of these caught a real defect
 // during the certification sweep, including two I introduced while repairing.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

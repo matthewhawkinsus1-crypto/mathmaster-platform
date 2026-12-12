@@ -5,6 +5,7 @@
 // deliberately secured are Path-eligible, while an unsupported rich mode still
 // fails closed instead of degrading to a generic answer box.
 
+import './lib/operatorLoadGuard.mjs';
 import {
   PATH_TOOL_IDS,
   getPathToolContract,

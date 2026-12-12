@@ -60,6 +60,7 @@
  * (AGENTS.md). Nothing here ever deploys unless --execute is given.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

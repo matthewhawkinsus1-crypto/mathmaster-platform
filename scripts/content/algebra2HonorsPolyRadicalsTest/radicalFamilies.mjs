@@ -8,6 +8,7 @@
  * value, nothing still to simplify); solution sets as sets. The platform test
  * checks each key against its prompt with the platform's own value comparison.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import {
   family, fractionKey, fractionPlain, gcd, num, numberField, power, range, setField, setKey, setPlain,
   simplestField, terms, version as baseVersion,

@@ -7,6 +7,7 @@
 //
 // Read-only. Pass --strict to exit 1 when any red-flag category is present.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 

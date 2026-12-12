@@ -18,6 +18,7 @@
  *           not be determined. Both are STOP, and for the same reason: nothing
  *           here may guess that an index is ready.
  */
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 

@@ -23,6 +23,7 @@
  * Exit 1 when a cut or a scan the wrapper disturbs is found. Not part of the
  * test suite: it runs about a thousand files under a patched String.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';

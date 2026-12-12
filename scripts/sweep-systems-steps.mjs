@@ -10,6 +10,7 @@
  * Read only. Exit code 1 on any finding. The pull-request suite runs a fixed
  * slice of it (tests/platform/systemsStepSweep.test.mjs).
  */
+import './lib/operatorLoadGuard.mjs';
 import { runSystemsStepSweep } from './lib/systemsStepSweep.mjs';
 
 const args = process.argv.slice(2);

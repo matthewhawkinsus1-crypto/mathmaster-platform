@@ -1,3 +1,4 @@
+import './lib/operatorLoadGuard.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 

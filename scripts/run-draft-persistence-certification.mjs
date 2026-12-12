@@ -11,6 +11,7 @@
  * depended on a browser nobody had is exactly the failure mode this suite
  * exists to prevent, so a skip has to look like a skip.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawn } from 'node:child_process';
 import { GATES, startGateServer } from './lib/gateServer.mjs';
 
