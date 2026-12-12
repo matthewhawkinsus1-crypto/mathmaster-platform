@@ -29,3 +29,11 @@ The owner's words, as relayed by the lead: "(1) a student who never opened My Pa
 - The account merge's way back. It puts the retired account back in its class with setStudentClass, which now stamps `classJoinedAt`. The merge snapshot now keeps the retired account's `classJoinedAt`, and a last undo step sets it back, or deletes it where it was absent, so the restored account is not read as a joiner. The undo steps are stored with each merge record and read only in the console.
   - Tests: `studentAccountMerge.test.mjs`, the account-merge emulator journey `combineStudentAccounts.test.mjs` (red without the step).
 - The pure helpers (`weeklyPathClassGoal.mjs`, `weekOpensAt`, `weeklyDueAtFor`, held equal to the browser's `dueAtFor`), the loaders and the parameters that carry them.
+
+## My Math Path: a failing week freeze is not asked for again on every render (the lead's report from the rehearsal lane, 2026-12-12)
+
+7 hunks against `main`, all (d).
+
+- When `resolveWeeklyPathGoalSnapshot` failed, every render that rebuilt the proposed week called it again: 22 calls in 6 seconds against 1 when it answers. The freeze now goes through `weeklyFreezeAttempts.js`: one try per student and week, shared by every render, and after a failure not tried again for a minute.
+  - Tests: `weeklyFreezeAttempts.test.mjs` (mutation-checked), and the browser runner `tests/browser/myPathFreezeFailure.mjs`, which is red on the old effect.
+- What a student could notice: nothing when the freeze answers. When it fails, the page shows the same unfrozen week as before, and the console logs the failure once instead of on every render. After a brief outage, the week freezes, and its swaps appear, at the first render a minute after the failure rather than at the next render.
