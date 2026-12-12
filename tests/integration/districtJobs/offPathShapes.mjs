@@ -398,6 +398,10 @@ export const OFF_PATH = Object.freeze({
       queries: [
         "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
         "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+        "getAll classes x1",
+        "getAll classes x1",
+        "getAll settings x1",
+        "getAll settings x1",
         "getAll weeklyPathClassroomConfig x1",
         "getAll weeklyPathClassroomConfig x1",
         "getAll weeklyPathClassroomSyncs x1",
@@ -431,6 +435,10 @@ export const OFF_PATH = Object.freeze({
       queries: [
         "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
         "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+        "getAll classes x1",
+        "getAll classes x1",
+        "getAll settings x1",
+        "getAll settings x1",
         "getAll weeklyPathClassroomConfig x1",
         "getAll weeklyPathClassroomConfig x1",
         "getAll weeklyPathClassroomSyncs x1",
