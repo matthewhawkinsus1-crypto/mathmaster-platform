@@ -3,14 +3,22 @@
 //
 // This file defines NO rule of its own. What a student's records are, what is
 // deleted, scrubbed or kept, and in what order, is the rule's: the batch
-// deletion `eraseStudents({ db, auth, studentIds, deleteKeptRecords, dryRun,
-// onStudentDone })` (the audit lane's library; the permanentlyDeleteStudent
-// callable is a thin caller of the same). Its contract, as the lead set it:
-//   - db and auth are handed in (here: the one opener's);
-//   - dryRun counts per collection and writes nothing;
+// deletion `permanentlyDeleteStudents({ db, auth, actor, studentIds,
+// deleteKeptRecords, dryRun, onStudentDone })` in
+// functions/lib/studentDeletionBatch.js (the rostering lane's; the
+// permanentlyDeleteStudent callable is a thin caller of the same). Its
+// contract, as that lane fixed it on 2026-12-12:
+//   - db and auth are handed in (here: the one opener's); `actor` { uid, email }
+//     is recorded in each student's audit entry;
+//   - dryRun writes nothing and deletes no account: counts per student, totals;
 //   - onStudentDone(studentId, { receipt, counts }) fires only after that
-//     student's identity records are gone and the audit entry is written, so a
-//     student the journal names is finished and is never run again;
+//     student's audit entry is written and identity records (the roster row
+//     last) are gone, so a student the journal names is finished;
+//   - one student's failure does not stop the others: it comes back on that
+//     student's result, status "failed"; only a failure in the shared phase
+//     stops the batch, every student not done then "failed"; a student already
+//     gone comes back "notFound"; every stage is safe to run again;
+//   - it rejects only on bad input, before anything is written;
 //   - the sign-in accounts are deleted by the rule, not separately;
 //   - kept records (contact logs, family messages, conduct, merges, audit
 //     entries) are kept unless deleteKeptRecords.
@@ -37,12 +45,15 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+
 export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
 export const STUDENT_PURGE_DRY_RUN_FILE = 'student-purge-dry-run.json';
 export const STUDENT_PURGE_JOURNAL_FILE = 'student-purge-journal.json';
 export const STUDENT_PURGE_RECEIPT_FILE = 'student-purge-receipt.json';
 export const STUDENT_PURGE_PLAN_KIND = 'mathmaster-student-purge-plan';
 export const ROSTER_COLLECTION = 'grades';
+export const DISTRICT_RECORDS = 'districts';
 export const MANAGED_EXPORT_NOTE = 'Typed by the operator. This tool cannot check Google\'s managed export: that the export exists and restores was checked by hand (the restore test into a scratch project).';
 
 /** A refusal before anything was deleted. `reasons` is every reason found. */
@@ -96,6 +107,24 @@ export const studentsInScope = async ({ db, district, assumeCurrent = false, cla
   return { students, leftOut };
 };
 
+/**
+ * The named district, checked (the lead, 2026-12-12): it must be in the program's own list; if its record exists,
+ * the record must say "active". In the owner's order the purge comes BEFORE the record is written, so with no record
+ * this says so ('none') and goes on. Returns 'active' or 'none'; refuses otherwise.
+ */
+export const districtCheck = async ({ db, district }) => {
+  try {
+    resolveDistrictProfile({ districtId: district });
+  } catch {
+    throw new StudentPurgeRefused([`--district ${district} is not a district in the program's own list. Nothing was planned or deleted.`]);
+  }
+  const record = await db.collection(DISTRICT_RECORDS).doc(district).get();
+  if (!record.exists) return 'none';
+  const status = record.data()?.status;
+  if (status !== 'active') throw new StudentPurgeRefused([`The record of ${district} says "${status}", not "active". A district that is ending is deleted by its own purge (scripts/purge-district-data.mjs). Nothing was planned or deleted.`]);
+  return 'active';
+};
+
 /** Counts only, for the screen: never a student's id or name. */
 export const planCounts = (students) => ({ students: students.length, classes: new Set(students.map((row) => row.classId)).size });
 
@@ -138,19 +167,22 @@ export const reviewedPlan = (outDir, plan) => {
  * The purge, planned (execute false) or carried out. Returns { outcome, counts, ... } and throws
  * StudentPurgeRefused, having deleted nothing, on any refusal.
  *
- * `eraseStudents` is the rule's batch function; `runInDistrict(district, work)` runs work inside the request
- * wrapper's helper for that district. Both are handed in.
+ * `permanentlyDeleteStudents` is the rule's batch function; `runInDistrict(district, work)` runs work inside the
+ * request wrapper's helper for that district; `actor` { uid, email } goes into each audit entry. All handed in.
  */
 export const runStudentPurge = async ({
-  db, auth, eraseStudents, runInDistrict, project, district, assumeCurrent = false, classId = null, studentIds = null,
+  db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
   keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(),
 }) => {
-  if (typeof eraseStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (eraseStudents) is not in this checkout. Nothing was planned or deleted.']);
+  if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
+  if (!actor?.uid || !actor?.email) throw new StudentPurgeRefused(['No actor { uid, email } for the audit entries. Nothing was planned or deleted.']);
   if (!outDir) throw new StudentPurgeRefused(['--out <new-directory> is needed: the plan, and later the journal and the receipt, are written there.']);
+  const districtRecord = await districtCheck({ db, district });
   const scope = { classId, studentIdsFromFile: studentIds !== null };
   const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds });
+  const deleteStudents = (ids, options) => runInDistrict(district, () => permanentlyDeleteStudents({ db, auth, actor, studentIds: ids, deleteKeptRecords: Boolean(deleteKeptRecords), ...options }));
 
   if (!execute) {
     // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
@@ -159,11 +191,10 @@ export const runStudentPurge = async ({
     const sha = planSha256(planned);
     fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
-    const dryRun = await runInDistrict(district, () => eraseStudents({
-      db, auth, studentIds: current.students.map((row) => row.studentId), deleteKeptRecords: Boolean(deleteKeptRecords), dryRun: true,
-    }));
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, counts: dryRun?.counts ?? dryRun ?? {} }, null, 2)}\n`);
-    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, dryRun: dryRun?.counts ?? dryRun ?? {} };
+    const dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
+    const totals = dryRun?.totals ?? {};
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals }, null, 2)}\n`);
+    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -216,21 +247,34 @@ export const runStudentPurge = async ({
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     writeNew(receiptFile, `${JSON.stringify({ ...base, status: 'pending', startedAt: journal.startedAt }, null, 2)}\n`);
   }
-  const totals = {};
-  const onStudentDone = (studentId, { receipt, counts = {} } = {}) => {
+  const onStudentDone = (studentId, { receipt } = {}) => {
     journal.finished[studentId] = { receipt, finishedAt: now().toISOString() };
-    Object.entries(counts).forEach(([name, value]) => { totals[name] = (totals[name] ?? 0) + Number(value || 0); });
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   };
+  let answer;
   try {
-    await runInDistrict(district, () => eraseStudents({ db, auth, studentIds: expected, deleteKeptRecords: Boolean(deleteKeptRecords), dryRun: false, onStudentDone }));
+    answer = await deleteStudents(expected, { dryRun: false, onStudentDone });
   } catch (error) {
+    // Only bad input is thrown, before anything is written.
     replace(receiptFile, `${JSON.stringify({ ...base, status: 'failed', startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: Object.keys(journal.finished).length, failure: String(error?.message ?? error).slice(0, 300) }, null, 2)}\n`);
     throw error;
   }
+  // A student already gone (deleted some other way meanwhile) is recorded so a resume does not send it again.
+  const results = Array.isArray(answer?.results) ? answer.results : [];
+  for (const result of results.filter((entry) => entry?.status === 'notFound')) {
+    journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
+  }
+  replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+  const failed = results.filter((entry) => entry?.status === 'failed');
+  // Why each failed, by code only (a message may name a student).
+  const failures = {};
+  failed.forEach((entry) => { const code = String(entry.error?.code ?? 'unknown'); failures[code] = (failures[code] ?? 0) + 1; });
   const done = Object.keys(journal.finished).length;
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
-  replace(receiptFile, `${JSON.stringify({ ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done, counts: totals }, null, 2)}\n`);
+  replace(receiptFile, `${JSON.stringify({
+    ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
+    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, totals: answer?.totals ?? {},
+  }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
-  return { outcome, finishedStudents: done, planned: plannedIds.length, counts: totals };
+  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals: answer?.totals ?? {} };
 };
