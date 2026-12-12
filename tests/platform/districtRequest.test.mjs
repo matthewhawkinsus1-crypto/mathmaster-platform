@@ -310,10 +310,15 @@ test('withRecordDistrict, switch on: a grade or an assignment is decided by what
     for (const [data, anchor] of [[{ classId: 'c-gone' }, 'classes/c-gone'], [{ classId: 'c-none' }, 'classes/c-none'], [{}, null]]) {
       // eslint-disable-next-line no-await-in-loop
       logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s2', data)), undefined));
-      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class, no teacher'}); the trigger did not run.`, anchor]]);
+      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
     }
-    // No class: the teacher of record's staff record.
-    assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), 'district-a');
+    // No class is no anchor, whoever its teacher of record: never that teacher's staff record (the
+    // single-class guard: a grade's classes are asked of rosterMembership, as a list).
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+    assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+    // An assignment with no owner: no anchor either.
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a0', {})), undefined));
+    assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no owner); the trigger did not run.", null]]);
     // An assignment: its owner's staff record.
     assert.equal(await trigger(event('assignments/a1', { ownerEmail: 't@example.test' })), 'district-a');
     logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a1', { teacherEmail: 't@example.test', [DISTRICT_FIELD]: 'district-b' })), undefined));

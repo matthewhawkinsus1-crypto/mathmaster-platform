@@ -307,13 +307,17 @@ const districtOn = (snapshot) => {
  * assignment's own `district` until the rules' switch is on. With
  * requestDistrictFromAccount on, these two are decided by a record only the
  * server writes:
- *   grades/{studentId}         classes/{classId}, else the teacher of record's
- *                              staff record (teacherDirectory/{assignedTeacherEmail})
+ *   grades/{studentId}         its classes (classes/{classId}), asked of
+ *                              shared/rosterMembership.mjs as a list; every one
+ *                              must give the same district. A grade in no class
+ *                              has no anchor and is refused (there is no
+ *                              fallback to its teacher: the single-class guard
+ *                              lets no new file name that field).
  *   assignments/{assignmentId} the owner's staff record (teacherDirectory/{ownerEmail
  *                              or teacherEmail})
  * The record's own value must agree with it; with none, it takes it. A missing
  * anchor (no such record, or one with no district) refuses: it never falls
- * back to the record's own value. One read per trigger at most: an answer is
+ * back to the record's own value. One read per anchor at most: an answer is
  * kept a minute per instance, so a class or a teacher moved to another
  * district is seen within that minute (a class's district does not move in
  * normal use).
@@ -340,16 +344,35 @@ const staffRecordPath = (email) => {
   const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
   return clean ? `teacherDirectory/${clean}` : null;
 };
-/** The anchor of a grade or an assignment (its path), or undefined for any other record. */
-function anchorOf(where, data) {
+let rosterMembership = null;
+/**
+ * The anchors of a grade or an assignment (their paths, possibly none), or undefined for any other
+ * record. A grade's are its classes, asked as a list (today at most one).
+ */
+async function anchorsOf(where, data) {
   const segments = String(where || "").split("/");
   if (segments.length !== 2) return undefined;
   if (segments[0] === "grades") {
-    const classId = typeof data?.classId === "string" ? data.classId.trim() : "";
-    return classId ? `classes/${classId}` : staffRecordPath(data?.assignedTeacherEmail);
+    if (!rosterMembership) rosterMembership = await import("../shared/rosterMembership.mjs");
+    return rosterMembership.classIdsOfStudent(data).map((classId) => `classes/${classId}`);
   }
-  if (segments[0] === "assignments") return staffRecordPath(data?.ownerEmail ?? data?.teacherEmail);
+  if (segments[0] === "assignments") {
+    const staff = staffRecordPath(data?.ownerEmail ?? data?.teacherEmail);
+    return staff ? [staff] : [];
+  }
   return undefined;
+}
+/** The one district every anchor gives, or null when there is none, one is missing, or they disagree. */
+async function anchorsDistrict(anchors) {
+  if (anchors.length === 0) return null;
+  const districts = new Set();
+  for (const anchor of anchors) {
+    // eslint-disable-next-line no-await-in-loop -- today at most one; a cached read each
+    const district = await anchorDistrict(anchor);
+    if (!district) return null;
+    districts.add(district);
+  }
+  return districts.size === 1 ? [...districts][0] : null;
 }
 
 /*
@@ -417,11 +440,13 @@ function withRecordDistrict(name, handler) {
       }
     }
     if (loaded.districtTenancy().requestDistrictFromAccount) {
-      const anchor = anchorOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
-      if (anchor !== undefined) {
-        const anchored = anchor ? await anchorDistrict(anchor) : null;
+      const anchors = await anchorsOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
+      if (anchors !== undefined) {
+        const anchor = anchors.length ? anchors.join(", ") : null;
+        const anchored = await anchorsDistrict(anchors);
         if (!anchored) {
-          logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? "no class, no teacher"}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
+          const none = String(where).startsWith("grades/") ? "no class" : "no owner";
+          logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
           return undefined;
         }
         if (found !== undefined && found !== anchored) {

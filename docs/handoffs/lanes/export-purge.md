@@ -541,7 +541,7 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
 - Behind `requestDistrictFromAccount`: off, the trigger runs exactly as today.
 
 **3. Checking (iii) against what the client cannot write.**
-- `grades/{studentId}`: the anchor is `classes/{classId}.district`. `classes` is server-only, and its district is server-stamped. One read per trigger, kept a minute per instance (a class's district does not move). A grade whose district is not its class's district is refused and logged. A grade with no `classId` falls back to the teacher directory row of `assignedTeacherEmail`, one more read.
+- `grades/{studentId}`: the anchor is `classes/{classId}.district`. `classes` is server-only, and its district is server-stamped. One read per trigger, kept a minute per instance (a class's district does not move). A grade whose district is not its class's district is refused and logged. A grade's classes are asked of `functions/shared/rosterMembership.mjs` (`classIdsOfStudent`, a list; every class must give the same district). A grade in no class has no anchor and is refused while requestDistrictFromAccount is on. It does not fall back to its teacher of record, because the single-class guard (`tests/platform/singleClassGuard.test.mjs`, merged from the spine) lets no new file name `assignedTeacherEmail`. The grade triggers that are anchored are the two Classroom syncs, and both need a class anyway.
 - `assignments/{assignmentId}`: the anchor is `teacherDirectory/{ownerEmail}.district` (server-only). One read, kept a minute. A shared assignment's other classes are not read.
 - Cost: today's `syncGradeToClassroom` reads 3 or more documents per grade write. This adds at most 1 cached read: with a minute's cache, at most 1 per class per instance per minute.
 - Worth it for `grades` and `assignments`, the two collections a teacher can forge that drive Classroom posts and checkpoint state. Not for `presence` (closed) or `evidenceEvents` (server-only).
@@ -567,7 +567,7 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
   - Limit: in its world the grade and assignment events end before Classroom work (no roster link or sign-in is seeded), so for those triggers what the suite shows is the district each request is decided as. The presence archive does write, and shows the stamp following that decision.
 - **Step 2, the refusal:** a record naming no known active district is refused by its trigger and logged; it does not run.
 - **Step 3, readiness:** line 10 judges unknown and other-letter records NOT READY once stamping, scoped walks or the rules' flag is to go on (expected, or on in this checkout). Line 3 already makes grades and assignments with no district NOT READY, including before a second district is made active; a new test pins that.
-- **Step 4, the anchors:** a grade is decided by its class (else its teacher of record's staff record), an assignment by its owner's staff record.
+- **Step 4, the anchors:** a grade is decided by its classes (asked of rosterMembership as a list; no class refuses), an assignment by its owner's staff record.
   - The anchor is kept a minute, and the code says so.
   - A mismatch is refused, and so is a missing anchor (never a fall-back to the record's own value).
 - **Step 5, stamping from the anchor:** `syncGradeToClassroom` stamps a grade that has no district, and `absorbSharedStudentControls` an assignment.
