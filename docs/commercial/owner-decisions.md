@@ -372,6 +372,22 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - What changed: a grade a teacher typed in Google Classroom before MathMaster's first write is never overwritten (F12); a re-run no longer writes every grade again when the Classroom post is not out of 100 points (F3); a class whose week starts on Sunday is published and has a history (F9; no screen sets a Sunday start today); a log label names the question just answered (F11). None changes what anyone sees today: the owner's students have not used My Path, and publishing runs only where weekly Path to Classroom is switched on for a class.
 - **Awaits the owner's yes (asked 2026-12-11, 23:10 UTC):** F6 adds a sentence a student sees in their My Path history when a teacher changes a published grade in Classroom: "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." Wording students see is the owner's.
 
+**60. What happens to a student's records when the student is permanently deleted?** (`docs/plans/2026-12-11-student-deletion-trace.md` and the data map's "When one student is deleted")
+- The lead recommended three groups: delete the student's own work; scrub the student from shared documents; keep contact, discipline and audit records unless the district asks.
+- **Answer (accepted by the owner, 2026-12-12, 01:22 UTC, relayed with the owner's Allow):** yes, with one addition the owner approved: the kept records are also deleted when the district asks or when its contract ends, as Texas student data privacy agreements usually expect. How it is built was left to the lead.
+- Built by the lead's decisions: in shared records that show a count or a rank, the student becomes "A deleted student" with no id, name, district number or grade, so every number a teacher has seen stays true; the deletion receipt is random (the earlier receipt could be recomputed from a student's id); a queued TEAMS notice naming the student is cancelled; "Download again" of a past grade export leaves the student's line out. **Open with the owner:** whether a permanent deletion has ever been run in production (older receipts would be traceable), and the backup retention behind the sentence a district is told.
+
+**61. `mathmasterlearning.com` is not the owner's**
+- **Answer (the owner, 2026-12-12, 00:56 UTC, relayed with the owner's Allow, "Only .org is mine"):** what to do with the `.com` entries was left to the lead. Removed from the three extensions and the outbound-services list; a standing test allows only owned addresses. While the extensions listed it, a page at that address would have been treated as MathMaster by all three (it could receive gradebook rows read from TEAMS and have grade columns or family texts sent as the teacher). **The owner's steps:** republish the three extensions (1.2.6, 0.8.4, 0.1.4); check who holds that `.com` and register it if free.
+
+**62. The live teacher demo**
+- **Answer (the owner, 2026-12-12, 00:56 UTC, relayed with the owner's Allow):** the demo is to be its own district, built on district separation, not a separate project; it waits until separation is complete, and how it is designed then is the lead's. The old Demo tab stays until its replacement exists.
+
+**63. Classroom push queue: two overlapping runs could push a grade twice or delete a queued retry** (the lead's fix, reported to the owner 2026-12-12)
+- Found by the audit lane and reproduced on `main`: the every-minute job read its queue before taking a 55-second lease that a run could outlast. Fixed as a plain fix, not behind a switch: the lease is taken first and outlasts a run, and an entry is deleted only if it is the version that run read. Also under this number: a class's checkpoint state is written together with its queue entries, and one refused record no longer stops a district's whole pass.
+
+**Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
+
 ---
 
 ## Needs a lawyer

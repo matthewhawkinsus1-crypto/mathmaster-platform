@@ -1,0 +1,122 @@
+# Pilot results report: an adversarial read
+
+**Date:** 2026-12-11/12. **For:** the lead (findings sent first), and the lane that owns the report.
+**Target:** `origin/claude/lane-report-a-question-design` at `ffbc0eb2e`, read in a scratch worktree, not merged. No product code changed. The top three were re-read in the code by this lane before they were sent.
+**Evidence:** the two scratch tests are kept beside this page, `docs/plans/2026-12-12-pilot-report-adversarial-read/*.scratch.test.mjs.txt`. They are `.txt` because the report's code is not on this branch; drop them into `tests/` on the report's branch and remove the `.txt` to run them.
+Files reviewed: `functions/shared/pilotReport.mjs`, `functions/lib/pilotReportGatherer.js`, `tests/platform/pilotReport*.test.mjs`, `tests/integration/pilotReport/`, plus the rules and writers the report trusts (`firestore.rules`, `functions/accountsFunctions.js`, the evidence writers).
+
+Scratch files. These are uncommitted, and no product code was changed:
+- `tests/scratch-pilot-attack/pure.scratch.test.mjs` runs on the calculation alone: `node --test tests/scratch-pilot-attack/pure.scratch.test.mjs`. 9 out of 9 pass, and each passing test is a working demonstration of its finding.
+- `tests/scratch-pilot-attack/gatherer.scratch.test.mjs` runs the gatherer and the checked-in `firestore.rules` against the emulator.
+- `tests/scratch-pilot-attack/firebase.json` sets these emulator ports: firestore 18301, websocket 19451, hub 14601, logging 14701, ui off. The run command was:
+  `npx firebase emulators:exec --only firestore --project demo-pilot-attack --config tests/scratch-pilot-attack/firebase.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/scratch-pilot-attack/gatherer.scratch.test.mjs"`. 3 out of 3 pass, and the emulators shut down cleanly. No emulator or node --test process is left running.
+  One note: the Admin SDK printed `MetadataLookupWarning ... status code 502`. This was the SDK's own credential probe, refused by the proxy. The checked-in suite makes the same probe. No Firebase project was contacted.
+
+---
+
+## Findings, ranked (most likely to expose a student or mislead a district comes first)
+
+### 1. HIGH (re-identification). The pilot total minus the visible class totals recovers a hidden class, including a class of one.
+- **Where:** `functions/shared/pilotReport.mjs:204-211` (hiding is per cell), `:261-295` (`numbersFor`), `:326-342` (the pilot version is built over everyone with no complementary hiding).
+- **Mechanism:** a class with fewer than 10 students prints "fewer than 5" and "too few to show" everywhere. The pilot version still prints exact totals that include that class. The other classes are shown exactly. A share times its printed denominator gives an exact count (finding 2). So: hidden class = pilot − sum of the visible classes. The checked-in test already shows the arithmetic: `tests/platform/pilotReport.test.mjs:189-190` gives class a = 12 and pilot = 16, so the hidden class has 4.
+- **Demonstration:** scratch test A1. Setup: a class of 12 and a class of 1. The one child is active in weeks 1 and 3, has 37 answers, and has not finished assignment x. The solo class version is fully hidden. Output:
+  `recovered: enrolled 1 active by week [ 1, 0, 1, 0 ] answers 37 completed x 0`
+  The same subtraction recovers `gradesChangedByHand` and `gradesSentToGradebook` for that one child. The same works for any count hidden in a class of 10 or more, because the pilot shows it.
+- **Smallest fix:** complementary suppression at the pilot level. If any class in the pilot is hidden (fewer than 10 students), or if exactly one class has a hidden cell, also hide the matching pilot cell. The other option is to leave hidden classes out of the pilot numbers entirely and print "N small classes not included". The simplest rule: compute the pilot over the classes that are shown, and add a line saying how many students were excluded, rounded to 5.
+
+### 2. HIGH (re-identification). Shares print counts under 5 exactly, which defeats the "fewer than 5" rule in every class of 10 or more.
+- **Where:** `pilotReport.mjs:208-211`. `hideShare` checks only the denominator (at least 10). It never checks the numerator, or the denominator minus the numerator. `round3` keeps 3 decimals (`:96`), which is exact for n up to 1000. `enrolledByWeek` is printed beside it.
+- **Demonstration:** scratch test A2, a class of 12. Output:
+  `activeShareByWeek [ 0.083, 1, 0.083, 0.083 ] enrolled [ 12, 12, 12, 12 ] completionShare 0.083`
+  `=> active counts [ 1, 12, 1, 1 ] completed 1`
+  A share of 1 or 0 also discloses a fact about every child in the class: all were active, or nobody finished.
+- **Smallest fix:** in `hideShare`, also return HIDDEN_SHARE when `numerator < SMALL_COUNT` or `denominator - numerator < SMALL_COUNT`. Then round shares to whole percent, or to the nearest 5%, so share × n no longer gives an exact count.
+
+### 3. HIGH (flattering). The joiner rule makes any slow starter vanish from the early weeks. No `recordCreated` option exists at this commit.
+- **Where:** `pilotReport.mjs:252-256` (`startWeekOf` and `enrolledIn`) and `pilotReportGatherer.js:170-171,183` (the first answer ever).
+- **State of the fix:** `grep -rn recordCreated` finds nothing in functions/, src/, tests/, scripts/ or docs/, and nothing in `git log --all -S recordCreated`. It is only proposed, in the comment at `tests/platform/pilotReport.test.mjs:131-143`, which asserts the inflated value as expected.
+- **Demonstration:** scratch test B1, 30 enrolled students, 8 of whom first answer in week 3. Output:
+  `enrolledByWeek [ 22, 22, 30, 30 ] activeShareByWeek [ 1, 1, 1, 1 ] weeksAtOrAboveTarget 4`
+  The true weeks 1 and 2 are 22/30 = 0.733, below the 80% target. Scratch test B1b shows it is circular: a joiner is always active in their first counted week (`weeksActive == weeksEnrolled`). Measure 1, the headline target, is therefore biased upward by construction.
+- **Smallest fix:** count every rostered student from week 1, unless the roster has a dated join. The `recordCreated` proposal does this: use `grades/{id}.createdAt` or the `student_class_assigned` admin audit date, never the first answer. Until then, print alongside every share the number of students who were rostered but not yet counted.
+
+### 4. HIGH (cross-district, latent until a callable loads the gatherer). There is no district filter at all, though the header says there is one.
+- **Where:** `pilotReportGatherer.js:30-32` says "When records carry `district`, each query gains it through districtScope". No such code exists. The gatherer imports neither districtScope nor districtTenancy, and takes no district parameter. Unfiltered reads:
+  - `:101`: class ids are taken from the caller as given.
+  - `:107-118`: classes are read by id.
+  - `:123-127`: `grades where classId in [...]`.
+  - `:139`: assignments by `array-contains-any`.
+  - `:174`: `classroomGradeSyncs where studentId ==`, which has no district and no window.
+  There are no collectionGroup queries (that part held). `scopeJobWalks` does not exist in this tree, and `requestDistrictFromAccount` is off (`functions/shared/districtTenancy.mjs:72`). Nothing in the gatherer would consult either.
+- **Demonstration:** scratch test C1 (emulator). Classes are stamped `district: north` and `district: south`. Output:
+  `classes read [ 'north-alg', 'south-alg' ] | south teacher rows [ 'Made Up s0', 'Made Up s1' ]`
+  `north roster includes the south-stamped record: true north enrolled [ 11, 11, 11, 11, 11 ]`
+  If the future `getPilotReport({ pilot, classId? })` checks the caller against the pilot record but not each classId's district, one class id copied from another district returns that district's children by name in the teacher version. A record stamped for another district, or with no stamp, that names a pilot class is counted silently.
+- **Smallest fix:** make `gatherPilotReport({ db, districtId, ... })` required. Read through `districtScope(db, districtId, { scopeOf, mode })`, or at least drop any class, grades, assignment or sync document whose `district` is set and differs from `districtId`, and report them. Refuse, rather than skip, a requested class of another district. Correct the header comment now, because it currently asserts a protection that does not exist.
+
+### 5. MEDIUM-HIGH (re-identification and wrong history). Week-over-week exports, and a student moving classes, reveal that student and rewrite the old weeks.
+- **Where:** `pilotReport.mjs:240-244,252-257`. Membership is today's `classId` only (`rosterMembership.mjs:22-25`). All of a student's weeks are credited to their current class, and are removed from the class they left.
+- **Demonstration:** scratch test A3. Class A has 15 students. One student moves to B between two exports. Output:
+  `A week1-3 export 1 [ 0.933, 1, 0.933 ] [ 15, 15, 15 ] | export 2 [ 1, 1, 1 ] [ 14, 14, 14 ]`
+  `moved child active by week = [ 0, 1, 0 ]`
+  The teacher knows who moved, so the two exports give that child's whole weekly history. Class A's past weeks also improve after the fact (0.933 becomes 1). Assignments: a mover's completion is checked only against their current class's assignments (`pilotReportGatherer.js:187-190`).
+- **Smallest fix:** until memberships carry dates, freeze the weeks already reported. Store a snapshot per closed week, or at least print the date the report was made and "classes as of that date". Also apply finding 2's numerator rule to week-over-week changes: if enrolled changes by fewer than 5 between two exports, hide the changed weeks.
+
+### 6. MEDIUM (numbers anyone with a teacher account can move). The report trusts fields that any teacher can write from a browser.
+- **Where:** `firestore.rules:893-899` lets any `teacher()` create `grades/{id}` with any `classId`. `firestore.rules:2003-2009` lets any teacher create or update any assignment's `assignedClassIds` and `dueAt`. Neither is a server-owned field (`:1913-1934`). The gatherer reads both at face value (`pilotReportGatherer.js:123-152`).
+- **Demonstration:** scratch test C2, emulator with the checked-in rules and `assertSucceeds`. Output:
+  `baseline completionShare 0.417 assignmentsCounted 3 (includes the ARCHIVED assignment "gone")`
+  `after the teacher moved two due dates: completionShare 1 assignmentsCounted 1`
+  `after a stranger wrote a roster row and an assignment: enrolled [ 13, 13, 13, 13, 13 ] active [ 0.923, ... ] completionShare 0.462 assignmentsCounted 2`
+  The teacher of record pushed a poorly finished assignment's `dueAt` past the report date, or to null, and the class went from 41.7% to 100% completion. A teacher of another district (`district: south` claim, a stranger to the class) added a never-active roster row and an assignment to a pilot class.
+- **Smallest fix:** in the report, count only assignments whose class's teacher of record created them (`createdBy` / owner field), and that are not archived or unpublished. Take the due date from a server-written publish record, or freeze the assignment list into the pilot record when each week closes. In the rules, restrict grades `create` to the class's teacher (`classId`'s `teacherOfRecord == request.auth.token.email`). Restrict assignment `assignedClassIds` writes to classes the caller teaches. That rule change is a separate fix with its own owner.
+
+### 7. MEDIUM (flattering). Leavers, including students removed mid-pilot, vanish from every past week.
+- **Where:** `pilotReport.mjs:30-33,240-244`. This is a decided rule (decision 3). The report object carries no count of leavers, so the line "Students who left the class are not counted" cannot say how many.
+- **Demonstration:** scratch test B2. Two disengaged students out of 12 are removed. Output:
+  `with [ 0.833, 0.833, 0.833, 0.833 ] | after removal [ 1, 1, 1, 1 ]`
+  Removing the two non-users turns 83% into 100% for every past week.
+- **Smallest fix:** add a `leftDuringPilot` count to both versions, rounded to 5. The gatherer can take it from `adminAudits` `student_removed_from_class` and `student_class_assigned` rows in the window. Until memberships are dated, keep a leaver in the weeks before the audit date.
+
+### 8. MEDIUM (flattering). `answersGradedAutomatically` counts every evidence event, not answers graded automatically.
+- **Where:** `pilotReportGatherer.js:172` counts all `evidenceEvents` in the window. Evidence events carry no `gradedBy` (`functions/shared/attemptEvidenceEvent.mjs:122-140`). One event is written per attempt, so retries are counted (`eventKey` per attemptNumber). Path practice, live challenge, modeling labs and test-cycle responses are all included. Client-verdict answers (`gradedBy: 'client'`, `questionFamilyGrading.mjs:5`) and answers a teacher later overrides are also counted. The design (line 29) relies on `gradedBy`, which lives on the submission receipt and not on the evidence event.
+- **Demonstration:** found by reading the code, with the writers cited above. Scratch test A1 shows the count is passed straight through.
+- **Smallest fix:** count the submission receipts the server wrote with `gradedBy: 'server'` in the window, or rename the field to `answersRecorded`. Do not present it as teacher time saved.
+
+### 9. MEDIUM-LOW (wrong). Archived and unpublished assignments are counted, and disabled accounts stay enrolled.
+- **Where:** `pilotReportGatherer.js:142-147` filters only test cycles and due dates, not `archived` or `unpublished`. `:130-133` keeps students whose `status: 'disabled'`, set by `setStudentAccountActive` (`accountsFunctions.js:2034-2037`), which leaves `classId` in place.
+- **Demonstration:** scratch test C2 baseline counted the archived assignment "gone" (`assignmentsCounted 3`). Scratch test B6 printed `disabled account counted: true`.
+- **Smallest fix:** drop `archived === true` and `unpublished === true` assignments, matching the gradebook. Drop or separately count `status === 'disabled'` records.
+
+### 10. LOW (flattering). Rounding before the target comparison counts 79.96% as "at target".
+- **Where:** `pilotReport.mjs:210` (round3) and `:289` (compares the rounded share to target).
+- **Demonstration:** scratch test B3. Output: `true share 0.7995991983967936 printed 0.8 weeksAtOrAboveTarget 4`. This needs n of about 400 or more, which is reachable at pilot level (600 students).
+- **Smallest fix:** compare `activeByWeek[i] / enrolledByWeek[i] >= target` on the raw ratio, and round only for display.
+
+### 11. LOW (wrong label). A hidden week turns `weeksAtOrAboveTarget` into the false statement "fewer than 5".
+- **Where:** `pilotReport.mjs:289`.
+- **Demonstration:** node one-liner, 10 weeks, a class of 10, week 1 hidden. Output: `10 weeks; shares ["too few to show",1,1,1,1,1,1,1,1,1] weeksAtOrAboveTarget = fewer than 5`. The truth is 9 or 10.
+- **Smallest fix:** return HIDDEN_SHARE (or a third word such as "not shown") instead of HIDDEN_COUNT. Alternatively, count only the weeks that are shown and say how many were hidden.
+
+### 12. LOW (wrong). The current, half-started week is scored, and the count window runs across skipped weeks.
+- **Where:** `pilotReportGatherer.js:97` keeps any week that has started, so a report run on Monday at 1 am scores that week. `:99-100,172-178` use one contiguous window from the first week to the last, so answers, grades sent and grades changed during Spring Break (`skipWeeks`) are counted, and assignments due in a skipped week count too.
+- **Demonstration:** scratch test B6. Output: `run at 1 am Monday, weeks 5 last-week share 0`. This drags down a share the district may read as real. The skipped-week finding comes from reading the code.
+- **Smallest fix:** keep only weeks whose `endMs <= nowMs` (closed weeks), or mark the open week "in progress". Sum the grading counts per kept week's range instead of over one window.
+
+### 13. LOW (identifier in the class version). The class version is keyed by `classId`, which can be a slug of a free-text period label.
+- **Where:** `pilotReport.mjs:297-305` (the `report.class[classId]` key). `classModel.mjs:138-142` builds `periodClassId` from the period label (60 characters of free text) during the period migration. The "no name, id or email" test checks values and the class `name`, but not class ids (`tests/platform/pilotReport.test.mjs:79-94`).
+- **Smallest fix:** key the class and pilot versions by an index (`class-1`, `class-2`), and keep the classId mapping only in the teacher version.
+
+---
+
+## What was checked and held
+
+- **Time zones and week edges.** Sunday 23:30 Central falls in the right week, both in winter (`2027-01-18T05:30Z` gives `2027-01-11`) and in summer time (`2027-03-15T04:30Z` gives `2027-03-08`). The DST night of 14 March 2027 (`2027-03-14T08:30Z`) gives `2027-03-08`. The week of 8 March ends at `2027-03-15T05:00Z`. Every Monday of 2027 places cleanly in Chicago, Denver, Phoenix, New York, Los Angeles, Honolulu and Anchorage (scratch test T1). The gatherer passes `pilot.timeZone` to every range.
+- **Type of `occurredAt`.** Every server writer stores numeric ms: `attemptEvidenceEvent.mjs:127`, `mathPathFunctions.js:3170,3438` (`Date.now()`), `testCycleFunctions.js:1367` and `liveChallengeFunctions.js:2460,2475`. The numeric range queries therefore match. The browser cannot create evidence events (`firestore.rules:1047-1050`), so "active" is server-recorded. The override audits' `at` is an ISO string in the suite and is queried as ISO, and the audits are server-only (`firestore.rules:1021-1023`).
+- **Free text.** The class and pilot versions carry only the fixed fields, and `course` is an enum (`classModel.mjs:80-81`). No assignment title, override reason or student name reaches them. The pilot version carries no course or class id.
+- **Student in two classes.** Counted once in the pilot (`pilotReport.mjs:325-336`).
+- **Reopened or regraded assignments.** Completion is the current tracker state, with no best-of and no double count, and `classroomGradeSyncs` keeps one row per student per post. Completion is held equal to the gradebook by `tests/platform/pilotReportCompletionParity.test.mjs`; I did not attack that further. Merged (combined) accounts are taken out of their class at merge (`accountsFunctions.js:3615-3618`), so they are not double counted.
+- **Survivorship on completion.** Every rostered student is in every class assignment's denominator, including students who never started. (A joiner is responsible for assignments due before they joined, which deflates completion slightly.)
+- **Averages.** The pilot shares are pooled, not averages of class averages. The median per assignment is labelled as a median.
+- **The gatherer is not loaded by anything.** It holds today, per `tests/platform/pilotReport.test.mjs:228-238`. The `pilotReport` switch is not yet in `districtFeatures.mjs`. Findings 4 and 6 are therefore latent until the callable lands.
+- **collectionGroup.** None is used.

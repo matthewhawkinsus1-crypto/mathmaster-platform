@@ -52,7 +52,16 @@ const { deployProvenanceLabels } = require("./lib/deployProvenance");
 // (TEST_CYCLE_PANEL_OPTIONS, the Path bank builders). Nothing may ask for less
 // (tests/platform/functionsMemoryFloor.test.mjs reads the real endpoints).
 const FUNCTION_MEMORY_FLOOR = "512MiB";
-setGlobalOptions({ invoker: "public", memory: FUNCTION_MEMORY_FLOOR, labels: deployProvenanceLabels });
+// Where every function of this codebase runs: us-central1, the region the
+// Firebase CLI gives a function that names none, and where the live functions
+// already are (the web app calls them there: src/firebaseApp.js getFunctions).
+// Stated, so the region is a decision in the code, not a default of the
+// deploying machine; the same in both codebases
+// (tests/platform/functionsRegion.test.mjs; docs/plans/2026-12-11-functions-region-proposal.md).
+// The Firestore, Storage and Realtime Database locations are console settings,
+// not set here.
+const FUNCTIONS_REGION = "us-central1";
+setGlobalOptions({ region: FUNCTIONS_REGION, invoker: "public", memory: FUNCTION_MEMORY_FLOOR, labels: deployProvenanceLabels });
 
 initializeApp();
 
