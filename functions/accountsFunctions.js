@@ -2864,29 +2864,6 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     FieldPath, FieldValue, deleted,
   });
 
-  // Parent deletion is recursive: scratchpads and immutable evidence events
-  // disappear with the grade/roster document.
-  await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");
-
-  await Promise.all([
-    recursiveDeleteDocument(db, db.collection(authLib.CREDENTIALS_COLLECTION).doc(studentKey), deleted, "studentCredentials"),
-    recursiveDeleteDocument(db, db.collection(authLib.ALIAS_COLLECTION).doc(studentKey), deleted, "studentAliases"),
-    recursiveDeleteDocument(db, db.collection(authLib.THROTTLE_COLLECTION).doc(`student_${studentKey}`), deleted, "authThrottle"),
-  ]);
-
-  await recursiveDeleteQuery(
-    db,
-    db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId),
-    deleted,
-    "studentDirectory",
-  );
-  await recursiveDeleteQuery(
-    db,
-    db.collection(authLib.ALIAS_COLLECTION).where("studentId", "==", studentId),
-    deleted,
-    "studentAliases",
-  );
-
   for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
     // eslint-disable-next-line no-await-in-loop
     await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
@@ -2911,6 +2888,29 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     deletedRecords: deleted,
     keptRecords,
   });
+
+  // THE IDENTITY RECORDS GO LAST, the roster row the very last (the lead's decision of
+  // 2026-12-12). Until then the gate at the top still finds the student, so a run that
+  // stops anywhere before this point is finished by running it again. Parent deletion
+  // is recursive: scratchpads and immutable evidence events disappear with the row.
+  await Promise.all([
+    recursiveDeleteDocument(db, db.collection(authLib.CREDENTIALS_COLLECTION).doc(studentKey), deleted, "studentCredentials"),
+    recursiveDeleteDocument(db, db.collection(authLib.ALIAS_COLLECTION).doc(studentKey), deleted, "studentAliases"),
+    recursiveDeleteDocument(db, db.collection(authLib.THROTTLE_COLLECTION).doc(`student_${studentKey}`), deleted, "authThrottle"),
+  ]);
+  await recursiveDeleteQuery(
+    db,
+    db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId),
+    deleted,
+    "studentDirectory",
+  );
+  await recursiveDeleteQuery(
+    db,
+    db.collection(authLib.ALIAS_COLLECTION).where("studentId", "==", studentId),
+    deleted,
+    "studentAliases",
+  );
+  await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");
 
   return {
     success: true,

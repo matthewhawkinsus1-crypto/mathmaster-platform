@@ -31,7 +31,7 @@ const SERVER = functionsBackendSource();
 const SUMMARIES = SERVER.match(/^const STUDENT_SESSION_SUMMARY_COLLECTION = "([^"]+)";/m)[1];
 
 const archiveWith = (db) => new Function(
-  'getFirestore', 'studentSessionSummary', 'studentIdentity', 'FieldValue', 'STUDENT_SESSION_SUMMARY_COLLECTION', 'districtStampFor',
+  'getFirestore', 'studentSessionSummary', 'studentIdentity', 'FieldValue', 'STUDENT_SESSION_SUMMARY_COLLECTION', 'districtStampFor', 'studentDeletionMark',
   `"use strict";\n${topLevelFunction('archiveStudentPresenceSnapshot')}\nreturn archiveStudentPresenceSnapshot;`,
 )(
   () => db,
@@ -41,6 +41,7 @@ const archiveWith = (db) => new Function(
   SUMMARIES,
   // The real district stamp: off as shipped, so the summary is written as it always was.
   require('../../functions/lib/districtStamp.js').districtStampFor,
+  async () => import('../../functions/shared/studentDeletionMark.mjs'),
 );
 
 const live = {
@@ -75,11 +76,19 @@ test('permanent deletion erases the student\'s unfinished work, delivery trail, 
   assert.equal(direct.has('presence'), true, 'presence/{studentId}');
   assert.equal(direct.has('pathHistory'), true, 'pathHistory/{studentId}');
 
-  // The roster row goes before the student's own documents, so deleting
-  // presence/{studentId} triggers an archive that finds no row (above).
-  const deletion = region(SERVER, 'exports.permanentlyDeleteStudent = onCall(', 'await writeAdminAudit(db, actor, "student_permanently_deleted"', 'permanentlyDeleteStudent');
-  const rosterDeleted = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");');
+  // The roster row now goes LAST (a stopped deletion is finished by running it again), so deleting
+  // presence/{studentId} triggers an archive that still finds the row: it must find it marked, and write nothing.
+  const deletion = region(SERVER, 'exports.permanentlyDeleteStudent = onCall(', 'return {\n    success: true,', 'permanentlyDeleteStudent');
+  const marked = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp() });');
   const ownDocuments = deletion.indexOf('for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS)');
-  assert.ok(rosterDeleted > -1 && ownDocuments > -1, 'both steps are still in the deletion');
-  assert.ok(rosterDeleted < ownDocuments, 'the roster row is deleted before presence');
+  const rosterDeleted = deletion.indexOf('await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");');
+  assert.ok(marked > -1 && ownDocuments > -1 && rosterDeleted > -1, 'the three steps are still in the deletion');
+  assert.ok(marked < ownDocuments, 'the roster row is marked before presence is deleted');
+  assert.ok(ownDocuments < rosterDeleted, 'the roster row is deleted after presence (it goes last)');
+});
+
+test('…and none for a student whose roster row is marked for deletion: the archive the deletion triggers writes nothing', async () => {
+  const db = new FakeFirestore({ grades: { 'S-77': { classId: 'class-a', assignedTeacherEmail: 'teacher.a@desotoisd.org', permanentDeletionStartedAt: 1_000 } } });
+  assert.equal(await archiveWith(db)({ live, studentId: 'S-77', observedAt: 61_000 }), false);
+  assert.equal(db.writes.filter((write) => write.collection === SUMMARIES).length, 0);
 });

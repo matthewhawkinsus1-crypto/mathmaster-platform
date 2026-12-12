@@ -248,7 +248,31 @@ const assertAnonymised = (place, before, after, changes) => {
 };
 
 /** Seeds the student and the classmate, runs the real deletion with `request`, and checks what every deletion must hold. */
-const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } = {}) => {
+/**
+ * WAYS A FIRST ATTEMPT CAN STOP PART-WAY. Each installs the failure and returns what undoes it; the deletion
+ * is then run again and held to every check a deletion that ran once is held to.
+ */
+const FIRST_ATTEMPT_FAILURES = Object.freeze({
+  // After the Live Challenge clean-up took what names the student's rooms and player keys (the lead's case).
+  atTheAccount: () => {
+    const deleteUser = auth.deleteUser;
+    auth.deleteUser = async () => { throw new Error('made to fail: the sign-in service did not answer'); };
+    return () => { auth.deleteUser = deleteUser; };
+  },
+  // Late: at the student's own per-student collections, after the scrubs.
+  atThePerStudentCollections: () => {
+    const proto = Object.getPrototypeOf(db);
+    const recursiveDelete = proto.recursiveDelete;
+    proto.recursiveDelete = function failing(ref, ...rest) {
+      if (String(ref?.path || '').startsWith('latePassUses/')) return Promise.reject(new Error('made to fail: the database did not answer'));
+      return recursiveDelete.call(this, ref, ...rest);
+    };
+    return () => { proto.recursiveDelete = recursiveDelete; };
+  },
+});
+
+const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFailsAtTheAccount = false } = {}) => {
+  if (firstAttemptFailsAtTheAccount) firstAttemptFails = FIRST_ATTEMPT_FAILURES.atTheAccount;
   await clearEmulators();
   const operation = operationPath(SEED);
   const withClassmate = (place, data) => {
@@ -265,18 +289,15 @@ const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } 
   const before = await everything();
   assert.equal(Object.keys(SEED).filter((place) => Object.hasOwn(before, place)).length, Object.keys(SEED).length, 'every seeded document is there');
 
-  if (firstAttemptFailsAtTheAccount) {
-    // A first attempt that stops part-way: after the Live Challenge clean-up took the student's invite and their
-    // place in the match results (what names their rooms and player keys), and before the shared records are scrubbed.
-    const deleteUser = auth.deleteUser;
-    auth.deleteUser = async () => { throw new Error('made to fail: the sign-in service did not answer'); };
+  if (firstAttemptFails) {
+    const restore = firstAttemptFails();
     try {
       await assert.rejects(
         fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...request })),
         /made to fail/,
       );
     } finally {
-      auth.deleteUser = deleteUser;
+      restore();
     }
   }
   logged.length = 0;
@@ -399,5 +420,11 @@ test('a deletion that failed part-way and is run again still takes the student o
   // deleteAndRead holds every shared record to the same checks as a deletion that ran once: the student's rows in
   // the public rounds, host rounds and standings are anonymised, and the classmate's are as they were.
   const { left } = await deleteAndRead({}, { firstAttemptFailsAtTheAccount: true });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+});
+
+test('a deletion that failed late, at the per-student collections, is finished by running it again', async () => {
+  // The identity records go last (the roster row the very last), so the second run still finds the student.
+  const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atThePerStudentCollections });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
 });
