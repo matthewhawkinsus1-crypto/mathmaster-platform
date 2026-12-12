@@ -173,7 +173,9 @@ ledger" CI job.
   a record file means two lanes boxed the same hunk: keep one entry.
 - When a pull request reaches `main`, its records move to
   `docs/plans/switch-ledger/on-main/` as history (`--write-pending --prune`
-  drops them from the live records).
+  drops them from the live records), with the new file's sha256 added to
+  `ON_MAIN_SHA256` in the test. History is never edited: if a merge changes an
+  `on-main/` file, restore it from the commit that added it.
 
 ## Deploy
 

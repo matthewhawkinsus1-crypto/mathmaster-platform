@@ -24,6 +24,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -176,6 +177,23 @@ test('every record names a source file, is written one entry per line in key ord
   assert.ok(existsSync(path.join(repoRoot, RECORD_DIR, 'on-main')), 'the history of pull requests already on main is kept');
 });
 
+// HISTORY IS NOT EDITED. The records of pull requests already on main are
+// what was true when each merged; a merge (git's rename detection once carried a
+// lane's edits of the old single record into on-main/pr778.json) must not change
+// them unnoticed. A new pull request's record is added here with its hash.
+const ON_MAIN_SHA256 = Object.freeze({
+  'pr777.json': 'e7800b615836ff4ee79b31d11530d1dce8b4817cffd3ce4d884df4f948b16aa4',
+  'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
+});
+
+test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
+  const dir = path.join(repoRoot, RECORD_DIR, 'on-main');
+  assert.deepEqual(readdirSync(dir).sort(), Object.keys(ON_MAIN_SHA256).sort(), 'every history record has its hash here, and every hash its record');
+  for (const [name, sha256] of Object.entries(ON_MAIN_SHA256)) {
+    assert.equal(createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex'), sha256, `${RECORD_DIR}/on-main/${name} was changed: history is not edited (restore it from the commit that added it)`);
+  }
+});
+
 test('the document\'s generated blocks are what the records generate, byte for byte', () => {
   const markdown = readFileSync(path.join(repoRoot, LEDGER), 'utf8');
   assert.equal(markdown, withGeneratedBlocks(markdown, readLiveRecord(repoRoot)),
@@ -191,6 +209,7 @@ test('the generator catches a hand-edited count, a missing or doubled block, and
   assert.match(written, /\| \(a\) owner-approved visible change \| 1 \|/);
   assert.match(written, /\| \(d\) a fix \| 1 \|/);
   assert.match(written, /\| Total, `functions\/` and `src\/` \| 3 \|/);
+  assert.match(written, /\*\*3 hunks in 2 files under `functions\/` and `src\/` are not yet on `main`, and none is unexplained\.\*\*/, 'the sentence above the table is generated too');
   assert.match(written, /\| `functions\/x\.js` \|  \| 1 \|  \| 1 \|  \|/);
   assert.equal(withGeneratedBlocks(written, record), written, 'generating twice changes nothing');
   assert.notEqual(withGeneratedBlocks(written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), record),
