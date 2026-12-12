@@ -196,6 +196,12 @@
     "at": "+2713",
     "box": "d",
     "what": "permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub"
+   },
+   {
+    "key": "b18150ce4d9b9236",
+    "at": "+2765,5",
+    "box": "d",
+    "what": "the deletion receipt is random, made once per deletion, not a digest of the student id"
    }
   ],
   "functions/authoringFunctions.js": [

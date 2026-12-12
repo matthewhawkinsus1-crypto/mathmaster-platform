@@ -101,6 +101,20 @@ The owner's rule: delete (i), scrub (ii), keep (iii) unless the district asks an
 | (iii) keep, 6 | **Built.** Kept by default and counted in the deletion receipt (`keptRecords`), so the receipt never reads as complete. The district can ask for them to go: the same deletion with `deleteKeptRecords: true` and the typed confirmation `DELETE THE KEPT RECORDS OF <id>` deletes the five collections and turns each audit entry into a receipt with no student id. No new callable. At contract end, all six are `district` in the tenancy inventory, so the district purge deletes them (records with no district stamp need the backfill first). | The suite: kept by default and counted; refused with a wrong confirmation, writing nothing; gone with it. 6 of 6 mutations go red. |
 | (iv) outside the database | **Written down.** The data map (`docs/commercial/data-map.md`, "When one student is deleted") lists what is deleted, what is kept and why, and what MathMaster cannot reach. | `tests/platform/districtDataMap.test.mjs` |
 
+**Guardian contact.** No writer of the class's shared records, or of any record seeded here, stores a guardian's email or phone: MathMaster has no such field, and families are reached through the district's own systems (TEAMS, SchoolStatus). So the suite has no guardian contact to look for.
+
+**The deletion receipt is random (the lead's decision, 2026-12-12).** It was the first 16 hex digits of a SHA-256 of the student's id key (`functions/accountsFunctions.js`, `permanentlyDeleteStudent`), so anyone holding a student's id (for many students, their district number) could recompute it and tie `deleted-student:<receipt>` back to the child. It is now 8 random bytes, made once per deletion, and nothing derived from the id is kept. The suite checks it: the same student deleted in two fresh worlds gets two receipts, and no SHA-256, SHA-1 or MD5 digest of the id (in any of its forms) is anywhere in the database (a hashed receipt: 3 tests red; a fixed one: 1 red).
+
+*Receipts written before this change can be recomputed from a student id.* Where they can already exist in production, if a permanent deletion was ever run there (nothing is run to fix them; for the owner):
+
+| Where | What holds the old receipt |
+|---|---|
+| `adminAuditLog`, entries with action `student_permanently_deleted` | `target`: `deleted-student:<receipt>` |
+| `assignments/{id}`, `dol.recoveryAudit[]` | an entry's `studentIds`, the keys of its per-student maps, and the student part of its `id` (`planStudentRemovalFromAssignment`, `functions/shared/assignmentPrivacy.mjs`) |
+| `assignmentOverrideArchives/{id}` | `recoveryAuditStudentEntries[]`: ids, the student part of an entry's `id`, and the keys of `previous`/`next` `extraAttemptsByStudent` (`scrubStudentFromArchive`, `functions/shared/studentAssignmentOverrides.mjs`) |
+
+The group-2 placeholders and the group-3 audit redaction were never in production: they were built with the random receipt (group 2 uses its own random id).
+
 A new store of student ids (the pilot snapshot store, a new log) cannot slip past the suite: `tests/platform/studentDeletionCoverage.test.mjs` makes every district collection of the tenancy inventory either seeded in the suite or listed with why it holds nothing about one student. 4 of 4 mutations go red.
 
 **The sentence for the district** (group iv), as the data map gives it: "MathMaster has deleted this student's account and records. Copies held in your other systems (Google Classroom, your gradebook, your messaging system, your conduct form) are deleted there; MathMaster's backups and logs expire on their own schedule."

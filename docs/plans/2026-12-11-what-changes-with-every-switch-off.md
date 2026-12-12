@@ -28,9 +28,9 @@ With every switch as shipped, does today's district get exactly what `main` give
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
 | (c) no behaviour change for today's district | 386 |
-| (d) a fix | 100 |
+| (d) a fix | 101 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 670 |
+| Total, `functions/` and `src/` | 671 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -167,7 +167,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  | 19 |  | 13 |  |
+| `functions/accountsFunctions.js` | M |  | 19 |  | 14 |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
 | `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
@@ -1205,3 +1205,4 @@ Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
 | src/platform/gradeTransfer/gradeTransferHistory.js | +278,3 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: a placeholder row is not a line in the file |
 | src/platform/gradeTransfer/gradeTransferHistory.js | +282 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: nothing to download when every row is a placeholder |
 | src/platform/gradeTransfer/gradeTransferHistory.js | +285,2 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: placeholder rows left out of rows and withheld |
+| functions/accountsFunctions.js | +2765,5 | d | the lead's decision of 2026-12-12 (finding 1 of group 2); `tests/integration/studentDeletion`: two worlds, two receipts; no digest of the id kept (2 mutations caught) | the deletion receipt is random, made once per deletion, not a digest of the student id |

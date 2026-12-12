@@ -2790,8 +2790,11 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   }
 
   // Preserve accountability without retaining the deleted student's ID in the
-  // audit collection. The short irreversible digest is only a deletion receipt.
-  const receipt = crypto.createHash("sha256").update(studentKey).digest("hex").slice(0, 16);
+  // audit collection. The receipt is random, made once per deletion: nothing
+  // derived from the student's id is kept (a digest of the id could be
+  // recomputed by anyone holding it). It stands for the student in the audit
+  // entry and in the shared records the deletion rewrites below.
+  const receipt = crypto.randomBytes(8).toString("hex");
   // The student's entries on shared assignments go FIRST. The absorber trigger
   // copies whatever a shared assignment still names into private storage
   // (studentAssignmentOverrides.mjs); removing the entries before the private

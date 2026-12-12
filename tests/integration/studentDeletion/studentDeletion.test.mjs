@@ -21,6 +21,7 @@
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -171,6 +172,15 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
 const auth = admin.auth();
 const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+const { studentIdKey } = require(path.join(repo, 'functions/lib/auth.js'));
+
+/**
+ * NOTHING COMPUTABLE FROM THE STUDENT'S ID IS KEPT (the lead's decision, 2026-12-12):
+ * a digest of the id, in any of the forms the code ever hashed it, can be recomputed
+ * by anyone who holds the id. The first 12 hex digits of each are looked for.
+ */
+const ID_DIGESTS = [...new Set([STUDENT, studentIdKey(STUDENT), STUDENT.toUpperCase(), STUDENT.toLowerCase()])]
+  .flatMap((form) => ['sha256', 'sha1', 'md5'].map((algorithm) => crypto.createHash(algorithm).update(form).digest('hex').slice(0, 12)));
 const rootRequest = (data) => ({
   auth: { uid: 'student-deletion-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
   data,
@@ -302,6 +312,11 @@ const deleteAndRead = async (request) => {
   assert.equal(after['teamsNoticeJobs/JOBHASH32'].history.at(-1).by, 'student deletion');
   assert.equal(after['teamsNoticeJobs/JOBSENT32'].state, 'sent', 'a sent notice stays sent');
 
+  // Nothing in the database is computable from the student's id.
+  const everywhere = JSON.stringify(Object.entries(after)).toLowerCase();
+  assert.deepEqual(ID_DIGESTS.filter((digest) => everywhere.includes(digest)), [], 'no digest of the student id is kept');
+  assert.match(result.receipt, /^[0-9a-f]{16}$/);
+
   // Every document left that still names the student, by collection.
   const left = {};
   for (const [place, data] of Object.entries(after)) {
@@ -355,4 +370,13 @@ test('the district asks for the kept records too: they go, and the audit entries
     assert.equal(after[place].action, SEED[place].data.action, 'what was done stays');
     assert.match(after[place].target, /^deleted-student:[0-9a-f]{16}$/, 'the student is replaced by the deletion receipt');
   });
+});
+
+test('the deletion receipt is random: the same student deleted in two fresh worlds gets two receipts', async () => {
+  const first = await deleteAndRead({});
+  const second = await deleteAndRead({});
+  assert.notEqual(first.result.receipt, second.result.receipt);
+  const target = (after) => Object.entries(after).find(([place, data]) => place.startsWith('adminAuditLog/') && data.action === 'student_permanently_deleted')[1].target;
+  assert.equal(target(first.after), `deleted-student:${first.result.receipt}`);
+  assert.equal(target(second.after), `deleted-student:${second.result.receipt}`);
 });
