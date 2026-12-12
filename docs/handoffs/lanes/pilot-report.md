@@ -29,3 +29,13 @@ Each mutation below was made to `functions/shared/pilotReport.mjs` alone, `node 
 There is no M13: two branches were removed rather than mutated (the first run's M13 and M15, both surviving): in a printed week every assignment was given to the group's 10 or more students, so "an assignment's share over fewer than 10 is hidden" could never be reached; a mutation of it could not be caught by any test, because no input reaches it.
 
 **The audit's twelve mutations** (its third-pass document, not yet published when this was written) are to be mapped here, one row each, when it lands. M6 and M8 above are the two the lead named (weeks at target counting hidden weeks; grading counts judged by everyone ever on the roster, here summed over weeks that do not print).
+
+## Fourth pass (2026-12-12): second tests for the audit's M8, M14 and M15
+
+Each rested on a single test; each now has a second, independent one in `tests/platform/pilotReport.test.mjs`, and each was mutated and seen red:
+
+| Audit mutation | Tests that catch it now |
+| --- | --- |
+| M8 grading counts summed over hidden weeks | "grading counts are summed over printed weeks only, whatever a stored week that does not print holds" (hand-made stored weeks). Since F4 a week that does not print stores no count, so on real stored weeks the mutation changes nothing; the F4 test ("a class-week that does not print stores { prints: false } and nothing else") is the other guard. |
+| M14 a moved-in student counted from week 1 | the D10 test; "a student who moved in is counted from the week the rolling record gives" (a hand-written rolling record); and the two joiner tests |
+| M15 "since" reset every week | the D10 test; "the rolling record keeps the week each student has been in a class since" (the builder alone, four weeks, a student who leaves and comes back) |

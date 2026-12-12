@@ -669,3 +669,54 @@ test('who may ask for which version: a teacher gets only their own class\'s vers
   assert.equal(JSON.stringify(admin), JSON.stringify(report));
   for (const role of ['student', 'platformStaff', '', undefined]) assert.throws(() => reportFor(report, { role }), /may not/, String(role));
 });
+
+// Second, independent tests for three of the audit's mutations that each rested on one test (fourth pass).
+test('grading counts are summed over printed weeks only, whatever a stored week that does not print holds (audit M8, second test)', () => {
+  const counts = (n, answers) => ({ enrolledCount: n, activeCount: n, joined: 0, left: 0, answersRecorded: answers, gradesSentToGradebook: answers, gradesChangedByHand: answers, assignmentsDue: [], prints: true });
+  // Hand-made stored weeks; the hidden week carries counts as an older or altered record might.
+  const weekSnapshots = {
+    [WEEKS[0]]: { week: WEEKS[0], classes: { c: counts(12, 100) }, pilot: { ...counts(12, 100), classesIncluded: ['c'], studentsInSmallClassesNotIncluded: 0 } },
+    [WEEKS[1]]: { week: WEEKS[1], classes: { c: { ...counts(12, 7000), prints: false } }, pilot: { ...counts(0, 0), classesIncluded: [], studentsInSmallClassesNotIncluded: 12 } },
+    [WEEKS[2]]: { week: WEEKS[2], classes: { c: counts(12, 200) }, pilot: { ...counts(12, 200), classesIncluded: ['c'], studentsInSmallClassesNotIncluded: 0 } },
+  };
+  const report = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, classes: [{ classId: 'c', course: 'Algebra I', teachers: [] }], weekSnapshots });
+  ['answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'].forEach((field) => {
+    assert.equal(report.class['class-1'][field], 300, `${field}: weeks 1 and 3, not the week not shown`);
+    assert.equal(report.pilot[field], 300, field);
+  });
+  assert.equal(report.class['class-1'].weeksNotShown, 1);
+});
+
+test('a student who moved in is counted from the week the rolling record gives, not from week 1, nor from their account\'s week (audit M14, second test)', () => {
+  const made = merge(makeClass('d', 12));
+  // A hand-written rolling record: d-student-5 has been in class d since week 2; their account is older than the pilot.
+  const since = { d: Object.fromEntries(Object.keys(made.students).map((id) => [id, id === 'd-student-5' ? WEEKS[1] : WEEKS[0]])) };
+  const { snapshots } = buildWeekSnapshots(WEEKS, () => made);
+  const assignments = [{ assignmentId: 'w1', classIds: ['d'], dueWeek: WEEKS[0] }, { assignmentId: 'w2', classIds: ['d'], dueWeek: WEEKS[1] }];
+  const completion = { 'd-student-5': { w1: COMPLETION_STATE.COMPLETE, w2: COMPLETION_STATE.COMPLETE } };
+  const report = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: snapshots, teacher: { ...made, assignments, completion, since } });
+  const row = report.teacher.d.students.find((entry) => entry.studentId === 'd-student-5');
+  assert.equal(row.inClassSince, WEEKS[1]);
+  assert.equal(row.weeksEnrolled, 3);
+  assert.deepEqual(row.activeWeeks, WEEKS.slice(1));
+  assert.equal(row.weeksActive, 3);
+  assert.equal(row.assignmentsAssigned, 1, 'w1 was due before they joined');
+  assert.equal(row.earlierWeeksNotShown, true);
+});
+
+test('the rolling record keeps the week each student has been in a class since: not reset each week; a student who leaves and comes back starts again (audit M15, second test)', () => {
+  const made = makeClass('e', 12);
+  const at = (week) => {
+    const index = WEEKS.indexOf(week);
+    return made.memberships.filter((m) => (m.studentId === 'e-student-1' ? index >= 1 : true) && (m.studentId === 'e-student-2' ? index !== 1 : true));
+  };
+  let previous = null;
+  const sinceByWeek = WEEKS.map((week) => {
+    const { members } = buildWeekSnapshot({ week, classes: [made.entry], memberships: at(week), students: made.students, previous });
+    previous = members;
+    return members.classes.e;
+  });
+  assert.deepEqual(sinceByWeek.map((since) => since['e-student-0']), [WEEKS[0], WEEKS[0], WEEKS[0], WEEKS[0]], 'a stayer, from week 1 throughout');
+  assert.deepEqual(sinceByWeek.map((since) => since['e-student-1'] || null), [null, WEEKS[1], WEEKS[1], WEEKS[1]], 'a joiner, from week 2 throughout');
+  assert.deepEqual(sinceByWeek.map((since) => since['e-student-2'] || null), [WEEKS[0], null, WEEKS[2], WEEKS[2]], 'left in week 2, back from week 3');
+});
