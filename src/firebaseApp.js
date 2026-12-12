@@ -29,7 +29,6 @@ const firebaseConfig = {
   storageBucket: 'mathmaster-aleks.firebasestorage.app',
   messagingSenderId: '769892730653',
   appId: '1:769892730653:web:1d5a8503cf504fcfe243f4',
-  measurementId: 'G-3Y2XFPJB9Z',
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);

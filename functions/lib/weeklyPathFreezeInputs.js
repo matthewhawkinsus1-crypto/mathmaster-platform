@@ -38,6 +38,28 @@ const byCode = (map, code) => {
   return map[code] || map[`texas:${code}`] || null;
 };
 
+/** The day a class's week starts (0 = Sunday), from its weekly settings; Monday when unset. */
+const weekStartsOnFromConfig = (config) => (Number.isFinite(Number(config?.weekStartsOn))
+  ? Math.min(6, Math.max(0, Math.round(Number(config.weekStartsOn))))
+  : 1);
+
+/**
+ * The day a class's week starts, read from the same settings, by class id then
+ * period, as its students' weeks were frozen with. The publisher and the
+ * history use it, so a class's weeks are named the same everywhere.
+ */
+async function loadClassWeekStartsOn(db, classId) {
+  const id = String(classId || "").trim();
+  if (!id) return 1;
+  const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
+  const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
+  if (byClass[id]) return weekStartsOnFromConfig(byClass[id]);
+  // Settings kept by period: the class's period, read only when needed.
+  const classSnapshot = await db.collection("classes").doc(id).get();
+  const period = classSnapshot.exists ? classSnapshot.data()?.period : null;
+  return weekStartsOnFromConfig((period && byClass[period]) || null);
+}
+
 async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, classRecord = null, goal = null, now = Date.now(), plannerOptions = {} } = {}) {
   const [slotAuthority, retentionCheck] = await Promise.all([
     import("../shared/weeklyPathSlotAuthority.mjs"),
@@ -71,9 +93,7 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
     : null;
   // The day the class's week starts, read as the student's screen reads it
   // (weeklyPathGoal.js): a week's key must be that day.
-  const weekStartsOn = Number.isFinite(Number(config?.weekStartsOn))
-    ? Math.min(6, Math.max(0, Math.round(Number(config.weekStartsOn))))
-    : 1;
+  const weekStartsOn = weekStartsOnFromConfig(config);
   // A Retention slot stays a two-question check for a skill due one by the
   // ONE rule (MP22): Mastered by the server's record or by the assignment
   // record, as the student's screen planned it. It used to read the server's
@@ -104,4 +124,4 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
   };
 }
 
-module.exports = { loadWeeklyFreezeInputs, WEEKLY_GOAL_SETTINGS_DOC };
+module.exports = { loadClassWeekStartsOn, loadWeeklyFreezeInputs, weekStartsOnFromConfig, WEEKLY_GOAL_SETTINGS_DOC };

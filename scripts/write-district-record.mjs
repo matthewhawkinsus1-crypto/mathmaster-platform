@@ -39,9 +39,7 @@
  */
 import fs from 'node:fs';
 import { DistrictProfileError, resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import {
-  keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion,
-} from './lib/districtDataCli.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DISTRICT_FROM_FILE_NOTE, profileFilePlanFingerprint, readDistrictProfileFile } from './lib/districtProfileFile.mjs';
 import {
   RecordWrittenButReceiptFailed, districtRecordWrites, recordPlanFingerprint, writeDistrictRecord, writeDistrictRecordWithReceipt,
@@ -62,7 +60,7 @@ const outDir = args.values['--out'] ?? '';
 
 const problems = [...args.problems];
 keepOutputPrivate();
-if (outsideRepositoryProblem(outDir)) problems.push(outsideRepositoryProblem(outDir));
+if (outputPlaceProblem(outDir)) problems.push(outputPlaceProblem(outDir));
 if (profileFile && districtId) problems.push('Give --profile <file> or --district <id>, not both.');
 if (execute) {
   if (!project) problems.push('--execute needs --project <project-id>, typed out.');
