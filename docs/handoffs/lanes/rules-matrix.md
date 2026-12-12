@@ -91,6 +91,13 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - The spine at af5c7881a (round 31) was merged, keeping the lead's F3 lines. The switch ledger boxes all 53 of this lane's hunks (decision 58): C is a. A is a where a student, a teacher or Classroom sees it and d for its plumbing. B's server side is b (the switch is off). B's browser side is c: it counts and sends, and the server ignores it with the switch off. `npm run ledger:switches` exits 0, and it and `check-text-pinned-tests` are in this lane's gate.
     - F1, F2, F8 and F10 wait for the owner. F3 is fixed (the lead's, decision 59).
 
+21. **No write names another district** (the audit lane's finding; the lead, 2026-12-12). The changes are in `firestore.rules.district-draft` only, and every one is behind the switch, so with it off the draft still equals today's rules (the flag-off matrix holds that).
+    - (a) A new record under a roster row, a class or a live game carries no `district`, or the caller's own (`newRecordDistrictIsCallers`, inside `rosterInCallerDistrict`, `classInCallerDistrict` and `roomInCallerDistrict`). This closes the `grades/responseDetail` and `grades/scratchpads` creates.
+    - (b) `helpAcknowledgements` create and update take `recordInCallerDistrict()`. A create with no district, or a set() that drops the stamp, is now refused.
+    - (c) `settings` and `pathQuestionBank` refuse a `district` key (`noDistrictKey`).
+    - (d) The standing test `tests/rules/districtKeyOnEveryWrite.test.mjs` (project `mathmaster-district-key-on-every-write`) is generated from the matrix's own path list. For every district A person and every create, update and set-over the draft allows with the switch on, it tries the same write naming district B, and on a district's own records naming no district or dropping it. Each must be refused. Mutation: removing (a), (b) or (c) on its own turns it red. `test:rules`: 326 passed.
+    - From the code: no browser creates a top-level `grades` row. A student's sign-in refuses a missing row (`src/App.jsx`, "Ask your teacher to add you to the roster"), and the browser only updates an existing row. Every row is created by the server through the Admin SDK, stamped: `createStudentAccount` and the roster import in `accountsFunctions.js`, plus merges onto existing rows in `classroomFunctions.js` and `liveChallengeFunctions.js`. So refusing a student's own create with the switch on is intended.
+
 ## Needs the lead
 
 0. **Settled by the lead 2026-12-10**: items 1 and 2 below (six key-list rules; the third column, built).

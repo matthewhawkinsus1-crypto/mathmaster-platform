@@ -152,6 +152,29 @@ One-shot `.github/workflows/*.yml` patch runners that hold `contents: write` and
 push to their own branch have reached three PRs. Delete them before the PR is
 ready.
 
+## The switch ledger
+
+Every hunk under `functions/` and `src/` that is not yet on `main` has a box
+("off means off": `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`).
+`npm run ledger:switches` checks it, in every lane's gate and in the "Switch
+ledger" CI job.
+
+- A lane that changes `functions/` or `src/` boxes its own hunks:
+  `npm run ledger:switches -- --write-pending`, then give each new entry a box
+  in its file under `docs/plans/switch-ledger/<source file>.json` (one per
+  source file), say why in the lane's own notes
+  (`docs/plans/switch-ledger/notes/<lane>.md`), then
+  `npm run ledger:switches -- --write` and commit what it wrote.
+- Never edit the document's generated blocks (between the `ledger:answer` and
+  `ledger:per-file` markers) by hand.
+- A merge conflict in those generated blocks is always resolved the same way:
+  take either side, run `npm run ledger:switches -- --write`, commit. The test
+  (`tests/platform/switchLedger.test.mjs`) refuses anything else. A conflict in
+  a record file means two lanes boxed the same hunk: keep one entry.
+- When a pull request reaches `main`, its records move to
+  `docs/plans/switch-ledger/on-main/` as history (`--write-pending --prune`
+  drops them from the live records).
+
 ## Deploy
 
 **Only a clean checkout of current main that has passed CI is deployed.**
