@@ -22,51 +22,22 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 ## The answer
 
-**What is not yet on `main`, against `main` at `15e6927c2`** (round 31 at `35df0a2b`, and the export-purge lane's scoped walks and Classroom push drain fix merged on it, `0f3b062e9`). Nothing is unexplained.
-
-| | Hunks |
-| --- | --- |
-| (a) owner-approved visible change | 9 |
-| (b) behind a switch that is off, or loaded by nothing | 29 |
-| (c) no behaviour change for today's district | 12 |
-| (d) a fix | 42 |
-| **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 92 |
-
-27 files. What they are (sections "Round 31" and "The rostering lane, re-keyed against `main`" at the end have each one; the rostering lane's 25: the stated functions region, (c), and the per-student deletion rule of decision 60, (d), with its readers of a deleted student's placeholder, (c)):
-| (b) behind a switch that is off, or loaded by nothing | 78 |
-| (c) no behaviour change for today's district | 6 |
-| (d) a fix | 38 |
-| **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 131 |
-
-27 files. What they are (section "Round 31" at the end has each one):
-- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
-- **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
-- **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
-- **(d)** the Classroom push drain's overlap fix (owner-decisions 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; 14 hunks in `functions/lib/classroomPushQueue.js`, proven by `tests/integration/classroomPushDrain`); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
-**What is not yet on `main`, against `main` at `15e6927c2`** (the spine at `35df0a2b`: round 31; with the rules-matrix lane at `6b725b3b0`). Nothing is unexplained.
+**What is not yet on `main`, against `main` at `15e6927c2`** (round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
 
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 36 |
-| (b) behind a switch that is off, or loaded by nothing | 36 |
-| (c) no behaviour change for today's district | 13 |
-| (d) a fix | 35 |
+| (b) behind a switch that is off, or loaded by nothing | 85 |
+| (c) no behaviour change for today's district | 21 |
+| (d) a fix | 67 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 120 |
+| Total, `functions/` and `src/` | 209 |
 
-31 files. What they are (sections "Round 31" and "The rules-matrix lane: decision 58" at the end have each one):
-- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
-- **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
-- **(c)** `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
-- **Decision 58 (the rules-matrix lane, after round 31; 53 hunks):**
-  - (a) the TEKS dashboard's MathMaster record and its export columns (C, F4).
-  - (a) a closed My Path week graded as of its publish (A, F5). What a teacher or student sees: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded". The teacher's table shows only the open week, which reads the same.
-  - (b) My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (B, F7).
-  - (c) the browser's half of active time: it counts and sends seconds, which the server ignores with the switch off. Nothing is stored or shown.
-  - (d) A's plumbing (the moment passed through, recorded with the send).
-- **(d)** decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
+47 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
+- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
+- **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing); My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (decision 58, B, F7).
+- **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed; the stated functions region and the readers of a deleted student's placeholder (the rostering lane); the browser's half of active time (it counts and sends seconds the server ignores while its switch is off).
+- **(d)** the Classroom push drain's overlap fix (decision 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; proven by `tests/integration/classroomPushDrain`); the per-student deletion rule (decision 60); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11); decision 58 A's plumbing (the moment passed through, recorded with the send).
 
 ## What #777 changed: its answer (on main since 2026-12-12)
 
@@ -100,7 +71,7 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
 
 ## What a person in today's district can see change
 
-Everything here is on `main` since 2026-12-12, except the items marked "round 31, not yet on `main`".
+Everything here is on `main` since 2026-12-12, except the items marked "round 31" or "round 32", which are not yet on `main`.
 
 Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
 
@@ -112,6 +83,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - **Texas standards (TEKS) dashboard:**
   - On a phone, the "Student mastery" table moves to its own row, below the side card (decision 35).
   - The view buttons, the class selector and the student-name buttons are at least 24 pixels tall (decision 39).
+  - (Round 32, not yet on `main`.) The dashboard shows MathMaster's own combined record for each standard, labelled as such, and its exports gain the matching columns (decision 58, C).
 - **Larger click targets elsewhere:** the Library's folder buttons, the attendance "Show history" button, the Live Challenge sound sliders and the TEAMS failure-notice message box are at least 24 pixels tall (decision 39).
 - **At 200% text size,** the new teacher view's side rail grows with the text, and the TEAMS failure notices wrap instead of running off the screen (decision 39).
 - **In Windows high-contrast mode,** the new teacher view's "More" button has an outline. This was the owner's yes of 2026-12-10, "yes add the high-contrast outline", which has no decision number.
@@ -120,6 +92,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 
 **A student (and a teacher using the same tool)**
 - **Graph numbers:** the numbers along a graph's axes are drawn on top of the curves and axes, so no line runs through a "4" or a "0". In 14 question types a curve stops about 3 pixels short of a number (A); in 9 older question types the axes' numbers are drawn after the axes and the "0" moves a few pixels into the corner where the axes cross (B, C). Every line, point, shading and click target stays where it was (decision 50). **Round 31, not yet on `main`:** the phone fix (decision 55): in all six older graph types the numbers are also drawn after every plotted line, curve and segment, on a thin edge of the plane's background, so none is drawn through on a phone either.
+- **My Path weekly history (round 32, not yet on `main`):** a closed week shows its grade as of the moment it was published, and says "N finished after this week was graded" when work came in later (decision 58, A). A teacher's My Path table shows only the open week, which reads the same as before.
 - **My Path weekly history (round 31, not yet on `main`):** when a grade MathMaster sent to Google Classroom was later changed by the teacher there, the week says "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." and shows no passing mark for it (decision 59, F6). **This wording awaits the owner's yes.** The owner's students have not used My Path yet.
 - **Complex Plane Lab, dark theme only:** the blue and purple readouts and arrows are a lighter shade (decision 1), and the red and green ones become lighter too, so they can be read against the dark background (decision 39). The light theme is unchanged.
 
@@ -130,6 +103,9 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
 
 **Fixes a person could notice, filed (d)**
+- (Round 32, not yet on `main`.) A weekly Path grade re-sent to Google Classroom by hand is the week's grade as of its publish, not a later one (decision 58, A; the grade reaching Classroom is the (a) part).
+- (Round 32, not yet on `main`.) Two overlapping runs of the Classroom push drain no longer send or delete the same entry twice (decision 63, the lead's, reported to the owner).
+- (Round 32, not yet on `main`.) Deleting a student follows the per-student deletion rule of decision 60, including taking them out of the class's shared records.
 - (Round 31, not yet on `main`.) A teacher's own grade in Google Classroom, given before MathMaster first wrote one, is never overwritten by the weekly sync (decision 59, F12). Publishing runs only where a class has it turned on.
 - The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make, and, on a Classroom post not out of 100 points, a re-run no longer rewrites a grade already published and returns the work to the student each time.
 - A keyboard user:
@@ -223,18 +199,17 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 ## Per file
 
-What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --table` prints it.
+What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints it.
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
 | `functions/accountsFunctions.js` | M |  |  |  | 14 |  |
 | `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
-| `functions/index.js` | M |  |  | 1 |  |  |
-| `functions/lib/admin.js` | M |  |  |  | 1 |  |
-| `functions/lib/disciplineFormBatch.js` | M |  | 2 |  |  |  |
 | `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
 | `functions/gradingFunctions.js` | M |  | 8 |  |  |  |
+| `functions/index.js` | M |  |  | 1 |  |  |
+| `functions/lib/admin.js` | M |  |  |  | 1 |  |
 | `functions/lib/classroomPushQueue.js` | M |  | 3 |  | 14 |  |
 | `functions/lib/disciplineFormBatch.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtGuard.js` | M |  | 8 |  |  |  |
@@ -250,29 +225,24 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
 | `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 3 |  |
-| `functions/lib/weeklyPathSync.js` | M |  |  |  | 2 |  |
-| `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 1 | 4 |  | 9 |  |
-| `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
 | `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 5 |  |
-| `functions/liveChallengeFunctions.js` | M |  | 5 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 3 | 2 |  | 11 |  |
+| `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
+| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 11 |  |
+| `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/pathActiveTime.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/rosterContract.mjs` | M |  |  | 2 |  |  |
 | `functions/shared/teamsNotices.mjs` | M |  |  | 3 |  |  |
-| `functions/shared/weeklyPathHistory.mjs` | M | 3 |  |  | 4 |  |
-| `functions/testCycleFunctions.js` | M |  | 6 |  |  |  |
 | `functions/shared/weeklyPathCompletion.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/weeklyPathGrade.mjs` | M | 1 |  |  |  |  |
 | `functions/shared/weeklyPathHistory.mjs` | M | 5 |  |  | 8 |  |
+| `functions/testCycleFunctions.js` | M |  | 6 |  |  |  |
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
 | `src/TexasStandardsDashboard.jsx` | M | 15 |  |  |  |  |
 | `src/components/student/MyMathPathProductionContainer.jsx` | M |  |  | 5 |  |  |
 | `src/firebaseApp.js` | M |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |
-| `src/platform/mastery/progressPresentation.js` | M | 1 |  |  |  |  |
 | `src/platform/mastery/progressPresentation.js` | M | 2 |  |  |  |  |
 | `src/platform/mastery/serverMasteryRecord.js` | A | 1 |  |  |  |  |
 | `src/platform/mastery/teacherServerMasteryReads.js` | A | 1 |  |  |  |  |

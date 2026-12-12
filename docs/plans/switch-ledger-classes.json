@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "0f3b062e9",
+ "head": "fa5325fc",
  "base": "15e6927c2",
  "files": {
   "functions/accountsFunctions.js": [
@@ -500,12 +500,6 @@
     "at": "+1,41 (added)",
     "box": "b",
     "what": "new helper: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
-   },
-   {
-    "key": "85c423f9169d9bac",
-    "at": "+1,35 (added)",
-    "box": "b",
-    "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
    }
   ],
   "functions/lib/liveSpotlight.js": [
@@ -628,12 +622,6 @@
     "at": "+43",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "5ad25b0927a4dea3",
-    "at": "+91,2",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "6079682de05e9cb0",
@@ -908,18 +896,6 @@
     "at": "+116,40",
     "box": "b",
     "what": "JOB_WALKED_COLLECTIONS and jobWalksReadiness: pure, called by the readiness script only, nothing in functions/ calls it"
-   },
-   {
-    "key": "d33459ac381ab250",
-    "at": "+98,13",
-    "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "283a78875b1c97a8",
-    "at": "+113,34",
-    "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
    }
   ],
   "functions/shared/liveChallengeClassPoints.mjs": [
