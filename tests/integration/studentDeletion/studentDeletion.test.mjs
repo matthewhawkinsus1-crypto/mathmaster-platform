@@ -509,3 +509,133 @@ test('a dry run writes nothing and says what a deletion would do, collection by 
   assert.deepEqual(Object.keys(dry.wouldRewrite).filter((name) => name !== 'adminAuditLog' && name !== 'grades').sort(), Object.keys(touched.wouldRewrite).sort(), 'rewritten in place, by collection, as the dry run said');
   assert.deepEqual(dry.keptRecords, result.keptRecords, 'kept, as the dry run said');
 });
+
+/*
+ * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
+ * Three worlds made from the seed by renaming every id in it (the student, their names,
+ * the classes, rooms, assignments and documents), all in the one district and with one
+ * teacher, so the district's own records and the teacher's (their principal reports)
+ * hold all three students. Deleted one at a time through
+ * the callable, then (in empty emulators, seeded again) together through
+ * functions/lib/studentDeletionBatch.js: the two databases are the same, receipts and
+ * the moment of the deletion aside, and so is each student's result.
+ */
+const WORLDS = 3;
+const worldStudent = (k) => (k === 0 ? STUDENT : `zz-probe-773${k + 1}`);
+const renameForWorld = (k) => (text) => (k === 0 ? text : text
+  .replace(/zz-probe-7731/g, worldStudent(k))
+  .replace(/(pk|g)-zzprobe7731/g, `$1-zzprobe773${k + 1}`)
+  .replace(/Quillon/g, `Quillon${'XYZ'[k]}`).replace(/quillon/g, `quillon${'xyz'[k]}`)
+  .replace(/Vantress/g, `Vantress${'XYZ'[k]}`).replace(/vantress/g, `vantress${'xyz'[k]}`)
+  .replace(/990077311/g, `99007731${k + 1}`)
+  .replace(/zz-classmate-4410/g, `zz-classmate-441${k}`).replace(/pk-classmate4410/g, `pk-classmate441${k}`).replace(/880044101/g, `88004410${k + 1}`)
+  .replace(/zzp-/g, `zzp${k + 1}-`)
+  .replace(/h[0-9a-f]{20}/g, (hash) => `${hash}w${k}`).replace(/x[0-9a-f]{12}/g, (id) => `${id}w${k}`)
+  .replace(/JOBHASH32|JOBSENT32|BATCH_UUID|SECTION_REF|SHA40|TEACHER_UID/g, (id) => `${id}_w${k}`));
+const mergeWorlds = (left, right) => {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    const seen = new Set(left.map((entry) => JSON.stringify(entry)));
+    return [...left, ...right.filter((entry) => !seen.has(JSON.stringify(entry)))];
+  }
+  if (left && right && typeof left === 'object' && typeof right === 'object') {
+    const out = { ...left };
+    for (const [key, value] of Object.entries(right)) out[key] = Object.hasOwn(out, key) ? mergeWorlds(out[key], value) : value;
+    return out;
+  }
+  return left;
+};
+const seedWorlds = async () => {
+  await clearEmulators();
+  const operation = operationPath(SEED);
+  const withClassmate = (place, data) => {
+    if (CLASSMATE_ENTRIES[place]) return CLASSMATE_ENTRIES[place](data);
+    if (place === operation) return { ...data, targetStudentIds: [...data.targetStudentIds, CLASSMATE], results: { ...data.results, [CLASSMATE]: { at: 1765400000000, outcome: 'applied' } } };
+    return data;
+  };
+  const documents = {};
+  for (let k = 0; k < WORLDS; k += 1) {
+    const rename = renameForWorld(k);
+    for (const [place, { data }] of Object.entries(SEED)) {
+      const renamedPlace = rename(place);
+      const renamed = JSON.parse(rename(JSON.stringify(withClassmate(place, data))));
+      documents[renamedPlace] = Object.hasOwn(documents, renamedPlace) ? mergeWorlds(documents[renamedPlace], renamed) : renamed;
+    }
+  }
+  await db.doc(DISTRICT_RECORD).set({ name: 'A made-up district' });
+  for (const [place, data] of Object.entries(documents)) await db.doc(place).set(data);
+  for (let k = 0; k < WORLDS; k += 1) {
+    const rename = renameForWorld(k);
+    const studentUid = `student:${worldStudent(k).toUpperCase()}`;
+    await auth.createUser({ uid: studentUid });
+    await auth.setCustomUserClaims(studentUid, { role: 'student', studentId: worldStudent(k) });
+    await auth.createUser({ uid: rename(GOOGLE_UID), email: rename(GOOGLE_EMAIL), displayName: rename('Quillon Vantress') });
+  }
+  return documents;
+};
+/** The database as compared: each receipt as the student it is for, the moment of the deletion taken out, audit entries by what they say. */
+const comparable = (stored, receipts) => {
+  const audits = [];
+  const rest = {};
+  for (const [place, data] of Object.entries(stored)) {
+    const text = JSON.stringify(data).replace(/deleted-student:([0-9a-f]{16})/g, (match, receipt) => `deleted-student:of-student-${receipts.indexOf(receipt)}`);
+    const value = JSON.parse(text, (key, item) => (item && typeof item === 'object' && item.by === 'student deletion' ? { ...item, atMs: 0 } : item));
+    // The class's standings snapshot carries a digest of its rows, and a placeholder's key carries the receipt.
+    if (place.includes('/standings/')) delete value.digest;
+    if (place.startsWith('adminAuditLog/') && value.action === 'student_permanently_deleted') {
+      delete value.createdAt;
+      audits.push(JSON.stringify(value));
+    } else rest[place] = value;
+  }
+  return { rest, audits: audits.sort() };
+};
+const resultOf = ({ deletedAuthUsers, deletedRecords, keptRecords }) => ({ deletedAuthUsers, deletedRecords, keptRecords });
+/** The collections a deletion can only read whole (functions/lib/studentDeletionBatch.js). */
+const READ_WHOLE = Object.freeze(['teamsSyncTargets', 'teamsSyncLedger', 'gradeTransferSnapshots', 'teamsNoticeJobs', 'disciplineSettings', 'teamsSyncClasses']);
+/** Counts the first page of each whole-collection read (`orderBy('__name__')` with no filter) while `fn` runs. */
+const countWholeReads = async (fn) => {
+  const proto = Object.getPrototypeOf(db.collection('x').orderBy('__name__'));
+  const get = proto.get;
+  const reads = {};
+  proto.get = function counted(...args) {
+    const options = this._queryOptions;
+    const first = !options?.startAt && !options?.fieldFilters?.length && !options?.filters?.length;
+    if (first && READ_WHOLE.includes(options?.collectionId) && options?.parentPath?.relativeName === '') reads[options.collectionId] = (reads[options.collectionId] || 0) + 1;
+    return get.apply(this, args);
+  };
+  try {
+    const result = await fn();
+    return { result, reads };
+  } finally {
+    proto.get = get;
+  }
+};
+
+test('a batch of three students equals three single deletions: the same database, the same result for each', async () => {
+  const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+  await seedWorlds();
+  const singles = [];
+  const singleReads = (await countWholeReads(async () => {
+    for (const studentId of students) singles.push(await fns.permanentlyDeleteStudent.run(rootRequest({ studentId, confirmation: `DELETE ${studentId}` })));
+  })).reads;
+  const afterSingles = comparable(await everything(), singles.map((result) => result.receipt));
+  const accountsAfterSingles = (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+
+  await seedWorlds();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { result: batch, reads: batchReads } = await countWholeReads(() => permanentlyDeleteStudents({ db, actor: { uid: 'student-deletion-root', email: ROOT_ADMIN_EMAIL }, studentIds: students }));
+  // Each collection that can only be read whole: three times one at a time, once in the batch.
+  assert.deepEqual(singleReads, Object.fromEntries(READ_WHOLE.map((name) => [name, WORLDS])), 'one at a time: each read whole once per student');
+  assert.deepEqual(batchReads, Object.fromEntries(READ_WHOLE.map((name) => [name, 1])), 'the batch: each read whole once');
+  const afterBatch = comparable(await everything(), batch.results.map((result) => result.receipt));
+
+  assert.deepEqual(batch.notFound, []);
+  assert.deepEqual(batch.results.map(resultOf), singles.map(resultOf), 'each student: the same counts, kept records and accounts');
+  assert.equal(new Set(batch.results.map((result) => result.receipt)).size, WORLDS, 'each student their own receipt');
+  assert.deepEqual(Object.keys(afterBatch.rest).sort(), Object.keys(afterSingles.rest).sort(), 'the same documents left');
+  assert.deepEqual(afterBatch.rest, afterSingles.rest, 'each document the same');
+  assert.deepEqual(afterBatch.audits, afterSingles.audits, 'the same audit entries');
+  assert.deepEqual((await auth.listUsers(1000)).users.map((user) => user.uid).sort(), accountsAfterSingles);
+  assert.ok(Object.keys(afterBatch.rest).some((place) => /zzp2-|zzp3-/.test(place)), 'the three worlds were there');
+  const reports = afterBatch.rest['disciplineSettings/zzp.teacher@district.example.test'].principalReports;
+  assert.equal(reports.flatMap((report) => report.studentIds).filter((id) => String(id).startsWith('deleted-student:')).length, WORLDS, 'one document held all three, each anonymised');
+});

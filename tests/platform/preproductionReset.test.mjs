@@ -291,7 +291,8 @@ test('permanent student deletion erases the complete Class Points footprint, gat
   // ordinary identity records still exist. If Class Points cleanup fails,
   // retry must not be blocked by the initial "student account not present"
   // guard because roster/directory/alias were already erased.
-  const callableBlock = topLevelDeclaration(functionsSource, 'exports.permanentlyDeleteStudent');
+  // The deletion's steps, from its gate to the callable that runs them (one student or a batch).
+  const callableBlock = functionsSource.slice(functionsSource.indexOf('async function findStudentForDeletion('), functionsSource.indexOf('exports.permanentlyDeleteStudent = Object.assign(onCall('));
   const classPointsCleanup = callableBlock.indexOf('await deleteStudentClassPointsFootprint(db, studentId, deleted)');
   const rosterDelete = callableBlock.indexOf('await recursiveDeleteDocument(db, rosterRef');
   // Whitespace aside (the deletion's steps sit inside the callable's own function).

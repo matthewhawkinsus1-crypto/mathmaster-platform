@@ -22,7 +22,6 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { FAKE_FIELD_VALUE, FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
-import { region } from './helpers/sourceContract.mjs';
 import { buildMatchResult } from '../../functions/shared/liveChallengeResults.mjs';
 import { STUDENT_DELETION_MARK, rosterRowAcceptsEffects } from '../../functions/shared/studentDeletionMark.mjs';
 import {
@@ -153,7 +152,7 @@ test('rewards: a student being deleted is neither staged nor paid', async () => 
 });
 
 test('the roster mark is permanent deletion\'s first write', () => {
-  const deletion = region(SERVER, 'exports.permanentlyDeleteStudent = onCall(', 'await writeAdminAudit(db, actor, "student_permanently_deleted"', 'permanentlyDeleteStudent');
+  const deletion = SERVER.slice(SERVER.indexOf('async function findStudentForDeletion('), SERVER.indexOf('exports.permanentlyDeleteStudent = Object.assign(onCall('));
   const mark = deletion.indexOf('await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp()');
   assert.ok(mark > -1, 'the deletion marks the roster row');
   const before = deletion.slice(0, mark);
