@@ -29,12 +29,12 @@ With every switch as shipped, does today's district get exactly what `main` give
 | (a) owner-approved visible change | 36 |
 | (b) behind a switch that is off, or loaded by nothing | 85 |
 | (c) no behaviour change for today's district | 21 |
-| (d) a fix | 67 |
+| (d) a fix | 71 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 209 |
+| Total, `functions/` and `src/` | 213 |
 
 47 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
-- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
+- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: the owner approved its wording on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing); My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (decision 58, B, F7).
 - **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed; the stated functions region and the readers of a deleted student's placeholder (the rostering lane); the browser's half of active time (it counts and sends seconds the server ignores while its switch is off).
 - **(d)** the Classroom push drain's overlap fix (decision 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; proven by `tests/integration/classroomPushDrain`); the per-student deletion rule (decision 60); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11); decision 58 A's plumbing (the moment passed through, recorded with the send).
@@ -203,7 +203,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  |  |  | 14 |  |
+| `functions/accountsFunctions.js` | M |  |  |  | 15 |  |
 | `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
 | `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
@@ -224,10 +224,10 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 4 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
-| `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 3 |  |
-| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 5 |  |
+| `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 4 |  |
+| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 8 |  |
 | `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 11 |  |
+| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 10 |  |
 | `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
