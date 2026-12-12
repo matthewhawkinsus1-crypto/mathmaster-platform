@@ -4130,117 +4130,123 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   let studentCheckpointStudents = 0;
   const stamp = await districtStampFor();
 
+  const refused = [];
   for (const { assignmentId, assignment, dueAt, lateDueAt } of scheduled) {
     const stateRef = db.collection(CLASSROOM_GRADE_CHECKPOINT_COLLECTION).doc(assignmentId);
     const stateSnap = stateById.get(assignmentId);
     const state = stateSnap?.exists ? stateSnap.data() || {} : {};
+    try {
+      // A state the stamp refuses (stored as another district's) is refused before any push is queued.
+      stamp(stateRef, {}, { stored: stateSnap });
 
-    // H-116: a student whose OWN due time or final cutoff is later than the
-    // class's was recorded by the grade trigger when it set the class's
-    // wake-up aside for them (deferredClassCheckpoint); wake them at theirs.
-    // eslint-disable-next-line no-await-in-loop
-    const ownCheckpointsQueued = await classroomStudentCheckpoints.wakeArrivedStudentCheckpoints({
-      stateRef,
-      state,
-      now,
-      enqueue: ({ studentIds, reason }) => classroomPushQueue.enqueueClassroomPushes(db, {
-        assignmentId, studentIds, reason, requestedAt, source: reason,
-      }),
-    });
-    if (ownCheckpointsQueued) {
-      studentCheckpointStudents += ownCheckpointsQueued;
-      queuedStudents += ownCheckpointsQueued;
-    }
-
-    // Final cutoff has precedence. On first deploy, do not emit both an old due
-    // checkpoint and a final checkpoint for the same assignment.
-    if (
-      lateDueAt
-      && lateDueAt.getTime() <= now
-      && lateDueAt.getTime() >= cutoff
-      && (!state.finalQueuedAt || state.finalDueAt !== lateDueAt.toISOString())
-    ) {
+      // H-116: a student whose OWN due time or final cutoff is later than the
+      // class's was recorded by the grade trigger when it set the class's
+      // wake-up aside for them (deferredClassCheckpoint); wake them at theirs.
       // eslint-disable-next-line no-await-in-loop
-      const count = await queueClassroomGradeSignalForAudience({
-        db,
-        assignmentId,
-        assignment,
-        reason: "final-deadline",
-        requestedAt,
-        walkDistrict,
+      const ownCheckpointsQueued = await classroomStudentCheckpoints.wakeArrivedStudentCheckpoints({
+        stateRef,
+        state,
+        now,
+        enqueue: ({ studentIds, reason }) => classroomPushQueue.enqueueClassroomPushes(db, {
+          assignmentId, studentIds, reason, requestedAt, source: reason,
+        }),
       });
-      // eslint-disable-next-line no-await-in-loop
-      await stateRef.set(stamp(stateRef, {
-        assignmentId,
-        reconcileVersion: RECONCILE_VERSION,
-        finalQueuedAt: requestedAt,
-        finalDueAt: lateDueAt.toISOString(),
-        finalQueuedStudents: count,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { stored: stateSnap }), { merge: true });
-      finalAssignments += 1;
-      queuedStudents += count;
-      continue;
-    }
+      if (ownCheckpointsQueued) {
+        studentCheckpointStudents += ownCheckpointsQueued;
+        queuedStudents += ownCheckpointsQueued;
+      }
 
-    if (
-      dueAt
-      && dueAt.getTime() <= now
-      && dueAt.getTime() >= cutoff
-      && (!state.dueQueuedAt || state.dueAt !== dueAt.toISOString())
-    ) {
-      // eslint-disable-next-line no-await-in-loop
-      const count = await queueClassroomGradeSignalForAudience({
-        db,
-        assignmentId,
-        assignment,
-        reason: "due-checkpoint",
-        requestedAt,
-        walkDistrict,
-      });
-      // eslint-disable-next-line no-await-in-loop
-      await stateRef.set(stamp(stateRef, {
-        assignmentId,
-        reconcileVersion: RECONCILE_VERSION,
-        dueQueuedAt: requestedAt,
-        dueAt: dueAt.toISOString(),
-        dueQueuedStudents: count,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { stored: stateSnap }), { merge: true });
-      dueAssignments += 1;
-      queuedStudents += count;
-      continue;
-    }
+      // Final cutoff has precedence. On first deploy, do not emit both an old due
+      // checkpoint and a final checkpoint for the same assignment.
+      if (
+        lateDueAt
+        && lateDueAt.getTime() <= now
+        && lateDueAt.getTime() >= cutoff
+        && (!state.finalQueuedAt || state.finalDueAt !== lateDueAt.toISOString())
+      ) {
+        // eslint-disable-next-line no-await-in-loop
+        const count = await queueClassroomGradeSignalForAudience({
+          db,
+          assignmentId,
+          assignment,
+          reason: "final-deadline",
+          requestedAt,
+          walkDistrict,
+        });
+        // eslint-disable-next-line no-await-in-loop
+        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
+          assignmentId,
+          reconcileVersion: RECONCILE_VERSION,
+          finalQueuedAt: requestedAt,
+          finalDueAt: lateDueAt.toISOString(),
+          finalQueuedStudents: count,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        finalAssignments += 1;
+        queuedStudents += count;
+        continue;
+      }
 
-    // First rollout reconciliation: wake each still-relevant published
-    // assignment exactly once. Students with no meaningful work before the due
-    // date are ignored by the grade-stage resolver, while students who already
-    // worked/completed receive the accurate MathMaster checkpoint immediately
-    // instead of waiting for another answer to change.
-    const stillRelevant = !lateDueAt || lateDueAt.getTime() >= cutoff;
-    if (stillRelevant && Number(state.reconcileVersion || 0) < RECONCILE_VERSION) {
-      // eslint-disable-next-line no-await-in-loop
-      const count = await queueClassroomGradeSignalForAudience({
-        db,
-        assignmentId,
-        assignment,
-        reason: "initial-reconcile",
-        requestedAt,
-        walkDistrict,
-      });
-      // eslint-disable-next-line no-await-in-loop
-      await stateRef.set(stamp(stateRef, {
-        assignmentId,
-        reconcileVersion: RECONCILE_VERSION,
-        reconciledAt: requestedAt,
-        reconciledStudents: count,
-        updatedAt: FieldValue.serverTimestamp(),
-      }, { stored: stateSnap }), { merge: true });
-      reconcileAssignments += 1;
-      queuedStudents += count;
+      if (
+        dueAt
+        && dueAt.getTime() <= now
+        && dueAt.getTime() >= cutoff
+        && (!state.dueQueuedAt || state.dueAt !== dueAt.toISOString())
+      ) {
+        // eslint-disable-next-line no-await-in-loop
+        const count = await queueClassroomGradeSignalForAudience({
+          db,
+          assignmentId,
+          assignment,
+          reason: "due-checkpoint",
+          requestedAt,
+          walkDistrict,
+        });
+        // eslint-disable-next-line no-await-in-loop
+        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
+          assignmentId,
+          reconcileVersion: RECONCILE_VERSION,
+          dueQueuedAt: requestedAt,
+          dueAt: dueAt.toISOString(),
+          dueQueuedStudents: count,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        dueAssignments += 1;
+        queuedStudents += count;
+        continue;
+      }
+
+      // First rollout reconciliation: wake each still-relevant published
+      // assignment exactly once. Students with no meaningful work before the due
+      // date are ignored by the grade-stage resolver, while students who already
+      // worked/completed receive the accurate MathMaster checkpoint immediately
+      // instead of waiting for another answer to change.
+      const stillRelevant = !lateDueAt || lateDueAt.getTime() >= cutoff;
+      if (stillRelevant && Number(state.reconcileVersion || 0) < RECONCILE_VERSION) {
+        // eslint-disable-next-line no-await-in-loop
+        const count = await queueClassroomGradeSignalForAudience({
+          db,
+          assignmentId,
+          assignment,
+          reason: "initial-reconcile",
+          requestedAt,
+          walkDistrict,
+        });
+        // eslint-disable-next-line no-await-in-loop
+        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
+          assignmentId,
+          reconcileVersion: RECONCILE_VERSION,
+          reconciledAt: requestedAt,
+          reconciledStudents: count,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        reconcileAssignments += 1;
+        queuedStudents += count;
+      }
+    } catch (error) {
+      refused.push({ assignmentId, message: String(error?.message ?? error).slice(0, 200) });
     }
   }
-
   if (dueAssignments || finalAssignments || reconcileAssignments || studentCheckpointStudents) {
     logger.info("Queued Classroom grade checkpoints", {
       dueAssignments,
@@ -4258,4 +4264,6 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: classroomAssignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
+  // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomGradeCheckpoints", refused);
 }));

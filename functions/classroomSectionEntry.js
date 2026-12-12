@@ -1458,6 +1458,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   const stateById = new Map(stateSnapshots.map((snapshot) => [snapshot.id, snapshot]));
   const stamp = await districtStampFor();
 
+  const refused = [];
   for (const assignmentSnapshot of existingAssignments) {
     const assignmentId = assignmentSnapshot.id;
     const assignment = assignmentSnapshot.data() || {};
@@ -1469,64 +1470,70 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
     const stateRef = db.collection(SECTION_CHECKPOINT_COLLECTION).doc(assignmentId);
     const stateSnapshot = stateById.get(assignmentId);
     const state = stateSnapshot?.exists ? stateSnapshot.data() || {} : {};
+    try {
+      // A state the stamp refuses (stored as another district's) is refused before any push is queued.
+      stamp(stateRef, {}, { stored: stateSnapshot });
 
-    // H-116: wake each student whose OWN due time or final cutoff has now
-    // arrived — recorded by the section trigger when it set the class's
-    // wake-up aside for them (deferredClassCheckpoint).
-    // eslint-disable-next-line no-await-in-loop
-    await classroomStudentCheckpoints.wakeArrivedStudentCheckpoints({
-      stateRef,
-      state,
-      now,
-      enqueue: ({ studentIds, reason }) => classroomPushQueue.enqueueClassroomPushes(db, {
-        assignmentId, studentIds, reason, source: reason,
-      }),
-    });
+      // H-116: wake each student whose OWN due time or final cutoff has now
+      // arrived — recorded by the section trigger when it set the class's
+      // wake-up aside for them (deferredClassCheckpoint).
+      // eslint-disable-next-line no-await-in-loop
+      await classroomStudentCheckpoints.wakeArrivedStudentCheckpoints({
+        stateRef,
+        state,
+        now,
+        enqueue: ({ studentIds, reason }) => classroomPushQueue.enqueueClassroomPushes(db, {
+          assignmentId, studentIds, reason, source: reason,
+        }),
+      });
 
-    let reason = null;
-    let statePatch = null;
-    if (
-      lateDueAt
-      && lateDueAt.getTime() <= now
-      && lateDueAt.getTime() >= cutoff
-      && (!state.finalQueuedAt || state.finalDueAt !== lateDueAt.toISOString())
-    ) {
-      reason = "final-deadline";
-      statePatch = { finalQueuedAt: new Date(now).toISOString(), finalDueAt: lateDueAt.toISOString() };
-    } else if (
-      dueAt
-      && dueAt.getTime() <= now
-      && dueAt.getTime() >= cutoff
-      && (!state.dueQueuedAt || state.dueAt !== dueAt.toISOString())
-    ) {
-      reason = "due-checkpoint";
-      statePatch = { dueQueuedAt: new Date(now).toISOString(), dueAt: dueAt.toISOString() };
-    } else if (
-      releaseAt
-      && releaseAt.getTime() <= now
-      && releaseAt.getTime() >= cutoff
-      && (!state.releaseQueuedAt || state.releaseAt !== releaseAt.toISOString())
-    ) {
-      reason = "initial-reconcile";
-      statePatch = { releaseQueuedAt: new Date(now).toISOString(), releaseAt: releaseAt.toISOString() };
+      let reason = null;
+      let statePatch = null;
+      if (
+        lateDueAt
+        && lateDueAt.getTime() <= now
+        && lateDueAt.getTime() >= cutoff
+        && (!state.finalQueuedAt || state.finalDueAt !== lateDueAt.toISOString())
+      ) {
+        reason = "final-deadline";
+        statePatch = { finalQueuedAt: new Date(now).toISOString(), finalDueAt: lateDueAt.toISOString() };
+      } else if (
+        dueAt
+        && dueAt.getTime() <= now
+        && dueAt.getTime() >= cutoff
+        && (!state.dueQueuedAt || state.dueAt !== dueAt.toISOString())
+      ) {
+        reason = "due-checkpoint";
+        statePatch = { dueQueuedAt: new Date(now).toISOString(), dueAt: dueAt.toISOString() };
+      } else if (
+        releaseAt
+        && releaseAt.getTime() <= now
+        && releaseAt.getTime() >= cutoff
+        && (!state.releaseQueuedAt || state.releaseAt !== releaseAt.toISOString())
+      ) {
+        reason = "initial-reconcile";
+        statePatch = { releaseQueuedAt: new Date(now).toISOString(), releaseAt: releaseAt.toISOString() };
+      }
+
+      if (!reason) continue;
+      // eslint-disable-next-line no-await-in-loop
+      const queuedStudents = await queueGradeSignalForAssignmentAudience({
+        db,
+        assignmentId,
+        assignment,
+        reason,
+        walkDistrict,
+      });
+      // eslint-disable-next-line no-await-in-loop
+      await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
+        assignmentId,
+        ...statePatch,
+        queuedStudents,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      refused.push({ assignmentId, message: String(error?.message ?? error).slice(0, 200) });
     }
-
-    if (!reason) continue;
-    // eslint-disable-next-line no-await-in-loop
-    const queuedStudents = await queueGradeSignalForAssignmentAudience({
-      db,
-      assignmentId,
-      assignment,
-      reason,
-      walkDistrict,
-    });
-    // eslint-disable-next-line no-await-in-loop
-    await stateRef.set(stamp(stateRef, {
-      assignmentId,
-      ...statePatch,
-      queuedStudents,
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { stored: stateSnapshot }), { merge: true });
   }
 
   // The run may last 300 s; one that takes this long says so while it still fits.
@@ -1536,6 +1543,8 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: assignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
+  // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomSectionGradeCheckpoints", refused);
 }));
 
 // Releases queued Classroom grade pushes a minute's worth at a time.

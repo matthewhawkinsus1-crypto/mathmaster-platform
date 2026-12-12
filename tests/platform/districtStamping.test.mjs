@@ -220,6 +220,7 @@ const WIRED = Object.freeze({
   'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],
   'functions/lib/classroom.js': ['teacherIntegrations'],
   'functions/lib/classroomPushQueue.js': ['classroomPushQueue'],
+  'functions/lib/classroomCheckpointScan.js': ['classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState'],
   'functions/lib/classroomReconcileRuns.js': ['classroomReconcileRuns'],
   'functions/lib/classroomStudentCheckpoints.js': [],
   'functions/lib/disciplineFormBatch.js': [],

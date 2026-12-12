@@ -95,6 +95,18 @@ export const checkpointSchedulerFirestore = (collections) => {
         return { id, ref: r, exists: Boolean(data), data: () => (data ? project(data, fields) : undefined) };
       });
     },
+    // The state's write reads the stored state again inside its transaction (kept in `reads`).
+    async runTransaction(update) {
+      return update({
+        async get(docRef) {
+          const snapshot = await ref(docRef.path).get();
+          reads.pop();
+          reads.push({ kind: 'transaction-get', path: docRef.path, fields: null });
+          return snapshot;
+        },
+        set(docRef, data, options) { sets.push({ path: docRef.path, data, options }); },
+      });
+    },
     batch() {
       const pending = [];
       const pendingSets = [];

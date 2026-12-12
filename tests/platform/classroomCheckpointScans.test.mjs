@@ -410,8 +410,10 @@ test('the section scheduler reads its state documents a hundred at a time, and d
   }), 'section');
 
   const statePath = (id) => `classroomSectionGradeCheckpointState/${id}`;
-  const stateReads = db.reads.filter((r) => String(r.path || r.paths?.[0] || '').startsWith('classroomSectionGradeCheckpointState/'));
+  // The scan's reads; each state it then writes is read once more, in the transaction that writes it.
+  const stateReads = db.reads.filter((r) => r.kind !== 'transaction-get' && String(r.path || r.paths?.[0] || '').startsWith('classroomSectionGradeCheckpointState/'));
   assert.deepEqual(stateReads.map((r) => [r.kind, r.paths?.length]), [['getAll', 100], ['getAll', 50]], 'never one at a time');
+  assert.deepEqual(db.reads.filter((r) => r.kind === 'transaction-get').map((r) => r.path).sort(), ids.filter((_, n) => n % 2 === 1).map(statePath), 'a written state is read again in its own transaction, and only it');
   assert.deepEqual(stateReads.flatMap((r) => r.paths).sort(), ids.map(statePath), 'each once; none for an assignment that is gone');
   assert.deepEqual(queuedBy(db), ids.filter((_, n) => n % 2 === 1).map((id) => `${id} due-checkpoint s1`).sort(),
     'only the half not queued before is owed its checkpoint');
@@ -431,12 +433,13 @@ const WHOLE_FILTERS = [
   { field: 'status', op: '==', value: 'published' },
   { field: 'gradePassbackEnabled', op: '==', value: true },
 ];
-const stateReadsOf = (db) => db.reads.filter((r) => String(r.path || r.paths?.[0] || '').startsWith('classroomGradeCheckpointState/'));
+// The scan's reads of the state (a state the run writes is read once more, in the transaction that writes it).
+const stateReadsOf = (db) => db.reads.filter((r) => r.kind !== 'transaction-get' && String(r.path || r.paths?.[0] || '').startsWith('classroomGradeCheckpointState/'));
 // What Firestore bills: a document fetched, or each document a query returns
 // (one for a query that returns none).
 const billedReads = (db, collection) => db.reads
   .filter((r) => (r.collection || String(r.path || r.paths?.[0] || '').split('/')[0]) === collection)
-  .reduce((total, r) => total + (r.kind === 'getAll' ? r.paths.length : r.kind === 'doc' ? 1 : Math.max(1, r.returned)), 0);
+  .reduce((total, r) => total + (r.kind === 'getAll' ? r.paths.length : r.kind === 'doc' || r.kind === 'transaction-get' ? 1 : Math.max(1, r.returned)), 0);
 
 test('past 1,000 links the whole-assignment scheduler still reads every one, in document-id order, and owes every class its checkpoint', async () => {
   logs.length = 0;
@@ -576,9 +579,47 @@ test('the whole-assignment scheduler reads its state documents a hundred at a ti
   const stateReads = stateReadsOf(db);
   assert.deepEqual(stateReads.map((r) => [r.kind, r.paths?.length]), [['getAll', 100], ['getAll', 50]], 'never one at a time');
   assert.deepEqual(stateReads.flatMap((r) => r.paths).sort(), ids.map(statePath), 'each once, and only where a checkpoint can be owed');
-  assert.equal(billedReads(db, 'classroomGradeCheckpointState'), ids.length);
+  assert.equal(billedReads(db, 'classroomGradeCheckpointState'), ids.length + ids.length / 2, 'each once in the scan, and each written one again in its transaction');
   assert.equal(billedReads(db, 'assignments'), ids.length + 3, 'each linked assignment once');
   assert.deepEqual(queuedBy(db), ids.filter((_, n) => n % 2 === 1).map((id) => `${id} due-checkpoint s1`).sort(),
     'only the half not queued before is owed its checkpoint');
   assert.deepEqual(db.sets.map((s) => s.path).sort(), ids.filter((_, n) => n % 2 === 1).map(statePath));
 });
+
+/* --- one refused record does not stop the pass (the audit of 2026-12-12, item 10) --------------- */
+
+// With stamping on, an assignment's state stored as ANOTHER district's is refused by the stamp. That
+// assignment queues nothing (the refusal comes before its pushes), every other assignment in the pass is
+// still checkpointed, and the run fails at the end naming it. The stored state is read again in the
+// transaction that writes it.
+for (const which of ['whole', 'section']) {
+  test(`${which} scheduler: a state stored as another district's is refused alone; the others are checkpointed and the run fails naming it`, async () => {
+    const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+    const stateCollection = which === 'section' ? 'classroomSectionGradeCheckpointState' : 'classroomGradeCheckpointState';
+    const link = (assignmentId) => (which === 'section'
+      ? { status: 'published', publicationKind: 'section', sectionGradePassbackEnabled: true, courseworkId: `cw-${assignmentId}`, assignmentId }
+      : { status: 'published', gradePassbackEnabled: true, courseworkId: `cw-${assignmentId}`, assignmentId });
+    const due = iso(-1 * HOUR);
+    const db = checkpointSchedulerFirestore({
+      classroomLinks: { first: link('ELSEWHERE'), second: link('OURS') },
+      assignments: {
+        ELSEWHERE: { dueAt: due, lateDueAt: iso(2 * DAY), assignedClassIds: ['c1'], questions: QUESTIONS },
+        OURS: { dueAt: due, lateDueAt: iso(2 * DAY), assignedClassIds: ['c1'], questions: QUESTIONS },
+      },
+      [stateCollection]: {
+        ELSEWHERE: { reconcileVersion: 2, district: 'north-district' },
+        OURS: { reconcileVersion: 2 },
+      },
+      grades: { s1: { classId: 'c1' } },
+    });
+    const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+    try {
+      await assert.rejects(run(db, which), /ELSEWHERE/);
+    } finally {
+      restore();
+    }
+    assert.deepEqual(queuedBy(db), ['OURS due-checkpoint s1'], 'the refused assignment queued nothing; the other was checkpointed');
+    assert.deepEqual(db.sets.map((s) => s.path), [`${stateCollection}/OURS`]);
+    assert.ok(db.reads.some((r) => r.kind === 'transaction-get' && r.path === `${stateCollection}/OURS`), 'the stored state is read in the transaction that writes it');
+  });
+}

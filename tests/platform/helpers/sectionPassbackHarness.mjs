@@ -171,6 +171,18 @@ export function passbackFirestore(seed = {}) {
     get touches() { return { reads: reads.length, writes: writes.length }; },
     doc: ref,
     collection: (name) => query(name),
+    // A transaction: reads as a document read, and its writes are applied in order once the update returns.
+    async runTransaction(update) {
+      const operations = [];
+      const result = await update({
+        get: (docRef) => docRef.get(),
+        set: (docRef, data, options) => { operations.push(() => docRef.set(data, options)); },
+        update: (docRef, ...pairs) => { operations.push(() => docRef.update(...pairs)); },
+      });
+      // eslint-disable-next-line no-await-in-loop
+      for (const operation of operations) await operation();
+      return result;
+    },
     // A write batch: its writes are applied in order when it is committed.
     batch() {
       const operations = [];
