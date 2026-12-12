@@ -16,6 +16,8 @@
 //   8. known to the server: the server's own decision for a sign-in labelled with the district;
 //   9. the scheduled jobs: the switches' own readiness rule (jobWalksReadiness), from this checkout's switches,
 //      the active districts' records and the completeness count of the collections the jobs walk;
+//  11. the standing count: records with no or an unknown district past their job's period, NOT READY once
+//      scoped walks are to go on;
 //  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
 //      unknown district, or of an active one in another letter case (report only);
 //   the report is ready only when no line is NOT READY; the text ends saying which.
@@ -54,7 +56,7 @@ test('a district with everything in place: every line ready or noted, and the re
   assert.deepEqual(report.lines.map((entry) => [entry.number, entry.topic, entry.status]), [
     [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
-    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'],
+    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -322,4 +324,20 @@ test('3. records with no district on grades and assignments are NOT READY (line 
   assert.equal(topic(lines, 'backfill grades').status, READINESS.NOT_READY);
   assert.equal(topic(lines, 'backfill assignments').status, READINESS.NOT_READY);
   assert.equal(readinessReport(facts).ready, false);
+});
+
+test('11. the standing count: records with no district, or an unknown one, older than their job\'s period are NOT READY once scoped walks are on or expected; otherwise noted', () => {
+  const standing = (overdue, setup = () => {}) => {
+    const facts = READY_FACTS();
+    facts.unwalked = { ...facts.unwalked, overdue, collections: [{ collection: 'presence', records: 4, none: overdue, unwalked: {}, overdue }] };
+    setup(facts);
+    return topic(readinessLines(facts), 'records stamped in time');
+  };
+  assert.deepEqual([standing(0).status, standing(0).why], [READINESS.READY, 'no record in a walked collection has gone without a known district past its job\'s period']);
+  assert.equal(standing(3).status, READINESS.NOTED, 'scoped walks not to go on: reported');
+  for (const setup of [(facts) => { facts.expect = { scopeJobWalks: true }; }, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true }; }]) {
+    const line = standing(3, setup);
+    assert.equal(line.status, READINESS.NOT_READY);
+    assert.equal(line.why, '3 records in walked collections have no known district past their job\'s period, so a scoped pass has missed them: presence (3)');
+  }
 });

@@ -34,6 +34,9 @@
  *                                  records are NOT READY once stampNewWrites, scopeJobWalks or the rules' flag is
  *                                  to go on (--expect ... =true) or is on in this checkout; otherwise, and for
  *                                  ended and suspended districts always, NOTED: nothing is changed
+ *  11. records stamped in time     the standing count: records with no district, or an unknown one, created
+ *                                  longer ago than their job's period (JOB_WALK_PERIOD_MS). READY at none;
+ *                                  otherwise NOT READY once scopeJobWalks is to go on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -290,6 +293,18 @@ export const readinessLines = (facts) => {
     lines.push(line(10, 'records no pass walks', READINESS.NOTED, unwalked.length
       ? `${plural(facts.unwalked.unwalked, 'record')} carry a district no scheduled job's pass runs for (report only; nothing is changed): ${unwalked.join('; ')}`
       : 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none'));
+  }
+
+  // 11. The standing count: a record with no district, or an unknown one, older than its job's period was
+  // missed by its scoped pass. Judged once scoped walks are to go on (expected, or on in this checkout).
+  const overdue = (facts.unwalked.collections ?? []).filter((entry) => entry.overdue);
+  const overdueTotal = overdue.reduce((sum, entry) => sum + entry.overdue, 0);
+  if (!overdueTotal) {
+    lines.push(line(11, 'records stamped in time', READINESS.READY, 'no record in a walked collection has gone without a known district past its job\'s period'));
+  } else {
+    const scoping = expect.scopeJobWalks === true || facts.switches.tenancy?.scopeJobWalks === true;
+    lines.push(line(11, 'records stamped in time', scoping ? READINESS.NOT_READY : READINESS.NOTED,
+      `${plural(overdueTotal, 'record')} in walked collections ${overdueTotal === 1 ? 'has' : 'have'} no known district past ${overdueTotal === 1 ? 'its' : 'their'} job's period, so a scoped pass has missed them: ${overdue.map((entry) => `${entry.collection} (${entry.overdue})`).join(', ')}`));
   }
   return lines;
 };

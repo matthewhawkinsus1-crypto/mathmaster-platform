@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { JOB_WALKED_COLLECTIONS } from '../../functions/shared/districtTenancy.mjs';
-import { UNWALKED, countUnwalkedRecords, unwalkedBecause, unwalkedSummary } from '../../scripts/lib/districtUnwalkedRecords.mjs';
+import { JOB_WALK_PERIOD_MS, UNWALKED, countUnwalkedRecords, unwalkedBecause, unwalkedSummary } from '../../scripts/lib/districtUnwalkedRecords.mjs';
 
 const STATUS = { 'tx-desoto': 'active', 'district-b': 'active', 'district-c': 'suspended', 'district-d': 'ended' };
 
@@ -35,7 +35,12 @@ const fakeDb = (collections) => {
       asked.push({ name, ...state });
       const docs = Object.entries(collections[name] || {}).sort(([a], [b]) => (a < b ? -1 : 1))
         .filter(([id]) => !state.cursor || id > state.cursor).slice(0, state.limit)
-        .map(([id, data]) => ({ id, data: () => Object.fromEntries(Object.entries(data).filter(([field]) => state.fields.includes(field))) }));
+        .map(([id, data]) => ({
+          id,
+          // Each record's creation time, as Firestore keeps it (a record given no `_createdMs` has none known).
+          ...(data._createdMs !== undefined ? { createTime: { toMillis: () => data._createdMs } } : {}),
+          data: () => Object.fromEntries(Object.entries(data).filter(([field]) => state.fields.includes(field))),
+        }));
       return { docs };
     },
     set: () => { throw new Error('read only'); },
@@ -55,7 +60,7 @@ test('every walked collection is counted, a page at a time, the district field o
   assert.deepEqual(report.collections.map((entry) => entry.collection), [...JOB_WALKED_COLLECTIONS]);
   const presence = report.collections.find((entry) => entry.collection === 'presence');
   assert.deepEqual(presence, {
-    collection: 'presence', records: 7, none: 1,
+    collection: 'presence', records: 7, none: 1, overdue: 3,
     unwalked: {
       'district-d': { why: 'ended', records: 2, spellings: ['district-d', 'District-D'] },
       'tx-desoto': { why: 'letter case', records: 1, spellings: ['TX-DeSoto'] },
@@ -65,6 +70,9 @@ test('every walked collection is counted, a page at a time, the district field o
   });
   assert.deepEqual(report.byWhy, { ended: 2, suspended: 1, unknown: 2, 'letter case': 1 });
   assert.equal(report.unwalked, 6);
+  // The standing count: presence's record with none (p5), its unknown one (p7) and its other-letter one (p4)
+  // are overdue (no creation time known), and examSessions' unknown one; ended and suspended ones are not.
+  assert.equal(report.overdue, 4);
   assert.equal(report.countedAt, '2026-12-12T09:00:00.000Z');
   // Paged by document id, the district field only: presence's seven records in four pages of two.
   const presenceReads = db.asked.filter((entry) => entry.name === 'presence');
@@ -76,4 +84,24 @@ test('every walked collection is counted, a page at a time, the district field o
     'examSessions: 1 of "gone" (unknown)',
     'presence: 1 of "district-c" (suspended), 2 of "district-d" (ended; written "district-d", "District-D"), 1 of "gone" (unknown), 1 of "tx-desoto" (letter case; written "TX-DeSoto")',
   ]);
+});
+
+test('the standing count: a record with no district, or an unknown one, counts once it is older than its job\'s period', async () => {
+  const NOW = Date.parse('2026-12-12T09:00:00Z');
+  const db = fakeDb({
+    studentResponseCheckpoints: {
+      fresh: { _createdMs: NOW - 30_000 }, // half a minute: its job runs every minute
+      late: { _createdMs: NOW - 90_000 },
+      lateUnknown: { district: 'gone', _createdMs: NOW - 90_000 },
+      lateEnded: { district: 'district-d', _createdMs: NOW - 90_000 },
+      stamped: { district: 'tx-desoto', _createdMs: NOW - 90_000 },
+    },
+    askTeacherQuestions: { hourOld: { _createdMs: NOW - 3_600_000 } }, // its job runs once a day
+  });
+  const report = await countUnwalkedRecords({ db, statusById: STATUS, now: () => new Date(NOW) });
+  const of = (name) => report.collections.find((entry) => entry.collection === name);
+  assert.equal(of('studentResponseCheckpoints').overdue, 2, 'the late one with none, and the late unknown one');
+  assert.equal(of('askTeacherQuestions').overdue, 0, 'within its day');
+  assert.equal(report.overdue, 2);
+  assert.deepEqual(Object.keys(JOB_WALK_PERIOD_MS).sort(), [...JOB_WALKED_COLLECTIONS].sort(), 'every walked collection has its job\'s period');
 });
