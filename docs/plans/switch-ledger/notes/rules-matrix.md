@@ -4,7 +4,7 @@
 
 The owner's words, as relayed by the lead: "(1) a student who never opened My Path counts as 0 sessions; (2) goal changes and new joiners count from the next week". The owner also said yes to the one new function, the trigger `recordWeeklyPathClassWeekGoals`, and to the two sentences as written (13:39 UTC). The journey doc has each item: `docs/plans/2026-12-11-my-path-journey.md`, F1 and F2.
 
-52 hunks against `main`: a 23, d 29.
+54 hunks against `main`: a 23, d 31.
 
 **(a): what a student, a teacher or Google Classroom sees**
 - Classroom grades, only where weekly Path to Classroom is on for a class:
@@ -26,4 +26,6 @@ The owner's words, as relayed by the lead: "(1) a student who never opened My Pa
   - Tests: `districtStampTriggers.test.mjs` (a stamp-only write touches nothing), `districtRequestCoverage.test.mjs` (every deployed function by name).
 - `classJoinedAt`, a new stored field on the roster row. createStudentAccount and setStudentClass write it, on future class changes only. Rows before it have none and count as joined before any week. The rules keep it server-only.
   - Tests: `classJoinedAt.test.mjs`, `classJoinedAtRules.test.mjs`.
+- The account merge's way back. It puts the retired account back in its class with setStudentClass, which now stamps `classJoinedAt`. The merge snapshot now keeps the retired account's `classJoinedAt`, and a last undo step sets it back, or deletes it where it was absent, so the restored account is not read as a joiner. The undo steps are stored with each merge record and read only in the console.
+  - Tests: `studentAccountMerge.test.mjs`, the account-merge emulator journey `combineStudentAccounts.test.mjs` (red without the step).
 - The pure helpers (`weeklyPathClassGoal.mjs`, `weekOpensAt`, `weeklyDueAtFor`, held equal to the browser's `dueAtFor`), the loaders and the parameters that carry them.
