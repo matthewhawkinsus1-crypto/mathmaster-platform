@@ -83,13 +83,34 @@ service cloud.firestore {
     function rosterInCallerDistrict(studentId) {
       return !districtEnforced() || (
         isCallerDistrict(get(/databases/$(database)/documents/grades/$(studentId)).data.get('district', ''))
+        && newRecordDistrictIsCallers()
         && districtUnchanged());
+    }
+
+    // A NEW record under a parent that holds the district (a roster row, a
+    // class, a live game) carries no district, or the caller's own: the
+    // parent's district is checked above, and without this the new record's
+    // own `district` could name another district (the audit lane's finding,
+    // 2026-12-12). Only a create is asked; an update keeps what is stored
+    // (districtUnchanged).
+    function newRecordDistrictIsCallers() {
+      return request.method != 'create'
+        || request.resource.data.get('district', null) == null
+        || request.resource.data.get('district', null) == callerDistrict();
+    }
+
+    // A record that is not a district's (the shared settings documents, the
+    // platform's question bank) carries no `district` at all once districts
+    // are kept apart: a district's own copy lives under districts/{id}/.
+    function noDistrictKey() {
+      return !districtEnforced() || !request.resource.data.keys().hasAny(['district']);
     }
 
     // ... under a class (classes/{classId}): the class's.
     function classInCallerDistrict(classId) {
       return !districtEnforced() || (
         isCallerDistrict(get(/databases/$(database)/documents/classes/$(classId)).data.get('district', ''))
+        && newRecordDistrictIsCallers()
         && districtUnchanged());
     }
 
@@ -97,6 +118,7 @@ service cloud.firestore {
     function roomInCallerDistrict(roomId) {
       return !districtEnforced() || (
         isCallerDistrict(get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.get('district', ''))
+        && newRecordDistrictIsCallers()
         && districtUnchanged());
     }
 
@@ -1396,6 +1418,7 @@ service cloud.firestore {
     match /helpAcknowledgements/{studentId} {
       allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
       allow create, update: if teachesPresenceStudent(studentId)
+        && recordInCallerDistrict()
         && request.resource.data.keys().hasOnly([
           'studentId', 'assignmentId', 'helpRequestedAt', 'status', 'teacherEmail', 'acknowledgedAt', 'district'
         ])
@@ -2426,7 +2449,8 @@ service cloud.firestore {
 
     match /settings/{docId} {
       allow read: if signedIn();
-      allow create, update, delete: if rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId));
+      allow create, update: if (rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey();
+      allow delete: if rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId));
     }
 
     /*
@@ -2506,7 +2530,8 @@ service cloud.firestore {
     }
 
     match /pathQuestionBank/{questionId} {
-      allow read, create, update, delete: if teacher();
+      allow read, delete: if teacher();
+      allow create, update: if teacher() && noDistrictKey();
     }
 
     // Which standards My Math Path can actually issue a question for. Read by
