@@ -2730,7 +2730,7 @@ async function findStudentForDeletion(db, studentId) {
 }
 
 /** One student's steps before the shared records: everything they name, up to their assignments. */
-async function beginPermanentDeletion({ db, studentId, studentKey, found }) {
+async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
   const { rosterRef, rosterSnapshot, directorySnapshot } = found;
   const stage = studentDeletionStages().deletionStage;
   // The FIRST write marks the roster row (SI07): a Live Challenge finishing
@@ -2806,7 +2806,7 @@ async function beginPermanentDeletion({ db, studentId, studentKey, found }) {
     }
     try {
       // eslint-disable-next-line no-await-in-loop
-      const authUser = await getAuth().getUserByEmail(email);
+      const authUser = await auth.getUserByEmail(email);
       authUids.add(authUser.uid);
     } catch (error) {
       if (error?.code !== "auth/user-not-found") throw error;
@@ -2821,12 +2821,12 @@ async function beginPermanentDeletion({ db, studentId, studentKey, found }) {
       // eslint-disable-next-line no-await-in-loop
       if (dryRunWrites().isDryRun()) {
         // eslint-disable-next-line no-await-in-loop
-        await getAuth().getUser(uid);
+        await auth.getUser(uid);
       } else {
         // eslint-disable-next-line no-await-in-loop
-        await getAuth().revokeRefreshTokens(uid).catch(() => {});
+        await auth.revokeRefreshTokens(uid).catch(() => {});
         // eslint-disable-next-line no-await-in-loop
-        await getAuth().deleteUser(uid);
+        await auth.deleteUser(uid);
       }
       deletedAuthUsers += 1;
     } catch (error) {
@@ -2920,51 +2920,82 @@ async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
 }
 
 /**
- * Deletes every listed student (`students`: { studentId, studentKey }). Gives
- * { results, notFound }: a student whose roster row, directory entries and aliases
- * are all gone is not touched and is listed in notFound.
+ * Deletes every listed student (`students`: { studentId, studentKey }), with the
+ * Auth instance given (`auth`; the callable passes its own). Gives
+ * { results, notFound, failed }: a student whose roster row, directory entries and
+ * aliases are all gone is not touched and is listed in notFound. One student's failure
+ * does not stop the others: it is kept in `failed` ({ studentId, error }). A failure in
+ * the shared phase (the class's shared records, read once for all) stops the batch:
+ * every student not yet finished is failed with it. Every stage is safe to run again.
+ * `onStudentDone(studentId, { receipt, counts })` is called once a student is fully
+ * done (audit entry written, identity records deleted), never before.
  */
-async function runPermanentDeletions({ db, actor, students, deleteKept }) {
+async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null }) {
   const found = [];
   const notFound = [];
+  const failed = [];
   for (const student of students) {
     // eslint-disable-next-line no-await-in-loop
     const record = await findStudentForDeletion(db, student.studentId);
     if (record.present) found.push({ ...student, found: record });
     else notFound.push(student.studentId);
   }
-  const states = [];
+  let states = [];
   for (const student of found) {
-    // eslint-disable-next-line no-await-in-loop
-    states.push(await beginPermanentDeletion({ db, ...student }));
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      states.push(await beginPermanentDeletion({ db, auth, ...student }));
+    } catch (error) {
+      failed.push({ studentId: student.studentId, error });
+    }
   }
   if (states.length) {
-    const stage = studentDeletionStages().deletionStage;
-    // Their own work and what it produced, inside records that are not theirs alone
-    // (the owner's deletion rule, group 1): the district number from the roster row and
-    // the test records, read before either is deleted below.
-    stage("ownWork");
-    await studentOwnWorkErasure().eraseStudentsOwnWork({
-      db, FieldPath, FieldValue,
-      students: states.map((state) => ({ studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", deleted: state.deleted })),
-    });
-    // Out of the class's shared records (group 2): anonymised where a number a teacher
-    // saw counts them, removed elsewhere. Their names come from the roster row.
-    stage("sharedRecords");
-    await studentSharedRecordScrub().scrubStudentsFromSharedRecords({
-      db, FieldPath, FieldValue, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
-      students: states.map((state) => ({
-        studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", roster: state.rosterSnapshot.data() || {},
-        rooms: state.liveChallengeRooms, receipt: state.receipt, deleted: state.deleted,
-      })),
-    });
+    try {
+      const stage = studentDeletionStages().deletionStage;
+      // Their own work and what it produced, inside records that are not theirs alone
+      // (the owner's deletion rule, group 1): the district number from the roster row and
+      // the test records, read before either is deleted below.
+      stage("ownWork");
+      await studentOwnWorkErasure().eraseStudentsOwnWork({
+        db, FieldPath, FieldValue,
+        students: states.map((state) => ({ studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", deleted: state.deleted })),
+      });
+      // Out of the class's shared records (group 2): anonymised where a number a teacher
+      // saw counts them, removed elsewhere. Their names come from the roster row.
+      stage("sharedRecords");
+      await studentSharedRecordScrub().scrubStudentsFromSharedRecords({
+        db, FieldPath, FieldValue, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
+        students: states.map((state) => ({
+          studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", roster: state.rosterSnapshot.data() || {},
+          rooms: state.liveChallengeRooms, receipt: state.receipt, deleted: state.deleted,
+        })),
+      });
+    } catch (error) {
+      states.forEach((state) => failed.push({ studentId: state.studentId, error }));
+      states = [];
+    }
   }
   const results = [];
   for (const state of states) {
-    // eslint-disable-next-line no-await-in-loop
-    results.push(await finishPermanentDeletion({ db, actor, deleteKept, state }));
+    let result;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      result = await finishPermanentDeletion({ db, actor, deleteKept, state });
+    } catch (error) {
+      failed.push({ studentId: state.studentId, error });
+      continue;
+    }
+    results.push(result);
+    if (onStudentDone) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await onStudentDone(result.studentId, { receipt: result.receipt, counts: result.deletedRecords });
+      } catch (error) {
+        result.onStudentDoneError = { message: String(error?.message || error) };
+      }
+    }
   }
-  return { results, notFound };
+  return { results, notFound, failed };
 }
 
 /**
@@ -3013,7 +3044,8 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
   }
 
   const run = async () => {
-    const { results, notFound } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
+    const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
+    if (failed.length) throw failed[0].error;
     if (notFound.length) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
     return results[0];
   };
