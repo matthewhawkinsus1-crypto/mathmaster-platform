@@ -231,7 +231,8 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
 
 /*
  * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
- * district is refused since step 2: the trigger logs and does not run). Per trigger, per mode, per case: the district the request
+ * district is refused since step 2: the trigger logs and does not run; a grade or an assignment naming a
+ * district its class's or its owner's staff record does not, since step 4). Per trigger, per mode, per case: the district the request
  * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
  * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
  * the district each request is decided as. The presence archive writes, and shows the stamp following it.
@@ -248,7 +249,7 @@ const OUTCOMES = {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
   syncSectionGradeToClassroom: {
@@ -262,7 +263,7 @@ const OUTCOMES = {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
   queueReleasedAssessmentGrades: {
@@ -276,7 +277,7 @@ const OUTCOMES = {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
   absorbSharedStudentControls: {
@@ -290,7 +291,7 @@ const OUTCOMES = {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
   expediteCheckpointsOnSectionClose: {
@@ -304,7 +305,7 @@ const OUTCOMES = {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "not run", error: null, wrote: [] },
       misCased: { ranAs: "not run", error: null, wrote: [] },
-      otherKnown: { ranAs: "B", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
   updateMyMathPathMasteryFromEvidence: {

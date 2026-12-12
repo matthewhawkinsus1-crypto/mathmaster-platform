@@ -301,6 +301,65 @@ const districtOn = (snapshot) => {
   }
 };
 
+/*
+ * WHAT THE BROWSER CANNOT WRITE, FOR A GRADE OR AN ASSIGNMENT (the lead's order
+ * of 2026-12-12, point 3). A teacher's browser can write a grade's or an
+ * assignment's own `district` until the rules' switch is on. With
+ * requestDistrictFromAccount on, these two are decided by a record only the
+ * server writes:
+ *   grades/{studentId}         classes/{classId}, else the teacher of record's
+ *                              staff record (teacherDirectory/{assignedTeacherEmail})
+ *   assignments/{assignmentId} the owner's staff record (teacherDirectory/{ownerEmail
+ *                              or teacherEmail})
+ * The record's own value must agree with it; with none, it takes it. A missing
+ * anchor (no such record, or one with no district) refuses: it never falls
+ * back to the record's own value. One read per trigger at most: an answer is
+ * kept a minute per instance, so a class or a teacher moved to another
+ * district is seen within that minute (a class's district does not move in
+ * normal use).
+ */
+const RECORD_ANCHOR_CACHE_MS = 60 * 1000;
+const RECORD_ANCHOR_CACHE_LIMIT = 5000;
+const recordAnchors = new Map();
+let readRecordAnchor = async (where) => {
+  const { getFirestore } = require("firebase-admin/firestore");
+  const snapshot = await getFirestore().doc(where).get();
+  return snapshot.exists ? snapshot.data() : null;
+};
+async function anchorDistrict(where) {
+  const kept = recordAnchors.get(where);
+  if (kept && Date.now() < kept.expiresAt) return kept.district;
+  const record = await readRecordAnchor(where);
+  const value = record?.[DISTRICT_FIELD];
+  const district = typeof value === "string" && value !== "" ? value : null;
+  while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
+  recordAnchors.set(where, { district, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS });
+  return district;
+}
+const staffRecordPath = (email) => {
+  const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
+  return clean ? `teacherDirectory/${clean}` : null;
+};
+/** The anchor of a grade or an assignment (its path), or undefined for any other record. */
+function anchorOf(where, data) {
+  const segments = String(where || "").split("/");
+  if (segments.length !== 2) return undefined;
+  if (segments[0] === "grades") {
+    const classId = typeof data?.classId === "string" ? data.classId.trim() : "";
+    return classId ? `classes/${classId}` : staffRecordPath(data?.assignedTeacherEmail);
+  }
+  if (segments[0] === "assignments") return staffRecordPath(data?.ownerEmail ?? data?.teacherEmail);
+  return undefined;
+}
+
+/** TESTS ONLY: read anchors with `reader(path)` (and forget what was kept) until the returned function is called. */
+function standInRecordAnchorReaderForTest(reader) {
+  const original = readRecordAnchor;
+  readRecordAnchor = reader;
+  recordAnchors.clear();
+  return () => { readRecordAnchor = original; recordAnchors.clear(); };
+}
+
 /**
  * A document trigger's handler, run as a request of the record's district:
  * the `district` of the record after the write, else before it; a record
@@ -315,8 +374,10 @@ function withRecordDistrict(name, handler) {
     const data = event?.data;
     const isChange = data && typeof data === "object" && ("after" in data || "before" in data);
     const found = isChange ? (districtOn(data.after) ?? districtOn(data.before)) : districtOn(data);
-    const district = found ?? (await loadProfiles()).resolveDistrictProfile().id;
+    let district = found ?? (await loadProfiles()).resolveDistrictProfile().id;
     const loaded = await loadTenancy();
+    const snapshot = isChange ? (data.after?.exists === false ? data.before : data.after) : data;
+    const where = event?.document ?? snapshot?.ref?.path ?? null;
     // A browser can write a record's `district` (grades, assignments) until the rules' switch is on. With
     // the request's district taken from the record, a value that is no known ACTIVE district (unknown,
     // ended, suspended, or a district's id in other letters) is never acted on as that district: the
@@ -325,9 +386,23 @@ function withRecordDistrict(name, handler) {
       try {
         loaded.districtProfileOf(found);
       } catch {
-        const snapshot = isChange ? (data.after?.exists === false ? data.before : data.after) : data;
-        logger.error(`${name}: the record names "${found}", which is not a known active district; the trigger did not run.`, { name, district: found, path: snapshot?.ref?.path ?? null });
+        logger.error(`${name}: the record names "${found}", which is not a known active district; the trigger did not run.`, { name, district: found, path: where });
         return undefined;
+      }
+    }
+    if (loaded.districtTenancy().requestDistrictFromAccount) {
+      const anchor = anchorOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
+      if (anchor !== undefined) {
+        const anchored = anchor ? await anchorDistrict(anchor) : null;
+        if (!anchored) {
+          logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? "no class, no teacher"}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
+          return undefined;
+        }
+        if (found !== undefined && found !== anchored) {
+          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
+          return undefined;
+        }
+        district = anchored;
       }
     }
     return runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
@@ -427,6 +502,7 @@ module.exports = {
   standInAccountRecordReaderForTest,
   standInDistrictAnswerReaderForTest,
   standInDistrictRecordProfilesForTest,
+  standInRecordAnchorReaderForTest,
   withCallerDistrict,
   withEachDistrict,
   withRecordDistrict,
