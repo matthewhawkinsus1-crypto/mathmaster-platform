@@ -304,7 +304,8 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       enrolledLastWeek: hideCount(enrolledByWeek[enrolledByWeek.length - 1], behind),
       enrolledByWeek: enrolledByWeek.map((count) => hideCount(count, behind)),
       activeShareByWeek: shares,
-      weeksAtOrAboveTarget: anyHidden ? HIDDEN_COUNT : shares.filter((share) => share >= target).length,
+      // On the share itself, never its rounding: 399 of 499 prints as 0.8 and is below 80% (audit finding 10).
+      weeksAtOrAboveTarget: anyHidden ? HIDDEN_COUNT : weeks.filter((_, index) => activeByWeek[index] / enrolledByWeek[index] >= target).length,
       assignmentsCounted: byAssignment.size,
       completionShare: pairs.length ? hideShare(completeCount, pairs.length, behind) : null,
       completionMedianByAssignment: medianShare === null ? null : (medianSafe ? round3(medianShare) : HIDDEN_SHARE),

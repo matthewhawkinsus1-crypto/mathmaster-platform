@@ -333,3 +333,12 @@ test('a share is hidden when it names fewer than 5 students on either side: 1 of
   const seven = merge(makeClass('c', 12, { activeFor: (i) => (i < 7 ? WEEKS : []) }));
   assert.equal(buildPilotReport({ pilot: { weeks: WEEKS }, ...seven }).class.c.activeShareByWeek[0], 0.583);
 });
+
+test('a week reaches the target on the share itself, not its rounding: 399 of 499 (79.96%) is not 80% (audit finding 10)', () => {
+  const made = merge(makeClass('a', 499, { activeFor: (i) => (i < 399 ? WEEKS : []) }));
+  const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class.a;
+  assert.equal(version.activeShareByWeek[0], 0.8, 'printed, rounded, as 0.8');
+  assert.equal(version.weeksAtOrAboveTarget, 0, 'but below the target');
+  const exactly = merge(makeClass('b', 500, { activeFor: (i) => (i < 400 ? WEEKS : []) }));
+  assert.equal(buildPilotReport({ pilot: { weeks: WEEKS }, ...exactly }).class.b.weeksAtOrAboveTarget, 4, '400 of 500 is');
+});
