@@ -216,10 +216,12 @@ const hideCount = (count, studentsBehind) => {
   if (studentsBehind < SMALL_GROUP) return HIDDEN_COUNT;
   return count < SMALL_COUNT ? HIDDEN_COUNT : count;
 };
-const hideShare = (numerator, denominator, studentsBehind) => {
-  if (studentsBehind < SMALL_GROUP || denominator < SMALL_GROUP) return HIDDEN_SHARE;
-  return round3(numerator / denominator);
-};
+// A share names a small group when fewer than SMALL_COUNT are on EITHER side of it: 1 of 12 active is one
+// child, and so is 11 of 12 (the one who was not) (audit of ffbc0eb2e, finding 2).
+const shareIsSafe = (numerator, denominator, studentsBehind) => studentsBehind >= SMALL_GROUP && denominator >= SMALL_GROUP
+  && numerator >= SMALL_COUNT && denominator - numerator >= SMALL_COUNT;
+const hideShare = (numerator, denominator, studentsBehind) => (shareIsSafe(numerator, denominator, studentsBehind)
+  ? round3(numerator / denominator) : HIDDEN_SHARE);
 const median = (values) => {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -288,6 +290,8 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const completeCount = [...byAssignment.values()].reduce((sum, entry) => sum + entry.complete, 0);
     const assignmentShares = [...byAssignment.values()].map((entry) => entry.complete / entry.total);
     const medianShare = median(assignmentShares);
+    // The median is one assignment's share (or the mean of two): printed only when every assignment's share could be.
+    const medianSafe = [...byAssignment.values()].every((entry) => shareIsSafe(entry.complete, entry.total, behind));
     const grading = Object.fromEntries(GRADING_COUNTS.map((field) => [
       field,
       hideCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), behind),
@@ -303,7 +307,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       weeksAtOrAboveTarget: anyHidden ? HIDDEN_COUNT : shares.filter((share) => share >= target).length,
       assignmentsCounted: byAssignment.size,
       completionShare: pairs.length ? hideShare(completeCount, pairs.length, behind) : null,
-      completionMedianByAssignment: medianShare === null ? null : (behind < SMALL_GROUP ? HIDDEN_SHARE : round3(medianShare)),
+      completionMedianByAssignment: medianShare === null ? null : (medianSafe ? round3(medianShare) : HIDDEN_SHARE),
       ...grading,
     };
   };

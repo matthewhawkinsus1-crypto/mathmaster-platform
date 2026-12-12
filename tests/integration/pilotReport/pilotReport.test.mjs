@@ -101,19 +101,20 @@ test('the report for a made-up district comes back with the numbers worked out b
     [db.collection('assignments').doc('undated'), lesson('undated', ['alg-a'], null)],
     [db.collection('assignments').doc('elsewhere'), lesson('elsewhere', ['not-in-pilot'], new Date(inWeek(WEEKS[1])).toISOString())],
   ];
-  // Class A, 12 students: 10 answer every week (their first answer before the pilot); 2 never answer.
-  // Students a0 to a5 finish lesson-1, a0 to a2 finish lesson-2; a6 starts lesson-1.
+  // Class A, 12 students: 7 answer every week (their first answer before the pilot); 5 never answer.
+  // Students a0 to a5 finish lesson-1, a0 to a4 finish lesson-2; a6 starts lesson-1.
   for (let i = 0; i < 12; i += 1) {
     const trackers = {};
     if (i < 6) trackers['lesson-1'] = answered;
     if (i === 6) trackers['lesson-1'] = half;
-    if (i < 3) trackers['lesson-2'] = answered;
-    writes.push(...student(`a${i}`, 'alg-a', { trackers, answersAt: i < 10 ? [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))] : [] }));
+    if (i < 5) trackers['lesson-2'] = answered;
+    writes.push(...student(`a${i}`, 'alg-a', { trackers, answersAt: i < 7 ? [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))] : [] }));
   }
   // Class B, 10 students in it from the start, answering in weeks 1, 2 and 4 only; and one who moved there from A
   // (their record says B now), answering every week since before the pilot.
+  // Five of them answer in weeks 1, 2 and 4; five never answer.
   for (let i = 0; i < 10; i += 1) {
-    writes.push(...student(`b${i}`, 'alg-b', { answersAt: [BEFORE_PILOT, inWeek(WEEKS[0]), inWeek(WEEKS[1]), inWeek(WEEKS[3])] }));
+    writes.push(...student(`b${i}`, 'alg-b', { answersAt: i < 5 ? [BEFORE_PILOT, inWeek(WEEKS[0]), inWeek(WEEKS[1]), inWeek(WEEKS[3])] : [] }));
   }
   writes.push(...student('moved', 'alg-b', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))], trackers: { 'lesson-1': answered } }));
   // A joiner in B: first answer ever in week 3.
@@ -148,29 +149,29 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(input.students.a0.recordCreatedWeek, null, 'a record with no date');
   assert.equal(report.joinerRule, 'firstAnswer', 'the default until the owner answers');
 
-  // Class A: 12 enrolled every week, 10 active: 0.833 each week, so every week at or above 80%.
+  // Class A: 12 enrolled every week, 7 active (5 not): 0.583 each week, no week at 80%.
   const a = report.class['alg-a'];
   assert.deepEqual(Object.keys(a), [...PILOT_CLASS_FIELDS]);
   assert.equal(a.course, 'Algebra I');
   assert.deepEqual(a.enrolledByWeek, [12, 12, 12, 12, 12]);
-  assert.deepEqual(a.activeShareByWeek, [0.833, 0.833, 0.833, 0.833, 0.833]);
-  assert.equal(a.weeksAtOrAboveTarget, 5);
-  // Completion: lesson-1 6 of 12, lesson-2 3 of 12 -> 9 of 24; median of 0.5 and 0.25.
+  assert.deepEqual(a.activeShareByWeek, [0.583, 0.583, 0.583, 0.583, 0.583]);
+  assert.equal(a.weeksAtOrAboveTarget, 0);
+  // Completion: lesson-1 6 of 12, lesson-2 5 of 12 -> 11 of 24; median of 0.5 and 0.417.
   assert.equal(a.assignmentsCounted, 2);
-  assert.equal(a.completionShare, 0.375);
-  assert.equal(a.completionMedianByAssignment, 0.375);
-  // Grading: 10 students x 5 weeks of answers in the pilot; 6 grades sent; 5 changed by hand.
-  assert.equal(a.answersGradedAutomatically, 50);
+  assert.equal(a.completionShare, 0.458);
+  assert.equal(a.completionMedianByAssignment, 0.458);
+  // Grading: 7 students x 5 weeks of answers in the pilot; 6 grades sent; 5 changed by hand.
+  assert.equal(a.answersGradedAutomatically, 35);
   assert.equal(a.gradesSentToGradebook, 6);
   assert.equal(a.gradesChangedByHand, 5);
 
   // Class B: 11 from week 1 (10 + the one who moved), 12 from week 3 (the joiner).
   const b = report.class['alg-b'];
   assert.deepEqual(b.enrolledByWeek, [11, 11, 12, 12, 12]);
-  // Week 1: 11 of 11; week 3: only the mover and the joiner (2 of 12); week 4: 10 + mover + joiner; week 5: mover only.
-  assert.deepEqual(b.activeShareByWeek, [1, 1, 0.167, 1, 0.083]);
-  assert.equal(b.weeksAtOrAboveTarget, 3);
-  assert.equal(b.completionShare, 0.083, 'lesson-1: the mover finished it, 1 of 12');
+  // Week 1: 5 + the mover, 6 of 11; week 3: the mover and the joiner, 2 of 12 (hidden: fewer than 5);
+  // week 4: 5 + mover + joiner, 7 of 12; week 5: the mover only (hidden).
+  assert.deepEqual(b.activeShareByWeek, [0.545, 0.545, HIDDEN_SHARE, 0.583, HIDDEN_SHARE]);
+  assert.equal(b.completionShare, HIDDEN_SHARE, 'lesson-1: the mover finished it, 1 of 12: one child');
   assert.equal(b.gradesSentToGradebook, HIDDEN_COUNT, 'none sent: a count under 5');
   assert.ok(!report.teacher['alg-a'].students.some((row) => row.studentId === 'moved'), 'the mover is counted where their record says, not where they were');
 
