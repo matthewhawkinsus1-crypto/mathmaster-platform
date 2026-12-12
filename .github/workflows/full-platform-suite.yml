@@ -207,6 +207,17 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-end-mark:emulator
 
+      # My Math Path end to end: a class of made-up students does a week through
+      # the real callables (goal, sessions, evidence, mastery, the weekly
+      # snapshot, every reader), the week is published to a Classroom stand-in
+      # (sync now and the Monday job), and weeks, a winter break and the week's
+      # edges are checked. Findings are pinned as today's behaviour
+      # (docs/plans/2026-12-11-my-path-journey.md). No clock fake.
+      - name: Certify My Math Path end to end against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run test:my-path-journey:emulator
+
       # The district guard (counting only) against the real database library:
       # every kind of read and write counted exactly once, two requests at once
       # kept apart, nothing outside a request counted inside one. It fails on a
@@ -215,6 +226,15 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:district-guard:emulator
+
+      # What a permanent student deletion leaves behind, measured: a made-up
+      # student seeded everywhere the code writes about one student, the real
+      # permanentlyDeleteStudent, and every trace left in Firestore, Auth and
+      # the logs, pinned as today's findings (tests/integration/studentDeletion).
+      - name: Measure what a permanent student deletion leaves behind
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:student-deletion:emulator
 
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other
@@ -415,3 +435,23 @@ jobs:
       - name: Lint
         if: ${{ !cancelled() }}
         run: npm run lint
+
+  # The "off means off" ledger (docs/plans/2026-12-11-what-changes-with-every-switch-off.md):
+  # every hunk under functions/ and src/ that differs from main has a box in
+  # docs/plans/switch-ledger-classes.json, and none is unexplained. It diffs
+  # against the merge base with main, so it needs the whole history (its own
+  # job, so the platform shards keep their shallow checkout), and it runs on a
+  # pull request only: on a push to main there is nothing to diff. Kept for a
+  # documents-only change, which can change the record.
+  switch-ledger:
+    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',switch-ledger,')) && (github.event_name == 'pull_request') }}
+    name: Switch ledger (every hunk has a box)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Every hunk has a box, and none is unexplained
+        run: npm run ledger:switches

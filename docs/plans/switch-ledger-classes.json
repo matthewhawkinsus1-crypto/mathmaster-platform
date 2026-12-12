@@ -1,9 +1,917 @@
 {
- "about": "The box of every hunk in docs/plans/2026-12-11-what-changes-with-every-switch-off.md, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs). Checked by: node scripts/switch-ledger.mjs. A hunk with box null, or none, has not been classified yet.",
+ "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "63d13fd7c",
- "base": "f1d410d13",
+ "head": "35df0a2b",
+ "base": "15e6927c",
  "files": {
+  "functions/classroomFunctions.js": [
+   {
+    "key": "2b1f52ae11b89d6e",
+    "at": "+3998",
+    "box": "b",
+    "what": "grade checkpoint helper takes walkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "7bf47bd07e8d6120",
+    "at": "+4007,2",
+    "box": "b",
+    "what": "roster read selects district only when scoped; off the same select(); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "166cf80c72b8c488",
+    "at": "+4052,2",
+    "box": "b",
+    "what": "checkpoint job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "c64d8e4fad594709",
+    "at": "+4055,2",
+    "box": "b",
+    "what": "checkpoint links: district filter and field only when scoped; off the same query; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "0206fb53717f8f6f",
+    "at": "+4083",
+    "box": "b",
+    "what": "assignment field mask gains district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "675cbc1cd2794abf",
+    "at": "+4153",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
+    "key": "675cbc1cd2794abf#2",
+    "at": "+4182",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
+    "key": "675cbc1cd2794abf#3",
+    "at": "+4212",
+    "box": "b",
+    "what": "passes walkDistrict on (null off)"
+   },
+   {
+    "key": "0c5a019e8635a825",
+    "at": "+9",
+    "box": "b",
+    "what": "requires jobWalkScope (null and the fields unchanged while scopeJobWalks is off)"
+   },
+   {
+    "key": "faecf95ccefe1f0d",
+    "at": "+96,2",
+    "box": "c",
+    "what": "imports requireDistrictFeature and districtFeatureEnabled"
+   },
+   {
+    "key": "8394e304c456128d",
+    "at": "+388",
+    "box": "b",
+    "what": "linkGoogleAccount passes the roster record to assignClaims"
+   },
+   {
+    "key": "c4cc99cd0fd109b7",
+    "at": "+398",
+    "box": "c",
+    "what": "getGoogleAuthUrl: lmsSync check after requireTeacher"
+   },
+   {
+    "key": "b4178aed8999f509",
+    "at": "+463",
+    "box": "c",
+    "what": "getClassroomConnectionStatus: lmsSync check"
+   },
+   {
+    "key": "b4178aed8999f509#2",
+    "at": "+472",
+    "box": "c",
+    "what": "getGoogleClassroomDiagnostics: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#2",
+    "at": "+556",
+    "box": "c",
+    "what": "listGoogleCourses: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#3",
+    "at": "+563",
+    "box": "c",
+    "what": "listClassroomStudents: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#4",
+    "at": "+659",
+    "box": "c",
+    "what": "listClassroomCourseMappings: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#5",
+    "at": "+687",
+    "box": "c",
+    "what": "saveClassroomCourseMapping: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#6",
+    "at": "+729",
+    "box": "c",
+    "what": "listClassroomRosterLinks: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#7",
+    "at": "+791",
+    "box": "c",
+    "what": "linkStudentToClassroom: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#8",
+    "at": "+859",
+    "box": "c",
+    "what": "linkClassroomRosterBatch: lmsSync check"
+   },
+   {
+    "key": "b4178aed8999f509#3",
+    "at": "+1021",
+    "box": "c",
+    "what": "ensureClassroomTopics: lmsSync check"
+   },
+   {
+    "key": "858c202ab3360fe5",
+    "at": "+1075,4",
+    "box": "d",
+    "what": "storeLessonNotesPdf: the teacher check moved ahead of the input checks by commit 696841cb without being named"
+   },
+   {
+    "key": "b4178aed8999f509#4",
+    "at": "+1206",
+    "box": "c",
+    "what": "publishClassroomMaterial: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#9",
+    "at": "+1566",
+    "box": "c",
+    "what": "publishAssignmentBatch: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#10",
+    "at": "+1715",
+    "box": "c",
+    "what": "updateAssignmentClassroomPublications: lmsSync check"
+   },
+   {
+    "key": "b4178aed8999f509#5",
+    "at": "+1937",
+    "box": "c",
+    "what": "repairClassroomAssignmentPublications: lmsSync check"
+   },
+   {
+    "key": "b4178aed8999f509#6",
+    "at": "+2569",
+    "box": "c",
+    "what": "inspectClassroomPublication: lmsSync check"
+   },
+   {
+    "key": "b4178aed8999f509#7",
+    "at": "+2673",
+    "box": "c",
+    "what": "removeAssignmentClassroomPackage: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#11",
+    "at": "+2819",
+    "box": "c",
+    "what": "listPublishedAssignments: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#12",
+    "at": "+2889",
+    "box": "c",
+    "what": "listClassroomGradeSyncs: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#13",
+    "at": "+2937",
+    "box": "c",
+    "what": "retryClassroomGradeSync: lmsSync check"
+   },
+   {
+    "key": "c4cc99cd0fd109b7#14",
+    "at": "+2996",
+    "box": "c",
+    "what": "retryAllClassroomGradeSyncs: lmsSync check"
+   },
+   {
+    "key": "2e1105c3408a6a4f",
+    "at": "+4015",
+    "box": "c",
+    "what": "queueClassroomGradeCheckpoints returns early when lmsSync is off"
+   },
+   {
+    "key": "d703f1a44b5ff568",
+    "at": "+8",
+    "box": "b",
+    "what": "oauthCallback: requires settleRequestDistrictFromRecord (returns null at once while requestDistrictFromAccount is off)"
+   },
+   {
+    "key": "dc3d5bef39066e04",
+    "at": "+441,12",
+    "box": "b",
+    "what": "oauthCallback settles the district from the OAuth state it already read; off, returns null and reads nothing, so the 403 branch cannot be reached"
+   },
+   {
+    "key": "6a6ce09483be0218",
+    "at": "+3182,3",
+    "box": "b",
+    "what": "Classroom grade trigger skips a test cycle whose policy says gradebook \"none\" (set only with the pilotReport switch on)"
+   }
+  ],
+  "functions/lib/disciplineFormBatch.js": [
+   {
+    "key": "81261548518cbec8",
+    "at": "+53,9",
+    "box": "b",
+    "what": "the conduct form of the request's district; with requestDistrictFromAccount off requestDistrict() is the current district (jobs design, decision 4)"
+   },
+   {
+    "key": "fb37332f4477512a",
+    "at": "+64,3",
+    "box": "b",
+    "what": "same: districtProfileOf(the current district) is the same profile"
+   },
+   {
+    "key": "0f329346ad305300",
+    "at": "+2",
+    "box": "b",
+    "what": "requires the shared settings accessor"
+   },
+   {
+    "key": "174ee6934f90ac93",
+    "at": "+9",
+    "box": "c",
+    "what": "header comment: \"DeSoto ISD's ... form\" becomes \"the district's own conduct form\""
+   },
+   {
+    "key": "7077930d9f03991e",
+    "at": "+12,7",
+    "box": "c",
+    "what": "comment: the form is the district's setting and optional"
+   },
+   {
+    "key": "bb594bf7b22651f1",
+    "at": "+52,13",
+    "box": "c",
+    "what": "adds districtDisciplineForm() (reads the profile) and newIncidentFormState (pending with a form, none without)"
+   },
+   {
+    "key": "b0b8b9b63b66aa27",
+    "at": "+74",
+    "box": "b",
+    "what": "familyMessaging doc read through getSharedSetting"
+   },
+   {
+    "key": "76439a358fc870f3",
+    "at": "+97",
+    "box": "c",
+    "what": "readLiveForm takes districtForm"
+   },
+   {
+    "key": "78104482cf2ed342",
+    "at": "+99",
+    "box": "c",
+    "what": "view URL from the passed form"
+   },
+   {
+    "key": "db1d96811ed8ac13",
+    "at": "+101",
+    "box": "c",
+    "what": "checkDistrictForm is given the form"
+   },
+   {
+    "key": "e70f78d00555e58e",
+    "at": "+122,2",
+    "box": "c",
+    "what": "doc comment for the districtForm parameter"
+   },
+   {
+    "key": "d44d3d58595fdd94",
+    "at": "+126",
+    "box": "c",
+    "what": "submitDisciplineForms takes an optional districtForm"
+   },
+   {
+    "key": "743327955455155f",
+    "at": "+127,0",
+    "box": "c",
+    "what": "loadShared() moved below the form check (deletion side)"
+   },
+   {
+    "key": "a035b64a233d7ce9",
+    "at": "+129,3",
+    "box": "c",
+    "what": "reads the form; with none returns {noForm:true} early"
+   },
+   {
+    "key": "529803e6b0b89b25",
+    "at": "+152",
+    "box": "b",
+    "what": "classSchedule read through getSharedSetting"
+   },
+   {
+    "key": "d4fc44c1c124af8c",
+    "at": "+155",
+    "box": "c",
+    "what": "pendingFormSubmissions is given the form"
+   },
+   {
+    "key": "b38d67ff60f05d2a",
+    "at": "+182,2",
+    "box": "b",
+    "what": "live form read with the form; disciplineStatus/form written through setSharedSetting"
+   },
+   {
+    "key": "b6cdcc2c8d6a17d9",
+    "at": "+200",
+    "box": "c",
+    "what": "checkbox options from formOptionsFor(types, form)"
+   },
+   {
+    "key": "8b5855da07486dea",
+    "at": "+203",
+    "box": "c",
+    "what": "response URL from the form"
+   },
+   {
+    "key": "385613c02e1b2c32",
+    "at": "+239",
+    "box": "c",
+    "what": "exports districtDisciplineForm and newIncidentFormState"
+   }
+  ],
+  "functions/lib/districtGuard.js": [
+   {
+    "key": "8586a811ef20b623",
+    "at": "+37,4",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "e1db96528fdeb658",
+    "at": "+144,17",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "0fa9f88d252763db",
+    "at": "+162",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "eb1620cd4a4a06b2",
+    "at": "+184,4",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "81557d259919656a",
+    "at": "+193",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "b8d5063c8b582ce2",
+    "at": "+200",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "0888ea894c471bbd",
+    "at": "+289,2",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "aea0101de616678b",
+    "at": "+294",
+    "box": "b",
+    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+   },
+   {
+    "key": "8f4abb27bde236f2",
+    "at": "+1,315 (added)",
+    "box": "b",
+    "what": "counting guard plus the request context"
+   }
+  ],
+  "functions/lib/districtRequest.js": [
+   {
+    "key": "7e2114443da995a3",
+    "at": "+333,2",
+    "box": "c",
+    "what": "comment: an empty district list fails the job"
+   },
+   {
+    "key": "d15a071f00465646",
+    "at": "+350,6",
+    "box": "c",
+    "what": "withEachDistrict fails a job on an empty district list; every caller lists the current district only (currentDistrictOnly), so the list is never empty as shipped"
+   },
+   {
+    "key": "58452b6f309fec06",
+    "at": "+1,384 (added)",
+    "box": "b",
+    "what": "the request wrapper; round 29: the inactive-district refusal and the refresh of districts known from records, each only when its DISTRICT_TENANCY switch is on (both off); districtKnownFromRecords.test.mjs"
+   }
+  ],
+  "functions/lib/jobWalkScope.js": [
+   {
+    "key": "85c423f9169d9bac",
+    "at": "+1,35 (added)",
+    "box": "b",
+    "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/lib/pathRouting.js": [
+   {
+    "key": "a496d74a13a6bbb0",
+    "at": "+247,3",
+    "box": "d",
+    "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
+   }
+  ],
+  "functions/lib/weeklyPathClassroom.js": [
+   {
+    "key": "b2696367c3db2ee8",
+    "at": "+136",
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+   },
+   {
+    "key": "3e382d020240ac48",
+    "at": "+157,6",
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+   },
+   {
+    "key": "420b1a54499d268a",
+    "at": "+129,6",
+    "box": "d",
+    "what": "weeklyPathPublishDecision takes points and alreadyPublishedPoints (decision 38: already published is decided in the post own points)"
+   },
+   {
+    "key": "bb8a6bbbff2b6212",
+    "at": "+158,8",
+    "box": "d",
+    "what": "already published compared in points when both are known, else by score as before (decision 38; on a post not out of 100 every re-run rewrote the grade)"
+   }
+  ],
+  "functions/lib/weeklyPathFreezeInputs.js": [
+   {
+    "key": "eaf472d3fd17ebe1",
+    "at": "+41,22",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "f4a45f935686261b",
+    "at": "+96",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "df6be693e5335e66",
+    "at": "+127",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "dcb33859755189a4",
+    "at": "+30",
+    "box": "b",
+    "what": "require getSharedSetting"
+   },
+   {
+    "key": "c747c35f10d25fec",
+    "at": "+47",
+    "box": "b",
+    "what": "weeklyPathGoals read via getSharedSetting"
+   }
+  ],
+  "functions/lib/weeklyPathHistory.js": [
+   {
+    "key": "9c8a327b4f7993f3",
+    "at": "+37,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "027bd4086edd190c",
+    "at": "+43",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "5ad25b0927a4dea3",
+    "at": "+91,2",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+   },
+   {
+    "key": "6079682de05e9cb0",
+    "at": "+96",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   }
+  ],
+  "functions/lib/weeklyPathSync.js": [
+   {
+    "key": "75a95cb3ba242858",
+    "at": "+147,3",
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+   },
+   {
+    "key": "afb742be958ca89d",
+    "at": "+160",
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+   },
+   {
+    "key": "82af22aa624bf9d2",
+    "at": "+154,2",
+    "box": "d",
+    "what": "the sync hands the decision the points it would write and the points written last time (decision 38)"
+   }
+  ],
+  "functions/liveChallengeFunctions.js": [
+   {
+    "key": "a79048285f2b71a6",
+    "at": "+8",
+    "box": "b",
+    "what": "requires jobWalkDistrict (null off)"
+   },
+   {
+    "key": "ae64486798f26422",
+    "at": "+4911,2",
+    "box": "b",
+    "what": "live challenge recovery job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "ae97ba3b596c0c50",
+    "at": "+4914,4",
+    "box": "b",
+    "what": "pending match results: district where only when scoped; off the same query"
+   },
+   {
+    "key": "0de28e420dc76526",
+    "at": "+4934",
+    "box": "b",
+    "what": "achievement retry passes walkDistrict (null off)"
+   },
+   {
+    "key": "aadb70a82031be31",
+    "at": "+4945,4",
+    "box": "b",
+    "what": "recovery rooms: district where only when scoped; off the same query"
+   }
+  ],
+  "functions/mathPathFunctions.js": [
+   {
+    "key": "98aee4ad306e2077",
+    "at": "+1377,3",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before); the history read also reads the student's record for its class"
+   },
+   {
+    "key": "0e58c9caa437637f",
+    "at": "+1382",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "282748f544e4fa82",
+    "at": "+1793,8",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
+   },
+   {
+    "key": "199f2df0ac41fc25",
+    "at": "+1907",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "fbf2a5415bf1eb10",
+    "at": "+1909,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "3309d8948bb83d40",
+    "at": "+1714,9",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before): loadClassWeekStartsOn; closedWeeklyPathWeekKey takes the week start"
+   },
+   {
+    "key": "740671e80dccb9e3",
+    "at": "+1724",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "28c8075baf6c1277",
+    "at": "+1834,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (sync-now refusal on the class's own closed week)"
+   },
+   {
+    "key": "a6d991db6017ac2c",
+    "at": "+1900,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "f8cb4dcc1e725f22",
+    "at": "+1903",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (the job's week computed per class)"
+   },
+   {
+    "key": "584a752e4cc896e7",
+    "at": "+8",
+    "box": "b",
+    "what": "imports getSharedSetting"
+   },
+   {
+    "key": "28147e857d027fda",
+    "at": "+50,2",
+    "box": "c",
+    "what": "imports requireDistrictFeature, districtFeatureEnabled"
+   },
+   {
+    "key": "ad1916e2cd445662",
+    "at": "+927,15",
+    "box": "a",
+    "what": "doc comment: withdrawal is the administrator's, short-skill refusal, audit"
+   },
+   {
+    "key": "1e7ca2f0d19489b8",
+    "at": "+943",
+    "box": "a",
+    "what": "withdrawQuestionFromPathBank: requireTeacher -> requireRootAdmin"
+   },
+   {
+    "key": "28c7a8ce0dc31181",
+    "at": "+960,31",
+    "box": "a",
+    "what": "refuses a withdrawal that leaves a skill short unless confirmShortSkills"
+   },
+   {
+    "key": "e5b46796d8794439",
+    "at": "+994,5",
+    "box": "a",
+    "what": "writes an admin audit entry for each withdrawal"
+   },
+   {
+    "key": "88f17429e27918b4",
+    "at": "+1000",
+    "box": "a",
+    "what": "return adds leftShort"
+   },
+   {
+    "key": "3c6737d447a8a69d",
+    "at": "+1586,3",
+    "box": "c",
+    "what": "getWeeklyPathClassroomSync: requireTeacher + lmsSync gate before class check"
+   },
+   {
+    "key": "3c6737d447a8a69d#2",
+    "at": "+1604,3",
+    "box": "c",
+    "what": "setWeeklyPathClassroomSync: same gate"
+   },
+   {
+    "key": "e928fa17cb2ca84f",
+    "at": "+1743",
+    "box": "d",
+    "what": "classroomLib.getClassroomClient -> classroomLib().getClassroomClient (sync never worked)"
+   },
+   {
+    "key": "2176956e56b49132",
+    "at": "+1764,2",
+    "box": "d",
+    "what": "same lazy-loader fix: findCourseWork, createCourseWork"
+   },
+   {
+    "key": "5ef70aa421c51ffa",
+    "at": "+1773,3",
+    "box": "d",
+    "what": "same lazy-loader fix: findSubmission, patchGrade, returnSubmission"
+   },
+   {
+    "key": "3c6737d447a8a69d#3",
+    "at": "+1805,3",
+    "box": "c",
+    "what": "runWeeklyPathClassroomSyncNow: requireTeacher + lmsSync gate"
+   },
+   {
+    "key": "403e4ef2cbccf4b6",
+    "at": "+1813,6",
+    "box": "a",
+    "what": "a non-preview sync-now for any week other than the just-closed one is refused"
+   },
+   {
+    "key": "28975ea4858c390d",
+    "at": "+1873",
+    "box": "c",
+    "what": "publishWeeklyPathGrades returns early if lmsSync off"
+   },
+   {
+    "key": "acb30a0f78ac73f4",
+    "at": "+1881",
+    "box": "c",
+    "what": "comment points to closedWeeklyPathWeekKey"
+   },
+   {
+    "key": "9bc8b0252797c90a",
+    "at": "+1883",
+    "box": "c",
+    "what": "job's weekKey from closedWeeklyPathWeekKey (same computation as before)"
+   },
+   {
+    "key": "835add8248ff076c",
+    "at": "+2023",
+    "box": "b",
+    "what": "startMyMathPathSession reads courseProfiles via getSharedSetting"
+   },
+   {
+    "key": "835add8248ff076c#2",
+    "at": "+2516",
+    "box": "b",
+    "what": "issueNextQuestion reads courseProfiles via getSharedSetting"
+   },
+   {
+    "key": "b24a236090d83d45",
+    "at": "+1702,16",
+    "box": "d",
+    "what": "closedWeeklyPathWeekKey: the week before the current one on any day (decision 38; was the open week from Thursday)"
+   }
+  ],
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "d33459ac381ab250",
+    "at": "+98,13",
+    "box": "b",
+    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "283a78875b1c97a8",
+    "at": "+113,34",
+    "box": "b",
+    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "1e683250d0e44a50",
+    "at": "+1,399 (added)",
+    "box": "b",
+    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored }; round 29: refuseInactiveDistrict moved in (off), profiles from district records used only when knownDistrictsFromRecords is on (off), else the same error as before"
+   }
+  ],
+  "functions/shared/liveChallengeClassPoints.mjs": [
+   {
+    "key": "c4334a5123ce3b1b",
+    "at": "+534,3",
+    "box": "b",
+    "what": "retryPendingLiveChallengeAchievementJobs takes walkDistrict (null off)"
+   },
+   {
+    "key": "ae393507d41313c8",
+    "at": "+538,3",
+    "box": "b",
+    "what": "district where only when walkDistrict is given (null off); same query off"
+   }
+  ],
+  "functions/shared/rosterContract.mjs": [
+   {
+    "key": "5e0195dffa54368b",
+    "at": "+206",
+    "box": "c",
+    "what": "roster contract, used only by rostering connectors (today's district has none): the message no longer quotes a sourcedId"
+   },
+   {
+    "key": "377b5502e2cb203e",
+    "at": "+225",
+    "box": "c",
+    "what": "same: the message no longer quotes an id"
+   },
+   {
+    "key": "5602ef084ec7a312",
+    "at": "+1,257 (added)",
+    "box": "c",
+    "what": "rostering contract definitions"
+   }
+  ],
+  "functions/shared/weeklyPathHistory.mjs": [
+   {
+    "key": "7c0f6d7710100803",
+    "at": "+45,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "d24344bc13bc4e08",
+    "at": "+48",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "318b8e18ad770d1d",
+    "at": "+112,3",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+   },
+   {
+    "key": "4a5f1f83b7c642a2",
+    "at": "+135",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+   },
+   {
+    "key": "b36c7d17f1e56d16",
+    "at": "+137,2",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
+   },
+   {
+    "key": "925ebb45f8980fdd",
+    "at": "+186,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "b14693f51675f5d3",
+    "at": "+189,2",
+    "box": "d",
+    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   }
+  ],
+  "src/GraphDisplay.jsx": [
+   {
+    "key": "559bdc0c745dfc6f",
+    "at": "+47,4",
+    "box": "a",
+    "what": "axis-number edge in the plane's background colour (decision 55, the phone fix)"
+   },
+   {
+    "key": "8c3e57ed58e8b5c8",
+    "at": "+827,15",
+    "box": "a",
+    "what": "axis numbers drawn after every plotted line, curve and segment, on an edge (decision 55, the phone fix)"
+   },
+   {
+    "key": "30acf6cc61aa7b36",
+    "at": "+655,0",
+    "box": "a",
+    "what": "the older graphs' axis numbers move after every plotted line (decision 55, the phone fix)"
+   },
+   {
+    "key": "dc81051f6188a0a9",
+    "at": "+621,0",
+    "box": "a",
+    "what": "x-axis numbers no longer drawn before the curves (decision 50, B)"
+   },
+   {
+    "key": "107754ce71d78d56",
+    "at": "+630,0",
+    "box": "a",
+    "what": "y-axis numbers no longer drawn before the curves (decision 50, B)"
+   },
+   {
+    "key": "9d1e3bbfadc99403",
+    "at": "+652,14",
+    "box": "a",
+    "what": "axis numbers drawn after the axes; the 0 moves into the corner where the axes cross (decision 50, B)"
+   }
+  ],
+  "src/firebaseApp.js": [
+   {
+    "key": "3fd815d86546b918",
+    "at": "+31,0",
+    "box": "c",
+    "what": "the unused Analytics measurement id removed: nothing imported analytics or read the id (274a708b0)"
+   }
+  ],
+  "src/platform/mastery/progressPresentation.js": [
+   {
+    "key": "9466fce747216341",
+    "at": "+161,4",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
+   }
+  ],
   "functions/accountsFunctions.js": [
    {
     "key": "0553cc63d52f93a2",
@@ -186,176 +1094,6 @@
     "at": "+1462",
     "box": "b",
     "what": "serverGrading read through getSharedSetting"
-   }
-  ],
-  "functions/classroomFunctions.js": [
-   {
-    "key": "faecf95ccefe1f0d",
-    "at": "+96,2",
-    "box": "c",
-    "what": "imports requireDistrictFeature and districtFeatureEnabled"
-   },
-   {
-    "key": "8394e304c456128d",
-    "at": "+388",
-    "box": "b",
-    "what": "linkGoogleAccount passes the roster record to assignClaims"
-   },
-   {
-    "key": "c4cc99cd0fd109b7",
-    "at": "+398",
-    "box": "c",
-    "what": "getGoogleAuthUrl: lmsSync check after requireTeacher"
-   },
-   {
-    "key": "b4178aed8999f509",
-    "at": "+463",
-    "box": "c",
-    "what": "getClassroomConnectionStatus: lmsSync check"
-   },
-   {
-    "key": "b4178aed8999f509#2",
-    "at": "+472",
-    "box": "c",
-    "what": "getGoogleClassroomDiagnostics: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#2",
-    "at": "+556",
-    "box": "c",
-    "what": "listGoogleCourses: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#3",
-    "at": "+563",
-    "box": "c",
-    "what": "listClassroomStudents: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#4",
-    "at": "+659",
-    "box": "c",
-    "what": "listClassroomCourseMappings: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#5",
-    "at": "+687",
-    "box": "c",
-    "what": "saveClassroomCourseMapping: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#6",
-    "at": "+729",
-    "box": "c",
-    "what": "listClassroomRosterLinks: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#7",
-    "at": "+791",
-    "box": "c",
-    "what": "linkStudentToClassroom: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#8",
-    "at": "+859",
-    "box": "c",
-    "what": "linkClassroomRosterBatch: lmsSync check"
-   },
-   {
-    "key": "b4178aed8999f509#3",
-    "at": "+1021",
-    "box": "c",
-    "what": "ensureClassroomTopics: lmsSync check"
-   },
-   {
-    "key": "858c202ab3360fe5",
-    "at": "+1075,4",
-    "box": "d",
-    "what": "storeLessonNotesPdf: the teacher check moved ahead of the input checks by commit 696841cb without being named"
-   },
-   {
-    "key": "b4178aed8999f509#4",
-    "at": "+1206",
-    "box": "c",
-    "what": "publishClassroomMaterial: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#9",
-    "at": "+1566",
-    "box": "c",
-    "what": "publishAssignmentBatch: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#10",
-    "at": "+1715",
-    "box": "c",
-    "what": "updateAssignmentClassroomPublications: lmsSync check"
-   },
-   {
-    "key": "b4178aed8999f509#5",
-    "at": "+1937",
-    "box": "c",
-    "what": "repairClassroomAssignmentPublications: lmsSync check"
-   },
-   {
-    "key": "b4178aed8999f509#6",
-    "at": "+2569",
-    "box": "c",
-    "what": "inspectClassroomPublication: lmsSync check"
-   },
-   {
-    "key": "b4178aed8999f509#7",
-    "at": "+2673",
-    "box": "c",
-    "what": "removeAssignmentClassroomPackage: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#11",
-    "at": "+2819",
-    "box": "c",
-    "what": "listPublishedAssignments: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#12",
-    "at": "+2889",
-    "box": "c",
-    "what": "listClassroomGradeSyncs: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#13",
-    "at": "+2937",
-    "box": "c",
-    "what": "retryClassroomGradeSync: lmsSync check"
-   },
-   {
-    "key": "c4cc99cd0fd109b7#14",
-    "at": "+2996",
-    "box": "c",
-    "what": "retryAllClassroomGradeSyncs: lmsSync check"
-   },
-   {
-    "key": "2e1105c3408a6a4f",
-    "at": "+4015",
-    "box": "c",
-    "what": "queueClassroomGradeCheckpoints returns early when lmsSync is off"
-   },
-   {
-    "key": "d703f1a44b5ff568",
-    "at": "+8",
-    "box": "b",
-    "what": "oauthCallback: requires settleRequestDistrictFromRecord (returns null at once while requestDistrictFromAccount is off)"
-   },
-   {
-    "key": "dc3d5bef39066e04",
-    "at": "+441,12",
-    "box": "b",
-    "what": "oauthCallback settles the district from the OAuth state it already read; off, returns null and reads nothing, so the 403 branch cannot be reached"
-   },
-   {
-    "key": "6a6ce09483be0218",
-    "at": "+3182,3",
-    "box": "b",
-    "what": "Classroom grade trigger skips a test cycle whose policy says gradebook \"none\" (set only with the pilotReport switch on)"
    }
   ],
   "functions/classroomSectionEntry.js": [
@@ -916,130 +1654,12 @@
     "what": "getConnectionHealth passes the integration it already read to markConnectionProblem, for the stamp"
    }
   ],
-  "functions/lib/disciplineFormBatch.js": [
-   {
-    "key": "0f329346ad305300",
-    "at": "+2",
-    "box": "b",
-    "what": "requires the shared settings accessor"
-   },
-   {
-    "key": "174ee6934f90ac93",
-    "at": "+9",
-    "box": "c",
-    "what": "header comment: \"DeSoto ISD's ... form\" becomes \"the district's own conduct form\""
-   },
-   {
-    "key": "7077930d9f03991e",
-    "at": "+12,7",
-    "box": "c",
-    "what": "comment: the form is the district's setting and optional"
-   },
-   {
-    "key": "bb594bf7b22651f1",
-    "at": "+52,13",
-    "box": "c",
-    "what": "adds districtDisciplineForm() (reads the profile) and newIncidentFormState (pending with a form, none without)"
-   },
-   {
-    "key": "b0b8b9b63b66aa27",
-    "at": "+74",
-    "box": "b",
-    "what": "familyMessaging doc read through getSharedSetting"
-   },
-   {
-    "key": "76439a358fc870f3",
-    "at": "+97",
-    "box": "c",
-    "what": "readLiveForm takes districtForm"
-   },
-   {
-    "key": "78104482cf2ed342",
-    "at": "+99",
-    "box": "c",
-    "what": "view URL from the passed form"
-   },
-   {
-    "key": "db1d96811ed8ac13",
-    "at": "+101",
-    "box": "c",
-    "what": "checkDistrictForm is given the form"
-   },
-   {
-    "key": "e70f78d00555e58e",
-    "at": "+122,2",
-    "box": "c",
-    "what": "doc comment for the districtForm parameter"
-   },
-   {
-    "key": "d44d3d58595fdd94",
-    "at": "+126",
-    "box": "c",
-    "what": "submitDisciplineForms takes an optional districtForm"
-   },
-   {
-    "key": "743327955455155f",
-    "at": "+127,0",
-    "box": "c",
-    "what": "loadShared() moved below the form check (deletion side)"
-   },
-   {
-    "key": "a035b64a233d7ce9",
-    "at": "+129,3",
-    "box": "c",
-    "what": "reads the form; with none returns {noForm:true} early"
-   },
-   {
-    "key": "529803e6b0b89b25",
-    "at": "+152",
-    "box": "b",
-    "what": "classSchedule read through getSharedSetting"
-   },
-   {
-    "key": "d4fc44c1c124af8c",
-    "at": "+155",
-    "box": "c",
-    "what": "pendingFormSubmissions is given the form"
-   },
-   {
-    "key": "b38d67ff60f05d2a",
-    "at": "+182,2",
-    "box": "b",
-    "what": "live form read with the form; disciplineStatus/form written through setSharedSetting"
-   },
-   {
-    "key": "b6cdcc2c8d6a17d9",
-    "at": "+200",
-    "box": "c",
-    "what": "checkbox options from formOptionsFor(types, form)"
-   },
-   {
-    "key": "8b5855da07486dea",
-    "at": "+203",
-    "box": "c",
-    "what": "response URL from the form"
-   },
-   {
-    "key": "385613c02e1b2c32",
-    "at": "+239",
-    "box": "c",
-    "what": "exports districtDisciplineForm and newIncidentFormState"
-   }
-  ],
   "functions/lib/districtClaims.js": [
    {
     "key": "ab0cad2a0208412b",
     "at": "+1,38 (added)",
     "box": "b",
     "what": "CommonJS wrapper for signInClaims; round 29: refuses an inactive district at sign-in only when DISTRICT_TENANCY.refuseInactiveDistrict is on (off)"
-   }
-  ],
-  "functions/lib/districtGuard.js": [
-   {
-    "key": "8f4abb27bde236f2",
-    "at": "+1,315 (added)",
-    "box": "b",
-    "what": "counting guard plus the request context"
    }
   ],
   "functions/lib/districtHttpRequest.js": [
@@ -1056,14 +1676,6 @@
     "at": "+1,214 (added)",
     "box": "b",
     "what": "server reader of district records, loaded only from paths behind refuseInactiveDistrict / knownDistrictsFromRecords (both off); round 29: DISTRICT_RECORD_SWITCHES removed (the switch moved into DISTRICT_TENANCY), activeDistrictProfiles added; districtRecords.test.mjs"
-   }
-  ],
-  "functions/lib/districtRequest.js": [
-   {
-    "key": "58452b6f309fec06",
-    "at": "+1,384 (added)",
-    "box": "b",
-    "what": "the request wrapper; round 29: the inactive-district refusal and the refresh of districts known from records, each only when its DISTRICT_TENANCY switch is on (both off); districtKnownFromRecords.test.mjs"
    }
   ],
   "functions/lib/districtSignIn.js": [
@@ -1340,34 +1952,6 @@
     "what": "answers wait for the teacher only when the policy says answersHold \"teacher\" (set only with the pilotReport switch on)"
    }
   ],
-  "functions/lib/weeklyPathClassroom.js": [
-   {
-    "key": "420b1a54499d268a",
-    "at": "+129,6",
-    "box": "d",
-    "what": "weeklyPathPublishDecision takes points and alreadyPublishedPoints (decision 38: already published is decided in the post own points)"
-   },
-   {
-    "key": "bb8a6bbbff2b6212",
-    "at": "+158,8",
-    "box": "d",
-    "what": "already published compared in points when both are known, else by score as before (decision 38; on a post not out of 100 every re-run rewrote the grade)"
-   }
-  ],
-  "functions/lib/weeklyPathFreezeInputs.js": [
-   {
-    "key": "dcb33859755189a4",
-    "at": "+30",
-    "box": "b",
-    "what": "require getSharedSetting"
-   },
-   {
-    "key": "c747c35f10d25fec",
-    "at": "+47",
-    "box": "b",
-    "what": "weeklyPathGoals read via getSharedSetting"
-   }
-  ],
   "functions/lib/weeklyPathServerPlan.js": [
    {
     "key": "e3882caff4980464",
@@ -1380,136 +1964,6 @@
     "at": "+265,2",
     "box": "b",
     "what": "classPacing/skillOverrides read through getSharedSetting"
-   }
-  ],
-  "functions/lib/weeklyPathSync.js": [
-   {
-    "key": "82af22aa624bf9d2",
-    "at": "+154,2",
-    "box": "d",
-    "what": "the sync hands the decision the points it would write and the points written last time (decision 38)"
-   }
-  ],
-  "functions/mathPathFunctions.js": [
-   {
-    "key": "584a752e4cc896e7",
-    "at": "+8",
-    "box": "b",
-    "what": "imports getSharedSetting"
-   },
-   {
-    "key": "28147e857d027fda",
-    "at": "+50,2",
-    "box": "c",
-    "what": "imports requireDistrictFeature, districtFeatureEnabled"
-   },
-   {
-    "key": "ad1916e2cd445662",
-    "at": "+927,15",
-    "box": "a",
-    "what": "doc comment: withdrawal is the administrator's, short-skill refusal, audit"
-   },
-   {
-    "key": "1e7ca2f0d19489b8",
-    "at": "+943",
-    "box": "a",
-    "what": "withdrawQuestionFromPathBank: requireTeacher -> requireRootAdmin"
-   },
-   {
-    "key": "28c7a8ce0dc31181",
-    "at": "+960,31",
-    "box": "a",
-    "what": "refuses a withdrawal that leaves a skill short unless confirmShortSkills"
-   },
-   {
-    "key": "e5b46796d8794439",
-    "at": "+994,5",
-    "box": "a",
-    "what": "writes an admin audit entry for each withdrawal"
-   },
-   {
-    "key": "88f17429e27918b4",
-    "at": "+1000",
-    "box": "a",
-    "what": "return adds leftShort"
-   },
-   {
-    "key": "3c6737d447a8a69d",
-    "at": "+1586,3",
-    "box": "c",
-    "what": "getWeeklyPathClassroomSync: requireTeacher + lmsSync gate before class check"
-   },
-   {
-    "key": "3c6737d447a8a69d#2",
-    "at": "+1604,3",
-    "box": "c",
-    "what": "setWeeklyPathClassroomSync: same gate"
-   },
-   {
-    "key": "e928fa17cb2ca84f",
-    "at": "+1743",
-    "box": "d",
-    "what": "classroomLib.getClassroomClient -> classroomLib().getClassroomClient (sync never worked)"
-   },
-   {
-    "key": "2176956e56b49132",
-    "at": "+1764,2",
-    "box": "d",
-    "what": "same lazy-loader fix: findCourseWork, createCourseWork"
-   },
-   {
-    "key": "5ef70aa421c51ffa",
-    "at": "+1773,3",
-    "box": "d",
-    "what": "same lazy-loader fix: findSubmission, patchGrade, returnSubmission"
-   },
-   {
-    "key": "3c6737d447a8a69d#3",
-    "at": "+1805,3",
-    "box": "c",
-    "what": "runWeeklyPathClassroomSyncNow: requireTeacher + lmsSync gate"
-   },
-   {
-    "key": "403e4ef2cbccf4b6",
-    "at": "+1813,6",
-    "box": "a",
-    "what": "a non-preview sync-now for any week other than the just-closed one is refused"
-   },
-   {
-    "key": "28975ea4858c390d",
-    "at": "+1873",
-    "box": "c",
-    "what": "publishWeeklyPathGrades returns early if lmsSync off"
-   },
-   {
-    "key": "acb30a0f78ac73f4",
-    "at": "+1881",
-    "box": "c",
-    "what": "comment points to closedWeeklyPathWeekKey"
-   },
-   {
-    "key": "9bc8b0252797c90a",
-    "at": "+1883",
-    "box": "c",
-    "what": "job's weekKey from closedWeeklyPathWeekKey (same computation as before)"
-   },
-   {
-    "key": "835add8248ff076c",
-    "at": "+2023",
-    "box": "b",
-    "what": "startMyMathPathSession reads courseProfiles via getSharedSetting"
-   },
-   {
-    "key": "835add8248ff076c#2",
-    "at": "+2516",
-    "box": "b",
-    "what": "issueNextQuestion reads courseProfiles via getSharedSetting"
-   },
-   {
-    "key": "b24a236090d83d45",
-    "at": "+1702,16",
-    "box": "d",
-    "what": "closedWeeklyPathWeekKey: the week before the current one on any day (decision 38; was the open week from Thursday)"
    }
   ],
   "functions/package-lock.json": [
@@ -2248,14 +2702,6 @@
     "what": "new scoped-access helper (report/enforce)"
    }
   ],
-  "functions/shared/districtTenancy.mjs": [
-   {
-    "key": "1e683250d0e44a50",
-    "at": "+1,399 (added)",
-    "box": "b",
-    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored }; round 29: refuseInactiveDistrict moved in (off), profiles from district records used only when knownDistrictsFromRecords is on (off), else the same error as before"
-   }
-  ],
   "functions/shared/familyOutreachDistrict.mjs": [
    {
     "key": "0fbc4e2991b64227",
@@ -2370,14 +2816,6 @@
     "at": "+123,12",
     "box": "c",
     "what": "adds setFamilyMessagingMode, setTeamsNoticeSwitch and 4 path-admin callables to the list"
-   }
-  ],
-  "functions/shared/rosterContract.mjs": [
-   {
-    "key": "5602ef084ec7a312",
-    "at": "+1,257 (added)",
-    "box": "c",
-    "what": "rostering contract definitions"
    }
   ],
   "functions/shared/rosterExport.mjs": [
@@ -2776,26 +3214,6 @@
     "at": "+531",
     "box": "d",
     "what": "visually hidden \"Actions\" header"
-   }
-  ],
-  "src/GraphDisplay.jsx": [
-   {
-    "key": "dc81051f6188a0a9",
-    "at": "+621,0",
-    "box": "a",
-    "what": "x-axis numbers no longer drawn before the curves (decision 50, B)"
-   },
-   {
-    "key": "107754ce71d78d56",
-    "at": "+630,0",
-    "box": "a",
-    "what": "y-axis numbers no longer drawn before the curves (decision 50, B)"
-   },
-   {
-    "key": "9d1e3bbfadc99403",
-    "at": "+652,14",
-    "box": "a",
-    "what": "axis numbers drawn after the axes; the 0 moves into the corner where the axes cross (decision 50, B)"
    }
   ],
   "src/InteractiveGraphWorkspace.jsx": [

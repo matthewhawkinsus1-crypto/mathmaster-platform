@@ -1,0 +1,53 @@
+// THE SWITCH THAT SCOPES THE SCHEDULED JOBS' WALKS, AND ITS READINESS RULE
+// (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decisions 3 and 7).
+//
+// As shipped `scopeJobWalks` is off, and nothing reads it yet: the jobs keep
+// today's walks, leases and cursors (the export lane scopes them under it, one
+// job per change). Its readiness rule is a pure answer for the readiness
+// report: stamping with two or more active districts needs the switch on, and
+// the switch needs zero records without a district in every walked collection.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, jobWalksReadiness } from '../../functions/shared/districtTenancy.mjs';
+
+const ALL_ZERO = Object.fromEntries(JOB_WALKED_COLLECTIONS.map((name) => [name, 0]));
+const on = (switches) => ({ ...DISTRICT_TENANCY, ...switches });
+
+test('as shipped the switch is off, and the rule finds nothing wrong', () => {
+  assert.equal(DISTRICT_TENANCY.scopeJobWalks, false);
+  assert.deepEqual(jobWalksReadiness(), { ready: true, problems: [] });
+  assert.deepEqual(jobWalksReadiness({ activeDistricts: 2 }), { ready: true, problems: [] }, 'two districts, stamping off: nothing crosses yet');
+});
+
+test('the walked collections are the fourteen the design lists, each a top-level collection', () => {
+  assert.deepEqual([...JOB_WALKED_COLLECTIONS].sort(), [
+    'askTeacherQuestions', 'classroomLinks', 'classroomPushQueue', 'disciplineIncidents', 'examSessions',
+    'liveChallengeAchievementJobs', 'liveChallengeMatchResults', 'liveChallengePrivate', 'liveChallengeRooms',
+    'liveSpotlightFrames', 'presence', 'studentResponseCheckpoints', 'teamsSyncClasses', 'weeklyPathClassroomConfig',
+  ]);
+  assert.ok(Object.isFrozen(JOB_WALKED_COLLECTIONS));
+  assert.ok(JOB_WALKED_COLLECTIONS.every((name) => /^[A-Za-z]+$/.test(name)));
+});
+
+test('stamping on with two or more active districts needs the walks scoped; with one district it does not', () => {
+  const stamping = on({ stampNewWrites: true });
+  assert.deepEqual(jobWalksReadiness({ switches: stamping, activeDistricts: 1 }), { ready: true, problems: [] });
+  for (const activeDistricts of [2, 3]) {
+    const answer = jobWalksReadiness({ switches: stamping, activeDistricts });
+    assert.equal(answer.ready, false);
+    assert.deepEqual(answer.problems, [`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`]);
+  }
+  assert.deepEqual(jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+});
+
+test('the switch on needs every walked collection counted, each at zero records without a district', () => {
+  const scoped = on({ stampNewWrites: true, scopeJobWalks: true });
+  const missing = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, presence: undefined } });
+  assert.deepEqual(missing, { ready: false, problems: ['scopeJobWalks is on, and these walked collections have no count of records without a district: presence.'] });
+  const left = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, examSessions: 3 } });
+  assert.deepEqual(left, { ready: false, problems: ['scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: examSessions (3).'] });
+  assert.equal(jobWalksReadiness({ switches: scoped, activeDistricts: 2 }).ready, false, 'no counts at all: not ready');
+  assert.equal(jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO }).ready, true);
+});

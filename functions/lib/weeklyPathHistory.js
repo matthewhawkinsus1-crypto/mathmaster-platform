@@ -34,11 +34,13 @@ async function loadWeeklyPathHistory(db, {
   displayTeks = null,
   goalCollection = DEFAULT_GOAL_COLLECTION,
   syncCollection = DEFAULT_SYNC_COLLECTION,
+  // The day the student's class's week starts (0 = Sunday): its weeks are keyed by it.
+  weekStartsOn = 1,
 } = {}) {
   const id = String(studentId || "").trim();
   if (!id) throw new Error("loadWeeklyPathHistory needs the signed-in student's id.");
   const history = await sharedHistory();
-  const weekKeys = history.recentWeeklyPathWeekKeys(now);
+  const weekKeys = history.recentWeeklyPathWeekKeys(now, undefined, weekStartsOn);
 
   const goalSnapshots = await Promise.all(weekKeys.map((weekKey) => (
     db.collection(goalCollection).doc(`${id}__${weekKey}`).get()
@@ -86,10 +88,12 @@ async function loadWeeklyPathHistory(db, {
       score: Number(entry.score),
       points: Number.isFinite(Number(entry.points)) ? Number(entry.points) : null,
       at: Number(entry.at) || null,
+      // Set when a later sync saw the teacher change this grade in Classroom.
+      ...(Number.isFinite(Number(entry.teacherChangedAt)) ? { teacherChangedAt: Number(entry.teacherChangedAt) } : {}),
     };
   });
 
-  return history.buildWeeklyPathHistory({ weekKeys, goalsByWeekKey, sessions, now, displayTeks, truncated, publishedByWeekKey });
+  return history.buildWeeklyPathHistory({ weekKeys, goalsByWeekKey, sessions, now, displayTeks, truncated, publishedByWeekKey, weekStartsOn });
 }
 
 module.exports = { loadWeeklyPathHistory, DEFAULT_GOAL_COLLECTION, DEFAULT_SYNC_COLLECTION, FALLBACK_SESSION_LIMIT };
