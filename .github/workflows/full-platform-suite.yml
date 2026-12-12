@@ -438,7 +438,7 @@ jobs:
 
   # The "off means off" ledger (docs/plans/2026-12-11-what-changes-with-every-switch-off.md):
   # every hunk under functions/ and src/ that differs from main has a box in
-  # docs/plans/switch-ledger-classes.json, and none is unexplained. It diffs
+  # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
   # against the merge base with main, so it needs the whole history (its own
   # job, so the platform shards keep their shallow checkout), and it runs on a
   # pull request only: on a push to main there is nothing to diff. Kept for a
@@ -453,5 +453,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # The ledger reads the server's code, whose packages live only in
+      # functions/. Without this it fails on a missing module, not on a hunk.
+      - run: npm --prefix functions ci
       - name: Every hunk has a box, and none is unexplained
         run: npm run ledger:switches

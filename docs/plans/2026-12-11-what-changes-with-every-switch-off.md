@@ -1,13 +1,13 @@
 # What changes with every switch off: the "off means off" ledger for pull request #777
 
 **Date:** 2026-12-11
-**Status:** pull request #777 was squash-merged into `main` on 2026-12-12 (`15e6927c2`, the tree of the spine `0ec4ac542`), with the owner's yes. What it changed for today's district stays written down below, each part marked "on main since 2026-12-12", with its record in `docs/plans/switch-ledger-classes-pr777.json`. The live record (`docs/plans/switch-ledger-classes.json`, checked by `npm run ledger:switches` and the "Switch ledger" CI job) now covers only what is not yet on `main`: "The answer" and "Per file" are for that. Before the merge this was the ledger for merge day. Documents only: no product code was changed to write it.
+**Status:** pull requests #777 and #778 are both on `main` since 2026-12-12 (#778 squash-merged as `7a5d4732a`, the tree of the spine `515a4b949`); the live record is empty. Pull request #777 was squash-merged into `main` on 2026-12-12 (`15e6927c2`, the tree of the spine `0ec4ac542`), with the owner's yes. What it changed for today's district stays written down below, each part marked "on main since 2026-12-12", with its record in `docs/plans/switch-ledger/on-main/pr777.json`. The live record (one file per source file under `docs/plans/switch-ledger/`, checked by `npm run ledger:switches` and the "Switch ledger" CI job) now covers only what is not yet on `main`: "The answer" and "Per file" are for that. Before the merge this was the ledger for merge day. Documents only: no product code was changed to write it.
 **What it compares:** `origin/main` against the spine `claude/district-platform-phase2` at `6abb336d` (this lane at the same commit). Later spine heads are re-checked the same way when the lead sends them, with `npm run ledger:switches`.
 **Re-checked:** spine `63a8a01b` (2026-12-11): the request wrapper around Test Cycle is taken out like every other, so it adds no hunk; two new files changed (`districtStamp.js`, `districtTenancy.mjs`: the stored-record check behind `stampNewWrites`), both still (b). Counts unchanged.
 **Re-checked:** round verify/merge-28 (2026-12-11), merged onto this lane in the lead's order: spine `bf3363e29`, `04ad5ad1` (accessibility A, B, C), export-purge `4560cee56`, two-district rehearsal `ecc0b5096`, rostering designs `7b1274409`, rules matrix `ed77899cd`, report-a-question design `2d00488ee`. 19 new hunks, 3 rewritten: nine (a) graph numbers (decision 50), two (d) the closed-week fix (decision 38), eight (b) the outside-ids store (loaded by nothing, its switch off) and the stamp being handed the record it stores. A new switch, `OUTSIDE_ID_SWITCHES.lookup`, off. None unexplained.
 **Re-checked:** round verify/merge-29 (2026-12-11), merged onto this lane after the spine `8dc7e47e4`, in the lead's order: two-district rehearsal `d08ad021` (piece 5, districts known from their records; gap 12, `refuseInactiveDistrict` moved into `DISTRICT_TENANCY`), export-purge `dba19fdf7` (tests and one CI step), rostering designs `a37704605` (documents and a test). Five whole new files rewritten, all still (b); counts unchanged. `DISTRICT_RECORD_SWITCHES` is gone: its one switch is now `DISTRICT_TENANCY.refuseInactiveDistrict`, still off. None unexplained.
 **Re-checked:** round verify/merge-30 (2026-12-11), merged onto this lane after the spine `f2d40398d`, in the lead's order: connectors and rostering `f0302fe6d` (operator-tool fixes, school records slice 1), two-district rehearsal `30fda8ce6` (stamped writes hand in the stored record), export-purge `65f59d40c` (`oauthCallback` under a request wrapper), the lead's weekly Path sync fix `67c5300e5` (applied here from the lead's patch, byte for byte), rostering designs `5f10ef744`, report-a-question design `2f19d9574`; the lead's runbook commit `829993d93` is a document and outside this ledger. 645 hunks: the sync fix is (d) under decision 38; the school store and its rules (b), the stamp being handed stored records (b), `oauthCallback` settling its district from the record it read (b: `requestDistrictFromAccount` off), two references named before their writes (c), three roster-file messages that no longer quote an id (c). A new switch, `SCHOOL_SWITCHES.records`, off. None unexplained.
-**Re-checked:** round 31 (2026-12-11), the lead's trial tree reproduced on this lane: the spine `0ec4ac542`, then accessibility `feaabc8b0` (the phone fix, decision 55), two-district rehearsal `dad0dc0d4` (`scopeJobWalks`, off), export-purge `ba5e0d031` (each scheduled job's walk scoped under it), rostering designs `c8d0d864b`, rules matrix `4d532cbed` (the weekly Path and My Path faults F6, F9, F11, F12), connectors `c64d500b7`, report-a-question design `6aab6cdd6`, and the lead's port change for the My Path journey suite, made identically here. 54 new or rewritten hunks, 11 gone. Every one classified: 22 behind `scopeJobWalks` or `requestDistrictFromAccount`, both off (b); the phone fix (a, 55); the four faults under decision 59: F6 (a; its student wording approved by the owner on 2026-12-12), F9, F11 and F12 (d); the unused Analytics id removed (c). 688 hunks; none unexplained. From this round a CI job ("Switch ledger") runs `npm run ledger:switches` on every pull request, because `switchLedger.test.mjs` holds the record to this document, not to the code.
+**Re-checked:** round 31 (2026-12-11), the lead's trial tree reproduced on this lane: the spine `0ec4ac542`, then accessibility `feaabc8b0` (the phone fix, decision 55), two-district rehearsal `dad0dc0d4` (`scopeJobWalks`, off), export-purge `ba5e0d031` (each scheduled job's walk scoped under it), rostering designs `c8d0d864b`, rules matrix `4d532cbed` (the weekly Path and My Path faults F6, F9, F11, F12), connectors `c64d500b7`, report-a-question design `6aab6cdd6`, and the lead's port change for the My Path journey suite, made identically here. 54 new or rewritten hunks, 11 gone. Every one classified: 22 behind `scopeJobWalks` or `requestDistrictFromAccount`, both off (b); the phone fix (a, 55); the four faults under decision 59: F6 (a, its student wording awaits the owner's yes), F9, F11 and F12 (d); the unused Analytics id removed (c). 688 hunks; none unexplained. From this round a CI job ("Switch ledger") runs `npm run ledger:switches` on every pull request, because `switchLedger.test.mjs` holds the record to this document, not to the code.
 **Held by:** `tests/platform/switchLedger.test.mjs`, which fails when a switch appears in the code without a row in "The switches" below, when a row says the wrong state, or when a row names a switch the code no longer has.
 
 ## The question
@@ -22,19 +22,34 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 ## The answer
 
-**What is not yet on `main`, against `main` at `15e6927c2`** (round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
+**What is not yet on `main`, against `main` at `7a5d4732a`: nothing.** Pull requests #777 and #778 are both on `main` since 2026-12-12, and this branch adds no hunk under `functions/` or `src/` beyond them. A lane's next change appears here, boxed by that lane. The table is generated from the records under `docs/plans/switch-ledger/` (`npm run ledger:switches -- --write`); each lane says why it gave its boxes in its own file under `docs/plans/switch-ledger/notes/`.
+
+<!-- ledger:answer (generated by npm run ledger:switches -- --write; do not edit by hand) -->
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 0 |
+| (b) behind a switch that is off, or loaded by nothing | 0 |
+| (c) no behaviour change for today's district | 0 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 0 |
+<!-- /ledger:answer -->
+
+## What #778 changed: its answer (on main since 2026-12-12)
+
+**Pull request #778 as merged** (squash-merged as `7a5d4732a` on 2026-12-12, the tree of the spine `515a4b949`; its record is `docs/plans/switch-ledger/on-main/pr778.json`). Counted against `main` at `15e6927c2`: round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
 
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 36 |
 | (b) behind a switch that is off, or loaded by nothing | 85 |
 | (c) no behaviour change for today's district | 21 |
-| (d) a fix | 67 |
+| (d) a fix | 71 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 209 |
+| Total, `functions/` and `src/` | 213 |
 
 47 files. What they are (the sections "Round 31", "The rostering lane, re-keyed against `main`" and "The rules-matrix lane: decision 58" at the end, and the export-purge lane's rows, have each one; `npm run ledger:switches` lists every hunk with its box):
-- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6; its wording approved by the owner on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
+- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: the owner approved its wording on 2026-12-12); decision 58: the TEKS dashboard's MathMaster record and its export columns (C, F4), and a closed My Path week graded as of its publish (A, F5: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded"; the teacher's table shows only the open week, which reads the same).
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing); My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (decision 58, B, F7).
 - **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed; the stated functions region and the readers of a deleted student's placeholder (the rostering lane); the browser's half of active time (it counts and sends seconds the server ignores while its switch is off).
 - **(d)** the Classroom push drain's overlap fix (decision 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; proven by `tests/integration/classroomPushDrain`); the per-student deletion rule (decision 60); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11); decision 58 A's plumbing (the moment passed through, recorded with the send).
@@ -71,7 +86,7 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
 
 ## What a person in today's district can see change
 
-Everything here is on `main` since 2026-12-12, except the items marked "round 31" or "round 32", which are not yet on `main`.
+Everything here is on `main` since 2026-12-12: the items marked "round 31" or "round 32" came with pull request #778, the rest with #777.
 
 Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
 
@@ -83,7 +98,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - **Texas standards (TEKS) dashboard:**
   - On a phone, the "Student mastery" table moves to its own row, below the side card (decision 35).
   - The view buttons, the class selector and the student-name buttons are at least 24 pixels tall (decision 39).
-  - (Round 32, not yet on `main`.) The dashboard shows MathMaster's own combined record for each standard, labelled as such, and its exports gain the matching columns (decision 58, C).
+  - (Round 32, #778.) The dashboard shows MathMaster's own combined record for each standard, labelled as such, and its exports gain the matching columns (decision 58, C).
 - **Larger click targets elsewhere:** the Library's folder buttons, the attendance "Show history" button, the Live Challenge sound sliders and the TEAMS failure-notice message box are at least 24 pixels tall (decision 39).
 - **At 200% text size,** the new teacher view's side rail grows with the text, and the TEAMS failure notices wrap instead of running off the screen (decision 39).
 - **In Windows high-contrast mode,** the new teacher view's "More" button has an outline. This was the owner's yes of 2026-12-10, "yes add the high-contrast outline", which has no decision number.
@@ -91,9 +106,9 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - **Weekly Path to Google Classroom sync:** from the coming week, the weekly Path grades reach Google Classroom. Before, the sync never ran. "Sync now" refuses any week except the one that has just closed (decision 38). The refusal is (a); the repair itself is (d).
 
 **A student (and a teacher using the same tool)**
-- **Graph numbers:** the numbers along a graph's axes are drawn on top of the curves and axes, so no line runs through a "4" or a "0". In 14 question types a curve stops about 3 pixels short of a number (A); in 9 older question types the axes' numbers are drawn after the axes and the "0" moves a few pixels into the corner where the axes cross (B, C). Every line, point, shading and click target stays where it was (decision 50). **Round 31, not yet on `main`:** the phone fix (decision 55): in all six older graph types the numbers are also drawn after every plotted line, curve and segment, on a thin edge of the plane's background, so none is drawn through on a phone either.
-- **My Path weekly history (round 32, not yet on `main`):** a closed week shows its grade as of the moment it was published, and says "N finished after this week was graded" when work came in later (decision 58, A). A teacher's My Path table shows only the open week, which reads the same as before.
-- **My Path weekly history (round 31, not yet on `main`):** when a grade MathMaster sent to Google Classroom was later changed by the teacher there, the week says "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." and shows no passing mark for it (decision 59, F6). The owner approved this wording on 2026-12-12. The owner's students have not used My Path yet.
+- **Graph numbers:** the numbers along a graph's axes are drawn on top of the curves and axes, so no line runs through a "4" or a "0". In 14 question types a curve stops about 3 pixels short of a number (A); in 9 older question types the axes' numbers are drawn after the axes and the "0" moves a few pixels into the corner where the axes cross (B, C). Every line, point, shading and click target stays where it was (decision 50). **Round 31, #778:** the phone fix (decision 55): in all six older graph types the numbers are also drawn after every plotted line, curve and segment, on a thin edge of the plane's background, so none is drawn through on a phone either.
+- **My Path weekly history (round 32, #778):** a closed week shows its grade as of the moment it was published, and says "N finished after this week was graded" when work came in later (decision 58, A). A teacher's My Path table shows only the open week, which reads the same as before.
+- **My Path weekly history (round 31, #778):** when a grade MathMaster sent to Google Classroom was later changed by the teacher there, the week says "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." and shows no passing mark for it (decision 59, F6). **This wording awaits the owner's yes.** The owner's students have not used My Path yet.
 - **Complex Plane Lab, dark theme only:** the blue and purple readouts and arrows are a lighter shade (decision 1), and the red and green ones become lighter too, so they can be read against the dark background (decision 39). The light theme is unchanged.
 
 **A family**
@@ -103,10 +118,10 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
 
 **Fixes a person could notice, filed (d)**
-- (Round 32, not yet on `main`.) A weekly Path grade re-sent to Google Classroom by hand is the week's grade as of its publish, not a later one (decision 58, A; the grade reaching Classroom is the (a) part).
-- (Round 32, not yet on `main`.) Two overlapping runs of the Classroom push drain no longer send or delete the same entry twice (decision 63, the lead's, reported to the owner).
-- (Round 32, not yet on `main`.) Deleting a student follows the per-student deletion rule of decision 60, including taking them out of the class's shared records.
-- (Round 31, not yet on `main`.) A teacher's own grade in Google Classroom, given before MathMaster first wrote one, is never overwritten by the weekly sync (decision 59, F12). Publishing runs only where a class has it turned on.
+- (Round 32, #778.) A weekly Path grade re-sent to Google Classroom by hand is the week's grade as of its publish, not a later one (decision 58, A; the grade reaching Classroom is the (a) part).
+- (Round 32, #778.) Two overlapping runs of the Classroom push drain no longer send or delete the same entry twice (decision 63, the lead's, reported to the owner).
+- (Round 32, #778.) Deleting a student follows the per-student deletion rule of decision 60, including taking them out of the class's shared records.
+- (Round 31, #778.) A teacher's own grade in Google Classroom, given before MathMaster first wrote one, is never overwritten by the weekly sync (decision 59, F12). Publishing runs only where a class has it turned on.
 - The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make, and, on a Classroom post not out of 100 points, a re-run no longer rewrites a grade already published and returns the work to the student each time.
 - A keyboard user:
   - the new teacher view's account menu closes when focus moves out of it;
@@ -193,17 +208,27 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 - **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29; 157 at round 30; 163 at round 31.
 - **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
 - **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29, 645 at round 30, 688 at round 31.
-- **Since 2026-12-12** the base is `main` with #777 in it, so the command counts only what is beyond it (round 31: 67 hunks in 19 files). The 644 recorded hunks that #777 took to `main` left the live record; they are kept, as classified at round 30, in `docs/plans/switch-ledger-classes-pr777.json`.
-- **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in `docs/plans/switch-ledger-classes.json` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--table` prints the "Per file" table below; `--write-pending` adds the hunks without a box to the record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone. `switchLedger.test.mjs` holds the record and this document to the same counts; it does not read the code, so CI runs the command itself (the "Switch ledger" job, from round 31) and every lane's gate runs it too.
+- **Since 2026-12-12** the base is `main` with #777 in it, so the command counts only what is beyond it (round 31: 67 hunks in 19 files). The 644 recorded hunks that #777 took to `main` left the live record; they are kept, as classified at round 30, in `docs/plans/switch-ledger/on-main/pr777.json`.
+- **Since #778 (2026-12-12)** the base is `main` at `7a5d4732a`, which holds everything this branch had: the command counts 0 hunks. The 213 recorded hunks #778 took to `main` are kept in `docs/plans/switch-ledger/on-main/pr778.json`.
+- **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in its source file's record under `docs/plans/switch-ledger/` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--write-pending` adds each hunk without a box to its source file's record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone; `--write` regenerates this document's two generated blocks ("The answer" counts and "Per file") from the records. The command also fails when a recorded hunk is gone or the generated blocks are out of date. `switchLedger.test.mjs` holds the generated blocks to the records byte for byte without git; it does not read the code, so CI runs the command itself (the "Switch ledger" job, from round 31) and every lane's gate runs it too.
+- **Records, one per source file (from 2026-12-12):** `docs/plans/switch-ledger/<source file>.json`, a JSON array sorted by key, one entry per line, so lanes that box different files never touch the same file and lanes that box different hunks of one file touch different lines. Records of pull requests already on `main` are history under `docs/plans/switch-ledger/on-main/` and are never counted. Two lanes that both ran `--write` conflict only in the generated blocks: take either side and run `--write` again (`AGENTS.md`, "The switch ledger").
 - **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
 
 ## Per file
 
-What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints it.
+What is not yet on `main`, per file, generated from the records:
+
+<!-- ledger:per-file (generated by npm run ledger:switches -- --write; do not edit by hand) -->
+No file has a recorded hunk: nothing under `functions/` or `src/` is beyond `main`.
+<!-- /ledger:per-file -->
+
+## What #778 changed, per file (on main since 2026-12-12)
+
+Pull request #778, as merged.
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  |  |  | 14 |  |
+| `functions/accountsFunctions.js` | M |  |  |  | 15 |  |
 | `functions/classroomFunctions.js` | M |  | 9 |  |  |  |
 | `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
@@ -224,10 +249,10 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 4 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
-| `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 3 |  |
-| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 5 |  |
+| `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 4 |  |
+| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 8 |  |
 | `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 11 |  |
+| `functions/mathPathFunctions.js` | M | 3 | 6 |  | 10 |  |
 | `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
@@ -415,7 +440,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
 
 ## Appendix: every hunk
 
-The groups and rounds 28 to 30 are pull request #777, on `main` since 2026-12-12. "Round 31" at the end was classified against the old base; its hunks are in the live record again against `main`, by what they say.
+The groups and rounds 28 to 30 are pull request #777, and round 31 onwards pull request #778, both on `main` since 2026-12-12. "Round 31" at the end was classified against the old base; its hunks are in the live record again against `main`, by what they say.
 
 One row per hunk, grouped by file, as classified. "head lines" is the hunk's place in the stripped head text (`+start,count` from its `@@` line). Each group's shorthand for tests is defined at its top.
 
@@ -1275,7 +1300,7 @@ At `611914da`. Grouped by what each change is; `npm run ledger:switches` lists e
 | functions/shared/rosterContract.mjs | +1,257 (added) | c | today's district has no rostering connector | its two messages no longer quote a student's SIS id |
 | src/GraphDisplay.jsx | +47,4; +827,15 | a | decision 55 | the phone fix: numbers after every plotted line, on an edge |
 | functions/lib/weeklyPathClassroom.js, functions/lib/weeklyPathSync.js | +136; +157,6; +147,3; +160 | d | decision 59 (F12) | a teacher's own earlier grade in Classroom is never overwritten |
-| functions/shared/weeklyPathHistory.mjs, functions/lib/weeklyPathHistory.js, functions/mathPathFunctions.js, src/platform/mastery/progressPresentation.js | +112,3; +135; +137,2; +91,2; +1793,8; +161,4 | a | decision 59 (F6); wording approved by the owner on 2026-12-12 | a week whose Classroom grade the teacher changed says so, with no passing mark |
+| functions/shared/weeklyPathHistory.mjs, functions/lib/weeklyPathHistory.js, functions/mathPathFunctions.js, src/platform/mastery/progressPresentation.js | +112,3; +135; +137,2; +91,2; +1793,8; +161,4 | a | decision 59 (F6); wording awaits the owner's yes | a week whose Classroom grade the teacher changed says so, with no passing mark |
 | functions/lib/weeklyPathFreezeInputs.js, functions/lib/weeklyPathHistory.js, functions/shared/weeklyPathHistory.mjs, functions/mathPathFunctions.js | the rest of each file's new hunks (18) | d | decision 59 (F9), latent: no screen sets a Sunday start | a class's weeks keyed by its own week start; the closed-week key (decision 38) on that start |
 | functions/lib/pathRouting.js | +247,3 | d | decision 59 (F11) | the route log names the question just answered |
 | src/firebaseApp.js | +31,0 | c | nothing imported analytics or read the id | the unused Analytics measurement id removed |
