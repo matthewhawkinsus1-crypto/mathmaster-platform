@@ -244,7 +244,9 @@ test('the route trace records every move in the student\'s own terms', async () 
     profiles: {},
     coverageIndexes: coverageFor([TARGET, PREREQ]),
   });
-  assert.equal(routed.routeEntry.at, 'question 2');
+  // The session has one finalized question (the summary submitPathResponse routes with already counts it), so
+  // the entry is "question 1". It said "question 2" (docs/plans/2026-12-11-my-path-journey.md, F11).
+  assert.equal(routed.routeEntry.at, 'question 1');
   assert.ok(routed.routeEntry.explanation.length > 10);
   assert.equal(routed.routeEntry.wasCorrect, false);
 });

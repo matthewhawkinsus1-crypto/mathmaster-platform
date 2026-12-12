@@ -515,14 +515,17 @@ const MEASURED = {
       { pass: 'A', readOther: [], unplaced: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
     ],
   },
+  // 'classes' (2026-12-11, the My Path journey's F9, docs/plans/2026-12-11-my-path-journey.md): the job now names
+  // each class's closed week by the class's own week start, reading its period when its settings are kept by period
+  // (none here), in the same loop over every enabled class that already reads the rest.
   publishWeeklyPathGrades: {
     shipped: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
     twoDistricts: [
-      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
-      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'B', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classes','classroomCourseMappings','grades','weeklyPathClassroomConfig'], unplaced: [], wroteOther: [], stampedWrong: [], network: 4, error: null },
     ],
   },
 };
@@ -660,5 +663,34 @@ test('no job leaves the emulator for the network but through the Classroom stub 
     for (const [mode, run] of Object.entries(runs)) {
       run.network.forEach((call) => assert.match(call, /^classroom\.|^fetch (GET|POST) docs\.google\.com$/, `${name} (${mode}): ${call}`));
     }
+  }
+});
+
+test('the discipline form is the pass\'s own district\'s: with the request\'s district on, B\'s pass reads B\'s form; as shipped, both read the current district\'s (jobs design, decision 4)', async () => {
+  const batch = functionsRequire('./lib/disciplineFormBatch.js');
+  const formOfB = { ...DISTRICT_PROFILE_DATA[A].settings.disciplineForm, formId: 'made-up-form-of-district-b', title: 'District B Tracker' };
+  const restoreProfiles = standInDistrictProfilesForTest({
+    [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B', settings: { ...DISTRICT_PROFILE_DATA[A].settings, disciplineForm: formOfB } },
+  });
+  const formsSeen = async (switches) => {
+    const seen = [];
+    const restore = standInDistrictTenancyForTest(switches);
+    try {
+      const job = realRequest.withEachDistrict('disciplineFormProbe', async () => [A, B], async () => {
+        seen.push([realRequest.currentDistrictRequest().district, (await batch.districtDisciplineForm())?.formId ?? null]);
+      });
+      await job({ scheduleTime: new Date().toISOString() });
+    } finally {
+      restore();
+    }
+    return seen;
+  };
+  try {
+    const formOfA = DISTRICT_PROFILE_DATA[A].settings.disciplineForm.formId;
+    assert.deepEqual(await formsSeen(TWO_DISTRICTS), [[A, formOfA], [B, 'made-up-form-of-district-b']], 'each pass, its own district\'s form');
+    assert.deepEqual(await formsSeen(SHIPPED), [[A, formOfA], [B, formOfA]], 'as shipped, nothing changes: the current district\'s form, as before');
+  } finally {
+    restoreProfiles();
+    standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
   }
 });

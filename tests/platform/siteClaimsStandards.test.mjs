@@ -28,6 +28,8 @@ const seed = (name) => JSON.parse(fs.readFileSync(path.join(SEEDS, `${name}_path
 /** What the site prints. Change a number here only together with the site's sentence. */
 export const PUBLISHED = Object.freeze({
   expectations: 272,
+  // of them, content expectations a student can practise (an active family is tagged to each)
+  expectationsWithPractice: 225,
   courseFamilies: 1161,
   // content expectations with practice / content expectations, per course
   coverage: { grade6: [45, 52], grade7: [40, 43], grade8: [43, 45], algebra1: [49, 49], algebra2: [48, 48] },
@@ -76,13 +78,16 @@ test('"1,161 practice question families, each tagged to one TEKS expectation" an
 });
 
 test('"Algebra I 49 of 49, Algebra II 48 of 48, Grade 8 43 of 45, Grade 7 40 of 43, Grade 6 45 of 52 (the gaps are personal financial literacy)"', () => {
+  let withPractice = 0;
   for (const course of COURSES) {
     const content = TEXAS_STANDARDS_BY_COURSE[course].filter((standard) => standard.classification !== 'process').map((standard) => standard.code);
     const practised = new Set(families[course].map(teksOf));
     const gaps = content.filter((code) => !practised.has(code));
     assert.deepEqual([content.length - gaps.length, content.length], PUBLISHED.coverage[course], course);
+    withPractice += content.length - gaps.length;
     for (const gap of gaps) assert.match(gap, PERSONAL_FINANCIAL_LITERACY, `${course}: ${gap} is a gap that is not personal financial literacy`);
   }
+  assert.equal(withPractice, PUBLISHED.expectationsWithPractice, 'the expectations a student can practise, beside the 272 loaded');
 });
 
 test('"Algebra I tagged readiness/supporting and by the five STAAR reporting categories"', () => {
