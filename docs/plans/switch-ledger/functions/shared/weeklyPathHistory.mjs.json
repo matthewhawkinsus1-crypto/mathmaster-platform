@@ -1,0 +1,9 @@
+[
+{"key":"253a12ef902d5405","at":"+201,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the history builder's joined weeks"},
+{"key":"35651fc655065614","at":"+221,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the weeks judged"},
+{"key":"77f91d582d6e6120","at":"+205","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the joined weeks as a set"},
+{"key":"7b8516eb61a546ca","at":"+215,5","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the student's history: a week the student joined their class in shows no grade"},
+{"key":"9cf07100d7ac6f30","at":"+62,5","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the student's history counts the class's goal a never-opened student was graded on as the week's goal"},
+{"key":"d3fb4d91e392b99c","at":"+232","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: \"N of M recent weeks hit\" leaves out the week they joined their class in"},
+{"key":"ee01fe62a84740a1","at":"+226","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the student's streak leaves out the week they joined their class in"}
+]

@@ -1,0 +1,5 @@
+[
+{"key":"2b0ad4df64adeeec","at":"+946,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: createStudentAccount stamps classJoinedAt (a new stored field on the roster row, written on future class changes only; rows before have none and count as joined before any week; no browser writes it, firestore.rules holds that)"},
+{"key":"79c2d13be972fe26","at":"+1246,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: a comment: the period-to-class migration does not stamp a join"},
+{"key":"e1c2e3e091d4e770","at":"+1957,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: setStudentClass stamps classJoinedAt on a move to a different class only (the new stored field, future changes only)"}
+]

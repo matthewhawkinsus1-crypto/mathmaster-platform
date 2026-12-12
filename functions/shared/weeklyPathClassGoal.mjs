@@ -7,12 +7,12 @@
  * on the goal as it stood when that week opened, so a change made mid-week
  * counts from the next week.
  *
- * What records it (the lead's choice (i), awaiting the owner's yes for a new
- * server function): on the FIRST change to a class's goal within a week, the
- * server keeps the goal as it was before that change, one record per class and
- * week:
+ * What records it (decision 65: the trigger recordWeeklyPathClassWeekGoals, the
+ * one new server function the owner allowed): on the FIRST change to a class's
+ * goal within a week, the server keeps the goal as it was before that change,
+ * one record per class (by its class id, or its period) and week:
  *
- *   weeklyPathClassWeekGoals/{classId}__{weekKey} = { classId, weekKey, before }
+ *   weeklyPathClassWeekGoals/{classKey}__{weekKey} = { classKey, weekKey, before }
  *
  * Read with those records, the goal for week W is:
  *   - record(W).before, when the goal changed during W (it stood so at W's open);
@@ -20,9 +20,8 @@
  *     during W, so it stood through W until that later change;
  *   - else the current goal: it has not changed since W.
  *
- * Nothing writes those records yet: until the owner's yes, `records` is always
- * empty and every week reads the current goal, exactly as today. Pure: no
- * Firestore, no clock.
+ * A class whose goal never changed has no records, and every week reads its
+ * current goal, as before. Pure: no Firestore, no clock.
  */
 
 import { normalizeGradingPolicy, weekKeyFor, weekOpensAt, weeklyDueAtFor } from './weeklyPathGrade.mjs';

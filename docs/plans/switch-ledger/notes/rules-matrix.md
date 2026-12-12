@@ -1,0 +1,29 @@
+# The rules-matrix lane's boxes
+
+## Decision 65: My Path F1 and F2 (the owner, 2026-12-12)
+
+The owner's words, as relayed by the lead: "(1) a student who never opened My Path counts as 0 sessions; (2) goal changes and new joiners count from the next week". The owner also said yes to the one new function, the trigger `recordWeeklyPathClassWeekGoals`, and to the two sentences as written (13:39 UTC). The journey doc has each item: `docs/plans/2026-12-11-my-path-journey.md`, F1 and F2.
+
+52 hunks against `main`: a 23, d 29.
+
+**(a): what a student, a teacher or Google Classroom sees**
+- Classroom grades, only where weekly Path to Classroom is on for a class:
+  - a never-opened student is sent 0 on the class's goal for the week;
+  - a joiner is sent nothing that week;
+  - a class where nobody opened My Path still gets its post.
+  - Tests: `weeklyPathSync.test.mjs`, the journey's `classWeek`.
+- A mid-week goal change counts from the next week. This covers the freeze, and the teacher's table for a student who has not opened My Path.
+  - Tests: `weeklyPathClassGoal.test.mjs`, `weeklyPathGradebook.test.mjs`, the journey's `classWeek`.
+- The student's history:
+  - a never-opened closed week shows what Classroom was sent, and only where something was sent;
+  - a joined week has no grade and is neither in the streak nor in the counts.
+  - Test: `weeklyPathHistory.test.mjs`.
+- The two sentences, approved on 2026-12-12: "You joined this class during this week, so this week is not graded." and "Joined this class this week: not graded until next week."
+  - Tests: `myMathPathProgress.test.mjs`, `weeklyPathGoal.test.mjs`, and the rendered check `tests/browser/weeklyJoinedThisWeek.mjs` (screenshots in `docs/plans/2026-12-11-my-path-journey-f1f2/`).
+
+**(d): what nobody sees**
+- The trigger `recordWeeklyPathClassWeekGoals`, the one new function, and its writer. `weeklyPathClassWeekGoals` is a server-only district record (tenancy inventory, data map, isolation matrix).
+  - Tests: `districtStampTriggers.test.mjs` (a stamp-only write touches nothing), `districtRequestCoverage.test.mjs` (every deployed function by name).
+- `classJoinedAt`, a new stored field on the roster row. createStudentAccount and setStudentClass write it, on future class changes only. Rows before it have none and count as joined before any week. The rules keep it server-only.
+  - Tests: `classJoinedAt.test.mjs`, `classJoinedAtRules.test.mjs`.
+- The pure helpers (`weeklyPathClassGoal.mjs`, `weekOpensAt`, `weeklyDueAtFor`, held equal to the browser's `dueAtFor`), the loaders and the parameters that carry them.
