@@ -184,7 +184,10 @@ test('the report for a made-up district comes back with the numbers worked out b
 
   // The small group: no student number at all.
   const tiny = report.class.tiny;
-  for (const field of PILOT_CLASS_FIELDS.filter((name) => !['course', 'weeks', 'weeksCounted', 'target', 'assignmentsCounted'].includes(name))) {
+  // Weeks at target and weeks not shown count weeks, not students: none of its weeks is printed (finding 11).
+  assert.equal(tiny.weeksAtOrAboveTarget, 0);
+  assert.equal(tiny.weeksNotShown, 5);
+  for (const field of PILOT_CLASS_FIELDS.filter((name) => !['course', 'weeks', 'weeksCounted', 'target', 'assignmentsCounted', 'weeksAtOrAboveTarget', 'weeksNotShown'].includes(name))) {
     [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
   }
   assert.equal(report.teacher.tiny.students.length, 4, 'the teacher still sees their four students');

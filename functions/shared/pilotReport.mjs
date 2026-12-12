@@ -71,6 +71,7 @@ export const PILOT_CLASS_FIELDS = Object.freeze([
   'enrolledByWeek',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
+  'weeksNotShown',
   'assignmentsCounted',
   'completionShare',
   'completionMedianByAssignment',
@@ -91,6 +92,7 @@ export const PILOT_WHOLE_FIELDS = Object.freeze([
   'enrolledByWeek',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
+  'weeksNotShown',
   'assignmentsCounted',
   'completionShare',
   'completionMedianByAssignment',
@@ -284,7 +286,6 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const enrolledByWeek = weeks.map((week) => studentIds.filter((id) => enrolledIn(id, week)).length);
     const activeByWeek = weeks.map((week) => studentIds.filter((id) => enrolledIn(id, week) && activeIn(id, week)).length);
     const shares = weeks.map((_, index) => hideShare(activeByWeek[index], enrolledByWeek[index], behind));
-    const anyHidden = shares.some((share) => typeof share === 'string');
     const byAssignment = new Map();
     pairs.forEach(([studentId, assignmentId]) => {
       const entry = byAssignment.get(assignmentId) || { complete: 0, total: 0 };
@@ -309,8 +310,12 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       enrolledLastWeek: hideCount(enrolledByWeek[enrolledByWeek.length - 1], behind),
       enrolledByWeek: enrolledByWeek.map((count) => hideCount(count, behind)),
       activeShareByWeek: shares,
-      // On the share itself, never its rounding: 399 of 499 prints as 0.8 and is below 80% (audit finding 10).
-      weeksAtOrAboveTarget: anyHidden ? HIDDEN_COUNT : weeks.filter((_, index) => activeByWeek[index] / enrolledByWeek[index] >= target).length,
+      // Over the PRINTED weeks only, on the share itself, never its rounding (399 of 499 prints as 0.8 and is below
+      // 80%: audit finding 10); a hidden week is counted in weeksNotShown and says nothing about its group (finding 11).
+      weeksAtOrAboveTarget: weeks.filter((_, index) => typeof shares[index] === 'number' && activeByWeek[index] / enrolledByWeek[index] >= target).length,
+      weeksNotShown: shares.filter((share) => typeof share !== 'number').length,
+      rawActiveByWeek: activeByWeek,
+      rawEnrolledByWeek: enrolledByWeek,
       assignmentsCounted: byAssignment.size,
       completionShare: pairs.length ? hideShare(completeCount, pairs.length, behind) : null,
       completionMedianByAssignment: medianShare === null ? null : (medianSafe ? round3(medianShare) : HIDDEN_SHARE),
@@ -379,7 +384,10 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   });
   wholeNumbers.enrolledFirstWeek = wholeNumbers.enrolledByWeek[0];
   wholeNumbers.enrolledLastWeek = wholeNumbers.enrolledByWeek[wholeNumbers.enrolledByWeek.length - 1];
-  if (wholeNumbers.activeShareByWeek.some((share) => !printed(share))) wholeNumbers.weeksAtOrAboveTarget = HIDDEN_COUNT;
+  // Weeks at target, again over the pilot's printed weeks only (finding 11), on the unrounded share (finding 10).
+  wholeNumbers.weeksAtOrAboveTarget = weeks.filter((_, index) => printed(wholeNumbers.activeShareByWeek[index])
+    && wholeNumbers.rawActiveByWeek[index] / wholeNumbers.rawEnrolledByWeek[index] >= target).length;
+  wholeNumbers.weeksNotShown = wholeNumbers.activeShareByWeek.filter((share) => !printed(share)).length;
   const withWork = (ids) => ids.filter((id) => pilotPairs.some(([studentId]) => studentId === id));
   if (unsafe(leftAfterSubtracting(withWork, (version) => version.completionShare))) {
     wholeNumbers.completionShare = HIDDEN_SHARE;

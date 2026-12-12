@@ -203,7 +203,10 @@ test('a class of 4 shows no student number at all, and the pilot hides what it c
   const made = merge(makeClass('a', 12), makeClass('tiny', 4));
   const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['a', 'tiny'] }], completion: {} });
   const tiny = report.class.tiny;
-  const studentNumbers = ['enrolledFirstWeek', 'enrolledLastWeek', 'enrolledByWeek', 'activeShareByWeek', 'weeksAtOrAboveTarget',
+  // Weeks at target counts printed weeks, and none is printed: 0, with all four not shown (finding 11).
+  assert.equal(tiny.weeksAtOrAboveTarget, 0);
+  assert.equal(tiny.weeksNotShown, 4);
+  const studentNumbers = ['enrolledFirstWeek', 'enrolledLastWeek', 'enrolledByWeek', 'activeShareByWeek',
     'completionShare', 'completionMedianByAssignment', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'];
   for (const field of studentNumbers) {
     [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
@@ -224,7 +227,9 @@ test('in a class of 10 or more, a count under 5 and a share of a week with fewer
   assert.equal(version.enrolledByWeek[0], HIDDEN_COUNT);
   assert.equal(version.activeShareByWeek[0], HIDDEN_SHARE);
   assert.equal(version.enrolledByWeek[1], 12);
-  assert.equal(version.weeksAtOrAboveTarget, HIDDEN_COUNT, 'a total over a hidden week is hidden');
+  // Every student active: 12 of 12 is hidden too (nobody on the other side), so no week is printed.
+  assert.equal(version.weeksAtOrAboveTarget, 0, 'counted over printed weeks only');
+  assert.equal(version.weeksNotShown, 4);
   assert.equal(version.gradesChangedByHand, HIDDEN_COUNT);
   assert.equal(version.gradesSentToGradebook, 44);
   assert.equal(version.answersRecorded, 600);
@@ -356,4 +361,17 @@ test('the week in progress is not scored: only weeks that have ended count (audi
   assert.deepEqual(completedPilotWeeks(WEEKS, wednesday), WEEKS.slice(0, -1), 'Wednesday of the last week: three weeks');
   assert.deepEqual(completedPilotWeeks(WEEKS, weekRange(lastMonday).endMs), WEEKS, 'the Monday after: all four');
   assert.deepEqual(completedPilotWeeks(WEEKS, weekRange(WEEKS[0]).endMs - 1), [], 'before the first week ends: none');
+});
+
+test('one hidden week does not hide "weeks at target": it counts the printed weeks and says how many were not shown (audit finding 11)', () => {
+  // 30 students; 26 first answer in week 2, so week 1 has 4 enrolled (hidden); weeks 2 to 4: 25 of 30 active.
+  const made = merge(makeClass('a', 30, {
+    firstAnswerWeek: (i) => (i < 4 ? '2026-12-07' : WEEKS[1]),
+    activeFor: (i) => (i < 25 ? WEEKS : []),
+  }));
+  const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class.a;
+  assert.equal(version.activeShareByWeek[0], HIDDEN_SHARE);
+  assert.equal(version.weeksAtOrAboveTarget, 3, 'the three printed weeks, all at target');
+  assert.equal(version.weeksNotShown, 1);
+  assert.ok(PILOT_CLASS_FIELDS.includes('weeksNotShown') && PILOT_WHOLE_FIELDS.includes('weeksNotShown'));
 });
