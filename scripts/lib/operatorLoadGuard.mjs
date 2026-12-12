@@ -47,17 +47,18 @@
 // naming this machine. Anything else throws, naming what was refused and why.
 //
 // Static imports of an entry's own module graph are resolved before any code
-// runs, this file's included: those are always literal, and the static walk
-// reads them. Workers are refused in a guarded process (a hook does not cross
+// runs, this file's included, so the hook never sees them: at install the guard
+// reads them (staticGraphRefusal), judges each as the hook would, and throws
+// before anything after it evaluates. Workers are refused in a guarded process (a hook does not cross
 // into a worker thread); a child process gets the guard through NODE_OPTIONS.
 
-import { registerHooks, syncBuiltinESMExports } from 'node:module';
+import { createRequire, registerHooks, syncBuiltinESMExports } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import workerThreads from 'node:worker_threads';
 
-import { googleClientPackageInPath } from './googleClientPackages.mjs';
+import { googleClientPackageInPath, packageOfSpecifier } from './googleClientPackages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GUARD = fileURLToPath(import.meta.url);
@@ -177,11 +178,128 @@ const entryOf = () => {
   return inherited && inherited !== '1' ? inherited : '';
 };
 
+/**
+ * A module's text with its comments blanked and its template literals emptied (newlines kept), read the way
+ * JavaScript reads it: a "//" inside a string or a regular expression is not a comment. What is left keeps every
+ * static import's quoted module name.
+ */
+const staticImportText = (text) => {
+  let out = '';
+  let index = 0;
+  let last = '';
+  const regexMayStart = () => /^$|[(,=:[!&|?{};+\-*%<>~^]$/.test(last) || /\b(?:return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await)$/.test(out.trimEnd());
+  while (index < text.length) {
+    const char = text[index];
+    const next = text[index + 1];
+    if (char === '/' && next === '/') {
+      while (index < text.length && text[index] !== '\n') index += 1;
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      const end = text.indexOf('*/', index + 2);
+      const stop = end < 0 ? text.length : end + 2;
+      out += text.slice(index, stop).replace(/[^\n]/g, ' ');
+      index = stop;
+      continue;
+    }
+    if (char === '\'' || char === '"' || char === '`') {
+      let end = index + 1;
+      while (end < text.length && text[end] !== char) {
+        if (text[end] === '\\') end += 1;
+        else if (char !== '`' && text[end] === '\n') break;
+        end += 1;
+      }
+      const literal = text.slice(index, end + 1);
+      out += char === '`' ? `\`${literal.slice(1, -1).replace(/[^\n]/g, ' ')}\`` : literal;
+      index = end + 1;
+      last = char;
+      continue;
+    }
+    if (char === '/' && regexMayStart()) {
+      let end = index + 1;
+      let inClass = false;
+      while (end < text.length && text[end] !== '\n' && (inClass || text[end] !== '/')) {
+        if (text[end] === '\\') end += 1;
+        else if (text[end] === '[') inClass = true;
+        else if (text[end] === ']') inClass = false;
+        end += 1;
+      }
+      out += ' '.repeat(end + 1 - index);
+      index = end + 1;
+      last = '/';
+      continue;
+    }
+    out += char;
+    if (!/\s/.test(char)) last = char;
+    index += 1;
+  }
+  return out;
+};
+
+const STATIC_REQUEST = /(?:^|[\n;}])\s*(?:import|export)\s*(?:(?:[\w$*{}\s,])+?\s*from\s*)?(['"])([^'"\n]+)\1/g;
+/** The module names a module's static imports and re-exports request (import … from, import '…', export … from). */
+const staticRequests = (text) => [...staticImportText(text).matchAll(STATIC_REQUEST)].map((match) => match[2]);
+
+/** A module of this repository whose static imports are read (a CommonJS file has none to find). */
+const isAnEsModuleHere = (file) => file.startsWith(`${ROOT}${path.sep}`) && !file.slice(ROOT.length).split(path.sep).includes('node_modules')
+  && /\.m?js$/.test(file);
+
+/** Where a static import resolves from `file`: a file, or '' (a built-in, or nothing Node would find). */
+const staticTarget = (specifier, file) => {
+  if (specifier.startsWith('node:')) return '';
+  if (specifier.startsWith('file:')) return fileOf(specifier);
+  if (/^\.{1,2}\//.test(specifier) || specifier.startsWith('/')) return realFile(path.resolve(path.dirname(file), specifier.split(/[?#]/)[0]));
+  try {
+    const resolved = createRequire(file).resolve(specifier);
+    return path.isAbsolute(resolved) ? realFile(resolved) : '';
+  } catch {
+    // An ES-only package Node's require cannot resolve still names where it is.
+    const name = packageOfSpecifier(specifier);
+    return name ? path.join(ROOT, 'node_modules', specifier) : '';
+  }
+};
+
+/**
+ * Why the entry's static module graph is refused, or ''. Static imports (import … from, import '…', export … from)
+ * are resolved and linked before any code runs, this file's included, so the hook never sees them: they are read
+ * here, from the main script down through every module of this repository it imports, and judged as the hook
+ * judges a load (the fourth pass on 393ab921, N2): the opener's own imports may reach the SDK, as its loads may.
+ */
+export const staticGraphRefusal = (mainFile, entry, environment = process.env) => {
+  const seen = new Set();
+  const queue = [mainFile];
+  while (queue.length) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    let text;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      continue;
+    }
+    for (const specifier of staticRequests(text)) {
+      const target = staticTarget(specifier, file);
+      if (!target) continue;
+      const problem = refusalFor({ resolvedFile: target, requester: { who: relativeToRoot(file), file }, entry, environment });
+      if (problem) return problem;
+      if (isAnEsModuleHere(target)) queue.push(target);
+    }
+  }
+  return '';
+};
+
 let installed = false;
 export const installOperatorLoadGuard = () => {
   if (installed) return;
   installed = true;
   const entry = entryOf();
+  const evaluated = process.execArgv.some((flag) => /^(?:-e|--eval|-p|--print)(?:=|$)/.test(flag));
+  const mainFile = process.argv[1] && !evaluated ? realFile(path.resolve(process.argv[1])) : '';
+  if (mainFile && (mainFile.endsWith('.mjs') || isAnEsModuleHere(mainFile))) {
+    const problem = staticGraphRefusal(mainFile, entry);
+    if (problem) throw Object.assign(new Error(problem), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
+  }
   registerHooks({
     resolve(specifier, context, nextResolve) {
       const result = nextResolve(specifier, context);

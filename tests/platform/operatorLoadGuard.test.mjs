@@ -219,6 +219,64 @@ test('a child process is guarded through NODE_OPTIONS; a worker thread is refuse
   }
 });
 
+test('the fourth pass on 393ab921, N2: a static import is refused before anything evaluates, however deep in the entry\'s graph', () => {
+  const root = world();
+  try {
+    // Each stand-in says so when it is evaluated, so "nothing evaluated" is seen, not assumed.
+    fs.writeFileSync(path.join(root, 'node_modules/firebase-admin/lib/index.js'), "console.log('SDK EVALUATED');\nmodule.exports = { opened: 'firebase-admin' };\n");
+    fs.writeFileSync(path.join(root, 'node_modules/gaxios/index.js'), "console.log('SDK EVALUATED');\nexports.request = () => 1;\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/helper.mjs'), "import admin from 'firebase-admin';\nexport const opened = admin.opened;\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/reexports.mjs'), "export { request } from 'gaxios';\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/afterAComment.mjs'), "// the `--dry-run` flag's note opens with a backtick: `\nexport { request } from 'gaxios';\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/afterASlashRegex.mjs'), "const slashes = /\\/*/; export { request } from 'gaxios';\nexport const s = slashes; /* end */\n");
+    fs.mkdirSync(path.join(root, 'node_modules/@firebase/esm-only'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'node_modules/@firebase/esm-only/package.json'), JSON.stringify({ name: '@firebase/esm-only', exports: { '.': { import: './index.mjs' } } }));
+    fs.writeFileSync(path.join(root, 'node_modules/@firebase/esm-only/index.mjs'), "console.log('SDK EVALUATED');\nexport default 1;\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/afterARegex.mjs'), "const quote = /'/; export { request } from 'gaxios';\nexport const q = quote;\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/plain.mjs'), "// import admin from 'firebase-admin';\nexport const text = \"import admin from 'firebase-admin';\";\nexport const template = `\nimport x from 'gaxios';\n`;\n");
+    const SAYS = "console.log('ENTRY EVALUATED');\n";
+    for (const [form, body] of [
+      ['a static import in the entry', "import admin from 'firebase-admin';\n"],
+      ['a bare import in the entry', "import 'gaxios';\n"],
+      ['a static import in a helper the entry imports', "import { opened } from './lib/helper.mjs';\n"],
+      ['export … from in a helper', "import { request } from './lib/reexports.mjs';\n"],
+      ['export * from in the entry', "export * from 'firebase-admin';\n"],
+      ['a multi-line import', "import {\n  opened,\n} from './lib/helper.mjs';\n"],
+      ['a re-export after a comment holding a backtick', "import { request } from './lib/afterAComment.mjs';\n"],
+      ['a re-export after a regular expression holding /*', "import { request } from './lib/afterASlashRegex.mjs';\n"],
+      ['an ES-only package', "import x from '@firebase/esm-only';\n"],
+      ['a re-export after a regular expression holding a quote', "import { request } from './lib/afterARegex.mjs';\n"],
+    ]) {
+      const bare = runIn(root, `${body}${SAYS}`, { guarded: false });
+      assert.match(bare.out, /SDK EVALUATED/, `${form}: without the guard the SDK is evaluated (${bare.err})`);
+      const guarded = runIn(root, `${body}${SAYS}`);
+      assert.notEqual(guarded.status, 0, form);
+      assert.doesNotMatch(guarded.out, /SDK EVALUATED|ENTRY EVALUATED/, `${form}: nothing evaluated`);
+      assert.match(guarded.err, /REFUSED: .* Google's services are opened only through/, `${form}\n${guarded.err}`);
+    }
+    // What is not a static import is not refused: comments, strings and templates; the opener; a module that loads nothing.
+    for (const body of ["import { text, template } from './lib/plain.mjs';\n", "import { open } from './lib/districtDataCli.mjs';\n", "import fs from 'node:fs';\n"]) {
+      const run = runIn(root, `${body}${SAYS}`);
+      assert.equal(run.status, 0, `${body}: ${run.err}`);
+      assert.match(run.out, /ENTRY EVALUATED/, body);
+    }
+    // An exempt entry keeps its exemption, statically too.
+    assert.match(runIn(root, `import admin from 'firebase-admin';\n${SAYS}`, { name: 'apply-upward-regrade.mjs' }).out, /ENTRY EVALUATED/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('N2 in this repository: no entry\'s static graph is refused, but an emulator-only one\'s without an emulator host', async () => {
+  const { staticGraphRefusal, EMULATOR_ONLY } = await import('../../scripts/lib/operatorLoadGuard.mjs');
+  const refused = entries().filter((file) => staticGraphRefusal(path.join(repoRoot, file), file, {}));
+  assert.deepEqual(refused.filter((file) => !EMULATOR_ONLY.includes(file)), [], 'an entry whose static imports reach Google opens it through the opener');
+  // The scan sees the real graph: three emulator-only tools import the client SDK statically, through the rules
+  // harness or themselves, and are refused without an emulator host and allowed with one.
+  assert.deepEqual(refused, ['scripts/certify-student-controls-client-cost.mjs', 'scripts/generate-district-isolation-matrix.mjs', 'scripts/rules-change-worklist.mjs']);
+  for (const file of refused) assert.equal(staticGraphRefusal(path.join(repoRoot, file), file, { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' }), '', file);
+});
+
 test('the exempt entries: an older tool opens itself; an emulator-only one only with an emulator host on this machine', () => {
   const root = world();
   try {
