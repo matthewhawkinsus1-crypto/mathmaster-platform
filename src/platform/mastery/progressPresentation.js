@@ -158,8 +158,10 @@ export const describeWeeklyHistoryForStudent = (history = null) => {
       progress: weekProgress(week),
       // The number Classroom was sent when it was sent; otherwise, once the week
       // is closed, the MathMaster weekly grade — and the row says which.
-      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom') ? `${week.score}` : null,
-      gradeNote: week.gradeSource === 'classroom'
+      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom' || week.gradeSource === 'classroomChangedByTeacher') ? `${week.score}` : null,
+      gradeNote: week.gradeSource === 'classroomChangedByTeacher'
+        ? 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.'
+        : week.gradeSource === 'classroom'
         ? 'Sent to Google Classroom'
         : week.gradeSource === 'mathmaster' ? 'Not sent to Google Classroom' : null,
       passing: week.passing ?? null,

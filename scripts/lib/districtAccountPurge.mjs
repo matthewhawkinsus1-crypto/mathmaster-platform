@@ -354,6 +354,25 @@ export const purgeDistrictAccounts = async ({
       fs.writeFileSync(path.join(outDir, ACCOUNT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256 }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
       return { executed: false, outcome: 'planned', planSha256, planFile: path.join(outDir, ACCOUNT_PURGE_PLAN_FILE), counts };
     }
+    // THE REVIEWED FILE IS READ BACK (the audit's R6): --plan must be the sha256 of the list in
+    // account-purge-plan.json as it is now, and that list must be exactly what would be deleted now. A file
+    // edited (one account taken out, to spare it), reordered, cut or missing is refused, with nothing deleted:
+    // what a person read and what is deleted are the same list, or nothing happens.
+    const planFile = path.join(outDir, ACCOUNT_PURGE_PLAN_FILE);
+    let reviewed = null;
+    try {
+      reviewed = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+    } catch {
+      reviewed = null;
+    }
+    if (!reviewed || typeof reviewed !== 'object' || Array.isArray(reviewed)) {
+      throw new DistrictAccountPurgeRefused([`The reviewed list (${ACCOUNT_PURGE_PLAN_FILE}) is not in ${outDir}, or cannot be read. --plan is used only beside the list it was printed for. Nothing was deleted.`]);
+    }
+    const { planSha256: writtenSha256, ...reviewedList } = reviewed;
+    const reviewedSha256 = sha256(canonicalJson(reviewedList));
+    if (reviewedSha256 !== writtenSha256 || reviewedSha256 !== plan) {
+      throw new DistrictAccountPurgeRefused([`The list in ${ACCOUNT_PURGE_PLAN_FILE} is not the list --plan was printed for: it was edited, reordered or cut after it was written. Nothing was deleted. Nothing is deleted but exactly the list that was reviewed; to spare an account, leave it out of the export's proof, not the file.`]);
+    }
     if (plan !== planSha256) {
       throw new DistrictAccountPurgeRefused([`What would be deleted now (${counts.studentAccounts} student account(s), ${counts.teacherAccounts} teacher account(s), ${counts.files} file(s)) is not the plan reviewed (--plan). Nothing was deleted. Run --execute without --plan into a new directory, review the new list, and run again with its sha256.`]);
     }

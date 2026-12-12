@@ -52,6 +52,7 @@ import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/l
 import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
+import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
@@ -761,6 +762,77 @@ test('4d. a B teacher gives a B student a reward, written by a shared store that
   } finally {
     switches({ stampNewWrites: true, issueDistrictClaim: true });
   }
+});
+
+test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record; one that holds no usable copy is not refused (piece 4b)', async () => {
+  // Stamping and the label are on (as 4d leaves them). Each record below is where an A caller's own request writes,
+  // stored as B's. Three writers that hand the stamp the record they read in the same transaction, one for each kind
+  // of caller: an administrator's, a teacher's and a student's.
+  const unchanged = async (docPath, before, what) => assert.deepEqual(await data(docPath), before, `${what}: nothing written`);
+  const refusedAsB = { code: 'functions/permission-denied', message: 'That record belongs to another district.' };
+
+  // An administrator gives an A student an attendance extension; the student's private record for the assignment
+  // (stored B) is replaced. (A Class Points award was tried first: its account write carries the stored account's own
+  // fields forward, district included, so the stamp refuses it whatever is handed in. It proves nothing about the
+  // hand-in, and is not used.)
+  const override = `${STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION}/${studentAssignmentOverrideId(A_STUDENTS[0], A_ASSIGNMENT)}`;
+  await db.doc(override).set({ schemaVersion: 1, studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, [DISTRICT_FIELD]: B });
+  const overrideB = await data(override);
+  const grants = () => db.collection(`grades/${A_STUDENTS[0]}/attendanceExtensionGrants`).get().then((found) => found.size);
+  const grantsBefore = await grants();
+  // A fixed cutoff, years ahead: nothing here depends on today's date.
+  const extend = () => S.admin.call('applyStudentAttendanceExtension', {
+    classId: A_CLASS, studentId: A_STUDENTS[0], assignmentId: A_ASSIGNMENT, proposedLateDueAtMs: Date.UTC(2030, 0, 15, 22), extension: {},
+  });
+  assert.deepEqual(await refusalOf(extend()), refusedAsB, 'the administrator\'s extension over a B record');
+  await unchanged(override, overrideB, 'the student\'s record');
+  assert.equal(await grants(), grantsBefore, 'no grant either: the transaction is refused whole');
+
+  // A teacher saves their class's reward list; the class's catalog (stored B) is replaced.
+  const catalog = `classRewardCatalogs/${A_CLASS}`;
+  await db.doc(catalog).set({ schemaVersion: 1, classId: A_CLASS, items: [], revision: 3, [DISTRICT_FIELD]: B });
+  const catalogB = await data(catalog);
+  const save = () => S.teacherA3.call('saveClassRewardCatalog', { classId: A_CLASS, items: [] });
+  assert.deepEqual(await refusalOf(save()), refusedAsB, 'the teacher\'s save over a B catalog');
+  await unchanged(catalog, catalogB, 'the catalog');
+
+  // A student saves their own CCMR plan; their plan (stored B) is replaced.
+  const plan = `studentCcmrPlans/${A_STUDENTS[0]}`;
+  await db.doc(plan).set({ schemaVersion: 1, studentId: A_STUDENTS[0], goals: [], testDate: null, testFramework: null, [DISTRICT_FIELD]: B });
+  const planB = await data(plan);
+  const choose = () => S.studentA.call('setMyCcmrPlan', { goals: [{ framework: 'act' }] });
+  assert.deepEqual(await refusalOf(choose()), refusedAsB, 'the student\'s plan over a B plan');
+  await unchanged(plan, planB, 'the plan');
+
+  // The same three over the same records stored as A: each is written, and stamped A.
+  for (const docPath of [override, catalog, plan]) await db.doc(docPath).update({ [DISTRICT_FIELD]: A });
+  await extend();
+  await save();
+  await choose();
+  assert.equal(await grants(), grantsBefore + 1, 'the extension is written');
+  assert.deepEqual([await districtOf(override), await districtOf(catalog), await districtOf(plan)], [A, A, A]);
+  assert.deepEqual((await data(plan)).goals.map((goal) => goal.framework), ['act'], 'the plan is written');
+
+  // One of the 16 that read a copy but do not hand it in (read outside the transaction that writes): a PIN setup
+  // rewrites the student's sign-in credential. Stored as B, it is NOT refused: the stamp is not told, and the
+  // credential is moved to A. This is the gap enforcement must cover, measured.
+  const credential = `studentCredentials/${A_STUDENTS[1]}`;
+  const credentialBefore = await data(credential);
+  try {
+    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true }), [DISTRICT_FIELD]: B });
+    const { code: classCode } = await S.teacherA3.call('issueClassJoinCode', { classId: A_CLASS });
+    const setup = browser('student-a-pin-4e');
+    // A new PIN, as a student whose PIN was reset chooses one (the shared PIN is too easy for a new one).
+    const signedInAnswer = await setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
+    assert.equal(typeof signedInAnswer.token, 'string', 'the setup signs the student in');
+    const credentialAfter = await data(credential);
+    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false], 'MEASURED: the B credential is rewritten as A, not refused');
+  } finally {
+    // Put back what this part changed: the credential as it was (later steps sign in with it), and no join code left.
+    await db.doc(credential).set(credentialBefore);
+    for (const entry of (await db.collection(authLib.JOIN_CODE_COLLECTION).where('classId', '==', A_CLASS).get()).docs) await entry.ref.delete();
+  }
+  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, onA: [A, A, A], credentialNotHandedIn: A });
 });
 
 /* ---- 5. backward: each undo as the runbooks state it --------------------- */

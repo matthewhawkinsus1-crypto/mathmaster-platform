@@ -7,6 +7,7 @@
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -4934,9 +4935,13 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   // idempotent, so resuming them here can never double a report, a credit, an
   // evidence event or a reward. Very recent results are left to the request
   // that is still finishing them.
+  // With scopeJobWalks on, this district's matches, jobs and rooms only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
   try {
-    const pendingResults = await db.collection(LIVE_CHALLENGE_MATCH_RESULTS)
-      .where("effectsPending", "==", true)
+    let pendingQuery = db.collection(LIVE_CHALLENGE_MATCH_RESULTS)
+      .where("effectsPending", "==", true);
+    if (walkDistrict) pendingQuery = pendingQuery.where("district", "==", walkDistrict);
+    const pendingResults = await pendingQuery
       .limit(20)
       .get();
     for (const resultDoc of pendingResults.docs) {
@@ -4953,7 +4958,7 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   }
 
   try {
-    await rewards.retryPendingLiveChallengeAchievementJobs(db);
+    await rewards.retryPendingLiveChallengeAchievementJobs(db, { walkDistrict });
   } catch (error) {
     logger.error("liveChallenge.classPoints.retryJobs.failed", {
       message: error?.message || String(error),
@@ -4964,8 +4969,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
   // room when its achievement plan could not be staged and kept its private
   // state; this recovers those from that private state.
   const challengeRules = await liveChallengeRules();
-  const recoveryRooms = await db.collection(LIVE_CHALLENGE_ROOMS)
-    .where("classPointsRecoveryPending", "==", true)
+  let recoveryQuery = db.collection(LIVE_CHALLENGE_ROOMS)
+    .where("classPointsRecoveryPending", "==", true);
+  if (walkDistrict) recoveryQuery = recoveryQuery.where("district", "==", walkDistrict);
+  const recoveryRooms = await recoveryQuery
     .limit(20)
     .get();
   const districtStamp = await districtStampFor();

@@ -36,6 +36,20 @@ import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/share
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
 
 export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
+/** The commit answered an error, and the record, read again, shows the change: it was written. */
+export class WrittenDespiteAnError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'WrittenDespiteAnError';
+  }
+}
+/** The commit answered an error and the record could not be read again: whether it was written is not known. */
+export class OutcomeUnknown extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'OutcomeUnknown';
+  }
+}
 /** The write was committed; only its receipt could not be completed. Never reported as "nothing was written". */
 export class WrittenButReceiptFailed extends Error {
   constructor(message) {
@@ -119,12 +133,14 @@ export const planUndo = ({ project, district, found, receipt }) => {
   if (!receipt || receipt.kind !== END_MARK_RECEIPT_KIND || receipt.action !== 'end') {
     reasons.push('The receipt is not one this tool wrote when it marked a district ended (--receipt).');
   } else {
-    if (receipt.status === 'not-written') reasons.push('The receipt says its mark was NOT written: there is nothing to undo.');
+    if (receipt.status === 'not-written') reasons.push('The receipt says its mark was NOT written (the record was read again to be sure): there is nothing to undo.');
     if (receipt.project !== project || receipt.district !== district) reasons.push(`The receipt is for the district "${receipt.district}" of the project "${receipt.project}".`);
     if (!DISTRICT_STATUSES.includes(receipt.before?.status) || receipt.before.status === 'ended') reasons.push('The receipt does not say what the district was before it was marked ended.');
   }
   if (!reasons.length) reasons.push(...recordReasons(district, found));
-  if (!reasons.length && !same(fieldsOf(found.record), receipt.after)) {
+  if (!reasons.length && !same(fieldsOf(found.record), receipt.after) && receipt.status === 'unknown') {
+    reasons.push('The receipt says it was not known whether the mark was written, and the record is not what the mark would have made it: the mark was not written, so there is nothing to undo.');
+  } else if (!reasons.length && !same(fieldsOf(found.record), receipt.after)) {
     reasons.push(`The record is no longer what the mark made it (it says ${JSON.stringify(fieldsOf(found.record))}). Nothing is undone over a change this tool did not make.`);
   }
   return finish({ action: 'undo', project, district, found, after: reasons.length ? null : { ...receipt.before }, reasons });
@@ -212,8 +228,25 @@ export const applyPlan = async ({
       return worked;
     });
   } catch (error) {
-    // Not committed: the receipt says so, and the refusal or failure is passed on as it was.
-    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf('not-written', { failure: error.message }), null, 2)}\n`, { mode: 0o600 });
+    // AN ERROR FROM A COMMIT IS NOT PROOF NOTHING WAS WRITTEN (the audit's N5): a commit can land and still answer
+    // DEADLINE_EXCEEDED. A refusal raised inside the transaction is certain (nothing was committed); anything else
+    // is settled by reading the record again: what the mark makes it, "written"; anything else, "not-written"; not
+    // readable, "unknown". Never "not-written" unread.
+    let status = 'not-written';
+    if (!(error instanceof DistrictEndMarkRefused)) {
+      try {
+        status = same(fieldsOf((await readDistrict(db, district)).record), read.after) ? 'written' : 'not-written';
+      } catch {
+        status = 'unknown';
+      }
+    }
+    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message }), null, 2)}\n`, { mode: 0o600 });
+    if (status === 'written') {
+      throw new WrittenDespiteAnError(`The record WAS written (status ${read.before.status} -> ${read.after.status}): the commit answered "${error.message}", and reading the record again shows the change. The receipt says "written", and the undo works from it.`);
+    }
+    if (status === 'unknown') {
+      throw new OutcomeUnknown(`It is not known whether the record was written: the commit answered "${error.message}", and the record could not be read again. The receipt says "unknown". Read the record (the dry run does) before doing anything else.`);
+    }
     throw error;
   }
 
