@@ -60,6 +60,23 @@ async function loadClassWeekStartsOn(db, classId) {
   return weekStartsOnFromConfig((period && byClass[period]) || null);
 }
 
+/**
+ * THE CLASS'S GOAL FOR A WEEK, as it stood when the week opened (F1, F2; the
+ * owner, 2026-12-12): one interface, so the week's goal is decided in one place.
+ * Today it is the class's current config (by class id, then period), read as
+ * the freeze reads it: nothing yet records a change (that waits for the
+ * owner's yes to the trigger), so classGoalForWeek is given no records. With
+ * the trigger, this reads that class's weeklyPathClassWeekGoals records too.
+ */
+async function loadClassGoalForWeek(db, { classId = null, period = null, weekKey } = {}) {
+  const { classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
+  const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
+  const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
+  const id = String(classId || "").trim();
+  const current = (id && byClass[id]) || (period && byClass[period]) || null;
+  return classGoalForWeek({ weekKey, current, records: [] });
+}
+
 async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, classRecord = null, goal = null, now = Date.now(), plannerOptions = {} } = {}) {
   const [slotAuthority, retentionCheck] = await Promise.all([
     import("../shared/weeklyPathSlotAuthority.mjs"),
@@ -124,4 +141,4 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
   };
 }
 
-module.exports = { loadClassWeekStartsOn, loadWeeklyFreezeInputs, weekStartsOnFromConfig, WEEKLY_GOAL_SETTINGS_DOC };
+module.exports = { loadClassGoalForWeek, loadClassWeekStartsOn, loadWeeklyFreezeInputs, weekStartsOnFromConfig, WEEKLY_GOAL_SETTINGS_DOC };

@@ -953,6 +953,8 @@ exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount",
     sisStudentIdVerifiedAt: FieldValue.serverTimestamp(),
     sisStudentIdVerifiedBy: actor.email,
     classId: membership.classId,
+    // When the student joined this class (F2): a new account placed in one.
+    ...model.classJoinFields({ previousClassId: null, nextClassId: membership.classId, at: FieldValue.serverTimestamp() }),
     classPeriod,
     status: model.ACCOUNT_STATUS.ACTIVE,
     assignedTeacherEmail,
@@ -1257,6 +1259,8 @@ exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFro
       const batch = db.batch();
       chunk.forEach((update) => {
         const storedStudent = rosterById.get(update.studentId);
+        // No classJoinedAt here: the migration places the students already in a period into
+        // that period's class; they did not join it (classModel.classJoinFields).
         batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
           ...update.fields,
           updatedAt: FieldValue.serverTimestamp(),
@@ -1971,6 +1975,8 @@ exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (re
     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
+    // When the student joined this class (F2): only a move into a different class stamps it.
+    ...model.classJoinFields({ previousClassId: previous.classId, nextClassId: classRecord?.classId, at: FieldValue.serverTimestamp() }),
     updatedAt: FieldValue.serverTimestamp(),
   }, { stored: studentSnapshot }), { merge: true });
 

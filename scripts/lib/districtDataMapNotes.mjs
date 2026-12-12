@@ -457,8 +457,8 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     holds: 'One student\'s roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile.',
     keyedBy: 'student id (district SIS number for most accounts)',
     studentData: ['name', 'ids', 'work', 'grades'],
-    other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
-    readFrom: 'functions/accountsFunctions.js, firestore.rules',
+    other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status; when the student joined their class (classJoinedAt, written by the server only on a new account placed in a class or a move to another class, from 2026-12-12; rows before that have none)',
+    readFrom: 'functions/accountsFunctions.js, functions/shared/classModel.mjs, firestore.rules',
     confirmed: true,
   },
   'grades/accommodationAdjustments': {
