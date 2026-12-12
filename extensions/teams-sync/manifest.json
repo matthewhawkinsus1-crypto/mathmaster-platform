@@ -1,12 +1,11 @@
 {
   "manifest_version": 3,
   "name": "MathMaster TEAMS Sync",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Sends MathMaster grades, and the family emails you queue, through your own signed-in DeSoto TEAMS tab.",
   "permissions": ["scripting", "storage"],
   "host_permissions": [
     "https://mathmaster-aleks.web.app/*",
-    "https://mathmasterlearning.com/*",
     "https://desoto.teams.hosting/*"
   ],
   "action": { "default_title": "Open MathMaster TEAMS Sync" },

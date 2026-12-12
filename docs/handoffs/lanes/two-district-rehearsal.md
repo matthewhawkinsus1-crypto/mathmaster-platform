@@ -35,6 +35,7 @@ Each with the lead's permission (2026-12-11):
   - `tests/platform/districtReadiness.test.mjs` and `tests/integration/districtReadiness/districtReadiness.test.mjs`: their expected text and names follow.
   - Rehearsal step 3b2 gained a second run with `knownDistrictsFromRecords` on; its first run is unchanged.
   - The connectors lane's own switch list, `OUTSIDE_ID_SWITCHES`, stays where it is and stays on line 5.
+- `package.json`: this lane's own rehearsal script also starts the file-storage emulator (`--only firestore,auth,storage`), which the accounts purge needs; the rehearsal's own `firebase.json` names its port (9192) and a rules file that refuses every browser read and write.
 - `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: one row, for the new switch that keeps each scheduled job to its own district (`scopeJobWalks`, off). Its test requires a row for every switch.
 - Stamp call sites (`functions/lib/classroom.js`, `functions/accountsFunctions.js`, and the 107 of piece 4) hand in the record they hold.
 - Piece 4b (the writes that replace a whole record): 85 more stamp call sites hand in the record they hold; 23 are given the record's place instead of its collection's name; two grading writes name one new record instead of two. Nothing written changes while stamping is off. The full list is in the design note, piece 4b. Rehearsal step 4e shows it with stamping on: an administrator, a teacher and a student each try to replace a record that belongs to district B, and each is refused with nothing written; the same works on a record of district A. A student's PIN setup, which reads its record without a transaction, is not refused and moves the record to A. That is what enforcement must still cover.
@@ -52,7 +53,7 @@ Before any push, in a separate worktree:
 From the plan, in its order:
 - **Before stamping is turned on:** gap 3, the runbook's sentence on existing records (the lead has corrected it, commit 69079531b, not yet on this branch).
 - **Before a second district:** 7 is closed (piece 4); the 31 merge writers that hold no district record they write, and the stamped sets without a merge, are the lead's to decide. 5 is built behind `knownDistrictsFromRecords` (piece 5); 4, 8, 10, 16 are closed and 15 is closed behind its switch. 12 is built behind `refuseInactiveDistrict`. Still open: 6 (no server path to create anything for another district), 9 (the undo of a new district is the purge; runbook H), 13, and 1 (eight steps with no runbook, listed).
-- **Tidy:** 2, 11 (the label's undo strips PIN students' labels), 18 (the accounts purge has no practice path). Gap 14 (the PIN sign-in) is closed.
+- **Tidy:** 2, 11 (the label's undo strips PIN students' labels), 18 (the accounts purge now runs in the rehearsal and deletes none of B's 5 accounts, because nothing in B's export proves them B's; it waits on gap 6). Gap 14 (the PIN sign-in) is closed.
 
 No test hook was missing.
 

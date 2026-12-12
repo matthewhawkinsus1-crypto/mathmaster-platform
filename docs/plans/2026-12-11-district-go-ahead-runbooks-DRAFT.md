@@ -12,11 +12,15 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 1. **The current district's record before anything that writes.** The backfill, the pass over accounts and the purge all refuse without it.
 2. **Stamping on before the backfill.** The backfill refuses while stamping is off, and a backfill run before it would never finish.
-3. **The current district finished completely before a second district's record is written.** Finished means every collection backfilled (including the nine the browser rewrites whole, which wait for the browser to carry its district), and the pass over accounts done. This is now enforced: the completeness count (`backfill-district.mjs --count-all`) must say COMPLETE, and runbook G's record step refuses without it (gap 8, the connectors lane). Since gap 16, a second district's sound record no longer stops the current district's backfill: that district's records are counted and left. The pass over accounts still refuses (rehearsal step 3b).
+3. **The current district finished completely before a second district's record is written.** Finished means every collection backfilled (including the nine the browser rewrites whole, which wait for the browser to carry its district), and the pass over accounts done. This is now enforced: the completeness count (`backfill-district.mjs --count-all`) must say COMPLETE, and runbook G's record step refuses without it (gap 8, the connectors lane). Since gap 16, a second district's sound record no longer stops the current district's backfill: that district's records are counted and left. So **no second district's record exists** is now a check by hand, before the current district's backfill (runbook A, "Before you start", 4). The pass over accounts still refuses (rehearsal step 3b).
 4. **The same for ending a district.** A district's export, and so its purge, is incomplete while any record in the database has no district (rehearsal step 5a3).
 5. **Gap 7 is closed** (piece 4 of the callers' district design): the stamp refuses a stored record of another district, handed in by every merge writer that holds it. The 30 merge writers that hold none are the lead's to decide before a second district.
 6. **The label switch before the pass over accounts.** The pass refuses while the switch is off.
 7. **A district's people deleted before its record.** Deleting the record alone leaves its people and classes, and the current district's backfill then stops at them (rehearsal step 5a).
+
+**Every `--out`, in every runbook below,** is a new directory **outside the repository**: the tools refuse one inside it, because what they write names students and staff. They keep what they write private to you (directories 0700, files 0600). Use a new directory each time, not an existing shared one.
+
+**Every tool says which backend it opened**, on its error stream, before it reads or writes: `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (the services named differ by tool). If it says `Backend: the EMULATORS`, stop.
 
 ---
 
@@ -29,7 +33,8 @@ These constraints were found by running the steps. Each is a hard order, not a p
 **Before you start.**
 1. Runbook steps 12 and 11 are done: the district's record is written, and stamping is on in the released build.
 2. A clean checkout of the main branch that was released.
-3. A place to keep each run's directory, kept and destroyed the way an export is: it holds document ids (for `grades`, student numbers). Do not mail it or attach it to a ticket.
+3. A place to keep each run's directory, **outside the repository** (the tools refuse an `--out` inside it), kept and destroyed the way an export is: it holds document ids (for `grades`, student numbers). The tools make what they write private to you (directories 0700, files 0600). Do not mail it or attach it to a ticket.
+4. **By hand: no second district's record exists.** List `districts` in the console: only `tx-desoto`. The backfill no longer refuses when a sound second record exists (gap 16): it counts that district's records and leaves them. So the order of constraint 3 is kept by this check, not by the tool.
 
 **Steps.**
 1. **The plan** (reads nothing, writes nothing):
@@ -44,10 +49,10 @@ These constraints were found by running the steps. Each is a hard order, not a p
    Right when it prints `READ ONLY. <name>: N records; X already carry the district, Y carry none, 0 carry another district.` A non-zero "another district" is a second district's records: see "What can go wrong".
 3. **Run it:**
    ```
-   node scripts/backfill-district.mjs --execute --project <the live project id> --district tx-desoto --collection <name> \
-     --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   node scripts/backfill-district.mjs --execute --project <the live project id> --confirm-project <the same id> \
+     --district tx-desoto --collection <name> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
-   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district. Right when it prints `Using …` (on the day, no emulator line), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
+   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district. Right when it first prints, on its error stream, `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (if it says EMULATORS, stop), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
 4. Run `assignments` and `grades` last, outside class hours.
 5. **When every collection is done, the completeness count** (reads only):
    ```
@@ -62,7 +67,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
    ```
    node scripts/undo-district-backfill.mjs --from <the run's directory> --project <the live project id> --district tx-desoto --collection <name>
    ```
-   Right when it prints `DRY RUN. READ ONLY: <name>. listed N, removed 0, wouldRemove W, gone 0, notThisDistrict 0, changedSince C, intentOnly 0, couldNotBeRemoved 0.` and, for each record it would leave, `left: <path>: <why>`. A record saved since the backfill (`changedSince`) keeps the field: a save with stamping on may have stamped it on purpose.
+   Right when it prints `DRY RUN. READ ONLY: <name>. listed N, removed 0, wouldRemove W, gone 0, notThisDistrict 0, changedSince C, intentOnly 0, couldNotBeRemoved 0.` and, for each reason a record would be left, `left: <count> record(s): <why>`. Which records, only in the report (a 0600 file in the run's directory), never on the screen. A record saved since the backfill (`changedSince`) keeps the field: a save with stamping on may have stamped it on purpose.
 2. **The undo:**
    ```
    node scripts/undo-district-backfill.mjs --execute --from <the run's directory> --project <the live project id> \
@@ -123,8 +128,8 @@ These constraints were found by running the steps. Each is a hard order, not a p
    Read the counts. If "anotherDistrict" is not 0, stop.
 2. Run it:
    ```
-   node scripts/backfill-district-claims.mjs --execute --project <the live project id> --district tx-desoto \
-     --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   node scripts/backfill-district-claims.mjs --execute --project <the live project id> --confirm-project <the same id> \
+     --district tx-desoto --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
    The rehearsal also passed `--pause-ms 0`. On the day, leave it out.
 
@@ -184,16 +189,19 @@ These constraints were found by running the steps. Each is a hard order, not a p
    node scripts/backfill-district.mjs --count-all --project <the live project id> --district tx-desoto --out <a new file>.json
    ```
    It must end `COMPLETE`. The next step accepts the file for 30 minutes only, from this project only, and refuses it edited.
-2. **Its record.** The new district must be in the program's district list first: **gap 4, NO TOOL YET** (a code change and a release). The script refuses any other id with `No district profile for "<id>"`. Then the dry run, which reads nothing:
+2. **Its record, from a profile file** (gap 4, closed). Write the new district's profile as a file: one JSON object with `id`, `name`, `shortName` and `state`, and only what the district changes from the platform defaults in `identity`, `rostering`, `gradebook`, `settings` and `features` (the shape is at the top of `scripts/lib/districtProfileFile.mjs`). Nothing else may be in it: an unknown field is refused, never ignored. No secrets in it, ever: a secret is named by its Secret Manager name. Then the dry run, which reads and writes nothing:
    ```
-   node scripts/write-district-record.mjs --district <new id>
+   node scripts/write-district-record.mjs --profile <the profile file> --project <the live project id>
    ```
-   Then, within 30 minutes of step 1:
+   It lists EVERY problem with the file at once and stops (`REFUSED. The profile file ... has N problem(s)`), or prints the two documents and `PLAN FINGERPRINT for project <id>: …` (the project is part of it: a fingerprint for another project is refused). Read the two documents before going on. Then, within 30 minutes of step 1:
    ```
-   node scripts/write-district-record.mjs --district <new id> --execute --project <the live project id> --completeness <the file from step 1>
+   node scripts/write-district-record.mjs --profile <the profile file> --execute --project <the live project id> --confirm-project <the same id> \
+     --plan <the fingerprint> --completeness <the file from step 1> --operator "<your full name>" --out <a new directory>
    ```
-   Right when it prints `"outcome": "written"`. Without the file, or with one that is stale, another project's, edited, or not COMPLETE, it prints `REFUSED. Another district already has a record (tx-desoto). The record of "<new id>" is written only once the current district "tx-desoto" is complete in every collection:` and why, and it writes nothing (rehearsal step 3a, turned round).
-3. **Make the server know the district.** **NO TOOL YET (gap 5).**
+   Right when it prints `"outcome": "written"` and `Receipt: <directory>/district-record-receipt.json` (status `written`; it was written as `pending` before the write). A file changed since its dry run (or another alias) is refused: run the dry run again. Without the completeness file, or with one that is stale, another project's, edited, or not COMPLETE, it prints `REFUSED. Another district already has a record (tx-desoto). The record of "<new id>" is written only once the current district "tx-desoto" is complete in every collection:` and why, and it writes nothing (rehearsal step 3a). A district the program's own list already has (the current one) is refused from a file: its record comes from `--district <id>`, as before.
+
+   **WHAT THIS DOES NOT DO.** The record is INERT. The server knows a district only from the program's own list until `DISTRICT_TENANCY.knownDistrictsFromRecords` is on (the rehearsal lane's piece 5): until then nothing serves the new district, signs its people in or stamps its records, and the tool says so every time it runs with a file. The record is the district's record and nothing more.
+3. **Make the server know the district.** Built behind `DISTRICT_TENANCY.knownDistrictsFromRecords` (the rehearsal lane's piece 5), off: with it on, a district whose record is active and valid is known, with its profile built from its record (rehearsal steps 3b2 and 4d). Turning it on is a reviewed release.
 4. **Its people and classes.** **NO TOOL YET (gap 6).** The administrator's tools put every record in the administrator's own district (rehearsal step 3c).
 
 **Check it worked, when built.** The district's teacher and student sign in, and their labels say the new district (rehearsal step 3d, turned round).
@@ -208,7 +216,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What the owner is approving.** That one named district's data is deleted for good, after its export, once its waiting period is over.
 
-**Before you start.** Constraint 4 above: every record in the database carries a district. The district's record says "ended", with the day it ended, and the waiting period (30 days) has passed.
+**Before you start.** Constraint 4 above: every record in the database carries a district. The district's contract has ended, and you know the day (not after today: step 1 refuses a later day). Its record does **not** say "ended" yet: step 1 marks it, and refuses a record already marked ended.
 
 **Steps.** In this order, each with its dry run read by a second person (the connectors lane's order for gap 9; every command below was run in the rehearsal, steps 5a2 to 5a4):
 1. **Mark the district ended.** Dry run first (reads the record, writes nothing, prints the change and a plan fingerprint):
@@ -217,29 +225,36 @@ These constraints were found by running the steps. Each is a hard order, not a p
    ```
    Read it with a second person: only `status` and `endedAt` change. Then:
    ```
-   node scripts/mark-district-ended.mjs --project <the live project id> --district <id> --ended-at <YYYY-MM-DD> \
-     --execute --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   node scripts/mark-district-ended.mjs --project <the live project id> --confirm-project <the same id> --district <id> \
+     --ended-at <YYYY-MM-DD> --execute --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
-   Undo, for a mistaken mark and only before step 4: the same tool with `--undo --receipt <the receipt the mark wrote>`, dry run first, then `--execute --plan ...` (rehearsed in `tests/integration/districtEndMark/`).
+   Undo, for a mistaken mark and only before step 4: the same tool with `--undo --receipt <the receipt the mark wrote>`, dry run first, then `--execute --confirm-project <the same id> --plan ...` (rehearsed in `tests/integration/districtEndMark/`).
 2. **Wait out the retention period**: the record's `purgeAfterEndDays` (30), counted from `--ended-at`.
 3. **Export it, and check the export.** The export is the only copy:
    ```
    node scripts/export-district-data.mjs --district <id> --execute --project <the live project id> --out <a new directory> --operator "<your full name>"
    node scripts/verify-district-export.mjs <the export directory>
    ```
-   It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
+   Its `--out` must be outside the repository (it refuses one inside). It must not say "THIS EXPORT IS NOT COMPLETE". It does while any record in the database has no district (rehearsal step 5a3).
 4. **Purge its records.** Dry run (reads the export's files only), then:
    ```
    node scripts/purge-district-data.mjs --district <id> --export <the export directory>
    node scripts/purge-district-data.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
      --i-understand-this-deletes --operator "<your full name>" --out <a new directory for the certificate>
    ```
-   Keep the certificate.
-5. **Purge its sign-in accounts and stored files.** The dry run was rehearsed:
+   Keep the certificate. It refuses, and deletes nothing, for: an export from the other backend (emulators or live); another district's export, or another project's; an export that is not complete; a record that does not say ended, or a retention period not yet passed; under `--assume-single-district`, any other district's record; and a database that is not what was exported (a record added, gone or changed before its check). A record that changes after that check, before its own delete, is left, counted and named in the purge's own files (never on the screen), and the certificate says the purge is not complete: export the district again.
+5. **Purge its sign-in accounts and stored files.** Whether this is ever run is the owner's decision (decision 4 in `docs/commercial/data-export-and-deletion.md`). Dry run (reads the export's files only, touches no project):
    ```
    node scripts/purge-district-accounts.mjs --district <id> --export <the export directory>
    ```
-   Then `scripts/purge-district-accounts.mjs --execute ...`, and keep the certificate. Its practice path in the emulators exists now (gap 18), but **the rehearsal does not run the execute yet**: B's 5 sign-in accounts were left there.
+   Then **two runs.** The first writes the list and deletes nothing:
+   ```
+   node scripts/purge-district-accounts.mjs --district <id> --export <the export directory> --execute --project <the live project id> \
+     --bucket <the live project id>.appspot.com --i-understand-this-deletes --delete-sign-in-accounts-and-files \
+     --operator "<your full name>" --out <a new directory>
+   ```
+   It writes `account-purge-plan.json` in `--out` (private: it names each account and file) and prints its sha256. Read the list with a second person. The second run is the same command with `--plan <that sha256>`, and deletes exactly that list, only if what would be deleted now is that list unchanged. Keep the certificate. **Waits on connectors' fix:** the second run does not yet read back the list you reviewed (the operator tools audit, R6): an account taken out of the file by hand would still be deleted. Until that is fixed, do not edit the file; if the list is wrong, stop.
+   Rehearsed (step 5a4): both runs, in the emulators. There the list was empty: the export proved none of B's 5 accounts B's (its people were written by hand, gap 6), so all 5 stay. On the day, a list that leaves out accounts you know are the district's is a reason to stop and ask, not to edit the list.
 6. **Only then delete its two records by hand:** `districts/<id>/settings/policy`, then `districts/<id>`. They are kept until then, so that no other district can be given this id.
 
 **Deleting the record is never the undo for adding a district** while the district has other records: its people and classes stay. The undo of a new district is this runbook.
