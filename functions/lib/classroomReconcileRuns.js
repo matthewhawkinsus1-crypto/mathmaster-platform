@@ -101,7 +101,7 @@ function reconcileTally() {
 /** Starts the caller's run for this assignment, replacing their last one. */
 async function startReconcileRun(db, { assignmentId, teacherUid, runId, queuedStudents, publications, requestedAt }) {
   const stamp = await districtStampFor();
-  await db.collection(CLASSROOM_RECONCILE_RUNS).doc(reconcileRunDocumentId(assignmentId, teacherUid)).set(stamp(CLASSROOM_RECONCILE_RUNS, {
+  await db.collection(CLASSROOM_RECONCILE_RUNS).doc(reconcileRunDocumentId(assignmentId, teacherUid)).set(stamp(db.collection(CLASSROOM_RECONCILE_RUNS).doc(reconcileRunDocumentId(assignmentId, teacherUid)), {
     schemaVersion: 1,
     runId,
     assignmentId: clean(assignmentId),

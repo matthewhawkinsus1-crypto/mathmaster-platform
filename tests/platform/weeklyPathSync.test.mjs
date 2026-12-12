@@ -104,6 +104,23 @@ test('running the job twice does not create a second post or rewrite a grade', a
   assert.equal(report.results[0].reason, 'this_score_is_already_published');
 });
 
+test('a second run changes nothing when the post is not out of 100 points', async () => {
+  // Classroom holds points. A full week on a 50-point post is 50 points; the second run must see
+  // that 50 is what it would write again, not compare the 50 points with the score of 100.
+  const first = harness({ existingCourseWork: { id: 'cw-1' } });
+  const report = await syncWeeklyPathClassWeek({ ...baseArgs({ maxPoints: 50 }), ...first.deps });
+  assert.equal(first.calls.patched.length, 1);
+  assert.equal(first.calls.patched[0].grade, 50);
+  const published = Object.fromEntries(report.results.filter((row) => row.published).map((row) => [row.studentId, { points: row.points }]));
+  assert.deepEqual(published, { S1: { points: 50 } });
+
+  const second = harness({ existingCourseWork: { id: 'cw-1' } });
+  const again = await syncWeeklyPathClassWeek({ ...baseArgs({ maxPoints: 50, publishedByStudentId: published }), ...second.deps });
+  assert.equal(second.calls.patched.length, 0, 'no second write of the same points');
+  assert.equal(second.calls.returned.length, 0, 'the submission is not returned a second time');
+  assert.equal(again.results[0].reason, 'this_score_is_already_published');
+});
+
 test('a teacher grade change in Classroom is never overwritten', async () => {
   const { calls, deps } = harness({
     existingCourseWork: { id: 'cw-1' },

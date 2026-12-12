@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **161 collections** in all: **147 belong to a district** and **14 belong to the platform**.
+- **162 collections** in all: **148 belong to a district** and **14 belong to the platform**.
 - **105 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 102; student work or activity in 31; grades, scores or points in 51; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (147)
+## A district's collections (148)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -127,6 +127,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `pathSubmissions` | A marker that one My Math Path answer submission was processed, with its stored grading result and, once the question closes, a recap holding the question, the student’s answer and the correct answer. Record id: hash of session id + submission id. | ID, work, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `presence` | The live heartbeat of one student who is working now: name, class, current question, counts right and focus losses. Record id: student id. | name, ID, work, grades | help-request time; deleted when the student leaves | Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence). |
 | `rewardGrants` | One item reward a student holds (a Practice Pass, Late Pass or badge) and its available/redeemed/expired/revoked history. Record id: grant id. | ID | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `schools` | The district's schools: each one's name, short name, the state's campus number and the grades it serves. No people. Record id: platform-made id (sch- and 12 letters and digits); the state's campus number is a field, never the key. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `secureTestManifests` (to confirm) | The private blueprint of one secure test (question families and issuance settings). Only read by current server code. Record id: manifest id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `settings` | A school-wide settings document: bell schedule, grading periods, course profiles, folders, pacing, weekly goals, grading switch. Record id: fixed names (classSchedule, gradingPeriods, courseProfiles, assignmentFolders, classPacing, weeklyPathGoals, skillOverrides, serverGrading). | none | a teacher’s short note on a skill override (free text a teacher could put a name in) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentAccountMerges` | What was overwritten or copied when a student's two accounts were combined, kept so the merge can be undone by hand. Record id: random id. | name, ID, work, grades | admin email and uid of who combined the accounts; the district student numbers of both accounts | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

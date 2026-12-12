@@ -85,7 +85,7 @@ async function enqueueClassroomPushes(db, {
   for (let start = 0; start < students.length; start += 400) {
     const batch = db.batch();
     students.slice(start, start + 400).forEach((studentId) => {
-      batch.set(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), stamp(CLASSROOM_PUSH_QUEUE, {
+      batch.set(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), stamp(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), {
         assignmentId: assignment,
         studentId,
         reason: why,

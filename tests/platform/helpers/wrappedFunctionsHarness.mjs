@@ -41,6 +41,8 @@ const FIELD_VALUE = Object.freeze({
   arrayUnion: (...values) => ({ arrayUnion: values }),
   arrayRemove: (...values) => ({ arrayRemove: values }),
 });
+// The http function's wrapper (functions/lib/districtHttpRequest.js), unwrapped: the handler as it is.
+const IDENTITY_HTTP_WRAPPER = Object.freeze({ withRequestBeforeSignIn: (name, handler) => handler });
 const IDENTITY_WRAPPERS = Object.freeze({
   currentDistrictRequest: () => null,
   withCallerDistrict: (name, handler) => handler,
@@ -124,6 +126,7 @@ const installStandIns = (options) => {
     if (request === 'firebase-admin/app') return APP;
     if (request === 'firebase-admin/auth') return { ...realAuth, getAuth: () => state.auth };
     if (!wrapped && parent && ownModule(parent.filename) && /(^|\/)districtRequest(\.js)?$/.test(request)) return IDENTITY_WRAPPERS;
+    if (!wrapped && parent && ownModule(parent.filename) && /(^|\/)districtHttpRequest(\.js)?$/.test(request)) return IDENTITY_HTTP_WRAPPER;
     const standIn = parent && ownModule(parent.filename) ? standInFor(request) : undefined;
     if (standIn) return standIns[standIn](originalLoad.call(this, request, parent, isMain));
     return originalLoad.call(this, request, parent, isMain);
@@ -159,6 +162,33 @@ export function loadFunctionsModule(file, { wrapped, realFieldValue = false, sta
 }
 
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
+/**
+ * An http function (onRequest, `(req, res)`) as runOnce runs any other: `adapter[name].run({ query })`
+ * answers what the response did ({ status, location } for a redirect, { status, body } for a page), as a
+ * browser arriving at it would see. Runs with the stand-ins `loaded` was loaded with.
+ */
+export function httpFunction(loaded, name) {
+  const handler = loaded[name];
+  if (typeof handler !== 'function') throw new Error(`${name} is not an http function of this module`);
+  const run = ({ query = {} } = {}) => new Promise((resolve, reject) => {
+    const res = {
+      statusCode: 200,
+      status(code) { this.statusCode = code; return this; },
+      send(body) { resolve({ status: this.statusCode, body: String(body) }); return this; },
+      redirect(code, url) { resolve({ status: code, location: String(url) }); return this; },
+      set() { return this; },
+      setHeader() { return this; },
+      getHeader() { return undefined; },
+      end() { resolve({ status: this.statusCode }); return this; },
+      on() { return this; },
+    };
+    Promise.resolve(handler({ method: 'GET', query, headers: {}, url: `/${name}`, get: () => undefined }, res)).catch(reject);
+  });
+  const adapter = { [name]: { run } };
+  loadedWith.set(adapter, loadedWith.get(loaded));
+  return adapter;
+}
+
 export const SHARED_FAILURE = new Error('the database is unavailable');
 
 const settle = async (run) => {

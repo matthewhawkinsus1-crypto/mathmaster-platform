@@ -11,7 +11,7 @@
 // serverGrading is not copied: it stays the platform's (P3). Nothing else is
 // read or written, and `policy` beside the copies is never touched.
 //
-//   readSettingsCopyPlan({ db, district })   READS ONLY: each document's state and hash, and the plan's fingerprint
+//   readSettingsCopyPlan({ db, district, project })   READS ONLY: each document's state and hash, and the plan's fingerprint
 //   copySettings({ ... })                    WRITES; refuses unless every condition below holds
 //
 // EACH DOCUMENT IS ONE OF:
@@ -91,7 +91,7 @@ export const differingFields = (one, two) => {
 };
 
 /** The plan from the snapshots of each copy's source and target, in settingsCopyDocuments' order. */
-const planFrom = (district, documents, snapshots) => {
+const planFrom = (project, district, documents, snapshots) => {
   const entries = documents.map((document, index) => {
     const source = snapshots[index * 2];
     const target = snapshots[index * 2 + 1];
@@ -108,16 +108,17 @@ const planFrom = (district, documents, snapshots) => {
       sourceData,
     };
   });
-  const fingerprint = sha256(canonical(entries.map(({ name, from, to, sourceHash, targetHash }) => [name, from, to, sourceHash, targetHash])));
+  // The project is in the fingerprint (operator tools safety audit, finding 12): a dry run of one project is never the plan for another.
+  const fingerprint = sha256(canonical([project, ...entries.map(({ name, from, to, sourceHash, targetHash }) => [name, from, to, sourceHash, targetHash])]));
   return { district, fingerprint, entries };
 };
 const publicPlan = (plan) => ({ ...plan, entries: plan.entries.map(({ sourceData, ...entry }) => entry) });
 
 /** READS ONLY: every document's state and hash, and the fingerprint an --execute must repeat. */
-export const readSettingsCopyPlan = async ({ db, district }) => {
+export const readSettingsCopyPlan = async ({ db, district, project = '' }) => {
   const documents = settingsCopyDocuments(district);
   const snapshots = await db.getAll(...documents.flatMap(({ from, to }) => [db.doc(from), db.doc(to)]));
-  return publicPlan(planFrom(district, documents, snapshots));
+  return publicPlan(planFrom(project, district, documents, snapshots));
 };
 
 /** The differences that refuse a run, one line each (field names only). */
@@ -196,24 +197,50 @@ export const copySettings = async ({
   const startedAt = now().toISOString();
   const documents = settingsCopyDocuments(district);
   const refs = documents.flatMap(({ from, to }) => [db.doc(from), db.doc(to)]);
+  // THE REPORT EXISTS BEFORE THE WRITE (operator tools safety audit, finding 7): "pending", then completed after the
+  // commit, or marked not written. A failure after the commit is never reported as "nothing was written".
+  // Read and checked once before the report exists, so an ordinary refusal leaves no file; checked again in the transaction.
+  const read = planFrom(project, district, documents, await db.getAll(...refs));
+  if (read.fingerprint !== plan) {
+    throw new SettingsCopyRefused([`The documents are not as the dry run read them (its fingerprint ${plan}, now ${read.fingerprint}). Run the dry run again, read it, and use its fingerprint.`]);
+  }
+  const readDifferences = differenceLines(read.entries);
+  if (readDifferences.length && !overwrite) {
+    throw new SettingsCopyRefused([...readDifferences, 'A district\'s copy that differs is newer than the shared one. Nothing was copied. Type --overwrite only if the shared document must replace it.']);
+  }
+  const reportFile = path.join(outDir, SETTINGS_COPY_REPORT_FILE);
+  const base = { kind: SETTINGS_COPY_REPORT_KIND, project, district, operator, overwrite: Boolean(overwrite), tool, fingerprint: plan, startedAt };
+  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(reportFile, `${JSON.stringify({ ...base, outcome: 'pending' }, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+  const notWritten = (why) => fs.writeFileSync(reportFile, `${JSON.stringify({ ...base, outcome: 'not written', finishedAt: now().toISOString(), why }, null, 2)}\n`, { mode: 0o600 });
   // A refusal is the transaction's answer, not an error thrown inside it: the transaction then writes
   // nothing and ends cleanly (no lock is left to expire), and the refusal is raised after it.
-  const { done, refusal } = await db.runTransaction(async (transaction) => {
-    const current = planFrom(district, documents, await transaction.getAll(...refs));
-    if (current.fingerprint !== plan) {
-      return { refusal: [`The documents are not as the dry run read them (its fingerprint ${plan}, now ${current.fingerprint}). Run the dry run again, read it, and use its fingerprint.`] };
-    }
-    const differences = differenceLines(current.entries);
-    if (differences.length && !overwrite) {
-      return { refusal: [...differences, 'A district\'s copy that differs is newer than the shared one. Nothing was copied. Type --overwrite only if the shared document must replace it.'] };
-    }
-    current.entries.forEach((entry) => {
-      if (entry.status === COPY_STATUS.TO_COPY) transaction.create(db.doc(entry.to), entry.sourceData);
-      if (entry.status === COPY_STATUS.DIFFERS) transaction.set(db.doc(entry.to), entry.sourceData);
+  let answer;
+  try {
+    answer = await db.runTransaction(async (transaction) => {
+      const current = planFrom(project, district, documents, await transaction.getAll(...refs));
+      if (current.fingerprint !== plan) {
+        return { refusal: [`The documents are not as the dry run read them (its fingerprint ${plan}, now ${current.fingerprint}). Run the dry run again, read it, and use its fingerprint.`] };
+      }
+      const differences = differenceLines(current.entries);
+      if (differences.length && !overwrite) {
+        return { refusal: [...differences, 'A district\'s copy that differs is newer than the shared one. Nothing was copied. Type --overwrite only if the shared document must replace it.'] };
+      }
+      current.entries.forEach((entry) => {
+        if (entry.status === COPY_STATUS.TO_COPY) transaction.create(db.doc(entry.to), entry.sourceData);
+        if (entry.status === COPY_STATUS.DIFFERS) transaction.set(db.doc(entry.to), entry.sourceData);
+      });
+      return { done: current };
     });
-    return { done: current };
-  });
-  if (refusal) throw new SettingsCopyRefused(refusal);
+  } catch (error) {
+    notWritten(error.message);
+    throw error;
+  }
+  const { done, refusal } = answer;
+  if (refusal) {
+    notWritten(refusal.join(' '));
+    throw new SettingsCopyRefused(refusal);
+  }
 
   const documentsDone = publicPlan(done).entries.map((entry) => ({ ...entry, outcome: OUTCOME[entry.status] }));
   const copied = documentsDone.filter((entry) => entry.outcome === 'copied' || entry.outcome === 'overwritten').length;
@@ -224,8 +251,19 @@ export const copySettings = async ({
     fingerprint: done.fingerprint, startedAt, finishedAt: now().toISOString(),
     documents: documentsDone,
   };
-  fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, SETTINGS_COPY_REPORT_FILE), `${JSON.stringify(report, null, 2)}\n`);
-  fs.writeFileSync(path.join(outDir, SETTINGS_COPY_REPORT_TEXT_FILE), reportText(report));
+  try {
+    fs.writeFileSync(path.join(outDir, SETTINGS_COPY_REPORT_TEXT_FILE), reportText(report), { flag: 'wx', mode: 0o600 });
+    fs.writeFileSync(reportFile, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });
+  } catch (error) {
+    throw new WrittenButReportFailed(`The copy WAS written (${copied} document(s) copied or overwritten), but its report could not be completed: ${error.message}. The report in ${outDir} still says "pending".`);
+  }
   return report;
 };
+
+/** The copy was committed; only its report could not be completed. Never reported as "nothing was written". */
+export class WrittenButReportFailed extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'WrittenButReportFailed';
+  }
+}

@@ -6,6 +6,7 @@
 **Re-checked:** spine `63a8a01b` (2026-12-11): the request wrapper around Test Cycle is taken out like every other, so it adds no hunk; two new files changed (`districtStamp.js`, `districtTenancy.mjs`: the stored-record check behind `stampNewWrites`), both still (b). Counts unchanged.
 **Re-checked:** round verify/merge-28 (2026-12-11), merged onto this lane in the lead's order: spine `bf3363e29`, `04ad5ad1` (accessibility A, B, C), export-purge `4560cee56`, two-district rehearsal `ecc0b5096`, rostering designs `7b1274409`, rules matrix `ed77899cd`, report-a-question design `2d00488ee`. 19 new hunks, 3 rewritten: nine (a) graph numbers (decision 50), two (d) the closed-week fix (decision 38), eight (b) the outside-ids store (loaded by nothing, its switch off) and the stamp being handed the record it stores. A new switch, `OUTSIDE_ID_SWITCHES.lookup`, off. None unexplained.
 **Re-checked:** round verify/merge-29 (2026-12-11), merged onto this lane after the spine `8dc7e47e4`, in the lead's order: two-district rehearsal `d08ad021` (piece 5, districts known from their records; gap 12, `refuseInactiveDistrict` moved into `DISTRICT_TENANCY`), export-purge `dba19fdf7` (tests and one CI step), rostering designs `a37704605` (documents and a test). Five whole new files rewritten, all still (b); counts unchanged. `DISTRICT_RECORD_SWITCHES` is gone: its one switch is now `DISTRICT_TENANCY.refuseInactiveDistrict`, still off. None unexplained.
+**Re-checked:** round verify/merge-30 (2026-12-11), merged onto this lane after the spine `f2d40398d`, in the lead's order: connectors and rostering `f0302fe6d` (operator-tool fixes, school records slice 1), two-district rehearsal `30fda8ce6` (stamped writes hand in the stored record), export-purge `65f59d40c` (`oauthCallback` under a request wrapper), the lead's weekly Path sync fix `67c5300e5` (applied here from the lead's patch, byte for byte), rostering designs `5f10ef744`, report-a-question design `2f19d9574`; the lead's runbook commit `829993d93` is a document and outside this ledger. 645 hunks: the sync fix is (d) under decision 38; the school store and its rules (b), the stamp being handed stored records (b), `oauthCallback` settling its district from the record it read (b: `requestDistrictFromAccount` off), two references named before their writes (c), three roster-file messages that no longer quote an id (c). A new switch, `SCHOOL_SWITCHES.records`, off. None unexplained.
 **Held by:** `tests/platform/switchLedger.test.mjs`, which fails when a switch appears in the code without a row in "The switches" below, when a row says the wrong state, or when a row names a switch the code no longer has.
 
 ## The question
@@ -25,11 +26,11 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 70 |
-| (b) behind a switch that is off, or loaded by nothing | 102 |
-| (c) no behaviour change for today's district | 376 |
-| (d) a fix | 80 |
+| (b) behind a switch that is off, or loaded by nothing | 114 |
+| (c) no behaviour change for today's district | 378 |
+| (d) a fix | 83 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 628 |
+| Total, `functions/` and `src/` | 645 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -41,7 +42,7 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
 
 ### Points the lead and the owner may want to weigh (classified, not unexplained)
 
-- **(d) accessibility fixes without an owner number.** Of the 80 (d) hunks, 74 are accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e). The other six are the weekly Path sync repair (five, decision 38) and `storeLessonNotesPdf` (one, above).
+- **(d) accessibility fixes without an owner number.** Of the 83 (d) hunks, 74 are accessibility markup a sighted user does not see (heading levels, `aria-label`s, hidden headers on empty table columns, focus scrolling, the sign-in brand panel clipped rather than hidden on phones). Each is held by `tests/platform/accessibilityNamedControls.test.mjs`, and the accessibility lane's brief allows invisible accessibility changes. They change what a screen reader announces. If the rule is that every behaviour change needs an owner number, these move to (e). The other nine are the weekly Path sync repair (eight, decision 38, three of them from round 30: "already published" decided in the post's own points) and `storeLessonNotesPdf` (one, above).
 - **The high-contrast outline** on the new view's "More" (`src/components/teacher/next/teacherNext.css`) has the owner's yes of 2026-12-10 ("yes add the high-contrast outline"), recorded in `docs/commercial/owner-decisions.md` and the accessibility lane's status, but no decision number. Filed (a).
 - **Visible owner-approved items (a):** decisions 1 and 39 (colours and 24-pixel controls, 200% text), 6 (Escape closes three dialogs and asks first when something was typed), 8 (a new district's default gradebook connector is the file export; today's district keeps TEAMS byte for byte), 34 (the server dependency patches), 35 (the mastery table on its own row on a phone), 38 (the weekly Path sync fixed, and sync-now refuses a week that has not closed), 43 (only a student's own staff set a practice test), 44 (only the platform administrator withdraws a bank question, with a shortfall check and an audit record), 47 (four sign-in panel colours), 49 (eight functions check the caller before reading), 50 (graph numbers drawn on top of curves and axes).
 - **A timing difference no one sees:** the first time the Action Center opens in a session, its export-history request starts when its code arrives, not alongside it (commit `205d28cf`; `firstLoadTeacherCode.test.mjs`).
@@ -77,7 +78,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
 - Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
 
 **Fixes a person could notice, filed (d)**
-- The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make.
+- The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make, and, on a Classroom post not out of 100 points, a re-run no longer rewrites a grade already published and returns the work to the student each time.
 - A keyboard user:
   - the new teacher view's account menu closes when focus moves out of it;
   - a control that gets focus scrolls clear of the top bar and the side rail.
@@ -104,6 +105,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
 | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+| `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
 | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
@@ -124,21 +126,22 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `firestore.rules` (8 hunks) | `callerDistrict()` and `districtKeyIsCallers()`: six rules for records a browser writes whole list `district` among their keys, allowed only when it equals the caller's own `district` claim | (b) | No sign-in carries a `district` claim while `issueDistrictClaim` is off, so the field still cannot be written at all, as on `main`: `tests/rules/districtStampRules.test.mjs`, `districtIsolationMatrixFlagOff.test.mjs` |
 | `firestore.rules` | `districts/<built-in function id>` with `settings` and `status` beneath: no browser reads or writes | (c) | A new collection, closed: `tests/rules/districtRecordRules.test.mjs` |
 | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
+| `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
 | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
-| `package.json` | scripts only (the district emulator suites, the outside-ids and two-district jobs emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+| `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
 | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
 | root `package-lock.json` | none | | |
-| `.github/workflows/full-platform-suite.yml` | twelve district emulator suites added as steps (the outside-ids suite in round 28, the two-district jobs suite in round 29) | (c) | `integrationSuiteCoverage.test.mjs`, `ciWorkflow.test.mjs` |
+| `.github/workflows/full-platform-suite.yml` | fourteen district emulator suites added as steps (the outside-ids suite in round 28, the two-district jobs suite in round 29, the schools and teacher-tokens suites in round 30) | (c) | `integrationSuiteCoverage.test.mjs`, `ciWorkflow.test.mjs` |
 | `.github/workflows/dependency-advisories-nightly.yml` (new), `nightly-failure-issue.yml` (one line) | the nightly dependency check | (c) | `dependencyAdvisories.test.mjs`, `nightlyFailureIssueWorkflow.test.mjs` |
 | `.github/workflows/accessibility-certification.yml`, `theme-certification.yml` | the new teacher view's screens and a target-size check added to the certifications | (c) | `accessibilityCertificationContract.test.mjs`, `ciWorkflow.test.mjs` |
 
 ## What a deploy of this branch changes besides code
 
-With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) and round 29 (`28432ee1`: functions manifest identical for both codebases; no deployed config changed) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
+With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`: functions manifest identical for both codebases; only `firestore.rules` among deployed config changed, one closed block) and round 29 (`28432ee1`: functions manifest identical for both codebases; no deployed config changed) and round 30 (`1f376beb`: functions manifest identical for both codebases, `oauthCallback` included; `firestore.rules` gains the closed `schools` block; nothing else deployed changed) with the release planner in plan-only mode (`node scripts/release-firebase.mjs --since origin/main`, which deploys nothing), the functions manifest (`node scripts/functions-manifest.mjs --compare origin/main`, and again with `--dir functions-path-admin`: "Every function's definition is identical" for both) and `git diff` of every file `firebase.json` deploys. The release itself is the lead's to time (decision 45), and nothing here approves it.
 
 | What | Changes? | Evidence | By hand on merge day? |
 | --- | --- | --- | --- |
-| **Firestore security rules** (`firestore.rules`) | **Yes.** Six records a browser writes may carry a `district` key only when it equals the caller's `district` claim. No sign-in has one while `issueDistrictClaim` is off, so the key still cannot be written, as on `main`. The new `districts` and `outsideIds` collections are closed to every browser. | `tests/rules/districtStampRules.test.mjs`, `districtIsolationMatrixFlagOff.test.mjs`, `districtRecordRules.test.mjs`, `outsideIdsRules.test.mjs`; the section "Outside functions/ and src/" | **No.** The release deploys the rules (`firestore:rules`) after the functions and just before Hosting, as its plan orders them. `firestore.rules.district-draft` is deployed by nothing. |
+| **Firestore security rules** (`firestore.rules`) | **Yes.** Six records a browser writes may carry a `district` key only when it equals the caller's `district` claim. No sign-in has one while `issueDistrictClaim` is off, so the key still cannot be written, as on `main`. The new `districts`, `outsideIds` and `schools` collections are closed to every browser. | `tests/rules/districtStampRules.test.mjs`, `districtIsolationMatrixFlagOff.test.mjs`, `districtRecordRules.test.mjs`, `outsideIdsRules.test.mjs`, `schoolsRules.test.mjs`; the section "Outside functions/ and src/" | **No.** The release deploys the rules (`firestore:rules`) after the functions and just before Hosting, as its plan orders them. `firestore.rules.district-draft` is deployed by nothing. |
 | **Firestore indexes** (`firestore.indexes.json`) | No. The two new queries need no composite index: `districts` where `status` == `active` (in `districtRecords.js`, which nothing loads), and `pathQuestionBank` where `alignmentKeys` array-contains, the same shape as the query at `mathPathFunctions.js:547` on `main`. | `git diff`; `fieldOverrides` exempts neither field | No |
 | **Storage rules** | No. `firebase.json` deploys none. | `firebase.json` | No |
 | **Realtime Database rules** (`database.rules.json`) | No | `git diff` | No |
@@ -155,9 +158,9 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 ## How the hunks were counted
 
-- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29.
+- **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29; 157 at round 30.
 - **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
-- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29.
+- **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29, 645 at round 30.
 - **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in `docs/plans/switch-ledger-classes.json` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--table` prints the "Per file" table below; `--write-pending` adds the hunks without a box to the record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone. `switchLedger.test.mjs` holds the record and this document to the same counts.
 - **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
 
@@ -167,13 +170,13 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | --- | --- | --- | --- | --- | --- | --- |
 | `functions/accountsFunctions.js` | M |  | 19 |  |  |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
-| `functions/classroomFunctions.js` | M |  | 1 | 23 | 1 |  |
+| `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
 | `functions/classroomSectionForceEntry.js` | M |  |  |  |  |  |
 | `functions/disciplineFunctions.js` | M |  | 1 | 19 |  |  |
 | `functions/entry.js` | M |  |  | 2 |  |  |
 | `functions/functionsCommon.js` | M |  | 4 | 2 |  |  |
-| `functions/gradingFunctions.js` | M |  | 11 | 34 |  |  |
+| `functions/gradingFunctions.js` | M |  | 11 | 36 |  |  |
 | `functions/lib/assignmentKeyShadow.js` | M |  |  |  |  |  |
 | `functions/lib/auth.js` | M |  |  |  |  |  |
 | `functions/lib/classRewardStore.js` | M |  |  |  |  |  |
@@ -184,6 +187,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/disciplineFormBatch.js` | M |  | 4 | 14 |  |  |
 | `functions/lib/districtClaims.js` | A |  | 1 |  |  |  |
 | `functions/lib/districtGuard.js` | A |  | 1 |  |  |  |
+| `functions/lib/districtHttpRequest.js` | A |  | 1 |  |  |  |
 | `functions/lib/districtRecords.js` | A |  | 1 |  |  |  |
 | `functions/lib/districtRequest.js` | A |  | 1 |  |  |  |
 | `functions/lib/districtSignIn.js` | A |  | 1 |  |  |  |
@@ -196,11 +200,14 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/outsideIdStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/retroactiveAccommodation.js` | M |  |  |  |  |  |
 | `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
+| `functions/lib/schoolStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  | 2 |  |  |  |
 | `functions/lib/weeklyPathServerPlan.js` | M |  | 2 |  |  |  |
+| `functions/lib/weeklyPathSync.js` | M |  |  |  | 1 |  |
 | `functions/liveChallengeFunctions.js` | M |  |  |  |  |  |
 | `functions/mathPathFunctions.js` | M | 6 | 3 | 7 | 4 |  |
 | `functions/package-lock.json` | M | 13 |  |  |  |  |
@@ -222,10 +229,10 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/shared/familyOutreachDistrict.mjs` | M |  |  | 3 |  |  |
 | `functions/shared/gradeExportFile.mjs` | A |  |  | 1 |  |  |
 | `functions/shared/latePassBonus.mjs` | M |  |  |  |  |  |
-| `functions/shared/latePassStore.mjs` | M |  | 3 |  |  |  |
+| `functions/shared/latePassStore.mjs` | M |  | 5 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  |  |  |  |  |
 | `functions/shared/outsideIds.mjs` | A |  |  | 1 |  |  |
-| `functions/shared/rewardActionStore.mjs` | M |  | 1 | 1 |  |  |
+| `functions/shared/rewardActionStore.mjs` | M |  | 3 | 1 |  |  |
 | `functions/shared/rewardGrantStore.mjs` | M |  |  |  |  |  |
 | `functions/shared/rolePolicy.mjs` | M | 1 |  | 1 |  |  |
 | `functions/shared/rosterContract.mjs` | A |  |  | 1 |  |  |
@@ -234,8 +241,9 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/shared/rosterFile.mjs` | A |  |  | 1 |  |  |
 | `functions/shared/rosterMembership.mjs` | A |  |  | 1 |  |  |
 | `functions/shared/rosterReport.mjs` | A |  | 1 |  |  |  |
+| `functions/shared/schools.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/sharedSettingsDocs.mjs` | A |  | 1 |  |  |  |
-| `functions/shared/studentAssignmentOverrideStore.mjs` | M |  |  |  |  |  |
+| `functions/shared/studentAssignmentOverrideStore.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/studentSignInKey.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/teamsGradebookProfile.mjs` | A |  |  | 1 |  |  |
 | `functions/shared/tokenSealing.mjs` | A |  | 1 |  |  |  |
@@ -1138,3 +1146,25 @@ At `28432ee1`. Each is a whole new file (a new file is one hunk, so any change t
 | functions/lib/districtRecords.js | +1,214 (added) | b | loaded only behind the two switches above; `districtRecords.test.mjs` | `DISTRICT_RECORD_SWITCHES` removed; `activeDistrictProfiles` added |
 
 Counts for this round: 5 rewritten, b before and after, e 0. 628 hunks in all, as at round 28.
+
+### Round 30 (verify/merge-30)
+
+At `1f376beb`. Rows that replace an earlier row of the same file say so by being here; whole new files are one hunk each.
+
+| File | head lines | Box | Evidence | What |
+| --- | --- | --- | --- | --- |
+| functions/classroomFunctions.js | +8 | b | `requestDistrictFromAccount` off | `oauthCallback` requires `settleRequestDistrictFromRecord`, which returns null at once while off |
+| functions/classroomFunctions.js | +441,12 | b | same; `districtSignIn` tests | `oauthCallback` settles its district from the OAuth state it already read; off, nothing is decided or read, so the new 403 cannot happen |
+| functions/lib/districtHttpRequest.js | +1,35 (added) | b | taken out like the other wrappers (`functionsBackendSource.mjs`) | `withRequestBeforeSignIn`: the http handler runs at once as a request of district null; nothing awaited |
+| functions/gradingFunctions.js | +1533,2 | c | same write | the grade override audit's reference is named before its write (so the stamp can be handed it) |
+| functions/gradingFunctions.js | +2460,2 | c | same write | the late-pass grant's reference is named before its write |
+| functions/shared/latePassStore.mjs | +556, +565 | b | stamp off | the stored grant found among records already read, for the stamp |
+| functions/shared/rewardActionStore.mjs | +428, +439 | b | stamp off | same |
+| functions/shared/studentAssignmentOverrideStore.mjs | +241, +369, +376 | b | stamp off (the stripper takes out the stamp call and leaves its third argument, `{ stored }`) | the stamp is handed the stored record |
+| functions/lib/outsideIdStore.js | +1,221 (added) | b | loaded by nothing; `OUTSIDE_ID_SWITCHES.lookup` off | a link to a school, only when `SCHOOL_SWITCHES.records` is on |
+| functions/lib/schoolStore.js | +1,162 (added) | b | loaded by nothing but the outside-ids store; `SCHOOL_SWITCHES.records` off; `schoolStore.test.mjs` | the school records store (new) |
+| functions/shared/schools.mjs | +1,134 (added) | b | loaded only by the school store; `schools.test.mjs` | school record rules, pure (new) |
+| functions/shared/rosterFile.mjs | +1,280 (added) | c | today's district has no rostering connector | three problem messages no longer quote a student id or a teacher's email (operator-facing) |
+| functions/lib/weeklyPathClassroom.js, functions/lib/weeklyPathSync.js | (the lead's `67c5300e5`) | d | decision 38; `weeklyPathSync.test.mjs` "a second run changes nothing when the post is not out of 100 points" (in the lead's commit) | "already published" is decided in the post's own points: on a post not out of 100 points, every re-run rewrote the grade and returned the submission |
+
+Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
