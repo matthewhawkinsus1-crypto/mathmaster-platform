@@ -1,5 +1,5 @@
 {
- "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #777 changed (squash-merged as 15e6927c2, the tree of the spine 0ec4ac542), against the main it was merged into (f1d410d1), as classified at round 30 (a92ad5d8b). Kept for the record; the live record is docs/plans/switch-ledger-classes.json, which covers only what is not yet on main.",
+ "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #777 changed (squash-merged as 15e6927c2, the tree of the spine 0ec4ac542), against the main it was merged into (f1d410d1), as classified at round 30 (a92ad5d8b). Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
  "head": "1f376beb",
  "base": "f1d410d13",

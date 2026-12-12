@@ -1,10 +1,16 @@
 {
- "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
+ "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #778 changed (squash-merged as 7a5d4732a, the tree of the spine 515a4b949), against the main it was merged into (15e6927c2), as recorded when it merged (rounds 31 and 32 and the lead's two review fixes). Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
  "head": "a282dd5d7",
  "base": "15e6927c2",
  "files": {
   "functions/accountsFunctions.js": [
+   {
+    "key": "5f1c52ccbdd17db3",
+    "at": "+16,6",
+    "box": "d",
+    "what": "lazy requires of the own-work erasure (group 1), the kept records (group 3) and the shared-record scrub (group 2); loaded only by a permanent deletion"
+   },
    {
     "key": "a78a6c5dee4c219f",
     "at": "+2548",
@@ -42,184 +48,52 @@
     "what": "the footprint returns the rooms and player keys it found"
    },
    {
-    "key": "3cb2ec6c9bfdc704",
-    "at": "+16,10",
+    "key": "70f07661cb4a4d3d",
+    "at": "+2667,10",
     "box": "d",
-    "what": "lazy requires of the deletion's modules (own work, kept records, shared records, stages, dry run); loaded only by a permanent deletion"
+    "what": "the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3)"
    },
    {
-    "key": "ae4a9d9819afaf21",
-    "at": "+2531,41",
+    "key": "b18150ce4d9b9236",
+    "at": "+2765,5",
     "box": "d",
-    "what": "the lead's fix (515a4b949): the rooms and player keys the class's Live Challenge tables know the student by, read before the clean-up deletes them"
+    "what": "the deletion receipt is random, made once per deletion, not a digest of the student id"
    },
    {
-    "key": "387d21a0aee8a09f",
-    "at": "+2683,7",
+    "key": "62495cfc6fdea4f6",
+    "at": "+2777,16",
     "box": "d",
-    "what": "the callable's comment moves with the deletion into its runner"
+    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1) and takes them out of the class's shared records (group 2)"
    },
    {
-    "key": "1cab23c23a2b5dc1",
-    "at": "+2690,0",
+    "key": "7d6c4f88c878598b",
+    "at": "+2830,5",
     "box": "d",
-    "what": "the callable's opening moves below the runner"
+    "what": "deletes the kept records when asked, else counts them for the receipt (group 3)"
    },
    {
-    "key": "893909766447d801",
-    "at": "+2692,2",
+    "key": "04c20be2fd18bc9a",
+    "at": "+2838",
     "box": "d",
-    "what": "findStudentForDeletion: the gate's reads, nothing written"
+    "what": "the kept-record counts go in the deletion audit entry"
    },
    {
-    "key": "de59401fd79e7634",
-    "at": "+2700",
+    "key": "04c20be2fd18bc9a#2",
+    "at": "+2846",
     "box": "d",
-    "what": "the gate answers present or not; the callable refuses, the batch lists who is not there"
+    "what": "the kept-record counts go in the deletion receipt returned to the admin"
    },
    {
-    "key": "10623dce2d821279",
-    "at": "+2702,6",
+    "key": "2e9623d24604e28f",
+    "at": "+2527,39",
     "box": "d",
-    "what": "beginPermanentDeletion: one student's steps up to their assignments"
+    "what": "decision 60: the rooms and player keys the class's Live Challenge tables know the student by are read (nothing changed), so they can be written on the roster row before the clean-up deletes what names them; studentDeletion suite, \"a deletion that failed part-way and is run again\""
    },
    {
-    "key": "7b584eaecb7c43cf",
-    "at": "+2712,7",
+    "key": "a7781510a004efca",
+    "at": "+2752,8",
     "box": "d",
-    "what": "the receipt is made once and kept on the roster row; a second run reads it back"
-   },
-   {
-    "key": "adb92455a0a47261",
-    "at": "+2721",
-    "box": "d",
-    "what": "the receipt is written with the deletion mark"
-   },
-   {
-    "key": "ce0a664c93a2c5ee",
-    "at": "+2731",
-    "box": "d",
-    "what": "stage mark: class points"
-   },
-   {
-    "key": "330b58b279e3e711",
-    "at": "+2733",
-    "box": "d",
-    "what": "stage mark: Live Challenge achievements"
-   },
-   {
-    "key": "2cdab92ed1f652a7",
-    "at": "+2742,10",
-    "box": "d",
-    "what": "the Live Challenge targets kept on the roster row and merged with the footprint (the lead's fix), as stages"
-   },
-   {
-    "key": "8a6b32627fc83e4b",
-    "at": "+2756",
-    "box": "d",
-    "what": "stage mark: sign-in accounts"
-   },
-   {
-    "key": "fa766e71329a0f20",
-    "at": "+2794,9",
-    "box": "d",
-    "what": "in a dry run a sign-in account is only looked up, never revoked or deleted"
-   },
-   {
-    "key": "68467991328ad1fe",
-    "at": "+2808,0",
-    "box": "d",
-    "what": "the receipt is no longer made here (it is made once, above)"
-   },
-   {
-    "key": "6dd2143fe80c847f",
-    "at": "+2814",
-    "box": "d",
-    "what": "stage mark: assignments"
-   },
-   {
-    "key": "63520800564d0b41",
-    "at": "+2816,0",
-    "box": "d",
-    "what": "the identity records are no longer deleted here (they go last)"
-   },
-   {
-    "key": "b84a085eaaf43221",
-    "at": "+2818,46",
-    "box": "d",
-    "what": "finishPermanentDeletion: one student's own records, kept records, audit entry (written once, found by its receipt) and identity records, the roster row last"
-   },
-   {
-    "key": "9d8de0469a6886a8",
-    "at": "+2868,0",
-    "box": "d",
-    "what": "the old order's blank line"
-   },
-   {
-    "key": "6a10e7679427f795",
-    "at": "+2881,2",
-    "box": "d",
-    "what": "the roster row deleted last"
-   },
-   {
-    "key": "1c898e713484fd10",
-    "at": "+2884,19",
-    "box": "d",
-    "what": "runPermanentDeletions: the gate for every student, then their steps"
-   },
-   {
-    "key": "2c57e6e0db54c7ec",
-    "at": "+2904,3",
-    "box": "d",
-    "what": "each student found before anything is written"
-   },
-   {
-    "key": "8b576f6e1e8b8d56",
-    "at": "+2908,2",
-    "box": "d",
-    "what": "each student's steps up to their assignments"
-   },
-   {
-    "key": "9aa3d227442cac86",
-    "at": "+2911,27",
-    "box": "d",
-    "what": "the class's shared records read once for every student (groups 1 and 2), then each student finished"
-   },
-   {
-    "key": "2bf4599340571a04",
-    "at": "+2939,2",
-    "box": "d",
-    "what": "the runner answers results and who was not found"
-   },
-   {
-    "key": "d103e05b439f65c7",
-    "at": "+2942,14",
-    "box": "d",
-    "what": "the old single-student tail replaced by the runner"
-   },
-   {
-    "key": "a51d9a3a144d65c4",
-    "at": "+2957,38",
-    "box": "d",
-    "what": "the callable: checks, then the runner for one student; dryRun runs it with every write recorded instead of made"
-   },
-   {
-    "key": "c5523e7cfd856cf0",
-    "at": "+2997",
-    "box": "d",
-    "what": "a dry run answers what it would delete and rewrite, by collection, and what it would keep"
-   },
-   {
-    "key": "122d9549459bd35c",
-    "at": "+2999,3",
-    "box": "d",
-    "what": "the dry run's answer replaces the old return"
-   },
-   {
-    "key": "3ad16964b3b93a80",
-    "at": "+3003",
-    "box": "d",
-    "what": "the callable carries the runner under a shared symbol, for the batch (nothing new loaded at the top of the file)"
+    "what": "decision 60: permanentlyDeleteStudent writes those rooms and keys on the roster row (deleted last) and a second run reads them back, so a deletion that failed part-way still anonymises the public rounds, host rounds and standings; it also keeps the footprint's rooms and keys for the scrub, as before; same suite case, red without it"
    }
   ],
   "functions/classroomFunctions.js": [
@@ -668,18 +542,18 @@
   ],
   "functions/lib/studentOwnWorkErasure.js": [
    {
-    "key": "8bca8e8b0f94a30f",
-    "at": "+1,193 (added)",
+    "key": "5bd7352cb982e9f7",
+    "at": "+1,178 (added)",
     "box": "d",
-    "what": "the own-work erasure (group 1), for one student or several (the TEAMS sync collections read once)"
+    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8)"
    }
   ],
   "functions/lib/studentSharedRecordScrub.js": [
    {
-    "key": "41d101eb2259524a",
-    "at": "+1,353 (added)",
+    "key": "050c5cb4f4c7557c",
+    "at": "+1,302 (added)",
     "box": "d",
-    "what": "the shared-record scrub (group 2), for one student or several (each collection read once, each student's own placeholder, the deletion's receipt)"
+    "what": "new: anonymises the student in Live Challenge tables, grade-export snapshots, TEAMS notices and principal reports (counts kept); removes them from TEAMS sync class records and copies and family-messaging test lists"
    }
   ],
   "functions/lib/teamsSyncScheduledTargets.js": [
@@ -1032,18 +906,6 @@
     "at": "+189",
     "box": "b",
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
-   },
-   {
-    "key": "c981204cd82fa2fe",
-    "at": "+19",
-    "box": "d",
-    "what": "the presence archive loads the deletion mark"
-   },
-   {
-    "key": "0291234b2a050748",
-    "at": "+98,4",
-    "box": "d",
-    "what": "the presence archive writes nothing for a roster row marked for deletion"
    }
   ],
   "functions/shared/districtTenancy.mjs": [
@@ -1512,30 +1374,6 @@
     "at": "+283",
     "box": "c",
     "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
-   }
-  ],
-  "functions/lib/dryRunWrites.js": [
-   {
-    "key": "7ddd1762b8219991",
-    "at": "+1,126 (added)",
-    "box": "d",
-    "what": "new: a dry run, every database write recorded instead of made, only while a dry run is running"
-   }
-  ],
-  "functions/lib/studentDeletionBatch.js": [
-   {
-    "key": "0ef911e3a61c89a1",
-    "at": "+1,55 (added)",
-    "box": "d",
-    "what": "new: the batch deletion (one runner with the callable; the shared collections read once); loaded by nothing"
-   }
-  ],
-  "functions/lib/studentDeletionStages.js": [
-   {
-    "key": "97d56228900f7c68",
-    "at": "+1,61 (added)",
-    "box": "d",
-    "what": "new: the deletion's fifteen stages, in order, and the tests' stand-ins"
    }
   ]
  }
