@@ -52,7 +52,6 @@ test('the switch on needs every walked collection counted, each at zero records 
   const left = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, examSessions: 3 } });
   assert.deepEqual(left, { ready: false, problems: ['scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: examSessions (3).'] });
   assert.equal(jobWalksReadiness({ switches: scoped, activeDistricts: 2 }).ready, false, 'no counts at all: not ready');
-  assert.equal(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO }).ready, true);
 });
 
 test('the switch on needs the request\'s district from the account: the switch it needs is named', () => {
@@ -61,4 +60,17 @@ test('the switch on needs the request\'s district from the account: the switch i
     const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true }), activeDistricts, unstamped: ALL_ZERO });
     assert.deepEqual(answer, { ready: false, problems: [REQUEST] });
   }
+});
+
+test('the switch on needs stamping on: a record written with no district is one no scoped pass finds', () => {
+  const STAMP = 'scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.';
+  for (const activeDistricts of [1, 2]) {
+    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true }), activeDistricts, unstamped: ALL_ZERO });
+    assert.deepEqual(answer, { ready: false, problems: [STAMP] });
+  }
+  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO });
+  assert.equal(neither.ready, false);
+  assert.equal(neither.problems.length, 2, 'each missing switch is named');
+  assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
+  assert.ok(neither.problems.includes(STAMP));
 });
