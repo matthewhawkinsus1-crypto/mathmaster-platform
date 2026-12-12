@@ -53,9 +53,11 @@ What the product records and shows, so the narration matches it:
 - **A move placed on one side only is refused live and never recorded.** So it is shown on the student's board (shot 1, step 2), not on the teacher's.
 - A question a student has not submitted shows its credit (Tatum's 33%), but the inspector shows the steps of a submitted question only.
 
-## Shot 3: TEKS-tagged practice being assigned, and a lesson in STAAR mode
+## Shot 3: TEKS-tagged practice being assigned, the class's work by TEKS, and a lesson in STAAR mode
 
 **The TEKS** (teacher, fresh school): **Assignments** → open **Library copies** → **⋮** beside **Two-Step Equations — Practice** → **Edit Questions**. Each question shows **TEKS A.5A · DOK 2 · Grade Level**. (Students see "Learning goal", never the code.)
+
+**The class's work by TEKS** (teacher, fresh school): **TEKS & Mastery** (left menu) → in the class menu beside the view buttons, choose **Algebra I — Period 1**. The **Student Matrix** lists the twelve students with an **A.5A** column: Finley Flores and the others who solved the balance lesson show their percentage, Devon Hale (not started) shows none. **Item Analysis** (the view buttons): **Two-Step Equations on the Balance**, Q1 to Q6 tagged **A.5A · DOK 2**, with each question's responses and first-attempt rate; the questions no one has reached yet read "Not enough data".
 
 **Assigning it**: **Library** (left menu) → **Assign** on **Two-Step Equations — Practice** → tick **Algebra I — Period 1** → **Save Dates** → the **Review assignment** window (Details, Classes, Delivery, Check) → **Create & Assign**. The practice now reads "Classes: Algebra I — Period 1".
 
@@ -74,7 +76,6 @@ A student tab, as Oakley Garza (Algebra II Period 3), straight to the system: `P
 ## Avoid on camera
 
 - **Families → Message a family.** It shows a red message about the demo's own machinery.
-- **TEKS & Mastery**'s Student Matrix and Item Analysis. They read "0 question records" even with TEKS-tagged, graded work: that screen reads an older form of the assignment that current lessons do not carry (a product gap, reported to the owner). The **TEKS Registry** tab in it is fine.
 - **Starting a session on the student's My Math Path.** It says the topic "does not have enough published course practice". The weekly view before it is fine.
 - **TEAMS → Sync.** Every class reads "Not linked to TEAMS". Use **Files (CSV)** instead.
 - **AI authoring** (Create and Assign, "build a new lesson with MathMaster"), **hosting a Live Challenge**, and **creating a student**. None of these is set up in the demo school.
