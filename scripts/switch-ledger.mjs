@@ -20,6 +20,7 @@
  * (printed, with where it is), or a hunk is (e). Exit 2: git could not answer.
  * Nothing in the repository is changed unless --write-pending is given.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';

@@ -19,6 +19,7 @@
 //
 // Read-only. It reports; it changes nothing.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

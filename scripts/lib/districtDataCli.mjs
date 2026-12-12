@@ -321,6 +321,16 @@ export const openParentProblem = (target, flag = '--out') => {
 /** Every reason an --out may not be used: inside the repository, writable by others, or in a place others can change. '' when it may. */
 export const outputPlaceProblem = (target, flag = '--out') => outsideRepositoryProblem(target, flag) || writableByOthersProblem(target, flag) || openParentProblem(target, flag);
 
+/**
+ * FieldValue, FieldPath and Timestamp, the three values a tool may take from firebase-admin/firestore: read
+ * through here, because only the opener may load any part of the Admin SDK (scripts/lib/operatorLoadGuard.mjs).
+ * They open nothing.
+ */
+export const firestoreValues = () => {
+  const { FieldValue, FieldPath, Timestamp } = functionsRequire('firebase-admin/firestore');
+  return { FieldValue, FieldPath, Timestamp };
+};
+
 /** Which commit of the tool ran, for a manifest or a certificate. Empty when it cannot be told. */
 export const toolVersion = (name) => {
   let gitSha = '';

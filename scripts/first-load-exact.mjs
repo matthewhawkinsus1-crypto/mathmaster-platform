@@ -16,6 +16,7 @@
  * CI's for the same code, because the stamp differs: compare one exact
  * measure with another, not with CI's.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';

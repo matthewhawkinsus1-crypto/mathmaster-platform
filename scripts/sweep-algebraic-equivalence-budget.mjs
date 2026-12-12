@@ -22,6 +22,7 @@
  *
  * Exit 1 if any verdict moved from right to wrong. Read only.
  */
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 
 import { parse, simplify } from '../functions/shared/algebra/safeMath.mjs';

@@ -10,6 +10,7 @@
 // Needs GITHUB_TOKEN (actions: write) and GITHUB_REPOSITORY (owner/name).
 // Run by .github/workflows/ci-queue.yml. A cancelled run fails its pull
 // request's CI gate; a new push, or "Re-run all jobs", runs it again.
+import './lib/operatorLoadGuard.mjs';
 import { appendFileSync } from 'node:fs';
 import { CI_WORKFLOW } from './lib/ciGateStatus.mjs';
 import { UNFINISHED, cancellable, runsToCancel } from './lib/ciQueue.mjs';

@@ -15,6 +15,7 @@
  * example the lesson writes). Existing lessons are not back-filled (the
  * owner's scope): this is information, so the gaps are known.
  */
+import './lib/operatorLoadGuard.mjs';
 import process from 'node:process';
 import { measureClassworkExampleCoverage } from './lib/classworkExampleCoverageReport.mjs';
 import { fillWithText } from '../src/platform/supports/workedExample/classworkCoverage.js';

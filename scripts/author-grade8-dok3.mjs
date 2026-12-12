@@ -25,6 +25,7 @@
 // answer is wrong. `verify-grade8-dok3.mjs` then re-derives every answer
 // independently and compares — a check, not a restatement.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const SEED = 'seed/pathQuestionBank/grade8_pathQuestionBank_seed.json';

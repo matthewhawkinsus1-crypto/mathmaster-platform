@@ -26,6 +26,7 @@
  * so that every difference comes from the backend's text and none from the
  * tests'.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

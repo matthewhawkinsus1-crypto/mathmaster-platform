@@ -10,6 +10,7 @@
 // derived value - never a change to the renderer.
 //
 //   node scripts/digital-sat-render-lint.mjs [--draws 150] [--source <file>]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

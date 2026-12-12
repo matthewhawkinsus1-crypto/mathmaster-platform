@@ -8,6 +8,7 @@
  * worked example that teaches it. A question that leaves one out does not
  * build: the packet is for students working alone over a break.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { backUp, guidedNotes, teks } from '../lib/lessonKit.mjs';
 
 export { teks };

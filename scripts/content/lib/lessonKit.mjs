@@ -7,6 +7,7 @@
  * as mathematics and words, not as JSON plumbing. Nothing here decides what a
  * student is asked; the builders do.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

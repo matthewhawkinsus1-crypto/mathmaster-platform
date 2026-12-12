@@ -38,6 +38,7 @@
  * Against the emulators only, SEAL_TEACHER_TOKENS_EMULATOR=on stands the
  * switch in as on, for a demo- project with the Firestore emulator set.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

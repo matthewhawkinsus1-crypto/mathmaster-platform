@@ -16,6 +16,7 @@
 // read from the event and, when a token is given, from GitHub as they are now
 // (a re-run keeps the event it was first sent). Either saying "ready", or
 // either carrying the label, is enough for the fuller run.
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { FULL_CI_LABEL, ciPlan, parseLaneTag } from './lib/ciAreas.mjs';

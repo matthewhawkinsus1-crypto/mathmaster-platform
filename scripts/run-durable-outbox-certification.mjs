@@ -11,6 +11,7 @@
  * silently depended on a browser nobody had is exactly how September 14
  * happened. A skip has to look like a skip.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawn } from 'node:child_process';
 import { GATES, startGateServer } from './lib/gateServer.mjs';
 

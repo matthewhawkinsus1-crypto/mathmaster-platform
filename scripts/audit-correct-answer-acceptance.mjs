@@ -37,6 +37,7 @@
  * Exit code is nonzero if ANY known-correct spelling is rejected.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import {
   existsSync,

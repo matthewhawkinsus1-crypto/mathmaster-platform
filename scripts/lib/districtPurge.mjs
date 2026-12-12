@@ -46,7 +46,6 @@
 // complete.
 
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
@@ -54,6 +53,7 @@ import {
   DEFAULT_INVENTORY, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION, NOT_COVERED_BY_EXPORT,
   canonicalJson, digestDistrictData, exportFileFor, firestoreBackendOf, sha256,
 } from './districtExport.mjs';
+import { firestoreValues } from './districtDataCli.mjs';
 import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs';
 
 export const DISTRICT_DELETION_CERTIFICATE_KIND = 'mathmaster-district-deletion-certificate';
@@ -77,7 +77,7 @@ export const exportedUpdateTime = (text) => {
   return Number.isFinite(milliseconds) ? { seconds: milliseconds / 1000, nanoseconds: Number(match[2]) } : null;
 };
 
-const adminTimestamp = () => createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-admin/firestore').Timestamp;
+const adminTimestamp = () => firestoreValues().Timestamp;
 const failedPrecondition = (error) => error?.code === 9 || error?.code === 'failed-precondition' || /FAILED_PRECONDITION/.test(String(error?.message));
 const DAY_MS = 24 * 60 * 60 * 1000;
 

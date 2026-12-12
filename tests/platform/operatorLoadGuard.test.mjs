@@ -1,0 +1,198 @@
+// THE RUNTIME GUARD (scripts/lib/operatorLoadGuard.mjs; the audit's R2, the
+// lead's direction after the third pass on 1afd2ede).
+//
+// 1. Every entry under scripts/ installs it, as its first import, and so every
+//    npm script that runs one; a new entry without it fails here.
+// 2. In a made-up world with stand-in SDK packages, each of the audit's ways
+//    round the static scan is run twice: without the guard it loads the SDK
+//    (so the form is real), with it the load is refused at run time. What may
+//    load is allowed: the one opener, the SDK's own loads, deployed code, the
+//    exempt entries. A child process is guarded through NODE_OPTIONS; a worker
+//    thread is refused.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { codeFilesUnder } from './helpers/scriptLoadGraph.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const GUARD = 'scripts/lib/operatorLoadGuard.mjs';
+
+/** The first static import of a module's text, or null. */
+const firstImport = (text) => executableSource(text).match(/^import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/m)?.[1] ?? null;
+const installsTheGuardFirst = (file, text) => {
+  const first = firstImport(text);
+  return first !== null && path.resolve(path.dirname(path.join(repoRoot, file)), first) === path.join(repoRoot, GUARD);
+};
+/** Every entry: a file under scripts/ but scripts/lib/ that node can run. */
+const entries = () => codeFilesUnder(repoRoot, 'scripts').filter((file) => !file.startsWith('scripts/lib/'));
+
+test('every entry under scripts/ installs the guard as its first import; a new one without it is red', () => {
+  const all = entries();
+  assert.ok(all.length > 150, `the entries were found (${all.length})`);
+  assert.deepEqual(all.filter((file) => !file.endsWith('.mjs')), [], 'an entry is an ES module, so its first import runs first');
+  assert.deepEqual(all.filter((file) => !installsTheGuardFirst(file, fs.readFileSync(path.join(repoRoot, file), 'utf8'))), [],
+    `each entry's first import is ${GUARD}`);
+  // The check itself: a made-up new entry without the guard, or with it second, is caught.
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "import fs from 'node:fs';\nimport './lib/operatorLoadGuard.mjs';\n"), false);
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "import fs from 'node:fs';\n"), false);
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "#!/usr/bin/env node\n// import x from 'y';\nimport './lib/operatorLoadGuard.mjs';\nimport fs from 'node:fs';\n"), true);
+  assert.equal(installsTheGuardFirst('scripts/codemods/x.mjs', "import '../lib/operatorLoadGuard.mjs';\n"), true);
+});
+
+test('every npm script that runs a file under scripts/ runs one that installs the guard', () => {
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  const run = Object.entries(scripts).flatMap(([name, command]) => [...command.matchAll(/(?:^|[\s"'])(scripts\/[\w./-]+\.(?:mjs|js|cjs))/g)].map((match) => [name, match[1]]));
+  assert.ok(run.length > 20, `npm scripts that run a script were found (${run.length})`);
+  for (const [name, file] of run) {
+    assert.ok(fs.existsSync(path.join(repoRoot, file)), `${name}: ${file} exists`);
+    if (file.startsWith('scripts/lib/')) continue;
+    assert.ok(installsTheGuardFirst(file, fs.readFileSync(path.join(repoRoot, file), 'utf8')), `${name}: ${file} installs the guard`);
+  }
+});
+
+// ---- A made-up world: the real guard, stand-in SDK packages, a stand-in opener and deployed code. ----
+
+const STUBS = {
+  'node_modules/firebase-admin/package.json': JSON.stringify({ name: 'firebase-admin', main: 'lib/index.js', exports: { '.': './lib/index.js', './app': './lib/app/index.js', './firestore': './lib/firestore/index.js' } }),
+  'node_modules/firebase-admin/lib/index.js': "module.exports = { opened: 'firebase-admin' };\n",
+  'node_modules/firebase-admin/lib/app/index.js': "module.exports = { initializeApp: () => 'an app' };\n",
+  // The SDK loads its own dependency lazily, as getFirestore() does.
+  'node_modules/firebase-admin/lib/firestore/index.js': "module.exports = { FieldValue: {}, getFirestore: () => require('@google-cloud/firestore') };\n",
+  'node_modules/@google-cloud/firestore/package.json': JSON.stringify({ name: '@google-cloud/firestore', main: 'index.js' }),
+  'node_modules/@google-cloud/firestore/index.js': "module.exports = { Firestore: class {} };\n",
+  'node_modules/google-auth-library/package.json': JSON.stringify({ name: 'google-auth-library', main: 'index.js' }),
+  'node_modules/google-auth-library/index.js': "module.exports = { GoogleAuth: class {} };\n",
+  'node_modules/googleapis/package.json': JSON.stringify({ name: 'googleapis', main: 'index.js' }),
+  'node_modules/googleapis/index.js': "module.exports = { google: {} };\n",
+  'scripts/lib/districtDataCli.mjs': "import { createRequire } from 'node:module';\nexport const open = () => createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-admin/app').initializeApp();\nexport const firestoreLater = () => createRequire(import.meta.url)('firebase-admin/firestore');\n",
+  'functions/index.js': "const { initializeApp } = require('firebase-admin/app');\ninitializeApp();\nexports.ok = true;\n",
+  'functions/lib/plain.js': "const { FieldValue } = require('firebase-admin/firestore');\nexports.FieldValue = FieldValue;\n",
+  'functions/lib/opensWithAdc.js': "const { GoogleAuth } = require('google-auth-library');\nexports.auth = () => new GoogleAuth();\n",
+  'functions/lib/startsTheApp.js': "require('../index.js');\nexports.y = 2;\n",
+  'tests/helper.mjs': "import { GoogleAuth } from 'google-auth-library';\nexport const auth = new GoogleAuth();\n",
+};
+
+const world = () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'load-guard-'));
+  for (const [file, text] of Object.entries(STUBS)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  fs.copyFileSync(path.join(repoRoot, GUARD), path.join(root, GUARD));
+  return root;
+};
+const GUARD_IMPORT = "import './lib/operatorLoadGuard.mjs';\n";
+const environment = (extra = {}) => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:NODE_OPTIONS|MATHMASTER_OPERATOR_LOAD_GUARD|FIRESTORE_EMULATOR_HOST)$/.test(name)));
+  return { ...env, ...extra };
+};
+/** Runs `source` as scripts/<name> in the world, with the guard first or not. */
+const runIn = (root, source, { guarded = true, name = 'made-up-tool.mjs', env = {} } = {}) => {
+  const file = path.join(root, 'scripts', name);
+  fs.writeFileSync(file, `${guarded ? GUARD_IMPORT : ''}${source}`);
+  const run = spawnSync(process.execPath, [file], { cwd: root, encoding: 'utf8', env: environment(env) });
+  return { status: run.status, out: run.stdout, err: run.stderr };
+};
+
+const HEAD = "import { createRequire } from 'node:module';\nimport Module from 'node:module';\nimport vm from 'node:vm';\nconst req = createRequire(import.meta.url);\n";
+const ADMIN = "new URL('../node_modules/firebase-admin/lib/index.js', import.meta.url)";
+const FORMS = {
+  'createRequire made to look like functions/index.js': "const r = createRequire(new URL('../functions/index.js', import.meta.url));\nr('firebase-admin');",
+  'module.require': "const m = new Module(fileURLToPathSafe(import.meta.url));\nm.paths = Module._nodeModulePaths(new URL('.', import.meta.url).pathname);\nm.require('firebase-admin');",
+  'require.call': "req.call(null, 'google-auth-library');",
+  'its own Module._load wrapper, then require': "const original = Module._load;\nModule._load = function passOn(...args) { return original.apply(this, args); };\nreq('firebase-admin');",
+  'Module._load': "const parent = new Module(new URL(import.meta.url).pathname);\nparent.paths = Module._nodeModulePaths(new URL('.', import.meta.url).pathname);\nModule._load('firebase-admin/app', parent, false);",
+  'eval of base64': `eval(Buffer.from(${JSON.stringify(Buffer.from("req('firebase-admin')").toString('base64'))}, 'base64').toString());`,
+  vm: "vm.runInThisContext(\"(load) => load('firebase-admin')\")(req);",
+  'a data: URL module': `await import('data:text/javascript,' + encodeURIComponent('import x from ' + JSON.stringify(${ADMIN}.href) + '; export default x;'));`,
+  'a file URL with a query': `await import(${ADMIN}.href + '?x=1');`,
+  'a percent-encoded file URL': "await import(new URL('../node_modules/firebase%2Dadmin/lib/index.js', import.meta.url).href);",
+  'a path into node_modules/firebase-admin': "req('../node_modules/firebase-admin');",
+  'new Firestore() from @google-cloud/firestore': "const { Firestore } = req('@google-cloud/firestore');\nnew Firestore();",
+  googleapis: "req('googleapis');",
+  'a helper outside scripts/ doing new GoogleAuth()': "await import('../tests/helper.mjs');",
+  'loading functions/index.js, which initialises the SDK': "req('../functions/index.js');",
+  'a functions/ module that loads functions/index.js': "req('../functions/lib/startsTheApp.js');",
+  'a functions/ module doing new GoogleAuth()': "req('../functions/lib/opensWithAdc.js').auth();",
+};
+
+test('the re-check of 1afd2ede: each way round the static scan loads the SDK without the guard, and is refused with it', () => {
+  const root = world();
+  try {
+    for (const [form, body] of Object.entries(FORMS)) {
+      const source = `${HEAD}const fileURLToPathSafe = (url) => new URL(url).pathname;\n${body}\nconsole.log('LOADED');\n`;
+      const bare = runIn(root, source, { guarded: false });
+      assert.equal(bare.status, 0, `${form}: without the guard it loads (${bare.err})`);
+      assert.match(bare.out, /LOADED/, form);
+      const guarded = runIn(root, source);
+      assert.notEqual(guarded.status, 0, `${form}: refused with the guard`);
+      assert.doesNotMatch(guarded.out, /LOADED/, form);
+      assert.match(guarded.err, /REFUSED: .* Google's services are opened only through scripts\/lib\/districtDataCli\.mjs/, `${form}\n${guarded.err}`);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('what is allowed: the opener, the SDK\'s own loads, deployed code within its limits, and nothing that is not guarded', () => {
+  const root = world();
+  try {
+    for (const [what, body] of [
+      ['the opener opens', "const { open, firestoreLater } = await import('./lib/districtDataCli.mjs');\nopen();\nfirestoreLater().getFirestore();"],
+      ['deployed code loads firebase-admin/firestore', "req('../functions/lib/plain.js');"],
+      ['anything else', "req('node:fs');\nawait import('node:path');"],
+    ]) {
+      const run = runIn(root, `${HEAD}${body}\nconsole.log('LOADED');\n`);
+      assert.equal(run.status, 0, `${what}: ${run.err}`);
+      assert.match(run.out, /LOADED/, what);
+    }
+    // A module whose main script is not under scripts/ (a test importing a tool's module) is not guarded.
+    fs.writeFileSync(path.join(root, 'tests/importsATool.mjs'), "import '../scripts/lib/operatorLoadGuard.mjs';\nimport { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('LOADED');\n");
+    const notAScript = spawnSync(process.execPath, [path.join(root, 'tests/importsATool.mjs')], { encoding: 'utf8', env: environment() });
+    assert.match(notAScript.stdout, /LOADED/, notAScript.stderr);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a child process is guarded through NODE_OPTIONS; a worker thread is refused', () => {
+  const root = world();
+  try {
+    const child = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, ['-e', \"require('firebase-admin'); console.log('CHILD LOADED')\"], { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
+    assert.match(runIn(root, child, { guarded: false }).out, /CHILD LOADED/, 'without the guard the child loads it');
+    const guarded = runIn(root, child);
+    assert.doesNotMatch(guarded.out, /CHILD LOADED/);
+    assert.match(guarded.out, /REFUSED: .* loads firebase-admin/);
+    const worker = "import { Worker } from 'node:worker_threads';\nnew Worker(\"require('firebase-admin')\", { eval: true });\nconsole.log('STARTED');\n";
+    assert.match(runIn(root, worker, { guarded: false }).out, /STARTED/);
+    const refused = runIn(root, worker);
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.err, /REFUSED: an operator tool starts no worker thread/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the exempt entries: an older tool opens itself; an emulator-only one only with an emulator host on this machine', () => {
+  const root = world();
+  try {
+    const load = "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('LOADED');\n";
+    assert.match(runIn(root, load, { name: 'apply-upward-regrade.mjs' }).out, /LOADED/, 'an older tool, as on main');
+    assert.match(runIn(root, load, { name: 'generate-callable-isolation.mjs', env: { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' } }).out, /LOADED/);
+    for (const host of [undefined, 'firestore.example.test:443', '10.0.0.5:8080']) {
+      const run = runIn(root, load, { name: 'generate-callable-isolation.mjs', env: host ? { FIRESTORE_EMULATOR_HOST: host } : {} });
+      assert.notEqual(run.status, 0, String(host));
+      assert.match(run.err, /REFUSED/, String(host));
+    }
+    assert.match(runIn(root, load, { name: 'not-on-any-list.mjs' }).err, /REFUSED/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

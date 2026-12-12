@@ -37,6 +37,7 @@
  * goes to the gitignored release-reports/ unless --report says otherwise.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

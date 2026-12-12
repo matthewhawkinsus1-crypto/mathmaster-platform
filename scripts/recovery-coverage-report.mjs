@@ -36,6 +36,7 @@
  * pins its counts, so any change in which questions have Recovery is a
  * reviewed change to that pin.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

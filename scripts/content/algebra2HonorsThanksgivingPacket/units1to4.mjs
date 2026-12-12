@@ -5,6 +5,7 @@
  * Each unit runs from its building block to grade level, and every item is new:
  * the method of the taught lesson, with numbers the class has not seen.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { example, item, unit, builtOn } from './packetKit.mjs';
 import { expression, number } from '../lib/lessonKit.mjs';
 

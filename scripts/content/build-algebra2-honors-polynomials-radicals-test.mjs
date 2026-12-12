@@ -19,6 +19,7 @@
  *
  * Pass --check to compare instead of writing (exit 1 if either file is stale).
  */
+import '../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

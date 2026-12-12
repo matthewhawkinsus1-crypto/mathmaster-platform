@@ -15,6 +15,7 @@
  * Read-only: it draws questions in memory and writes nothing unless --json is given.
  * The classes and what each means are in scripts/lib/testPrepDisplayAudit.mjs.
  */
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 
 import { FRAMEWORKS, SURFACES, scanBank } from './lib/testPrepDisplayAudit.mjs';
