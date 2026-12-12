@@ -16,6 +16,8 @@
 //   8. known to the server: the server's own decision for a sign-in labelled with the district;
 //   9. the scheduled jobs: the switches' own readiness rule (jobWalksReadiness), from this checkout's switches,
 //      the active districts' records and the completeness count of the collections the jobs walk;
+//  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
+//      unknown district, or of an active one in another letter case (report only);
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
@@ -39,6 +41,7 @@ const READY_FACTS = () => ({
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
+  unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -51,7 +54,7 @@ test('a district with everything in place: every line ready or noted, and the re
   assert.deepEqual(report.lines.map((entry) => [entry.number, entry.topic, entry.status]), [
     [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
-    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'],
+    [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -256,4 +259,23 @@ test('9. the scheduled jobs: the switches\' readiness rule, judged on the active
   assert.match(scoped.why, /requestDistrictFromAccount is off/);
   assert.match(scoped.why, /presence \(2\)/, 'a walked collection with records without a district');
   assert.match(scoped.why, /have no count of records without a district: classroomLinks, /, 'a walked collection the report does not count');
+});
+
+test('10. records no pass walks: noted with what holds them, never judged', () => {
+  const facts = READY_FACTS();
+  assert.equal(topic(readinessLines(facts), 'records no pass walks').why, 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none');
+  facts.unwalked = {
+    unwalked: 5,
+    collections: [
+      { collection: 'presence', records: 9, none: 1, unwalked: { 'district-d': { why: 'ended', records: 2, spellings: ['district-d'] }, 'district-a': { why: 'letter case', records: 1, spellings: ['District-A'] } } },
+      { collection: 'examSessions', records: 3, none: 0, unwalked: { 'gone-district': { why: 'unknown', records: 2, spellings: ['gone-district', 'GONE-district'] } } },
+      { collection: 'classroomLinks', records: 1, none: 0, unwalked: {} },
+    ],
+  };
+  const line = topic(readinessLines(facts), 'records no pass walks');
+  assert.equal(line.status, READINESS.NOTED);
+  assert.equal(line.why, '5 records carry a district no scheduled job\'s pass runs for (report only; nothing is changed): '
+    + 'presence: 1 of "district-a" (letter case; written "District-A"), 2 of "district-d" (ended); '
+    + 'examSessions: 2 of "gone-district" (unknown; written "gone-district", "GONE-district")');
+  assert.equal(readinessReport(facts).ready, true, 'reported, not judged');
 });

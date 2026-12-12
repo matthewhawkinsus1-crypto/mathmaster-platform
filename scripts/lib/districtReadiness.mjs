@@ -28,6 +28,10 @@
  *                                  judged on this checkout's switches, how many districts' records are active
  *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
  *                                  (line 3): records without a district, per collection
+ *  10. records no pass walks       REPORT ONLY (scripts/lib/districtUnwalkedRecords.mjs): per walked collection,
+ *                                  the records stamped with a district no pass runs for (ended, suspended,
+ *                                  unknown) or with an active district's id in another letter case. NOTED,
+ *                                  never judged: what to do about them is decided with the lead first
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -52,6 +56,7 @@ import { districtRecordProblems } from '../../functions/shared/districtRecord.mj
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
 
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
@@ -137,6 +142,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
   };
+  const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
+  const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -154,6 +161,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
+    unwalked,
   };
 };
 
@@ -264,6 +272,12 @@ export const readinessLines = (facts) => {
   lines.push(jobs.ready
     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
+
+  // 10. Records no pass walks: reported, never judged.
+  const unwalked = unwalkedSummary(facts.unwalked);
+  lines.push(line(10, 'records no pass walks', READINESS.NOTED, unwalked.length
+    ? `${plural(facts.unwalked.unwalked, 'record')} carry a district no scheduled job's pass runs for (report only; nothing is changed): ${unwalked.join('; ')}`
+    : 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none'));
   return lines;
 };
 
