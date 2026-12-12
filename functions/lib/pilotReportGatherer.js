@@ -218,7 +218,7 @@ async function gatherPilotReport({ db, pilot = {}, nowMs = Date.now(), district 
   });
 
   const input = {
-    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule, printWeeklyAllOrNone: pilot.printWeeklyAllOrNone === true },
+    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule },
     classes,
     memberships,
     students,

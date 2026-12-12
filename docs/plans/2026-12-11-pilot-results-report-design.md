@@ -71,7 +71,7 @@ Growth is the hard part. The weekly mastery history goes up with practice whethe
 
 - *Per class:* course; grade band; the number of students enrolled (first and last week); the number of pilot weeks; weekly active share for each week; the share of weeks at or above target; completion (overall and median); assignments counted; answers graded by the server; grades sent to a gradebook; grades changed by hand; start check average, end check average, the number who took both, the share who gained; for Algebra I, mastery by reporting category (section 4); supports offered and used (counts, section 7).
 - *Whole pilot:* the same, without course-level detail where a course has one class, plus the number of classes and teachers, and the "keep it" count.
-- **Small numbers are hidden.** Any count under 5, and any share whose denominator is under 10, prints as "fewer than 5" or "too few to show". With 2 to 6 teachers, a class-level number can point at a handful of children, and a supports count can point at a child with a disability.
+- **Small numbers are hidden** (replaced by the one printing rule, section 12). Any count under 5, and any share whose denominator is under 10, prints as "fewer than 5" or "too few to show". With 2 to 6 teachers, a class-level number can point at a handful of children, and a supports count can point at a child with a disability.
 - **A test** lists the allowed fields of each version and fails if the calculation's output gains another key, or if any value is a string that is not on a short list (course names, week dates). A second test feeds the calculation records with names in them and checks that no name, id or email appears in either version.
 
 ## 3. Where it is calculated, and growth
@@ -236,6 +236,17 @@ The audit lane attacked the first build. Findings 1, 2, 4, 8, 10, 11 and 12 are 
 | 21 | Completion: as of the report date, or frozen at each assignment's week | As of the report date, labelled |
 | 22 | An assignment archived after it was due | Still counted in its week |
 | 23 | Class keys in the no-names versions | `class-1`, `class-2`, … by the pilot's class order |
+
+## 12. The second audit (2026-12-12): one printing rule
+
+The audit lane attacked the fixes again and found ways to combine figures: across versions, across weeks, and across two exports made before and after one student leaves, moves or is deleted. The lead decided (D1 to D6). D1 and D2 are built:
+
+- **One printing rule (D1)** for the class and pilot versions, which a district sees and exports. Every printed count is rounded to the nearest 5. Every share is a whole percent worked out from the rounded counts. A figure with fewer than 10 students behind it prints nothing. So 1 of 12 active prints as 0%, the same as none; and 12 of 12 prints as 100%, the same as 8 of 12. This replaces the rules of decision 12, the suppression against subtraction, and the option to print a weekly "all" or "none" (now removed).
+- **The students behind a figure (D3)**: that week's enrolled set for a weekly figure; today's roster for the grading counts, the leavers' count and completion. Never the leavers.
+- **The teacher's version stays exact**: a teacher is entitled to their own students' records. It carries no pilot figure and no other class's figure.
+- **Small classes are left out of the pilot (D2).** A class with fewer than 10 students on its roster is in none of the pilot's figures, so the pilot less the printed classes cannot give it back. The pilot says instead: "about N students in small classes are not included" (N rounded to 5). Its class and teacher counts are of the included classes.
+- **Held by a property test**, not cases (tests/platform/pilotReportPrintingRule.test.mjs): 200 generated worlds, each exported twice. It fails if a count is not a multiple of 5, a share is not a whole percent, or a class of 1 to 9 prints a student figure.
+- **What the rule does not promise.** Rounding gives each printed count at least plus or minus 2. A reader who already knows the exact counts of every other student in a figure can still narrow a group by subtraction, to the width of the rounding.
 
 ## Decisions
 

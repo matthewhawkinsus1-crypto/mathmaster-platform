@@ -154,7 +154,7 @@ async function forgetStudent({ db, district, pilotId, studentId, execute = false
   return { forgotten: true, held: true };
 }
 
-const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone", "printWeeklyAllOrNone"]);
+const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone"]);
 
 /** Write a pilot's record: only these fields, validated by the calculation's own week rules. */
 async function writePilotRecord({ db, district, pilotId, record = {}, execute = false } = {}) {

@@ -159,30 +159,32 @@ test('the report for a made-up district comes back with the numbers worked out b
   const midWeek = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a'] }, nowMs: inWeek(WEEKS[4], 2) });
   assert.deepEqual(classOf(midWeek.report, 'alg-a').weeks, WEEKS.slice(0, 4));
 
-  // Class A: 12 enrolled every week, 7 active (5 not): 0.583 each week, no week at 80%.
+  // Class A: 12 enrolled every week, 7 active (5 not): printed by the one rule (decision D1) from rounded counts,
+  // 5 of 10, so 50% each week; no week at 80%.
   const a = classOf(report, 'alg-a');
   assert.deepEqual(Object.keys(a), [...PILOT_CLASS_FIELDS]);
   assert.equal(a.course, 'Algebra I');
-  assert.deepEqual(a.enrolledByWeek, [12, 12, 12, 12, 12]);
-  assert.deepEqual(a.activeShareByWeek, [0.583, 0.583, 0.583, 0.583, 0.583]);
+  assert.deepEqual(a.enrolledByWeek, [10, 10, 10, 10, 10], '12 rounded to 5');
+  assert.deepEqual(a.activeShareByWeek, [50, 50, 50, 50, 50]);
   assert.equal(a.weeksAtOrAboveTarget, 0);
-  // Completion: lesson-1 6 of 12, lesson-2 5 of 12 -> 11 of 24; median of 0.5 and 0.417.
+  // Completion: lesson-1 6 of 12, lesson-2 5 of 12 -> 11 of 24, from rounded counts 10 of 25; each 5 of 10.
   assert.equal(a.assignmentsCounted, 2);
-  assert.equal(a.completionShare, 0.458);
-  assert.equal(a.completionMedianByAssignment, 0.458);
+  assert.equal(a.completionShare, 40);
+  assert.equal(a.completionMedianByAssignment, 50);
   // Grading: 7 students x 5 weeks of answers in the pilot; 6 grades sent; 5 changed by hand.
   assert.equal(a.answersRecorded, 35);
-  assert.equal(a.gradesSentToGradebook, 6);
+  assert.equal(a.gradesSentToGradebook, 5, '6 rounded to 5');
   assert.equal(a.gradesChangedByHand, 5);
 
   // Class B: 11 from week 1 (10 + the one who moved), 12 from week 3 (the joiner).
   const b = classOf(report, 'alg-b');
-  assert.deepEqual(b.enrolledByWeek, [11, 11, 12, 12, 12]);
-  // Week 1: 5 + the mover, 6 of 11; week 3: the mover and the joiner, 2 of 12 (hidden: fewer than 5);
-  // week 4: 5 + mover + joiner, 7 of 12; week 5: the mover only (hidden).
-  assert.deepEqual(b.activeShareByWeek, [0.545, 0.545, HIDDEN_SHARE, 0.583, HIDDEN_SHARE]);
-  assert.equal(b.completionShare, HIDDEN_SHARE, 'lesson-1: the mover finished it, 1 of 12: one child');
-  assert.equal(b.gradesSentToGradebook, HIDDEN_COUNT, 'none sent: a count under 5');
+  assert.deepEqual(b.enrolledByWeek, [10, 10, 10, 10, 10], '11, 11, 12, 12, 12 rounded to 5');
+  // Week 1: 5 + the mover, 6 of 11 (5 of 10); week 3: the mover and the joiner, 2 of 12 (0 of 10);
+  // week 4: 5 + mover + joiner, 7 of 12 (5 of 10); week 5: the mover only, 1 of 12 (0 of 10).
+  assert.deepEqual(b.activeShareByWeek, [50, 50, 0, 50, 0]);
+  assert.equal(b.completionShare, 0, 'lesson-1: the mover finished it, 1 of 12, prints as none did: no child named');
+  assert.equal(b.gradesSentToGradebook, 0);
+  assert.deepEqual(report.teacher['alg-b'].students.map((row) => row.weeksEnrolled).sort(), [...Array(11).fill(5), 3].sort(), 'the teacher\'s version is exact');
   assert.ok(!report.teacher['alg-a'].students.some((row) => row.studentId === 'moved'), 'the mover is counted where their record says, not where they were');
 
   // The small group: no student number at all.
@@ -195,12 +197,13 @@ test('the report for a made-up district comes back with the numbers worked out b
   }
   assert.equal(report.teacher.tiny.students.length, 4, 'the teacher still sees their four students');
 
-  // The whole pilot: 28 students (12 + 10 + the mover + the joiner + 4), 2 teachers, 3 classes; no course, no name.
+  // The whole pilot: the two Algebra classes (12 + 10 + the mover + the joiner); the class of 4 is left out of its
+  // figures (decision D2), as the pilot less the two would give it back, and is said as "about 5 students".
   assert.deepEqual(Object.keys(report.pilot), [...PILOT_WHOLE_FIELDS]);
-  assert.equal(report.pilot.classesCount, 3);
-  assert.equal(report.pilot.teachersCount, 2);
-  // 28 students, but the pilot minus the two Algebra classes would be the group of 4: hidden (audit finding 1).
-  assert.deepEqual(report.pilot.enrolledByWeek, Array(5).fill(HIDDEN_COUNT));
+  assert.equal(report.pilot.classesCount, 2);
+  assert.equal(report.pilot.teachersCount, 1, 'one teacher has both Algebra classes');
+  assert.deepEqual(report.pilot.enrolledByWeek, Array(5).fill(25), '23, 23, 24, 24, 24 rounded to 5');
+  assert.equal(report.pilot.studentsInSmallClassesNotIncluded, 5, '4 rounded to 5');
   const outside = JSON.stringify({ class: report.class, pilot: report.pilot });
   for (const forbidden of ['a0', 'moved', 'joiner', 'Made', 'teacher.one', 'Made-up Algebra', 'lesson-1']) {
     assert.ok(!outside.includes(`"${forbidden}`) && !outside.includes(forbidden === 'a0' ? '"a0"' : forbidden), `${forbidden} reached a no-names version`);
@@ -235,8 +238,8 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   const seconds = (Date.now() - started) / 1000;
   t.diagnostic(`600 students, ${WEEKS.length} weeks: ${reads} reads, ${(reads / 600).toFixed(1)} per student, ${seconds.toFixed(1)} s against the emulator`);
   assert.equal(report.pilot.enrolledFirstWeek, 600);
-  assert.equal(report.pilot.activeShareByWeek[0], 0.8);
-  assert.equal(report.pilot.completionShare, 0.667);
+  assert.equal(report.pilot.activeShareByWeek[0], 80);
+  assert.equal(report.pilot.completionShare, 67, '400 of 600');
   // 6 classes + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
   assert.equal(reads, 6 + 600 + 6 + 600 * (WEEKS.length + 4));
   // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 612.
@@ -281,6 +284,6 @@ test('a district\'s report reads only its district: another district\'s class is
   assert.deepEqual(Object.keys(input.students).sort(), Array.from({ length: 12 }, (_, i) => `n${i}`).sort(), 'only north\'s students');
   assert.deepEqual(input.assignments.map((entry) => entry.assignmentId), ['north-lesson'], 'only north\'s assignments');
   assert.equal(input.students.n0.grading.gradesSentToGradebook, 1, 'only north\'s Classroom posts');
-  assert.equal(classOf(report, 'north-1').enrolledFirstWeek, 12);
+  assert.equal(classOf(report, 'north-1').enrolledFirstWeek, 10, '12 rounded to 5');
   await assert.rejects(gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW }), (error) => error.code === 'invalid-argument', 'a report must say whose it is');
 });

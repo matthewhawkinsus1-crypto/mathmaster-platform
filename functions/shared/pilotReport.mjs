@@ -16,11 +16,18 @@
 // fails if either gains another field or carries any text that is not a week,
 // a course or one of the two "hidden" words.
 //
-// SMALL NUMBERS ARE HIDDEN (decision 12): a version about fewer than 10
-// students shows no student number at all; otherwise a count under 5 prints as
-// "fewer than 5" and a share over fewer than 10 students as "too few to show".
-// The number of classes, of teachers and of weeks are about the pilot, not
-// about children, and are not hidden.
+// ONE PRINTING RULE (decision D1, 2026-12-12, after the audit's second pass)
+// for the class and pilot versions, what a district sees and exports: every
+// printed count is rounded to the nearest 5, every share is a whole percent
+// computed from rounded counts, and a figure with fewer than 10 students
+// behind it prints nothing ("fewer than 5", "too few to show"). The students
+// behind a figure are that week's enrolled set for a weekly figure and today's
+// roster for the others, never the leavers (D3). A class under 10 is left out
+// of the pilot's figures (D2). The teacher's version stays exact, as a teacher
+// is entitled to their own students' records, and carries no pilot or other
+// class's figure. tests/platform/pilotReportPrintingRule.test.mjs holds the
+// rule over generated worlds. The number of classes, of teachers and of weeks
+// are about the pilot, not about children, and are not rounded.
 //
 // THE DEFINITIONS (decisions 2 and 3):
 //   - A student is ACTIVE in a week (Monday to Sunday, the school's time zone)
@@ -103,6 +110,7 @@ export const PILOT_WHOLE_FIELDS = Object.freeze([
   'answersRecorded',
   'gradesSentToGradebook',
   'gradesChangedByHand',
+  'studentsInSmallClassesNotIncluded',
 ]);
 
 /** The grading counts the gatherer gives for each student, over the pilot's weeks. */
@@ -110,7 +118,6 @@ export const GRADING_COUNTS = Object.freeze(['answersRecorded', 'gradesSentToGra
 
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 const WEEK_KEY = /^\d{4}-\d{2}-\d{2}$/;
-const round3 = (value) => Math.round(value * 1000) / 1000;
 
 // --- Weeks -----------------------------------------------------------------------------
 
@@ -221,27 +228,22 @@ export const assignmentCompletionState = ({ gradeRecord = null, assignment = nul
 /** Whether an assignment counts toward completion: not a test cycle. */
 export const isCountedAssignment = (assignment) => Boolean(assignment) && !isTestCycleAssignment(assignment);
 
-// --- Hiding --------------------------------------------------------------------------------
+// --- The one printing rule (the lead's decision D1, 2026-12-12) -------------------------------------
+//
+// In the class and pilot versions (what a district sees and exports): every printed count is rounded to the
+// nearest ROUND_TO, every share is a whole percent computed from ROUNDED counts, and a figure about fewer than
+// SMALL_GROUP students prints nothing. So each printed count carries at least plus or minus 2, and no sum or
+// difference of printed figures pins a group of 1 to 9 students more tightly than that
+// (tests/platform/pilotReportPrintingRule.test.mjs). The teacher's own version is exact, and carries no figure
+// of the pilot or of another class.
 
-const hideCount = (count, studentsBehind) => {
-  if (studentsBehind < SMALL_GROUP) return HIDDEN_COUNT;
-  return count < SMALL_COUNT ? HIDDEN_COUNT : count;
-};
-// A share names a small group when fewer than SMALL_COUNT are on EITHER side of it: 1 of 12 active is one
-// child, and so is 11 of 12 (the one who was not) (audit of ffbc0eb2e, finding 2).
-const shareIsSafe = (numerator, denominator, studentsBehind) => studentsBehind >= SMALL_GROUP && denominator >= SMALL_GROUP
-  && numerator >= SMALL_COUNT && denominator - numerator >= SMALL_COUNT;
-const hideShare = (numerator, denominator, studentsBehind) => (shareIsSafe(numerator, denominator, studentsBehind)
-  ? round3(numerator / denominator) : HIDDEN_SHARE);
-// "All 12" or "none of 12" active in a week: hidden by default (every child's week is known). A pilot may say
-// printWeeklyAllOrNone for the CLASS version's weekly active share only, the district's own weekly use; never for
-// completion (every child's result) and never in the pilot version the company may quote. A group too small is
-// hidden either way. Put to the owner with the report's first sample (the lead, 2026-12-12).
-const weeklyShare = (numerator, denominator, studentsBehind, allowAllOrNone) => {
-  if (allowAllOrNone && studentsBehind >= SMALL_GROUP && denominator >= SMALL_GROUP && (numerator === 0 || numerator === denominator)) {
-    return round3(numerator / denominator);
-  }
-  return hideShare(numerator, denominator, studentsBehind);
+export const ROUND_TO = 5;
+export const roundToFive = (count) => ROUND_TO * Math.round(count / ROUND_TO);
+const printCount = (count, studentsBehind) => (studentsBehind < SMALL_GROUP ? HIDDEN_COUNT : roundToFive(count));
+const printShare = (numerator, denominator, studentsBehind) => {
+  if (studentsBehind < SMALL_GROUP) return HIDDEN_SHARE;
+  const below = roundToFive(denominator);
+  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
 };
 const median = (values) => {
   if (!values.length) return null;
@@ -347,20 +349,20 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   const weeksReconstructed = weeks.filter((week) => !snapshotOf(week)).length;
   const stateOf = (studentId, assignmentId) => completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
 
-  // The numbers for a set of students and the (student, assignment) pairs they are responsible for.
-  const allowAllOrNone = pilot.printWeeklyAllOrNone === true;
-  const numbersFor = (studentIds, pairs, groupClassIds, { classVersion = false } = {}) => {
+  // The numbers for a set of students (today's roster) and the (student, assignment) pairs they are responsible for,
+  // printed by the one rule. The size test uses the students actually behind each figure (decision D3): a week's
+  // figures that week's enrolled set; the grading counts, the leavers' count and completion today's roster (never
+  // the leavers, who are not behind them).
+  const numbersFor = (studentIds, pairs, groupClassIds) => {
     const weekSets = weeks.map((week) => enrolledSet(groupClassIds, week));
-    // Behind each figure: everyone on the roster now, and everyone a snapshot week had.
-    const everyoneBehind = new Set(studentIds);
-    weekSets.forEach((set) => set.forEach((id) => everyoneBehind.add(id)));
-    const behind = everyoneBehind.size;
+    const roster = studentIds.length;
     const enrolledByWeek = weekSets.map((set) => set.size);
     const activeByWeek = weekSets.map((set, index) => [...set].filter((id) => activeIn(id, weeks[index])).length);
     // On an earlier week's roster and on no roster of the group now.
     const current = new Set(studentIds);
-    const left = [...everyoneBehind].filter((id) => !current.has(id)).length;
-    const shares = weeks.map((_, index) => weeklyShare(activeByWeek[index], enrolledByWeek[index], behind, classVersion && allowAllOrNone));
+    const ever = new Set(weekSets.flatMap((set) => [...set]));
+    const left = [...ever].filter((id) => !current.has(id)).length;
+    const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], enrolledByWeek[index]));
     const byAssignment = new Map();
     pairs.forEach(([studentId, assignmentId]) => {
       const entry = byAssignment.get(assignmentId) || { complete: 0, total: 0 };
@@ -369,33 +371,33 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
       byAssignment.set(assignmentId, entry);
     });
     const completeCount = [...byAssignment.values()].reduce((sum, entry) => sum + entry.complete, 0);
-    const assignmentShares = [...byAssignment.values()].map((entry) => entry.complete / entry.total);
-    const medianShare = median(assignmentShares);
-    // The median is one assignment's share (or the mean of two): printed only when every assignment's share could be.
-    const medianSafe = [...byAssignment.values()].every((entry) => shareIsSafe(entry.complete, entry.total, behind));
+    const withWork = new Set(pairs.map(([studentId]) => studentId)).size;
+    // Each assignment's share by the same rule (its own students behind it); the median of those, if all print.
+    const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, entry.total));
+    const medianShare = assignmentShares.length && assignmentShares.every((share) => typeof share === 'number')
+      ? Math.round(median(assignmentShares)) : (assignmentShares.length ? HIDDEN_SHARE : null);
     const grading = Object.fromEntries(GRADING_COUNTS.map((field) => [
       field,
-      hideCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), behind),
+      printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),
     ]));
+    const enrolledPrinted = enrolledByWeek.map((count) => printCount(count, count));
     return {
       weeks,
       weeksCounted: weeks.length,
       target,
-      enrolledFirstWeek: hideCount(enrolledByWeek[0], behind),
-      enrolledLastWeek: hideCount(enrolledByWeek[enrolledByWeek.length - 1], behind),
-      enrolledByWeek: enrolledByWeek.map((count) => hideCount(count, behind)),
-      leftDuringPilot: hideCount(left, behind),
+      enrolledFirstWeek: enrolledPrinted[0],
+      enrolledLastWeek: enrolledPrinted[enrolledPrinted.length - 1],
+      enrolledByWeek: enrolledPrinted,
+      leftDuringPilot: printCount(left, roster),
       weeksReconstructed,
       activeShareByWeek: shares,
-      // Over the PRINTED weeks only, on the share itself, never its rounding (399 of 499 prints as 0.8 and is below
-      // 80%: audit finding 10); a hidden week is counted in weeksNotShown and says nothing about its group (finding 11).
+      // Over the PRINTED weeks only, on the unrounded share (399 of 499 is below 80%: audit finding 10); a week not
+      // printed is counted in weeksNotShown and says nothing about its group (finding 11).
       weeksAtOrAboveTarget: weeks.filter((_, index) => typeof shares[index] === 'number' && activeByWeek[index] / enrolledByWeek[index] >= target).length,
       weeksNotShown: shares.filter((share) => typeof share !== 'number').length,
-      rawActiveByWeek: activeByWeek,
-      rawEnrolledByWeek: enrolledByWeek,
       assignmentsCounted: byAssignment.size,
-      completionShare: pairs.length ? hideShare(completeCount, pairs.length, behind) : null,
-      completionMedianByAssignment: medianShare === null ? null : (medianSafe ? round3(medianShare) : HIDDEN_SHARE),
+      completionShare: pairs.length ? printShare(completeCount, pairs.length, withWork) : null,
+      completionMedianByAssignment: medianShare,
       ...grading,
     };
   };
@@ -410,7 +412,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     const members = [...membersOf.get(classId)].sort();
     const classAssignments = assignmentsOf.get(classId);
     const pairs = members.flatMap((studentId) => classAssignments.map((assignmentId) => [studentId, assignmentId]));
-    const numbers = numbersFor(members, pairs, [classId], { classVersion: true });
+    const numbers = numbersFor(members, pairs, [classId]);
     classVersions[classId] = Object.fromEntries(PILOT_CLASS_FIELDS.map((field) => [field, field === 'course' ? (text(entry.course) || null) : numbers[field]]));
     teacherVersions[classId] = {
       classId,
@@ -432,71 +434,31 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     };
   });
 
-  // The whole pilot: each student once, each (student, assignment) pair once, however many classes.
-  const everyone = [...new Set([...membersOf.values()].flatMap((set) => [...set]))].sort();
+  // The whole pilot: each student once, each (student, assignment) pair once, however many classes. A class whose
+  // roster is under 10 prints nothing in its own version and is LEFT OUT of the pilot's figures (decision D2): the
+  // pilot less the printed classes would otherwise give it back. Its students in no included class are counted,
+  // rounded to 5, in studentsInSmallClassesNotIncluded.
+  const included = classes.filter((entry) => membersOf.get(text(entry.classId)).size >= SMALL_GROUP);
+  const includedIds = included.map((entry) => text(entry.classId));
+  const everyone = [...new Set(includedIds.flatMap((classId) => [...membersOf.get(classId)]))].sort();
+  const inIncluded = new Set(everyone);
+  const leftOut = new Set(classes.filter((entry) => !includedIds.includes(text(entry.classId)))
+    .flatMap((entry) => [...membersOf.get(text(entry.classId))]).filter((id) => !inIncluded.has(id)));
   const pairKeys = new Set();
   const pilotPairs = [];
-  classes.forEach((entry) => {
-    const classId = text(entry.classId);
+  includedIds.forEach((classId) => {
     membersOf.get(classId).forEach((studentId) => assignmentsOf.get(classId).forEach((assignmentId) => {
       const key = `${studentId}\u0000${assignmentId}`;
       if (!pairKeys.has(key)) { pairKeys.add(key); pilotPairs.push([studentId, assignmentId]); }
     }));
   });
-  const allClassIds = classes.map((entry) => text(entry.classId));
-  const wholeNumbers = numbersFor(everyone, pilotPairs, allClassIds);
+  const wholeNumbers = numbersFor(everyone, pilotPairs, includedIds);
 
-  // NO FIGURE OF THE PILOT GIVES BACK A HIDDEN CLASS BY SUBTRACTION (audit of ffbc0eb2e, finding 1). A reader can
-  // subtract from each pilot figure the same figure of every class that prints it; what is left describes the pilot's
-  // students in none of those classes. When that group is 1 to 9 students, the pilot figure is not printed either.
-  const printed = (value) => value !== HIDDEN_COUNT && value !== HIDDEN_SHARE && value !== null && value !== undefined;
-  const leftAfterSubtracting = (groupOf, classValueOf) => {
-    const covered = new Set();
-    classes.forEach((entry) => {
-      const classId = text(entry.classId);
-      if (printed(classValueOf(classVersions[classId]))) groupOf([...membersOf.get(classId)]).forEach((id) => covered.add(id));
-    });
-    return groupOf(everyone).filter((id) => !covered.has(id)).length;
-  };
-  const unsafe = (left) => left > 0 && left < SMALL_GROUP;
-  // A week's groups are its enrolled sets (a snapshot's, or today's roster's).
-  const leftInWeek = (week, classValueOf) => {
-    const covered = new Set();
-    allClassIds.forEach((classId) => {
-      if (printed(classValueOf(classVersions[classId]))) enrolledSet([classId], week).forEach((id) => covered.add(id));
-    });
-    return [...enrolledSet(allClassIds, week)].filter((id) => !covered.has(id)).length;
-  };
-  weeks.forEach((week, index) => {
-    if (unsafe(leftInWeek(week, (version) => version.enrolledByWeek[index]))) wholeNumbers.enrolledByWeek[index] = HIDDEN_COUNT;
-    if (unsafe(leftInWeek(week, (version) => version.activeShareByWeek[index]))) wholeNumbers.activeShareByWeek[index] = HIDDEN_SHARE;
-  });
-  wholeNumbers.enrolledFirstWeek = wholeNumbers.enrolledByWeek[0];
-  wholeNumbers.enrolledLastWeek = wholeNumbers.enrolledByWeek[wholeNumbers.enrolledByWeek.length - 1];
-  // Weeks at target, again over the pilot's printed weeks only (finding 11), on the unrounded share (finding 10).
-  wholeNumbers.weeksAtOrAboveTarget = weeks.filter((_, index) => printed(wholeNumbers.activeShareByWeek[index])
-    && wholeNumbers.rawActiveByWeek[index] / wholeNumbers.rawEnrolledByWeek[index] >= target).length;
-  wholeNumbers.weeksNotShown = wholeNumbers.activeShareByWeek.filter((share) => !printed(share)).length;
-  const withWork = (ids) => ids.filter((id) => pilotPairs.some(([studentId]) => studentId === id));
-  if (unsafe(leftAfterSubtracting(withWork, (version) => version.completionShare))) {
-    wholeNumbers.completionShare = HIDDEN_SHARE;
-    wholeNumbers.completionMedianByAssignment = HIDDEN_SHARE;
-  }
-  // The leavers: the pilot's (on an earlier week's roster, on none now) less those of each class printing its count.
-  const leaversOf = (classIds) => {
-    const now = new Set(classIds.flatMap((classId) => [...membersOf.get(classId)]));
-    const ever = new Set(weeks.flatMap((week) => [...enrolledSet(classIds, week)]));
-    return [...ever].filter((id) => !now.has(id));
-  };
-  const leaversCovered = new Set(allClassIds.filter((classId) => printed(classVersions[classId].leftDuringPilot)).flatMap((classId) => leaversOf([classId])));
-  if (unsafe(leaversOf(allClassIds).filter((id) => !leaversCovered.has(id)).length)) wholeNumbers.leftDuringPilot = HIDDEN_COUNT;
-  GRADING_COUNTS.forEach((field) => {
-    if (unsafe(leftAfterSubtracting((ids) => ids, (version) => version[field]))) wholeNumbers[field] = HIDDEN_COUNT;
-  });
-  const teachers = new Set(classes.flatMap((entry) => (entry.teachers || []).map((email) => text(email).toLowerCase()).filter(Boolean)));
+  const teachers = new Set(included.flatMap((entry) => (entry.teachers || []).map((email) => text(email).toLowerCase()).filter(Boolean)));
   const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
-    if (field === 'classesCount') return [field, classById.size];
+    if (field === 'classesCount') return [field, included.length];
     if (field === 'teachersCount') return [field, teachers.size];
+    if (field === 'studentsInSmallClassesNotIncluded') return [field, roundToFive(leftOut.size)];
     return [field, wholeNumbers[field]];
   }));
 
