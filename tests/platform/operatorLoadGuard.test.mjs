@@ -170,6 +170,16 @@ test('a child process is guarded through NODE_OPTIONS; a worker thread is refuse
     const guarded = runIn(root, child);
     assert.doesNotMatch(guarded.out, /CHILD LOADED/);
     assert.match(guarded.out, /REFUSED: .* loads firebase-admin/);
+    // A test file a guarded script runs (npm run test:platform runs the suite through a script) is not guarded:
+    // tests load the SDK, against the emulators, by design.
+    fs.writeFileSync(path.join(root, 'tests/loadsTheSdk.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('TEST LOADED');\n");
+    const runsATest = "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../tests/loadsTheSdk.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n";
+    assert.match(runIn(root, runsATest).out, /TEST LOADED/);
+    // Anything else it runs is: a file elsewhere in the repository, say.
+    fs.writeFileSync(path.join(root, 'functions/lib/runMe.mjs'), "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('google-auth-library');\nconsole.log('ELSEWHERE LOADED');\n");
+    const runsElsewhere = runIn(root, "import { spawnSync } from 'node:child_process';\nconst run = spawnSync(process.execPath, [new URL('../functions/lib/runMe.mjs', import.meta.url).pathname], { encoding: 'utf8' });\nconsole.log(run.stdout + run.stderr);\n");
+    assert.doesNotMatch(runsElsewhere.out, /ELSEWHERE LOADED/);
+    assert.match(runsElsewhere.out, /REFUSED/);
     const worker = "import { Worker } from 'node:worker_threads';\nnew Worker(\"require('firebase-admin')\", { eval: true });\nconsole.log('STARTED');\n";
     assert.match(runIn(root, worker, { guarded: false }).out, /STARTED/);
     const refused = runIn(root, worker);

@@ -195,6 +195,11 @@ export const installOperatorLoadGuard = () => {
   syncBuiltinESMExports();
 };
 
-// Installed when the process runs a script under scripts/, or was started by a guarded process.
-const mainIsAScript = entryOf().startsWith('scripts/');
-if (mainIsAScript || process.env[INHERITED]) installOperatorLoadGuard();
+// Installed when the process runs a script under scripts/, or was started by a guarded process and is not running
+// a test file under tests/: a script that runs the test suite (npm run test:platform) is not an operator tool, and
+// tests load the SDK, against the emulators, by design. A child running anything else (node -e, a file elsewhere,
+// another script, a package's program) is guarded.
+const main = entryOf();
+const mainIsAScript = main.startsWith('scripts/');
+const mainIsATest = main.startsWith('tests/');
+if (mainIsAScript || (process.env[INHERITED] && !mainIsATest)) installOperatorLoadGuard();
