@@ -25,8 +25,11 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const GUARD = 'scripts/lib/operatorLoadGuard.mjs';
 const PACKAGES = 'scripts/lib/googleClientPackages.mjs';
 
-/** The first static import of a module's text, or null. */
-const firstImport = (text) => executableSource(text).match(/^import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/m)?.[1] ?? null;
+/**
+ * The module a module's first static request names, or null: an import (import … from, import '…') or a
+ * re-export (export … from), whichever comes first, since each is loaded in order (the fourth pass, N4).
+ */
+const firstImport = (text) => executableSource(text).match(/^(?:import\s+(?:[^'"]*?\s+from\s+)?|export\s+[^'"]*?\s+from\s+)['"]([^'"]+)['"]/m)?.[1] ?? null;
 const installsTheGuardFirst = (file, text) => {
   const first = firstImport(text);
   return first !== null && path.resolve(path.dirname(path.join(repoRoot, file)), first) === path.join(repoRoot, GUARD);
@@ -45,6 +48,10 @@ test('every entry under scripts/ installs the guard as its first import; a new o
   assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "import fs from 'node:fs';\n"), false);
   assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "#!/usr/bin/env node\n// import x from 'y';\nimport './lib/operatorLoadGuard.mjs';\nimport fs from 'node:fs';\n"), true);
   assert.equal(installsTheGuardFirst('scripts/codemods/x.mjs', "import '../lib/operatorLoadGuard.mjs';\n"), true);
+  // The fourth pass on 393ab921, N4: a re-export is a load too, so one before the guard comes first.
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "export * from 'firebase-admin';\nimport './lib/operatorLoadGuard.mjs';\n"), false);
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "export { getFirestore as db } from 'firebase-admin/firestore';\nimport './lib/operatorLoadGuard.mjs';\n"), false);
+  assert.equal(installsTheGuardFirst('scripts/new-tool.mjs', "export const x = 1;\nimport './lib/operatorLoadGuard.mjs';\n"), true);
 });
 
 test('every npm script that runs a file under scripts/ runs one that installs the guard', () => {
