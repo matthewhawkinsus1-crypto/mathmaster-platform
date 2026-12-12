@@ -14,6 +14,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { GOOGLE_API_SECRETS, readStudentAppBaseUrl } = require("./lib/config");
 const authLib = require("./lib/auth");
 const mathPath = require("./lib/mathPath");
@@ -1579,7 +1580,21 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
   // `truncated` is returned rather than swallowed: if it is ever true the grades
   // on this screen are incomplete, and the screen has to be able to say so
   // instead of presenting a short count as fact.
-  return { classId, weekKey, byStudentId, goalsByStudentId, truncated };
+  // The moment each student's week is graded at (F5): when it was published, else the Monday job's time for the
+  // week. The teacher's table grades with it (never past its own now), so a closed week reads as Classroom does.
+  const { scheduledPublishAt } = await import("./shared/weeklyPathGrade.mjs");
+  const [syncSnapshot, weekStartsOn] = await Promise.all([
+    db.collection(WEEKLY_PATH_CLASSROOM_SYNCS).doc(`${classId}__${weekKey}`).get(),
+    loadClassWeekStartsOn(db, classId),
+  ]);
+  const sent = syncSnapshot.exists ? (syncSnapshot.data()?.publishedByStudentId || {}) : {};
+  const scheduled = scheduledPublishAt(weekKey, weekStartsOn);
+  const gradedAsOfByStudentId = Object.fromEntries([...studentIds].map((studentId) => {
+    const entry = sent[studentId] || null;
+    const at = Number(entry?.gradedAsOf ?? entry?.at);
+    return [studentId, Number.isFinite(at) && at > 0 ? at : scheduled];
+  }));
+  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId, truncated };
 }));
 
 // --- Weekly Path in Google Classroom ---------------------------------------
@@ -1763,7 +1778,8 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
 
   const data = await loadWeeklyPathClassWeek(db, { classId, weekKey });
   const classroom = await classroomLib().getClassroomClient(teacherUid);
-  const { gradeWeeklyGoal } = await import("./shared/weeklyPathGrade.mjs");
+  const { gradeWeeklyGoalAsOf, weeklyGradeMoment } = await import("./shared/weeklyPathGrade.mjs");
+  const weekStartsOn = await loadClassWeekStartsOn(db, classId);
 
   const report = await weeklyPathSync.syncWeeklyPathClassWeek({
     classId,
@@ -1781,7 +1797,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     truncated: data.truncated,
     now,
     dryRun,
-    gradeWeeklyGoal,
+    // One moment per student and week (F5): the first publish's, else the Monday job's scheduled time.
+    gradeWeeklyGoal: gradeWeeklyGoalAsOf,
+    gradeMoment: (previous) => weeklyGradeMoment({ weekKey, weekStartsOn, publishedAt: previous?.gradedAsOf ?? previous?.at ?? null, now }),
     logger,
     findCourseWork: (course, marker) => classroomLib().findCourseWorkByPublicationMarker(classroom, course, marker),
     createCourseWork: (course, work) => classroomLib().createCourseWork(classroom, {
@@ -1799,10 +1817,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const stamp = await districtStampFor();
 
   if (!dryRun && report.ok) {
-    const nextPublished = { ...publishedByStudentId };
-    report.results.filter((entry) => entry.published).forEach((entry) => {
-      nextPublished[entry.studentId] = { points: entry.points, score: entry.score, at: Date.now() };
-    });
+    // A grade written and returned, and a grade written whose return did not go
+    // through (kept as ours, returnPending, so the next run finishes it).
+    const nextPublished = weeklyPathSync.nextPublishedByStudentId(publishedByStudentId, report.results, Date.now());
     // The teacher has since changed a grade MathMaster sent: kept on our record
     // of that send (the score stays what we sent; the teacher's is in Classroom),
     // so the student's history can say so instead of repeating our number.
@@ -1871,10 +1888,13 @@ exports.expireAskTeacherQuestions = onSchedule({
   const db = getFirestore();
   const lifecycle = await import("./shared/askTeacherLifecycle.mjs");
   const cutoff = new Date(Date.now() - lifecycle.ASK_TEACHER_RETENTION_MS);
+  // With scopeJobWalks on, this district's questions only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const questions = walkDistrict ? db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("district", "==", walkDistrict) : db.collection(lifecycle.ASK_TEACHER_COLLECTION);
   let removed = 0;
   for (let round = 0; round < 10; round += 1) {
     // eslint-disable-next-line no-await-in-loop
-    const expired = await db.collection(lifecycle.ASK_TEACHER_COLLECTION).where("updatedAt", "<", cutoff).limit(400).get();
+    const expired = await questions.where("updatedAt", "<", cutoff).limit(400).get();
     if (expired.empty) break;
     const batch = db.batch();
     expired.docs.forEach((entry) => batch.delete(entry.ref));
@@ -1904,7 +1924,10 @@ exports.publishWeeklyPathGrades = onSchedule({
 }, withEachDistrict("publishWeeklyPathGrades", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
-  const enabledClasses = await db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true).get();
+  // With scopeJobWalks on, this district's classes only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const enabledQuery = db.collection(WEEKLY_PATH_CLASSROOM_CONFIG).where("enabled", "==", true);
+  const enabledClasses = await (walkDistrict ? enabledQuery.where("district", "==", walkDistrict) : enabledQuery).get();
   if (enabledClasses.empty) {
     logger.info("Weekly Path grade publishing: no classes have it enabled");
     return;
@@ -2977,6 +3000,9 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
   const retentionSchedules = retentionSnapshotForRouting.data()?.schedules || {};
   const stamp = await districtStampFor();
 
+  // Active time (F7): off as shipped (lib/pathActiveTime.js), when nothing new is written.
+  const recordActiveTime = require("./lib/pathActiveTime").recordingPathActiveTime();
+  const activeTime = recordActiveTime ? await import("./shared/pathActiveTime.mjs") : null;
   const transactionResult = await db.runTransaction(async (transaction) => {
     const [sessionSnapshot, submissionSnapshot] = await Promise.all([
       transaction.get(sessionRef),
@@ -3178,6 +3204,14 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
       } : {}),
       updatedAt: now,
       completedAt: nextStatus === "completed" ? now : session.completedAt || null,
+      // Active seconds the browser counted since the last counted answer, bounded by the wall clock since then and
+      // fifteen minutes (shared/pathActiveTime.mjs). Only with the switch on.
+      ...(activeTime ? {
+        activeSeconds: (Number(session.activeSeconds) || 0) + activeTime.boundedActiveSeconds({
+          reported: request.data?.activeSeconds, since: Number(session.activeCountedAt) || Number(session.createdAt) || now, now,
+        }),
+        activeCountedAt: now,
+      } : {}),
     };
     const evidenceKey = mathPath.opaqueId("ev", sessionId, questionInstanceId, attemptNumber);
     const evidenceRef = db.collection("grades").doc(studentId).collection("evidenceEvents").doc(evidenceKey);

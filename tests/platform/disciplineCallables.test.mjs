@@ -99,7 +99,9 @@ test('Send now is scoped to the caller; the schedule sends everyone\'s due viola
   assert.match(now, /submitDisciplineForms\(\{\s*db, logger, force: true,\s*scope: \{ teacherEmail,/);
   const scheduled = body('submitDisciplineFormsOnSchedule');
   assert.match(scheduled, /schedule: "every 10 minutes from 07:00 to 18:00",\s*timeZone: "America\/Chicago"/);
-  assert.match(scheduled, /submitDisciplineForms\(\{ db: getFirestore\(\), logger \}\)/, 'due violations only (no force)');
+  // Due violations only (no force); with scopeJobWalks on, only the pass's own district's
+  // (the jobs design, decision 1; tests/integration/districtJobs).
+  assert.match(scheduled, /submitDisciplineForms\(\{ db: getFirestore\(\), logger, walkDistrict: await jobWalkDistrict\(\) \}\)/, 'due violations only (no force)');
 });
 
 test('family messages are queued only by the class\'s own teacher of record, not even the root administrator', () => {

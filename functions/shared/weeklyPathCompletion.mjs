@@ -56,6 +56,10 @@ const teksOf = (session, displayTeks) => {
  * The completion record the weekly grade is computed from. Carries only
  * aggregate facts — no question payloads, no answers.
  */
+const activeSecondsOf = (session) => (Number.isFinite(Number(session?.activeSeconds)) && session.activeSeconds !== null
+  ? { activeSeconds: Math.max(0, Math.floor(Number(session.activeSeconds))) }
+  : {});
+
 export const completionFromPathSession = (sessionId, session = {}, { displayTeks } = {}) => {
   if (!isCountedWeeklyPathSession(session)) return null;
   return {
@@ -69,6 +73,8 @@ export const completionFromPathSession = (sessionId, session = {}, { displayTeks
     weekKey: session.weekKey || null,
     weeklySlotKey: session.weeklySlotKey || null,
     weeklySlot: session.weeklySlot || null,
+    // Active seconds, only where recorded (functions/lib/pathActiveTime.js, off as shipped; F7).
+    ...activeSecondsOf(session),
   };
 };
 
@@ -88,6 +94,7 @@ export const inProgressFromPathSession = (sessionId, session = {}, { displayTeks
     answeredQuestions: Number(session.summary?.completedQuestions || 0),
     requiredQuestions: Number(session.requiredQuestions || 0) || null,
     updatedAt: Number(session.updatedAt || session.createdAt || 0),
+    ...activeSecondsOf(session),
   };
 };
 

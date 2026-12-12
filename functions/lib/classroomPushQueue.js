@@ -21,10 +21,12 @@
  */
 
 const { FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { randomUUID } = require("node:crypto");
 const { districtStampFor } = require("./districtStamp");
 
 const CLASSROOM_PUSH_QUEUE = "classroomPushQueue";
-const CLASSROOM_PUSH_DRAIN_LEASE = "classroomPushQueueState/drain";
+const CLASSROOM_PUSH_QUEUE_STATE = "classroomPushQueueState";
+const CLASSROOM_PUSH_DRAIN_LEASE_ID = "drain";
 
 // Google: 600 requests a minute per teacher, 3,000 per project.
 const TEACHER_REQUESTS_PER_DRAIN = 400;
@@ -213,66 +215,133 @@ function releaseSignalFor(entry, releasedAt) {
   return { ...signal, ...runFields(entry) };
 }
 
-// Scheduler runs can overlap if one is slow; the second one then does nothing.
-async function acquireDrainLease(db, nowMs, leaseMs = 55_000) {
-  const ref = db.doc(CLASSROOM_PUSH_DRAIN_LEASE);
+/**
+ * The drain's lease. One for the whole platform, as shipped; with scopeJobWalks
+ * on, one per district (the jobs design, decision 1): a run's first district
+ * would otherwise hold the lease when the next district's pass asks. The
+ * current district keeps today's id.
+ */
+async function drainLeaseId(walkDistrict) {
+  if (!walkDistrict) return CLASSROOM_PUSH_DRAIN_LEASE_ID;
+  const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
+  return walkDistrict === resolveDistrictProfile().id ? CLASSROOM_PUSH_DRAIN_LEASE_ID : `${CLASSROOM_PUSH_DRAIN_LEASE_ID}-${walkDistrict}`;
+}
+
+/*
+ * Scheduler runs overlap: one starts every minute and may run for 120 seconds.
+ * A run takes the lease before it reads anything, for longer than any run can
+ * last, and the one holding it is named by a token. A run that finds the lease
+ * held does nothing. When it ends, the run gives the lease back to the end of
+ * its own minute (one minute's worth a minute, as before), unless another run
+ * has taken it since.
+ */
+const DRAIN_LEASE_MS = 130_000;
+const DRAIN_PACE_MS = 55_000;
+
+async function acquireDrainLease(db, nowMs, walkDistrict = null) {
+  const ref = db.collection(CLASSROOM_PUSH_QUEUE_STATE).doc(await drainLeaseId(walkDistrict));
   const stamp = await districtStampFor();
-  return db.runTransaction(async (transaction) => {
+  const holder = randomUUID();
+  const held = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const leaseUntil = snapshot.exists ? snapshot.data()?.leaseUntil?.toMillis?.() || 0 : 0;
     if (leaseUntil > nowMs) return false;
-    transaction.set(ref, stamp(ref, { leaseUntil: Timestamp.fromMillis(nowMs + leaseMs) }, { stored: snapshot }), { merge: true });
+    transaction.set(ref, stamp(ref, { leaseUntil: Timestamp.fromMillis(nowMs + DRAIN_LEASE_MS), holder }, { stored: snapshot }), { merge: true });
     return true;
+  });
+  return held ? { ref, holder } : null;
+}
+
+async function returnDrainLease(db, lease, nowMs) {
+  const stamp = await districtStampFor();
+  await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(lease.ref);
+    if (snapshot.data()?.holder !== lease.holder) return;
+    transaction.set(lease.ref, stamp(lease.ref, { leaseUntil: Timestamp.fromMillis(nowMs + DRAIN_PACE_MS), holder: null }, { stored: snapshot }), { merge: true });
   });
 }
 
-async function drainClassroomPushQueue(db, { nowMs = Date.now() } = {}) {
-  const empty = { due: 0, released: 0, held: 0, missingGradeRecords: 0, requestsByTeacher: {} };
-  const snapshot = await db.collection(CLASSROOM_PUSH_QUEUE)
+const FAILED_PRECONDITION = 9;
+const refusedPrecondition = (error) => error?.code === FAILED_PRECONDITION || /FAILED_PRECONDITION/i.test(String(error?.message || ""));
+
+async function drainClassroomPushQueue(db, { nowMs = Date.now(), walkDistrict = null } = {}) {
+  const empty = { due: 0, released: 0, held: 0, missingGradeRecords: 0, superseded: 0, requestsByTeacher: {} };
+  const lease = await acquireDrainLease(db, nowMs, walkDistrict);
+  if (!lease) return { ...empty, skipped: "another run holds the lease" };
+  try {
+    return await drainUnderLease(db, { nowMs, walkDistrict, empty });
+  } finally {
+    await returnDrainLease(db, lease, nowMs);
+  }
+}
+
+async function drainUnderLease(db, { nowMs, walkDistrict, empty }) {
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's pushes only (the jobs design, decision 1).
+  const queue = walkDistrict ? db.collection(CLASSROOM_PUSH_QUEUE).where("district", "==", walkDistrict) : db.collection(CLASSROOM_PUSH_QUEUE);
+  const snapshot = await queue
     .where("notBefore", "<=", Timestamp.fromMillis(nowMs))
     .orderBy("notBefore")
     .limit(QUEUE_READ_LIMIT)
     .get();
   if (snapshot.empty) return empty;
-  if (!(await acquireDrainLease(db, nowMs))) return { ...empty, due: snapshot.size, skipped: "another run holds the lease" };
 
-  const entries = snapshot.docs.map((doc) => ({ ref: doc.ref, ...doc.data() }));
+  const entries = snapshot.docs.map((doc) => ({ ref: doc.ref, readAt: doc.updateTime, ...doc.data() }));
   const costByAssignment = new Map();
   for (const assignmentId of new Set(entries.map((entry) => entry.assignmentId))) {
     // eslint-disable-next-line no-await-in-loop
     const publications = await db.collection("classroomLinks")
       .where("assignmentId", "==", assignmentId)
-      .select("status", "courseworkId", "publicationKind", "gradePassbackEnabled", "sectionGradePassbackEnabled", "teacherUid")
+      .select(...["status", "courseworkId", "publicationKind", "gradePassbackEnabled", "sectionGradePassbackEnabled", "teacherUid"], ...(walkDistrict ? ["district"] : []))
       .get();
     costByAssignment.set(assignmentId, classroomRequestsPerStudent(publications.docs.map((doc) => doc.data() || {})));
   }
   const plan = planClassroomPushDrain(entries, costByAssignment);
 
   const gradeSnapshots = plan.release.length
-    ? await db.getAll(...plan.release.map((entry) => db.doc(`grades/${entry.studentId}`)), { fieldMask: [] })
+    ? await db.getAll(...plan.release.map((entry) => db.doc(`grades/${entry.studentId}`)), { fieldMask: walkDistrict ? ["district"] : [] })
     : [];
   const releasedAt = new Date(nowMs).toISOString();
   let missingGradeRecords = 0;
+  let superseded = 0;
+  // An entry's release signal and its delete go together, and the delete only
+  // if the entry is still the one read: one another run released since, or
+  // queued again (a quota retry, a newer request), is left as it is.
+  const write = (batch, entry, gradeSnapshot) => {
+    if (gradeSnapshot?.exists) batch.update(gradeSnapshot.ref, new FieldPath("classroomReleaseSignals", entry.assignmentId), releaseSignalFor(entry, releasedAt));
+    batch.delete(entry.ref, { lastUpdateTime: entry.readAt });
+  };
   // An update and a delete per entry stays under the 500-write batch limit.
   for (let start = 0; start < plan.release.length; start += 200) {
+    const chunk = plan.release.slice(start, start + 200).map((entry, offset) => ({ entry, gradeSnapshot: gradeSnapshots[start + offset] }));
     const batch = db.batch();
-    plan.release.slice(start, start + 200).forEach((entry, offset) => {
-      const gradeSnapshot = gradeSnapshots[start + offset];
-      if (gradeSnapshot?.exists) {
-        batch.update(gradeSnapshot.ref, new FieldPath("classroomReleaseSignals", entry.assignmentId), releaseSignalFor(entry, releasedAt));
-      } else {
-        missingGradeRecords += 1;
+    chunk.forEach(({ entry, gradeSnapshot }) => write(batch, entry, gradeSnapshot));
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await batch.commit();
+      missingGradeRecords += chunk.filter(({ gradeSnapshot }) => !gradeSnapshot?.exists).length;
+    } catch (error) {
+      if (!refusedPrecondition(error)) throw error;
+      // One entry changed since it was read: the rest go one at a time.
+      for (const { entry, gradeSnapshot } of chunk) {
+        const single = db.batch();
+        write(single, entry, gradeSnapshot);
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          await single.commit();
+          if (!gradeSnapshot?.exists) missingGradeRecords += 1;
+        } catch (singleError) {
+          if (!refusedPrecondition(singleError)) throw singleError;
+          superseded += 1;
+        }
       }
-      batch.delete(entry.ref);
-    });
-    // eslint-disable-next-line no-await-in-loop
-    await batch.commit();
+    }
   }
   return {
     due: entries.length,
-    released: plan.release.length - missingGradeRecords,
+    released: plan.release.length - missingGradeRecords - superseded,
     held: plan.held,
     missingGradeRecords,
+    superseded,
     requestsByTeacher: Object.fromEntries(plan.requestsByTeacher),
   };
 }
@@ -296,6 +365,7 @@ async function waitingClassroomPushes(db, { limit = QUEUE_READ_LIMIT } = {}) {
 
 module.exports = {
   CLASSROOM_PUSH_QUEUE,
+  DRAIN_LEASE_MS,
   MAX_QUOTA_RETRIES,
   PROJECT_REQUESTS_PER_DRAIN,
   REQUESTS_PER_COLUMN,

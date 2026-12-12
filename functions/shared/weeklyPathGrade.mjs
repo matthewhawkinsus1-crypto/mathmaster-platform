@@ -318,6 +318,67 @@ export const evaluateWeeklyGoalProgress = ({ goal, completions = [], now = Date.
  * was done by the deadline, per normal deadline policy — while continued
  * practice still feeds mastery, which lives elsewhere and is not a grade.
  */
+/*
+ * WHEN A CLOSED WEEK IS GRADED (the owner, 2026-12-11: "grade a closed week as
+ * of when it was published"; docs/plans/2026-12-11-my-path-journey.md, F5).
+ * One moment per student and week, decided here and used by the publisher, the
+ * student's history and the teacher's table alike, so one number shows in all:
+ *   - published: the moment the publisher graded it at (recorded with the send);
+ *   - not published: the Monday job's scheduled time for the week, or now if
+ *     that has not come yet (a week is live until it is graded).
+ * Late work finished before the moment counts as the policy says; work finished
+ * after it is not in that week's grade anywhere.
+ */
+// publishWeeklyPathGrades runs at 07:00 every Monday, America/Chicago (its schedule, "0 7 * * 1").
+export const WEEKLY_PUBLISH_HOUR = 7;
+export const WEEKLY_PUBLISH_DAY = 1;
+
+const hourFormatters = new Map();
+const zoneOffsetMs = (ms, timeZone) => {
+  if (!hourFormatters.has(timeZone)) {
+    hourFormatters.set(timeZone, new Intl.DateTimeFormat('en-US', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    }));
+  }
+  const parts = {};
+  for (const part of hourFormatters.get(timeZone).formatToParts(new Date(ms))) parts[part.type] = part.value;
+  return Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second)) - Math.floor(ms / 1000) * 1000;
+};
+/** The instant a wall-clock time in `timeZone` happens (two passes, right across a clock change). */
+const wallTimeUtc = (year, monthIndex, day, hour, timeZone) => {
+  const wall = Date.UTC(year, monthIndex, day, hour, 0, 0);
+  const first = wall - zoneOffsetMs(wall, timeZone);
+  return wall - zoneOffsetMs(first, timeZone);
+};
+
+/** When the Monday job publishes week `weekKey`: 07:00 on the first Monday of the weeks after it, in Texas. */
+export const scheduledPublishAt = (weekKey, weekStartsOn = 1, { timeZone = WEEK_TIME_ZONE } = {}) => {
+  const next = Date.parse(`${shiftWeekKey(weekKey, 1, weekStartsOn)}T00:00:00Z`);
+  if (!Number.isFinite(next)) return null;
+  const toMonday = (WEEKLY_PUBLISH_DAY - new Date(next).getUTCDay() + 7) % 7;
+  const monday = new Date(next + toMonday * DAY);
+  return wallTimeUtc(monday.getUTCFullYear(), monday.getUTCMonth(), monday.getUTCDate(), WEEKLY_PUBLISH_HOUR, timeZone);
+};
+
+/** The moment a student's week is graded at: when it was published, else when it will be (or now, if sooner). */
+export const weeklyGradeMoment = ({ weekKey, weekStartsOn = 1, publishedAt = null, now = Date.now() } = {}) => {
+  const sent = Number(publishedAt);
+  if (Number.isFinite(sent) && sent > 0) return Math.min(sent, Number(now));
+  const scheduled = scheduledPublishAt(weekKey, weekStartsOn);
+  return scheduled === null ? Number(now) : Math.min(scheduled, Number(now));
+};
+
+/**
+ * The week's grade as of `moment` (weeklyGradeMoment): only what was finished by then, graded then. With no moment,
+ * today's grade. `afterGrading` counts completions finished after the moment, for a screen that names them.
+ */
+export const gradeWeeklyGoalAsOf = ({ goal, completions = [], moment = null, now = Date.now(), policy = null } = {}) => {
+  const at = Number.isFinite(Number(moment)) && moment !== null ? Math.min(Number(moment), Number(now)) : Number(now);
+  const all = list(completions);
+  const counted = all.filter((entry) => !(Number(entry?.completedAt) > at));
+  return { ...gradeWeeklyGoal({ goal, completions: counted, now: at, policy }), gradedAsOf: at, afterGrading: all.length - counted.length };
+};
+
 export const gradeWeeklyGoal = ({
   goal,
   completions = [],

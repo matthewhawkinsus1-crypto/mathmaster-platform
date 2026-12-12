@@ -6,6 +6,7 @@
   "permissions": ["scripting", "storage"],
   "host_permissions": [
     "https://mathmaster-aleks.web.app/*",
+    "https://app.mathmasterlearning.org/*",
     "https://secure.schoolstatus.com/*"
   ],
   "action": { "default_title": "Open MathMaster SchoolStatus Messages" },

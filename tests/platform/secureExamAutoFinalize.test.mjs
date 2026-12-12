@@ -138,7 +138,8 @@ const functionsSource = executableSource(functionsBackendSource());
 test('the finalizer is a private scheduler that reads the hint, a bounded batch at a time', () => {
   const scheduler = region(functionsSource, 'exports.finalizeAbandonedSecureExams = onSchedule(', '});', 'the scheduler');
   assert.match(scheduler, /invoker: "private"/);
-  assert.match(scheduler, /finalizeAbandonedSecureExamBatch\(getFirestore\(\), Date\.now\(\)\)/);
+  // (With scopeJobWalks on, the pass's own district: the jobs design, decision 1; tests/integration/districtJobs.)
+  assert.match(scheduler, /finalizeAbandonedSecureExamBatch\(getFirestore\(\), Date\.now\(\), await jobWalkDistrict\(\)\)/);
   const batch = region(functionsSource, 'async function finalizeAbandonedSecureExamBatch', '\n}\n', 'the batch');
   assert.match(batch, /\.where\("autoFinalizeAt", "<=", now\)[\s\S]*?\.limit\(secureExamAutoFinalize\.MAIN_BATCH_LIMIT\)/);
   assert.match(batch, /\.limit\(secureExamAutoFinalize\.SWEEP_PAGE_LIMIT\)/);

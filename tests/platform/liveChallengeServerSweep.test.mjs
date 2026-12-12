@@ -320,7 +320,7 @@ test("the scheduled sweep is private, runs every minute, and uses the console's 
   assert.match(scheduler, /maxInstances: 1,/, 'one run at a time');
   assert.match(scheduler, /timeoutSeconds: 300,/);
   const query = region(index, 'async function sweepOverdueLiveChallengeRooms(', 'exports.closeOverdueLiveChallengeRounds', 'the query');
-  assert.match(query, /\.where\("serverSweepDueAt", "<="[\s\S]*\.orderBy\("serverSweepDueAt"\)[\s\S]*\.select\("serverSweepDueAt", "hostHeardAt"\)[\s\S]*\.limit\(serverSweep\.SERVER_SWEEP_LIMIT\)/, 'one bounded single-field range, two fields');
+  assert.match(query, /\.where\("serverSweepDueAt", "<="[\s\S]*\.orderBy\("serverSweepDueAt"\)[\s\S]*\.select\(\.\.\.\["serverSweepDueAt", "hostHeardAt"\], \.\.\.\(walkDistrict \? \["district"\] : \[\]\)\)[\s\S]*\.limit\(serverSweep\.SERVER_SWEEP_LIMIT\)/, 'one bounded single-field range, two fields (and, scoped by scopeJobWalks, the district: the jobs design)');
   // The switch is read on every run, before anything else.
   const switchRead = query.indexOf('serverSweep.sweepSettingsFrom(');
   assert.ok(switchRead !== -1 && switchRead < query.indexOf('.where("serverSweepDueAt"'), 'the switch is read first');
