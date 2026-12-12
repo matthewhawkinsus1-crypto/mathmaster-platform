@@ -1,0 +1,60 @@
+⚠  emulators: You are not currently authenticated so some features may not work correctly. Please run firebase login to authenticate the CLI.
+(node:10797) MetadataLookupWarning: received unexpected error = Request failed with status code 502 code = UNKNOWN
+(Use `node --trace-warnings ...` to show where the warning was created)
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-pilot3", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+⚠  hub: Error when trying to check port 14621 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:14621
+⚠  hub: Port 14621 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  hub: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  logging: Error when trying to check port 14721 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:14721
+⚠  logging: Port 14721 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  logging: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  firestore: Error when trying to check port 18321 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:18321
+⚠  firestore: Port 18321 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  firestore: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  firestore.websocket: Error when trying to check port 19471 on ::1: Error: listen EAFNOSUPPORT: address family not supported ::1:19471
+⚠  firestore: Port 19471 is available on 127.0.0.1 but not ::1. This may cause issues with some clients.
+⚠  firestore: If you encounter connectivity issues, consider switching to a different port or explicitly specifying "host": "<ip address>" instead of hostname in firebase.json
+⚠  firestore: Cloud Firestore Emulator does not support multiple databases yet.
+⚠  firestore: Did not find a Cloud Firestore rules file specified in a firebase.json config file.
+⚠  firestore: The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator UI websocket is running on 19471.
+i  Running script: node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 --test-name-pattern=C1 tests/scratch-pilot3/store.scratch.test.mjs
+TAP version 13
+# (node:10943) MetadataLookupWarning: received unexpected error = Request failed with status code 502 code = UNKNOWN
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# C1 forget result: {"forgotten":true,"held":true,"weeks":3}
+# C1 id kid-03 anywhere under districts/tx-desoto: false
+# C1 its number anywhere (as a list element / key value): false
+# C1 its number as text anywhere in the pilot docs: false
+# C1 doc districts/tx-desoto/pilots/spring-2027/keys/students fields: ["district","pilotId","keys"]
+# C1 doc districts/tx-desoto/pilots/spring-2027/weeks/2027-01-11 fields: ["schemaVersion","week","district","pilotId","classes"]
+# C1 doc districts/tx-desoto/pilots/spring-2027/weeks/2027-01-18 fields: ["schemaVersion","week","district","pilotId","classes"]
+# C1 doc districts/tx-desoto/pilots/spring-2027/weeks/2027-01-25 fields: ["schemaVersion","week","district","pilotId","classes"]
+# C1 2027-01-11 class c: enrolledCount 12 members 11 | activeCount 12 active 11 | delta (enrolled, active) = [1,1]
+# C1 2027-01-18 class c: enrolledCount 12 members 11 | activeCount 11 active 11 | delta (enrolled, active) = [1,0]
+# C1 2027-01-25 class c: enrolledCount 12 members 11 | activeCount 12 active 11 | delta (enrolled, active) = [1,1]
+# C1 class weekly figures before: {"e":[10,10,10],"s":[100,100,100],"at":3,"ns":0}
+# C1 class weekly figures after : {"e":[10,10,10],"s":[100,100,100],"at":3,"ns":0}
+# C1 pilot weekly figures equal before/after: true
+# Subtest: C1 forget: what is left in keys and weeks; no id, no number; counts kept; figures as before
+ok 1 - C1 forget: what is left in keys and weeks; no id, no number; counts kept; figures as before
+  ---
+  duration_ms: 4838.862246
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5115.899969
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

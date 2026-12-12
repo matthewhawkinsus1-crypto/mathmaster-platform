@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { functionsBackendPaths, functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendPaths, functionsBackendSource, topLevelDeclaration, topLevelDeclarationsBetween } from './helpers/functionsBackendSource.mjs';
 import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const require = createRequire(import.meta.url);
@@ -291,12 +291,12 @@ test('permanent student deletion erases the complete Class Points footprint, gat
   // ordinary identity records still exist. If Class Points cleanup fails,
   // retry must not be blocked by the initial "student account not present"
   // guard because roster/directory/alias were already erased.
-  const callableBlock = topLevelDeclaration(functionsSource, 'exports.permanentlyDeleteStudent');
+  // The deletion's steps, from its gate to the callable that runs them (one student or a batch).
+  const callableBlock = topLevelDeclarationsBetween(functionsSource, 'function findStudentForDeletion', 'exports.permanentlyDeleteStudent').map(({ text }) => text).join('\n');
   const classPointsCleanup = callableBlock.indexOf('await deleteStudentClassPointsFootprint(db, studentId, deleted)');
   const rosterDelete = callableBlock.indexOf('await recursiveDeleteDocument(db, rosterRef');
-  const directoryDelete = callableBlock.indexOf(
-    'recursiveDeleteQuery(\n    db,\n    db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId)',
-  );
+  // Whitespace aside (the deletion's steps sit inside the callable's own function).
+  const directoryDelete = callableBlock.search(/recursiveDeleteQuery\(\s*db,\s*db\.collection\(authLib\.DIRECTORY_COLLECTION\)\.where\("studentId", "==", studentId\)/);
   assert.ok(classPointsCleanup >= 0, 'permanent delete must invoke Class Points cleanup');
   assert.ok(rosterDelete > classPointsCleanup, 'Class Points cleanup must finish before the roster identity is erased');
   assert.ok(directoryDelete > classPointsCleanup, 'Class Points cleanup must finish before directory identity is erased');
