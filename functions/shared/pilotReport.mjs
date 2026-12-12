@@ -274,10 +274,14 @@ const median = (values) => {
  *   week         weekKey
  *   classes      [{ classId }]
  *   memberships  [{ studentId, classId }]   (the roster at the week's end; a disabled student is not on it)
+ *
+ * Each class's entry holds its members and active students, and their counts (enrolledCount, activeCount). The
+ * counts are history: when a student is forgotten (functions/lib/pilotSnapshotStore.js forgetStudent) they leave
+ * the lists and the counts stay as they were, so every printed figure stays as it was (decision D4).
  *   students     { [studentId]: { activeWeeks: [weekKey] } }
  *   assignments  [{ assignmentId, classIds, dueWeek, dueAt }]   (published, not archived, due that week)
  */
-export const WEEK_SNAPSHOT_SCHEMA = 1;
+export const WEEK_SNAPSHOT_SCHEMA = 2;
 export const buildWeekSnapshot = ({ week, classes = [], memberships = [], students = {}, assignments = [] } = {}) => {
   if (!WEEK_KEY.test(text(week))) throw new Error('A week snapshot needs its week (a Monday date).');
   const classIds = [...new Set(classes.map((entry) => text(entry.classId)).filter(Boolean))].sort();
@@ -288,7 +292,7 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
       .filter((assignment) => text(assignment.dueWeek) === week && (assignment.classIds || []).map(text).includes(classId))
       .map((assignment) => ({ assignmentId: text(assignment.assignmentId), dueAt: text(assignment.dueAt) || null }))
       .sort((left, right) => (left.assignmentId < right.assignmentId ? -1 : left.assignmentId > right.assignmentId ? 1 : 0));
-    return [classId, { members, active, assignmentsDue }];
+    return [classId, { enrolledCount: members.length, activeCount: active.length, members, active, assignmentsDue }];
   });
   return { schemaVersion: WEEK_SNAPSHOT_SCHEMA, week, classes: Object.fromEntries(entries) };
 };
@@ -336,6 +340,26 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     if (snapshot) return Object.values(snapshot.classes || {}).some((entry) => (entry.active || []).includes(studentId));
     return (students[studentId]?.activeWeeks || []).includes(week);
   };
+  // How many of a week's enrolled and active in some classes are no longer in its lists (forgotten): each class's
+  // stored count less its list. A forgotten student who was in two of the classes counts in each (the stored
+  // counts are per class); that is at most one more per such student, and printed rounded.
+  const forgottenIn = (classIds, week) => {
+    const snapshot = snapshotOf(week);
+    if (!snapshot) return { enrolled: 0, active: 0 };
+    return classIds.reduce((sum, classId) => {
+      const entry = snapshot.classes?.[classId];
+      if (!entry) return sum;
+      const count = (stored, list) => (Number.isInteger(stored) ? Math.max(0, stored - (list || []).length) : 0);
+      return { enrolled: sum.enrolled + count(entry.enrolledCount, entry.members), active: sum.active + count(entry.activeCount, entry.active) };
+    }, { enrolled: 0, active: 0 });
+  };
+  // Who was active among a group's enrolled in a week: the week's snapshot's lists for those classes, or the records.
+  const activeAmong = (classIds, week, set) => {
+    const snapshot = snapshotOf(week);
+    if (!snapshot) return [...set].filter((id) => activeIn(id, week)).length;
+    const active = new Set(classIds.flatMap((classId) => (snapshot.classes?.[classId]?.active || []).map(text)));
+    return [...set].filter((id) => active.has(id)).length;
+  };
   // Who was enrolled in some classes in a week: the week's snapshot, or today's roster and the joiner rule.
   const enrolledSet = (classIds, week) => {
     const snapshot = snapshotOf(week);
@@ -355,9 +379,10 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   // the leavers, who are not behind them).
   const numbersFor = (studentIds, pairs, groupClassIds) => {
     const weekSets = weeks.map((week) => enrolledSet(groupClassIds, week));
+    const forgotten = weeks.map((week) => forgottenIn(groupClassIds, week));
     const roster = studentIds.length;
-    const enrolledByWeek = weekSets.map((set) => set.size);
-    const activeByWeek = weekSets.map((set, index) => [...set].filter((id) => activeIn(id, weeks[index])).length);
+    const enrolledByWeek = weekSets.map((set, index) => set.size + forgotten[index].enrolled);
+    const activeByWeek = weekSets.map((set, index) => activeAmong(groupClassIds, weeks[index], set) + forgotten[index].active);
     // On an earlier week's roster and on no roster of the group now.
     const current = new Set(studentIds);
     const ever = new Set(weekSets.flatMap((set) => [...set]));

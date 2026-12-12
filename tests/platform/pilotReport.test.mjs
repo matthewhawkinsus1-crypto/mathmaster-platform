@@ -446,3 +446,26 @@ test('a past week read from its snapshot does not change when a student leaves, 
   const backdated = buildPilotReport({ pilot: { weeks: WEEKS }, ...after, assignments: [{ assignmentId: 'y', classIds: ['a'], dueWeek: WEEKS[1], dueAt: '2027-01-20T06:00:00.000Z' }], weekSnapshots });
   assert.equal(backdated.class['class-1'].assignmentsCounted, 1, 'x only');
 });
+
+test('a forgotten student leaves a week\'s lists but not its counts: the printed figures are as they were (decision D4)', () => {
+  const made = merge(makeClass('a', 10, { activeFor: (i) => (i < 8 ? WEEKS : []) }));
+  const weekSnapshots = Object.fromEntries(WEEKS.map((week) => [week, snapshotFor(week, made)]));
+  assert.equal(weekSnapshots[WEEKS[0]].classes.a.enrolledCount, 10);
+  assert.equal(weekSnapshots[WEEKS[0]].classes.a.activeCount, 8);
+  const before = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, weekSnapshots });
+  // Three students forgotten (two of them active): out of every list, and off today's roster.
+  const gone = ['a-student-0', 'a-student-1', 'a-student-9'];
+  const forgotten = Object.fromEntries(Object.entries(weekSnapshots).map(([week, snapshot]) => [week, {
+    ...snapshot,
+    classes: { a: { ...snapshot.classes.a, members: snapshot.classes.a.members.filter((id) => !gone.includes(id)), active: snapshot.classes.a.active.filter((id) => !gone.includes(id)) } },
+  }]));
+  const after = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, memberships: made.memberships.filter((m) => !gone.includes(m.studentId)), weekSnapshots: forgotten });
+  // 10 enrolled and 8 active, as stored: still printed (7 on the lists would not be), still 10, and 8 of 10 from
+  // rounded counts (10 of 10) still 100%.
+  assert.deepEqual(after.class['class-1'].enrolledByWeek, [10, 10, 10, 10]);
+  assert.deepEqual(after.class['class-1'].activeShareByWeek, [100, 100, 100, 100]);
+  const weekly = (version) => JSON.stringify([version.enrolledByWeek, version.activeShareByWeek, version.weeksAtOrAboveTarget, version.weeksNotShown]);
+  assert.equal(weekly(after.class['class-1']), weekly(before.class['class-1']));
+  // The figures about today's roster (7 now) follow it: under 10, they print nothing.
+  assert.equal(after.class['class-1'].answersRecorded, HIDDEN_COUNT);
+});

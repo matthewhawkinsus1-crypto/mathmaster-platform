@@ -8,11 +8,18 @@
  *   districts/{district}/pilots/{pilot}/weeks/{weekKey}      one ended week, written once
  *   districts/{district}/pilots/{pilot}/keys/students        the map from a student's id to their number
  *
- * A week's document names no student: each student on it is a number given
- * them for this pilot. The map from ids to numbers is one document beside
- * the weeks, so a student's id can be removed (forgetStudent) without
- * touching any week: every printed figure stays exactly as it was, and the
- * week reads back with that student as an anonymous number.
+ * A week's document names no student: each student on it is a random number
+ * given them for this pilot (not given in id order, which would give the ids
+ * back). The map from ids to numbers is one document beside the weeks. So a
+ * week holds PSEUDONYMOUS membership until the student is forgotten.
+ *
+ * FORGETTING REALLY FORGETS (decision D4): forgetStudent removes the
+ * student's number from every week's lists and their entry from the map, in
+ * one transaction. Each week also stores, per class, how many were enrolled
+ * and active (enrolledCount, activeCount); those counts are history and stay
+ * as they were, so every printed figure (rounded on print) stays as it was.
+ * A student whose record (grades/{id}) is gone or marked for permanent
+ * deletion is not written into a new week.
  *
  * LOADED BY NOTHING, and every write is:
  *   - DRY RUN unless `execute: true` (it answers what it would write);
@@ -24,9 +31,12 @@
  * Nothing here is run against a real project by the lane that wrote it.
  */
 
+const crypto = require("node:crypto");
+
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const NUMBER_LIMIT = 2 ** 31 - 1;
+const STUDENT_DELETION_MARK = "permanentDeletionStartedAt"; // functions/shared/studentDeletionMark.mjs
 const WEEK_KEY = /^\d{4}-\d{2}-\d{2}$/;
-const FORGOTTEN_PREFIX = "forgotten-";
 
 const text = (value) => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
 
@@ -66,36 +76,64 @@ async function requireSwitchOn(district) {
   if (!on) throw new PilotStoreRefusal("failed-precondition", "The pilot report is not turned on for this district. Nothing was written.");
 }
 
+/** A random number for a student, unused in this pilot. */
+const randomNumber = (taken) => {
+  for (;;) {
+    const number = crypto.randomInt(1, NUMBER_LIMIT);
+    if (!taken.has(number)) return number;
+  }
+};
+
 /**
  * A week as stored: every student id replaced by their number in `keyMap`
- * ({ keys: { id: n }, next }), new ids given the next numbers in id order.
- * Pure. Answers the stored week, the map after, and the ids that were new.
+ * ({ keys: { id: n } }); a new id is given a random unused number. Each
+ * class keeps its counts (enrolledCount, activeCount). Pure but for the
+ * random numbers (`numberFor` may be passed). Answers the stored week, the
+ * map after, and the ids that were new.
  */
-function weekForStorage(snapshot, keyMap = {}) {
+function weekForStorage(snapshot, keyMap = {}, numberFor = randomNumber) {
   const keys = { ...(keyMap.keys || {}) };
-  let next = Number.isInteger(keyMap.next) ? keyMap.next : 1;
+  const taken = new Set(Object.values(keys));
   const ids = new Set();
   Object.values(snapshot.classes || {}).forEach((entry) => [...(entry.members || []), ...(entry.active || [])].forEach((id) => ids.add(text(id))));
   const added = [...ids].filter((id) => !Object.hasOwn(keys, id)).sort();
-  added.forEach((id) => { keys[id] = next; next += 1; });
+  added.forEach((id) => { keys[id] = numberFor(taken); taken.add(keys[id]); });
   const numbers = (list) => (list || []).map((id) => keys[text(id)]).sort((left, right) => left - right);
   const classes = Object.fromEntries(Object.keys(snapshot.classes || {}).sort().map((classId) => {
     const entry = snapshot.classes[classId];
-    return [classId, { members: numbers(entry.members), active: numbers(entry.active), assignmentsDue: entry.assignmentsDue || [] }];
+    const members = numbers(entry.members);
+    const active = numbers(entry.active);
+    return [classId, {
+      enrolledCount: Number.isInteger(entry.enrolledCount) ? entry.enrolledCount : members.length,
+      activeCount: Number.isInteger(entry.activeCount) ? entry.activeCount : active.length,
+      members, active, assignmentsDue: entry.assignmentsDue || [],
+    }];
   }));
-  return { stored: { schemaVersion: snapshot.schemaVersion, week: snapshot.week, classes }, keyMap: { keys, next }, added };
+  return { stored: { schemaVersion: snapshot.schemaVersion, week: snapshot.week, classes }, keyMap: { keys }, added };
 }
 
-/** A stored week read back: numbers to ids through the map; a number whose id was removed reads as `forgotten-{n}`. */
+/** A stored week read back: numbers to ids through the map. A number with no id (none, once forgotten) is left out; the counts are as stored. */
 function weekFromStorage(stored, keyMap = {}) {
   const idOf = new Map(Object.entries(keyMap.keys || {}).map(([id, n]) => [n, id]));
-  const ids = (list) => (list || []).map((n) => idOf.get(n) || `${FORGOTTEN_PREFIX}${n}`);
+  const ids = (list) => (list || []).map((n) => idOf.get(n)).filter(Boolean).sort();
   const classes = Object.fromEntries(Object.entries(stored.classes || {}).map(([classId, entry]) => [
     classId,
-    { members: ids(entry.members).sort(), active: ids(entry.active).sort(), assignmentsDue: entry.assignmentsDue || [] },
+    { enrolledCount: entry.enrolledCount, activeCount: entry.activeCount, members: ids(entry.members), active: ids(entry.active), assignmentsDue: entry.assignmentsDue || [] },
   ]));
   return { schemaVersion: stored.schemaVersion, week: stored.week, classes };
 }
+
+/** The snapshot less students whose record is gone or marked for permanent deletion; their counts drop with them. */
+function withoutDeleted(snapshot, live) {
+  const classes = Object.fromEntries(Object.entries(snapshot.classes || {}).map(([classId, entry]) => {
+    const members = (entry.members || []).filter((id) => live.has(text(id)));
+    const active = (entry.active || []).filter((id) => live.has(text(id)));
+    return [classId, { ...entry, enrolledCount: members.length, activeCount: active.length, members, active }];
+  }));
+  return { ...snapshot, classes };
+}
+const idsOf = (snapshot) => [...new Set(Object.values(snapshot.classes || {}).flatMap((entry) => [...(entry.members || []), ...(entry.active || [])].map(text)))].sort();
+const liveIds = (ids, rows) => new Set(ids.filter((_, index) => rows[index].exists && !rows[index].data()?.[STUDENT_DELETION_MARK]));
 
 /** Store one ended week (buildWeekSnapshot's document), once. */
 async function writeWeekSnapshot({ db, district, pilotId, snapshot, execute = false } = {}) {
@@ -104,16 +142,18 @@ async function writeWeekSnapshot({ db, district, pilotId, snapshot, execute = fa
   await requireSwitchOn(district);
   const keysRef = db.doc(`districts/${district}/pilots/${pilotId}/keys/students`);
   const weekRef = db.doc(`districts/${district}/pilots/${pilotId}/weeks/${snapshot.week}`);
+  const ids = idsOf(snapshot);
+  const rowRefs = ids.map((id) => db.doc(`grades/${id}`));
   if (!execute) {
-    const [keysSnapshot, weekSnapshot] = await Promise.all([keysRef.get(), weekRef.get()]);
+    const [keysSnapshot, weekSnapshot, ...rows] = await Promise.all([keysRef.get(), weekRef.get(), ...rowRefs.map((ref) => ref.get())]);
     if (weekSnapshot.exists) throw new PilotStoreRefusal("already-exists", `Week ${snapshot.week} is already stored. Nothing was written.`);
-    const plan = weekForStorage(snapshot, keysSnapshot.exists ? keysSnapshot.data() : {});
+    const plan = weekForStorage(withoutDeleted(snapshot, liveIds(ids, rows)), keysSnapshot.exists ? keysSnapshot.data() : {});
     return { written: false, path, stored: plan.stored, newStudents: plan.added.length };
   }
   return db.runTransaction(async (transaction) => {
-    const [keysSnapshot, weekSnapshot] = await Promise.all([transaction.get(keysRef), transaction.get(weekRef)]);
+    const [keysSnapshot, weekSnapshot, ...rows] = await transaction.getAll(keysRef, weekRef, ...rowRefs);
     if (weekSnapshot.exists) throw new PilotStoreRefusal("already-exists", `Week ${snapshot.week} is already stored. Nothing was written.`);
-    const plan = weekForStorage(snapshot, keysSnapshot.exists ? keysSnapshot.data() : {});
+    const plan = weekForStorage(withoutDeleted(snapshot, liveIds(ids, rows)), keysSnapshot.exists ? keysSnapshot.data() : {});
     transaction.create(weekRef, { ...plan.stored, district, pilotId });
     transaction.set(keysRef, { district, pilotId, ...plan.keyMap });
     return { written: true, path, stored: plan.stored, newStudents: plan.added.length };
@@ -136,22 +176,46 @@ async function readWeekSnapshots({ db, district, pilotId, weeks = [] } = {}) {
 }
 
 /**
- * Remove a student's id from a pilot's map. Every stored week keeps their
- * number, so every figure stays as it was; the weeks read back with the
- * student as `forgotten-{n}`. Which deletion rule calls this is the owner's.
+ * Forget a student: in one transaction, their number leaves every stored
+ * week's lists and their entry leaves the map. The weeks' counts stay as
+ * they were (history), so every printed figure stays as it was. Answers
+ * whether the pilot held them and in how many weeks. Which deletion rule
+ * calls this is the owner's.
  */
 async function forgetStudent({ db, district, pilotId, studentId, execute = false } = {}) {
   const id = text(studentId);
   if (!id) throw new PilotStoreRefusal("invalid-argument", "Which student?");
   keysPath(district, pilotId);
   const keysRef = db.doc(`districts/${district}/pilots/${pilotId}/keys/students`);
-  const keysSnapshot = await keysRef.get();
-  const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
-  if (!Object.hasOwn(keyMap.keys || {}, id)) return { forgotten: false, held: false };
-  if (!execute) return { forgotten: false, held: true };
-  const { [id]: _removed, ...keys } = keyMap.keys;
-  await keysRef.set({ ...keyMap, keys });
-  return { forgotten: true, held: true };
+  const weeksRef = db.collection(`districts/${district}/pilots/${pilotId}/weeks`);
+  const plan = async (read) => {
+    const [keysSnapshot, weeks] = await Promise.all([read(keysRef), read(weeksRef)]);
+    const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
+    if (!Object.hasOwn(keyMap.keys || {}, id)) return { held: false, keyMap, holding: [] };
+    const number = keyMap.keys[id];
+    const holding = weeks.docs.filter((week) => Object.values(week.data().classes || {})
+      .some((entry) => (entry.members || []).includes(number) || (entry.active || []).includes(number)));
+    return { held: true, keyMap, number, holding };
+  };
+  if (!execute) {
+    const { held, holding } = await plan((ref) => ref.get());
+    return { forgotten: false, held, weeks: holding.length };
+  }
+  return db.runTransaction(async (transaction) => {
+    const { held, keyMap, number, holding } = await plan((ref) => transaction.get(ref));
+    if (!held) return { forgotten: false, held: false, weeks: 0 };
+    holding.forEach((week) => {
+      const classes = Object.fromEntries(Object.entries(week.data().classes || {}).map(([classId, entry]) => [classId, {
+        ...entry,
+        members: (entry.members || []).filter((n) => n !== number),
+        active: (entry.active || []).filter((n) => n !== number),
+      }]));
+      transaction.update(week.ref, { classes });
+    });
+    const { [id]: _removed, ...keys } = keyMap.keys;
+    transaction.set(keysRef, { ...keyMap, keys });
+    return { forgotten: true, held: true, weeks: holding.length };
+  });
 }
 
 const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone"]);
@@ -173,7 +237,7 @@ async function writePilotRecord({ db, district, pilotId, record = {}, execute = 
 }
 
 module.exports = {
-  PILOT_RECORD_FIELDS, PilotStoreRefusal, FORGOTTEN_PREFIX,
+  PILOT_RECORD_FIELDS, PilotStoreRefusal,
   pilotPath, weekPath, keysPath, weekForStorage, weekFromStorage,
   writeWeekSnapshot, readWeekSnapshots, forgetStudent, writePilotRecord,
 };

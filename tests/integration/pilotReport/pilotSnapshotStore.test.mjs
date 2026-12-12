@@ -5,8 +5,10 @@
 //   - on: a dry run writes nothing; a week is written once, naming no student (numbers only, the id map beside
 //     it), and a second write of the same week is refused;
 //   - read back, the week gives the same report as the snapshot it was made from;
-//   - a student's id removed from the map: the week reads back with them as an anonymous number, and every
-//     printed figure of the report is exactly as before.
+//   - a student forgotten (decision D4, audit R7 and R8): their number is gone from every week and from the map,
+//     in one transaction; each week's stored counts stay as they were, so every printed figure is as before;
+//   - numbers are random per pilot, not given in id order; a student whose record is gone or marked for deletion
+//     is not written into a new week.
 //
 //   npm run test:pilot-report:emulator
 //
@@ -54,6 +56,16 @@ async function clearDatabase() {
   assert.ok(response.ok);
 }
 
+/** Each made-up student's roster row (grades/{id}): a week is written only for students whose row is there. */
+const writeGradeRows = async (input, overrides = {}) => {
+  const batch = db.batch();
+  Object.keys(input.students).forEach((studentId) => {
+    if (overrides[studentId] === 'missing') return;
+    batch.set(db.doc(`grades/${studentId}`), { studentId, ...(overrides[studentId] || {}) });
+  });
+  await batch.commit();
+};
+
 test('switch off (as shipped): nothing is written, dry run or not', async () => {
   await clearDatabase();
   const snapshot = buildWeekSnapshot({ week: WEEKS[0], ...made(), assignments });
@@ -71,6 +83,7 @@ test('switch on: a week is written once, names no student, reads back to the sam
   const restore = standInDistrictFeaturesForTest({ pilotReport: true });
   try {
     const input = made();
+    await writeGradeRows(input);
     const snapshots = Object.fromEntries(WEEKS.slice(0, 2).map((week) => [week, buildWeekSnapshot({ week, ...input, assignments })]));
 
     // A dry run writes nothing.
@@ -97,23 +110,90 @@ test('switch on: a week is written once, names no student, reads back to the sam
     const fromStore = buildPilotReport({ pilot: { weeks: WEEKS }, ...input, assignments, weekSnapshots: readBack });
     assert.equal(JSON.stringify({ c: fromStore.class, p: fromStore.pilot }), JSON.stringify({ c: fromSnapshots.class, p: fromSnapshots.pilot }));
 
-    // A student forgotten (and gone from the roster, as after a deletion): every printed figure is as it was.
-    const dry = await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03' });
-    assert.deepEqual(dry, { forgotten: false, held: true });
-    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: true, held: true });
+    // A student forgotten (and gone from the roster, as after a deletion): their id is in nothing read back.
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: true, held: true, weeks: 2 });
     const afterForget = await store.readWeekSnapshots({ db, district: DISTRICT, pilotId: PILOT, weeks: WEEKS });
     assert.ok(!JSON.stringify(afterForget).includes('made-up-03'));
-    assert.ok(afterForget[WEEKS[0]].classes['class-x'].members.some((id) => id.startsWith(store.FORGOTTEN_PREFIX)));
-    const withoutThem = { ...input, memberships: input.memberships.filter((m) => m.studentId !== 'made-up-03') };
-    delete withoutThem.students['made-up-03'];
-    const later = buildPilotReport({ pilot: { weeks: WEEKS }, ...withoutThem, assignments, weekSnapshots: afterForget });
-    const pastWeeks = (version) => JSON.stringify([version.enrolledByWeek.slice(0, 2), version.activeShareByWeek.slice(0, 2)]);
-    assert.equal(pastWeeks(later.class['class-1']), pastWeeks(fromSnapshots.class['class-1']), 'weeks 1 and 2 are as they were');
+    assert.equal(afterForget[WEEKS[0]].classes['class-x'].members.length, 29);
+    assert.equal(afterForget[WEEKS[0]].classes['class-x'].enrolledCount, 30, 'the count as it was');
 
     // The pilot's record: only its own fields.
     await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: PILOT, record: { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], studentNames: [] }, execute: true }), /no field studentNames/);
     const record = await store.writePilotRecord({ db, district: DISTRICT, pilotId: PILOT, record: { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], target: 0.8 }, execute: true });
     assert.equal(record.written, true);
+  } finally {
+    restore();
+  }
+});
+
+
+test('forgetting a student really forgets: their number leaves every week and the map at once; the counts stay (audit R7, R8)', async () => {
+  await clearDatabase();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const input = made();
+    await writeGradeRows(input);
+    const snapshots = Object.fromEntries(WEEKS.slice(0, 2).map((week) => [week, buildWeekSnapshot({ week, ...input, assignments })]));
+    for (const week of WEEKS.slice(0, 2)) {
+      // eslint-disable-next-line no-await-in-loop
+      await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, snapshot: snapshots[week], execute: true });
+    }
+    const keys = (await db.doc(store.keysPath(DISTRICT, PILOT)).get()).data().keys;
+    // Numbers are random for the pilot: not 1, 2, 3 ... in id order, which would let the order give the ids back.
+    const inIdOrder = Object.keys(keys).sort().map((id) => keys[id]);
+    assert.notDeepEqual(inIdOrder, [...inIdOrder].sort((a, b) => a - b), 'numbers are not in id order');
+    assert.equal(new Set(Object.values(keys)).size, 30, 'one number each');
+    const number = keys['made-up-03'];
+    const weekDoc = async (week) => (await db.doc(store.weekPath(DISTRICT, PILOT, week)).get()).data();
+    assert.equal((await weekDoc(WEEKS[0])).classes['class-x'].enrolledCount, 30);
+    assert.equal((await weekDoc(WEEKS[0])).classes['class-x'].activeCount, 20);
+    assert.ok((await weekDoc(WEEKS[0])).classes['class-x'].members.includes(number));
+
+    const dry = await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03' });
+    assert.deepEqual(dry, { forgotten: false, held: true, weeks: 2 });
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: true, held: true, weeks: 2 });
+
+    // Nothing under the pilot holds their number or their id any more.
+    for (const week of WEEKS.slice(0, 2)) {
+      // eslint-disable-next-line no-await-in-loop
+      const entry = (await weekDoc(week)).classes['class-x'];
+      assert.ok(!entry.members.includes(number) && !entry.active.includes(number), `week ${week} still holds the number`);
+      assert.equal(entry.enrolledCount, 30, 'the stored count is history: as it was');
+      assert.equal(entry.activeCount, 20);
+    }
+    const after = (await db.doc(store.keysPath(DISTRICT, PILOT)).get()).data();
+    assert.ok(!Object.hasOwn(after.keys, 'made-up-03'));
+    assert.ok(!Object.values(after.keys).includes(number), 'the number is given to nobody');
+
+    // Every printed figure is as it was.
+    const readBack = await store.readWeekSnapshots({ db, district: DISTRICT, pilotId: PILOT, weeks: WEEKS });
+    const withoutThem = { ...input, memberships: input.memberships.filter((m) => m.studentId !== 'made-up-03') };
+    const before = buildPilotReport({ pilot: { weeks: WEEKS }, ...input, assignments, weekSnapshots: snapshots });
+    const later = buildPilotReport({ pilot: { weeks: WEEKS }, ...withoutThem, assignments, weekSnapshots: readBack });
+    const pastWeeks = (version) => JSON.stringify([version.enrolledByWeek.slice(0, 2), version.activeShareByWeek.slice(0, 2)]);
+    assert.equal(pastWeeks(later.class['class-1']), pastWeeks(before.class['class-1']));
+    assert.equal(pastWeeks(later.pilot), pastWeeks(before.pilot));
+    assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, pilotId: PILOT, studentId: 'made-up-03', execute: true }), { forgotten: false, held: false, weeks: 0 });
+  } finally {
+    restore();
+  }
+});
+
+test('a student whose record is gone, or marked for permanent deletion, is not written into a new week (audit R8)', async () => {
+  await clearDatabase();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const input = made();
+    await writeGradeRows(input, { 'made-up-01': 'missing', 'made-up-02': { permanentDeletionStartedAt: new Date() } });
+    const snapshot = buildWeekSnapshot({ week: WEEKS[0], ...input, assignments });
+    const written = await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, snapshot, execute: true });
+    assert.equal(written.newStudents, 28);
+    const keys = (await db.doc(store.keysPath(DISTRICT, PILOT)).get()).data().keys;
+    assert.ok(!Object.hasOwn(keys, 'made-up-01') && !Object.hasOwn(keys, 'made-up-02'));
+    const entry = (await db.doc(store.weekPath(DISTRICT, PILOT, WEEKS[0])).get()).data().classes['class-x'];
+    assert.equal(entry.members.length, 28);
+    assert.equal(entry.enrolledCount, 28);
+    assert.equal(entry.activeCount, 18, 'made-up-01 and -02 were among the 20 active');
   } finally {
     restore();
   }
