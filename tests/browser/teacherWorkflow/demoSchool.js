@@ -28,6 +28,17 @@ export const DEMO_TEACHER = Object.freeze({
 /** The invented school (named in the video script, not drawn by the app). */
 export const DEMO_SCHOOL_NAME = 'Bluebonnet Ridge High School';
 
+/**
+ * Words that would tell a viewer the school was made up for testing, for the
+ * demo's scans (tests/platform/demoSchoolFixture.test.mjs,
+ * demoSchoolJourneys.mjs). "Test" alone is the product's own word on screen
+ * (a Unit Test, the Tests tab, Secure Exams' test window), so only "test"
+ * naming a test person or test data is forbidden; and "example" alone is the
+ * product's too (worked examples), so only the fixture's made-up names and
+ * example domains are.
+ */
+export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\w*|fake\w*|dummy|\w*\.?examples?\.\w+|exampleton|samplewood|mockingworth|testerling|test (student|teacher|data|account|school|class)|synthetic|name unavailable)\b/i;
+
 /** Today's schedule as the teacher reads it: an ordinary school day. */
 export const DEMO_SCHEDULE_LABEL = 'Regular schedule';
 
