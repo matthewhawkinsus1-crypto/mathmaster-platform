@@ -248,7 +248,7 @@ const assertAnonymised = (place, before, after, changes) => {
 };
 
 /** Seeds the student and the classmate, runs the real deletion with `request`, and checks what every deletion must hold. */
-const deleteAndRead = async (request) => {
+const deleteAndRead = async (request, { firstAttemptFailsAtTheAccount = false } = {}) => {
   await clearEmulators();
   const operation = operationPath(SEED);
   const withClassmate = (place, data) => {
@@ -265,6 +265,20 @@ const deleteAndRead = async (request) => {
   const before = await everything();
   assert.equal(Object.keys(SEED).filter((place) => Object.hasOwn(before, place)).length, Object.keys(SEED).length, 'every seeded document is there');
 
+  if (firstAttemptFailsAtTheAccount) {
+    // A first attempt that stops part-way: after the Live Challenge clean-up took the student's invite and their
+    // place in the match results (what names their rooms and player keys), and before the shared records are scrubbed.
+    const deleteUser = auth.deleteUser;
+    auth.deleteUser = async () => { throw new Error('made to fail: the sign-in service did not answer'); };
+    try {
+      await assert.rejects(
+        fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...request })),
+        /made to fail/,
+      );
+    } finally {
+      auth.deleteUser = deleteUser;
+    }
+  }
   logged.length = 0;
   const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...request }));
   assert.equal(result.success, true);
@@ -379,4 +393,11 @@ test('the deletion receipt is random: the same student deleted in two fresh worl
   const target = (after) => Object.entries(after).find(([place, data]) => place.startsWith('adminAuditLog/') && data.action === 'student_permanently_deleted')[1].target;
   assert.equal(target(first.after), `deleted-student:${first.result.receipt}`);
   assert.equal(target(second.after), `deleted-student:${second.result.receipt}`);
+});
+
+test('a deletion that failed part-way and is run again still takes the student out of the class\'s Live Challenge tables', async () => {
+  // deleteAndRead holds every shared record to the same checks as a deletion that ran once: the student's rows in
+  // the public rounds, host rounds and standings are anonymised, and the classmate's are as they were.
+  const { left } = await deleteAndRead({}, { firstAttemptFailsAtTheAccount: true });
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
 });
