@@ -282,8 +282,8 @@ const FIRST_ATTEMPT_FAILURES = Object.freeze({
   },
 });
 
-const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFailsAtTheAccount = false } = {}) => {
-  if (firstAttemptFailsAtTheAccount) firstAttemptFails = FIRST_ATTEMPT_FAILURES.atTheAccount;
+/** Seeds the student and the classmate (and the student's sign-in accounts) in empty emulators; gives everything stored. */
+const seedWorld = async () => {
   await clearEmulators();
   const operation = operationPath(SEED);
   const withClassmate = (place, data) => {
@@ -299,6 +299,12 @@ const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFa
   await auth.createUser({ uid: GOOGLE_UID, email: GOOGLE_EMAIL, displayName: 'Quillon Vantress' });
   const before = await everything();
   assert.equal(Object.keys(SEED).filter((place) => Object.hasOwn(before, place)).length, Object.keys(SEED).length, 'every seeded document is there');
+  return { before, withClassmate, operation };
+};
+
+const deleteAndRead = async (request, { firstAttemptFails = null, firstAttemptFailsAtTheAccount = false } = {}) => {
+  if (firstAttemptFailsAtTheAccount) firstAttemptFails = FIRST_ATTEMPT_FAILURES.atTheAccount;
+  const { before, withClassmate, operation } = await seedWorld();
 
   if (firstAttemptFails) {
     const restore = firstAttemptFails();
@@ -475,3 +481,31 @@ for (const name of deletionStages.PERMANENT_DELETION_STAGES) {
     assertLeft(left, { ...KEPT, ...LEFTOVERS });
   });
 }
+
+test('a dry run writes nothing and says what a deletion would do, collection by collection', async () => {
+  const { before } = await seedWorld();
+  const usersBefore = (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
+  // Root only, as the deletion itself.
+  await assert.rejects(
+    fns.permanentlyDeleteStudent.run({ ...rootRequest({ studentId: STUDENT, dryRun: true }), auth: { uid: 'teacher-1', token: { role: 'teacher', email: 'teacher.a@example.test', email_verified: true } } }),
+    (error) => ['permission-denied', 'unauthenticated'].includes(error.code),
+  );
+  const dry = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, dryRun: true }));
+  assert.deepEqual(await everything(), before, 'not one document written, changed or deleted');
+  assert.deepEqual((await auth.listUsers(1000)).users.map((user) => user.uid).sort(), usersBefore, 'no sign-in account deleted');
+  assert.equal(dry.dryRun, true);
+  assert.equal(dry.signInAccounts, 2, 'the student account and the linked Google account');
+
+  // What a real deletion then does, collection by collection, is what the dry run said it would.
+  const { result, after } = await deleteAndRead({});
+  const touched = { wouldDelete: {}, wouldRewrite: {} };
+  for (const place of Object.keys(before)) {
+    const name = SEED[place]?.collection ?? (place.startsWith('districts/') && place.split('/').length === 2 ? 'districts' : null);
+    if (!name) continue;
+    if (!Object.hasOwn(after, place)) touched.wouldDelete[name] = (touched.wouldDelete[name] || 0) + 1;
+    else if (JSON.stringify(after[place]) !== JSON.stringify(before[place])) touched.wouldRewrite[name] = (touched.wouldRewrite[name] || 0) + 1;
+  }
+  assert.deepEqual(dry.wouldDelete, touched.wouldDelete, 'deleted, by collection, as the dry run said');
+  assert.deepEqual(Object.keys(dry.wouldRewrite).filter((name) => name !== 'adminAuditLog' && name !== 'grades').sort(), Object.keys(touched.wouldRewrite).sort(), 'rewritten in place, by collection, as the dry run said');
+  assert.deepEqual(dry.keptRecords, result.keptRecords, 'kept, as the dry run said');
+});
