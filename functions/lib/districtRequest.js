@@ -304,7 +304,9 @@ const districtOn = (snapshot) => {
 /**
  * A document trigger's handler, run as a request of the record's district:
  * the `district` of the record after the write, else before it; a record
- * with none belongs to the current district (the stamp's own fallback). A
+ * with none belongs to the current district (the stamp's own fallback). With
+ * requestDistrictFromAccount on, a record naming no known active district is
+ * refused (logged; the handler does not run). A
  * created or deleted document's event carries one snapshot, not a change.
  */
 function withRecordDistrict(name, handler) {
@@ -314,7 +316,20 @@ function withRecordDistrict(name, handler) {
     const isChange = data && typeof data === "object" && ("after" in data || "before" in data);
     const found = isChange ? (districtOn(data.after) ?? districtOn(data.before)) : districtOn(data);
     const district = found ?? (await loadProfiles()).resolveDistrictProfile().id;
-    await loadTenancy();
+    const loaded = await loadTenancy();
+    // A browser can write a record's `district` (grades, assignments) until the rules' switch is on. With
+    // the request's district taken from the record, a value that is no known ACTIVE district (unknown,
+    // ended, suspended, or a district's id in other letters) is never acted on as that district: the
+    // trigger is refused and logged. Off (as shipped), every value runs as today.
+    if (found !== undefined && loaded.districtTenancy().requestDistrictFromAccount) {
+      try {
+        loaded.districtProfileOf(found);
+      } catch {
+        const snapshot = isChange ? (data.after?.exists === false ? data.before : data.after) : data;
+        logger.error(`${name}: the record names "${found}", which is not a known active district; the trigger did not run.`, { name, district: found, path: snapshot?.ref?.path ?? null });
+        return undefined;
+      }
+    }
     return runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
   };
 }

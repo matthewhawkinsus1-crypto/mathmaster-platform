@@ -264,3 +264,28 @@ test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the nam
   // And it does not install the guard.
   assert.doesNotMatch(executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/districtRequest.js'), 'utf8')), /installDistrictGuard/);
 });
+
+test('withRecordDistrict, with the request\'s district from the account on: a record naming no known active district is refused, logged, and its trigger does not run', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+  let ran = 0;
+  const trigger = withRecordDistrict('onGrade', async () => { ran += 1; return currentDistrictRequest().district; });
+  const event = (district) => ({ data: { before: snapshot(null), after: { ...snapshot({ [DISTRICT_FIELD]: district }), ref: { path: 'grades/s1' } } } });
+  // Off (as shipped): every value runs, as today.
+  assert.equal(await trigger(event('nowhere-district')), 'nowhere-district');
+  assert.equal(ran, 1);
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  try {
+    for (const district of ['nowhere-district', CURRENT.toUpperCase(), ` ${CURRENT}`]) {
+      // eslint-disable-next-line no-await-in-loop
+      const logged = await loggedErrors(async () => assert.equal(await trigger(event(district)), undefined));
+      assert.deepEqual(logged, [[`onGrade: the record names "${district}", which is not a known active district; the trigger did not run.`, { name: 'onGrade', district, path: 'grades/s1' }]]);
+    }
+    assert.equal(ran, 1, 'none of them ran');
+    // A known district, and none at all, still run.
+    assert.equal(await trigger(event('district-a')), 'district-a');
+    assert.equal(await trigger({ data: { before: snapshot(null), after: snapshot({}) } }), CURRENT);
+    assert.equal(ran, 3);
+  } finally {
+    restore();
+  }
+});

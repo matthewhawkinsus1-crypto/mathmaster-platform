@@ -98,7 +98,7 @@ const documentsUnder = async (collections, into) => {
   return into;
 };
 const everyDocument = () => outsideAnyRequest(async () => documentsUnder(await db.listCollections(), new Map()));
-const named = (value) => (value === A ? 'A' : value === B ? 'B' : value === UNKNOWN ? 'unknown' : value ?? 'none');
+const named = (value) => (value === A ? 'A' : value === B ? 'B' : value === UNKNOWN ? 'unknown' : value === A.toUpperCase() ? 'A in capitals' : value ?? 'none');
 const changedBetween = (was, now) => [...new Set([...was.keys(), ...now.keys()])]
   .filter((where) => JSON.stringify(was.get(where)) !== JSON.stringify(now.get(where))).sort()
   .map((where) => `${!was.has(where) ? 'created' : !now.has(where) ? 'deleted' : 'changed'} ${where.replace(/iso-a/g, '{p}').replace(/\b[0-9a-f]{32,}\b/g, '{id}')} (${named(now.get(where)?.[DISTRICT_FIELD])})`);
@@ -170,7 +170,8 @@ const TRIGGERS = Object.freeze({
   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
 });
-const CASES = Object.freeze({ absent: undefined, unknown: UNKNOWN, otherKnown: B });
+// (ii) twice: a value no district has, and the current district's id in other letters (Firestore's equality is exact).
+const CASES = Object.freeze({ absent: undefined, unknown: UNKNOWN, misCased: A.toUpperCase(), otherKnown: B });
 const MODES = Object.freeze({ shipped: null, requestDistrictOn: { requestDistrictFromAccount: true, stampNewWrites: true } });
 
 const runCase = async (name, value, switches) => {
@@ -220,8 +221,8 @@ test('the seven triggers wrapped by withRecordDistrict are the seven this suite 
 
 test('with the switches as shipped, a record\'s own district changes nothing: every case runs as the current district', () => {
   for (const [name, modes] of Object.entries(RESULTS)) {
-    const { absent, unknown, otherKnown } = modes.shipped;
-    for (const [label, outcome] of Object.entries({ unknown, otherKnown })) {
+    const { absent, unknown, misCased, otherKnown } = modes.shipped;
+    for (const [label, outcome] of Object.entries({ unknown, misCased, otherKnown })) {
       assert.equal(outcome.error, absent.error, `${name}, ${label}: the same answer as a record with none`);
       assert.deepEqual(outcome.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), absent.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), `${name}, ${label}: the same writes`);
     }
@@ -229,21 +230,24 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
 });
 
 /*
- * WHAT EACH TRIGGER DID, AS IT IS (2026-12-12). Per trigger, per mode, per case: the district the request
+ * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
+ * district is refused since step 2: the trigger logs and does not run). Per trigger, per mode, per case: the district the request
  * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
  * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
  * the district each request is decided as. The presence archive writes, and shows the stamp following it.
  */
-const AS_IT_IS = {
+const OUTCOMES = {
   syncGradeToClassroom: {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -251,11 +255,13 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -263,11 +269,13 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -275,11 +283,13 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -287,11 +297,13 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -299,11 +311,13 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: [] },
-      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: [] },
     },
   },
@@ -311,18 +325,20 @@ const AS_IT_IS = {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
       unknown: { ranAs: "unknown", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
       otherKnown: { ranAs: "B", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
     },
     requestDistrictOn: {
       absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
-      unknown: { ranAs: "unknown", error: null, wrote: ["created studentSessionSummaries/{id} (unknown)"] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
       otherKnown: { ranAs: "B", error: null, wrote: ["created studentSessionSummaries/{id} (B)"] },
     },
   },
 };
 
 test('what each trigger does with a record of no district, an unknown one, or another known district, pinned', () => {
-  for (const [name, modes] of Object.entries(AS_IT_IS)) {
+  for (const [name, modes] of Object.entries(OUTCOMES)) {
     for (const [mode, cases] of Object.entries(modes)) {
       for (const [label, expected] of Object.entries(cases)) {
         const { ranAs, error, wrote } = RESULTS[name][mode][label];

@@ -37,7 +37,8 @@ const outcome = (run) => {
   }
 };
 const snapshot = (data) => ({ exists: data !== null, data: () => data });
-// A job's pass runs only for a district the server knows: the made-up one is stood in for the job.
+// A job's pass, or a trigger of a record naming it with the switch on, runs only for a district the server
+// knows: the made-up one is stood in.
 const asKnownElsewhere = async (run) => {
   const restore = standInDistrictProfilesForTest({ 'district-elsewhere': { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
   try {
@@ -129,7 +130,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
 
 test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
   await withSwitches({ requestDistrictFromAccount: true }, async () => {
-    const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
+    const trigger = await asKnownElsewhere(() => withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } }));
     assert.deepEqual(trigger, { district: 'district-elsewhere' });
     const seen = [];
     await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({}));
@@ -194,9 +195,9 @@ test('OFF (piece 2): for every caller, place and stamping state, inside a wrappe
 test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
   const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
   await withSwitches({ stampNewWrites: true, requestDistrictFromAccount: true }, () => withReader(reader, async () => {
-    const fromTrigger = await withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
+    const fromTrigger = await asKnownElsewhere(() => withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
       { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
-    );
+    ));
     assert.deepEqual(fromTrigger, [{ [DISTRICT_FIELD]: 'district-elsewhere' }, { [DISTRICT_FIELD]: 'district-elsewhere' }]);
     const fromJob = [];
     await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({}));
