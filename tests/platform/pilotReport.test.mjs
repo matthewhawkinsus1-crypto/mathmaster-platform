@@ -193,7 +193,7 @@ test('a student in two classes counts in each class and once in the pilot', () =
   assert.equal(report.teacher.b.students.length, 11);
 });
 
-test('a class of 4 shows no student number at all; the pilot around it still does', () => {
+test('a class of 4 shows no student number at all, and the pilot hides what it could be recovered from', () => {
   const made = merge(makeClass('a', 12), makeClass('tiny', 4));
   const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['a', 'tiny'] }], completion: {} });
   const tiny = report.class.tiny;
@@ -203,7 +203,8 @@ test('a class of 4 shows no student number at all; the pilot around it still doe
     [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
   }
   assert.equal(report.class.a.enrolledFirstWeek, 12);
-  assert.equal(report.pilot.enrolledFirstWeek, 16);
+  // The pilot's 16 minus class a's 12 would give the class of 4 back (audit finding 1): the pilot figure is hidden.
+  assert.equal(report.pilot.enrolledFirstWeek, HIDDEN_COUNT);
   // The teacher's own version is not hidden: it is their students.
   assert.equal(report.teacher.tiny.students.length, 4);
 });
@@ -251,4 +252,63 @@ test('nothing under functions/ loads the gatherer or the calculation but the gat
     .filter((file) => /pilotReportGatherer|pilotReport\.mjs/.test(executableSource(fs.readFileSync(file, 'utf8'))))
     .map((file) => path.relative(repoRoot, file).split(path.sep).join('/'));
   assert.deepEqual(loaders, ['functions/lib/pilotReportGatherer.js']);
+});
+
+/*
+ * EVERY PRINTED FIGURE IS SAFE AGAINST SUBTRACTION (audit of ffbc0eb2e, finding 1).
+ *
+ * For each additive figure of the pilot version (students enrolled and active in each week, completion, the grading
+ * counts), the reader can subtract the same figure of every class whose figure is printed. What is left describes the
+ * pilot's students in no such class. That group must be empty or at least SMALL_GROUP: never a hidden class of one.
+ * The groups are worked out here from the input, not from the calculation.
+ */
+const subtractionResiduals = ({ report, made, assignments = [] }) => {
+  const weeks = report.pilot.weeks;
+  const classIds = made.classes.map((entry) => entry.classId);
+  const membersOf = (classId) => made.memberships.filter((m) => m.classId === classId).map((m) => m.studentId);
+  const startOf = (studentId) => {
+    const first = made.students[studentId]?.firstAnswerWeek;
+    return first && first > weeks[0] ? first : weeks[0];
+  };
+  const enrolledIn = (studentId, week) => week >= startOf(studentId);
+  const printed = (value) => value !== HIDDEN_COUNT && value !== HIDDEN_SHARE && value !== null && value !== undefined;
+  const everyone = [...new Set(made.memberships.map((m) => m.studentId))];
+  const residuals = [];
+  const check = (figure, pilotValue, groupOf, classValueOf) => {
+    if (!printed(pilotValue)) return;
+    const covered = new Set(classIds.filter((classId) => printed(classValueOf(classId))).flatMap((classId) => groupOf(membersOf(classId))));
+    const left = groupOf(everyone).filter((studentId) => !covered.has(studentId));
+    residuals.push({ figure, size: left.length });
+  };
+  weeks.forEach((week, index) => {
+    const inWeek = (ids) => ids.filter((id) => enrolledIn(id, week));
+    check(`enrolledByWeek[${index}]`, report.pilot.enrolledByWeek[index], inWeek, (c) => report.class[c].enrolledByWeek[index]);
+    check(`activeShareByWeek[${index}]`, report.pilot.activeShareByWeek[index], inWeek, (c) => report.class[c].activeShareByWeek[index]);
+  });
+  const withWork = (ids) => ids.filter((id) => assignments.some((a) => a.classIds.some((c) => membersOf(c).includes(id))));
+  check('completionShare', report.pilot.completionShare, withWork, (c) => report.class[c].completionShare);
+  for (const field of ['answersGradedAutomatically', 'gradesSentToGradebook', 'gradesChangedByHand']) {
+    check(field, report.pilot[field], (ids) => ids, (c) => report.class[c][field]);
+  }
+  return residuals;
+};
+
+test('every printed figure is safe against subtraction: the pilot minus its printed classes never leaves a group of 1 to 9', () => {
+  const layouts = [
+    [12, 11, 1], // a class of one beside two large ones (the audit's case)
+    [12, 11, 4], // a class of four
+    [12, 4, 3], // two small classes together still under 10
+    [15, 12, 6, 5], // two small classes together 11
+    [9, 30], // a class of nine
+    [3, 3, 3], // a pilot of nine
+    [20, 20], // nothing small
+  ];
+  for (const sizes of layouts) {
+    const made = merge(...sizes.map((size, index) => makeClass(`k${index}`, size)));
+    const assignments = [{ assignmentId: 'x', classIds: made.classes.map((entry) => entry.classId) }];
+    const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments, completion: {} });
+    for (const { figure, size } of subtractionResiduals({ report, made, assignments })) {
+      assert.ok(size === 0 || size >= 10, `classes of ${sizes.join(', ')}: ${figure} printed for the pilot leaves ${size} students when its printed classes are subtracted`);
+    }
+  }
 });

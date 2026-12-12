@@ -348,6 +348,36 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     }));
   });
   const wholeNumbers = numbersFor(everyone, pilotPairs);
+
+  // NO FIGURE OF THE PILOT GIVES BACK A HIDDEN CLASS BY SUBTRACTION (audit of ffbc0eb2e, finding 1). A reader can
+  // subtract from each pilot figure the same figure of every class that prints it; what is left describes the pilot's
+  // students in none of those classes. When that group is 1 to 9 students, the pilot figure is not printed either.
+  const printed = (value) => value !== HIDDEN_COUNT && value !== HIDDEN_SHARE && value !== null && value !== undefined;
+  const leftAfterSubtracting = (groupOf, classValueOf) => {
+    const covered = new Set();
+    classes.forEach((entry) => {
+      const classId = text(entry.classId);
+      if (printed(classValueOf(classVersions[classId]))) groupOf([...membersOf.get(classId)]).forEach((id) => covered.add(id));
+    });
+    return groupOf(everyone).filter((id) => !covered.has(id)).length;
+  };
+  const unsafe = (left) => left > 0 && left < SMALL_GROUP;
+  weeks.forEach((week, index) => {
+    const inWeek = (ids) => ids.filter((id) => enrolledIn(id, week));
+    if (unsafe(leftAfterSubtracting(inWeek, (version) => version.enrolledByWeek[index]))) wholeNumbers.enrolledByWeek[index] = HIDDEN_COUNT;
+    if (unsafe(leftAfterSubtracting(inWeek, (version) => version.activeShareByWeek[index]))) wholeNumbers.activeShareByWeek[index] = HIDDEN_SHARE;
+  });
+  wholeNumbers.enrolledFirstWeek = wholeNumbers.enrolledByWeek[0];
+  wholeNumbers.enrolledLastWeek = wholeNumbers.enrolledByWeek[wholeNumbers.enrolledByWeek.length - 1];
+  if (wholeNumbers.activeShareByWeek.some((share) => !printed(share))) wholeNumbers.weeksAtOrAboveTarget = HIDDEN_COUNT;
+  const withWork = (ids) => ids.filter((id) => pilotPairs.some(([studentId]) => studentId === id));
+  if (unsafe(leftAfterSubtracting(withWork, (version) => version.completionShare))) {
+    wholeNumbers.completionShare = HIDDEN_SHARE;
+    wholeNumbers.completionMedianByAssignment = HIDDEN_SHARE;
+  }
+  GRADING_COUNTS.forEach((field) => {
+    if (unsafe(leftAfterSubtracting((ids) => ids, (version) => version[field]))) wholeNumbers[field] = HIDDEN_COUNT;
+  });
   const teachers = new Set(classes.flatMap((entry) => (entry.teachers || []).map((email) => text(email).toLowerCase()).filter(Boolean)));
   const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
     if (field === 'classesCount') return [field, classById.size];

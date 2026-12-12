@@ -185,7 +185,8 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.deepEqual(Object.keys(report.pilot), [...PILOT_WHOLE_FIELDS]);
   assert.equal(report.pilot.classesCount, 3);
   assert.equal(report.pilot.teachersCount, 2);
-  assert.deepEqual(report.pilot.enrolledByWeek, [27, 27, 28, 28, 28]);
+  // 28 students, but the pilot minus the two Algebra classes would be the group of 4: hidden (audit finding 1).
+  assert.deepEqual(report.pilot.enrolledByWeek, Array(5).fill(HIDDEN_COUNT));
   const outside = JSON.stringify({ class: report.class, pilot: report.pilot });
   for (const forbidden of ['a0', 'moved', 'joiner', 'Made', 'teacher.one', 'Made-up Algebra', 'lesson-1']) {
     assert.ok(!outside.includes(`"${forbidden}`) && !outside.includes(forbidden === 'a0' ? '"a0"' : forbidden), `${forbidden} reached a no-names version`);
