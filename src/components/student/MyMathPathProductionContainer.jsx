@@ -10,6 +10,7 @@ import { describeChallengeTier } from '../../platform/ccmr/assessmentFidelity.js
 import { responseClosesQuestion } from '../../platform/path/pathProgression.js';
 import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
 import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
+import { usePathActiveSeconds } from '../../platform/path/usePathActiveSeconds.js';
 import { describeRetentionCheckOutcome } from '../../platform/retention/retentionCheckPresentation.js';
 import { SESSION_END_STEP, chooseSessionEndNextStep } from '../../platform/path/pathSessionEnd.js';
 import {
@@ -301,6 +302,7 @@ export const MyMathPathProductionContainer = ({
     }
   }, [session, sessionLaunchConfig, fetchNextSanitizedQuestion, startOrResumePathSession, decisionNotice, advancing]);
 
+  const activeClock = usePathActiveSeconds(session?.sessionId || null);
   const handleSubmitAnswer = async (responsePayload, supportUsage = {}, grade = null) => {
     if (!session || !currentQuestion || submitting) return;
     setSubmitting(true);
@@ -309,8 +311,10 @@ export const MyMathPathProductionContainer = ({
     if (pendingSubmissionRef.current?.responseKey !== responseKey) {
       pendingSubmissionRef.current = { responseKey, submissionId: `sub_${generateRuntimeUUID()}` };
     }
+    const activeSeconds = activeClock.peek();
     try {
       const result = await submitStudentResponse({
+        activeSeconds,
         sessionId: session.sessionId,
         questionInstanceId: currentQuestion.questionInstanceId,
         submissionId: pendingSubmissionRef.current.submissionId,
@@ -328,6 +332,7 @@ export const MyMathPathProductionContainer = ({
         ...(grade ? { isCorrect: grade.isCorrect } : {}),
       });
       pendingSubmissionRef.current = null;
+      activeClock.consume(activeSeconds);
       setLastGradingResult(result.grading);
       setLastFeedback(result.feedback || null);
       setLastSupport(result.support || null);

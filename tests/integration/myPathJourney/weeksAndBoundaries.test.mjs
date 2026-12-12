@@ -23,7 +23,7 @@ const growthView = await import('../../../src/platform/mastery/progressPresentat
 const half = { id: 'jw-half', googleUserId: 'g-half' };
 const long = { id: 'jw-long' };
 
-test('late work finished after Monday\'s publish: the teacher\'s panel moves, Classroom and the student\'s history do not', async () => {
+test('late work finished after Monday\'s publish moves no number: the teacher\'s table, Classroom and the student\'s history agree', async () => {
   await h.emptyProject();
   await h.writeAll(h.classWorld([half, long]));
   const goal = (await h.freezeWeek(half.id)).goal;
@@ -45,14 +45,16 @@ test('late work finished after Monday\'s publish: the teacher\'s panel moves, Cl
   await h.db.collection('pathSessions').doc(finish.sessionId).update({ completedAt: mondayTen, updatedAt: mondayTen });
 
   const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: closed });
-  const panel = grade.gradeWeeklyGoal({ goal: teacher.goalsByStudentId[half.id], completions: teacher.byStudentId[half.id], now: Date.now() });
+  // The teacher's table as the browser builds it, with the moment the server gives it for the week.
+  const [panel] = goalLib.buildTeacherWeeklyView([{ studentId: half.id, goal: teacher.goalsByStudentId[half.id], completions: teacher.byStudentId[half.id], gradedAsOf: teacher.gradedAsOfByStudentId[half.id] }], { now: Date.now() });
   const studentHistory = (await h.asStudent(half.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === closed);
   const [work] = h.courseWorkFor(h.COURSE_ID);
-  // FINDING F5: three numbers for one student and week. The teacher's gradebook panel (computed in the browser
-  // from the same completions) counts the late session's quality: 42.67. Classroom holds what was sent at 07:00
-  // (23.34 of 50, 46.67), and the student's history repeats the sent 46.67 while saying 1 late completion.
-  assert.deepEqual({ panel: panel.grade, history: [studentHistory.grade, studentHistory.gradeSource, studentHistory.lateCompletions], classroom: h.classroomGradeOf(work.id, half.googleUserId).assignedGrade },
-    { panel: 42.67, history: [46.67, 'classroom', 1], classroom: 23.34 }, 'FINDING F5 pinned');
+  // RIGHT (F5, fixed; the owner, 2026-12-11): one number for one student and week. The week was graded as of its
+  // publish; the session finished at 10:00 Monday is in no number, and the student is told it came after. It read
+  // 42.67 in the teacher's table (the late session's quality counted there and nowhere else).
+  assert.deepEqual({ panel: panel.grade, history: [studentHistory.grade, studentHistory.gradeSource, studentHistory.lateCompletions, studentHistory.finishedAfterGrading], classroom: h.classroomGradeOf(work.id, half.googleUserId).assignedGrade },
+    { panel: 46.67, history: [46.67, 'classroom', 0, 1], classroom: 23.34 });
+  assert.equal(teacher.gradedAsOfByStudentId[half.id], first.results.find((r) => r.studentId === half.id).gradedAsOf, 'the moment the teacher\'s table uses is the one the publisher recorded');
 });
 
 test('several weeks of practice and a two-week winter break: what "this week vs 4 weeks ago" shows', async () => {
@@ -134,4 +136,69 @@ test('a class whose week starts on Sunday: its students\' weeks are published an
   assert.equal(history.currentWeekKey, grade.weekKeyFor(Date.now(), 0));
   const week = history.weeks.find((w) => w.weekKey === closed);
   assert.deepEqual([week.hasGoal, week.completed, week.grade, week.gradeSource], [true, 3, 100, 'classroom']);
+});
+
+test('active time on My Path, with its switch on: counted per session and per week, bounded by the wall clock (F7)', async () => {
+  await h.emptyProject();
+  const active = { id: 'jw-active' };
+  await h.writeAll(h.classWorld([active]));
+  const putBack = h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: true });
+  try {
+    const goal = (await h.freezeWeek(active.id)).goal;
+    const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
+    // A session started ten minutes ago: the first answer claims 30 seconds, kept; the next answers come within the
+    // same instant, so the wall clock allows them nothing more.
+    const honest = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[0].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 30, beforeAnswers: startedAgo(10 * 60000) });
+    assert.equal(honest.session.activeSeconds, 30);
+    assert.ok(Number.isFinite(honest.session.activeCountedAt));
+    // A forged claim on a session started two hours ago: the first answer is held to fifteen minutes.
+    const forged = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[1].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 999999, beforeAnswers: startedAgo(2 * 3600000) });
+    assert.equal(forged.session.activeSeconds, 900);
+    // Per session in the weekly lists, and per week in the history.
+    const mine = await h.asStudent(active.id, 'getMyWeeklyPathCompletions', { weekKey: goal.weekKey });
+    assert.deepEqual(mine.completions.map((c) => c.activeSeconds).sort((a, b) => a - b), [30, 900]);
+    const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: goal.weekKey });
+    assert.deepEqual(teacher.byStudentId[active.id].map((c) => c.activeSeconds).sort((a, b) => a - b), [30, 900]);
+    const week = (await h.asStudent(active.id, 'getMyWeeklyPathHistory', {})).weeks.find((w) => w.weekKey === goal.weekKey);
+    assert.equal(week.activeSeconds, 930);
+    // A repeated submission adds nothing: the same answer sent twice.
+    const again = await h.asStudent(active.id, 'submitPathResponse', { sessionId: honest.sessionId, questionInstanceId: 'any', submissionId: honest.results[0].submitted.submissionId, responsePayload: { responses: {} }, activeSeconds: 500 });
+    assert.equal(again.refused ?? null, null);
+    assert.equal((await h.db.collection('pathSessions').doc(honest.sessionId).get()).data().activeSeconds, 30);
+  } finally {
+    putBack();
+  }
+});
+
+test('a forging browser cannot add active time it did not have (F7; the lead, 2026-12-11)', async () => {
+  await h.emptyProject();
+  const forger = { id: 'jw-forger' };
+  await h.writeAll(h.classWorld([forger]));
+  const putBack = h.pathActiveTime.standInPathActiveTimeSwitchesForTest({ record: true });
+  try {
+    const goal = (await h.freezeWeek(forger.id)).goal;
+    const slot = (i) => ({ weekKey: goal.weekKey, weeklySlotKey: goal.sessions[i].weeklySlotKey });
+    const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
+    const seconds = async (sessionId) => (await h.db.collection('pathSessions').doc(sessionId).get()).data().activeSeconds;
+    // Claims ten hours on a session started an hour ago: held to fifteen minutes, then nothing more for the instant after.
+    const tenHours = await h.workSession(forger.id, { ...slot(0), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(3600000) });
+    assert.equal(tenHours.session.activeSeconds, 900);
+    // Claims ten hours on a session started forty seconds ago: held to the real forty seconds (or a second more).
+    const recent = await h.workSession(forger.id, { ...slot(1), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(40000) });
+    assert.ok(recent.session.activeSeconds >= 40 && recent.session.activeSeconds <= 41, String(recent.session.activeSeconds));
+    // Claims a negative number: nothing.
+    const negative = await h.workSession(forger.id, { ...slot(2), answers: Array(8).fill(true), activeSecondsPerAnswer: -500, beforeAnswers: startedAgo(600000) });
+    assert.equal(negative.session.activeSeconds, 0);
+    // Repeats an accepted submission with a new claim: nothing added.
+    const repeat = await h.asStudent(forger.id, 'submitPathResponse', { sessionId: tenHours.sessionId, questionInstanceId: 'any', submissionId: tenHours.results[0].submitted.submissionId, responsePayload: { responses: {} }, activeSeconds: 36000 });
+    assert.equal(repeat.refused ?? null, null);
+    assert.equal(await seconds(tenHours.sessionId), 900);
+    // Claims after the session completed: refused (no open question), nothing added.
+    await h.db.collection('pathSessions').doc(tenHours.sessionId).update({ activeCountedAt: Date.now() - 3600000 });
+    const after = await h.asStudent(forger.id, 'submitPathResponse', { sessionId: tenHours.sessionId, questionInstanceId: 'any', submissionId: 'forged-after-completion', responsePayload: { responses: {} }, activeSeconds: 36000 });
+    assert.equal(after.refused, 'failed-precondition');
+    assert.equal(await seconds(tenHours.sessionId), 900);
+  } finally {
+    putBack();
+  }
 });

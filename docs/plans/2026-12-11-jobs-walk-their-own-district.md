@@ -5,7 +5,7 @@
 **Decided:**
 1. A `where` on district under the switch, with no in-memory skips. The push-queue drain lease and the abandoned-exam sweep cursor go per district under the switch, the current district keeping today's ids. `prunePlatformHealth` runs once.
 2. Records without a district are handled by order, not by a skip. The switch may go on only after the backfill shows zero unstamped records in the walked collections; this is a readiness line.
-3. One switch, `scopeJobWalks`, off, and byte-identical when off. The readiness rule "`stampNewWrites` with two or more active districts requires `scopeJobWalks`" goes in the readiness report and in the switch's own test.
+3. One switch, `scopeJobWalks`, off, and byte-identical when off. The readiness rule "`stampNewWrites` with two or more active districts requires `scopeJobWalks`" goes in the readiness report and in the switch's own test. The audit of 2026-12-12 added the converse: `scopeJobWalks` requires both `stampNewWrites` (off, new records have no district and no scoped pass finds them) and `requestDistrictFromAccount` (off, every pass's writes are stamped as the current district's). Readiness names whichever is missing, and `jobWalkDistrict` refuses a pass whose request district is not its own.
 4. The discipline form change is made as written, by the connectors lane.
 5. An empty district list is a logged error and a failed run.
 6. Both guard changes (decision 6 below).

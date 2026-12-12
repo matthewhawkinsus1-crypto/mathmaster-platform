@@ -90,6 +90,8 @@ async function loadWeeklyPathHistory(db, {
       at: Number(entry.at) || null,
       // Set when a later sync saw the teacher change this grade in Classroom.
       ...(Number.isFinite(Number(entry.teacherChangedAt)) ? { teacherChangedAt: Number(entry.teacherChangedAt) } : {}),
+      // The moment the publisher graded it at (F5).
+      ...(Number.isFinite(Number(entry.gradedAsOf)) ? { gradedAsOf: Number(entry.gradedAsOf) } : {}),
     };
   });
 

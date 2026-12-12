@@ -11,6 +11,7 @@ const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
@@ -1234,9 +1235,12 @@ async function autoFinalizeSecureSessionSafely(db, ref, options, outcomes) {
   }
 }
 
-async function finalizeAbandonedSecureExamBatch(db, now = Date.now()) {
+async function finalizeAbandonedSecureExamBatch(db, now = Date.now(), walkDistrict = null) {
   const outcomes = {};
-  const due = await db.collection("examSessions")
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's sessions only, and its own sweep
+  // cursor (the jobs design, decision 1); the current district keeps today's cursor.
+  const sessionsOf = () => (walkDistrict ? db.collection("examSessions").where("district", "==", walkDistrict) : db.collection("examSessions"));
+  const due = await sessionsOf()
     .where("autoFinalizeAt", "<=", now)
     .orderBy("autoFinalizeAt")
     .limit(secureExamAutoFinalize.MAIN_BATCH_LIMIT)
@@ -1247,13 +1251,16 @@ async function finalizeAbandonedSecureExamBatch(db, now = Date.now()) {
   }
 
   // Sessions started before the hint existed: one page per run, derived.
-  const sweepRef = db.collection("platformMigrations").doc(secureExamAutoFinalize.SWEEP_DOC_ID);
+  const sweepId = !walkDistrict || walkDistrict === (await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id
+    ? secureExamAutoFinalize.SWEEP_DOC_ID
+    : `${secureExamAutoFinalize.SWEEP_DOC_ID}-${walkDistrict}`;
+  const sweepRef = db.collection("platformMigrations").doc(sweepId);
   const sweepSnapshot = await sweepRef.get();
   const state = secureExamAutoFinalize.sweepStateOf(sweepSnapshot.exists ? sweepSnapshot.data() : null, now);
   let legacy = 0;
   const districtStamp = await districtStampFor();
   if (state) {
-    let page = db.collection("examSessions")
+    let page = sessionsOf()
       .where("status", "in", secureExamAutoFinalize.SWEEP_STATES)
       .orderBy(FieldPath.documentId())
       .limit(secureExamAutoFinalize.SWEEP_PAGE_LIMIT);
@@ -1284,7 +1291,7 @@ exports.finalizeAbandonedSecureExams = onSchedule({
   // public invoker exists for client callables only.
   invoker: "private",
 }, withEachDistrict("finalizeAbandonedSecureExams", undefined, async () => {
-  await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now());
+  await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now(), await jobWalkDistrict());
 }));
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */

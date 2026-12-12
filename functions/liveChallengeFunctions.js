@@ -3255,7 +3255,7 @@ const liveChallengeSweepSwitchRef = (db, serverSweep) => db
   .collection(serverSweep.SWEEP_SETTINGS_COLLECTION)
   .doc(serverSweep.SWEEP_SETTINGS_FLAG);
 
-async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now() }) {
+async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now(), walkDistrict = null }) {
   const { serverSweep } = await liveChallengeEngine();
   // The switch, read on every run: off, the run does nothing (and says so).
   const switchSnapshot = await liveChallengeSweepSwitchRef(db, serverSweep).get();
@@ -3266,10 +3266,12 @@ async function sweepOverdueLiveChallengeRooms(db, { dueByMs, nowMs = Date.now() 
   }
   // One single-field range: no composite index, and an idle minute is one read.
   // Only the two fields the sweep reads: never a room's questions or solutions.
-  const due = await db.collection(LIVE_CHALLENGE_PRIVATE)
+  // `walkDistrict`: with scopeJobWalks on, the pass's own district's games only, the district named in
+  // what is read (the jobs design, decisions 1 and 6).
+  const due = await (walkDistrict ? db.collection(LIVE_CHALLENGE_PRIVATE).where("district", "==", walkDistrict) : db.collection(LIVE_CHALLENGE_PRIVATE))
     .where("serverSweepDueAt", "<=", new Date(Math.min(dueByMs, nowMs)))
     .orderBy("serverSweepDueAt")
-    .select("serverSweepDueAt", "hostHeardAt")
+    .select(...["serverSweepDueAt", "hostHeardAt"], ...(walkDistrict ? ["district"] : []))
     .limit(serverSweep.SERVER_SWEEP_LIMIT)
     .get();
   const outcomes = {};
@@ -3300,6 +3302,7 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   const result = await sweepOverdueLiveChallengeRooms(getFirestore(), {
     dueByMs: Number.isFinite(scheduledMs) ? scheduledMs : nowMs,
     nowMs,
+    walkDistrict: await jobWalkDistrict(),
   });
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;

@@ -67,6 +67,8 @@ async function syncWeeklyPathClassWeek({
   patchGrade,
   returnSubmission,
   gradeWeeklyGoal,
+  // (previous publish of this student or null) => the moment the week is graded at (weeklyGradeMoment), or null.
+  gradeMoment = null,
   logger = null,
 } = {}) {
   // One post describes the whole class, so it names the count the teacher set
@@ -123,13 +125,18 @@ async function syncWeeklyPathClassWeek({
       continue;
     }
 
+    const previous = publishedByStudentId[studentId] || null;
+    // Graded as of one moment (F5): this student's first publish, else the Monday job's scheduled time, so a re-run
+    // grades exactly what was sent and late work after that moment moves no number anywhere.
+    const moment = typeof gradeMoment === "function" ? gradeMoment(previous) : null;
     const graded = gradeWeeklyGoal({
       goal,
       completions: completionsByStudentId[studentId] || [],
       now,
+      ...(moment !== null && moment !== undefined ? { moment } : {}),
     });
     const score = graded?.grade;
-    const previous = publishedByStudentId[studentId] || null;
+    const gradedAsOf = Number.isFinite(Number(graded?.gradedAsOf)) ? Number(graded.gradedAsOf) : null;
 
     // A submission read before every write, so a teacher's own edit is seen as
     // an edit rather than as our own last value.
@@ -177,7 +184,7 @@ async function syncWeeklyPathClassWeek({
     try {
       await patchGrade({ courseId, courseWorkId, submissionId: submission.id, grade: points });
       await returnSubmission({ courseId, courseWorkId, submissionId: submission.id });
-      results.push({ studentId, published: true, score, points, courseWorkId });
+      results.push({ studentId, published: true, score, points, courseWorkId, gradedAsOf });
     } catch (error) {
       // One broken link must not cost the rest of the class their grade.
       logger?.error?.("Weekly Path grade write failed for one student", {
