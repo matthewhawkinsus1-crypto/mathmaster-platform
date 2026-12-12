@@ -16,8 +16,10 @@
  * { prints: false } and no count (audit, fourth pass, F4).
  *
  * The ONE place a student's id lives is the rolling record, replaced each
- * week with each class's students and the week each has been in it since. It
- * is used to count who joined and who left, and for the teacher's version.
+ * week with each class's students and the week each has been in it since, and
+ * the students on a roster now who have been in the pilot's figures
+ * (everIncluded). It is used to count who joined and who left, and for the
+ * teacher's version.
  * forgetStudent removes the student's id from it and from nothing else, as
  * nothing else holds it.
  *
@@ -172,12 +174,13 @@ async function forgetInPilot({ db, district, pilotId, id, execute }) {
   const plan = (snapshot) => {
     const record = snapshot.exists ? snapshot.data() : {};
     const classes = record.classes || {};
-    const held = Object.values(classes).some((members) => Object.hasOwn(members || {}, id));
+    const everIncluded = Array.isArray(record.everIncluded) ? record.everIncluded : [];
+    const held = Object.values(classes).some((members) => Object.hasOwn(members || {}, id)) || everIncluded.includes(id);
     const without = Object.fromEntries(Object.entries(classes).map(([classId, members]) => {
       const { [id]: _removed, ...rest } = members || {};
       return [classId, rest];
     }));
-    return { held, record: { ...record, classes: without } };
+    return { held, record: { ...record, classes: without, ...(record.everIncluded ? { everIncluded: everIncluded.filter((entry) => entry !== id) } : {}) } };
   };
   if (!execute) return { forgotten: false, held: plan(await membersRef.get()).held };
   return db.runTransaction(async (transaction) => {

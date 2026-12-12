@@ -175,12 +175,20 @@ const oracle = (world, weeks) => {
   })))]));
   const includedAt = (index) => classIds.filter((classId) => prints.get(classId)[index]);
   const unionOf = (index, classes) => new Set(classes.flatMap((classId) => [...rosters[index].get(classId)]));
+  // Ever in the pilot's figures, as of each week: in a printed class that week or any week before it since they last came
+  // onto a roster of the pilot (a student on no roster starts again).
+  const everIn = [];
+  weeks.forEach((week, index) => {
+    const earlier = index ? everIn[index - 1] : new Set();
+    const onAny = unionOf(index, classIds);
+    everIn.push(new Set([...earlier, ...unionOf(index, includedAt(index))].filter((id) => onAny.has(id))));
+  });
   const pilotFigures = figuresOf(world, weeks, weeks.map((week, index) => {
     const ids = unionOf(index, includedAt(index));
     return {
       ids,
-      previous: index ? unionOf(index - 1, includedAt(index - 1)) : new Set(),
-      // A pilot leaver is on no roster of the pilot (audit, fourth pass, F1).
+      // A pilot leaver was ever in the pilot's figures and is on no roster of it now (audit, fourth and fifth passes, F1).
+      previous: index ? everIn[index - 1] : new Set(),
       stillIn: unionOf(index, classIds),
       prints: ids.size >= TEN,
       due: dueIn(week, ids, includedAt(index)),

@@ -401,7 +401,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   'districts/pilots/members': {
-    holds: 'Who is in each pilot class now, and the week each student has been in it since: replaced each week, and used to count who joined and who left and for the teacher\'s version. The only pilot record that holds a student\'s id. Written by the server only; none has been written.',
+    holds: 'Who is in each pilot class now, the week each student has been in it since, and which of them have been in the pilot\'s figures: replaced each week, and used to count who joined and who left and for the teacher\'s version. The only pilot record that holds a student\'s id. Written by the server only; none has been written.',
     keyedBy: 'fixed name (current)',
     studentData: ['ids'],
     other: '',

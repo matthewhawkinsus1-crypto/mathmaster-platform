@@ -335,11 +335,17 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
   const inPilotSet = new Set(inPilot);
   const leftOut = sortedUnique(classIds.filter((classId) => !included.includes(classId)).flatMap((classId) => [...membersOf.get(classId)]))
     .filter((id) => !inPilotSet.has(id));
+  // A pilot leaver is a student EVER in the pilot's figures (in a class that printed, any week since they last came
+  // onto a roster of the pilot) who is now on no roster of it (audit, fifth pass, F1; the lead's decision). So a student
+  // who moves into a small class and then leaves the district is counted, once, the week they leave. A student only
+  // ever in small classes was never in the pilot's figures and is not. The rolling record carries who has been in.
+  const onAnyRoster = new Set(classIds.flatMap((classId) => [...membersOf.get(classId)]));
+  const everIn = new Set(previous ? (previous.everIncluded || [...before]).map(text) : []);
   const snapshot = {
     schemaVersion: WEEK_SNAPSHOT_SCHEMA,
     week,
     classes: classCounts,
-    pilot: { ...countsOf(inPilot, before, pilotDue, new Set(classIds.flatMap((classId) => [...membersOf.get(classId)]))), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
+    pilot: { ...countsOf(inPilot, everIn, pilotDue, onAnyRoster), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
   };
   // The rolling record: each class's students now, with the week each has been in it since.
   const members = {
@@ -347,6 +353,7 @@ export const buildWeekSnapshot = ({ week, classes = [], memberships = [], studen
     included,
     printed: sortedUnique([...printedBefore, ...included]),
     stopped: sortedUnique([...stopped, ...classIds.filter((classId) => printedBefore.has(classId) && !classCounts[classId].prints)]),
+    everIncluded: sortedUnique([...everIn, ...inPilot]).filter((id) => onAnyRoster.has(id)),
     classes: Object.fromEntries(classIds.map((classId) => {
       const earlier = previous?.classes?.[classId] || {};
       return [classId, Object.fromEntries([...membersOf.get(classId)].sort(byId).map((id) => [id, text(earlier[id]) || week]))];

@@ -742,3 +742,32 @@ test('a week or group not shown says "not shown" in every field, shares too: a s
   const all = reportOf(merge(makeClass('class-1', 12)));
   assert.equal(all.class['class-1'].completionShare, null);
 });
+
+test('a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)', () => {
+  // The audit's case: a class of 12 and a class of 4; one student moves from the 12 to the 4, then leaves the district.
+  const large = makeClass('class-big', 12);
+  const small = makeClass('class-small', 4);
+  const { classes, students, memberships } = merge(large, small);
+  const mover = 'class-big-student-0';
+  const rosterIn = [
+    memberships,
+    memberships.map((m) => (m.studentId === mover ? { ...m, classId: 'class-small' } : m)),
+    memberships.filter((m) => m.studentId !== mover),
+    memberships.filter((m) => m.studentId !== mover),
+  ];
+  const run = (rosters) => buildWeekSnapshots(WEEKS, (week) => ({
+    classes,
+    memberships: rosters[WEEKS.indexOf(week)],
+    students: Object.fromEntries(Object.keys(students).map((id) => [id, { activeWeeks: WEEKS, grading: {} }])),
+  }));
+  const { snapshots, members } = run(rosterIn);
+  assert.deepEqual(WEEKS.map((week) => snapshots[week].pilot.left), [0, 0, 1, 0], 'counted once, the week they left every roster');
+  assert.ok(!JSON.stringify(members).includes(mover), 'the rolling record holds no one who left');
+  // A student only ever in the small class who leaves was never in the pilot's figures: not a pilot leaver.
+  const smallOnly = 'class-small-student-1';
+  const { snapshots: other } = run(WEEKS.map((week, index) => (index < 2 ? memberships : memberships.filter((m) => m.studentId !== smallOnly))));
+  assert.deepEqual(WEEKS.map((week) => other[week].pilot.left), [0, 0, 0, 0]);
+  // Coming back after moving away and back again is not joining the pilot anew.
+  const { snapshots: back } = run([memberships, rosterIn[1], memberships, memberships]);
+  assert.deepEqual(WEEKS.map((week) => back[week].pilot.joined), [12, 0, 0, 0]);
+});
