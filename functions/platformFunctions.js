@@ -6,8 +6,9 @@
 
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { districtStampFor } = require("./lib/districtStamp");
+const { stampCreatedRecord } = require("./lib/creationStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -197,3 +198,27 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));
+
+// THE SERVER DECIDES THE DISTRICT OF WHAT A STUDENT'S BROWSER CREATES (the
+// owner's yes of 2026-12-12; the design is in functions/lib/creationStamp.js).
+// Four collections a scheduled job walks are created by the browser with no
+// `district`. Each new record is stamped from what the student cannot write:
+// their roster row's class, and that class's district. A district the browser
+// wrote is never trusted: a different one is overwritten and logged.
+//
+// While requestDistrictFromAccount or stampNewWrites is off (as shipped), each
+// returns at once: nothing is read and nothing is written.
+//
+// NOT under the record-district wrapper, on purpose. It refuses a record that
+// names no known active district, and correcting such a record is this
+// trigger's work. The stamp reads its district from the anchor, never from the
+// record.
+const stampCreated = (collection, idParam) => async (event) => {
+  const result = await stampCreatedRecord({ db: getFirestore(), collection, id: event.params[idParam] });
+  if (result.outcome === "stamped" || result.outcome === "corrected") logger.info(`${collection}: stamped from its student's class`, { outcome: result.outcome, district: result.district });
+  return result.outcome;
+};
+exports.stampCreatedResponseCheckpoint = onDocumentCreated("studentResponseCheckpoints/{checkpointId}", stampCreated("studentResponseCheckpoints", "checkpointId"));
+exports.stampCreatedPresence = onDocumentCreated("presence/{studentId}", stampCreated("presence", "studentId"));
+exports.stampCreatedAskTeacherQuestion = onDocumentCreated("askTeacherQuestions/{questionId}", stampCreated("askTeacherQuestions", "questionId"));
+exports.stampCreatedSpotlightFrame = onDocumentCreated("liveSpotlightFrames/{requestId}", stampCreated("liveSpotlightFrames", "requestId"));
