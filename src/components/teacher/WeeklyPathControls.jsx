@@ -101,6 +101,8 @@ export default function WeeklyPathControls({
         // teacher sees "not started" rather than a student who has vanished.
         || { goalSessions: config.sessions, profile: learningProfilesByStudentId[student.id] || null },
       completions: completionsByStudentId[student.id] || [],
+      // F2 (decision 65): joined the class this week, so not graded for it.
+      joinedThisWeek: goalsByStudentId[student.id]?.joinedThisWeek === true,
     })),
     { now },
   ), [studentsInClass, goalsByStudentId, completionsByStudentId, learningProfilesByStudentId, config.sessions, now]);

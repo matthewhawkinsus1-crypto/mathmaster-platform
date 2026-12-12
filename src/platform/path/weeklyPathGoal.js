@@ -484,4 +484,23 @@ export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {}) 
   })
 );
 
+/**
+ * Each student's goal for the week as the server grades it (decision 65): the
+ * frozen goal; for a student who has not opened My Path, the class's goal for
+ * the week as it opened (F1: graded on it with nothing done), never the live
+ * setting; and `joinedThisWeek` on a student who joined the class this week
+ * (F2: not graded for it).
+ */
+export const teacherWeekGoals = (data = {}) => {
+  const frozen = data?.goalsByStudentId || {};
+  const joined = data?.joinedThisWeekByStudentId || {};
+  const classWeekGoal = data?.classWeekGoal || null;
+  const goals = { ...frozen };
+  Object.keys(data?.byStudentId || {}).forEach((studentId) => {
+    if (!goals[studentId] && classWeekGoal) goals[studentId] = classWeekGoal;
+    if (joined[studentId] === true) goals[studentId] = { ...(goals[studentId] || {}), joinedThisWeek: true };
+  });
+  return goals;
+};
+
 export default buildWeeklyGoal;

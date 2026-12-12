@@ -135,3 +135,27 @@ test('a week\'s due time on the server is the instant the student\'s own screen 
     }
   }
 });
+
+// F2: joined during the week.
+const { joinedDuringWeek, epochMsOf } = await import('../../functions/shared/weeklyPathClassGoal.mjs');
+
+test('joined during the week: after the week opened in Chicago; before it, or no record of joining, is graded', () => {
+  // The week of Monday 30 November opens at 2026-11-30T06:00Z (midnight in Chicago).
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 11, 2, 15), weekKey: '2026-11-30' }), true, 'Wednesday');
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 10, 30, 6, 0, 1), weekKey: '2026-11-30' }), true, 'a second after it opened');
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 10, 30, 5, 59), weekKey: '2026-11-30' }), false, 'Sunday night before, in Chicago (already Monday in UTC)');
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 10, 20), weekKey: '2026-11-30' }), false, 'an earlier week');
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: null, weekKey: '2026-11-30' }), false, 'every row before the field existed');
+  // A week after the join is graded.
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 11, 2, 15), weekKey: '2026-12-07' }), false);
+  // A Sunday-start week opens at Sunday midnight.
+  assert.equal(joinedDuringWeek({ classJoinedAtMs: Date.UTC(2026, 10, 29, 12), weekKey: '2026-11-29' }), true);
+});
+
+test('the server\'s time of a join reads as ms from a Timestamp, a Date or a number', () => {
+  assert.equal(epochMsOf({ toMillis: () => 42 }), 42);
+  assert.equal(epochMsOf(new Date(7)), 7);
+  assert.equal(epochMsOf(9), 9);
+  assert.equal(epochMsOf(null), null);
+  assert.equal(epochMsOf('soon'), null);
+});

@@ -59,7 +59,11 @@ export const weeklyPathHistoryWindow = (weekKeys = []) => {
   };
 };
 
-const hasWeeklyGoal = (goal) => Boolean(goal && Array.isArray(goal.sessions) && goal.sessions.length);
+// A frozen goal with its sessions, or the class's goal a student who never opened My Path was graded on (F1:
+// weeklyPathClassGoal.mjs classWeekGoal, no sessions, its count in goalSessions).
+const hasWeeklyGoal = (goal) => Boolean(goal && (
+  (Array.isArray(goal.sessions) && goal.sessions.length) || (goal.fromClassGoal === true && Number(goal.goalSessions) > 0)
+));
 
 /**
  * One week as the student's history shows it.
@@ -194,8 +198,11 @@ export const buildWeeklyPathHistory = ({
   publishedByWeekKey = {},
   // The day the class's week starts (0 = Sunday); its weeks are keyed by that day.
   weekStartsOn = 1,
+  // F2 (decision 65): the weeks the student joined their class in (weeklyPathClassGoal.mjs joinedDuringWeek).
+  joinedWeekKeys = [],
 } = {}) => {
   const currentWeekKey = weekKeyFor(now, weekStartsOn);
+  const joined = new Set(Array.isArray(joinedWeekKeys) ? joinedWeekKeys : []);
   const requested = Array.isArray(weekKeys) && weekKeys.length ? weekKeys : recentWeeklyPathWeekKeys(now, undefined, weekStartsOn);
   const keys = [...new Set(requested.filter(isWeekKey))]
     .filter((key) => key <= currentWeekKey)
@@ -205,18 +212,24 @@ export const buildWeeklyPathHistory = ({
     const completions = hasWeeklyGoal(goal)
       ? collectWeeklyPathSessions({ sessions, weekKey, displayTeks }).completions
       : [];
-    return summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null, weekStartsOn });
+    const week = summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null, weekStartsOn });
+    // F2: joined the class during this week, so it is not graded: no number, neither a hit nor a miss.
+    return joined.has(weekKey)
+      ? { ...week, joinedThisWeek: true, hit: false, grade: null, score: null, gradeSource: null, publishedAt: null, passing: null }
+      : week;
   });
+  // A week the student joined their class in is judged neither way: not in the streak, not in the counts.
+  const judged = weeks.filter((week) => !week.joinedThisWeek);
   return {
     currentWeekKey,
     weeks,
-    streak: weeklyPathStreak(weeks),
+    streak: weeklyPathStreak(judged),
     weeksHit: weeks.filter((week) => week.hit).length,
     weeksWithGoal: weeks.filter((week) => week.hasGoal).length,
     // The weeks "N of M recent weeks hit" can judge: every closed week that
     // had a goal, and an open one only once it is hit. The week in progress
     // is not a miss, here as in the streak.
-    weeksCounted: weeks.filter((week) => week.hasGoal && (week.closed || week.hit)).length,
+    weeksCounted: judged.filter((week) => week.hasGoal && (week.closed || week.hit)).length,
     // A partial read of the student's sessions would grade a week too low; the
     // screen has to be able to say so rather than present it as fact.
     truncated: Boolean(truncated),

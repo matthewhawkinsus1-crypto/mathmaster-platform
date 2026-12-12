@@ -351,6 +351,14 @@ const wallTimeUtc = (year, monthIndex, day, hour, timeZone) => {
   return wall - zoneOffsetMs(first, timeZone);
 };
 
+/** The instant week `weekKey` opens: 00:00 on its first day where the class is. */
+export const weekOpensAt = (weekKey, { timeZone = WEEK_TIME_ZONE } = {}) => {
+  const start = Date.parse(`${weekKey}T00:00:00Z`);
+  if (!Number.isFinite(start)) return null;
+  const day = new Date(start);
+  return wallTimeUtc(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 0, timeZone);
+};
+
 /**
  * When week `weekKey` is due: the end of its due day (0 = Sunday) where the
  * class is, the instant src/platform/path/weeklyPathGoal.js dueAtFor gives a

@@ -120,7 +120,7 @@ export default function WeeklyPathGradePanel({
                   {row.overdue && <span style={{ marginLeft: 6, color: 'var(--mm-warning-text)', fontWeight: 800, fontSize: 'calc(11 * var(--mm-px))' }}>OVERDUE</span>}
                 </td>
                 <td style={{ padding: 11, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 900, color: progressKnown && row.goal > 0 ? (row.passing ? 'var(--mm-success-text)' : 'var(--mm-warning-text)') : 'var(--mm-text-muted)' }}>
-                  {!progressKnown ? (progressState === 'loading' ? 'Loading…' : 'Unavailable') : row.goal > 0 ? `${Math.round(row.grade)}%` : 'No goal yet'}
+                  {!progressKnown ? (progressState === 'loading' ? 'Loading…' : 'Unavailable') : row.joinedThisWeekNote ? '—' : row.goal > 0 ? `${Math.round(row.grade)}%` : 'No goal yet'}
                 </td>
                 <td style={{ padding: 11 }}>
                   <StudentPerformanceBadge

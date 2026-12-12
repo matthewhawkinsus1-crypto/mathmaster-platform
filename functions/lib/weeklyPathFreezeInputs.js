@@ -70,9 +70,14 @@ async function loadClassWeekStartsOn(db, classId) {
  * every week reads its current config.
  */
 async function loadClassGoalForWeek(db, { classId = null, period = null, weekKey } = {}) {
-  const { CLASS_WEEK_GOALS_COLLECTION, classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
   const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
   const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
+  return classGoalForWeekFrom(db, byClass, { classId, period, weekKey });
+}
+
+/** The same, from settings already read (the freeze reads them once). */
+async function classGoalForWeekFrom(db, byClass, { classId = null, period = null, weekKey } = {}) {
+  const { CLASS_WEEK_GOALS_COLLECTION, classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
   const id = String(classId || "").trim();
   const byPeriod = String(period || "").trim();
   const keys = [id, byPeriod].filter(Boolean);
@@ -96,9 +101,12 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
     db.collection("studentRetentionSchedules").doc(studentId).get(),
   ]);
   const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
-  const config = (classRecord?.classId && byClass[classRecord.classId])
-    || (classRecord?.period && byClass[classRecord.period])
-    || null;
+  // The class's goal for the week being frozen, as it stood when the week opened (F2; decision 65): a change
+  // the teacher made mid-week counts from the next week, so everyone in the class has the week's one goal.
+  // The week is the proposal's, which freezeWeeklyPathGoalProposal holds to the current week.
+  const config = /^\d{4}-\d{2}-\d{2}$/.test(String(goal?.weekKey || ""))
+    ? await classGoalForWeekFrom(db, byClass, { classId: classRecord?.classId, period: classRecord?.period, weekKey: goal.weekKey })
+    : ((classRecord?.classId && byClass[classRecord.classId]) || (classRecord?.period && byClass[classRecord.period]) || null);
   // Honors as the student's own screen reads it (the student's profile, as
   // My Math Path does), so an honest proposal is never short of the count.
   const courseLevel = studentData?.profile?.courseLevel ?? classRecord?.courseLevel ?? "";

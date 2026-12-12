@@ -10,7 +10,7 @@ const { districtStampFor } = require("./lib/districtStamp");
 const path = require("path");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
@@ -1387,12 +1387,18 @@ exports.getMyWeeklyPathHistory = onCall(withCallerDistrict("getMyWeeklyPathHisto
   const { loadWeeklyPathHistory } = require("./lib/weeklyPathHistory");
   const db = getFirestore();
   const studentRecord = await db.collection("grades").doc(studentId).get();
+  const classId = String(studentRecord.data()?.classId || "").trim() || null;
+  const { epochMsOf } = await import("./shared/weeklyPathClassGoal.mjs");
   const history = await loadWeeklyPathHistory(db, {
     studentId,
     now: Date.now(),
-    weekStartsOn: await loadClassWeekStartsOn(db, studentRecord.data()?.classId),
+    weekStartsOn: await loadClassWeekStartsOn(db, classId),
     displayTeks: mathPath.displayAlignmentKey,
     goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS,
+    // F1 and F2 (decision 65): the student's own class, from their own roster row, and when they joined it.
+    classId,
+    classJoinedAtMs: epochMsOf(studentRecord.data()?.classJoinedAt),
+    classGoalForWeek: classId ? async (weekKey) => (await loadClassWeekGoal(db, { classId, weekKey })).config : null,
   });
   return { success: true, ...history };
 })));
@@ -1518,9 +1524,8 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
   const { start: weekStart, end: weekEnd } = completionWindow;
 
   const roster = await db.collection("grades").where("classId", "==", classId).get();
-  const studentIds = new Set(roster.docs
-    .filter((studentDoc) => studentDoc.data()?.status !== "disabled")
-    .map((studentDoc) => studentDoc.id));
+  const activeRoster = roster.docs.filter((studentDoc) => studentDoc.data()?.status !== "disabled");
+  const studentIds = new Set(activeRoster.map((studentDoc) => studentDoc.id));
   const byStudentId = Object.fromEntries([...studentIds].map((studentId) => [studentId, []]));
   const goalsByStudentId = {};
   if (!studentIds.size) return { classId, weekKey, byStudentId, goalsByStudentId };
@@ -1594,7 +1599,14 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
     const at = Number(entry?.gradedAsOf ?? entry?.at);
     return [studentId, Number.isFinite(at) && at > 0 ? at : scheduled];
   }));
-  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId, truncated };
+  // F2: who joined the class during this week (not graded for it), and F1: the class's goal for the week, for the
+  // row of a student who has not opened My Path (graded on it with nothing done).
+  const classGoalLib = await import("./shared/weeklyPathClassGoal.mjs");
+  const joinedThisWeekByStudentId = Object.fromEntries(activeRoster
+    .filter((studentDoc) => classGoalLib.joinedDuringWeek({ classJoinedAtMs: classGoalLib.epochMsOf(studentDoc.data()?.classJoinedAt), weekKey }))
+    .map((studentDoc) => [studentDoc.id, true]));
+  const classWeekGoal = (await loadClassWeekGoal(db, { classId, weekKey })).goal;
+  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId, joinedThisWeekByStudentId, classWeekGoal, truncated };
 }));
 
 // --- Weekly Path in Google Classroom ---------------------------------------
@@ -1670,11 +1682,17 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
   if (!completionWindow) throw new HttpsError("invalid-argument", "weekKey must be YYYY-MM-DD.");
   const { start: weekStart, end: weekEnd } = completionWindow;
 
+  const classGoalLib = await import("./shared/weeklyPathClassGoal.mjs");
   const roster = await db.collection("grades").where("classId", "==", classId).get();
   const students = roster.docs
     .filter((doc) => doc.data()?.status !== "disabled")
-    .map((doc) => ({ studentId: doc.id, googleUserId: String(doc.data()?.googleUserId || "").trim() || null }));
-  if (!students.length) return { students: [], goalsByStudentId: {}, completionsByStudentId: {}, absentStudentIds: [], truncated: false };
+    .map((doc) => ({
+      studentId: doc.id,
+      googleUserId: String(doc.data()?.googleUserId || "").trim() || null,
+      // When the student joined this class (F2; the server's, classModel.classJoinFields), as ms, or null.
+      classJoinedAtMs: classGoalLib.epochMsOf(doc.data()?.classJoinedAt),
+    }));
+  if (!students.length) return { students: [], goalsByStudentId: {}, completionsByStudentId: {}, absentStudentIds: [], joinedThisWeekIds: [], truncated: false };
 
   const goalsByStudentId = {};
   const goalDocs = await Promise.all(students.map(async ({ studentId }) => {
@@ -1726,7 +1744,26 @@ async function loadWeeklyPathClassWeek(db, { classId, weekKey }) {
     dateKeys: weekDays,
   })];
 
-  return { students, goalsByStudentId, completionsByStudentId, absentStudentIds, truncated };
+  // Joined the class during this week (F2): not graded for it.
+  const joinedThisWeekIds = students
+    .filter((student) => classGoalLib.joinedDuringWeek({ classJoinedAtMs: student.classJoinedAtMs, weekKey }))
+    .map((student) => student.studentId);
+
+  return { students, goalsByStudentId, completionsByStudentId, absentStudentIds, joinedThisWeekIds, truncated };
+}
+
+/**
+ * The class's goal for a week, as it stood when the week opened (F1, F2;
+ * weeklyPathFreezeInputs.js loadClassGoalForWeek), shaped as a frozen goal for
+ * a student who never opened My Path (weeklyPathClassGoal.mjs classWeekGoal),
+ * or null when the class had no goal that week.
+ */
+async function loadClassWeekGoal(db, { classId, weekKey }) {
+  const classSnapshot = await db.collection("classes").doc(classId).get();
+  const period = classSnapshot.exists ? (classSnapshot.data()?.period || null) : null;
+  const config = await require("./lib/weeklyPathFreezeInputs").loadClassGoalForWeek(db, { classId, period, weekKey });
+  const { classWeekGoal } = await import("./shared/weeklyPathClassGoal.mjs");
+  return { config, goal: classWeekGoal({ config, weekKey }) };
 }
 
 /**
@@ -1794,6 +1831,10 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
     completionsByStudentId: data.completionsByStudentId,
     publishedByStudentId,
     absentStudentIds: data.absentStudentIds,
+    // F1: a student who never opened My Path is graded on the class's goal for the week, with nothing done.
+    classGoal: data.students.length ? (await loadClassWeekGoal(db, { classId, weekKey })).goal : null,
+    // F2: a student who joined the class during the week is not graded for it.
+    joinedThisWeekIds: data.joinedThisWeekIds,
     truncated: data.truncated,
     now,
     dryRun,
@@ -3532,6 +3573,29 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
 
 // Immutable evidence drives the Phase 5A mastery wheel. A separate idempotency
 // marker prevents a retried Firestore trigger from counting the same event twice.
+/**
+ * THE WEEKLY GOAL AS EACH WEEK OPENED (decision 65; the owner, 2026-12-12: "goal
+ * changes ... count from the next week"). Fires only on a write to
+ * settings/weeklyPathGoals. For each class whose goal the write changed, it
+ * keeps the goal from before the change, for that class's current week, in
+ * weeklyPathClassWeekGoals: one record per class per week, created only on the
+ * week's first change. One write per class changed; a write that changes no
+ * class's goal writes nothing. Read by loadClassGoalForWeek
+ * (lib/weeklyPathFreezeInputs.js), so a week is frozen, published and shown on
+ * the goal it opened with. The shared settings carry no district, so it runs as
+ * the current district (withRecordDistrict).
+ */
+exports.recordWeeklyPathClassWeekGoals = onDocumentWritten(
+  { document: "settings/weeklyPathGoals" },
+  withRecordDistrict("recordWeeklyPathClassWeekGoals", async (event) => {
+    const before = event.data?.before?.exists ? event.data.before.data() : null;
+    const after = event.data?.after?.exists ? event.data.after.data() : null;
+    const { recordClassWeekGoals } = require("./lib/weeklyPathClassWeekGoals");
+    const outcome = await recordClassWeekGoals({ db: getFirestore(), before, after, now: Date.now() });
+    if (outcome.planned.length) logger.info("Weekly Path goal changed: the week's opening goal kept", outcome);
+  }),
+);
+
 exports.updateMyMathPathMasteryFromEvidence = onDocumentCreated(
   { document: "grades/{studentId}/evidenceEvents/{eventId}" },
   withRecordDistrict("updateMyMathPathMasteryFromEvidence", async (event) => {

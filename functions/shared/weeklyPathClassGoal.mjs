@@ -25,7 +25,7 @@
  * Firestore, no clock.
  */
 
-import { normalizeGradingPolicy, weekKeyFor, weeklyDueAtFor } from './weeklyPathGrade.mjs';
+import { normalizeGradingPolicy, weekKeyFor, weekOpensAt, weeklyDueAtFor } from './weeklyPathGrade.mjs';
 import { weeklySessionsForClass } from './weeklyPathSlotAuthority.mjs';
 
 /** A week key is an ISO date (YYYY-MM-DD), so keys order as strings. */
@@ -113,4 +113,27 @@ export const classWeekGoal = ({ config = null, weekKey, honors = false } = {}) =
     // Not frozen by the student: the class's goal, for a student who never opened My Path.
     fromClassGoal: true,
   };
+};
+
+/**
+ * JOINED THE CLASS DURING THE WEEK (F2; the owner, 2026-12-12: "new joiners
+ * count from the next week"). `classJoinedAtMs`: the roster row's classJoinedAt
+ * (the server's, functions/shared/classModel.mjs), in epoch ms, or null. A row
+ * without it counts as joined before any week. Joined after the week opened (its
+ * first day's midnight where the class is): not graded for that week.
+ */
+export const joinedDuringWeek = ({ classJoinedAtMs = null, weekKey } = {}) => {
+  const joined = Number(classJoinedAtMs);
+  if (classJoinedAtMs === null || classJoinedAtMs === undefined || !Number.isFinite(joined)) return false;
+  const opens = weekOpensAt(weekKey);
+  return opens !== null && joined > opens;
+};
+
+/** A Firestore Timestamp, a Date or epoch ms, as epoch ms; anything else null. */
+export const epochMsOf = (value) => {
+  if (value === null || value === undefined) return null;
+  if (typeof value?.toMillis === 'function') return value.toMillis();
+  if (value instanceof Date) return value.getTime();
+  const ms = Number(value);
+  return Number.isFinite(ms) ? ms : null;
 };
