@@ -44,6 +44,7 @@ const READY_FACTS = () => ({
   rulesFlag: { exists: false },
   known: { known: true },
   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
+  gradesInNoClass: { grades: 20, inNoClass: 0 },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -57,6 +58,7 @@ test('a district with everything in place: every line ready or noted, and the re
     [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+    [12, 'grades in no class', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -340,4 +342,32 @@ test('11. the standing count: records with no district, or an unknown one, older
     assert.equal(line.status, READINESS.NOT_READY);
     assert.equal(line.why, '3 records in walked collections have no known district past their job\'s period, so a scoped pass has missed them: presence (3)');
   }
+});
+
+test('12. grades in no class: counted, and NOT READY once requestDistrictFromAccount is on or expected, since the grade triggers will refuse them; otherwise noted', () => {
+  const classless = (inNoClass, setup = () => {}) => {
+    const facts = READY_FACTS();
+    facts.gradesInNoClass = { grades: 20, inNoClass };
+    setup(facts);
+    return topic(readinessLines(facts), 'grades in no class');
+  };
+  assert.deepEqual([classless(0).status, classless(0).why], [READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district']);
+  assert.equal(classless(2).status, READINESS.NOTED, 'the switch not to go on: reported');
+  assert.equal(classless(2).why, '2 student records are in no class: they will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class');
+  for (const setup of [(facts) => { facts.expect = { requestDistrictFromAccount: true }; }, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, requestDistrictFromAccount: true }; }]) {
+    const line = classless(1, setup);
+    assert.equal(line.status, READINESS.NOT_READY);
+    assert.equal(line.why, '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class');
+    const facts = READY_FACTS();
+    facts.gradesInNoClass = { grades: 20, inNoClass: 1 };
+    setup(facts);
+    assert.equal(readinessReport(facts).ready, false);
+  }
+  // Not counted (facts from an older report): never ready, and judged like a count above none.
+  const uncounted = READY_FACTS();
+  delete uncounted.gradesInNoClass;
+  const line = topic(readinessLines(uncounted), 'grades in no class');
+  assert.deepEqual([line.status, line.why], [READINESS.NOTED, 'not counted']);
+  uncounted.expect = { requestDistrictFromAccount: true };
+  assert.equal(topic(readinessLines(uncounted), 'grades in no class').status, READINESS.NOT_READY);
 });

@@ -37,6 +37,11 @@
  *  11. records stamped in time     the standing count: records with no district, or an unknown one, created
  *                                  longer ago than their job's period (JOB_WALK_PERIOD_MS). READY at none;
  *                                  otherwise NOT READY once scopeJobWalks is to go on or is on, else NOTED
+ *  12. grades in no class          the student records (grades) in no class, asked of
+ *                                  functions/shared/rosterMembership.mjs: with requestDistrictFromAccount on, a
+ *                                  grade's district is decided by its class, so these will be refused by the
+ *                                  grade triggers (functions/lib/districtRequest.js). READY at none; otherwise
+ *                                  NOT READY once requestDistrictFromAccount is to go on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -58,6 +63,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -149,6 +155,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+  const gradeClasses = await db.collection('grades').select('classId').get();
+  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -167,6 +175,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
     unwalked,
+    gradesInNoClass,
   };
 };
 
@@ -305,6 +314,18 @@ export const readinessLines = (facts) => {
     const scoping = expect.scopeJobWalks === true || facts.switches.tenancy?.scopeJobWalks === true;
     lines.push(line(11, 'records stamped in time', scoping ? READINESS.NOT_READY : READINESS.NOTED,
       `${plural(overdueTotal, 'record')} in walked collections ${overdueTotal === 1 ? 'has' : 'have'} no known district past ${overdueTotal === 1 ? 'its' : 'their'} job's period, so a scoped pass has missed them: ${overdue.map((entry) => `${entry.collection} (${entry.overdue})`).join(', ')}`));
+  }
+
+  // 12. Grades in no class. With requestDistrictFromAccount on, a grade's district is decided by its classes
+  // (functions/lib/districtRequest.js); a grade in none has no anchor, and the grade triggers refuse it.
+  const inNoClass = facts.gradesInNoClass?.inNoClass;
+  if (inNoClass === 0) {
+    lines.push(line(12, 'grades in no class', READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district'));
+  } else {
+    const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined
+      ? 'not counted'
+      : `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class: ${inNoClass === 1 ? 'it' : 'they'} will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade's district is decided by its class`));
   }
   return lines;
 };
