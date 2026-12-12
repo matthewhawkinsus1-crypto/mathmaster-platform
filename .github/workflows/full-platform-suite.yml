@@ -225,6 +225,15 @@ jobs:
         timeout-minutes: 20
         run: npm run test:district-jobs:emulator
 
+      # Two runs of the every-minute Classroom push drain at once, against real
+      # Firestore: the lease is taken before the queue is read and outlasts a
+      # run, and an entry changed since it was read is neither released again
+      # nor deleted (tests/integration/classroomPushDrain).
+      - name: Certify overlapping Classroom push drains
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:classroom-push-drain:emulator
+
       # The district record reader (functions/lib/districtRecords.js, loaded by
       # nothing yet) against Firestore: records written by the operator's own
       # writer come back as written, only active districts are listed, each

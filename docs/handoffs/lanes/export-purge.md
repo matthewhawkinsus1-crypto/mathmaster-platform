@@ -428,6 +428,18 @@ Continued by a successor session (2026-12-10).
 
     **Mutations, each red:** every job's filter removed (1 to 12); the drain lease shared; the exam cursor shared (red only once the suite pinned each district's own singletons: no old session in the world to cross on); prune per district.
 
+36. **The Classroom push drain's overlap, fixed (in production on `main` today; a plain fix, behind no switch).** The drain runs every minute with a 120-second timeout. As shipped, it read the queue before it took its 55-second lease, and it deleted each entry with no precondition. A new emulator suite, `tests/integration/classroomPushDrain` (`npm run test:classroom-push-drain:emulator`, port 8178, a workflow step), runs the real drain twice, holding one run's commit, with no clock fakes. On `origin/main` (15e6927c2) it showed two things, reported to the lead before the fix:
+    - a run starting a minute into a slow run released the same push again (two release signals, so two grade pushes to Google);
+    - a run that outlived its lease deleted the quota retry queued in the meantime (the grade never reached Classroom).
+
+    **The fix** (`functions/lib/classroomPushQueue.js`):
+    - The lease is taken before anything is read. It lasts 130 seconds, longer than the job's timeout (the suite reads the deployed timeout). It is held by a token.
+    - When a run ends, it gives its own lease back to the end of its minute: start + 55 seconds, only while it is still the holder. One minute's worth a minute holds as before.
+    - Each delete carries the entry's update time as read. If a batch is refused for that precondition, the entries go one at a time, each entry's release signal with its delete. An entry changed since it was read is skipped and counted as `superseded`.
+    - Cost: one more lease transaction a minute when the queue is empty.
+
+    **Mutations, each red:** the lease at 55 s; the lease not given back; given back without the holder check; given back with no pacing; the queue read before the lease; no precondition; the one-at-a-time fallback rethrowing; the job's timeout raised past the lease.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
