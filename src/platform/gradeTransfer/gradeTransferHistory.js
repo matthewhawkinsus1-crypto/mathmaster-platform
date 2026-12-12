@@ -275,12 +275,15 @@ export const buildFullExportUnits = ({ unit, snapshots = [] } = {}) => transferP
  */
 export const buildSnapshotDownloadUnits = ({ unit, snapshots = [] } = {}) => {
   const byPart = transferParts(unit).map((part) => ({ part, latest: snapshotsForPart(part, snapshots)[0] || null }));
+  // A student deleted since is a placeholder row that keeps the file's count in
+  // history; it has no grade and is never written into a file again.
+  const kept = (rows) => (rows || []).filter((row) => row?.deletedStudent !== true);
   return byPart
-    .filter(({ latest }) => latest && (latest.rows || []).length)
+    .filter(({ latest }) => latest && kept(latest.rows).length)
     .map(({ part, latest }) => ({
       ...part,
-      rows: latest.rows.map((row) => ({ ...row })),
-      withheld: (latest.withheld || []).map((row) => ({ ...row })),
+      rows: kept(latest.rows).map((row) => ({ ...row })),
+      withheld: kept(latest.withheld).map((row) => ({ ...row })),
       excused: [],
       exportKind: latest.exportKind === 'delta' ? 'delta' : 'initial',
       reexport: false,

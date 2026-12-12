@@ -120,16 +120,16 @@
     "what": "each roster update hands its stored record to the stamp (writes nothing while stampNewWrites is off)"
    },
    {
-    "key": "e00634ae8f887520",
-    "at": "+16,4",
+    "key": "5f1c52ccbdd17db3",
+    "at": "+16,6",
     "box": "d",
-    "what": "lazy requires of the own-work erasure (group 1) and the kept records (group 3); loaded only by a permanent deletion"
+    "what": "lazy requires of the own-work erasure (group 1), the kept records (group 3) and the shared-record scrub (group 2); loaded only by a permanent deletion"
    },
    {
-    "key": "970d60cf42f14059",
-    "at": "+2751,7",
+    "key": "62495cfc6fdea4f6",
+    "at": "+2774,16",
     "box": "d",
-    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1)"
+    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1) and takes them out of the class's shared records (group 2)"
    },
    {
     "key": "70f07661cb4a4d3d",
@@ -154,6 +154,48 @@
     "at": "+2823",
     "box": "d",
     "what": "the kept-record counts go in the deletion receipt returned to the admin"
+   },
+   {
+    "key": "a78a6c5dee4c219f",
+    "at": "+2548",
+    "box": "d",
+    "what": "the Live Challenge footprint notes the player key of the room the student leaves"
+   },
+   {
+    "key": "13ad3dc8bcaab1d9",
+    "at": "+2561",
+    "box": "d",
+    "what": "the player key read from the private roster row is kept for the group-2 scrub"
+   },
+   {
+    "key": "891cc038121f40ff",
+    "at": "+2564",
+    "box": "d",
+    "what": "the footprint transaction returns that player key"
+   },
+   {
+    "key": "e8cd590532cc8120",
+    "at": "+2597,5",
+    "box": "d",
+    "what": "the student's player keys gathered from their match results (the class's copies name them only by key)"
+   },
+   {
+    "key": "64be6a3d4627487d",
+    "at": "+2608",
+    "box": "d",
+    "what": "and from the private round rows, before those rows are scrubbed"
+   },
+   {
+    "key": "d4cf91c761d126a6",
+    "at": "+2635",
+    "box": "d",
+    "what": "the footprint returns the rooms and player keys it found"
+   },
+   {
+    "key": "f50f5ed301016f98",
+    "at": "+2713",
+    "box": "d",
+    "what": "permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub"
    }
   ],
   "functions/authoringFunctions.js": [
@@ -4220,7 +4262,7 @@
   ],
   "functions/lib/studentOwnWorkErasure.js": [
    {
-    "key": "8434fe9ae20fe1d3",
+    "key": "5bd7352cb982e9f7",
     "at": "+1,178 (added)",
     "box": "d",
     "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8)"
@@ -4232,6 +4274,54 @@
     "at": "+1,86",
     "box": "d",
     "what": "new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id"
+   }
+  ],
+  "functions/lib/studentSharedRecordScrub.js": [
+   {
+    "key": "050c5cb4f4c7557c",
+    "at": "+1,302 (added)",
+    "box": "d",
+    "what": "new: anonymises the student in Live Challenge tables, grade-export snapshots, TEAMS notices and principal reports (counts kept); removes them from TEAMS sync class records and copies and family-messaging test lists"
+   }
+  ],
+  "functions/shared/teamsNotices.mjs": [
+   {
+    "key": "e88e75f0110d4033",
+    "at": "+547,3",
+    "box": "c",
+    "what": "send again counts a deleted student's placeholder, and is refused when no one else is left"
+   },
+   {
+    "key": "0fb1367c095f2ab3",
+    "at": "+552",
+    "box": "c",
+    "what": "send again drops the placeholder from the job"
+   },
+   {
+    "key": "5893dcbfc9f43b3d",
+    "at": "+566",
+    "box": "c",
+    "what": "marked sent logs no Parent Contact for a placeholder"
+   }
+  ],
+  "src/platform/gradeTransfer/gradeTransferHistory.js": [
+   {
+    "key": "020b92b9a92a3152",
+    "at": "+278,3",
+    "box": "c",
+    "what": "download again: a placeholder row is not a line in the file"
+   },
+   {
+    "key": "7106f5464d6735ce",
+    "at": "+282",
+    "box": "c",
+    "what": "download again: nothing to download when every row is a placeholder"
+   },
+   {
+    "key": "07eddf51fee04161",
+    "at": "+285,2",
+    "box": "c",
+    "what": "download again: placeholder rows left out of rows and withheld"
    }
   ]
  }

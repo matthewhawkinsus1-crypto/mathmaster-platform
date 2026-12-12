@@ -5,7 +5,7 @@
 // The public site says "a student's records can be deleted when the district
 // asks" (docs/commercial/2026-12-11-site-claims-ledger.md, P9). This seeds ONE
 // made-up student everywhere the code writes about one student
-// (studentDeletionSeed.json: 104 documents, one per collection a writer stores
+// (studentDeletionSeed.json: 105 documents, one per collection a writer stores
 // a student in, built from each writer's own shape), and a sign-in account and
 // a linked Google account. It then runs the real permanentlyDeleteStudent as
 // the root administrator, and reads back everything in Firestore and Auth, and
@@ -16,8 +16,7 @@
 // LEFTOVERS PINS TODAY'S FINDINGS, ranked by how identifying they are
 // (docs/plans/2026-12-11-student-deletion-trace.md). It is not the target. When
 // a fix closes one, this fails and names it: take it off the list, and off the
-// trace document. A new leftover fails it too. Nothing here changes product
-// code.
+// trace document. A new leftover fails it too.
 //
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
 import test from 'node:test';
@@ -49,18 +48,6 @@ const tracesIn = (text) => TRACES.filter((trace) => String(text).toLowerCase().i
  * (or district number) in a list or a queue.
  */
 export const LEFTOVERS = Object.freeze({
-  teamsNoticeJobs: 'name',
-  gradeTransferSnapshots: 'name',
-  'liveChallengeRooms/standings': 'name',
-  'liveChallengeRooms/rounds': 'name',
-  'liveChallengeRooms/hostRounds': 'name',
-  'classes/classPointAnnouncements': 'name',
-  'teamsSyncClasses/gradebook': 'record',
-  'teamsSyncClasses/reportCard': 'record',
-  'teamsSyncClasses/mirror': 'record',
-  teamsSyncClasses: 'id',
-  disciplineSettings: 'id',
-  'districts/status': 'id',
   // Not group 2: the outside-ids lookup, which nothing writes yet. By the lead's
   // decision (O8 of the outside-ids design) the deletion learns it in the change that
   // writes the first entry, when its lifecycle test turns red; only its store may
@@ -89,13 +76,24 @@ const SCRUBBED = Object.freeze([
   // Group 1 of the owner's deletion rule (2026-12-12): the student's entry inside a record that is not theirs alone.
   'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', 'weeklyPathClassroomSyncs', 'testCycleOperations',
   'testCycleAnswerReleases', 'teamsSyncTargets', 'teamsSyncLedger',
+  // Group 2: the class's shared records. Removed from these ...
+  'teamsSyncClasses', 'teamsSyncClasses/gradebook', 'teamsSyncClasses/reportCard', 'teamsSyncClasses/mirror', 'districts/status',
+  // ... and anonymised in these (ANONYMISED below).
+  'liveChallengeRooms/standings', 'liveChallengeRooms/rounds', 'liveChallengeRooms/hostRounds',
+  'gradeTransferSnapshots', 'teamsNoticeJobs', 'disciplineSettings',
 ]);
 
 /**
  * A CLASSMATE beside the student in every shared record group 1 scrubs: their entry must
  * come through the deletion exactly as it was. Added to the seed's own documents.
  */
+/** The district's own record, which holds no student: written as the platform writes it, beside the seed. */
+const DISTRICT_RECORD = 'districts/tx-desoto';
 const CLASSMATE = 'zz-classmate-4410';
+const CLASSMATE_KEY = 'pk-classmate4410';
+const withJson = (text, change) => JSON.stringify(change(JSON.parse(text)));
+/** An entry that also holds the classmate (a report or a lesson listing both) is a container, not the student's entry. */
+const holdsClassmate = (entry) => [CLASSMATE, CLASSMATE_KEY, '880044101'].some((trace) => JSON.stringify(entry).includes(trace));
 const CLASSMATE_ENTRIES = Object.freeze({
   'classroomGradeCheckpointState/zzp-assign-1': (data) => ({ ...data, pendingStudentDueAt: { ...data.pendingStudentDueAt, [CLASSMATE]: '2026-12-12T05:59:00.000Z' } }),
   'classroomSectionGradeCheckpointState/zzp-assign-1': (data) => ({ ...data, pendingStudentFinalAt: { ...data.pendingStudentFinalAt, [CLASSMATE]: '2026-12-13T05:59:00.000Z' } }),
@@ -103,7 +101,63 @@ const CLASSMATE_ENTRIES = Object.freeze({
   'testCycleAnswerReleases/zzp-assign-1': (data) => ({ ...data, test: { ...data.test, coveredKeys: [...data.test.coveredKeys, `${CLASSMATE}#1.0`] } }),
   'teamsSyncLedger/zzp-class-1~SHA40': (data) => ({ ...data, entry: { ...data.entry, cells: { ...data.entry.cells, [CLASSMATE]: { pending: null, written: { value: 77 } } } } }),
   'teamsSyncTargets/zzp-class-1~SHA40': (data) => ({ ...data, target: { ...data.target, rows: [...data.target.rows, { grade: 77, sisStudentId: '880044101', studentId: CLASSMATE }] } }),
+  // Group 2: the class's shared records.
+  'liveChallengeRooms/zzp-room-1/standings/current': (data) => ({ ...data, count: data.count + 1, top: [...data.top, { alias: 'Brisk Otter', playerKey: CLASSMATE_KEY, rank: 2, score: 700, tied: false }] }),
+  'liveChallengeRooms/zzp-room-1/rounds/0': (data) => ({ ...data, participantCount: data.participantCount + 1, standings: [...data.standings, { alias: 'Brisk Otter', matchPointsAwarded: 8, participated: true, playerKey: CLASSMATE_KEY, position: 2, rank: 2, roundPoints: 150, tied: false }] }),
+  'liveChallengeRooms/zzp-room-1/hostRounds/0': (data) => ({ ...data, participantCount: data.participantCount + 1, standings: [...data.standings, { alias: 'Brisk Otter', finished: true, matchPointsAwarded: 8, participated: true, playerKey: CLASSMATE_KEY, position: 2, rank: 2, roundPoints: 150, tied: false }] }),
+  'gradeTransferSnapshots/h157622fd7e470a819146': (data) => ({
+    ...data,
+    rows: [...data.rows, { grade: 77, gradeVersion: 'v-classmate', sisStudentId: '880044101', studentId: CLASSMATE }],
+    withheld: [...data.withheld, { deadline: null, name: 'Brisk Otterly', reason: 'Not finalized', studentId: CLASSMATE }],
+  }),
+  'teamsNoticeJobs/JOBHASH32': (data) => ({ ...data, students: [...data.students, { average: 55, name: 'Brisk Otterly', readAt: '2026-12-10T15:00:00.000Z', sis: '880044101', studentId: CLASSMATE }] }),
+  'teamsNoticeJobs/JOBSENT32': (data) => ({
+    ...data,
+    students: [...data.students, { average: 55, name: 'Brisk Otterly', readAt: '2026-12-10T15:00:00.000Z', sis: '880044101', studentId: CLASSMATE }],
+    recipients: [...data.recipients, CLASSMATE],
+    confirmation: { ...data.confirmation, selectedAtSend: [...data.confirmation.selectedAtSend, '880044101'], familyCount: 2 },
+  }),
+  'disciplineSettings/zzp.teacher@district.example.test': (data) => ({
+    ...data,
+    principalReports: data.principalReports.map((report) => ({ ...report, studentIds: [...report.studentIds, CLASSMATE], students: [...report.students, { coveredThroughMs: 1765390000000, studentId: CLASSMATE }] })),
+  }),
+  'teamsSyncClasses/zzp-class-1': (data) => ({
+    ...data,
+    passRaised: { 'zzp-class-1__zzp-assign-1__practice': { ...data.passRaised['zzp-class-1__zzp-assign-1__practice'], [CLASSMATE]: { at: '2026-12-10T15:00:00.000Z', b: 60, g: 90 } } },
+    makeupRaised: { 'zzp-class-1__zzp-assign-1': { ...data.makeupRaised['zzp-class-1__zzp-assign-1'], [CLASSMATE]: 80 } },
+    sendRequests: [...data.sendRequests, { at: '2026-12-10T15:00:00.000Z', studentId: CLASSMATE, targetKey: 'zzp-class-1__zzp-assign-1', until: '2026-12-10T16:00:00.000Z' }],
+    lastStep: { ...data.lastStep, exceptions: [...data.lastStep.exceptions, { sisStudentId: '880044101', studentId: CLASSMATE }] },
+  }),
+  'teamsSyncClasses/zzp-class-1/gradebook/zzp-class-1~SHA40': (data) => ({ ...data, copy: withJson(data.copy, (copy) => ({ ...copy, students: [...copy.students, { sis: '880044101', average: 77, grades: { COL1: 70 } }] })) }),
+  'teamsSyncClasses/zzp-class-1/reportCard/zzp-class-1~SHA40': (data) => ({ ...data, copy: withJson(data.copy, (copy) => ({ ...copy, students: [...copy.students, { sis: '880044101', grades: { MP1: 77 } }] })) }),
+  'teamsSyncClasses/zzp-class-1/mirror/zzp-class-1~SHA40': (data) => ({
+    ...data,
+    mirror: withJson(data.mirror, (mirror) => ({ ...mirror, lessons: mirror.lessons.map((lesson) => ({ ...lesson, cells: [...lesson.cells, ['880044101', CLASSMATE, 'verified', '70', 70, '']] })) })),
+  }),
+  'districts/tx-desoto/status/familyMessaging': (data) => ({ ...data, testDistrictIds: [...data.testDistrictIds, '880044101'] }),
 });
+/** The copies of TEAMS's page hold JSON text: compared parsed. */
+const JSON_FIELDS = Object.freeze(['copy', 'mirror']);
+
+/**
+ * ANONYMISED IN PLACE (group 2, the lead's rule of 2026-12-12): where a number a teacher
+ * or a class saw counts the student, their entry stays as a placeholder. Every list keeps
+ * its length; every other entry and field is as it was, except the fields named here.
+ * A placeholder names nobody and holds no grade: in a standings table only the numbers
+ * the table shows (below), anywhere else no number at all.
+ */
+const ANONYMISED = Object.freeze({
+  'liveChallengeRooms/zzp-room-1/standings/current': ['digest'],
+  'liveChallengeRooms/zzp-room-1/rounds/0': [],
+  'liveChallengeRooms/zzp-room-1/hostRounds/0': [],
+  'gradeTransferSnapshots/h157622fd7e470a819146': [],
+  // A job not sent yet is cancelled, as a teacher would (with a line in its history); one with nobody else in it loses its text.
+  'teamsNoticeJobs/JOBHASH32': ['state', 'attempt', 'reason', 'history'],
+  // Who TEAMS had selected leaves the confirmation; a reason that names them is replaced.
+  'teamsNoticeJobs/JOBSENT32': ['reason', 'confirmation.selectedAtSend'],
+  'disciplineSettings/zzp.teacher@district.example.test': [],
+});
+const STANDINGS_TOTALS = Object.freeze(['rank', 'position', 'tied', 'participated', 'finished', 'roundPoints', 'matchPointsAwarded', 'completed', 'accuracyPercent', 'score', 'correctCount', 'roundsAnswered', 'roundWins']);
 const operationPath = (seed) => Object.keys(seed).find((place) => place.startsWith('testCycleOperations/'));
 
 const logged = [];
@@ -142,6 +196,47 @@ const clearEmulators = async () => {
   assert.equal((await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${project}/accounts`, { method: 'DELETE' })).status, 200);
 };
 
+/**
+ * An anonymised record (ANONYMISED): walked side by side with what was seeded. Every
+ * list keeps its length and every entry that did not name the student is as it was;
+ * the entry that did is a placeholder that names nobody and holds no grade (in a
+ * standings table, only the numbers the table showed, unchanged). Every other field
+ * is as it was, except the ones `changes` names.
+ */
+const assertAnonymised = (place, before, after, changes) => {
+  const placeholders = [];
+  const walk = (was, now, at) => {
+    if (changes.includes(at)) return;
+    if (Array.isArray(was)) {
+      assert.ok(Array.isArray(now) && now.length === was.length, `${place}: ${at} keeps its ${was.length} entries (every count stays true)`);
+      was.forEach((entry, index) => {
+        // An entry that also holds the classmate is a container (a report listing both): walked into.
+        if (tracesIn(JSON.stringify(entry)).length && !holdsClassmate(entry)) placeholders.push({ was: entry, now: now[index], list: at.split('.').at(-1) });
+        else walk(entry, now[index], `${at}[]`);
+      });
+      return;
+    }
+    if (was && typeof was === 'object') {
+      for (const name of new Set([...Object.keys(was), ...Object.keys(now || {})])) walk(was[name], now?.[name], at ? `${at}.${name}` : name);
+      return;
+    }
+    assert.deepEqual(now, was, `${place}: ${at} is as it was`);
+  };
+  walk(before, after, '');
+  assert.ok(placeholders.length >= 1, `${place}: the student had an entry to anonymise`);
+  for (const { was, now, list } of placeholders) {
+    assert.deepEqual(tracesIn(JSON.stringify(now)), [], `${place}: the placeholder in ${list} names nobody`);
+    if (typeof now === 'string') continue;
+    if (['standings', 'top', 'standingsAfterRound'].includes(list)) {
+      assert.equal(now.alias, 'A deleted student');
+      assert.deepEqual(Object.keys(now).filter((name) => !['alias', 'playerKey', ...STANDINGS_TOTALS].includes(name)), [], `${place}: only what the table shows`);
+      STANDINGS_TOTALS.filter((name) => Object.hasOwn(was, name)).forEach((name) => assert.equal(now[name], was[name], `${place}: ${name} unchanged`));
+    } else {
+      assert.deepEqual(Object.entries(now).filter(([, value]) => typeof value === 'number' || (value && typeof value === 'object')), [], `${place}: the placeholder in ${list} holds no grade or record`);
+    }
+  }
+};
+
 /** Seeds the student and the classmate, runs the real deletion with `request`, and checks what every deletion must hold. */
 const deleteAndRead = async (request) => {
   await clearEmulators();
@@ -151,6 +246,7 @@ const deleteAndRead = async (request) => {
     if (place === operation) return { ...data, targetStudentIds: [...data.targetStudentIds, CLASSMATE], results: { ...data.results, [CLASSMATE]: { at: 1765400000000, outcome: 'applied' } } };
     return data;
   };
+  await db.doc(DISTRICT_RECORD).set({ name: 'A made-up district' });
   for (const [documentPath, { data }] of Object.entries(SEED)) await db.doc(documentPath).set(withClassmate(documentPath, data));
   const studentUid = `student:${STUDENT.toUpperCase()}`;
   await auth.createUser({ uid: studentUid });
@@ -183,18 +279,28 @@ const deleteAndRead = async (request) => {
     }
   }
 
-  // The classmate beside them in each record group 1 scrubs is untouched: entry for entry, field for field.
+  // The classmate beside them in each shared record is untouched: entry for entry, field for field.
+  const parsed = (data) => Object.fromEntries(Object.entries(data).map(([name, value]) => [name, JSON_FIELDS.includes(name) && typeof value === 'string' ? JSON.parse(value) : value]));
   for (const place of [...Object.keys(CLASSMATE_ENTRIES), operation]) {
     const kept = JSON.stringify(after[place]);
-    assert.ok(kept.includes(CLASSMATE), `${place}: the classmate's entry is still there`);
+    assert.ok([CLASSMATE, CLASSMATE_KEY, '880044101'].some((trace) => kept.includes(trace)), `${place}: the classmate's entry is still there`);
     const expected = withClassmate(place, SEED[place].data);
+    if (Object.hasOwn(ANONYMISED, place)) {
+      assertAnonymised(place, expected, after[place], ANONYMISED[place]);
+      continue;
+    }
     const strip = (value) => JSON.parse(JSON.stringify(value, (key, item) => {
-      if (Array.isArray(item)) return item.filter((entry) => !String(JSON.stringify(entry)).includes(STUDENT));
-      if (item && typeof item === 'object') return Object.fromEntries(Object.entries(item).filter(([name]) => name !== STUDENT));
+      if (Array.isArray(item)) return item.filter((entry) => !tracesIn(JSON.stringify(entry)).length || holdsClassmate(entry));
+      if (item && typeof item === 'object') return Object.fromEntries(Object.entries(item).filter(([name]) => !tracesIn(name).length));
       return item;
     }));
-    assert.deepEqual(after[place], strip(expected), `${place}: only the student's entry is gone; everything else is as it was`);
+    assert.deepEqual(parsed(after[place]), strip(parsed(expected)), `${place}: only the student's entry is gone; everything else is as it was`);
   }
+
+  // A notice not sent yet is not sent to a deleted student's family: it is cancelled, as a teacher would.
+  assert.equal(after['teamsNoticeJobs/JOBHASH32'].state, 'cancelled', 'the unsent notice is cancelled');
+  assert.equal(after['teamsNoticeJobs/JOBHASH32'].history.at(-1).by, 'student deletion');
+  assert.equal(after['teamsNoticeJobs/JOBSENT32'].state, 'sent', 'a sent notice stays sent');
 
   // Every document left that still names the student, by collection.
   const left = {};
@@ -230,6 +336,7 @@ test('a permanent deletion of a student who used everything: what is left, ranke
 test('the district asks for the kept records too: they go, and the audit entries stay without the student', async () => {
   // A wrong confirmation is refused before anything is written.
   await clearEmulators();
+  await db.doc(DISTRICT_RECORD).set({ name: 'A made-up district' });
   for (const [documentPath, { data }] of Object.entries(SEED)) await db.doc(documentPath).set(data);
   const seeded = await everything();
   await assert.rejects(

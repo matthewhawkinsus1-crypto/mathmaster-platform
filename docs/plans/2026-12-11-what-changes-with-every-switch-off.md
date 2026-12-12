@@ -27,10 +27,10 @@ With every switch as shipped, does today's district get exactly what `main` give
 | --- | --- |
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
-| (c) no behaviour change for today's district | 380 |
-| (d) a fix | 92 |
+| (c) no behaviour change for today's district | 386 |
+| (d) a fix | 100 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 656 |
+| Total, `functions/` and `src/` | 670 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -167,7 +167,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  | 19 |  | 6 |  |
+| `functions/accountsFunctions.js` | M |  | 19 |  | 13 |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
 | `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
@@ -205,6 +205,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
 | `functions/lib/studentKeptRecords.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
+| `functions/lib/studentSharedRecordScrub.js` | A |  |  |  | 1 |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
@@ -249,6 +250,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/shared/studentAssignmentOverrideStore.mjs` | M |  | 3 |  |  |  |
 | `functions/shared/studentSignInKey.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/teamsGradebookProfile.mjs` | A |  |  | 1 |  |  |
+| `functions/shared/teamsNotices.mjs` | M |  |  | 3 |  |  |
 | `functions/shared/tokenSealing.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/weeklyPathGrade.mjs` | M |  |  |  | 1 |  |
 | `functions/testCycleFunctions.js` | M | 3 | 2 | 1 |  |  |
@@ -312,6 +314,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `src/platform/district/districtProfile.js` | M |  |  | 4 |  |  |
 | `src/platform/district/districtSettings.js` | A |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeExportDistrict.js` | A |  |  | 1 |  |  |
+| `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |
 | `src/platform/gradeTransfer/gradeTransferModel.js` | M |  |  | 4 |  |  |
 | `src/platform/gradeTransfer/gradeTransferPackage.js` | M |  |  | 2 |  |  |
 | `src/platform/grades/responseDetailStore.js` | M |  |  | 2 |  |  |
@@ -1179,8 +1182,8 @@ Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
 | --- | --- | --- | --- | --- |
 | functions/index.js | +55,10 | c | `tests/platform/functionsRegion.test.mjs`; `node scripts/functions-manifest.mjs --compare origin/main` identical (every endpoint resolves to us-central1 before and after) | `FUNCTIONS_REGION = "us-central1"` stated in `setGlobalOptions` (the lead's decision, `docs/plans/2026-12-11-functions-region-proposal.md`) |
 | src/firebaseApp.js | +31,0 | c | `tests/platform/siteClaimsNoTracking.test.mjs`; nothing imported `firebase/analytics` | the unused Analytics `measurementId` removed from the web config |
-| functions/accountsFunctions.js | +16,4 | d | decision 60 (the owner's deletion rule, groups 1 and 3); `tests/integration/studentDeletion` (8 + 6 mutations) | lazy requires of the own-work erasure (group 1) and the kept records (group 3); loaded only by a permanent deletion |
-| functions/accountsFunctions.js | +2751,7 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | permanentlyDeleteStudent erases the student's own work inside shared records (group 1) |
+| functions/accountsFunctions.js | +16,6 | d | decision 60 (the owner's deletion rule, groups 1, 2 and 3); `tests/integration/studentDeletion` (8 + 19 + 6 mutations) | lazy requires of the own-work erasure (group 1), the kept records (group 3) and the shared-record scrub (group 2); loaded only by a permanent deletion |
+| functions/accountsFunctions.js | +2774,16 | d | decision 60 (the owner's deletion rule, groups 1 and 2); `tests/integration/studentDeletion` (8 + 19 mutations) | permanentlyDeleteStudent erases the student's own work inside shared records (group 1) and takes them out of the class's shared records (group 2) |
 | functions/lib/admin.js | +39,11 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | six more per-student collections deleted with the student (group 1) |
 | functions/lib/studentOwnWorkErasure.js | +1,178 (added) | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8) |
 | functions/accountsFunctions.js | +2656,10 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3) |
@@ -1188,3 +1191,17 @@ Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
 | functions/accountsFunctions.js | +2815 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept-record counts go in the deletion audit entry |
 | functions/accountsFunctions.js | +2823 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept-record counts go in the deletion receipt returned to the admin |
 | functions/lib/studentKeptRecords.js | +1,86 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id |
+| functions/accountsFunctions.js | +2548 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | the Live Challenge footprint notes the player key of the room the student leaves |
+| functions/accountsFunctions.js | +2561 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | the player key read from the private roster row is kept for the group-2 scrub |
+| functions/accountsFunctions.js | +2564 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | the footprint transaction returns that player key |
+| functions/accountsFunctions.js | +2597,5 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | the student's player keys gathered from their match results (the class's copies name them only by key) |
+| functions/accountsFunctions.js | +2608 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | and from the private round rows, before those rows are scrubbed |
+| functions/accountsFunctions.js | +2635 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | the footprint returns the rooms and player keys it found |
+| functions/accountsFunctions.js | +2713 | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub |
+| functions/lib/studentSharedRecordScrub.js | +1,302 (added) | d | decision 60 (the owner's deletion rule, group 2, as the lead decided on 2026-12-12); `tests/integration/studentDeletion` (19 mutations), `tests/platform/studentSharedRecordScrub.test.mjs` | new: anonymises the student in Live Challenge tables, grade-export snapshots, TEAMS notices and principal reports (counts kept); removes them from TEAMS sync class records and copies and family-messaging test lists |
+| functions/shared/teamsNotices.mjs | +547,3 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/teamsNotices.test.mjs` (mutations caught) | send again counts a deleted student's placeholder, and is refused when no one else is left |
+| functions/shared/teamsNotices.mjs | +552 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/teamsNotices.test.mjs` (mutations caught) | send again drops the placeholder from the job |
+| functions/shared/teamsNotices.mjs | +566 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/teamsNotices.test.mjs` (mutations caught) | marked sent logs no Parent Contact for a placeholder |
+| src/platform/gradeTransfer/gradeTransferHistory.js | +278,3 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: a placeholder row is not a line in the file |
+| src/platform/gradeTransfer/gradeTransferHistory.js | +282 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: nothing to download when every row is a placeholder |
+| src/platform/gradeTransfer/gradeTransferHistory.js | +285,2 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: placeholder rows left out of rows and withheld |

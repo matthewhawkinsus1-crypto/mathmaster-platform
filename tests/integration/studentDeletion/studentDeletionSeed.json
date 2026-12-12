@@ -42,7 +42,7 @@
    "classId": "zzp-class-1",
    "createdAt": "hd1776817e1bcc7bbbdda",
    "questionIndex": 2,
-   "questionLabel": "Classwork \u00b7 Question 3",
+   "questionLabel": "Classwork · Question 3",
    "schemaVersion": 1,
    "status": "open",
    "studentId": "zz-probe-7731",
@@ -228,7 +228,7 @@
   "collection": "classes/classPointAnnouncements",
   "data": {
    "amount": 5,
-   "awardTransactionId": "h3b52d2a0c8307a893918",
+   "awardTransactionId": "ha75b0cea77196a91224b",
    "classId": "zzp-class-1",
    "createdAt": "h16483c6f64a0b3e08ced",
    "expiresAt": "h16483c6f64a0b3e08ced",
@@ -1933,6 +1933,72 @@
    "teacherOfRecord": "zzp.teacher@district.example.test"
   }
  },
+ "teamsNoticeJobs/JOBSENT32": {
+  "collection": "teamsNoticeJobs",
+  "data": {
+   "attachGrade": true,
+   "batchId": "BATCH_UUID",
+   "body": "Dear family...",
+   "classId": "zzp-class-1",
+   "classLabel": "Algebra 1 P3",
+   "classPeriod": "3",
+   "history": [
+    {
+     "atMs": 1765400000000,
+     "by": "zzp.teacher@district.example.test",
+     "state": "queued"
+    },
+    {
+     "atMs": 1765400100000,
+     "by": "runner-1",
+     "state": "sent"
+    }
+   ],
+   "kind": "failure",
+   "mode": "live",
+   "queuedAtMs": 1765400000000,
+   "queuedByEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sectionRef": "SECTION_REF",
+   "state": "sent",
+   "students": [
+    {
+     "average": 62,
+     "name": "Quillon Vantress",
+     "readAt": "2026-12-10T15:00:00.000Z",
+     "sis": "990077311",
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "subject": "Grade notice",
+   "teacherOfRecord": "zzp.teacher@district.example.test",
+   "sentAtMs": 1765400100000,
+   "unknownFromLease": false,
+   "reason": "Not sent to 1 student: Quillon Vantress (no parent email in TEAMS). Call that family.",
+   "confirmation": {
+    "selectedAtSend": [
+     "990077311"
+    ],
+    "sentTo": null,
+    "familyCount": 1,
+    "note": "",
+    "confirmedBy": "extension",
+    "reportedAtMs": 1765400100000
+   },
+   "recipients": [],
+   "unexpectedDistrictIds": [],
+   "notSentStudentIds": [
+    "zz-probe-7731"
+   ],
+   "skippedStudents": [
+    {
+     "studentId": "zz-probe-7731",
+     "name": "Quillon Vantress",
+     "why": "no parent email in TEAMS"
+    }
+   ]
+  }
+ },
  "teamsSyncClasses/zzp-class-1": {
   "collection": "teamsSyncClasses",
   "data": {
@@ -1981,7 +2047,7 @@
   "collection": "teamsSyncClasses/gradebook",
   "data": {
    "classId": "zzp-class-1",
-   "copy": "{\"version\":1,\"columns\":[...],\"students\":[{\"sis\":\"zz-probe-7731\",\"average\":88,\"grades\":{\"COL1\":90}}]}",
+   "copy": "{\"version\":1,\"columns\":[\"COL1\"],\"students\":[{\"sis\":\"zz-probe-7731\",\"average\":88,\"grades\":{\"COL1\":90}}]}",
    "preview": false,
    "readAt": "2026-12-10T15:00:00.000Z",
    "sectionRef": "SECTION_REF",

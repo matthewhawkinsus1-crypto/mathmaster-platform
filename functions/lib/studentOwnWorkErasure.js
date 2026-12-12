@@ -175,4 +175,4 @@ async function eraseStudentOwnWork({ db, studentId, districtNumber = "", FieldPa
   return deleted;
 }
 
-module.exports = { eraseStudentOwnWork };
+module.exports = { eraseStudentOwnWork, eachDocument, rewrite, namesStudent };

@@ -19,6 +19,8 @@ const { districtStampFor } = require("./lib/districtStamp");
 const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
 // The records a district may have to keep, and the path that deletes them when it asks (group 3).
 const studentKeptRecords = () => require("./lib/studentKeptRecords");
+// The class's shared records the student is taken out of (group 2).
+const studentSharedRecordScrub = () => require("./lib/studentSharedRecordScrub");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -2569,6 +2571,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
     const invite = inviteSnapshot.data() || {};
     const invitedRoomId = String(invite.roomId || "").trim();
     let rosterRowRemoved = false;
+    let roomPlayerKey = String(invite.playerKey || "").trim();
     if (invitedRoomId) {
       const roomRef = db.collection(LIVE_CHALLENGE_ROOMS).doc(invitedRoomId);
       const rosterRef = db.collection(LIVE_CHALLENGE_PRIVATE).doc(invitedRoomId).collection("players").doc(studentId);
@@ -2581,9 +2584,10 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
         transaction.delete(roomRef.collection("diagnostics").doc(playerKey));
       }
       rosterRowRemoved = rosterSnapshot.exists;
+      roomPlayerKey = playerKey;
     }
     transaction.delete(inviteRef);
-    return { rosterRowRemoved, roomId: invitedRoomId };
+    return { rosterRowRemoved, roomId: invitedRoomId, playerKey: roomPlayerKey };
   });
   if (membership) {
     if (membership.rosterRowRemoved) deleted.liveChallengeRoomMemberships = 1;
@@ -2616,6 +2620,11 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   // whose private cleanup has not run yet is listed by its result. Read after
   // the transaction above: no round closed later can name them again.
   const roomIds = new Set([membership?.roomId, ...playedSnapshot.docs.map((resultDoc) => resultDoc.id)].filter(Boolean));
+  // Their player keys, read before the rows that carry them go: the class's own
+  // copies (rounds, standings) name a player only by key (group 2 anonymises them).
+  const playerKeys = new Set([membership?.playerKey].filter(Boolean));
+  const keyOf = (row) => (row?.studentId === studentId && row?.playerKey ? playerKeys.add(String(row.playerKey)) : null);
+  playedSnapshot.docs.forEach((resultDoc) => (resultDoc.data()?.standings || []).forEach(keyOf));
   let roundsScrubbed = 0;
   const stamp = await districtStampFor();
   for (const roomId of roomIds) {
@@ -2623,6 +2632,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
     const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
     for (const roundDoc of rounds.docs) {
       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
+      standings.forEach(keyOf);
       if (!standings.some((row) => row?.studentId === studentId)) continue;
       // eslint-disable-next-line no-await-in-loop
       await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }, { stored: roundDoc }), { merge: true });
@@ -2650,6 +2660,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   const reportRules = await liveChallengeReportRules();
   const reportsScrubbed = await scrub(LIVE_CHALLENGE_REPORTS, (data) => reportRules.reportRowsWithout(data, (id) => id === studentId));
   if (reportsScrubbed) deleted.liveChallengeReportsScrubbed = reportsScrubbed;
+  return { roomIds: [...roomIds], playerKeys: [...playerKeys] };
 }
 
 /**
@@ -2727,7 +2738,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   if (Number(challengeCleanup?.jobsDeleted) > 0) {
     deleted.liveChallengeAchievementJobsDeleted = Number(challengeCleanup.jobsDeleted);
   }
-  await deleteStudentLiveChallengeFootprint(db, studentId, deleted);
+  const liveChallengeRooms = await deleteStudentLiveChallengeFootprint(db, studentId, deleted);
 
   // Resolve every Firebase Auth identity attached to this MathMaster student.
   // A teacher/root identity is never deleted even if bad legacy data linked it
@@ -2793,6 +2804,15 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // row and the test records before either is deleted below.
   await studentOwnWorkErasure().eraseStudentOwnWork({
     db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", FieldPath, FieldValue, deleted,
+  });
+
+  // Out of the class's shared records (group 2): anonymised where a number a
+  // teacher saw counts them, removed elsewhere. Their names come from the roster
+  // row, read before it is deleted below.
+  await studentSharedRecordScrub().scrubStudentFromSharedRecords({
+    db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", roster: rosterSnapshot.data() || {},
+    rooms: liveChallengeRooms, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
+    FieldPath, FieldValue, deleted,
   });
 
   // Parent deletion is recursive: scratchpads and immutable evidence events
