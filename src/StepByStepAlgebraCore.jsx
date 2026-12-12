@@ -17,6 +17,7 @@ import AlgebraTermRow from './AlgebraTermRow';
 import './StepByStepAlgebra.css';
 import useMobileInteractionMode from './platform/mobile/useMobileInteractionMode.js';
 import { workspaceNeedsReveal } from './platform/layout/workspaceReveal.js';
+import { appendCommittedWorkStep, balancedStep, describedStep } from './platform/algebra/committedWorkSteps.js';
 import { expressionWidthChanged, fitEquationSide, phoneSideColumnWeight, sideScrolls } from './platform/algebra/equationSideFit.js';
 import { KEYBOARD_PLACEMENT_ROUTE, extractEquationSymbols, placementInstructionForOperation, semanticPlacementFromTap } from './platform/mobile/mobileInteractionFoundation.js';
 import {
@@ -78,7 +79,6 @@ import {
   undoStructureTool,
 } from './algebraStructureTools';
 import { equationKey } from './algebraStructureToolState';
-import { MAX_WORK_STEPS } from './algebraDraftState';
 import {
   StructureToolControls,
   StructureToolSide,
@@ -169,26 +169,7 @@ const operationOperandIdentity = (value, equation) => {
 const pairForToken = (model, index) => model?.pairs?.find((pair) => pair.indices.includes(index)) || null;
 
 // A committed step, described the way a teacher narrates the board: words
-// around classroom-notation math, never MathJS text.
-const mathPart = (expression) => {
-  try { return { latex: expressionToLatex(expression) }; } catch { return String(expression ?? ''); }
-};
-const partsText = (parts) => parts.map((part) => (typeof part === 'string' ? part : String(part.text ?? part.latex ?? ''))).join('');
-const describedStep = (kind, parts, after) => ({ kind, parts, description: partsText(parts), after });
-const BALANCED_STEP_WORDS = {
-  add: ['Added ', ' to both sides'],
-  subtract: ['Subtracted ', ' from both sides'],
-  multiply: ['Multiplied both sides by ', ''],
-  divide: ['Divided both sides by ', ''],
-};
-const balancedStep = (move, after) => {
-  const [before, trailing] = BALANCED_STEP_WORDS[move.operation] || [`${move.operation} `, ' on both sides'];
-  const operand = mathPart(move.operandExpression);
-  return {
-    ...describedStep('balanced-operation', [before, operand, trailing].filter((part) => part !== ''), after),
-    description: `${before}${String(move.operandExpression).replace(/\s+/g, '')}${trailing}`,
-  };
-};
+// around classroom-notation math, never MathJS text (committedWorkSteps.js).
 
 // A distribution token or target that runs out of things to do while it has
 // focus keeps the focus instead of dropping it to the top of the page: placing
@@ -531,15 +512,8 @@ export default function StepByStepAlgebra({
     if (!snapshot?.left || !snapshot?.right) return;
     const copy = JSON.parse(JSON.stringify(snapshot));
     setCommittedHistory((current) => [...current.slice(-59), copy]);
-    const after = step?.after?.left && step?.after?.right ? { left: step.after.left, right: step.after.right } : null;
-    if (!after) return;
-    setWorkSteps((current) => [...current, {
-      kind: step.kind || 'step',
-      description: step.description || 'Algebra step',
-      parts: Array.isArray(step.parts) ? step.parts : [step.description || 'Algebra step'],
-      before: { left: copy.left, right: copy.right },
-      after,
-    }].slice(-MAX_WORK_STEPS));
+    if (!(step?.after?.left && step?.after?.right)) return;
+    setWorkSteps((current) => appendCommittedWorkStep(current, copy, step));
   };
   // One 1-5 support scale. `resolveSupportLevel` also reads the old
   // rigorous/exploratory values, so saved drafts and old assignment JSON keep

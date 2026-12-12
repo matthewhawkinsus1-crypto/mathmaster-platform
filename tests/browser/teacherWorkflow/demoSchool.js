@@ -10,7 +10,8 @@
  * are unchanged. Without `&demo=1` nothing changes, so no journey moves.
  *
  * Every name is invented. Bluebonnet Ridge is not a real school, and the
- * teacher's address is not a real mailbox.
+ * teacher's address is on MathMaster's own domain (demo.mathmasterlearning.org,
+ * the owner's), so no stranger can register it; it is not a mailbox.
  */
 const params = typeof window !== 'undefined' && window.location
   ? new URLSearchParams(window.location.search)
@@ -22,7 +23,7 @@ export const DEMO_SCHOOL = params.get('demo') === '1';
 /** The invented teacher the demo school is signed in as. */
 export const DEMO_TEACHER = Object.freeze({
   name: 'Elena Navarro',
-  email: 'enavarro@bluebonnetridge-hs.org',
+  email: 'enavarro@demo.mathmasterlearning.org',
 });
 
 /** The invented school (named in the video script, not drawn by the app). */
@@ -64,3 +65,33 @@ export const giveUniqueNames = (students, firstNames) => {
   });
   return students;
 };
+
+/*
+ * The demo school's own assignments (demoSchoolSeed.js fills in their
+ * questions and the Algebra I class's work; fixture.js adds them under
+ * `&demo=1`).
+ */
+// Ids shaped like the ones the database gives a published assignment, since
+// the Response Inspector shows an assignment's id beside its title.
+export const DEMO_ASSIGNMENTS = Object.freeze({
+  balance: 'Qm4tV8nR2wKx7LpB3sHd',
+  staar: 'Hc9sZ2rFq6WnT4yJm8Ue',
+  practice: 'Lx3dP7gN1vYb5RkC9tAw',
+  threeBy3: 'Tz8kM2hW6qRj4NcV1sPe',
+});
+export const DEMO_ALGEBRA1_CLASS = 'c-alg1-p1';
+export const DEMO_ALGEBRA2_CLASS = 'c-alg2-p3';
+
+const DAY = 86_400_000;
+
+/**
+ * The demo school's four assignments, for fixture.js to add under `&demo=1`
+ * with its own assignment builder. Their sections are filled in by
+ * addDemoSchoolScenario, from the compiled lessons.
+ */
+export const demoAssignmentShells = (now) => [
+  { id: DEMO_ASSIGNMENTS.balance, title: 'Two-Step Equations on the Balance', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra I' },
+  { id: DEMO_ASSIGNMENTS.staar, title: 'Linear Equations and Functions — STAAR Review', classIds: [DEMO_ALGEBRA1_CLASS], releaseMs: now, dueMs: now + 4 * DAY, lateMs: now + 7 * DAY, instructionMs: null, folder: 'Algebra I', toolPolicy: { calculator: 'graphing' } },
+  { id: DEMO_ASSIGNMENTS.practice, title: 'Two-Step Equations — Practice', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra I', library: true },
+  { id: DEMO_ASSIGNMENTS.threeBy3, title: '3×3 Systems: Planes & Elimination', classIds: [DEMO_ALGEBRA2_CLASS], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now, folder: 'Algebra II' },
+];

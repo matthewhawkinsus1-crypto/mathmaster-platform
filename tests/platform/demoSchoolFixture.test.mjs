@@ -62,6 +62,8 @@ const school = () => buildTeacherWorkflowFixture({ now: Date.parse('2026-12-02T1
 test('the page is the demo school, signed in as its invented teacher', () => {
   assert.equal(DEMO_SCHOOL, true);
   assert.equal(TEACHER_EMAIL, DEMO_TEACHER.email);
+  // On MathMaster's own domain, which no stranger can register.
+  assert.match(DEMO_TEACHER.email, /^[a-z]+@demo\.mathmasterlearning\.org$/);
   assert.doesNotMatch(`${DEMO_TEACHER.name} ${DEMO_TEACHER.email}`, FORBIDDEN);
 });
 

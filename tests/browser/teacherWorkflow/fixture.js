@@ -39,7 +39,7 @@ import {
 } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import { LMR_BRIDGE_QUESTION, LMR_WARMUP_QUESTIONS } from './lmrWarmupFixture.js';
 import { addTeamsGradesScenario } from './teamsGradesFixture.js';
-import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, giveUniqueNames } from './demoSchool.js';
+import { DEMO_SCHEDULE_LABEL, DEMO_SCHOOL, DEMO_TEACHER, demoAssignmentShells, giveUniqueNames } from './demoSchool.js';
 
 // `&demo=1` (demoSchool.js): the demo school's invented teacher; every other page the harness's.
 export const TEACHER_EMAIL = DEMO_SCHOOL ? DEMO_TEACHER.email : 'teacher@harness.example';
@@ -373,6 +373,15 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
   const gradeExportScale = params?.get?.('gradeExport') === 'scale';
   if (gradeExportScale) assignments.push(...gradeExportScaleLessons({ lesson, now, mp1 }));
+  // The demo school's own assignments (demoSchool.js). Their questions and the
+  // class's work are filled in by demoSchoolSeed.js, which fakeFirestore.js
+  // loads only for `&demo=1`.
+  if (DEMO_SCHOOL) {
+    demoAssignmentShells(now).forEach(({ toolPolicy, library, ...shell }) => {
+      const built = { ...lesson(shell), ...(toolPolicy ? { toolPolicy } : {}) };
+      assignments.push(library ? { ...built, dueAt: null, lateDueAt: null } : built);
+    });
+  }
   assignments.forEach(({ id, ...data }) => { fixture[`assignments/${id}`] = data; });
 
   // ---------------------------------------------------------------- students
@@ -414,6 +423,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
     'a-p1-ready': TRACKERS[['strong', 'solid', 'struggling', 'strong', 'partial', 'solid'][index]],
   }));
   addStudents(byId['c-alg1-p5'], 5, () => ({}));
+  // The demo school's Algebra I Period 1 is a class of twelve (demoSchoolSeed.js).
+  if (DEMO_SCHOOL) addStudents(byId['c-alg1-p1'], 6, () => ({}));
   if (fullClass) addFullClassStudents({ students, classRecord: byId['c-alg2-p3'] });
   // `&district=wrong` (districtIdJourneys.mjs): the student whose account was
   // made under a mistyped district number. Pushed after every serial student,

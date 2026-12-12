@@ -127,6 +127,9 @@ import {
 import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from '../../../functions/shared/weeklyPathCompletion.mjs';
 import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
+import { freezeWeeklyPathGoalProposal } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+import { classworkGradeProjection, evaluateClassworkCompletionRule } from '../../../functions/shared/assignmentProjections.mjs';
+import { toCanonicalKey, toDisplayCode } from '../../../src/utils/teksUtils.js';
 import {
   HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
 } from '../../../functions/shared/sectionRecoveryResolution.mjs';
@@ -1455,6 +1458,43 @@ const handlers = {
     }
     return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
   },
+  // Freeze the signed-in student's proposed week, once (functions/
+  // mathPathFunctions.js resolveWeeklyPathGoalSnapshot): a week already frozen
+  // comes back as it is; otherwise the proposal is frozen by the server's own
+  // rule (weeklyPathSlotAuthority.mjs freezeWeeklyPathGoalProposal, which the
+  // Teacher Path Simulator also runs). Left out, and said so: the server's
+  // freeze inputs (the graded count, the short-week reason, the retention
+  // checks) are read from records the harness does not keep, so the rule's
+  // own defaults stand in for them.
+  resolveWeeklyPathGoalSnapshot: ({ goal = {} } = {}) => {
+    const studentId = requireStudent();
+    const student = harnessStore.get(`grades/${studentId}`);
+    if (!student) throw rejection('not-found', 'Your MathMaster student record is unavailable.');
+    const classRecord = student.classId ? harnessStore.get(`classes/${student.classId}`) : null;
+    if (!classRecord) throw rejection('failed-precondition', 'Your MathMaster class has not been assigned yet.');
+    const requestedWeekKey = String(goal?.weekKey || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(requestedWeekKey)) {
+      const frozen = harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${requestedWeekKey}`);
+      if (frozen) return { success: true, goal: frozen };
+    }
+    let proposed;
+    try {
+      proposed = freezeWeeklyPathGoalProposal(goal || {}, {
+        studentId, classId: student.classId, courseId: classRecord.course, now: Date.now(),
+        canonicalTeks: toCanonicalKey, displayTeks: toDisplayCode,
+      });
+    } catch (error) {
+      if (error?.name === 'WeeklyPathGoalError') throw rejection(error.code, error.message);
+      throw error;
+    }
+    const path = `weeklyPathGoalSnapshots/${studentId}__${proposed.weekKey}`;
+    const existing = harnessStore.get(path);
+    if (existing) return { success: true, goal: existing };
+    const createdAt = Date.now();
+    const assigned = { ...proposed, createdAt, updatedAt: createdAt, assignmentState: 'assigned' };
+    harnessStore.set(path, assigned);
+    return { success: true, goal: assigned };
+  },
   // A student entering a Live Challenge they were invited to (functions/index.js
   // joinLiveChallenge), as far as a lobby needs it: only the room on their own
   // invite; their row is marked joined and the invite says joined (running
@@ -1567,9 +1607,50 @@ export const getFunctions = () => ({ region: 'harness' });
 // modules functions/index.js runs), so a Submit becomes a canonical attempt
 // instead of staying queued. Off by default: the journeys written before it
 // read "submitted" from the device's own queue, and still do.
-harness.serverIngestion = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('server') === '1';
+// The demo school (`&demo=1`, demoSchool.js) always runs it: a student's work
+// on camera is recorded as production records it, and the teacher's screens
+// show it.
+harness.serverIngestion = typeof window !== 'undefined' && (new URLSearchParams(window.location.search).get('server') === '1' || DEMO_SCHOOL);
 if (harness.serverIngestion) {
   handlers.ingestStudentSubmissions = ({ submissions = [] } = {}) => ingestLikeTheServer({ studentId: requireStudent(), submissions });
+  // A student's classwork completion, refreshed from the canonical record
+  // (functions/gradingFunctions.js reconcileAssignmentActivityProjection), by
+  // the same shared rule and projection (assignmentProjections.mjs). Its
+  // helpers are restated as fakeServer.js restates the runtime: the classwork
+  // indices are the classwork questions the teacher has not excluded, and no
+  // harness student has a reduced-workload omission.
+  handlers.reconcileAssignmentActivityProjection = ({ assignmentId } = {}) => {
+    const studentId = requireStudent();
+    const id = String(assignmentId || '').trim();
+    if (!id) throw rejection('invalid-argument', 'An assignmentId is required.');
+    const gradeData = harnessStore.get(`grades/${studentId}`);
+    const assignment = harnessStore.get(`assignments/${id}`);
+    if (!gradeData || !assignment) return { reconciled: false, reason: 'context-unavailable', classworkGrade: null };
+    if (!(assignment.assignedClassIds || []).includes(gradeData.classId)) {
+      return { reconciled: false, reason: 'assignment-not-assigned-to-class', classworkGrade: null };
+    }
+    if (assignment.secure === true) return { reconciled: false, reason: 'secure-assignment', classworkGrade: null };
+    const questions = (Array.isArray(assignment.sections) ? assignment.sections : []).flatMap((section) => (
+      (Array.isArray(section?.questions) ? section.questions : []).map((question) => ({ ...question, activityRole: question?.activityRole || section?.role }))
+    ));
+    const classworkIndices = questions.reduce((indices, question, index) => (
+      question?.teacherExcluded !== true && String(question?.activityRole || '').toLowerCase() === 'classwork' ? [...indices, index] : indices
+    ), []);
+    const completion = evaluateClassworkCompletionRule({
+      classworkIndices,
+      assignmentTracker: gradeData.gradesByAssignment?.[id] || {},
+      totalTimeSeconds: Number(gradeData.assignmentActivity?.[id]?.totalTimeSeconds) || 0,
+      completionRule: assignment.completionRule || {},
+    });
+    const existingGrade = gradeData.classworkGradesByAssignment?.[id] || null;
+    const classworkGrade = classworkGradeProjection({ completion, existingGrade, recordedAt: new Date().toISOString() });
+    if (!classworkGrade) return { reconciled: false, reason: 'completion-not-met', completion, classworkGrade: null };
+    if (existingGrade && Number(existingGrade.score) === Number(classworkGrade.score)) {
+      return { reconciled: false, reason: 'already-recorded', completion, classworkGrade: existingGrade };
+    }
+    harnessStore.set(`grades/${studentId}`, { ...gradeData, classworkGradesByAssignment: { ...gradeData.classworkGradesByAssignment, [id]: classworkGrade } });
+    return { reconciled: true, reason: null, completion, classworkGrade };
+  };
 }
 
 export const connectFunctionsEmulator = () => {};
