@@ -12,7 +12,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  COMPLETION_STATE, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, pilotWeeks,
+  COMPLETION_STATE, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, buildWeekSnapshots, pilotWeeks,
 } from '../../functions/shared/pilotReport.mjs';
 
 const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
@@ -64,6 +64,17 @@ const afterOneChange = (world, random) => {
   return { ...world, memberships, students };
 };
 
+/** The report as the real path makes it: each week counted from the world as it stands, the report from the counts. */
+const reportOf = (world) => {
+  const { snapshots } = buildWeekSnapshots(WEEKS, (week) => ({
+    ...world,
+    memberships: world.memberships.filter((m) => !world.students[m.studentId]?.recordCreatedWeek || world.students[m.studentId].recordCreatedWeek <= week),
+    students: Object.fromEntries(Object.entries(world.students).map(([id, student]) => [id, { activeWeeks: student.activeWeeks, grading: week === WEEKS[0] ? student.grading : {} }])),
+    assignments: week === WEEKS[WEEKS.length - 1] ? world.assignments : [],
+  }));
+  return buildPilotReport({ pilot: { weeks: WEEKS }, classes: world.classes, weekSnapshots: snapshots, teacher: world });
+};
+
 const printedCount = (value) => value !== HIDDEN_COUNT && value !== null && value !== undefined;
 
 const checkExport = (report, world, label) => {
@@ -96,9 +107,9 @@ test('every printed count is rounded to 5, every share a whole percent, and noth
   const random = generator(20261212);
   for (let w = 0; w < 200; w += 1) {
     const world = makeWorld(random);
-    const before = buildPilotReport({ pilot: { weeks: WEEKS }, ...world });
+    const before = reportOf(world);
     const changed = afterOneChange(world, random);
-    const after = buildPilotReport({ pilot: { weeks: WEEKS }, ...changed });
+    const after = reportOf(changed);
     checkExport(before, world, `world ${w}, first export`);
     checkExport(after, changed, `world ${w}, second export`);
   }

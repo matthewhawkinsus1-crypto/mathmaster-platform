@@ -212,7 +212,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   // weeks (numbers, no student id) and the map from a student's id to their number. The district's, under its record.
   'districts/pilots': 'districtRecord',
   'districts/pilots/weeks': 'districtRecord',
-  'districts/pilots/keys': 'districtRecord',
+  'districts/pilots/members': 'districtRecord',
 
   // platform (14)
   adminControl: 'platform',

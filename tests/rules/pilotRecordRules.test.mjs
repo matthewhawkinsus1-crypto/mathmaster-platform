@@ -12,10 +12,10 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 //
 //   districts/{district}/pilots/{pilot}                  the pilot
 //   districts/{district}/pilots/{pilot}/weeks/{week}     one ended week (numbers, no student id)
-//   districts/{district}/pilots/{pilot}/keys/students    the map from a student's id to their number
+//   districts/{district}/pilots/{pilot}/members/current  who is in each class now (the only place an id lives)
 //
 // Written only by functions/lib/pilotSnapshotStore.js (loaded by nothing). Every kind of browser is refused every
-// read, list and write, its own district's included, and a query across every collection named `weeks`, `keys` or
+// read, list and write, its own district's included, and a query across every collection named `weeks`, `members` or
 // `pilots` reaches none of them. Synthetic identities only. Own projectId: rules suites run in parallel.
 
 const PROJECT = 'mathmaster-pilot-record-rules';
@@ -23,7 +23,7 @@ const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').s
 const HERE = resolveDistrictProfile().id;
 const ELSEWHERE = 'district-elsewhere';
 const PILOT = `districts/${HERE}/pilots/spring-2027`;
-const PATHS = [PILOT, `${PILOT}/weeks/2027-01-11`, `${PILOT}/keys/students`, `districts/${ELSEWHERE}/pilots/spring-2027/weeks/2027-01-11`];
+const PATHS = [PILOT, `${PILOT}/weeks/2027-01-11`, `${PILOT}/members/current`, `districts/${ELSEWHERE}/pilots/spring-2027/weeks/2027-01-11`];
 
 let env;
 const everyone = () => [
@@ -49,8 +49,8 @@ before(async () => {
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, PATHS[0]), { firstWeek: '2027-01-11', lastWeek: '2027-03-22', classIds: ['class-x'] });
-    await setDoc(doc(db, PATHS[1]), { schemaVersion: 1, week: '2027-01-11', classes: { 'class-x': { members: [1, 2], active: [1], assignmentsDue: [] } } });
-    await setDoc(doc(db, PATHS[2]), { keys: { 'student-1': 1, 'student-2': 2 }, next: 3 });
+    await setDoc(doc(db, PATHS[1]), { schemaVersion: 3, week: '2027-01-11', classes: { 'class-x': { enrolledCount: 12, activeCount: 9, assignmentsDue: [] } } });
+    await setDoc(doc(db, PATHS[2]), { week: '2027-01-11', classes: { 'class-x': { 'student-1': '2027-01-11', 'student-2': '2027-01-11' } } });
     await setDoc(doc(db, PATHS[3]), { schemaVersion: 1, week: '2027-01-11', classes: {} });
   });
 });
@@ -71,8 +71,8 @@ test('no browser reads, lists, writes or deletes a pilot, its weeks or its id ma
   }
 });
 
-test('a query across every collection named weeks, keys or pilots reaches none of them', async () => {
+test('a query across every collection named weeks, members or pilots reaches none of them', async () => {
   for (const [who, db] of everyone()) {
-    for (const name of ['weeks', 'keys', 'pilots']) await refused(`${who} querying every ${name}`, getDocs(collectionGroup(db, name)));
+    for (const name of ['weeks', 'members', 'pilots']) await refused(`${who} querying every ${name}`, getDocs(collectionGroup(db, name)));
   }
 });

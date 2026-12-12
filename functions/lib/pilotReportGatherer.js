@@ -5,24 +5,28 @@
  * (docs/plans/2026-12-11-pilot-results-report-design.md, decided by the owner
  * 2026-12-11; the calculation is functions/shared/pilotReport.mjs).
  *
- *   gatherPilotReport({ db, district, pilotId, nowMs })  ->  { report, input, reads }
+ *   gatherPilotWeek({ db, district, pilotId, week, nowMs })     ->  { input, reads }
+ *     one ended week, read to be counted and stored (pilotSnapshotStore.writeWeekSnapshot)
+ *   gatherPilotReport({ db, district, pilotId, nowMs, teacherClassIds })  ->  { report, input, reads }
+ *     the report: the class and pilot versions from the stored weeks ONLY (decision D7: nothing is
+ *     reconstructed; no stored week, no report), and the teachers' versions from live records
  *
  * Reads only records MathMaster already keeps, by the pilot's classes, and
- * writes nothing. Per student, over the pilot's weeks:
+ * writes nothing. The pilot's record, each class once, and either each stored
+ * week (the report) or, for the classes' students, over the weeks asked:
  *
- *   grades/{student}                          completion (one read, with the roster)
+ *   grades/{student}                          the roster and completion (one read each)
  *   grades/{student}/evidenceEvents           one "any answer this week?" per week
- *                                             (limit 1), and a count of answers in
- *                                             the pilot (every answer the server recorded)
+ *                                             (limit 1), and a count of answers (every
+ *                                             answer the server recorded)
  *   grades/{student}/gradeOverrideAudits      a count of grades changed by hand
  *   classroomGradeSyncs (studentId ==)        grades sent to Google Classroom
+ *   assignments (assignedClassIds)            the assignments due, each with its due week
  *
- * plus the pilot's record, each class once, the pilot's id map and each
- * week's stored record (a stored week is read, never recomputed), and the
- * classes' assignments, each with its due week. Only the weeks counted are
- * read: a skipped week's answers, grades and assignments are left out. `reads` is what the
- * database bills: a document read is one, a query is the documents it returns
- * and at least one, a count is one per thousand counted and at least one.
+ * A skipped week is never read or counted. A student whose roster record is
+ * marked for permanent deletion is left out. `reads` is what the database
+ * bills: a document read is one, a query is the documents it returns and at
+ * least one, a count is one per thousand counted and at least one.
  * tests/integration/pilotReport measures it for 600 students.
  *
  * LOADED BY NOTHING. No callable, trigger or job requires this file yet
@@ -52,8 +56,6 @@
  * The queries are not filtered by `district` (records written before
  * stamping carry none), so what is billed is what a query returns.
  */
-
-const store = require("./pilotSnapshotStore.js");
 
 const PARALLEL_STUDENTS = 20;
 
@@ -114,46 +116,24 @@ async function inBatches(items, size, work) {
   return results;
 }
 
-/**
- * `district`: whose report (the request's district). `pilotId`: the pilot,
- * whose record (districts/{district}/pilots/{pilotId}, the server's) gives
- * its classes, weeks, target, joiner rule and time zone. `nowMs`: the
- * report's date; assignments due after it, and weeks that have not ended,
- * are left out.
- */
-async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), pilot: callerPilot } = {}) {
-  if (!db) throw new Error("gatherPilotReport needs a database.");
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const STUDENT_DELETION_MARK = "permanentDeletionStartedAt"; // functions/shared/studentDeletionMark.mjs
+
+/** The pilot's record and its classes, as trusted (see above). */
+async function readPilot({ db, district, pilotId, callerPilot, meter }) {
+  if (!db) throw new Error("The pilot report needs a database.");
   if (!text(district)) throw new PilotReportRefusal("invalid-argument", "A pilot report is for one district: say which.");
   if (callerPilot !== undefined) throw new PilotReportRefusal("invalid-argument", "A pilot's classes and weeks are read from the pilot's record, not given by the caller: pass its pilotId.");
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text(pilotId)) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(text(district))) {
+  if (!ID.test(text(pilotId)) || !ID.test(text(district))) {
     throw new PilotReportRefusal("invalid-argument", "Which pilot? (its id: lowercase letters, numbers and dashes)");
   }
-  const { report: calc, roster } = await shared();
-  // A record's district field leaves it out when it names another district; it never lets one in.
-  const foreign = (record) => Boolean(text(record?.district)) && text(record.district) !== text(district);
-  const meter = readMeter();
   const pilotSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}`));
   if (!pilotSnapshot.exists) throw new PilotReportRefusal("not-found", `This district has no pilot ${pilotId}.`);
   const pilot = pilotSnapshot.data() || {};
-  const timeZone = text(pilot.timeZone) || undefined;
-  const allWeeks = calc.pilotWeeks(pilot);
-  // Only weeks that have ended: the week in progress is not scored (audit finding 12).
-  const weeks = calc.completedPilotWeeks(allWeeks, nowMs, { timeZone });
-  if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No week of the pilot has ended yet.");
-  // The weeks counted, as runs of consecutive weeks: a skipped week (no school) between two is not counted, so its
-  // answers, grades and assignments are left out (audit R13).
-  const ranges = [];
-  weeks.forEach((week) => {
-    const range = calc.weekRange(week, { timeZone });
-    const last = ranges[ranges.length - 1];
-    if (last && last.endMs === range.startMs) last.endMs = range.endMs;
-    else ranges.push({ ...range });
-  });
-  const inCountedWeek = (ms) => ms !== null && ranges.some((range) => ms >= range.startMs && ms < range.endMs);
   const classIds = [...new Set((pilot.classIds || []).map(text).filter(Boolean))].sort();
   if (!classIds.length) throw new Error("A pilot needs at least one class.");
-
-  // The classes.
+  const { roster } = await shared();
+  const foreign = foreignTo(district);
   const classes = [];
   for (const classId of classIds) {
     // eslint-disable-next-line no-await-in-loop
@@ -168,37 +148,54 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
       teachers: roster.teachersOfClass(record).map((teacher) => teacher.email),
     });
   }
-  const knownClassIds = classes.map((entry) => entry.classId);
+  return { pilot, classes };
+}
 
-  // The weeks stored when they ended (design section 11): read from them, never recomputed (audit R12).
-  const keysSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/keys/students`));
-  const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
-  const weekSnapshots = {};
-  for (const week of weeks) {
-    // eslint-disable-next-line no-await-in-loop
-    const stored = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/weeks/${week}`));
-    if (stored.exists) weekSnapshots[week] = store.weekFromStorage(stored.data(), keyMap);
-  }
+// A record's district field leaves it out when it names another district; it never lets one in.
+const foreignTo = (district) => (record) => Boolean(text(record?.district)) && text(record.district) !== text(district);
 
-  // The students, from the roster filter the membership module gives.
+/** The weeks as runs of consecutive weeks (a skipped week between two is not counted: audit R13). */
+function rangesOf(calc, weeks, timeZone) {
+  const ranges = [];
+  weeks.forEach((week) => {
+    const range = calc.weekRange(week, { timeZone });
+    const last = ranges[ranges.length - 1];
+    if (last && last.endMs === range.startMs) last.endMs = range.endMs;
+    else ranges.push({ ...range });
+  });
+  return ranges;
+}
+
+/**
+ * The classes' students, records and assignments, and per student over `weeks`: which weeks they answered in,
+ * the grading counts, completion. A student whose record is marked for permanent deletion is left out.
+ */
+async function readClassRecords({ db, district, classIds, weeks, timeZone, meter }) {
+  const { report: calc, roster } = await shared();
+  const foreign = foreignTo(district);
+  const ranges = rangesOf(calc, weeks, timeZone);
+  const inCountedWeek = (ms) => ms !== null && ranges.some((range) => ms >= range.startMs && ms < range.endMs);
+  const wanted = new Set(classIds);
+
   const gradeRecords = new Map();
-  for (const filter of roster.rosterFiltersForClasses(knownClassIds)) {
+  for (const filter of roster.rosterFiltersForClasses(classIds)) {
     // eslint-disable-next-line no-await-in-loop
     const snapshot = await meter.query(db.collection("grades").where(filter.field, filter.op, filter.values));
-    snapshot.docs.forEach((doc) => { if (!foreign(doc.data())) gradeRecords.set(doc.id, doc.data() || {}); });
+    snapshot.docs.forEach((doc) => {
+      const data = doc.data() || {};
+      if (!foreign(data) && !data[STUDENT_DELETION_MARK]) gradeRecords.set(doc.id, data);
+    });
   }
-  const pilotClassIds = new Set(knownClassIds);
   const memberships = [];
   gradeRecords.forEach((record, studentId) => {
-    roster.classIdsOfStudent(record).filter((classId) => pilotClassIds.has(classId))
-      .forEach((classId) => memberships.push({ studentId, classId }));
+    roster.classIdsOfStudent(record).filter((classId) => wanted.has(classId)).forEach((classId) => memberships.push({ studentId, classId }));
   });
 
-  // The assignments given to the classes and due in the pilot (test cycles are tests, not assignments).
+  // The assignments given to the classes and due in the weeks (test cycles are tests, not assignments).
   const assignmentRecords = new Map();
-  for (let start = 0; start < knownClassIds.length; start += 30) {
+  for (let start = 0; start < classIds.length; start += 30) {
     // eslint-disable-next-line no-await-in-loop
-    const snapshot = await meter.query(db.collection("assignments").where("assignedClassIds", "array-contains-any", knownClassIds.slice(start, start + 30)));
+    const snapshot = await meter.query(db.collection("assignments").where("assignedClassIds", "array-contains-any", classIds.slice(start, start + 30)));
     snapshot.docs.forEach((doc) => { if (!foreign(doc.data())) assignmentRecords.set(doc.id, { id: doc.id, ...doc.data() }); });
   }
   const assignments = [...assignmentRecords.values()]
@@ -207,13 +204,10 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     .map((assignment) => ({
       record: assignment,
       assignmentId: assignment.id,
-      // Its due week: a week stored when it ended says itself what was due then (pilotReport.mjs).
       dueWeek: calc.weekKeyOf(millisOf(assignment.dueAt ?? assignment.dueDate), { timeZone }),
-      dueAt: new Date(millisOf(assignment.dueAt ?? assignment.dueDate)).toISOString(),
-      classIds: (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text).filter((id) => pilotClassIds.has(id)),
+      classIds: (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text).filter((id) => wanted.has(id)),
     }));
 
-  // Per student: weeks active, the account-creation week (from the roster record), the grading counts, completion.
   const studentIds = [...new Set(memberships.map((entry) => entry.studentId))].sort();
   const students = {};
   const completion = {};
@@ -239,9 +233,7 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
       const data = doc.data() || {};
-      if (foreign(data)) return false;
-      const at = millisOf(data.syncedAt ?? data.updatedAt);
-      return data.status === "synced" && inCountedWeek(at);
+      return !foreign(data) && data.status === "synced" && inCountedWeek(millisOf(data.syncedAt ?? data.updatedAt));
     }).length;
     const record = gradeRecords.get(studentId) || {};
     students[studentId] = {
@@ -257,17 +249,63 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
       .filter((assignment) => assignment.classIds.some((classId) => studentClasses.has(classId)))
       .map((assignment) => [assignment.assignmentId, calc.assignmentCompletionState({ gradeRecord: record, assignment: assignment.record })]));
   });
+  return {
+    memberships,
+    students,
+    assignments: assignments.map(({ assignmentId, classIds: ids, dueWeek }) => ({ assignmentId, classIds: ids, dueWeek })),
+    completion,
+  };
+}
 
+/**
+ * ONE ENDED WEEK, READ TO BE COUNTED AND STORED (D7): the pilot's classes, the rosters now (at the week's end),
+ * each student's activity and grading counts that week, the assignments due that week and completion. What
+ * pilotSnapshotStore.writeWeekSnapshot counts. Refuses a week that is not the pilot's or has not ended.
+ */
+async function gatherPilotWeek({ db, district = null, pilotId = null, week = null, nowMs = Date.now() } = {}) {
+  const meter = readMeter();
+  const { pilot, classes } = await readPilot({ db, district, pilotId, callerPilot: undefined, meter });
+  const { report: calc } = await shared();
+  const timeZone = text(pilot.timeZone) || undefined;
+  if (!calc.pilotWeeks(pilot).includes(text(week))) throw new PilotReportRefusal("invalid-argument", `${week} is not a week of pilot ${pilotId}.`);
+  if (!calc.completedPilotWeeks([text(week)], nowMs, { timeZone }).length) throw new PilotReportRefusal("failed-precondition", `Week ${week} has not ended.`);
+  const records = await readClassRecords({ db, district, classIds: classes.map((entry) => entry.classId), weeks: [text(week)], timeZone, meter });
+  return { input: { classes: classes.map(({ classId }) => ({ classId })), ...records }, reads: meter.reads };
+}
+
+/**
+ * THE REPORT. `district`: whose report (the request's district). `pilotId`: the pilot, whose record
+ * (districts/{district}/pilots/{pilotId}, the server's) gives its classes, weeks, target and time zone. `nowMs`:
+ * the report's date. The class and pilot versions are read ONLY from the stored weeks (D7); none stored yet, it
+ * refuses. `teacherClassIds`: the classes whose teacher's version (by name, from live records) is made; all the
+ * pilot's classes unless said, none for [].
+ */
+async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), teacherClassIds = null, pilot: callerPilot } = {}) {
+  const meter = readMeter();
+  const { pilot, classes } = await readPilot({ db, district, pilotId, callerPilot, meter });
+  const { report: calc } = await shared();
+  const timeZone = text(pilot.timeZone) || undefined;
+  const ended = calc.completedPilotWeeks(calc.pilotWeeks(pilot), nowMs, { timeZone });
+  const weekSnapshots = {};
+  for (const week of ended) {
+    // eslint-disable-next-line no-await-in-loop
+    const stored = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/weeks/${week}`));
+    if (stored.exists) weekSnapshots[week] = stored.data();
+  }
+  const weeks = ended.filter((week) => weekSnapshots[week]);
+  if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No stored week yet: the report is made only from weeks counted when they ended.");
+  const pilotClassIds = classes.map((entry) => entry.classId);
+  const teacherFor = teacherClassIds === null ? pilotClassIds : [...new Set(teacherClassIds.map(text))].filter((classId) => pilotClassIds.includes(classId));
+  const teacher = teacherFor.length
+    ? { classIds: teacherFor, ...await readClassRecords({ db, district, classIds: teacherFor, weeks, timeZone, meter }) }
+    : null;
   const input = {
     pilot: { weeks, target: pilot.target, ...(pilot.classKeys ? { classKeys: pilot.classKeys } : {}) },
     classes,
-    memberships,
-    students,
-    assignments: assignments.map(({ assignmentId, classIds: ids, dueWeek, dueAt }) => ({ assignmentId, classIds: ids, dueWeek, dueAt })),
-    completion,
     weekSnapshots,
+    teacher,
   };
   return { report: calc.buildPilotReport(input), input, reads: meter.reads };
 }
 
-module.exports = { gatherPilotReport, PilotReportRefusal, PARALLEL_STUDENTS };
+module.exports = { gatherPilotReport, gatherPilotWeek, PilotReportRefusal, PARALLEL_STUDENTS };

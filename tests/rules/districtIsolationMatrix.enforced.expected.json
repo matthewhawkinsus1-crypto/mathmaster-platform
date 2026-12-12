@@ -1641,7 +1641,7 @@
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       }
     },
-    "districts/pilots/keys": {
+    "districts/pilots/members": {
       "scope": "districtRecord",
       "get": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },

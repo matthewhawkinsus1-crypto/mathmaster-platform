@@ -386,7 +386,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   'districts/pilots': generic(SERVER_ONLY),
   // Three levels down: the pilot they sit under is named, as a record seed's parent is.
   'districts/pilots/weeks': Object.freeze({ ...generic(SERVER_ONLY), parent: 'districts/record-a/pilots/record-a' }),
-  'districts/pilots/keys': Object.freeze({ ...generic(SERVER_ONLY), parent: 'districts/record-a/pilots/record-a' }),
+  'districts/pilots/members': Object.freeze({ ...generic(SERVER_ONLY), parent: 'districts/record-a/pilots/record-a' }),
 
   // ---- the rest: server only, or no match at all ----
   activePathLocks: generic(SERVER_ONLY),

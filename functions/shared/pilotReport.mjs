@@ -29,6 +29,10 @@
 // rule over generated worlds. The number of classes, of teachers and of weeks
 // are about the pilot, not about children, and are not rounded.
 //
+// FROZEN WEEKS (decisions D7 and D8, after the audit's third pass): the class
+// and pilot versions are made ONLY from weeks counted when they ended and
+// stored once (buildWeekSnapshot); see "One week, frozen" below.
+//
 // THE DEFINITIONS (decisions 2 and 3):
 //   - A student is ACTIVE in a week (Monday to Sunday, the school's time zone)
 //     if the server recorded at least one answered question from them that
@@ -38,8 +42,8 @@
 //     the week their student record was created. A record with no date
 //     counts from week 1. So an enrolled student who never used MathMaster,
 //     or who first answers late, is in the denominator from the start. A
-//     student who has left the class is not on its roster and is in no week
-//     (a week stored when it ended says who was on it then).
+//     student is counted in a week if they were on the class's roster when
+//     the week was counted at its end; a week, once stored, never changes.
 //   - An assignment is COMPLETE for a student as the gradebook says
 //     (src/platform/teacher/assignmentProgress.js studentAssignmentProgress),
 //     worked out here from the shared rules (assignmentCompletionState):
@@ -69,7 +73,6 @@ export const PILOT_CLASS_FIELDS = Object.freeze([
   'enrolledLastWeek',
   'enrolledByWeek',
   'leftDuringPilot',
-  'weeksReconstructed',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
   'weeksNotShown',
@@ -92,7 +95,6 @@ export const PILOT_WHOLE_FIELDS = Object.freeze([
   'enrolledLastWeek',
   'enrolledByWeek',
   'leftDuringPilot',
-  'weeksReconstructed',
   'activeShareByWeek',
   'weeksAtOrAboveTarget',
   'weeksNotShown',
@@ -231,12 +233,6 @@ export const isCountedAssignment = (assignment) => Boolean(assignment) && !isTes
 
 export const ROUND_TO = 5;
 export const roundToFive = (count) => ROUND_TO * Math.round(count / ROUND_TO);
-const printCount = (count, studentsBehind) => (studentsBehind < SMALL_GROUP ? HIDDEN_COUNT : roundToFive(count));
-const printShare = (numerator, denominator, studentsBehind) => {
-  if (studentsBehind < SMALL_GROUP) return HIDDEN_SHARE;
-  const below = roundToFive(denominator);
-  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
-};
 const median = (values) => {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -244,181 +240,181 @@ const median = (values) => {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-// --- The calculation ----------------------------------------------------------------------
+// --- One week, frozen (decisions D7 and D8, 2026-12-12, after the audit's third pass) ---------------------
+//
+// NOTHING IS RECONSTRUCTED. When a pilot week has ended, the server counts it once and stores the counts
+// (districts/{district}/pilots/{pilot}/weeks/{week}, created once). Every figure of the class and pilot versions
+// is read from those stored weeks: a week with none is not in the report, and with none at all the report refuses.
+// A student who leaves, moves or is deleted takes nothing out of a past week, and a figure over several weeks is a
+// sum of frozen weeks, so two exports differ only by the weeks added between them.
+//
+// A STORED WEEK HOLDS COUNTS ONLY: per class and for the pilot (distinct students), no list of students and no
+// number for a student. The one place a student's id lives is the pilot's rolling record of who is in each class
+// now (districts/{district}/pilots/{pilot}/members/current), replaced each week and used to count who joined and
+// who left; forgetting a student removes their id from that record and nothing else.
+
+export const WEEK_SNAPSHOT_SCHEMA = 3;
+
+const byId = (left, right) => (left < right ? -1 : left > right ? 1 : 0);
+const sortedUnique = (values) => [...new Set(values.map(text).filter(Boolean))].sort(byId);
 
 /**
- * The input, as the gatherer builds it (every field required unless said):
- *
- *   pilot        { weeks: [weekKey], target?, classKeys? }   (pilotWeeks gives the weeks)
- *   classes      [{ classId, course, name?, teachers: [email] }]
- *   memberships  [{ studentId, classId }]        (a student may be in several)
- *   students     { [studentId]: { name?, recordCreatedWeek: weekKey|null,
- *                  activeWeeks: [weekKey], grading: { the three counts } } }
- *   assignments  [{ assignmentId, classIds: [classId] }]   (counted ones only)
- *   completion   { [studentId]: { [assignmentId]: COMPLETION_STATE } }
- */
-/**
- * ONE PILOT WEEK, AS IT WAS (design section 11; audit findings 5, 6, 7, 9): for each class, who was on the roster,
- * who was active, and the assignments due that week with their due dates then. Built when the week has ended and
- * stored once; buildPilotReport reads a week that has one from it and never recomputes it. Every list is sorted and
- * every key in a fixed order, so the same week gives the same document byte for byte.
+ * Count one ended week. Pure.
  *
  *   week         weekKey
- *   classes      [{ classId }]
- *   memberships  [{ studentId, classId }]   (the roster at the week's end; a disabled student is not on it)
+ *   classes      [{ classId }]                               (the pilot's classes)
+ *   memberships  [{ studentId, classId }]                    (the rosters at the week's end, deleted students left out)
+ *   students     { [studentId]: { activeWeeks: [weekKey], grading: { the three counts, for this week } } }
+ *   assignments  [{ assignmentId, classIds }]                (counted assignments due this week)
+ *   completion   { [studentId]: { [assignmentId]: COMPLETION_STATE } }   (at the week's end)
+ *   previous     the pilot's rolling members record after the week before, or null
  *
- * Each class's entry holds its members and active students, and their counts (enrolledCount, activeCount). The
- * counts are history: when a student is forgotten (functions/lib/pilotSnapshotStore.js forgetStudent) they leave
- * the lists and the counts stay as they were, so every printed figure stays as it was (decision D4).
- *   students     { [studentId]: { activeWeeks: [weekKey] } }
- *   assignments  [{ assignmentId, classIds, dueWeek, dueAt }]   (published, not archived, due that week)
+ * Answers { snapshot, members }: the week's counts to store, and the rolling record to replace the previous with.
+ * A class prints its week when 10 or more were enrolled; the pilot's week counts the classes that print.
  */
-export const WEEK_SNAPSHOT_SCHEMA = 2;
-export const buildWeekSnapshot = ({ week, classes = [], memberships = [], students = {}, assignments = [] } = {}) => {
+export const buildWeekSnapshot = ({ week, classes = [], memberships = [], students = {}, assignments = [], completion = {}, previous = null } = {}) => {
   if (!WEEK_KEY.test(text(week))) throw new Error('A week snapshot needs its week (a Monday date).');
-  const classIds = [...new Set(classes.map((entry) => text(entry.classId)).filter(Boolean))].sort();
-  const entries = classIds.map((classId) => {
-    const members = [...new Set(memberships.filter((m) => text(m.classId) === classId).map((m) => text(m.studentId)).filter(Boolean))].sort();
-    const active = members.filter((id) => (students[id]?.activeWeeks || []).includes(week));
-    const assignmentsDue = assignments
-      .filter((assignment) => text(assignment.dueWeek) === week && (assignment.classIds || []).map(text).includes(classId))
-      .map((assignment) => ({ assignmentId: text(assignment.assignmentId), dueAt: text(assignment.dueAt) || null }))
-      .sort((left, right) => (left.assignmentId < right.assignmentId ? -1 : left.assignmentId > right.assignmentId ? 1 : 0));
-    return [classId, { enrolledCount: members.length, activeCount: active.length, members, active, assignmentsDue }];
-  });
-  return { schemaVersion: WEEK_SNAPSHOT_SCHEMA, week, classes: Object.fromEntries(entries) };
-};
-
-export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], students = {}, assignments = [], completion = {}, weekSnapshots = {} } = {}) => {
-  const weeks = [...(pilot.weeks || [])];
-  if (!weeks.length) throw new Error('A pilot report needs at least one week.');
-  const target = Number.isFinite(Number(pilot.target)) ? Number(pilot.target) : DEFAULT_WEEKLY_TARGET;
-  const firstWeek = weeks[0];
-  const lastWeek = weeks[weeks.length - 1];
-  const classById = new Map(classes.map((entry) => [text(entry.classId), entry]));
-
-  const membersOf = new Map(classes.map((entry) => [text(entry.classId), new Set()]));
+  if (previous?.week && text(previous.week) >= week) throw new Error(`Week ${week} is not after the week already counted (${previous.week}).`);
+  const classIds = sortedUnique(classes.map((entry) => entry.classId));
+  const membersOf = new Map(classIds.map((classId) => [classId, new Set()]));
   memberships.forEach(({ studentId, classId }) => {
     const id = text(studentId);
-    if (id && membersOf.has(text(classId)) && students[id]) membersOf.get(text(classId)).add(id);
+    if (id && students[id] && membersOf.has(text(classId))) membersOf.get(text(classId)).add(id);
   });
-  // A week with a snapshot is read from it (design section 11): who was enrolled, who was active, what was due.
-  const snapshotOf = (week) => {
-    const snapshot = weekSnapshots?.[week];
-    return snapshot && snapshot.week === week ? snapshot : null;
-  };
-  const assignmentsOf = new Map(classes.map((entry) => [text(entry.classId), []]));
-  const countAssignment = (classId, assignmentId) => {
-    if (assignmentsOf.has(classId) && !assignmentsOf.get(classId).includes(assignmentId)) assignmentsOf.get(classId).push(assignmentId);
-  };
-  weeks.forEach((week) => Object.entries(snapshotOf(week)?.classes || {}).forEach(([classId, entry]) => (
-    (entry.assignmentsDue || []).forEach(({ assignmentId }) => countAssignment(text(classId), text(assignmentId)))
-  )));
-  assignments.forEach((assignment) => {
-    if (assignment.dueWeek && snapshotOf(text(assignment.dueWeek))) return; // that week's snapshot says what was due
-    (assignment.classIds || []).map(text).forEach((classId) => countAssignment(classId, text(assignment.assignmentId)));
-  });
-
-  const startWeekOf = (studentId) => {
-    const joined = text(students[studentId]?.recordCreatedWeek);
-    return joined && joined > firstWeek ? joined : firstWeek;
-  };
-  const enrolledIn = (studentId, week) => week >= startWeekOf(studentId);
-  const activeIn = (studentId, week) => {
-    const snapshot = snapshotOf(week);
-    if (snapshot) return Object.values(snapshot.classes || {}).some((entry) => (entry.active || []).includes(studentId));
-    return (students[studentId]?.activeWeeks || []).includes(week);
-  };
-  // How many of a week's enrolled and active in some classes are no longer in its lists (forgotten): each class's
-  // stored count less its list. A forgotten student who was in two of the classes counts in each (the stored
-  // counts are per class); that is at most one more per such student, and printed rounded.
-  const forgottenIn = (classIds, week) => {
-    const snapshot = snapshotOf(week);
-    if (!snapshot) return { enrolled: 0, active: 0 };
-    return classIds.reduce((sum, classId) => {
-      const entry = snapshot.classes?.[classId];
-      if (!entry) return sum;
-      const count = (stored, list) => (Number.isInteger(stored) ? Math.max(0, stored - (list || []).length) : 0);
-      return { enrolled: sum.enrolled + count(entry.enrolledCount, entry.members), active: sum.active + count(entry.activeCount, entry.active) };
-    }, { enrolled: 0, active: 0 });
-  };
-  // Who was active among a group's enrolled in a week: the week's snapshot's lists for those classes, or the records.
-  const activeAmong = (classIds, week, set) => {
-    const snapshot = snapshotOf(week);
-    if (!snapshot) return [...set].filter((id) => activeIn(id, week)).length;
-    const active = new Set(classIds.flatMap((classId) => (snapshot.classes?.[classId]?.active || []).map(text)));
-    return [...set].filter((id) => active.has(id)).length;
-  };
-  // Who was enrolled in some classes in a week: the week's snapshot, or today's roster and the joiner rule.
-  const enrolledSet = (classIds, week) => {
-    const snapshot = snapshotOf(week);
-    const set = new Set();
-    classIds.forEach((classId) => {
-      if (snapshot) (snapshot.classes?.[classId]?.members || []).forEach((id) => set.add(text(id)));
-      else membersOf.get(classId).forEach((id) => { if (enrolledIn(id, week)) set.add(id); });
-    });
-    return set;
-  };
-  const weeksReconstructed = weeks.filter((week) => !snapshotOf(week)).length;
-  const stateOf = (studentId, assignmentId) => completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
-
-  // The numbers for a set of students (today's roster) and the (student, assignment) pairs they are responsible for,
-  // printed by the one rule. The size test uses the students actually behind each figure (decision D3): a week's
-  // figures that week's enrolled set; the grading counts, the leavers' count and completion today's roster (never
-  // the leavers, who are not behind them).
-  const numbersFor = (studentIds, pairs, groupClassIds) => {
-    const weekSets = weeks.map((week) => enrolledSet(groupClassIds, week));
-    const forgotten = weeks.map((week) => forgottenIn(groupClassIds, week));
-    const roster = studentIds.length;
-    const enrolledByWeek = weekSets.map((set, index) => set.size + forgotten[index].enrolled);
-    const activeByWeek = weekSets.map((set, index) => activeAmong(groupClassIds, weeks[index], set) + forgotten[index].active);
-    // On an earlier week's roster and on no roster of the group now.
-    const current = new Set(studentIds);
-    const ever = new Set(weekSets.flatMap((set) => [...set]));
-    const left = [...ever].filter((id) => !current.has(id)).length;
-    const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], enrolledByWeek[index]));
-    const byAssignment = new Map();
-    pairs.forEach(([studentId, assignmentId]) => {
-      const entry = byAssignment.get(assignmentId) || { complete: 0, total: 0 };
-      entry.total += 1;
-      if (stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE) entry.complete += 1;
-      byAssignment.set(assignmentId, entry);
-    });
-    const completeCount = [...byAssignment.values()].reduce((sum, entry) => sum + entry.complete, 0);
-    const withWork = new Set(pairs.map(([studentId]) => studentId)).size;
-    // Each assignment's share by the same rule (its own students behind it); the median of those, if all print.
-    const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, entry.total));
-    const medianShare = assignmentShares.length && assignmentShares.every((share) => typeof share === 'number')
-      ? Math.round(median(assignmentShares)) : (assignmentShares.length ? HIDDEN_SHARE : null);
-    const grading = Object.fromEntries(GRADING_COUNTS.map((field) => [
-      field,
-      printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),
-    ]));
-    const enrolledPrinted = enrolledByWeek.map((count) => printCount(count, count));
+  const previousOf = (classId) => new Set(Object.keys(previous?.classes?.[classId] || {}));
+  const active = (id) => (students[id]?.activeWeeks || []).includes(week);
+  const due = assignments.map((entry) => ({ assignmentId: text(entry.assignmentId), classIds: (entry.classIds || []).map(text) }))
+    .filter((entry) => entry.assignmentId).sort((left, right) => byId(left.assignmentId, right.assignmentId));
+  const complete = (id, assignmentId) => completion?.[id]?.[assignmentId] === COMPLETION_STATE.COMPLETE;
+  const countsOf = (ids, before, dueFor) => {
+    const now = new Set(ids);
     return {
-      weeks,
-      weeksCounted: weeks.length,
-      target,
-      enrolledFirstWeek: enrolledPrinted[0],
-      enrolledLastWeek: enrolledPrinted[enrolledPrinted.length - 1],
-      enrolledByWeek: enrolledPrinted,
-      leftDuringPilot: printCount(left, roster),
-      weeksReconstructed,
-      activeShareByWeek: shares,
-      // Over the PRINTED weeks only, on the unrounded share (399 of 499 is below 80%: audit finding 10); a week not
-      // printed is counted in weeksNotShown and says nothing about its group (finding 11).
-      weeksAtOrAboveTarget: weeks.filter((_, index) => typeof shares[index] === 'number' && activeByWeek[index] / enrolledByWeek[index] >= target).length,
-      weeksNotShown: shares.filter((share) => typeof share !== 'number').length,
-      assignmentsCounted: byAssignment.size,
-      completionShare: pairs.length ? printShare(completeCount, pairs.length, withWork) : null,
-      completionMedianByAssignment: medianShare,
-      ...grading,
+      enrolledCount: ids.length,
+      activeCount: ids.filter(active).length,
+      joined: ids.filter((id) => !before.has(id)).length,
+      left: [...before].filter((id) => !now.has(id)).length,
+      ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, ids.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0)])),
+      assignmentsDue: dueFor.map(({ assignmentId, ids: responsible }) => ({
+        assignmentId,
+        assigned: responsible.length,
+        complete: responsible.filter((id) => complete(id, assignmentId)).length,
+      })),
     };
   };
+  const entries = classIds.map((classId) => {
+    const ids = [...membersOf.get(classId)].sort(byId);
+    const dueFor = due.filter((entry) => entry.classIds.includes(classId)).map(({ assignmentId }) => ({ assignmentId, ids }));
+    const counts = countsOf(ids, previousOf(classId), dueFor);
+    return [classId, { ...counts, prints: counts.enrolledCount >= SMALL_GROUP }];
+  });
+  const classCounts = Object.fromEntries(entries);
+  // The pilot: the classes that print this week, each student once, each (student, assignment) pair once.
+  const included = classIds.filter((classId) => classCounts[classId].prints);
+  const inPilot = sortedUnique(included.flatMap((classId) => [...membersOf.get(classId)]));
+  const before = new Set((previous?.included || []).flatMap((classId) => [...previousOf(classId)]));
+  const pilotDue = due.map(({ assignmentId, classIds: given }) => ({
+    assignmentId,
+    ids: sortedUnique(given.filter((classId) => included.includes(classId)).flatMap((classId) => [...membersOf.get(classId)])),
+  })).filter((entry) => entry.ids.length);
+  const inPilotSet = new Set(inPilot);
+  const leftOut = sortedUnique(classIds.filter((classId) => !included.includes(classId)).flatMap((classId) => [...membersOf.get(classId)]))
+    .filter((id) => !inPilotSet.has(id));
+  const snapshot = {
+    schemaVersion: WEEK_SNAPSHOT_SCHEMA,
+    week,
+    classes: classCounts,
+    pilot: { ...countsOf(inPilot, before, pilotDue), classesIncluded: included, studentsInSmallClassesNotIncluded: leftOut.length },
+  };
+  // The rolling record: each class's students now, with the week each has been in it since.
+  const members = {
+    week,
+    included,
+    classes: Object.fromEntries(classIds.map((classId) => {
+      const earlier = previous?.classes?.[classId] || {};
+      return [classId, Object.fromEntries([...membersOf.get(classId)].sort(byId).map((id) => [id, text(earlier[id]) || week]))];
+    })),
+  };
+  return { snapshot, members };
+};
 
-  const classVersions = {};
-  // The no-names versions are keyed class-1, class-2, ... in the order of the pilot's class ids: a class id can be
-  // made from a period's or a teacher's name (audit finding 13). Only the teacher's version holds the map.
+/**
+ * Count a run of weeks, each from the one before: what the weekly job does, week after week. For the demonstration
+ * and the tests. `weekly(week)` gives that week's input (classes, memberships, students, assignments, completion).
+ */
+export const buildWeekSnapshots = (weeks, weekly) => {
+  const snapshots = {};
+  let previous = null;
+  weeks.forEach((week) => {
+    const { snapshot, members } = buildWeekSnapshot({ ...weekly(week), week, previous });
+    snapshots[week] = snapshot;
+    previous = members;
+  });
+  return { snapshots, members: previous };
+};
+
+// --- The report ------------------------------------------------------------------------------
+
+const share = (numerator, denominator) => {
+  const below = roundToFive(denominator);
+  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
+};
+
+/** The class or pilot version from one group's stored weeks (each entry a week's counts, or null). */
+const versionFrom = (entries, { weeks, target }) => {
+  const prints = entries.map((entry) => Boolean(entry && entry.enrolledCount >= SMALL_GROUP && entry.prints !== false));
+  const printed = entries.filter((_, index) => prints[index]);
+  const enrolledByWeek = entries.map((entry, index) => (prints[index] ? roundToFive(entry.enrolledCount) : HIDDEN_COUNT));
+  const activeShareByWeek = entries.map((entry, index) => (prints[index] ? share(entry.activeCount, entry.enrolledCount) : HIDDEN_SHARE));
+  const byAssignment = new Map();
+  printed.forEach((entry) => (entry.assignmentsDue || []).forEach(({ assignmentId, assigned, complete }) => {
+    const sum = byAssignment.get(assignmentId) || { assigned: 0, complete: 0 };
+    byAssignment.set(assignmentId, { assigned: sum.assigned + (Number(assigned) || 0), complete: sum.complete + (Number(complete) || 0) });
+  }));
+  const totals = [...byAssignment.values()].reduce((sum, entry) => ({ assigned: sum.assigned + entry.assigned, complete: sum.complete + entry.complete }), { assigned: 0, complete: 0 });
+  const assignmentShares = [...byAssignment.values()].map((entry) => (entry.assigned >= SMALL_GROUP ? share(entry.complete, entry.assigned) : HIDDEN_SHARE));
+  const anyDue = entries.some((entry) => entry && (entry.assignmentsDue || []).length);
+  const summed = (field) => (printed.length ? roundToFive(printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0)) : HIDDEN_COUNT);
+  return {
+    weeks,
+    weeksCounted: weeks.length,
+    target,
+    enrolledFirstWeek: enrolledByWeek[0],
+    enrolledLastWeek: enrolledByWeek[enrolledByWeek.length - 1],
+    enrolledByWeek,
+    leftDuringPilot: summed('left'),
+    activeShareByWeek,
+    // Over the printed weeks only, on the share itself (399 of 499 is below 80%: audit finding 10).
+    weeksAtOrAboveTarget: entries.filter((entry, index) => prints[index] && entry.activeCount / entry.enrolledCount >= target).length,
+    weeksNotShown: prints.filter((value) => !value).length,
+    assignmentsCounted: byAssignment.size,
+    completionShare: !anyDue ? null : !byAssignment.size ? HIDDEN_SHARE : (totals.assigned >= SMALL_GROUP ? share(totals.complete, totals.assigned) : HIDDEN_SHARE),
+    completionMedianByAssignment: !anyDue ? null : !assignmentShares.length ? HIDDEN_SHARE
+      : (assignmentShares.every((value) => typeof value === 'number') ? Math.round(median(assignmentShares)) : HIDDEN_SHARE),
+    ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, summed(field)])),
+  };
+};
+
+/**
+ * The report.
+ *
+ *   pilot          { weeks: [weekKey], target?, classKeys? }   (the pilot's ended weeks)
+ *   classes        [{ classId, course, name?, teachers: [email] }]
+ *   weekSnapshots  { [weekKey]: stored week }    (the class and pilot versions come only from these)
+ *   teacher        the teacher's version's own records, read live, or null for none:
+ *                  { memberships, students: { [id]: { name?, recordCreatedWeek, activeWeeks, grading } },
+ *                    assignments: [{ assignmentId, classIds }], completion }
+ *
+ * The weeks of the report are the pilot's ended weeks that have a stored week. None: it refuses.
+ */
+export const buildPilotReport = ({ pilot = {}, classes = [], weekSnapshots = {}, teacher = null } = {}) => {
+  const target = Number.isFinite(Number(pilot.target)) ? Number(pilot.target) : DEFAULT_WEEKLY_TARGET;
+  const weeks = [...(pilot.weeks || [])].filter((week) => weekSnapshots?.[week]?.week === week);
+  if (!weeks.length) throw new Error('No stored week yet: the report is made only from weeks counted when they ended.');
+  const firstWeek = weeks[0];
+  const lastWeek = weeks[weeks.length - 1];
+  const stored = weeks.map((week) => weekSnapshots[week]);
+  const classById = new Map(classes.map((entry) => [text(entry.classId), entry]));
+
   // The keys are the pilot record's (pilot.classKeys, written once with the record and carried to a record that
   // replaces it), so a class added later does not move the others (audit R14). Without them: class id order.
   const classKeyOf = new Map(pilot.classKeys
@@ -428,66 +424,67 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   if (keyValues.some((key) => !/^class-[1-9]\d*$/.test(key)) || new Set(keyValues).size !== keyValues.length) {
     throw new Error('Every class of the pilot needs its own class key (class-1, class-2, ...).');
   }
-  const teacherVersions = {};
+  const keyNumber = (key) => Number(key.slice('class-'.length));
+  const keyedClassVersions = Object.fromEntries([...classKeyOf.entries()]
+    .sort(([, left], [, right]) => keyNumber(left) - keyNumber(right))
+    .map(([classId, key]) => {
+      const version = versionFrom(stored.map((week) => week.classes?.[classId] || null), { weeks, target });
+      return [key, Object.fromEntries(PILOT_CLASS_FIELDS.map((field) => [field, field === 'course' ? (text(classById.get(classId)?.course) || null) : version[field]]))];
+    }));
+
+  const pilotNumbers = versionFrom(stored.map((week) => week.pilot || null), { weeks, target });
+  const latest = stored[stored.length - 1].pilot || {};
+  const included = (latest.classesIncluded || []).map(text).filter((classId) => classById.has(classId));
+  const teachers = new Set(included.flatMap((classId) => (classById.get(classId).teachers || []).map((email) => text(email).toLowerCase()).filter(Boolean)));
+  const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
+    if (field === 'classesCount') return [field, included.length];
+    if (field === 'teachersCount') return [field, teachers.size];
+    if (field === 'studentsInSmallClassesNotIncluded') return [field, roundToFive(Number(latest.studentsInSmallClassesNotIncluded) || 0)];
+    return [field, pilotNumbers[field]];
+  }));
+
+  return { firstWeek, lastWeek, teacher: teacherVersions({ teacher, classes, classKeyOf, weeks, firstWeek }), class: keyedClassVersions, pilot: pilotVersion };
+};
+
+/** The teacher's version: their own students by name, exact, from their own records; no pilot or other class's figure. */
+const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => {
+  if (!teacher) return {};
+  const students = teacher.students || {};
+  const startWeekOf = (studentId) => {
+    const joined = text(students[studentId]?.recordCreatedWeek);
+    return joined && joined > firstWeek ? joined : firstWeek;
+  };
+  const stateOf = (studentId, assignmentId) => teacher.completion?.[studentId]?.[assignmentId] || COMPLETION_STATE.NOT_STARTED;
+  // The classes whose records were read for this version (the gatherer says which); all, if it does not say.
+  const wanted = teacher.classIds ? new Set(teacher.classIds.map(text)) : null;
+  const versions = {};
   classes.forEach((entry) => {
     const classId = text(entry.classId);
-    const members = [...membersOf.get(classId)].sort();
-    const classAssignments = assignmentsOf.get(classId);
-    const pairs = members.flatMap((studentId) => classAssignments.map((assignmentId) => [studentId, assignmentId]));
-    const numbers = numbersFor(members, pairs, [classId]);
-    classVersions[classId] = Object.fromEntries(PILOT_CLASS_FIELDS.map((field) => [field, field === 'course' ? (text(entry.course) || null) : numbers[field]]));
-    teacherVersions[classId] = {
+    if (wanted && !wanted.has(classId)) return;
+    const members = sortedUnique((teacher.memberships || []).filter((m) => text(m.classId) === classId && students[text(m.studentId)]).map((m) => m.studentId));
+    const classAssignments = (teacher.assignments || []).filter((assignment) => (assignment.classIds || []).map(text).includes(classId)).map((assignment) => text(assignment.assignmentId));
+    versions[classId] = {
       classId,
       classKey: classKeyOf.get(classId),
       className: text(entry.name) || null,
       course: text(entry.course) || null,
       weeks,
-      students: members.map((studentId) => ({
-        studentId,
-        name: text(students[studentId]?.name) || null,
-        countedFrom: weeks.find((week) => enrolledSet([classId], week).has(studentId)) || null,
-        weeksEnrolled: weeks.filter((week) => enrolledSet([classId], week).has(studentId)).length,
-        weeksActive: weeks.filter((week) => enrolledSet([classId], week).has(studentId) && activeIn(studentId, week)).length,
-        activeWeeks: weeks.filter((week) => enrolledSet([classId], week).has(studentId) && activeIn(studentId, week)),
-        assignmentsComplete: classAssignments.filter((assignmentId) => stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE).length,
-        assignmentsAssigned: classAssignments.length,
-        ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, Number(students[studentId]?.grading?.[field]) || 0])),
-      })),
+      students: members.map((studentId) => {
+        const enrolled = weeks.filter((week) => week >= startWeekOf(studentId));
+        const activeWeeks = enrolled.filter((week) => (students[studentId]?.activeWeeks || []).includes(week));
+        return {
+          studentId,
+          name: text(students[studentId]?.name) || null,
+          countedFrom: enrolled[0] || null,
+          weeksEnrolled: enrolled.length,
+          weeksActive: activeWeeks.length,
+          activeWeeks,
+          assignmentsComplete: classAssignments.filter((assignmentId) => stateOf(studentId, assignmentId) === COMPLETION_STATE.COMPLETE).length,
+          assignmentsAssigned: classAssignments.length,
+          ...Object.fromEntries(GRADING_COUNTS.map((field) => [field, Number(students[studentId]?.grading?.[field]) || 0])),
+        };
+      }),
     };
   });
-
-  // The whole pilot: each student once, each (student, assignment) pair once, however many classes. A class whose
-  // roster is under 10 prints nothing in its own version and is LEFT OUT of the pilot's figures (decision D2): the
-  // pilot less the printed classes would otherwise give it back. Its students in no included class are counted,
-  // rounded to 5, in studentsInSmallClassesNotIncluded.
-  const included = classes.filter((entry) => membersOf.get(text(entry.classId)).size >= SMALL_GROUP);
-  const includedIds = included.map((entry) => text(entry.classId));
-  const everyone = [...new Set(includedIds.flatMap((classId) => [...membersOf.get(classId)]))].sort();
-  const inIncluded = new Set(everyone);
-  const leftOut = new Set(classes.filter((entry) => !includedIds.includes(text(entry.classId)))
-    .flatMap((entry) => [...membersOf.get(text(entry.classId))]).filter((id) => !inIncluded.has(id)));
-  const pairKeys = new Set();
-  const pilotPairs = [];
-  includedIds.forEach((classId) => {
-    membersOf.get(classId).forEach((studentId) => assignmentsOf.get(classId).forEach((assignmentId) => {
-      const key = `${studentId}\u0000${assignmentId}`;
-      if (!pairKeys.has(key)) { pairKeys.add(key); pilotPairs.push([studentId, assignmentId]); }
-    }));
-  });
-  const wholeNumbers = numbersFor(everyone, pilotPairs, includedIds);
-
-  const teachers = new Set(included.flatMap((entry) => (entry.teachers || []).map((email) => text(email).toLowerCase()).filter(Boolean)));
-  const pilotVersion = Object.fromEntries(PILOT_WHOLE_FIELDS.map((field) => {
-    if (field === 'classesCount') return [field, included.length];
-    if (field === 'teachersCount') return [field, teachers.size];
-    if (field === 'studentsInSmallClassesNotIncluded') return [field, roundToFive(leftOut.size)];
-    return [field, wholeNumbers[field]];
-  }));
-
-  const keyNumber = (key) => Number(key.slice('class-'.length));
-  const keyedClassVersions = Object.fromEntries([...classKeyOf.entries()]
-    .sort(([, left], [, right]) => keyNumber(left) - keyNumber(right))
-    .filter(([classId]) => classVersions[classId])
-    .map(([classId, key]) => [key, classVersions[classId]]));
-  return { firstWeek, lastWeek, teacher: teacherVersions, class: keyedClassVersions, pilot: pilotVersion };
+  return versions;
 };
