@@ -194,13 +194,19 @@ test('fewer required items renumber the section for that student', () => {
 
 // --- Hosting ------------------------------------------------------------------
 
+const FUNCTION_REWRITE_PATHS = ['/oauthCallback', '/resolveLaunchToken', '/resolveClassroomSectionLaunchToken'];
+
 test('Hosting serves index.html, uncached, at every address the app writes; static files keep their rules', () => {
   const config = JSON.parse(readFileSync(new URL('../../firebase.json', import.meta.url), 'utf8')).hosting;
   // Every path falls back to the app (static files are served first by
   // Hosting) — except /assets/: a missing hashed chunk must be a 404, never
   // index.html cached as an immutable asset for a year.
-  assert.equal(config.rewrites.length, 1, 'a new rewrite needs a check that it does not shadow an app address');
-  const [fallback] = config.rewrites;
+  // Before it, only the three functions MathMaster's own address serves
+  // (decision 66), each an exact path no app address uses (checked below).
+  const functionRewrites = config.rewrites.slice(0, -1);
+  assert.deepEqual(functionRewrites.map((rule) => rule.source), FUNCTION_REWRITE_PATHS, 'a new rewrite needs a check that it does not shadow an app address');
+  for (const rule of functionRewrites) assert.deepEqual(Object.keys(rule).sort(), ['function', 'source'], `${rule.source} is an exact path to a function, nothing else`);
+  const fallback = config.rewrites.at(-1);
   assert.equal(fallback.destination, '/index.html');
   const fallbackPattern = new RegExp(fallback.regex);
   // A rewritten address is cached by ITS path, not /index.html's: without its
@@ -228,6 +234,7 @@ test('Hosting serves index.html, uncached, at every address the app writes; stat
     assert.doesNotMatch(path, routePattern, `${path} is a static file and keeps its own caching`);
   }
   for (const path of written) assert.match(path, fallbackPattern, `${path} would not fall back to the app`);
+  for (const path of written) assert.ok(!FUNCTION_REWRITE_PATHS.includes(path.split(/[?#]/)[0]), `${path} would reach a function, not the app`);
   for (const path of ['/about', '/a', '/as', '/assets', '/assetsX/y', '/teacher/assignments/assignments/a1']) {
     assert.match(path, fallbackPattern, `${path} must fall back to the app`);
   }

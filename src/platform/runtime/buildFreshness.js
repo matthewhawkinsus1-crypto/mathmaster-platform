@@ -19,7 +19,8 @@ const clean = (value) => String(value ?? '').trim();
 
 // Hosts known to serve a copy that Firebase deploys never update.
 export const RETIRED_HOST_PATTERNS = Object.freeze([/\.vercel\.app$/i]);
-export const CANONICAL_ORIGIN = 'https://mathmaster-aleks.web.app';
+// MathMaster's own address (decision 66); the old one redirects here (index.html).
+export const CANONICAL_ORIGIN = 'https://app.mathmasterlearning.org';
 
 export const BUILD_FRESHNESS_STATUS = Object.freeze({
   CURRENT: 'current',
