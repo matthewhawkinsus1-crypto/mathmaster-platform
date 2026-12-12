@@ -28,16 +28,43 @@ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint
 const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
 const hintProps = (onAction, hints) => ({ hints, onHintUsed: () => onAction?.('HINT_USED') });
 
+// The blue and the purple a value is drawn in: its readout under the plane, its point and its arrow. On the dark
+// background they were 3.7:1 and 3.3:1, under the 4.5:1 text needs; in the dark theme they are the theme's own lighter
+// blue and purple (its primary and accent: 7.9:1 and 6.7:1), arrows and points with them so each still matches its
+// readout. The owner's yes, 2026-12-10. The light theme keeps its colours. Plain colours, chosen here, because the plane
+// sets them as SVG attributes.
+// The red and green two modes add for a second value and a result (3.5:1 and 2.8:1 on the dark surface) take the theme's
+// own danger and success (7.0:1 and 6.9:1) the same way, on the owner's yes (owner-review-2026-12-10, item 9).
+export const DARK_PLANE_COLORS = Object.freeze({ '#1a73e8': '#8ab4f8', '#8a3ffc': '#c58af9', '#d93025': '#f28b82', '#137333': '#5bb974' });
+export const planeColor = (color, theme) => (theme === 'dark' && DARK_PLANE_COLORS[color]) || color;
+// The page's theme, followed as it changes: theme/mathMasterTheme.js installMathMasterTheme sets data-theme on <html>.
+// Read here, not through that module, which would bring one more of its functions into the first load.
+const pageTheme = () => globalThis.document?.documentElement?.dataset.theme || 'light';
+function usePageTheme() {
+  const [theme, setTheme] = React.useState(pageTheme);
+  React.useEffect(() => {
+    const root = globalThis.document?.documentElement;
+    if (!root || typeof MutationObserver === 'undefined') return undefined;
+    const follow = () => setTheme(pageTheme());
+    const observer = new MutationObserver(follow);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    follow();
+    return () => observer.disconnect();
+  }, []);
+  return theme;
+}
+
 // Several modes plotted the expected result on the plane and printed its value
 // in the legend, directly above the boxes asking for that value. Items flagged
 // `isAnswer` are withheld unless the surface is allowed to reveal answers.
 function ComplexVisual({ values = [], title = 'Complex plane' }) {
   const revealAnswers = useRevealAnswers();
+  const theme = usePageTheme();
   const visible = values.filter((item) => revealAnswers || !item.isAnswer);
   const items = visible.map((item, index) => ({
     value: toComplex(item.value),
     label: item.label || `z${index + 1}`,
-    color: item.color || ['#1a73e8', '#d93025', '#137333', '#8a3ffc'][index % 4],
+    color: planeColor(item.color || ['#1a73e8', '#d93025', '#137333', '#8a3ffc'][index % 4], theme),
   }));
   const largest = Math.max(5, ...items.flatMap((item) => [Math.abs(item.value.re), Math.abs(item.value.im)]));
   const bound = Math.min(20, Math.ceil(largest + 2));

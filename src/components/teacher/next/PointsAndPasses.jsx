@@ -30,7 +30,6 @@
  * (finding 8).
  */
 import { useEffect, useMemo, useState } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../firebase.js';
 import { loadLatePassClassPolicy } from '../../../platform/rewards/rewardsClient.js';
 import { readTeamsMakeupRules, getTeamsSyncStateForVisit } from '../../../platform/gradeTransfer/teamsVisitReads.js';
@@ -43,11 +42,12 @@ import { formatStudentName } from '../../../platform/studentName.js';
 import { orderClassesForChooser } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
+import { readSharedSetting } from '../../../platform/district/districtSettings.js';
 
 // The marking-period settings, as saved: read here, so the list can tell "not read" and
 // "could not be read" from "no marking periods set up". One document.
 const loadMarkingPeriodSettings = async () => {
-  const snapshot = await getDoc(doc(db, 'settings', GRADING_PERIOD_SETTINGS_DOC));
+  const snapshot = await readSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC);
   return normalizeGradingPeriodSettings(snapshot.exists() ? snapshot.data() : {});
 };
 

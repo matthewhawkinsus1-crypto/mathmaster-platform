@@ -127,6 +127,113 @@ jobs:
         timeout-minutes: 10
         run: npm run test:account-merge:emulator
 
+      # Export, then purge, of a made-up district, by the real scripts against
+      # Firestore: only that district's records are exported and deleted, and a
+      # second district and the platform's records are left exactly as they
+      # were. Its own emulator run: it clears the database between its cases.
+      - name: Certify district export and purge against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-export-purge:emulator
+
+      # The district backfill of ten grades and ten assignments by the real
+      # script against Firestore: each gains `district` and nothing else, every
+      # other document is left exactly as it was, a second run changes nothing,
+      # and no trigger stirs on the real before and after snapshots.
+      - name: Certify the district backfill against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-backfill:emulator
+
+      # The settings copy by the real script against Firestore: the ten shared
+      # documents copied under the district value for value, sources untouched,
+      # a second run a no-op, a changed source refused unless --overwrite.
+      - name: Certify the district settings copy against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-settings-copy:emulator
+
+      # Undoing a backfill by the real scripts against Firestore: the run's list
+      # of what it stamped, the field taken off only where the record is still
+      # as the backfill left it, the rest left and listed, no trigger stirs.
+      - name: Certify the district backfill undo against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-backfill-undo:emulator
+
+      # The settings move, step 3 (the server's half), against Firestore: with
+      # its switches off every district reads the shared document; on, two
+      # districts read their own, one with no copy reads the shared one, and a
+      # write reaches the district's copy and the shared document.
+      - name: Certify the server's per-district settings reads against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-settings-read:emulator
+
+      # The readiness report (read only) against Firestore and Auth: each line
+      # ready or not ready with why, a district made ready reads ready, a
+      # district with no record does not, nothing is written, no person named.
+      - name: Certify the district readiness report against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-readiness:emulator
+
+      # The outside-ids lookup's store against Firestore, with its switch stood
+      # in on (off as shipped; nothing calls it): two districts holding the
+      # same outside id never collide or see each other's; a second link is
+      # refused; a link only to a record of the same district that has one;
+      # the export and the purge see the entries; no outside id in any message.
+      - name: Certify the outside-ids lookup against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:outside-ids:emulator
+
+      - name: Certify school records against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:schools:emulator
+
+      - name: Certify sealing teachers' stored tokens against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:teacher-tokens:emulator
+
+      # Marking a district ended, and its undo, by the real script against
+      # Firestore: a dry run that writes nothing and prints a plan fingerprint;
+      # every refusal before a write; the mark changes status and endedAt on one
+      # record and nothing else; the undo from its receipt puts them back.
+      - name: Certify marking a district ended against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-end-mark:emulator
+
+      # The district guard (counting only) against the real database library:
+      # every kind of read and write counted exactly once, two requests at once
+      # kept apart, nothing outside a request counted inside one. It fails on a
+      # new library version on purpose: re-run and read it before upgrading.
+      - name: Certify the district guard against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-guard:emulator
+
+      # The fourteen scheduled jobs with two districts, measured: once per
+      # active district, what each pass reads and writes of the other
+      # (counted by the district guard), and a failure in one district not
+      # stopping the other (tests/integration/districtJobs).
+      - name: Measure the scheduled jobs with two districts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: npm run test:district-jobs:emulator
+
+      # The district record reader (functions/lib/districtRecords.js, loaded by
+      # nothing yet) against Firestore: records written by the operator's own
+      # writer come back as written, only active districts are listed, each
+      # status has its own sign-in answer, and an answer is kept until cleared.
+      - name: Certify the district record reader against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:district-records:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another
@@ -182,6 +289,16 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:callable-boundaries:emulator
+
+      # The callable isolation baseline: every callable that takes a
+      # district's record id, called as district B's teacher, student and
+      # administrator with district A's ids, held to a checked-in table of
+      # what each is refused or allowed today (the server's side of keeping
+      # districts apart). Emulators of its own; no outside call is reached.
+      - name: Measure what another district can do through the callables
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run test:callable-isolation:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.

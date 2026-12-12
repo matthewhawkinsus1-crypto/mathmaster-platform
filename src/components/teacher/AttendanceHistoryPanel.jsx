@@ -288,7 +288,7 @@ export default function AttendanceHistoryPanel({
                       {effective && !effective.classified ? ' (unclassified)' : ''}
                       {effective?.event?.source === 'teams' ? ' · from TEAMS' : ''}
                     </span>
-                    <button type="button" onClick={() => setExpandedStudentId(expanded ? null : id)} style={{ ...smallButtonStyle, border: 'none', background: 'none', color: 'var(--mm-primary)', textDecoration: 'underline' }}>
+                    <button type="button" onClick={() => setExpandedStudentId(expanded ? null : id)} style={{ ...smallButtonStyle, minHeight: 24, border: 'none', background: 'none', color: 'var(--mm-primary)', textDecoration: 'underline' }}>
                       {expanded ? 'Hide history' : 'Show history'}
                     </button>
                   </div>
@@ -298,6 +298,7 @@ export default function AttendanceHistoryPanel({
                   <input
                     type="text"
                     placeholder="Reason (optional)"
+                    aria-label={`Reason for ${name} (optional)`}
                     value={reasonByStudentId[id] || ''}
                     onChange={(event) => setReasonByStudentId((state) => ({ ...state, [id]: event.target.value }))}
                     style={{ ...controlStyle, width: 150 }}

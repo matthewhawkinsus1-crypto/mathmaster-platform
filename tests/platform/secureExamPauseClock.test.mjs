@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { classifySecureExamError, pauseKind } from '../../src/platform/assessment/secureExamNavigationModel.js';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * A TEACHER'S PAUSE STOPS THE CLOCK (follow-up to PR #461).
@@ -123,10 +123,10 @@ test('the header clock stops at the server\'s time left and ends nothing while s
 
 test('a proctor pause and an assessment pause both hold the clock on the server; the student can still see where the test stands', () => {
   const functionsIndex = functionsBackendSource();
-  const proctor = region(functionsIndex, 'exports.proctorExamAction = onCall(', '\n});', 'proctor');
+  const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
   assert.match(proctor, /if \(action === "lock"\) updated = \{ \.\.\.updated, status: "locked_proctor", lockReason: "Locked by proctor\.", lockedAt: now, \.\.\.secureExam\.withPauseHold\(session, "proctor", now\) \};/);
   assert.match(proctor, /if \(action === "unlock"\) updated = \{ \.\.\.updated, status: "in_progress", lockReason: null, unlockedAt: now, \.\.\.secureExam\.withoutPauseHold\(session, "proctor", now\) \};/);
-  const lifecycle = region(functionsIndex, 'exports.manageAssignmentLifecycle = onCall(', '\n});', 'lifecycle');
+  const lifecycle = topLevelDeclaration(functionsIndex, 'exports.manageAssignmentLifecycle');
   assert.equal(lifecycle.match(/await holdCourseTestClocks\(db, ref\.id\);/g)?.length, 2, 'archive/unarchive and unpublish/publish both settle the holds');
   // Each hold follows the assignment as its own transaction reads it, not a
   // snapshot from before the update (an archive racing an unarchive).
@@ -134,14 +134,15 @@ test('a proctor pause and an assessment pause both hold the clock on the server;
   assert.match(hold, /const \[sessionSnapshot, assignmentSnapshot\] = await Promise\.all\(\[transaction\.get\(doc\.ref\), transaction\.get\(assignmentRef\)\]\);/);
   assert.match(hold, /const closed = assignment\.archived === true \|\| assignment\.unpublished === true;/);
   assert.doesNotMatch(executableSource(hold), /\{ closed,|closed = archived|closed: /, 'no closed state from outside the transaction');
-  const start = region(functionsIndex, 'exports.startSecureExamSession = onCall(', '\n});', 'start');
+  const start = topLevelDeclaration(functionsIndex, 'exports.startSecureExamSession');
   assert.match(start, /if \(secureExam\.pauseHoldsOf\(entrySession\)\.includes\("assignment"\)/);
   // A start racing a pause: the gate runs again through the start's own
   // transaction, before it writes the start.
   const startTransaction = region(start, 'const session = await db.runTransaction(async (transaction) => {', '  });', 'start transaction');
   const gateAt = startTransaction.indexOf('await assertCourseTestEntryAllowed(db, current, studentId, { transaction });');
   assert.ok(gateAt > 0, 'the course gate runs inside the start transaction');
-  assert.ok(gateAt < startTransaction.indexOf('transaction.set(ref, next);'), 'before the start is written');
+  const startWrittenAt = startTransaction.search(/transaction\.set\(ref, [^\n]*\bnext\b/);
+  assert.ok(startWrittenAt > 0 && gateAt < startWrittenAt, 'before the start is written');
 });
 
 test('a test finished while held is not reported as paused', () => {

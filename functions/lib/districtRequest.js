@@ -1,0 +1,384 @@
+"use strict";
+
+/**
+ * THE REQUEST WRAPPER: WHOSE REQUEST IS RUNNING (priorities item 11, step 1,
+ * second half; docs/plans/2026-12-10-district-server-enforcement-design.md;
+ * the scheduled jobs design depends on it).
+ *
+ * Which functions are wrapped is listed, by name, in
+ * tests/platform/districtRequestCoverage.test.mjs. It does not install the
+ * guard (functions/lib/districtGuard.js; nothing under functions/ calls
+ * installDistrictGuard, a test holds that): requiring this file loads the
+ * guard module and its AsyncLocalStorage, and patches nothing. It only runs a
+ * handler inside the guard's request context, so that whatever runs under it
+ * can ask whose request it is.
+ *
+ * IT NEVER REFUSES ANYONE (the lead, 2026-12-10). A sign-in naming a district
+ * the platform does not have runs the handler with district null and
+ * unknownDistrict true; each function's own checks then decide exactly as
+ * they did before it was wrapped, in the same order, with the same messages.
+ * Refusing here is a later step of its own, a named behaviour change released
+ * alone: today a function that never reads the district (platformBuildInfo,
+ * reportClientCrashes, managePlatformHealthReporting) accepts such a sign-in,
+ * and one that does refuses it after its own role check.
+ *
+ * ONE EXCEPTION, BEHIND A SWITCH THAT IS OFF: with refuseInactiveDistrict on,
+ * a caller whose district's record says it is not active (being set up,
+ * suspended, ended) is refused before the handler runs (gap 12;
+ * refuseInactiveDistrictOf below). Off: nothing is read and nothing refused.
+ *
+ *   withCallerDistrict(name, handler)                  a callable (onCall): the caller's district
+ *   withRecordDistrict(name, handler)                  a document trigger: the record's district
+ *   withEachDistrict(name, listDistricts, handler)     a scheduled job: once per district, in turn
+ *   currentDistrictRequest()                           { district, name, unknownDistrict } of the request now running, or null
+ *
+ * Each wrapper returns a handler of the same signature that settles with the
+ * handler's own result, or rejects with the handler's own error object. A
+ * handler that returns a plain value is answered with a promise of it:
+ * firebase-functions awaits what every v2 onCall, onSchedule and onDocument
+ * handler returns, so that changes nothing they do.
+ */
+
+const logger = require("firebase-functions/logger");
+const { HttpsError } = require("firebase-functions/v2/https");
+const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+
+const DISTRICT_FIELD = "district";
+let tenancy = null;
+let profiles = null;
+const loadTenancy = async () => {
+  if (!tenancy) {
+    tenancy = await import("../shared/districtTenancy.mjs");
+    // requestDistrict() reads the request this wrapper keeps. Every wrapper loads this before its
+    // handler runs, so inside any wrapped request requestDistrict() can find it.
+    tenancy.useRequestContextForDistrict(currentRequestIdentity);
+  }
+  // Switch off: nothing is read, required or awaited here.
+  if (tenancy.districtTenancy().knownDistrictsFromRecords) await refreshKnownDistricts(tenancy);
+  return tenancy;
+};
+
+/**
+ * THE DISTRICTS KNOWN FROM THEIR RECORDS (piece 5 of
+ * docs/plans/2026-12-11-callers-district-design.md), with
+ * knownDistrictsFromRecords on: before each wrapped request decides anything,
+ * the active records' profiles (functions/lib/districtRecords.js, which keeps
+ * its answer a minute per server instance) are handed to districtProfileOf.
+ * A read that fails keeps the last answer this instance had, and is logged; an
+ * instance that has never read one knows only the checked-in list, so a
+ * district from a record is refused rather than read as another.
+ */
+let readActiveDistrictProfiles = async () => require("./districtRecords").activeDistrictProfiles();
+async function refreshKnownDistricts(loaded) {
+  try {
+    loaded.setDistrictRecordProfiles(await readActiveDistrictProfiles());
+  } catch (error) {
+    logger.warn("District records could not be read; the districts known before are kept.", { message: String(error?.message ?? error).slice(0, 300) });
+  }
+}
+
+/** TESTS ONLY: read the active records' profiles with `reader()` (and forget the last answer) until the returned function is called. */
+function standInDistrictRecordProfilesForTest(reader) {
+  const original = readActiveDistrictProfiles;
+  readActiveDistrictProfiles = reader;
+  if (tenancy) tenancy.setDistrictRecordProfiles(null);
+  return () => {
+    readActiveDistrictProfiles = original;
+    if (tenancy) tenancy.setDistrictRecordProfiles(null);
+  };
+}
+const loadProfiles = async () => {
+  if (!profiles) profiles = await import("../shared/districtProfile.mjs");
+  return profiles;
+};
+
+/** The request now running, as { district, name, unknownDistrict }, or null outside one. */
+function currentDistrictRequest() {
+  return currentRequestIdentity();
+}
+
+/**
+ * A callable's handler, run as a request of its caller's district. No
+ * sign-in: the district is null (several callables run before sign-in; the
+ * handler's own checks still decide). A sign-in whose district cannot be
+ * worked out (it names a district the platform does not have) is NOT refused
+ * here: the handler runs with district null and unknownDistrict true, and its
+ * own checks decide, as before it was wrapped.
+ */
+function withCallerDistrict(name, handler) {
+  if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
+  return async function callerDistrictHandler(request, ...rest) {
+    let district = null;
+    let unknownDistrict = false;
+    const loaded = await loadTenancy();
+    if (request?.auth) {
+      try {
+        // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
+        // With requestDistrictFromAccount off, or a label on the sign-in, nothing is read and
+        // the answer is callerDistrictId(request.auth), as before.
+        const accountRecord = await accountRecordFor(loaded, request.auth);
+        district = loaded.decideRequestDistrict(request.auth, { accountRecord });
+      } catch {
+        district = null;
+        unknownDistrict = true;
+      }
+    }
+    // Gap 12, behind refuseInactiveDistrict (off: no read, no await): the district this request is in, or the one
+    // its label names when the platform does not know it, refused when its record says it is not active.
+    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(district ?? labelOf(request?.auth))) {
+      throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+    }
+    // A district refusal from a writer that stamps without going through districtStampFor (the shared
+    // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare
+    // "INTERNAL". No such refusal arises with the tenancy switches as shipped; every other error is the
+    // handler's own object, unchanged. Not awaited here: an await would add this function to the stack of
+    // every error a handler logs, and the wrapper adds none (tests/platform/helpers/wrappedFunctionsProof.mjs).
+    const asRefusal = (error) => {
+      if (error?.name === "DistrictTenancyError" && loaded.DistrictTenancyError && error instanceof loaded.DistrictTenancyError) {
+        throw new HttpsError(error.code, error.message);
+      }
+      throw error;
+    };
+    let answer;
+    try {
+      answer = runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
+    } catch (error) {
+      // A handler that throws before it returns a promise.
+      return asRefusal(error);
+    }
+    return Promise.resolve(answer).catch(asRefusal);
+  };
+}
+
+/**
+ * The caller's own record, read only when requestDistrictFromAccount is on and
+ * the sign-in carries no label; undefined otherwise (no read at all). A record
+ * that does not exist is null. Kept for ACCOUNT_RECORD_CACHE_MS per record, and
+ * at most ACCOUNT_RECORD_CACHE_LIMIT records per server instance (the oldest
+ * is dropped first), so a long-lived instance does not grow without limit.
+ *
+ * "No record" is kept like any answer, on purpose: a caller with no record of
+ * their own is decided as one with no district (the current district, or
+ * refused once claimRequired is on), and a record created in that minute is
+ * seen when the minute is over. A teacher cannot use the platform before
+ * their staff record exists (isAuthorizedTeacher reads it), so the minute
+ * matters only for a record created while its owner is already signed in.
+ */
+const ACCOUNT_RECORD_CACHE_MS = 60 * 1000;
+const ACCOUNT_RECORD_CACHE_LIMIT = 5000;
+const accountRecords = new Map();
+/** Keep one answer; a Map keeps insertion order, so the first key is the oldest kept. */
+const keepAccountRecord = (path, record) => {
+  while (accountRecords.size >= ACCOUNT_RECORD_CACHE_LIMIT) accountRecords.delete(accountRecords.keys().next().value);
+  accountRecords.set(path, { record, expiresAt: Date.now() + ACCOUNT_RECORD_CACHE_MS });
+};
+let readAccountRecord = async (path) => {
+  const { getFirestore } = require("firebase-admin/firestore");
+  const snapshot = await getFirestore().doc(path).get();
+  return snapshot.exists ? snapshot.data() : null;
+};
+async function accountRecordFor(loaded, auth) {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  if (!loaded.districtTenancy().requestDistrictFromAccount || (claim !== undefined && claim !== null)) return undefined;
+  const path = loaded.accountRecordPathFor(auth);
+  if (!path) return null;
+  const kept = accountRecords.get(path);
+  if (kept && Date.now() < kept.expiresAt) return kept.record;
+  const record = await readAccountRecord(path);
+  keepAccountRecord(path, record);
+  return record;
+}
+
+/** TESTS ONLY: how many callers' records are kept now. */
+const accountRecordsKeptForTest = () => accountRecords.size;
+
+/** TESTS ONLY: read callers' own records with `reader(path)` (and forget what was kept) until the returned function is called. */
+function standInAccountRecordReaderForTest(reader) {
+  const original = readAccountRecord;
+  readAccountRecord = reader;
+  accountRecords.clear();
+  return () => { readAccountRecord = original; accountRecords.clear(); };
+}
+
+/**
+ * Whether a request before sign-in decides its district from the record it
+ * names (requestDistrictFromAccount): the PIN sign-in asks first, so that
+ * with the switch off it reads nothing more than it did.
+ */
+async function requestDistrictFromAccountOn() {
+  return (await loadTenancy()).districtTenancy().requestDistrictFromAccount === true;
+}
+
+/**
+ * The PIN sign-in's decision (the design's rule 3), with the switch on: the
+ * request is in the district of the student's own roster record. A record
+ * naming a district the platform does not know is refused here, as
+ * "not assigned to a district", before the sign-in writes anything. A record
+ * with no district is the current district (refused once claimRequired is
+ * on). Switch off: nothing.
+ */
+async function settleRequestDistrictFromRecord(record) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().requestDistrictFromAccount) return null;
+  let district;
+  try {
+    district = loaded.accountDistrictId(record);
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+  settleRequestDistrict(district);
+  return district;
+}
+
+/**
+ * A DISTRICT WHOSE RECORD SAYS IT IS NOT ACTIVE (gap 12), with
+ * refuseInactiveDistrict on. The record's answer (functions/lib/districtRecords.js
+ * districtAllowsSignIn, kept a minute per server instance) refuses only when
+ * the record exists and says the district is being set up, suspended or
+ * ended. A district with no record, or a record that is not valid, is not
+ * refused by this switch: whether a district is known at all is
+ * knownDistrictsFromRecords' and claimRequired's job. A read that fails keeps
+ * the last answer for that district, and is logged; an instance that has
+ * never had an answer allows, so an outage cannot lock a district out. The
+ * refusal names no status.
+ */
+const INACTIVE_DISTRICT_REFUSAL = "Your district cannot use MathMaster right now. Please contact your school.";
+const INACTIVE_ANSWERS = new Set(["setup", "suspended", "ended"]);
+const DISTRICT_ANSWER_LIMIT = 1000;
+const districtAnswers = new Map();
+let readDistrictAnswer = async (district) => require("./districtRecords").districtAllowsSignIn(district);
+const labelOf = (auth) => {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  return typeof claim === "string" && claim !== "" ? claim : null;
+};
+async function districtIsInactive(district) {
+  if (typeof district !== "string" || district === "") return false;
+  try {
+    const { code } = await readDistrictAnswer(district);
+    if (!districtAnswers.has(district) && districtAnswers.size >= DISTRICT_ANSWER_LIMIT) districtAnswers.delete(districtAnswers.keys().next().value);
+    districtAnswers.set(district, code);
+  } catch (error) {
+    logger.warn("A district's record could not be read; its last answer is kept.", { district, message: String(error?.message ?? error).slice(0, 300) });
+  }
+  return INACTIVE_ANSWERS.has(districtAnswers.get(district));
+}
+
+/**
+ * The sign-in's half (functions/lib/districtClaims.js, before any claims are
+ * set or any sign-in token is minted): the district the account's own record
+ * names, else the label it carries, else the current district. Refused as the
+ * wrapper refuses. Switch off: nothing.
+ */
+async function refuseInactiveSignIn(claims, record = null) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().refuseInactiveDistrict) return;
+  // Claims being cleared (an empty object) are not a sign-in.
+  if (!claims || typeof claims !== "object" || Object.keys(claims).length === 0) return;
+  const recorded = record?.[DISTRICT_FIELD];
+  const named = typeof recorded === "string" && recorded !== ""
+    ? recorded
+    : (typeof claims[DISTRICT_FIELD] === "string" && claims[DISTRICT_FIELD] !== "" ? claims[DISTRICT_FIELD] : (await loadProfiles()).resolveDistrictProfile().id);
+  if (await districtIsInactive(named)) throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
+}
+
+/** TESTS ONLY: answer whether a district may sign in with `reader(district)` (and forget what was kept) until the returned function is called. */
+function standInDistrictAnswerReaderForTest(reader) {
+  const original = readDistrictAnswer;
+  readDistrictAnswer = reader;
+  districtAnswers.clear();
+  return () => { readDistrictAnswer = original; districtAnswers.clear(); };
+}
+
+/** The `district` on a document snapshot (or anything with data()), or undefined. */
+const districtOn = (snapshot) => {
+  try {
+    const data = typeof snapshot?.data === "function" ? snapshot.data() : null;
+    const value = data?.[DISTRICT_FIELD];
+    return typeof value === "string" && value !== "" ? value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * A document trigger's handler, run as a request of the record's district:
+ * the `district` of the record after the write, else before it; a record
+ * with none belongs to the current district (the stamp's own fallback). A
+ * created or deleted document's event carries one snapshot, not a change.
+ */
+function withRecordDistrict(name, handler) {
+  if (typeof handler !== "function") throw new Error("withRecordDistrict needs the handler it wraps.");
+  return async function recordDistrictHandler(event, ...rest) {
+    const data = event?.data;
+    const isChange = data && typeof data === "object" && ("after" in data || "before" in data);
+    const found = isChange ? (districtOn(data.after) ?? districtOn(data.before)) : districtOn(data);
+    const district = found ?? (await loadProfiles()).resolveDistrictProfile().id;
+    await loadTenancy();
+    return runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
+  };
+}
+
+/** The districts a scheduled job runs for when it is not told: the one current district. */
+async function currentDistrictOnly() {
+  return [(await loadProfiles()).resolveDistrictProfile().id];
+}
+
+/**
+ * A scheduled job's handler, run once per district, one after another, each
+ * as its own request. `listDistricts` (async allowed) gives the district ids;
+ * left out, the one current district. Reading the `districts` collection is a
+ * later step, not built here.
+ *
+ * With one district (today's only case) nothing is caught or logged: the
+ * handler's own result and its own error object pass through unchanged. From
+ * two districts up, a failure in one is logged with that district and does
+ * not stop the others; the job then fails at the end, so the platform's
+ * alerting still sees it.
+ */
+function withEachDistrict(name, listDistricts, handler) {
+  if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
+  const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
+  return async function eachDistrictHandler(event, ...rest) {
+    const districts = await list();
+    await loadTenancy();
+    if (!Array.isArray(districts) || districts.some((id) => typeof id !== "string" || id === "")) {
+      throw new Error(`${name}: the list of districts is not a list of district ids.`);
+    }
+    if (districts.length === 1) {
+      return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));
+    }
+    const failures = [];
+    for (const district of districts) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
+      } catch (error) {
+        failures.push({ district, error });
+        logger.error(`${name} failed for one district; the others still run.`, { name, district, message: String(error?.message ?? error).slice(0, 300) });
+      }
+    }
+    if (failures.length) {
+      const failed = new Error(`${name} failed for ${failures.length} of ${districts.length} district(s): ${failures.map((entry) => entry.district).join(", ")}.`);
+      failed.failures = failures;
+      throw failed;
+    }
+  };
+}
+
+module.exports = {
+  ACCOUNT_RECORD_CACHE_LIMIT,
+  ACCOUNT_RECORD_CACHE_MS,
+  accountRecordsKeptForTest,
+  INACTIVE_DISTRICT_REFUSAL,
+  currentDistrictRequest,
+  refuseInactiveSignIn,
+  requestDistrictFromAccountOn,
+  settleRequestDistrictFromRecord,
+  standInAccountRecordReaderForTest,
+  standInDistrictAnswerReaderForTest,
+  standInDistrictRecordProfilesForTest,
+  withCallerDistrict,
+  withEachDistrict,
+  withRecordDistrict,
+};

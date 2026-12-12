@@ -187,7 +187,7 @@ test('setStudentName is authorized like setStudentSisId and writes only the name
   for (const field of HISTORY_FIELDS) assert.doesNotMatch(setName, new RegExp(`\\b${field}\\b`));
 
   // Audited in the same transaction.
-  assert.match(setName, /transaction\.set\(auditRef, \{[\s\S]*action: "student_name_set",[\s\S]*target: studentId,[\s\S]*details: \{ previous, next \}/);
+  assert.match(setName, /transaction\.set\(auditRef, (?:stamp\(auditRef, )?\{[\s\S]*action: "student_name_set",[\s\S]*target: studentId,[\s\S]*details: \{ previous, next \}/);
 });
 
 test('Classroom link callables never write — or erase — a name from an unvalidated value', () => {
@@ -196,7 +196,7 @@ test('Classroom link callables never write — or erase — a name from an unval
   for (const [label, body] of [['linkStudentToClassroom', single], ['linkClassroomRosterBatch', batch]]) {
     // In every write, the only literal googleName/googleEmail/name/email left
     // is the replaced-link cleanup; every other one is the validated helper.
-    const writes = [...body.matchAll(/\.set\(\s*(?:[^,]*?,\s*)?\{[\s\S]*?\{ merge: true \}/g)].map(([text]) => text);
+    const writes = [...body.matchAll(/\.set\(\s*(?:[^,]*?,\s*)?(?:stamp\([^,]*,\s*)?\{[\s\S]*?\{ merge: true \}/g)].map(([text]) => text);
     assert.ok(writes.length >= 2, `${label}: expected its roster-link and grades writes`);
     const literal = writes.flatMap((write) => [...write.matchAll(/\b(googleName|googleEmail|name|email):\s*([^,\n]+)/g)])
       .filter(([, , value]) => !value.startsWith('FieldValue.delete()'));
@@ -239,7 +239,11 @@ test('signing in never creates a roster row', () => {
   assert.match(resolve, /if \(!record\.exists\) throw new HttpsError\("failed-precondition", STUDENT_NOT_ON_ROSTER_MESSAGE\);/);
   assert.match(resolve, /if \(!record\.exists\) return \{ role: null, needsLink: true, email \};/);
   const presence = topLevelDeclaration(code, 'function readStudentRosterPresence');
-  assert.match(presence, /db\.getAll\([\s\S]*\{ fieldMask: \["classPeriod", "status"\] \}/);
+  // The check reads a few named fields of the row, never the whole record (a student's row holds every grade).
+  // `district` joined them on 2026-12-10: a sign-in's claims are given the row's district when it has one.
+  const mask = presence.match(/db\.getAll\([\s\S]*?\{ fieldMask: \[([^\]]*)\] \}/);
+  assert.ok(mask, 'the roster check is a masked read');
+  assert.deepEqual(mask[1].split(',').map((field) => field.trim()), ['"classPeriod"', '"status"', '"district"']);
   assert.doesNotMatch(presence, /\.(?:set|create|update)\(/);
   assert.doesNotMatch(code, /function ensureStudentRecord/);
 });

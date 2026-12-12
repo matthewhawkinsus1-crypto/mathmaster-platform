@@ -206,7 +206,9 @@ test('"Seen" and "On my way" answer one raised hand, and only that hand', () => 
   assert.equal(buildHelpAcknowledgement({ studentId: 'S1', assignmentId: 'A1', helpRequestedAt: 5, status: 'hurry', teacherEmail: 't@s.org' }), null);
 
   const ackRule = region(rulesSource, 'match /helpAcknowledgements/{studentId} {', 'allow delete: if false;', 'the acknowledgement rule');
-  assert.deepEqual(new Set(listIn(region(ackRule, 'keys().hasOnly([', '])', 'ack keys'))), new Set(Object.keys(ack)));
+  // `district` is on the rule's list too, accepted only as the caller's own;
+  // the acknowledgement carries it once the browser carries its district (item 10).
+  assert.deepEqual(new Set(listIn(region(ackRule, 'keys().hasOnly([', '])', 'ack keys')).filter((key) => key !== 'district')), new Set(Object.keys(ack)));
   assert.match(ackRule, /request\.resource\.data\.status in \['seen', 'onMyWay'\]/);
   assert.deepEqual(Object.values(HELP_ACK_STATUS).sort(), ['onMyWay', 'seen']);
   // Bound to the hand presence is raising now.

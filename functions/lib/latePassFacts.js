@@ -14,14 +14,17 @@
  * lib/assignmentRuntime.js): this file loads no domain module.
  */
 
+const { sharedSettingsBound } = require("./sharedSettings");
+
 let modulesPromise = null;
 function latePassModules() {
   if (!modulesPromise) {
-    modulesPromise = Promise.all([
+    // The store reads the shared settings through the shared module directly: bound to the server first (settings move, step 3).
+    modulesPromise = sharedSettingsBound().then(() => Promise.all([
       import("../shared/latePassStore.mjs"),
       import("../shared/sectionDeadline.mjs"),
       import("../shared/integrityReviewHolds.mjs"),
-    ]).then(([store, deadlines, holds]) => ({ store, deadlines, holds }));
+    ])).then(([store, deadlines, holds]) => ({ store, deadlines, holds }));
   }
   return modulesPromise;
 }

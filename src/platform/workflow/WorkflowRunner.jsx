@@ -756,6 +756,7 @@ function StageBody({ stage, input, content, value, onReport, disabled, draftKey,
           rows={3}
           style={textArea}
           placeholder="Write your answer."
+          aria-label="Your answer"
         />
       );
     default:

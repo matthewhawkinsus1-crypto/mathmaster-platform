@@ -37,12 +37,7 @@ test('secure issuance reads a stored plan and calls no model', () => {
 });
 
 test('the plan is written with the session, before a student can start it', () => {
-  const create = region(
-    functionsIndex,
-    'function buildCourseTestSession(',
-    'exports.assignTestCycleSessions',
-    'buildCourseTestSession',
-  );
+  const create = topLevelDeclaration(functionsIndex, 'function buildCourseTestSession');
   assert.match(create, /status: "not_started"/);
   assert.match(create, /issuancePlan: plan/);
   assert.match(create, /examType: secureExam\.COURSE_TEST_EXAM_TYPE/);
@@ -60,7 +55,7 @@ test('the plan is written with the session, before a student can start it', () =
 test('the issued instance id is written back onto the plan entry', () => {
   // This is what later lets corrections join evidence to blueprint slots and
   // lets the retest audit prove it reused nothing.
-  const issue = region(functionsIndex, 'exports.issueSecureExamQuestion = onCall(', 'function sanitizeSecureExamDraft', 'issue');
+  const issue = topLevelDeclaration(functionsIndex, 'exports.issueSecureExamQuestion');
   assert.match(issue, /planEntry\.slotId === generated\.planEntry\.slotId \? \{ \.\.\.planEntry, questionInstanceId \}/);
 });
 
@@ -133,12 +128,7 @@ test('the retest is generated from the released Test evidence and avoids it', ()
 });
 
 test('waiving corrections or unlocking a retest opens it immediately', () => {
-  const action = region(
-    functionsIndex,
-    'exports.teacherTestCycleAction = onCall(',
-    'exports.listTeacherTestCycleRecords',
-    'teacherTestCycleAction',
-  );
+  const action = topLevelDeclaration(functionsIndex, 'exports.teacherTestCycleAction');
   assert.match(action, /\["waiveCorrections", "unlockRetest"\]\.includes\(action\)/);
   assert.match(action, /ensureRetestSession/);
   // Resetting a secure session closes the old one rather than deleting the

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const auth = require('../../functions/lib/auth.js');
@@ -137,10 +137,8 @@ test('Google Classroom management callables enforce authenticated teacher author
     'linkStudentToClassroom',
     'listPublishedAssignments',
   ]) {
-    const start = functionsSource.indexOf(`exports.${exportName}`);
-    assert.ok(start >= 0, `${exportName} must exist`);
-    const nextExport = functionsSource.indexOf('\nexports.', start + 1);
-    const block = functionsSource.slice(start, nextExport >= 0 ? nextExport : start + 2500);
+    // The callable's own declaration (the next export took in the helpers between).
+    const block = topLevelDeclaration(functionsSource, `exports.${exportName}`);
     assert.match(block, /requireTeacher\(request\)/, `${exportName} must enforce teacher authentication`);
   }
   const publisherStart = functionsSource.indexOf('async function publishAssignmentBatch(request)');

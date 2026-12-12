@@ -26,11 +26,13 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
 const noticeOutbox = require("./lib/teamsNoticeOutbox");
+const { withCallerDistrict } = require("./lib/districtRequest");
 const {
   CLASS_COLLECTION,
   callerEmail,
   requireRootAdmin,
   requireTeacher,
+  requireDistrictFeature,
 } = require("./functionsCommon");
 
 const noticeText = (value, max = 200) => String(value ?? "").trim().slice(0, max);
@@ -72,8 +74,9 @@ const kindOf = (value) => {
 };
 
 /** The Failure notices screen for one class: the students, the default text, the switch, the class's emails. */
-exports.prepareTeamsNotices = onCall(async (request) => {
+exports.prepareTeamsNotices = onCall(withCallerDistrict("prepareTeamsNotices", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const db = getFirestore();
   const authority = await noticeClassAuthority(db, request, request.data?.classId);
   return noticeCall(() => noticeOutbox.prepareTeamsNotices({
@@ -85,11 +88,12 @@ exports.prepareTeamsNotices = onCall(async (request) => {
     canSetSwitch: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(authority.email),
     nowMs: Date.now(),
   }));
-});
+}));
 
 /** The teacher's own default subject and message for one kind. */
-exports.saveTeamsNoticeDefault = onCall(async (request) => {
+exports.saveTeamsNoticeDefault = onCall(withCallerDistrict("saveTeamsNoticeDefault", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
   return noticeCall(() => noticeOutbox.saveTeamsNoticeDefault({
@@ -100,15 +104,16 @@ exports.saveTeamsNoticeDefault = onCall(async (request) => {
     body: noticeText(request.data?.body, 10000),
     nowMs: Date.now(),
   }));
-});
+}));
 
 /**
  * Send through TEAMS: queue the class's email for the ticked students. The
  * server rebuilds the list from its own TEAMS reading; `familyCount` is the
  * number the teacher's confirm named, and must match.
  */
-exports.queueTeamsNotices = onCall(async (request) => {
+exports.queueTeamsNotices = onCall(withCallerDistrict("queueTeamsNotices", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const db = getFirestore();
   const authority = await noticeClassAuthority(db, request, request.data?.classId);
   const kind = kindOf(request.data?.kind);
@@ -131,20 +136,22 @@ exports.queueTeamsNotices = onCall(async (request) => {
     by: authority.email, classId: authority.classId, kind, mode: result.mode, jobs: result.jobs.length, families: result.familyCount,
   });
   return result;
-});
+}));
 
 /** The teacher's TEAMS emails of the last two weeks (one class, or all). */
-exports.listTeamsNotices = onCall(async (request) => {
+exports.listTeamsNotices = onCall(withCallerDistrict("listTeamsNotices", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
   const jobs = await noticeOutbox.listTeamsNotices({ db: getFirestore(), teacherEmail: email, classId: noticeText(request.data?.classId, 200), nowMs: Date.now() });
   return { jobs };
-});
+}));
 
 /** The teacher's decision on one email: cancel, send again, or record that it was sent. */
-exports.resolveTeamsNotice = onCall(async (request) => {
+exports.resolveTeamsNotice = onCall(withCallerDistrict("resolveTeamsNotice", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const action = noticeText(request.data?.action, 20);
   if (!["cancel", "requeue", "markSent"].includes(action)) throw new HttpsError("invalid-argument", "Choose cancel, requeue or markSent.");
   const email = callerEmail(request);
@@ -157,7 +164,7 @@ exports.resolveTeamsNotice = onCall(async (request) => {
   }));
   logger.info("TEAMS email resolved by the teacher", { by: email, jobId: result.id, action, state: result.state });
   return result;
-});
+}));
 
 const RUNNER_ID = /^[A-Za-z0-9_-]{6,80}$/;
 const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
@@ -173,8 +180,9 @@ const ATTEMPT_ID = /^[A-Za-z0-9-]{8,64}$/;
  *   report   sent | failed | unknown, with what TEAMS had selected at Send
  *   release  give back a claim that was not used
  */
-exports.teamsNoticeOutbox = onCall(async (request) => {
+exports.teamsNoticeOutbox = onCall(withCallerDistrict("teamsNoticeOutbox", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   const db = getFirestore();
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "A teacher account is required.");
@@ -217,7 +225,7 @@ exports.teamsNoticeOutbox = onCall(async (request) => {
     return result;
   }
   throw new HttpsError("invalid-argument", "Choose status, claim, start, report or release.");
-});
+}));
 
 /**
  * The switch for emails to families through TEAMS, for the root administrator
@@ -225,8 +233,9 @@ exports.teamsNoticeOutbox = onCall(async (request) => {
  * TEAMS has no test recipients, so any send reaches the real parents on file.
  * The Failure notices screen asks to confirm first.
  */
-exports.setTeamsNoticeSwitch = onCall(async (request) => {
+exports.setTeamsNoticeSwitch = onCall(withCallerDistrict("setTeamsNoticeSwitch", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("failureNotices", request.auth);
   await requireRootAdmin(request);
   const result = await noticeCall(() => noticeOutbox.setTeamsNoticeSwitch({
     db: getFirestore(),
@@ -236,4 +245,4 @@ exports.setTeamsNoticeSwitch = onCall(async (request) => {
   }));
   logger.info("TEAMS notices switch changed", { by: callerEmail(request), mode: result.mode });
   return result;
-});
+}));

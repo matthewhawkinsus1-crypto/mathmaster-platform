@@ -5,7 +5,8 @@ import {
   ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
   isStudent, isTeacher, ownsStudentRecord,
 } from '../../functions/shared/rolePolicy.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 // Security is tested negatively here. Proving the administrator can act is the
 // easy half; the half that matters is proving nobody else can, including by
@@ -142,18 +143,39 @@ test('the named-operation check and the plain guard agree', () => {
 
 test('every root-admin callable in the server is declared administrative', async () => {
   // A new privileged callable added without listing it here would be invisible
-  // to every negative test above, so the source is checked directly.
+  // to every negative test above, so the source is checked directly: every
+  // callable, read as its own declaration (functionsDeclaration, which ends
+  // where the statement ends), that calls requireRootAdmin anywhere, not only
+  // as its first statement (setFamilyMessagingMode and setTeamsNoticeSwitch
+  // check the teacher and the feature first, and a scan of the first
+  // statement never saw them).
   const source = functionsBackendSource();
-  const guarded = [...source.matchAll(/exports\.(\w+)\s*=\s*onCall\((?:\{[^}]*\},\s*)?async \(request\) => \{\s*(?:const \w+ = )?await requireRootAdmin/g)]
-    .map((match) => match[1]);
+  const callables = [...source.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
+  assert.ok(callables.length >= 200, `expected the server's callables to be found, saw ${callables.length}`);
+  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(functionsDeclaration(name))));
 
-  assert.ok(guarded.length >= 8, `expected the admin callables to be found, saw ${guarded.length}`);
+  assert.ok(guarded.length >= 32, `expected the admin callables to be found, saw ${guarded.length}`);
   guarded.forEach((name) => {
     assert.ok(
       ADMIN_ONLY_OPERATIONS.includes(name),
       `${name} is root-admin guarded in functions/index.js but missing from ADMIN_ONLY_OPERATIONS`,
     );
   });
+
+  // The Path release control plane is a codebase of its own
+  // (functions-path-admin), read the same way: each callable as its own
+  // declaration, comments stripped, awaiting the administrator's gate
+  // (lib/authorization.js). Every one of its callables is administrative.
+  const pathAdmin = executableSource(await readFile(new URL('../../functions-path-admin/index.js', import.meta.url), 'utf8'));
+  const pathAdminCallables = [...pathAdmin.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
+  assert.ok(pathAdminCallables.length >= 4, `expected the path-admin callables to be found, saw ${pathAdminCallables.length}`);
+  pathAdminCallables.forEach((name) => {
+    assert.match(topLevelDeclaration(pathAdmin, `exports.${name}`), /\bawait authorization\(\)\.requireRootAdmin\(request\)/, `${name} awaits the administrator's gate`);
+    assert.ok(ADMIN_ONLY_OPERATIONS.includes(name), `${name} is a path-admin callable but missing from ADMIN_ONLY_OPERATIONS`);
+  });
+  // 32 in functions/ and 4 in functions-path-admin (2026-12-11): a raise is
+  // fine, a fall means a callable was missed or removed.
+  assert.ok(guarded.length + pathAdminCallables.length >= 36, `expected 36 administrative callables in the two codebases, saw ${guarded.length + pathAdminCallables.length}`);
 });
 
 test('email comparison does not care about spelling case or padding', () => {

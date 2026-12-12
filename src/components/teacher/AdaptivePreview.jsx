@@ -36,7 +36,7 @@ export default function AdaptivePreview({
   if (!preview.rows.length) {
     return (
       <section style={{ padding: '15px 17px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)' }}>
-        <h4 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))' }}>Adaptive preview</h4>
+        <h4 aria-level={3} style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))' }}>Adaptive preview</h4>
         <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{preview.summary.headline}</p>
       </section>
     );
@@ -45,7 +45,7 @@ export default function AdaptivePreview({
   return (
     <section style={{ border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', overflow: 'hidden' }}>
       <header style={{ padding: '15px 17px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
-        <h4 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))' }}>Adaptive preview</h4>
+        <h4 aria-level={3} style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))' }}>Adaptive preview</h4>
         <p style={{ margin: '5px 0 0', fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-strong)', lineHeight: 1.5, maxWidth: '68ch' }}>
           {preview.summary.headline}
         </p>
@@ -72,7 +72,7 @@ export default function AdaptivePreview({
               {preview.students.map((student) => (
                 <th key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
               ))}
-              <th style={{ padding: '9px 11px' }} />
+              <th style={{ padding: '9px 11px', position: 'relative' }}><span className="mm-visually-hidden">Details</span></th>
             </tr>
           </thead>
           <tbody>

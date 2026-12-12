@@ -1,0 +1,33 @@
+name: Dependency Advisories Nightly
+
+# The security questionnaire's "do you scan dependencies?" (the owner,
+# 2026-12-10). Every night `npm audit --omit=dev` reads the lockfile of each
+# place the platform installs production packages from (the root, functions/
+# and functions-path-admin/) and counts the high and critical advisories.
+# More than scripts/dependency-advisories-baseline.json records fails the run,
+# and nightly-failure-issue.yml opens an issue. The record may only go down:
+# lower it by hand after an upgrade, never raise it
+# (scripts/lib/dependencyAdvisories.mjs).
+#
+# Not called by ci.yml: an advisory published overnight must not turn an
+# unrelated pull request red. Read-only: it installs nothing, changes no
+# package, writes nothing back and uses no secrets.
+
+on:
+  schedule:
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    name: Production dependency advisories against the record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Count high and critical advisories in each production install
+        run: node scripts/check-dependency-advisories.mjs

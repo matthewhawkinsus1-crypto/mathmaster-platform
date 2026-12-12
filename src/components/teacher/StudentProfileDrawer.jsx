@@ -154,7 +154,8 @@ export default function StudentProfileDrawer({
       onClick={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
     >
       <Dialog as="aside" ref={panelRef} style={page ? PAGE_PANEL : PANEL} onClose={closeIfTopLayer} initialFocusRef={closeRef} aria-label={page ? `Student page for ${studentName}` : `Learning profile for ${studentName}`} data-student-profile-drawer={studentId || ''} data-student-page={page ? '' : undefined}>
-        <header style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--mm-border-soft)' }}>
+        {/* role="none": the top of a dialog, not the page's banner (a page has one; the app's own header is it). */}
+        <header role="none" style={{ padding: '18px 22px 14px', borderBottom: '1px solid var(--mm-border-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0 }}>
               <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))' }}>{studentName}</h2>

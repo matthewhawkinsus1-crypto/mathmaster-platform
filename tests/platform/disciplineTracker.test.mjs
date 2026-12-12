@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
-  DISTRICT_VIOLATION_FORM,
   DisciplineInputError,
   FAMILY_TEXT_MAX,
   VIOLATION_TYPES,
@@ -15,6 +14,9 @@ import {
   classifyFormReply,
   disciplineDateKey,
   districtFormPeriod,
+  districtFormResponseUrl,
+  districtFormViewUrl,
+  formOptionsFor,
   formResponseBody,
   formStudentName,
   normalizeViolationInput,
@@ -28,6 +30,10 @@ import {
   submissionDueAtMs,
   violationLabel,
 } from '../../functions/shared/disciplineTracker.mjs';
+import { districtSetting, disciplineFormProblems } from '../../functions/shared/districtProfile.mjs';
+
+// The current district's own conduct form: data in its profile, handed to every function that fills it in.
+const FORM = districtSetting('disciplineForm');
 
 const FORM_PAGE = readFileSync(new URL('./fixtures/campusViolationTrackerForm.html', import.meta.url), 'utf8');
 // Monday, November 30, 2026, in Central time (UTC-6).
@@ -56,7 +62,9 @@ const students = new Map([
 ]);
 
 test('the catalog: four violations, one per district form checkbox, with ID and dress code details', () => {
-  assert.deepEqual(VIOLATION_TYPES.map((entry) => entry.formOption), DISTRICT_VIOLATION_FORM.options.slice().sort((a, b) => ['Tardy', 'Dress Code', 'ID Violation', 'Electronic Device Collected'].indexOf(a) - ['Tardy', 'Dress Code', 'ID Violation', 'Electronic Device Collected'].indexOf(b)));
+  assert.deepEqual(VIOLATION_TYPES.map((entry) => FORM.optionByViolation[entry.id]), ['Tardy', 'Dress Code', 'ID Violation', 'Electronic Device Collected']);
+  assert.deepEqual(Object.keys(FORM.optionByViolation).sort(), VIOLATION_TYPES.map((entry) => entry.id).sort(), 'the form names a checkbox for every violation the tracker records, and for nothing else');
+  assert.equal(VIOLATION_TYPES.some((entry) => 'formOption' in entry), false, 'the catalog holds no district\'s checkbox');
   assert.deepEqual(VIOLATION_TYPES.find((entry) => entry.id === 'idViolation').details.map((entry) => entry.label), [
     'ID removed', 'ID not displayed (no lanyard)', 'ID not on and visible all day',
   ]);
@@ -68,16 +76,103 @@ test('the catalog: four violations, one per district form checkbox, with ID and 
   assert.equal(violationLabel({ type: 'idViolation', detail: 'noLanyard' }), 'ID Violation · ID not displayed (no lanyard)');
 });
 
+test('the current district\'s form is in its profile, and is exactly the form the program held before it moved there', () => {
+  // Item 14 (decision D5): these values were DISTRICT_VIOLATION_FORM and each
+  // violation's `formOption` in program code until 2026-12-10. Nothing the
+  // current district's tracker posts may change, so they are pinned here.
+  assert.deepEqual(FORM, {
+    formId: '1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw',
+    title: 'Campus Violation Tracker',
+    fields: {
+      studentId: { title: 'Student ID', entry: '53561676' },
+      firstName: { title: 'First Name', entry: '1778257346' },
+      lastName: { title: 'Last Name', entry: '516660125' },
+      classPeriod: { title: 'Class Period', entry: '601474741' },
+      violations: { title: 'Violation Assigned', entry: '420745546' },
+    },
+    options: ['Dress Code', 'Tardy', 'ID Violation', 'Electronic Device Collected'],
+    periodOptions: ['1st period', '2nd period', '3rd period', '4th period', '5th period', '6th period', '7th period', '8th period'],
+    optionByViolation: { tardy: 'Tardy', dressCode: 'Dress Code', idViolation: 'ID Violation', deviceCollected: 'Electronic Device Collected' },
+  });
+  assert.deepEqual(disciplineFormProblems(FORM), []);
+  assert.equal(districtFormViewUrl(FORM), 'https://docs.google.com/forms/d/e/1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw/viewform');
+  assert.equal(districtFormResponseUrl(FORM), 'https://docs.google.com/forms/d/e/1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw/formResponse');
+  // The checkboxes for a set of violations, in the form's own order, each once.
+  assert.deepEqual(formOptionsFor(['idViolation', 'tardy', 'tardy'], FORM), ['Tardy', 'ID Violation']);
+  assert.deepEqual(formOptionsFor(['deviceCollected', 'dressCode'], FORM), ['Dress Code', 'Electronic Device Collected']);
+  assert.deepEqual(formOptionsFor([], FORM), []);
+});
+
+test('the form is data: another district\'s form, with its own id, checkboxes and periods, is filled in by the same code', () => {
+  const other = {
+    formId: 'OTHER_district_form_id_0123456789',
+    title: 'Conduct referral',
+    fields: {
+      studentId: { title: 'ID number', entry: '11' }, firstName: { title: 'Given name', entry: '12' }, lastName: { title: 'Family name', entry: '13' },
+      classPeriod: { title: 'Block', entry: '14' }, violations: { title: 'What happened', entry: '15' },
+    },
+    options: ['Late', 'Uniform', 'Phone'],
+    periodOptions: ['Block A', 'Block B', 'Block C', 'Block D', 'Block E', 'Block F', 'Block G', 'Block H', 'Block I', 'Block J'],
+    // This district's form has no box for an ID violation.
+    optionByViolation: { tardy: 'Late', dressCode: 'Uniform', deviceCollected: 'Phone' },
+  };
+  assert.deepEqual(disciplineFormProblems(other), []);
+  assert.equal(districtFormResponseUrl(other), 'https://docs.google.com/forms/d/e/OTHER_district_form_id_0123456789/formResponse');
+  assert.deepEqual(['Period 1', 'Period 9', 'Period 10', 'Period 11'].map((period) => districtFormPeriod(period, other)), ['Block A', 'Block I', 'Block J', ''], 'as many periods as the form has answers for');
+  assert.deepEqual(formOptionsFor(['deviceCollected', 'idViolation', 'tardy'], other), ['Late', 'Phone']);
+  const { submissions, blocked } = pendingFormSubmissions({
+    form: other,
+    studentsById: students,
+    incidents: [incident({ type: 'deviceCollected', classPeriod: 'Period 9' }), incident({ type: 'tardy', classPeriod: 'Period 9' }), incident({ studentId: 'u-ben', classPeriod: 'Period 12' })],
+  });
+  assert.deepEqual(submissions.map((entry) => [entry.studentId, entry.classPeriod, entry.options]), [['u-ada', 'Block I', ['Late', 'Phone']]]);
+  assert.deepEqual(blocked.map((entry) => entry.reason), ['No class period (1-10) on file for this class']);
+  const live = { title: 'Conduct referral', questions: [
+    { title: 'ID number', entry: '11', required: true, options: [] }, { title: 'Given name', entry: '12', required: true, options: [] },
+    { title: 'Family name', entry: '13', required: true, options: [] }, { title: 'Block', entry: '14', required: true, options: other.periodOptions },
+    { title: 'What happened', entry: '15', required: true, options: other.options },
+  ] };
+  assert.deepEqual(checkDistrictForm(live, other), { ok: true, entries: { studentId: '11', firstName: '12', lastName: '13', classPeriod: '14', violations: '15' } });
+  assert.equal(checkDistrictForm(live, FORM).ok, false, 'and it is not the current district\'s form');
+});
+
+test('nothing fills in a form that is not handed to it: with no form there is no address, no answer and no submission', () => {
+  for (const noForm of [null, undefined]) {
+    assert.throws(() => districtFormViewUrl(noForm), /district form is required/);
+    assert.throws(() => districtFormResponseUrl(noForm), /district form is required/);
+    assert.throws(() => districtFormPeriod('Period 1', noForm), /district form is required/);
+    assert.throws(() => formOptionsFor(['tardy'], noForm), /district form is required/);
+    assert.throws(() => checkDistrictForm({ title: 'x', questions: [] }, noForm), /district form is required/);
+    assert.throws(() => pendingFormSubmissions({ incidents: [incident()], studentsById: students, form: noForm }), /district form is required/);
+  }
+});
+
+test('a district\'s form is checked when its profile is: every part is required, and a form with no tracker is refused', () => {
+  const copy = (change) => { const form = structuredClone(FORM); change(form); return disciplineFormProblems(form).join(' '); };
+  assert.deepEqual(disciplineFormProblems(null), [], 'no form is a valid answer');
+  assert.match(disciplineFormProblems('a form').join(' '), /must be an object, or null/);
+  assert.match(copy((form) => { form.formId = 'https://docs.google.com/forms/d/e/abc/viewform'; }), /formId must be the form's public id/);
+  assert.match(copy((form) => { delete form.fields.lastName; }), /fields\.lastName must be \{ title, entry \}/);
+  assert.match(copy((form) => { form.fields.classPeriod.entry = 'entry.601474741'; }), /fields\.classPeriod must be/);
+  assert.match(copy((form) => { form.fields.location = { title: 'Location', entry: '9' }; }), /unknown field "location"/);
+  assert.match(copy((form) => { form.options = []; }), /options must be a list/);
+  assert.match(copy((form) => { form.options.push('Tardy'); }), /options must be a list/);
+  assert.match(copy((form) => { form.periodOptions = '1st period'; }), /periodOptions must be a list/);
+  assert.match(copy((form) => { form.optionByViolation.tardy = 'Late'; }), /optionByViolation\.tardy is "Late", which is not one of the form's options/);
+  assert.match(copy((form) => { form.optionByViolation = {}; }), /optionByViolation must say/);
+  assert.match(copy((form) => { form.responseUrl = 'https://example.org'; }), /unknown key "responseUrl"/);
+});
+
 test('the live district form is read and checked before anything is sent to it', () => {
   const definition = parseGoogleFormDefinition(FORM_PAGE);
   assert.equal(definition.title, 'Campus Violation Tracker');
   const ENTRIES = { studentId: '53561676', firstName: '1778257346', lastName: '516660125', classPeriod: '601474741', violations: '420745546' };
-  assert.deepEqual(checkDistrictForm(definition), { ok: true, entries: ENTRIES });
+  assert.deepEqual(checkDistrictForm(definition, FORM), { ok: true, entries: ENTRIES });
 
   const edited = (change) => {
     const copy = structuredClone(definition);
     change(copy);
-    return checkDistrictForm(copy);
+    return checkDistrictForm(copy, FORM);
   };
   const question = (form, title) => form.questions.find((entry) => entry.title.trim() === title);
   assert.match(edited((form) => { question(form, 'First Name').title = 'Student Name'; }).problems[0], /no "First Name" question/);
@@ -91,11 +186,12 @@ test('the live district form is read and checked before anything is sent to it',
   const moved = edited((form) => { form.questions.reverse(); form.questions[0].entry = '777'; });
   assert.deepEqual(moved, { ok: true, entries: { ...ENTRIES, violations: '777' } });
   assert.equal(parseGoogleFormDefinition('<html>Sign in to continue</html>'), null);
-  assert.equal(checkDistrictForm(null).ok, false);
+  assert.equal(checkDistrictForm(null, FORM).ok, false);
 });
 
 test('one response per student per class per day, every category they had, in the form\'s order', () => {
   const { submissions, blocked } = pendingFormSubmissions({
+    form: FORM,
     studentsById: students,
     incidents: [
       incident({ type: 'idViolation', detail: 'noLanyard', occurredAtMs: at('08:30') }),
@@ -121,6 +217,7 @@ test('one response per student per class per day, every category they had, in th
 test('the form requires every answer, so a missing last name or class period waits instead of being guessed', () => {
   const studentsById = new Map([...students, ['u-one', { displayName: 'Prince', sisStudentId: '1500105' }]]);
   const { submissions, blocked } = pendingFormSubmissions({
+    form: FORM,
     studentsById,
     incidents: [
       incident({ studentId: 'u-one' }),
@@ -137,7 +234,7 @@ test('the form requires every answer, so a missing last name or class period wai
     ['lunch|2026-11-30|u-ben', 'No class period (1-8) on file for this class'],
   ]);
   assert.deepEqual(submissions.map((entry) => [entry.key, entry.classPeriod]), [['alg1-p7|2026-11-30|u-ada', '7th period']]);
-  assert.deepEqual(['Period 1', 'Period 8', 'period 3', ' Period 2 ', 'Period 9', 'Period 0', '', 'Advisory', '5'].map((period) => districtFormPeriod(period)),
+  assert.deepEqual(['Period 1', 'Period 8', 'period 3', ' Period 2 ', 'Period 9', 'Period 0', '', 'Advisory', '5'].map((period) => districtFormPeriod(period, FORM)),
     ['1st period', '8th period', '3rd period', '2nd period', '', '', '', '', '']);
 });
 
@@ -266,6 +363,7 @@ test('the principal report lists each repeat offender with ID, every date and ti
     asOfDateKey: '2026-12-01',
     teacherName: 'Mr. Hawkins',
     principalName: 'Dr. Smith',
+    formTitle: FORM.title,
   });
   assert.equal(report.subject, 'Repeat student violations: Wed, 11/11 to Tue, 12/1 (Mr. Hawkins)', 'ten school days back, skipping Thanksgiving week');
   assert.match(report.body, /^Dr\. Smith,/);
@@ -284,7 +382,7 @@ test('the principal report says which violations are not on the district form ye
     incident({ type: 'deviceCollected', occurredAtMs: at('09:15', '2026-12-01'), form: { state: 'failed', reason: 'No district ID on file' } }),
     incident({ type: 'tardy', occurredAtMs: at('10:15', '2026-12-01'), form: { state: 'pending' } }),
   ];
-  const report = principalReport({ offenders: repeatOffenders({ incidents: list, asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01' });
+  const report = principalReport({ offenders: repeatOffenders({ incidents: list, asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01', formTitle: FORM.title });
   assert.doesNotMatch(report.body, /Each was also submitted/);
   assert.match(report.body, /Each violation was submitted to the Campus Violation Tracker form unless its line says otherwise\./);
   assert.match(report.body, /- Mon, 11\/30 8:05 AM: Tardy\n/, 'a submitted one has no note');
@@ -292,7 +390,7 @@ test('the principal report says which violations are not on the district form ye
   assert.match(report.body, /- Tue, 12\/1 9:15 AM: Device Collected \(not on the district form: the send failed\)/);
   assert.match(report.body, /- Tue, 12\/1 10:15 AM: Tardy \(not yet on the district form\)/);
   // A SchoolStatus test student's violations are never posted (testOnly).
-  const test = principalReport({ offenders: repeatOffenders({ incidents: list.map((entry) => ({ ...entry, form: { state: 'testOnly' } })), asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01' });
+  const test = principalReport({ offenders: repeatOffenders({ incidents: list.map((entry) => ({ ...entry, form: { state: 'testOnly' } })), asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01' , formTitle: FORM.title });
   assert.match(test.body, /Tardy \(a SchoolStatus test student: never sent to the district form\)/);
   assert.doesNotMatch(test.body, /not yet on the district form/);
 });
@@ -304,10 +402,33 @@ test('the Outlook link opens a filled-in message for the teacher to review and s
 
 test('a tap undone the way the backend marks it (voidedAtMs) is gone everywhere', () => {
   const undone = incident({ type: 'dressCode', voidedAtMs: at('08:06') });
-  assert.equal(pendingFormSubmissions({ incidents: [undone], studentsById: students }).submissions.length, 0, 'not sent');
+  assert.equal(pendingFormSubmissions({ incidents: [undone], studentsById: students, form: FORM }).submissions.length, 0, 'not sent');
   assert.deepEqual(repeatOffenders({
     incidents: [undone, incident({ type: 'dressCode', occurredAtMs: at('09:00') })],
     asOfDateKey: '2026-11-30',
   }), [], 'not counted');
   assert.doesNotMatch(parentMessage({ student: { firstName: 'Ada' }, dateKey: '2026-11-30', incidents: [undone, incident()] }).body, /dress code/, 'not written to the family');
+});
+
+test('the principal report names the district\'s own form, and for a district with no form says nothing about one', () => {
+  const day = (hhmm, date) => at(hhmm, date);
+  const list = [
+    incident({ type: 'tardy', occurredAtMs: day('08:05', '2026-11-30'), form: { state: 'none' } }),
+    incident({ type: 'dressCode', occurredAtMs: day('08:10', '2026-11-30'), form: { state: 'none' } }),
+    incident({ type: 'tardy', occurredAtMs: day('10:15', '2026-12-01'), form: { state: 'none' } }),
+  ];
+  const offenders = repeatOffenders({ incidents: list, asOfDateKey: '2026-12-01' });
+  assert.equal(offenders.length, 1);
+  // No form: no sentence about a form, and no note on any line.
+  const plain = principalReport({ offenders, studentsById: students, asOfDateKey: '2026-12-01' });
+  assert.doesNotMatch(plain.body, /form/i);
+  assert.match(plain.body, /school days\)\.\n/, 'the opening sentence ends where the form sentence used to begin');
+  assert.match(plain.body, /- Mon, 11\/30 8:05 AM: Tardy\n/);
+  // Even a violation still marked as waiting says nothing where there is no form to wait for.
+  const waiting = principalReport({ offenders: repeatOffenders({ incidents: list.map((entry) => ({ ...entry, form: { state: 'pending' } })), asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01' });
+  assert.doesNotMatch(waiting.body, /form/i);
+  // Another district's form is named as that district names it.
+  const named = principalReport({ offenders: repeatOffenders({ incidents: list.map((entry) => ({ ...entry, form: { state: 'submitted' } })), asOfDateKey: '2026-12-01' }), studentsById: students, asOfDateKey: '2026-12-01', formTitle: 'Conduct referral' });
+  assert.match(named.body, /Each was also submitted to the Conduct referral form\./);
+  assert.doesNotMatch(named.body, /Campus Violation Tracker/);
 });

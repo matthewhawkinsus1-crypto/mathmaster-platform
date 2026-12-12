@@ -402,6 +402,11 @@ export default function AssignmentHub({
     try {
       const students = await onLoadClassGrades(key);
       setLoadedGrades((current) => ({ ...current, [key]: { students, at: Date.now(), loading: false, error: null } }));
+      // "Show progress" takes itself away once the grades show, and focus fell to the page. It lands on the section's
+      // heading, where the numbers it asked for are read (as Recovery's does, above).
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.getElementById('assignment-hub-progress')?.focus();
+      });
     } catch (error) {
       setLoadedGrades((current) => ({ ...current, [key]: { ...current[key], loading: false, error: error?.message || 'Could not load grades.' } }));
     }
@@ -431,7 +436,8 @@ export default function AssignmentHub({
   return (
     <div className="tw-drawer-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose?.(); }}>
       <Dialog as="aside" ref={panelRef} className="tw-drawer" onClose={closeIfTopLayer} initialFocusRef={closeRef} aria-labelledby="assignment-hub-title" data-assignment-hub={assignment.id}>
-        <header className="tw-drawer__header">
+        {/* role="none": the top of a dialog, not the page's banner (a page has one; the app's own header is it). */}
+        <header className="tw-drawer__header" role="none">
           <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div style={{ minWidth: 0, flex: '1 1 auto' }}>
               <div className="tw-small tw-muted" style={{ fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Assignment</div>
@@ -518,7 +524,7 @@ export default function AssignmentHub({
 
             const progressSection = classContext && (
               <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-progress">
-                <h3 id="assignment-hub-progress" className="tw-card__title">
+                <h3 id="assignment-hub-progress" tabIndex={-1} className="tw-card__title">
                   Progress &amp; grades
                   {grades?.average !== null && grades?.average !== undefined && <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · average {grades.average}% for the {grades.averageOf} who finished</span>}
                 </h3>

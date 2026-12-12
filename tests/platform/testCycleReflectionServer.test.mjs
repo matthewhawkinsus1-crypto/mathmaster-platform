@@ -28,7 +28,7 @@ import {
 } from '../../src/platform/student/correctionReflection.js';
 import { describeCorrectionReflection } from '../../src/platform/teacher/correctionReflectionView.js';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const memory = () => {
@@ -132,19 +132,19 @@ const server = executableSource(functionsBackendSource());
 test('the correction response carries it to the server, which keeps it beside the plan in the same write', () => {
   assert.match(executableSource(read('src/services/testCycleService.js')), /assignmentId, correctionId, questionInstanceId, responsePayload, reflection = null,/);
   assert.match(executableSource(read('src/services/testCycleService.js')), /\.\.\.\(reflection \? \{ reflection \} : \{\}\),/);
-  const submit = region(server, 'exports.submitTestCycleCorrectionResponse = onCall(', '\n});\n', 'submitTestCycleCorrectionResponse');
+  const submit = topLevelDeclaration(server, 'exports.submitTestCycleCorrectionResponse');
   // Loaded before the transaction, never inside it.
   assert.ok(submit.indexOf('await import("./shared/testCycleReflection.mjs")') >= 0);
   assert.ok(submit.indexOf('await import("./shared/testCycleReflection.mjs")') < submit.indexOf('db.runTransaction('));
   // Normalized by the shared function, on the same write as the plan's progress.
   assert.match(submit, /const reflections = withCorrectionReflection\(stored\.reflections, correctionId, request\.data\?\.reflection, now\);/);
-  assert.match(submit, /transaction\.set\(planRef, \{\s*\.\.\.stored, plan: nextPlan, activeQuestions, \.\.\.\(Object\.keys\(reflections\)\.length \? \{ reflections \} : \{\}\), updatedAt: now,\s*\}\);/);
+  assert.match(submit, /transaction\.set\(planRef, (?:districtStamp\(planRef, )?\{\s*\.\.\.stored, plan: nextPlan, activeQuestions, \.\.\.\(Object\.keys\(reflections\)\.length \? \{ reflections \} : \{\}\), updatedAt: now,\s*\}\)?\);/);
   // It is stored OUTSIDE `plan`: the algorithm's targets and a student's card never see it.
   assert.doesNotMatch(submit, /plan:[^,]*reflection|nextPlan\.[a-z]*[Rr]eflection/);
 });
 
 test('only the teacher of record is handed it, per skill; no student payload carries it', () => {
-  const plans = region(server, 'exports.getTeacherTestCyclePlans = onCall(', '\n});\n', 'getTeacherTestCyclePlans');
+  const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
   assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/);
   assert.match(plans, /reflection: correctionSnapshot\.data\(\)\?\.reflections\?\.\[target\.correctionId\] \|\| null,/);
   for (const [start, end, label] of [

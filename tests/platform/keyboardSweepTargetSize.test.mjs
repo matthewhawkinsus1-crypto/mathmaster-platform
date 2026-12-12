@@ -79,6 +79,51 @@ test('a failing entry carries what a reviewer needs to find the control', () => 
   assert.deepEqual(entry, { id: 'k1', tag: 'button', roleAttr: null, name: 'x', className: 'close', owners: ['Dialog'], w: 18, h: 18 });
 });
 
+// A bar pinned to the screen and the page that scrolls under it (2026-12-10: the Failure notices rows on a phone were
+// called crowded by the bottom rail because the page was read at the top, where the rail sits over them).
+const view = (scrollY, maxScrollY, height = 844) => ({ scrollY, maxScrollY, height });
+const pinned = (x, y, w, h, name, at = view(0, 600)) => ({ ...box(x, y, w, h, name), fixed: true, view: at });
+
+test('a page target under a pinned bar where it was measured passes when the page can scroll it clear', () => {
+  const rail = pinned(158, 780, 77, 60, 'rail');
+  const label = box(68, 759, 260, 23.2, 'label');
+  assert.deepEqual(failingNames([rail, label]), [], 'scrolled up, the label is shown whole with nothing in its circle');
+  assert.equal(smallTargetsOf([rail, label]).bySpacing, 1);
+});
+
+test('a page target the page cannot scroll clear of a pinned bar still fails', () => {
+  // No scroll range at all: the label is only ever seen under the rail.
+  assert.deepEqual(failingNames([pinned(158, 780, 77, 60, 'rail', view(0, 0)), box(68, 790, 260, 23.2, 'label')]), ['label']);
+  // The page's last row: at the end of the range it still sits under the rail (page 1444 high, viewport 844).
+  const atEnd = view(0, 600);
+  assert.deepEqual(failingNames([pinned(158, 780, 77, 60, 'rail', atEnd), box(68, 1390, 260, 23.2, 'last')]), ['last']);
+});
+
+test('a pinned bar is placed by the scroll position it was measured at', () => {
+  // Measured at scroll 600: the rail's page y 1380 is its screen y 780. A label at page y 100 is shown at scroll 0 with
+  // the rail at the screen's foot, so it passes; a label at page y 1390 is under the rail at every scroll position that
+  // shows it, so it fails.
+  const rail = pinned(158, 1380, 77, 60, 'rail', view(600, 600));
+  assert.deepEqual(failingNames([rail, box(68, 100, 260, 23.2, 'top')]), []);
+  assert.deepEqual(failingNames([rail, box(68, 1390, 260, 23.2, 'bottom')]), ['bottom']);
+});
+
+test('scrolling never excuses targets crowded on the same layer', () => {
+  const rail = pinned(0, 780, 77, 60, 'rail');
+  // Two small page targets 22px apart: crowded wherever the page is scrolled.
+  assert.deepEqual(failingNames([rail, box(0, 100, 20, 20, 'a'), box(22, 100, 20, 20, 'b')]).sort(), ['a', 'b']);
+  // Two small pinned targets 22px apart in the bar: crowded too.
+  assert.deepEqual(failingNames([pinned(0, 800, 20, 20, 'p'), pinned(22, 800, 20, 20, 'q'), box(0, 100, 20, 20, 'page')]).sort(), ['p', 'q']);
+});
+
+test('a small pinned target is judged where it was measured, page targets under it included', () => {
+  assert.deepEqual(failingNames([pinned(100, 800, 20, 20, 'pin'), box(121, 790, 200, 40, 'page')]), ['pin'], 'the page box 11px from its centre');
+});
+
+test('a pinned box with no scroll range recorded is judged where it was measured', () => {
+  assert.deepEqual(failingNames([{ ...box(158, 780, 77, 60, 'rail'), fixed: true }, box(68, 759, 260, 23.2, 'label')]), ['label']);
+});
+
 // Browser proofs nobody runs prove nothing: the target size check is a step of the accessibility workflow.
 test('CI runs studentShellLargeText --check=targetsize, and the driver reads the same rules the sweep does', () => {
   const workflow = readFileSync(path.join(root, '.github/workflows/accessibility-certification.yml'), 'utf8');
@@ -86,6 +131,8 @@ test('CI runs studentShellLargeText --check=targetsize, and the driver reads the
   assert.ok(runs.some((checks) => checks.includes('targetsize')), 'a CI step runs studentShellLargeText --check=targetsize');
   const driver = readFileSync(path.join(root, 'tests/browser/studentShellLargeText.mjs'), 'utf8');
   const sweep = readFileSync(path.join(root, 'tests/browser/keyboardSweep.mjs'), 'utf8');
+  assert.match(workflow, /run: node tests\/browser\/targetSizePinnedBar\.mjs\n/, 'a CI step runs the pinned-bar fixtures, the one place the collector\'s reading of a pinned bar is proved');
+  assert.match(readFileSync(path.join(root, 'tests/browser/targetSizePinnedBar.mjs'), 'utf8'), /import \{ collectTargetBoxes, smallTargetsOf \} from '\.\/support\/targetSize\.mjs'/, 'the fixtures run the shared collector and rules');
   for (const [name, source] of [['the large-text driver', driver], ['the keyboard sweep', sweep]]) {
     assert.match(source, /import \{[^}]*collectTargetBoxes[^}]*smallTargetsOf[^}]*\} from '\.\/support\/targetSize\.mjs'/, `${name} imports the shared collector and rules`);
   }

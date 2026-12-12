@@ -1,21 +1,28 @@
 /*
  * WORDS THAT BELONG TO THE DISTRICT, IN ONE PLACE.
  *
- * MathMaster was built in one district; others will use it. Some words on the
- * new teacher view's screens are that district's, not MathMaster's: what its
- * gradebook is called, what a term is called, the pass mark. The new view's
- * own screens read them from here, so another district changes this object
- * (later: a setting stored per district) and not twenty screens.
+ * Some words on the new teacher view's screens are the district's, not
+ * MathMaster's: what its gradebook is called, what a term is called, the pass
+ * mark. They are read from the district's profile
+ * (functions/shared/districtProfile.mjs), so another district changes its
+ * profile and not twenty screens.
+ *
+ * This module is fetched with the new view, never in a first load: the
+ * profile is too large for that (scripts/check-first-load-budget.mjs).
  *
  * This is only the new view's own labels. The classic screens and the sync
- * itself still say "TEAMS" in their own text; the plan (section 13) lists
- * what else must become per-district.
+ * itself still say "TEAMS" in their own text.
  */
-export const DISTRICT_WORDS = Object.freeze({
-  // The district's gradebook, as teachers say it. The place in the navigation and Home's card.
-  gradebookName: 'TEAMS',
+import { resolveDistrictProfile } from '../../../../functions/shared/districtProfile.mjs';
+
+/** A district's words; left out, the current district's. */
+export const districtWords = (profile = resolveDistrictProfile()) => Object.freeze({
+  // The district's gradebook, as teachers say it. A district with no gradebook system has a plain word.
+  gradebookName: profile.gradebook.name || 'Gradebook',
   // A grading term.
-  termName: 'marking period',
+  termName: profile.settings.termName,
   // The grade a student must reach to pass.
-  passingGrade: 70,
+  passingGrade: profile.settings.passingScore,
 });
+
+export const DISTRICT_WORDS = districtWords();

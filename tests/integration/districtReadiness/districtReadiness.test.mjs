@@ -1,0 +1,229 @@
+// THE READINESS REPORT, IN THE EMULATORS (scripts/district-readiness.mjs; scripts/lib/districtReadiness.mjs).
+//
+// The real script, as an operator types it, against the Firestore and Auth emulators through the real Admin SDK:
+//
+//   1. the current district before it is ready: exit 1, and each line not ready says exactly why (the record
+//      is ready; a class without a district; ten settings documents not copied; a teacher's account without
+//      the label is noted, and judged only with --expect issueDistrictClaim=true); the switches and the rules'
+//      flag are noted, and judged against --expect;
+//   2. the same district made ready: exit 0, every line ready or noted; an --expect met, and one not;
+//   3. a district named by its profile file that has no record: exit 1, "no record", not known to the server, and its own
+//      reasons; its accounts "no accounts yet", noted;
+//   4. a completeness report handed in that is stale: the line says how old it is and why it is not accepted;
+//   5. it WRITES NOTHING: every document and every account is as it was, after every run;
+//   6. NO PERSON in any output: no email, account id, student id or name, in the text or the JSON;
+//   7. refusals before anything is read: --execute, no project, both --district and --profile, neither, an --expect
+//      naming no switch or flag, or with a value other than true or false.
+//
+//   npm run test:district-readiness:emulator
+//
+// EMULATOR ONLY: the seed refuses anything but the emulators and a demo- project.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
+import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
+import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This test runs only inside the emulators (npm run test:district-readiness:emulator).');
+assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { getAuth } = functionsRequire('firebase-admin/auth');
+const app = initializeApp({ projectId: PROJECT }, 'district-readiness-emulator-test');
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const CURRENT = resolveDistrictProfile().id;
+const FIXTURE = path.join(repoRoot, 'tests/platform/fixtures/madeUpDistrictProfile.json');
+const OTHER = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).id;
+// Made-up people. None of these may appear in any output.
+const PEOPLE = {
+  teacher: { uid: 'readiness-teacher-uid', email: 'readiness.teacher@example.test', name: 'Teacherly Person' },
+  student: { uid: 'readiness-student-uid', studentId: '7654321', name: 'Studently Person' },
+};
+const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.name, PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
+
+const run = (args) => spawnSync(process.execPath, ['scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+const json = (args) => {
+  const result = run([...args, '--json']);
+  return { ...result, report: JSON.parse(result.stdout) };
+};
+const byTopic = (report) => Object.fromEntries(report.lines.map((entry) => [entry.topic, entry]));
+const everything = async () => {
+  const found = {};
+  const walk = async (collection) => {
+    for (const ref of await collection.listDocuments()) {
+      const snapshot = await ref.get();
+      if (snapshot.exists) found[ref.path] = snapshot.data();
+      for (const sub of await ref.listCollections()) await walk(sub); // eslint-disable-line no-await-in-loop
+    }
+  };
+  for (const collection of await db.listCollections()) await walk(collection); // eslint-disable-line no-await-in-loop
+  const accounts = (await auth.listUsers(1000)).users.map((user) => [user.uid, user.email ?? null, user.customClaims ?? null]).sort();
+  return { found, accounts };
+};
+const assertNoPerson = (output) => SECRETS_OF_PEOPLE.forEach((secret) => assert.ok(!output.includes(secret), `"${secret}" is in the output`));
+
+test.before(async () => {
+  assert.equal((await writeDistrictRecord({ db, profile: resolveDistrictProfile(), execute: true, project: PROJECT })).outcome, 'written');
+  const shared = Object.fromEntries(Object.keys(DISTRICT_SETTINGS_PLACES).map((name) => [SHARED_SETTINGS_DOCS[name].join('/'), { made: `shared ${name}` }]));
+  await seedEmulator(db, {
+    ...shared,
+    'classes/readiness-class-1': { name: 'A class', district: CURRENT },
+    'classes/readiness-class-2': { name: 'A class with no district yet' },
+    [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
+    [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
+  }, { project: PROJECT });
+  await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
+  await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+  await auth.createUser({ uid: PEOPLE.student.uid, displayName: PEOPLE.student.name });
+  await auth.setCustomUserClaims(PEOPLE.student.uid, { role: 'student', studentId: PEOPLE.student.studentId, district: CURRENT });
+});
+
+test('1. the current district before it is ready: exit 1, and each line says exactly why', async () => {
+  const before = await everything();
+  const text = run(['--district', CURRENT, '--project', PROJECT]);
+  assert.equal(text.status, 1, text.stderr);
+  const { status, report } = json(['--district', CURRENT, '--project', PROJECT]);
+  assert.equal(status, 1);
+  assert.equal(report.ready, false);
+  const lines = byTopic(report);
+  assert.deepEqual([lines.record.status, lines.record.why], ['ready', 'the record exists, is valid and is active']);
+  assert.deepEqual([lines['other records'].status, lines['other records'].why], ['ready', 'no other district has a record']);
+  assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
+  assert.equal(lines['settings copy'].status, 'not ready');
+  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
+  assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
+  assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
+  assert.deepEqual([lines['accounts: students'].status], ['ready']);
+  assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
+  assert.equal(lines['switches (this checkout)'].status, 'noted');
+  assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: .*stampNewWrites off.*refuseInactiveDistrict off[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+  assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
+  assert.equal(lines['known to the server'].status, 'ready');
+  assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
+  assert.match(text.stdout, /NOT READY: 2 lines not ready\.\n$/);
+  assertNoPerson(text.stdout + text.stderr);
+  assertNoPerson(JSON.stringify(report));
+
+  // What the runbook step expects: the accounts lacking the label are now judged, and so are the named switch and the flag.
+  const expected = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=true', '--expect', 'enforced=false']);
+  assert.equal(expected.status, 1);
+  const judged = byTopic(expected.report);
+  assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
+    ['backfill classes', 'settings copy', 'switch issueDistrictClaim (this checkout)', 'accounts: staff']);
+  assert.equal(judged['switch issueDistrictClaim (this checkout)'].why, 'off in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.');
+  assert.match(judged['accounts: staff'].why, /^0 carry the district's label; 1 belong to it by their record and do not;/);
+  assert.equal(judged['accounts: students'].status, 'ready');
+  assert.deepEqual([judged['rules flag'].status, judged['rules flag'].why], ['ready', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts), expected false']);
+  assertNoPerson(JSON.stringify(expected.report));
+  assert.deepEqual(await everything(), before, 'nothing was written');
+});
+
+test('2. the same district made ready: exit 0, every line ready or noted', async () => {
+  await db.doc('classes/readiness-class-2').update({ district: CURRENT });
+  for (const name of Object.keys(DISTRICT_SETTINGS_PLACES)) {
+    // eslint-disable-next-line no-await-in-loop
+    await db.doc(districtSettingsPath(CURRENT, name).join('/')).set({ made: `shared ${name}` });
+  }
+  await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher', district: CURRENT });
+  await db.doc('platformFlags/districtTenancy').set({ enforced: false });
+  const before = await everything();
+  const { status, report, stdout } = json(['--district', CURRENT, '--project', PROJECT]);
+  assert.equal(status, 0, stdout);
+  assert.equal(report.ready, true);
+  assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
+  assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
+  const text = run(['--district', CURRENT, '--project', PROJECT]);
+  assert.equal(text.status, 0);
+  assert.match(text.stdout, /READY: no line is not ready\.\n$/);
+  assertNoPerson(text.stdout + JSON.stringify(report));
+  // Judged against what a runbook step expects: met, then not.
+  const met = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=false', '--expect', 'stampNewWrites=false']);
+  assert.equal(met.status, 0, met.stdout);
+  assert.deepEqual([byTopic(met.report)['rules flag'].status, byTopic(met.report)['switch stampNewWrites (this checkout)'].status], ['ready', 'ready']);
+  const unmet = run(['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=true']);
+  assert.equal(unmet.status, 1);
+  assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
+  assert.deepEqual(await everything(), before, 'nothing was written');
+});
+
+test('3. a district named by its profile file, with no record: exit 1, with its own reasons', async () => {
+  const before = await everything();
+  const { status, report } = json(['--profile', FIXTURE, '--project', PROJECT]);
+  assert.equal(status, 1);
+  assert.equal(report.district, OTHER);
+  const lines = byTopic(report);
+  assert.deepEqual([lines['profile file'].status, lines['profile file'].why], ['ready', 'the file is a sound profile']);
+  assert.deepEqual([lines.record.status, lines.record.why], ['not ready', `no record for "${OTHER}"`]);
+  assert.equal(lines['known to the server'].status, 'not ready', 'not in the program\'s own list');
+  assert.deepEqual([lines[`other record ${CURRENT}`].status, lines[`other record ${CURRENT}`].why], ['ready', 'valid, "active"']);
+  assert.equal(lines['settings copy'].status, 'not ready');
+  assert.equal(lines['accounts: staff'].status, 'noted', 'a new district has no accounts before rostering');
+  assert.match(lines['accounts: staff'].why, /^no accounts yet: 0 carry the district's label;.* 1 carry another district's;/);
+  assertNoPerson(JSON.stringify(report));
+  assert.deepEqual(await everything(), before, 'nothing was written');
+});
+
+test('4. a completeness report handed in that is stale: its age, and why it is not accepted', async () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-readiness-'));
+  const file = path.join(work, 'completeness.json');
+  const old = new Date(Date.now() - 45 * 60 * 1000);
+  fs.writeFileSync(file, JSON.stringify(await countAllCollections({ db, district: CURRENT, project: PROJECT, now: () => old })));
+  const { status, report } = json(['--district', CURRENT, '--project', PROJECT, '--completeness', file]);
+  assert.equal(status, 1);
+  const line = byTopic(report)['completeness report'];
+  assert.equal(line.status, 'not ready');
+  assert.match(line.why, /^the report handed in, counted 45 minutes ago: It was counted at .*: a report must be under 30 minutes old\.$/);
+  assert.match(byTopic(report)['backfill classes'].why, /\(the report handed in, counted 45 minutes ago\)$/);
+  // A fresh one is accepted.
+  fs.writeFileSync(file, JSON.stringify(await countAllCollections({ db, district: CURRENT, project: PROJECT })));
+  assert.equal(json(['--district', CURRENT, '--project', PROJECT, '--completeness', file]).status, 0);
+});
+
+test('5. refusals before anything is read', () => {
+  for (const [args, expected] of [
+    [['--district', CURRENT, '--project', PROJECT, '--execute'], /only reads: there is no --execute/],
+    [['--district', CURRENT], /--project <project-id> is needed/],
+    [['--district', CURRENT, '--profile', FIXTURE, '--project', PROJECT], /not both/],
+    [['--project', PROJECT], /Give --district <id> or --profile <file>\./],
+    [['--district', 'Not An Id', '--project', PROJECT], /is not a district id/],
+    [['--district', CURRENT, '--project', PROJECT, '--expect', 'madeUpSwitch=true'], /"madeUpSwitch" is not a switch or flag this checkout has/],
+    [['--district', CURRENT, '--project', PROJECT, '--expect', 'enforced=yes'], /write it as name=true or name=false/],
+  ]) {
+    const result = run(args);
+    assert.equal(result.status, 2, args.join(' '));
+    assert.match(result.stderr, expected);
+  }
+});
+
+test('a mixed backend is refused before anything opens: neither readiness nor the claims pass reads one service from the emulator and another from a real project (audit findings 2 and 3)', async () => {
+  const before = await everything();
+  const hosts = { firestore: process.env.FIRESTORE_EMULATOR_HOST, auth: process.env.FIREBASE_AUTH_EMULATOR_HOST };
+  const cases = mixedBackendCases({ services: ['firestore', 'auth'], demoProject: PROJECT, hosts });
+  assert.ok(cases.length >= 8, `the mixed states were built (${cases.length})`);
+  const district = resolveDistrictProfile().id;
+  for (const testCase of cases) {
+    assertBackendRefused({ tool: 'scripts/district-readiness.mjs', testCase, args: (project) => ['--district', district, '--project', project] });
+    assertBackendRefused({ tool: 'scripts/backfill-district-claims.mjs', testCase, args: (project) => ['--project', project, '--district', district] });
+  }
+  assert.deepEqual(await everything(), before, 'nothing was written');
+  // And with both emulators and a demo- project, each says which backend it is on before anything else.
+  const ran = run(['--district', district, '--project', PROJECT]);
+  assert.match(ran.stderr.split('\n')[0], new RegExp(`^Backend: the EMULATORS \\(Firestore at [^,]+, Auth at [^)]+\\) for ${PROJECT}, not a real project\\.$`));
+});

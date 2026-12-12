@@ -1,5 +1,6 @@
 "use strict";
 const { createHash } = require("node:crypto");
+const { districtStampFor } = require("./districtStamp");
 const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection } = require("./assignmentRuntime");
 const { ROOT_ADMIN_EMAIL } = require("./auth");
 const { gradeEntryStorage, hydrateGradeData } = require("./gradeDetailStore");
@@ -118,6 +119,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
     const assignmentIds = previewing && Array.isArray(data.assignmentIds) ? [...new Set(data.assignmentIds)] : [data.assignmentId];
     if (!assignmentIds.length || assignmentIds.length > 50 || assignmentIds.some((key) => !id(key))) fail("invalid-argument", "Choose up to 50 assignments per preview.");
     const rows = [];
+    const stamp = await districtStampFor(request.auth);
     for (const assignmentId of assignmentIds) {
       // One row is approved per transaction: there is deliberately no bulk apply.
       // eslint-disable-next-line no-await-in-loop
@@ -167,7 +169,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
           const existing = await tx.get(syncRef);
           if (existing.exists) return { status: "requested", duplicate: true, eventId: current.eventId };
           const at = new Date(now()).toISOString();
-          tx.set(syncRef, { kind: "retroactive-grade-correction", action: "sync-requested", studentId, assignmentId, correctionEventId: current.eventId, actorUid: request.auth.uid, actorEmail: email, at, inputFingerprint, inputFingerprintWithoutTime, exportLink: `classroomReleaseSignals/${assignmentId}` });
+          tx.set(syncRef, stamp(syncRef, { kind: "retroactive-grade-correction", action: "sync-requested", studentId, assignmentId, correctionEventId: current.eventId, actorUid: request.auth.uid, actorEmail: email, at, inputFingerprint, inputFingerprintWithoutTime, exportLink: `classroomReleaseSignals/${assignmentId}` }, { stored: existing }));
           tx.update(gradeRef, new FieldPath("classroomReleaseSignals", assignmentId), { requestedAt: at, reason: "manual-retry", source: "retroactive-accommodation", correctionEventId: current.eventId, correctionInputFingerprint: inputFingerprint });
           tx.update(gradeRef, new FieldPath("profile", "workloadCorrections", assignmentId, "syncAuthorization"), { eventId: current.eventId, inputFingerprint, inputFingerprintWithoutTime, at });
           return { status: "requested", eventId: current.eventId, syncEventId: syncId };
@@ -210,7 +212,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
         if (requiresSecondConfirmation && data.confirmDecrease !== true) fail("failed-precondition", "A second confirmation is required for a decrease or policy discrepancy.");
         const at = new Date(now()).toISOString();
         const projection = { ...proposed, contentKey: workloadContentKey(assignment), eventId, approvedAt: at, previousGrade, appliedGrade: proposedGrade };
-        tx.set(eventRef, { schemaVersion: 1, kind: "retroactive-grade-correction", action, studentId, assignmentId,
+        tx.set(eventRef, stamp(eventRef, { schemaVersion: 1, kind: "retroactive-grade-correction", action, studentId, assignmentId,
           actorUid: request.auth.uid, actorEmail: email, at, createdAt: FieldValue.serverTimestamp(),
           sourceDescriptor: selection.policy.sourceDescriptor, policy: selection.policy, dueDate: selection.dueDate,
           previousGrade, proposedGrade, appliedGrade: proposedGrade, originalCount: selection.originalCount,
@@ -220,7 +222,7 @@ function createRetroactiveAccommodationService({ db, FieldPath, FieldValue, Http
           actualPercentTenths: selection.actualPercentTenths, affectedRoles: selection.affectedRoles,
           previousProjection: current, appliedProjection: projection, previousEventId: current?.eventId || null,
           inputFingerprint, inputFingerprintWithoutTime, contentKey: selection.contentKey, previewToken,
-          confirmations: { authority: true, selected: true, second: data.confirmDecrease === true }, exportLink: `classroomReleaseSignals/${assignmentId}` });
+          confirmations: { authority: true, selected: true, second: data.confirmDecrease === true }, exportLink: `classroomReleaseSignals/${assignmentId}` }));
         tx.update(gradeRef, new FieldPath("profile", "workloadCorrections", assignmentId), projection);
         return { status: "applied", eventId, grade: proposedGrade };
       });

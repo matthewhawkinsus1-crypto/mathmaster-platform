@@ -29,6 +29,7 @@
  */
 
 const { createHash } = require("node:crypto");
+const { districtStampFor } = require("./districtStamp");
 const { HttpsError } = require("firebase-functions/v2/https");
 
 let modulesPromise = null;
@@ -113,6 +114,7 @@ async function saveClassRewardCatalog(db, {
   }
   const classRef = db.collection("classes").doc(input.classId);
   const catalogRef = db.collection(rules.CLASS_REWARD_CATALOGS_COLLECTION).doc(input.classId);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [classSnap, catalogSnap] = await Promise.all([transaction.get(classRef), transaction.get(catalogRef)]);
     authorizeClassTeacher({ classRecord: classSnap.exists ? classSnap.data() : null, teacher });
@@ -128,7 +130,7 @@ async function saveClassRewardCatalog(db, {
       teacherEmail: cleanEmail(teacher.email) || null,
       at: new Date(nowMs).toISOString(),
     });
-    transaction.set(catalogRef, document);
+    transaction.set(catalogRef, stamp(catalogRef, document, { stored: catalogSnap }));
     return { outcome: "saved", catalog: document };
   });
 }
@@ -154,6 +156,7 @@ async function redeemClassReward(db, {
   const requestRef = db.collection(rules.CLASS_REWARD_REQUESTS_COLLECTION).doc(requestDocId);
   const gradeRef = db.collection("grades").doc(student);
   const weekKey = rules.schoolWeekKey(nowMs);
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const [requestSnap, gradeSnap] = await Promise.all([transaction.get(requestRef), transaction.get(gradeRef)]);
@@ -252,9 +255,9 @@ async function redeemClassReward(db, {
     } catch (error) {
       throw translateInputError(error, "failed-precondition");
     }
-    transaction.set(db.collection(LEDGER).doc(debitId), debit);
-    transaction.set(accountRef, nextAccount);
-    transaction.set(requestRef, request);
+    transaction.set(db.collection(LEDGER).doc(debitId), stamp(db.collection(LEDGER).doc(debitId), debit));
+    transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
+    transaction.set(requestRef, stamp(requestRef, request, { stored: requestSnap }));
     return { outcome: "requested", replay: false, requestDocId, request, account: nextAccount };
   });
 }
@@ -285,6 +288,7 @@ async function resolveClassRewardRequest(db, {
   const teacherEmail = cleanEmail(teacher.email);
   if (!teacherEmail && teacher.isRootAdmin !== true) fail("permission-denied", "A verified teacher email is required.");
   const requestRef = db.collection(rules.CLASS_REWARD_REQUESTS_COLLECTION).doc(input.requestDocId);
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const requestSnap = await transaction.get(requestRef);
@@ -320,7 +324,7 @@ async function resolveClassRewardRequest(db, {
     // and a ledger row for someone who no longer exists.
     if (!studentSnap?.exists) {
       const cancelled = rules.buildCancelledRequest(request, { teacherEmail: teacherEmail || null, at });
-      transaction.set(requestRef, cancelled);
+      transaction.set(requestRef, stamp(requestRef, cancelled, { stored: requestSnap }));
       return { outcome: "cancelled", reason: "student-deleted", requestDocId: input.requestDocId, request: cancelled };
     }
 
@@ -345,12 +349,12 @@ async function resolveClassRewardRequest(db, {
         } catch (error) {
           throw translateInputError(error, "failed-precondition");
         }
-        transaction.set(refundRef, refund);
-        transaction.set(accountRef, nextAccount);
+        transaction.set(refundRef, stamp(refundRef, refund, { stored: refundSnap }));
+        transaction.set(accountRef, stamp(accountRef, nextAccount, { stored: accountSnap }));
       }
       next = { ...next, refundTransactionId: refundRef.id };
     }
-    transaction.set(requestRef, next);
+    transaction.set(requestRef, stamp(requestRef, next, { stored: requestSnap }));
     return { outcome: input.resolution, requestDocId: input.requestDocId, request: next };
   });
 }
@@ -372,13 +376,14 @@ async function reauthorizeClassRewardRequests(db, studentId, classRecord) {
     .where("classId", "==", String(classRecord.classId))
     .get();
   let updated = 0;
+  const stamp = await districtStampFor();
   for (let index = 0; index < snapshot.docs.length; index += 400) {
     const batch = db.batch();
     let queued = 0;
     snapshot.docs.slice(index, index + 400).forEach((entry) => {
       const change = classPoints.reauthorizeClassPointsRecord(entry.data() || {}, { classRecord });
       if (!change) return;
-      batch.set(entry.ref, change, { merge: true });
+      batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
       queued += 1;
     });
     if (queued) {

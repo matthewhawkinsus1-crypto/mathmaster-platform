@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 import { teacherControlsSource, teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
@@ -12,13 +12,10 @@ test('stored Classroom ids must match the MathMaster publication marker', () => 
   assert.match(src, /description\.includes\(publicationMarker\(publicationId\)\)/);
   assert.match(src, /!requiredInstanceMarker \|\| description\.includes\(String\(requiredInstanceMarker\)\)/);
 
-  const publishStart = src.indexOf('async function publishOneCourse');
-  const repairStart = src.indexOf('exports.repairClassroomAssignmentPublications = onCall');
-  const inspectStart = src.indexOf('exports.inspectClassroomPublication = onCall');
-  const removeStart = src.indexOf('exports.removeAssignmentClassroomPackage = onCall');
-  const publish = src.slice(publishStart, repairStart);
-  const repair = src.slice(repairStart, inspectStart);
-  const inspect = src.slice(inspectStart, removeStart);
+  // Each read as its own declaration (each was cut up to the next export, with the helpers between).
+  const publish = topLevelDeclaration(src, 'function publishOneCourse');
+  const repair = topLevelDeclaration(src, 'exports.repairClassroomAssignmentPublications');
+  const inspect = topLevelDeclaration(src, 'exports.inspectClassroomPublication');
 
   assert.match(publish, /courseWorkMatchesPublication\(candidate, publicationId, requiredInstanceMarker\)/);
   assert.match(repair, /courseWorkMatchesPublication\([\s\S]*existingCourseWork,[\s\S]*publication\.id,[\s\S]*publicationInstanceMarker/);
@@ -33,10 +30,7 @@ test('stored Classroom ids must match the MathMaster publication marker', () => 
 
 test('deleted Classroom assignment repair verifies before reposting', () => {
   const src = functionsBackendSource();
-  const start = src.indexOf('exports.repairClassroomAssignmentPublications = onCall');
-  const end = src.indexOf('// Read the live Google Classroom roster', start);
-  assert.ok(start >= 0 && end > start, 'repair callable must exist before Classroom inspection');
-  const repair = src.slice(start, end);
+  const repair = topLevelDeclaration(src, 'exports.repairClassroomAssignmentPublications');
 
   assert.match(repair, /classroomLib\(\)\.getCourseWork/);
   assert.match(repair, /classroomDeleteAlreadyGone/);
@@ -48,9 +42,7 @@ test('deleted Classroom assignment repair verifies before reposting', () => {
 
 test('repair reconciles current mapped destinations instead of trusting sibling-period publications', () => {
   const src = functionsBackendSource();
-  const start = src.indexOf('exports.repairClassroomAssignmentPublications = onCall');
-  const end = src.indexOf('// Read the live Google Classroom roster', start);
-  const repair = src.slice(start, end);
+  const repair = topLevelDeclaration(src, 'exports.repairClassroomAssignmentPublications');
 
   assert.match(repair, /classroomCourseMappings/);
   assert.match(repair, /targetMappings/);
@@ -64,9 +56,7 @@ test('repair reconciles current mapped destinations instead of trusting sibling-
 
 test('repost repair reuses the publication record and preserves MathMaster work', () => {
   const src = functionsBackendSource();
-  const start = src.indexOf('exports.repairClassroomAssignmentPublications = onCall');
-  const end = src.indexOf('// Read the live Google Classroom roster', start);
-  const repair = src.slice(start, end);
+  const repair = topLevelDeclaration(src, 'exports.repairClassroomAssignmentPublications');
 
   assert.match(repair, /publication\.ref\.set/);
   assert.match(repair, /missingCourseworkId/);

@@ -1,0 +1,20 @@
+"use strict";
+
+/**
+ * THE PIN SIGN-IN'S DISTRICT, decided from the student's own roster record
+ * before the sign-in writes anything (docs/plans/2026-12-11-callers-district-design.md,
+ * piece 3, rule 3), behind the switch requestDistrictFromAccount, off.
+ *
+ * Kept apart from the request wrapper's own require in accountsFunctions.js:
+ * the backend is read as text with the wrapper taken out
+ * (tests/platform/helpers/functionsBackendSource.mjs), and this is not the
+ * wrapper. The two functions live with the wrapper, which keeps the request.
+ *
+ *   requestDistrictFromAccountOn()            whether to decide at all (off: read nothing)
+ *   settleRequestDistrictFromRecord(record)   decide from the roster record, refusing an unknown district
+ *   refuseInactiveSignIn(claims, record)      gap 12, behind refuseInactiveDistrict (off): a sign-in to a
+ *                                             district whose record says it is not active is refused
+ */
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, refuseInactiveSignIn } = require("./districtRequest");
+
+module.exports = { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, refuseInactiveSignIn };

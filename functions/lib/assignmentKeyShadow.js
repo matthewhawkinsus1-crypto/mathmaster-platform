@@ -42,6 +42,7 @@
  */
 
 const crypto = require("node:crypto");
+const { districtStampFor } = require("./districtStamp");
 const { storableItem, holdsNestedArray } = require("./secureItemStorage");
 
 const ASSIGNMENTS = "assignments";
@@ -152,6 +153,7 @@ async function syncAssignmentKeys({ db, assignmentId, serverTimestamp }) {
   const split = await splitModule();
   const assignmentRef = db.collection(ASSIGNMENTS).doc(assignmentId);
   const keysRef = db.collection(split.ASSIGNMENT_KEYS_COLLECTION).doc(assignmentId);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [source] = await transaction.getAll(assignmentRef, { fieldMask: [...SOURCE_FIELDS] });
     const [keys] = await transaction.getAll(keysRef, { fieldMask: [...VERSION_FIELDS] });
@@ -159,7 +161,7 @@ async function syncAssignmentKeys({ db, assignmentId, serverTimestamp }) {
       assignment: source.exists ? source.data() : null,
       existing: keys.exists ? keys.data() : null,
     });
-    if (plan.action === "write") transaction.set(keysRef, { ...plan.document, updatedAt: serverTimestamp() });
+    if (plan.action === "write") transaction.set(keysRef, stamp(keysRef, { ...plan.document, updatedAt: serverTimestamp() }));
     if (plan.action === "delete") transaction.delete(keysRef);
     return { outcome: plan.outcome, reason: plan.reason || null, keyedQuestions: plan.keyedQuestions ?? null };
   });

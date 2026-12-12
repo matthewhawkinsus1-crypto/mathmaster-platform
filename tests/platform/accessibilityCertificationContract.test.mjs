@@ -13,8 +13,9 @@ import {
   servesStubbedServices,
 } from '../browser/accessibilityCertification.mjs';
 import {
-  MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS,
+  MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_TOOLS, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_TOOLS, NEW_TEACHER_VIEW_SCREENS, TEACHER_SCREENS,
 } from '../browser/accessibilityTeacherScreens.mjs';
+import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import { TOOL_CATALOG } from '../../src/tools/toolCatalog.js';
 import { WORK_VIEW_INVENTORY } from '../../src/tools/workViewInventory.js';
 
@@ -141,9 +142,9 @@ test('the teacher screens are audited next to the student ones, each scene drive
   // The student list is what the other drivers (large text, names, landmarks) import: it stays the student's.
   assert.ok(SCREENS.every((screen) => !screen.id.startsWith('teacher-')), 'SCREENS is the student list');
   // The run audits the student list, the exam-practice chip's screen (audited, but kept out of the large-text
-  // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), and
-  // nothing else.
-  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN]);
+  // runs: see its own test), the teacher list, the Math Tools Lab's other tools and its Work Views (see theirs), the
+  // new teacher view (2026-12-10, the lead's decision: see its test), and nothing else.
+  assert.deepEqual(CERTIFIED_SCREENS, [...SCREENS, EXAM_PRACTICE_CHIP_SCREEN, ...TEACHER_SCREENS, MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN, ...NEW_TEACHER_VIEW_SCREENS]);
 });
 
 // THE MATH TOOLS LAB'S OTHER TOOLS (student-keyboard-ci). Axe and the contrast review saw only the Lab's first tool. Each
@@ -209,11 +210,13 @@ test('every Work View the Math Tools Lab\'s tools open is a certified scene of i
 
 test('a run that names no screen audits every certified screen but those with a job of their own; ONLY names any', () => {
   const all = screensToRun(new Set());
-  const ownJob = [MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN];
-  assert.deepEqual(all, CERTIFIED_SCREENS.filter((screen) => !ownJob.includes(screen)), 'the Lab\'s tools and its Work Views are left to their job');
+  const labJob = [MATH_TOOLS_LAB_SCREEN, MATH_TOOLS_LAB_WORK_VIEW_SCREEN];
+  // The new teacher view has a job of its own as well (2026-12-10): its screens join the list, and nothing else does.
+  const ownJob = [...labJob, ...NEW_TEACHER_VIEW_SCREENS];
+  assert.deepEqual(all, CERTIFIED_SCREENS.filter((screen) => !ownJob.includes(screen)), 'the Lab\'s tools and its Work Views, and the new view, are left to their jobs');
   assert.deepEqual(CERTIFIED_SCREENS.filter((screen) => screen.ownJob), ownJob, 'and nothing else is');
   assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab'])), [MATH_TOOLS_LAB_SCREEN]);
-  assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view'])), ownJob, 'the job names both');
+  assert.deepEqual(screensToRun(new Set(['teacher-math-tools-lab', 'teacher-math-tools-lab-work-view'])), labJob, 'the job names both');
   assert.deepEqual(screensToRun(new Set(['student-home', 'teacher-math-tools'])).map((screen) => screen.id), ['student-home', 'teacher-math-tools']);
   // What each run judges and writes: only the keys of what it ran, and every key when it ran everything.
   assert.equal(runScope(CERTIFIED_SCREENS), null);
@@ -388,6 +391,12 @@ test('the run walks a screen that asks for it by Tab, counts what it finds into 
   assert.match(scene, /await auditKeyboardReach\(page,/);
   assert.match(scene, /mergeNormalized\(axe, keyboard\)/, 'the findings join axe\'s counts');
   assert.match(scene, /compare\(baselineCounts, audit\.counts,/, 'the verdict is of the merged counts');
+  // WCAG 1.4.10 (2026-12-11): the page itself never wider than the screen, on every scene at both sizes, measured
+  // before the walk moves anything, and counted into the same verdict.
+  assert.match(scene, /const wide = await page\.evaluate\(pageWiderThanScreen\);[\s\S]*if \(scope\.keyboard\)/, 'the page width is read before the Tab walk');
+  assert.match(scene, /const audit = sideways \? \{ \.\.\.walked, \.\.\.mergeNormalized\(walked, sideways\) \} : walked;/, 'a page wider than the screen joins the counts');
+  assert.match(source, /export const PAGE_WIDER_RULE = 'mm-page-wider-than-screen';/);
+  assert.match(source, /if \(width <= screen \+ 1\) return null;/, 'wider than the screen by more than a pixel is a finding');
   assert.match(scene, /unreachable\.push\([^)]*the Tab walk failed/, 'a walk that failed leaves the scene unreached, which fails the run');
   const walker = executableSource(readFileSync(new URL('../browser/accessibilityKeyboardReach.mjs', import.meta.url), 'utf8'));
   const finish = region(walker, 'if (!stops.length) throw new Error(', 'if (!completed && !trap)', 'the end of the walk');
@@ -498,4 +507,30 @@ test('the Classroom "linked" scene confirms a row\'s link by its row\'s name and
   assert.match(open, /\.evaluate\(\(button\) => button\.click\(\)\)/, 'pressed as the other scenes press');
   assert.match(open, /getByText\(`Linked \$\{student\} to MathMaster ID `\)\.waitFor/, 'the screen says what it linked');
   assert.match(open, /getByRole\('button', \{ name: `Linked for \$\{student\}`, exact: true \}\)\.waitFor/, 'and the row is drawn as linked');
+});
+
+// THE NEW TEACHER VIEW (2026-12-10, the lead's decision on the accessibility lane's question): its Home, every screen of
+// every place and its own chrome are certified, in a CI job of their own that names them all. A place or a screen added
+// to the view is a scene here without anyone remembering to add it; a job that forgot a screen would leave it to no run.
+test('the new teacher view is certified screen by screen, in a job that names every one of its screens', () => {
+  const ids = NEW_TEACHER_VIEW_SCREENS.map((screen) => screen.id);
+  assert.deepEqual(ids, [...TEACHER_PLACES.map((place) => `teacher-new-${place.id}`), 'teacher-new-chrome'], 'every place, and the chrome');
+  for (const place of TEACHER_PLACES) {
+    const screen = NEW_TEACHER_VIEW_SCREENS.find((entry) => entry.id === `teacher-new-${place.id}`);
+    assert.equal(screen.scenes.length, place.tabs.length, `${screen.id}: a scene for every screen of the place`);
+  }
+  for (const screen of NEW_TEACHER_VIEW_SCREENS) {
+    assert.equal(screen.harness, 'app', `${screen.id} is the real app in memory`);
+    assert.equal(screen.keyboard, true, `${screen.id} is walked by Tab too`);
+    assert.equal(screen.schoolClock, true, `${screen.id} opens on the school's clock`);
+    assert.equal(screen.ownJob, true, `${screen.id} is left to its own job`);
+    for (const scene of screen.scenes) assert.equal(typeof scene.run, 'function', `${sceneLabel(screen, scene)} has no driver`);
+  }
+  assert.deepEqual(NEW_TEACHER_VIEW_SCREENS.find((screen) => screen.id === 'teacher-new-chrome').scenes.map((scene) => scene.id), ['account-menu', 'find']);
+  const workflow = readFileSync(new URL('../../.github/workflows/accessibility-certification.yml', import.meta.url), 'utf8');
+  const job = region(workflow, '  browser-accessibility-new-teacher-view:', '- name: Keep the report and screenshots', 'the new view\'s job');
+  assert.match(job, /run: npm run certify:accessibility/, 'the job runs the certification');
+  const only = /^ {10}ONLY: (.+)$/m.exec(job);
+  assert.ok(only, 'and names its screens');
+  assert.deepEqual(only[1].split(','), ids, 'every screen of the new view, and only those');
 });

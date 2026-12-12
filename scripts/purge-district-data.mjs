@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+/*
+ * DELETE every record of ONE district (priorities item 26). There is no undo.
+ *
+ *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district]
+ *       # DRY RUN: reads the export's files only. Prints what would be deleted. Touches no database.
+ *
+ *   node scripts/purge-district-data.mjs --district <id> --export <export-directory> [--assume-single-district] \
+ *        --execute --project <project-id> --i-understand-this-deletes \
+ *        --operator "<your full name>" --out <new-directory-for-the-certificate>
+ *
+ * IT REFUSES unless: the district's record says status "ended"; its retention
+ * period has passed; the export is complete, reads back clean and is of this
+ * district and project; the database still holds exactly what the export
+ * holds; and --execute, --project and --i-understand-this-deletes are all
+ * typed. It never touches a platform collection. (scripts/lib/districtPurge.mjs)
+ *
+ * It writes a deletion certificate to --out. If a run is cut off, run the
+ * same command again with --resume.
+ *
+ * The operator's steps, in order: docs/commercial/data-export-and-deletion.md
+ */
+import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
+import { keepOutputPrivate, machineUser, openDatabase, outsideRepositoryProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { DistrictPurgeRefused, purgeDistrictData } from './lib/districtPurge.mjs';
+
+const args = readArguments(process.argv.slice(2), {
+  flags: ['--execute', '--assume-single-district', '--i-understand-this-deletes', '--resume'],
+  values: ['--district', '--project', '--export', '--out', '--operator'],
+});
+const execute = args.flags.has('--execute');
+const problems = [...args.problems];
+// Findings 10 and 11: what this writes names students and staff; private, and never inside the repository.
+keepOutputPrivate();
+if (outsideRepositoryProblem(args.values['--out'])) problems.push(outsideRepositoryProblem(args.values['--out']));
+if (!args.values['--district']) problems.push('--district <id> is needed, typed out: the purge is of ONE district.');
+if (!args.values['--export']) problems.push('--export <export-directory> is needed: nothing is deleted that was not exported first.');
+if (execute && !args.values['--project']) problems.push('--execute needs --project <project-id>, typed out.');
+if (execute && !args.flags.has('--i-understand-this-deletes')) problems.push('--execute needs --i-understand-this-deletes, typed out.');
+if (!execute && (args.flags.has('--i-understand-this-deletes') || args.flags.has('--resume'))) problems.push('--i-understand-this-deletes and --resume mean nothing without --execute.');
+if (problems.length) {
+  problems.forEach((problem) => console.error(problem));
+  console.error('\nNothing was read, written or deleted. See the top of scripts/purge-district-data.mjs for the two forms of this command.');
+  process.exit(2);
+}
+
+try {
+  const project = args.values['--project'] ?? '';
+  const opened = execute ? openDatabase(project) : { db: null, emulator: '' };
+  const result = await purgeDistrictData({
+    db: opened.db, district: args.values['--district'], project, exportDir: args.values['--export'], outDir: args.values['--out'] ?? '', execute,
+    confirmDeletes: args.flags.has('--i-understand-this-deletes'), resume: args.flags.has('--resume'),
+    assumeSingleDistrict: args.flags.has('--assume-single-district'),
+    operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
+    currentDistrictId: resolveDistrictProfile().id,
+    tool: toolVersion('scripts/purge-district-data.mjs'),
+    backend: execute ? (opened.emulator ? 'emulator' : 'live') : null,
+  });
+  if (!result.executed) {
+    console.log(`DRY RUN. Purge of district "${args.values['--district']}". No database was touched.\n`);
+    if (result.plan) {
+      console.log(`Would DELETE ${result.plan.documents} records in ${result.plan.collections.length} collections (the records listed in the export):`);
+      result.plan.collections.forEach((entry) => console.log(`  ${String(entry.documents).padStart(8)}  ${entry.collection}`));
+      console.log('\nWould keep:');
+      result.plan.kept.forEach((entry) => console.log(`  ${entry.path}`));
+    }
+    if (result.wouldRefuse.length) {
+      console.log('\nAS THINGS STAND IT WOULD REFUSE:');
+      result.wouldRefuse.forEach((reason) => console.log(`  - ${reason}`));
+    }
+    console.log('\nChecked only when it is run for real:');
+    result.checkedOnlyWhenExecuting.forEach((line) => console.log(`  - ${line}`));
+    console.log('\nDry run: nothing was read from a database, written or deleted.');
+    process.exit(result.wouldRefuse.length ? 1 : 0);
+  }
+  const { certificate } = result;
+  console.log(`Deleted ${certificate.deleted.documents} records of district "${certificate.district}" from project "${certificate.project}".`);
+  console.log(`Certificate: ${args.values['--out']}/deletion-certificate.md (and .json)`);
+  if (!certificate.complete) {
+    console.error('\nNOT COMPLETE: records of the district are still in the database:');
+    certificate.remaining.forEach((entry) => console.error(`  ${entry.collection}: ${entry.documents}`));
+    certificate.remainingNotes.forEach((note) => console.error(`  ${note}`));
+    if (certificate.notDeletedChangedSinceExport) console.error(`  ${certificate.notDeletedChangedSinceExport} record(s) changed after the export and were not deleted (listed in the --out directory, not here). Export the district again and purge with the new export.`);
+    process.exit(1);
+  }
+} catch (error) {
+  if (error instanceof DistrictPurgeRefused) {
+    console.error('REFUSED. Nothing was deleted.');
+    error.reasons.forEach((reason) => console.error(`  - ${reason}`));
+    process.exit(1);
+  }
+  console.error(`Stopped: ${error.message}`);
+  console.error('If deleting had begun, run the same command again with --resume to finish it.');
+  process.exit(1);
+}

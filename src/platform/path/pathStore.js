@@ -16,6 +16,7 @@ import { db, functions } from '../../firebase.js';
 import { normalizeClassPacing } from './curriculumPacing.js';
 import { normalizeWeeklyGoalConfig } from './weeklyPathGoal.js';
 import { createStudentWeeklyPath } from './studentWeeklyPath.js';
+import { readSharedSetting, writeSharedSetting } from '../district/districtSettings.js';
 
 export const PACING_DOC = 'classPacing';
 export const WEEKLY_GOAL_DOC = 'weeklyPathGoals';
@@ -376,31 +377,31 @@ export const studentWeeklyPath = createStudentWeeklyPath({
 });
 
 export const fetchClassPacing = async () => {
-  const snapshot = await getDoc(doc(db, 'settings', PACING_DOC));
+  const snapshot = await readSharedSetting(db, PACING_DOC);
   return snapshot.exists() ? normalizePacingByClass(snapshot.data()?.byClass) : {};
 };
 
 export const saveClassPacing = async (pacingByClass) => {
-  await setDoc(doc(db, 'settings', PACING_DOC), { byClass: normalizePacingByClass(pacingByClass) });
+  await writeSharedSetting(db, PACING_DOC, { byClass: normalizePacingByClass(pacingByClass) });
 };
 
 export const fetchWeeklyGoalSettings = async () => {
-  const snapshot = await getDoc(doc(db, 'settings', WEEKLY_GOAL_DOC));
+  const snapshot = await readSharedSetting(db, WEEKLY_GOAL_DOC);
   return snapshot.exists() ? normalizeWeeklyGoalsByClass(snapshot.data()?.byClass) : {};
 };
 
 export const saveWeeklyGoalSettings = async (goalsByClass) => {
-  await setDoc(doc(db, 'settings', WEEKLY_GOAL_DOC), { byClass: normalizeWeeklyGoalsByClass(goalsByClass) });
+  await writeSharedSetting(db, WEEKLY_GOAL_DOC, { byClass: normalizeWeeklyGoalsByClass(goalsByClass) });
 };
 
 export const fetchSkillOverrides = async () => {
-  const snapshot = await getDoc(doc(db, 'settings', OVERRIDES_DOC));
+  const snapshot = await readSharedSetting(db, OVERRIDES_DOC);
   return snapshot.exists() ? normalizeOverrides(snapshot.data()?.overrides) : [];
 };
 
 export const saveSkillOverrides = async (overrides) => {
   // Expired entries are dropped on write rather than accumulating forever.
-  await setDoc(doc(db, 'settings', OVERRIDES_DOC), { overrides: pruneExpiredOverrides(overrides) });
+  await writeSharedSetting(db, OVERRIDES_DOC, { overrides: pruneExpiredOverrides(overrides) });
 };
 
 export const fetchRouteHistory = async (studentId) => {

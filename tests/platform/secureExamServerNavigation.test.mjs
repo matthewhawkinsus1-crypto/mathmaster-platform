@@ -207,7 +207,7 @@ test('the correct answer is shown as the choice the student would recognise, nev
 });
 
 test('finalize, the timer and a proctor force-submit end a session the same way', () => {
-  const finalize = region(functionsIndex, 'exports.finalizeSecureExam = onCall(', '/** Teacher-only live monitor summaries.', 'finalize');
+  const finalize = topLevelDeclaration(functionsIndex, 'exports.finalizeSecureExam');
   assert.match(finalize, /await finalizeSecureSessionInTransaction\(transaction, ref, session, \{/);
   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
   assert.match(proctor, /if \(action === "forceSubmit"\) updated = \{ \.\.\.\(await finalizeSecureSessionInTransaction\(transaction, ref, updated, \{ status: "force_submitted", now \}\)\)/);
@@ -244,7 +244,7 @@ test('a draft save that arrives late from the same page is not written; a new pa
   assert.equal(secureExamItems.draftStampOf({ draftWriter: 'page_0123abcd', draftRevision: '4' }), null);
 
   // The callable checks inside its transaction, before any write, and stores the stamp with the draft.
-  const save = region(functionsIndex, 'exports.saveSecureExamDraft = onCall(', '\n});', 'saveSecureExamDraft');
+  const save = topLevelDeclaration(functionsIndex, 'exports.saveSecureExamDraft');
   assert.match(save, /const stamp = draft \? secureExamItems\.draftStampOf\(request\.data\) : null;/);
   const guardAt = save.indexOf('if (draft && secureExamItems.staleDraftWrite(itemData?.draftResponse, stamp)) {');
   assert.ok(guardAt > save.indexOf('await readWritableExamItem(transaction'), 'checked against the stored draft read in the transaction');
@@ -270,7 +270,7 @@ test('a released course review stays closed while another attempt of the cycle i
   assert.equal(blocked(record({ state: 'inProgress', examSessionId: 'test-1' }, { state: 'none' }), { examSessionId: 'test-1', cycleStage: 'test' }), null);
   assert.equal(blocked(record({ state: 'released', examSessionId: 'test-1' }, { state: 'released', examSessionId: 'retest-1' }), { examSessionId: 'retest-1', cycleStage: 'retest' }), null);
   // The callable asks it for EVERY course session — a Retest's review too.
-  const review = region(functionsIndex, 'exports.getStudentSecureExamReview = onCall(', '\n});', 'review');
+  const review = topLevelDeclaration(functionsIndex, 'exports.getStudentSecureExamReview');
   assert.match(review, /if \(secureExam\.isCourseTestSession\(session\) && session\.courseTest\?\.assignmentId\) \{/);
   assert.doesNotMatch(executableSource(review), /cycleStage \|\| ""\) !== "retest"/);
   assert.match(review, /const blocked = secureExam\.courseReviewBlockedBy\(record, \{ examSessionId, cycleStage: session\.courseTest\.cycleStage \}\);/);
@@ -294,7 +294,7 @@ test('a course review can hold back the correct answers and worked solutions, an
   assert.deepEqual(held.items[0].grading, { score: 1, isCorrect: true }, 'the score and right/wrong still release');
   assert.deepEqual(held.items[0].responsePayload, { responses: { answer: '5' } }, "and the student's own answer");
   // The callable holds them for a course session until the class is done or the teacher releases them.
-  const review = region(functionsIndex, 'exports.getStudentSecureExamReview = onCall(', '\n});', 'review');
+  const review = topLevelDeclaration(functionsIndex, 'exports.getStudentSecureExamReview');
   assert.match(review, /withSolutions = !\(await courseAnswersHeld\(getFirestore\(\), shared, session\.courseTest\.assignmentId, stage\)\);/);
   // Fail closed: an error holds the answers rather than failing or opening the review.
   assert.match(review, /\} catch \(error\) \{[\s\S]*?withSolutions = false;\s*\}/);
@@ -313,7 +313,7 @@ test('a course review can hold back the correct answers and worked solutions, an
   // The rule itself (answersReleaseVerdict) over every record and the whole roster.
   assert.match(release, /const verdict = testCycleAnswersHold\.answersReleaseVerdict\(\{ shared, policy, stage, assignmentId: id, release, records, rosterIds \}\);/);
   assert.match(release, /\n {2}return verdict;$/);
-  const action = region(functionsIndex, 'exports.releaseTestCycleAnswers = onCall(', '\n});', 'release answers');
+  const action = topLevelDeclaration(functionsIndex, 'exports.releaseTestCycleAnswers');
   assert.match(action, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/);
   assert.match(action, /\[stage\]: \{ releasedAt: Date\.now\(\), releasedBy: teacherUid, coveredKeys: stillTestingKeys \},/);
 });

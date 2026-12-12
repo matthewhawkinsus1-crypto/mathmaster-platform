@@ -32,6 +32,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
+import { topLevelDeclaration, withoutDistrictWiring } from './helpers/functionsBackendSource.mjs';
 import { RECOVERY_STATE } from '../../functions/shared/sectionRecoveryEligibility.mjs';
 import {
   RECOVERY_ACTION,
@@ -743,7 +744,7 @@ test('19. a held Recovery holds Classroom passback — and waking on it is what 
 
   // Both triggers ask before any Classroom write, record the hold, and skip.
   const index = executableSource(functionsBackendSource());
-  const sync = region(index, 'exports.syncGradeToClassroom = onDocumentWritten', 'exports.queueReleasedAssessmentGrades', 'whole-assignment passback');
+  const sync = topLevelDeclaration(index, 'exports.syncGradeToClassroom');
   const holdAt = sync.search(/recoveryPassbackHold\(\{/);
   assert.ok(holdAt > 0, 'the whole-assignment trigger asks whether a Recovery is held');
   const holdBlock = sync.slice(holdAt);
@@ -754,8 +755,9 @@ test('19. a held Recovery holds Classroom passback — and waking on it is what 
   // column is the section trigger's, which records a hold for its own section
   // only — a Warm-Up column never reads "held" because the DOL is.
   assert.match(holdBlock, /if \(recoveryHold\.held\) \{\s*for \(const publicationDoc of publications\) \{\s*const publication = publicationDoc\.data\(\) \|\| \{\};\s*if \(publication\.gradePassbackEnabled === false \|\| !String\(publication\.courseId \|\| ""\)\) continue;/);
-  const section = executableSource(readFileSync(new URL('../../functions/classroomSectionEntry.js', import.meta.url), 'utf8'));
-  const sectionSync = region(section, 'const syncSectionGradeToClassroom = onDocumentWritten(', '\n);\n', 'section passback');
+  // Read as every text contract reads the backend: the district wiring taken out (functionsBackendSource.mjs).
+  const section = executableSource(withoutDistrictWiring(readFileSync(new URL('../../functions/classroomSectionEntry.js', import.meta.url), 'utf8')));
+  const sectionSync = topLevelDeclaration(section, 'syncSectionGradeToClassroom');
   const sectionHoldAt = sectionSync.search(/recoveryPassbackHold\(\{/);
   assert.ok(sectionHoldAt > 0, 'the section trigger asks too');
   assert.match(sectionSync.slice(sectionHoldAt), /^recoveryPassbackHold\(\{[^;]*\}\);\s*if \(recoveryHold\.held\) \{[\s\S]*?status: "recovery-held"[\s\S]*?\n\s*continue;/);
@@ -830,7 +832,7 @@ test('21. teacher overrides still win and are audited: an assignment override re
 
   // The callable that applies it is a teacher-of-record action with an audit row.
   const index = executableSource(functionsBackendSource());
-  const callable = region(index, 'exports.resolveHeldSectionRecovery = onCall(', '\n});', 'resolve held Recovery');
+  const callable = topLevelDeclaration(index, 'exports.resolveHeldSectionRecovery');
   assert.match(callable, /requireTeacher\(request\)/);
   assert.match(callable, /teacherOfRecord/);
   assert.match(callable, /gradeOverrideAudits/);

@@ -13,8 +13,7 @@ import {
 } from '../../functions/shared/liveChallenge.mjs';
 import { STEP_ACTIONS, stepActionCountsAttempt } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
 import { getChallengeMode } from '../../functions/shared/liveChallengeModes.mjs';
-import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const require = createRequire(import.meta.url);
@@ -99,7 +98,7 @@ test('authoritative total is exactly the sum of accepted receipts and ignores re
 
 test('teacher pacing changes are server-owned and closing is irreversible', () => {
   const server = functionsBackendSource();
-  const update = server.slice(server.indexOf('exports.updateLiveChallengePacing'), server.indexOf('exports.submitLiveChallengeResponse'));
+  const update = topLevelDeclaration(server, 'exports.updateLiveChallengePacing');
   assert.match(update, /requireOwnedChallenge/);
   assert.match(update, /roundClosingThreshold/);
   assert.match(update, /maybeCompressLiveChallengeRoundAfterThreshold/);
@@ -134,7 +133,7 @@ test('Pace Race is mutually exclusive with the visible round timer and Second Ch
   // Feature Rush round has none). The room's decision is evaluated, not
   // matched, so rewording the expression passes and a default that turned it
   // on does not.
-  const create = region(server, 'exports.createLiveChallenge', '\nexports.', 'createLiveChallenge');
+  const create = topLevelDeclaration(server, 'exports.createLiveChallenge');
   const secondChanceExpression = create.match(/const secondChanceMode = ([^;]+);/)?.[1];
   assert.ok(secondChanceExpression, 'createLiveChallenge must decide the room\'s secondChanceMode');
   const secondChanceFor = new Function('mode', 'request', `return ${secondChanceExpression};`);

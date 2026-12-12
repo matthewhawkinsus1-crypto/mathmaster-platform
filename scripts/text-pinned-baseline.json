@@ -1,0 +1,31 @@
+{
+  "about": "Findings of scripts/check-text-pinned-tests.mjs that are known and not yet fixed. May only go down.",
+  "findings": [
+    "swallow tests/platform/assignmentAiStudentDataBoundary.test.mjs repairAssignmentQuestionWithAI",
+    "swallow tests/platform/assignmentContentUpgradeServer.test.mjs commitAssignmentContentUpgrade",
+    "swallow tests/platform/assignmentContentUpgradeServer.test.mjs contentUpgradeAlreadyCurrent",
+    "swallow tests/platform/assignmentContentUpgradeServer.test.mjs contentUpgradeAudience",
+    "swallow tests/platform/assignmentContentUpgradeServer.test.mjs contentUpgradeGradeQueries",
+    "swallow tests/platform/assignmentIntegratedAiWiring.test.mjs repairAssignmentQuestionWithAI",
+    "swallow tests/platform/ccmrSessionRuntimeWiring.test.mjs initializeStarterPathQuestionBank",
+    "swallow tests/platform/firstLoadTeacherWorkspace.test.mjs openQuestionEditor",
+    "swallow tests/platform/graphOutcomePolicy.test.mjs checkedGraphReference",
+    "swallow tests/platform/latePassSteps.test.mjs getClassTeamsOutlook",
+    "swallow tests/platform/latePassSteps.test.mjs getMyTeamsGrades",
+    "swallow tests/platform/pathRetentionCheck.test.mjs submitPathResponse",
+    "swallow tests/platform/pathSessionRecap.test.mjs publicQuestion",
+    "swallow tests/platform/phase8DemoAdminPractice.test.mjs studentSignIn",
+    "swallow tests/platform/preproductionReset.test.mjs deleteStudentClassPointsFootprint",
+    "swallow tests/platform/preproductionReset.test.mjs lockPreproductionResetForProduction",
+    "swallow tests/platform/preproductionReset.test.mjs preproductionStudentAuthUsers",
+    "swallow tests/platform/preproductionReset.test.mjs resetPreproductionTestData",
+    "swallow tests/platform/responseCheckpointFinalizer.test.mjs finalizeStudentResponseCheckpoints",
+    "swallow tests/platform/responseCheckpointFinalizer.test.mjs ingestOneSubmission",
+    "swallow tests/platform/sectionRecoveryPlatformFailure.test.mjs PinnedQuestion",
+    "swallow tests/platform/secureRichToolRuntimeWiring.test.mjs buildResponseRecord",
+    "swallow tests/platform/studentIdentityServerContract.test.mjs inspectStudentResponse",
+    "swallow tests/platform/studentResponseInspector.test.mjs ingestOneSubmission",
+    "swallow tests/platform/systemsWorkspaceStudentBuild.test.mjs InequalityMode",
+    "swallow tests/tools/stepAlgebraStepCredit.test.mjs storedAlgebraStepPartialCredit"
+  ]
+}

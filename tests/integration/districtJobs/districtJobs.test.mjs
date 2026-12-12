@@ -1,0 +1,566 @@
+// THE FOURTEEN SCHEDULED JOBS WITH TWO DISTRICTS, MEASURED IN THE EMULATOR
+// (the lead's order of 2026-12-11; docs/plans/2026-12-10-scheduled-jobs-per-district-design.md).
+//
+// Every scheduled job is wrapped with withEachDistrict (functions/lib/districtRequest.js) and was
+// proven identical with one district. This suite runs each job, by its real code against the
+// Firestore emulator, with TWO districts that each have the same work waiting, and measures:
+//
+//   1. it runs once per active district, and a suspended or ended district is skipped;
+//   2. what each district's pass reads and writes, counted by the district guard
+//      (functions/lib/districtGuard.js: a record read is this district's, another's, or unstamped),
+//      and which other district's records the pass changed (the database before and after the pass);
+//   3. a failure in district B's pass does not stop district A's.
+//
+// MEASUREMENT ONLY. No job's behaviour is changed. Where a job crosses districts, the table pins
+// what happens today; the day a job is made per-district, its row fails and is turned round.
+//
+// THE DISTRICT LIST. The design's decision 2: a run's districts are the `districts` records whose
+// status is `active`. The server does not read that list yet (the rehearsal lane's piece 5,
+// knownDistrictsFromRecords). Until it does, this suite stands it in, here only: the stand-in of
+// functions/lib/districtRequest.js passes withEachDistrict that list. Nothing else of the wrapper
+// is stood in; each pass is observed as it starts and ends.
+//
+// THE SECOND DISTRICT is made up, as the two-district rehearsal makes it (standInDistrictProfilesForTest),
+// with the current district's own profile under another name (every feature it has on). Its records are district A's world from
+// the callable-isolation suite, copied under its own ids. A third district is suspended and a
+// fourth has ended: each has a record and nothing else.
+//
+// Each job runs twice: with the switches as shipped, and with requestDistrictFromAccount and
+// stampNewWrites on (what a second district needs: the request's district decides the stamp and
+// the feature switches). Google Classroom is a recording stub; any other network call is refused
+// and recorded.
+//
+//   npm run test:district-jobs:emulator
+//
+// EMULATOR ONLY: a demo- project, and it stops if not pointed at the emulator.
+
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { AsyncResource } from 'node:async_hooks';
+import fs from 'node:fs';
+import Module, { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { districtRecordFromProfile } from '../../../functions/shared/districtRecord.mjs';
+import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
+const HOST = process.env.FIRESTORE_EMULATOR_HOST;
+assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:district-jobs:emulator).');
+assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
+
+/** District A is today's district; B is made up; C is suspended and D has ended. */
+const A = CURRENT_DISTRICT_ID;
+const B = 'rehearsal-b';
+const C = 'rehearsal-c';
+const D = 'rehearsal-d';
+// B is A's own profile under another name: the same connectors and every feature A has on.
+standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+
+/* --- Outside every request: the suite's own reads never count in a pass ----------------------- */
+
+// Bound here, at load, where no request is running: whatever runs through it runs outside the
+// guard's request, so the suite's snapshots of the database are never counted in a job's pass.
+const outsideAnyRequest = AsyncResource.bind((fn) => fn());
+
+/* --- Google Classroom: a recording stub; every other network call refused ---------------------- */
+
+const network = [];
+const classroomPath = functionsRequire.resolve('./lib/classroom.js');
+const realClassroom = functionsRequire('./lib/classroom.js');
+const classroomStub = new Proxy(realClassroom, {
+  get: (target, key) => (typeof target[key] === 'function'
+    ? async () => { network.push(`classroom.${String(key)}`); return {}; }
+    : target[key]),
+});
+const classroomModule = new Module(classroomPath);
+classroomModule.filename = classroomPath;
+classroomModule.loaded = true;
+classroomModule.exports = classroomStub;
+functionsRequire.cache[classroomPath] = classroomModule;
+// The real fetch, kept before the suite refuses the network: the emulator is local.
+const fetchEmulator = globalThis.fetch;
+const FORM_PAGE = fs.readFileSync(path.join(repoRoot, 'tests/platform/fixtures/campusViolationTrackerForm.html'), 'utf8');
+globalThis.fetch = async (url, options = {}) => {
+  const host = new URL(String(url)).host;
+  network.push(`fetch ${options.method || 'GET'} ${host}`);
+  if (host === 'docs.google.com') {
+    return options.method === 'POST'
+      ? { status: 200, ok: true, url, text: async () => '' }
+      : { status: 200, ok: true, url, text: async () => FORM_PAGE };
+  }
+  throw new Error(`network refused in this suite: ${host}`);
+};
+
+/* --- The wrapper, observed; the district list, stood in ---------------------------------------- */
+
+const requestPath = functionsRequire.resolve('./lib/districtRequest.js');
+const realRequest = functionsRequire('./lib/districtRequest.js');
+const guard = functionsRequire('./lib/districtGuard.js');
+const passes = [];
+let failIn = null;
+let listed = [];
+
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }, 'district-jobs-test'));
+
+/** The stand-in for knownDistrictsFromRecords: the active districts' records, as the design decides. */
+const activeDistricts = async () => {
+  const snapshot = await db.collection('districts').get();
+  listed = snapshot.docs.map((entry) => [entry.id, entry.data()?.status]);
+  return snapshot.docs.filter((entry) => entry.data()?.status === 'active').map((entry) => entry.id).sort();
+};
+
+const standIn = new Module(requestPath);
+standIn.filename = requestPath;
+standIn.loaded = true;
+standIn.exports = {
+  ...realRequest,
+  withEachDistrict: (name, list, handler) => realRequest.withEachDistrict(name, list ?? activeDistricts, async function observedPass(...args) {
+    const { district } = realRequest.currentDistrictRequest();
+    const networkFrom = network.length;
+    const before = await outsideAnyRequest(() => everyDocument());
+    let error = null;
+    try {
+      if (failIn === district) throw new Error(`an injected failure in ${district}'s pass`);
+      return await handler.apply(this, args);
+    } catch (caught) {
+      error = caught;
+      throw caught;
+    } finally {
+      const summary = guard.currentRequestSummary();
+      const afterPass = await outsideAnyRequest(() => everyDocument());
+      passes.push({ name, district, summary, changed: changedBetween(before, afterPass), network: network.slice(networkFrom), error: error ? String(error.message) : null });
+    }
+  }),
+};
+functionsRequire.cache[requestPath] = standIn;
+
+/* --- The real functions, and the guard on the real library -------------------------------------- */
+
+const fns = functionsRequire('./index.js');
+const { publicationDocumentId } = functionsRequire('./lib/publication.js');
+const sectionJobs = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
+const library = functionsRequire('@google-cloud/firestore');
+guard.installDistrictGuard({ firestore: library, classify: await guard.loadDistrictClassify(), aggregateQuery: db.collection('grades').count().constructor });
+after(() => guard.uninstallDistrictGuardForTest());
+
+const JOBS = Object.freeze({
+  finalizeStudentResponseCheckpoints: fns.finalizeStudentResponseCheckpoints,
+  closeOverdueLiveChallengeRounds: fns.closeOverdueLiveChallengeRounds,
+  drainClassroomPushQueue: sectionJobs.drainClassroomPushQueue,
+  queueClassroomGradeCheckpoints: fns.queueClassroomGradeCheckpoints,
+  queueClassroomSectionGradeCheckpoints: sectionJobs.queueClassroomSectionGradeCheckpoints,
+  expireStaleStudentPresence: fns.expireStaleStudentPresence,
+  deleteExpiredStudentSpotlightFrames: fns.deleteExpiredStudentSpotlightFrames,
+  finalizeAbandonedSecureExams: fns.finalizeAbandonedSecureExams,
+  submitDisciplineFormsOnSchedule: fns.submitDisciplineFormsOnSchedule,
+  retryLiveChallengeAchievementJobs: fns.retryLiveChallengeAchievementJobs,
+  publishTeamsSyncTargetsOnSchedule: fns.publishTeamsSyncTargetsOnSchedule,
+  expireAskTeacherQuestions: fns.expireAskTeacherQuestions,
+  prunePlatformHealth: fns.prunePlatformHealth,
+  publishWeeklyPathGrades: fns.publishWeeklyPathGrades,
+});
+
+/* --- The database: every document, and what a pass changed -------------------------------------- */
+
+const documentsUnder = async (collections, into) => {
+  for (const collection of collections) {
+    // eslint-disable-next-line no-await-in-loop
+    const refs = await collection.listDocuments();
+    // eslint-disable-next-line no-await-in-loop
+    const snapshots = refs.length ? await db.getAll(...refs) : [];
+    for (const snapshot of snapshots) {
+      if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
+      // eslint-disable-next-line no-await-in-loop
+      await documentsUnder(await snapshot.ref.listCollections(), into);
+    }
+  }
+  return into;
+};
+const everyDocument = async () => documentsUnder(await db.listCollections(), new Map());
+const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+/** Whose a record is: by its id (A's ids carry iso-a, B's iso-bb), else the district it carried before, else after. */
+const ownerOf = (where, before, afterPass) => {
+  if (where.includes('iso-bb')) return B;
+  if (where.includes('iso-a')) return A;
+  return before?.[DISTRICT_FIELD] ?? afterPass?.[DISTRICT_FIELD] ?? null;
+};
+/** The documents a pass created, changed or deleted: whose each is, and the district it carries after. */
+const changedBetween = (before, afterPass) => {
+  const paths = new Set([...before.keys(), ...afterPass.keys()]);
+  return [...paths].filter((where) => !same(before.get(where), afterPass.get(where))).sort().map((where) => ({
+    where,
+    owner: ownerOf(where, before.get(where), afterPass.get(where)),
+    stampedAfter: afterPass.get(where)?.[DISTRICT_FIELD] ?? null,
+    how: !before.has(where) ? 'created' : !afterPass.has(where) ? 'deleted' : 'changed',
+  }));
+};
+
+const clearEmulator = async () => {
+  const response = await fetchEmulator(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.equal(response.ok, true, 'the emulator cleared');
+};
+
+/* --- Two districts with the same work waiting --------------------------------------------------- */
+
+const MINUTE = 60_000;
+const DAY = 86_400_000;
+
+/** District A's world from the isolation suite: A's records only (its own B is replaced below). */
+const worldOf = (nowMs) => isolationWorld({ nowMs }).filter(([where]) => !where.includes('iso-b') && !where.includes('district-b'));
+
+/** A copy of A's world under B's ids: every id and email changed, the district B. */
+const MIRROR = [[/iso-a/g, 'iso-bb'], [/district-a\.test/g, 'district-bb.test'], [/ISOA23/g, 'ISOBB3'], [/\ba([1-4])(?:a\1){15}\b/g, 'b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1b$1']];
+const mirrorText = (text) => MIRROR.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+const mirrorValue = (value) => {
+  if (typeof value === 'string') return mirrorText(value);
+  if (Array.isArray(value)) return value.map(mirrorValue);
+  if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [mirrorText(key), mirrorValue(entry)]));
+  }
+  return value;
+};
+const inDistrict = (record, district) => (record && Object.hasOwn(record, DISTRICT_FIELD) ? { ...record, [DISTRICT_FIELD]: district } : record);
+
+/** Each job's own work, for the district whose ids start with `p`: one item due in each. */
+const jobWork = (p, district, nowMs) => ({
+  [`studentResponseCheckpoints/${p}-student__${p}-assignment__w1`]: {
+    schemaVersion: 2, documentId: `${p}-student__${p}-assignment__w1`, studentId: `${p}-student`, assignmentId: `${p}-assignment`, classId: `${p}-class`,
+    questionIndex: 0, questionId: 'w1', variantIndex: 0, activityRole: 'warmup', revision: 1,
+    response: { kind: 'scalar', type: 'literal', value: '3/4', fields: [] }, isComplete: true, previousTotalAttempts: 0,
+    candidateFinalizeAt: new Date(nowMs - MINUTE), serverAcknowledgedAt: new Date(nowMs - 2 * MINUTE), status: 'active', secure: false,
+    [DISTRICT_FIELD]: district,
+  },
+  [`presence/${p}-student`]: { studentId: `${p}-student`, classId: `${p}-class`, updatedAt: nowMs - 10 * MINUTE, [DISTRICT_FIELD]: district },
+  [`liveSpotlightFrames/${p}-frame`]: { studentId: `${p}-student`, classId: `${p}-class`, expiresAt: new Date(nowMs - MINUTE), [DISTRICT_FIELD]: district },
+  [`examSessions/${p}-exam`]: {
+    studentId: `${p}-student`, assignmentId: `${p}-test-cycle`, classId: `${p}-class`, status: 'in_progress',
+    autoFinalizeAt: nowMs - MINUTE, startedAtMs: nowMs - 2 * 3_600_000, [DISTRICT_FIELD]: district,
+  },
+  [`askTeacherQuestions/${p}-question`]: { studentId: `${p}-student`, classId: `${p}-class`, updatedAt: new Date(nowMs - 400 * DAY), [DISTRICT_FIELD]: district },
+  [`classroomPushQueue/${p}-push`]: {
+    assignmentId: `${p}-classroom-assignment`, studentId: `${p}-student`, reason: 'due-checkpoint', source: 'due-checkpoint',
+    notBefore: new Date(nowMs - MINUTE), requestedAt: new Date(nowMs - MINUTE).toISOString(), [DISTRICT_FIELD]: district,
+  },
+});
+
+/** Yesterday's date in the district's zone, as the tracker keys a day. */
+const dayBefore = (nowMs) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(nowMs - DAY));
+
+const worldFor = async (nowMs) => {
+  const records = {};
+  for (const [where, data] of worldOf(nowMs)) {
+    records[where] = inDistrict(data, A);
+    // A Classroom post's id is made from its assignment and course: B's is made from B's.
+    if (where.startsWith('classroomLinks/pub_')) {
+      const copy = mirrorValue(data);
+      const id = publicationDocumentId(copy.assignmentId, copy.courseId);
+      records[`classroomLinks/${id}`] = inDistrict({ ...copy, publicationId: id }, B);
+      continue;
+    }
+    const shared = !where.includes('iso-a') && !/district-a\.test|ISOA23|a[1-4]a[1-4]/.test(where);
+    if (!shared) records[mirrorText(where)] = inDistrict(mirrorValue(data), B);
+  }
+  Object.assign(records, jobWork('iso-a', A, nowMs), jobWork('iso-bb', B, nowMs));
+  // The live game due a server sweep, and the finished match whose effects are pending, in both.
+  for (const [p, district] of [['iso-a', A], ['iso-bb', B]]) {
+    records[`liveChallengePrivate/${p}-room`] = { ...records[`liveChallengePrivate/${p}-room`], serverSweepDueAt: new Date(nowMs - MINUTE), hostHeardAt: new Date(nowMs - 10 * MINUTE) };
+    records[`liveChallengeMatchResults/${p}-room-finished`] = { ...records[`liveChallengeMatchResults/${p}-room-finished`], effectsPending: true, finalizedAtMs: nowMs - 10 * MINUTE };
+    records[`liveChallengeRooms/${p}-room-finished`] = { ...records[`liveChallengeRooms/${p}-room-finished`], classPointsRecoveryPending: true };
+    records[`platformHealthDaily/old-${district}`] = { day: '2025-01-01', counts: {} };
+    // The class's violations were recorded yesterday in Period 1 (the form's own name for it): due today at any hour.
+    for (const incident of ['tap-unknown', 'tap-pending']) {
+      const where = `disciplineIncidents/${p}-class_${p}-${incident}`;
+      records[where] = { ...records[where], classPeriod: 'Period 1', dateKey: dayBefore(nowMs), occurredAtMs: records[where].occurredAtMs - DAY, occurredAt: new Date(records[where].occurredAtMs - DAY).toISOString() };
+    }
+    // The class's Classroom posts with grade passback on, and its course linked for Weekly Path grades.
+    const wholeLink = publicationDocumentId(`${p}-classroom-assignment`, `${p}-course`);
+    records[`classroomLinks/${wholeLink}`] = { ...records[`classroomLinks/${wholeLink}`], publicationId: wholeLink, gradePassbackEnabled: true };
+    records[`classroomLinks/${p}-section-link`] = { ...records[`classroomLinks/${p}-section-link`], sectionGradePassbackEnabled: true };
+    records[`classroomCourseMappings/${p}-course`] = { classId: `${p}-class`, courseId: `${p}-course`, teacherUid: `${p}-teacher-uid`, [DISTRICT_FIELD]: district };
+    records[`districts/${district}`] = districtRecordFromProfile(buildDistrictProfile(district, { name: `District ${district}`, shortName: district, state: 'TX' }), { status: 'active' }).record;
+  }
+  records[`districts/${C}`] = districtRecordFromProfile(buildDistrictProfile(C, { name: 'Rehearsal District C', shortName: 'C', state: 'TX' }), { status: 'suspended' }).record;
+  records[`districts/${D}`] = districtRecordFromProfile(buildDistrictProfile(D, { name: 'Rehearsal District D', shortName: 'D', state: 'TX' }), { status: 'ended', endedAt: new Date(nowMs - 40 * DAY) }).record;
+  return records;
+};
+
+/* --- Running a job ------------------------------------------------------------------------------ */
+
+const SHIPPED = null;
+const TWO_DISTRICTS = { requestDistrictFromAccount: true, stampNewWrites: true };
+
+/** One run of a job on a fresh world: the passes it made, and what the run itself answered. */
+const runJob = async (name, { switches = SHIPPED, failing = null } = {}) => {
+  await clearEmulator();
+  const nowMs = Date.now();
+  await seedEmulator(db, await worldFor(nowMs), { project: PROJECT });
+  passes.length = 0;
+  network.length = 0;
+  failIn = failing;
+  const restore = standInDistrictTenancyForTest(switches);
+  let outcome;
+  try {
+    await JOBS[name].run({ scheduleTime: new Date(nowMs).toISOString() });
+    outcome = 'done';
+  } catch (error) {
+    outcome = `failed: ${String(error.message).slice(0, 200)}`;
+  } finally {
+    restore();
+    failIn = null;
+  }
+  return { outcome, passes: passes.map((entry) => ({ ...entry })), listed: [...listed], network: [...network] };
+};
+
+const sum = (table, field) => Object.values(table || {}).reduce((total, entry) => total + (Number(entry?.[field]) || 0), 0);
+/** What a pass did, in the measure the lead asked for. */
+const measured = (pass) => {
+  const other = pass.district === A ? B : A;
+  return {
+    district: pass.district,
+    readThisDistrict: sum(pass.summary?.reads?.byCollection, 'sameDistrict'),
+    readOtherDistrict: sum(pass.summary?.reads?.byCollection, 'otherDistrict'),
+    readUnstamped: sum(pass.summary?.reads?.byCollection, 'unstamped'),
+    otherDistrictCollections: Object.entries(pass.summary?.reads?.byCollection || {}).filter(([, entry]) => entry?.otherDistrict).map(([collection]) => collection).sort(),
+    changedThisDistrict: pass.changed.filter((entry) => entry.owner === pass.district).length,
+    changedOtherDistrict: pass.changed.filter((entry) => entry.owner === other).map((entry) => `${entry.how} ${entry.where.replace(/iso-(a|bb)/g, '{p}')}`),
+    changedNoOwner: pass.changed.filter((entry) => entry.owner === null).map((entry) => `${entry.how} ${entry.where.replace(/iso-(a|bb)/g, '{p}')}`),
+    // A record of one district left carrying another's district (a stamp from the pass's district).
+    stampedWrong: pass.changed.filter((entry) => entry.how !== 'deleted' && entry.owner && entry.stampedAfter && entry.stampedAfter !== entry.owner)
+      .map((entry) => `${entry.where.replace(/iso-(a|bb)/g, '{p}')} (of ${entry.owner === A ? 'A' : 'B'}, stamped ${entry.stampedAfter === A ? 'A' : 'B'})`),
+    // Calls outside the database this pass made (Google Classroom, the district form), as recorded.
+    network: pass.network,
+    error: pass.error,
+  };
+};
+
+const RESULTS = {};
+before(async () => {
+  for (const name of Object.keys(JOBS)) {
+    RESULTS[name] = {
+      shipped: await runJob(name),
+      twoDistricts: await runJob(name, { switches: TWO_DISTRICTS }),
+      bFails: await runJob(name, { failing: B }),
+    };
+  }
+  if (process.env.PRINT_JOB_MEASURE) {
+    const printed = Object.fromEntries(Object.entries(RESULTS).map(([name, runs]) => [name, Object.fromEntries(Object.entries(runs).map(([mode, run]) => [mode, {
+      outcome: run.outcome, listed: run.listed, network: run.network, passes: run.passes.map(measured),
+    }]))]));
+    fs.writeFileSync(process.env.PRINT_JOB_MEASURE, JSON.stringify(printed, null, 2));
+  }
+});
+
+/*
+ * WHAT EACH JOB'S PASSES DID, MEASURED (2026-12-11). B's pass runs first (the list is in id order).
+ * Per pass: the collections it read records of the OTHER district from (the guard's otherDistrict
+ * count), the other district's records it wrote ({p} is that district's id prefix), the records it
+ * left carrying the wrong district, how many calls it made outside the database, and its error.
+ *
+ * "shipped": the switches as they are today. "twoDistricts": requestDistrictFromAccount and
+ * stampNewWrites on, so the stamp and the feature switches follow the pass's district, and the stamp
+ * refuses to write over a record stored in another district (piece 4).
+ *
+ * Every job but prunePlatformHealth (whose records belong to no district) walks its whole collection
+ * in every pass: the first pass does both districts' work. This is the finding, pinned; a job made
+ * per-district turns its rows round.
+ */
+const MEASURED = {
+  finalizeStudentResponseCheckpoints: {
+    shipped: [
+      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['assignments','classes','grades','studentResponseCheckpoints'], wroteOther: ['changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  closeOverdueLiveChallengeRounds: {
+    shipped: [
+      { pass: 'B', readOther: ['liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['liveChallengeRooms'], wroteOther: ['changed liveChallengePrivate/{p}-room'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  drainClassroomPushQueue: {
+    shipped: [
+      { pass: 'B', readOther: ['classroomPushQueue'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['classroomPushQueue'], wroteOther: ['deleted classroomPushQueue/{p}-push','changed grades/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  queueClassroomGradeCheckpoints: {
+    shipped: [
+      { pass: 'B', readOther: [], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: [], wroteOther: ['created classroomGradeCheckpointState/{p}-classroom-assignment','created classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile'], stampedWrong: ['classroomGradeCheckpointState/{p}-classroom-assignment (of A, stamped B)','classroomPushQueue/{p}-classroom-assignment__{p}-student__initial-reconcile (of A, stamped B)'], network: 0, error: null },
+      { pass: 'A', readOther: ['classroomGradeCheckpointState'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  queueClassroomSectionGradeCheckpoints: {
+    shipped: [
+      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  expireStaleStudentPresence: {
+    shipped: [
+      { pass: 'B', readOther: ['presence'], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['presence'], wroteOther: ['deleted presence/{p}-student'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  deleteExpiredStudentSpotlightFrames: {
+    shipped: [
+      { pass: 'B', readOther: ['liveSpotlightFrames'], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['liveSpotlightFrames'], wroteOther: ['deleted liveSpotlightFrames/{p}-frame'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  finalizeAbandonedSecureExams: {
+    shipped: [
+      { pass: 'B', readOther: ['examSessions'], wroteOther: ['changed examSessions/{p}-exam'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['examSessions'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  submitDisciplineFormsOnSchedule: {
+    shipped: [
+      { pass: 'B', readOther: ['classes','disciplineIncidents'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['classes','disciplineIncidents'], wroteOther: ['changed disciplineIncidents/{p}-class_{p}-tap-pending'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  retryLiveChallengeAchievementJobs: {
+    shipped: [
+      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','changed liveChallengeMatchResults/{p}-room-finished','created liveChallengeReports/{p}-room-finished','changed liveChallengeRooms/{p}-room-finished'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['classes','grades','liveChallengeInvites','liveChallengeMatchResults','liveChallengeRooms'], wroteOther: ['created liveChallengeAchievementJobs/{p}-room-finished','created liveChallengeReports/{p}-room-finished'], stampedWrong: ['liveChallengeAchievementJobs/{p}-room-finished (of A, stamped B)','liveChallengeReports/{p}-room-finished (of A, stamped B)'], network: 0, error: 'That record belongs to another district.' },
+      { pass: 'A', readOther: ['liveChallengeAchievementJobs','liveChallengeRooms'], wroteOther: [], stampedWrong: [], network: 0, error: 'That record belongs to another district.' },
+    ],
+  },
+  publishTeamsSyncTargetsOnSchedule: {
+    shipped: [
+      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: ['changed teamsSyncClasses/{p}-class','created teamsSyncTargets/{p}-class~06c6f4746a79b635ef68501719fe931e550cfc92','created teamsSyncTargets/{p}-class~7f63d99ca1e3605ef8e2be6e87517a47db3efa5d'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: ['changed teamsSyncClasses/{p}-class'], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['assignments','classes','grades','teamsSyncClasses'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: ['assignments','classes','grades','teamsSyncClasses','teamsSyncTargets'], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  expireAskTeacherQuestions: {
+    shipped: [
+      { pass: 'B', readOther: ['askTeacherQuestions'], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['askTeacherQuestions'], wroteOther: ['deleted askTeacherQuestions/{p}-question'], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  prunePlatformHealth: {
+    shipped: [
+      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+      { pass: 'A', readOther: [], wroteOther: [], stampedWrong: [], network: 0, error: null },
+    ],
+  },
+  publishWeeklyPathGrades: {
+    shipped: [
+      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+    ],
+    twoDistricts: [
+      { pass: 'B', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+      { pass: 'A', readOther: ['classroomCourseMappings','grades','weeklyPathClassroomConfig'], wroteOther: [], stampedWrong: [], network: 4, error: null },
+    ],
+  },
+};
+
+const asPinned = (pass) => {
+  const seen = measured(pass);
+  return {
+    pass: seen.district === A ? 'A' : 'B', readOther: seen.otherDistrictCollections, wroteOther: seen.changedOtherDistrict,
+    stampedWrong: seen.stampedWrong, network: seen.network.length, error: seen.error ? seen.error.slice(0, 60) : null,
+  };
+};
+
+test('what each job\'s pass reads and writes of the other district, counted, as it is today', () => {
+  assert.deepEqual(Object.keys(MEASURED).sort(), Object.keys(JOBS).sort(), 'all fourteen are measured');
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    assert.deepEqual(runs.shipped.passes.map(asPinned), MEASURED[name].shipped, `${name}, the switches as shipped`);
+    assert.deepEqual(runs.twoDistricts.passes.map(asPinned), MEASURED[name].twoDistricts, `${name}, with the request's district and stamping on`);
+  }
+});
+
+test('every job runs once per active district, A and B; the suspended and the ended district are skipped', () => {
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    for (const [mode, run] of Object.entries(runs)) {
+      assert.deepEqual(run.listed.map(([id]) => id).sort(), [A, B, C, D].sort(), `${name} (${mode}): every district's record was listed`);
+      assert.deepEqual(run.passes.map((entry) => entry.district), [B, A], `${name} (${mode}): one pass for B, then one for A; none for C or D`);
+      run.passes.forEach((entry) => assert.equal(entry.name, name, `${name} (${mode}): each pass is a request of the job`));
+    }
+  }
+});
+
+test('a failure in district B\'s pass does not stop district A\'s: A still runs, and the job fails at the end naming B', () => {
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    const run = runs.bFails;
+    assert.equal(run.passes[0].district, B);
+    assert.match(String(run.passes[0].error), /injected failure in rehearsal-b/, `${name}: B's pass failed`);
+    assert.equal(run.passes[1].district, A, `${name}: A's pass still ran`);
+    assert.equal(run.passes[1].error, null, `${name}: and finished`);
+    assert.match(run.outcome, new RegExp(`${name} failed for 1 of 2 district\\(s\\): ${B}`), `${name}: the job fails at the end, naming B`);
+    // A's pass, after B's failed, did what it does when B's pass succeeds first.
+    assert.deepEqual(measured(run.passes[1]).readThisDistrict > 0 || measured(runs.shipped.passes[1]).readThisDistrict === 0, true, `${name}: A's pass did its work`);
+  }
+});
+
+test('no job leaves the emulator for the network but through the Classroom stub and the district form', () => {
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    for (const [mode, run] of Object.entries(runs)) {
+      run.network.forEach((call) => assert.match(call, /^classroom\.|^fetch (GET|POST) docs\.google\.com$/, `${name} (${mode}): ${call}`));
+    }
+  }
+});

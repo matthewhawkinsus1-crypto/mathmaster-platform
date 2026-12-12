@@ -1,6 +1,7 @@
 // Deliberately dependency-free: everything here is pure crypto, validation and
 // Firestore-shaped data, so it can be unit tested without a Functions runtime.
 const crypto = require("crypto");
+const { districtStampFor } = require("./districtStamp");
 
 // Collections that only the Admin SDK may touch. `firestore.rules` denies all
 // client access to every one of them; the helpers below are the single place
@@ -172,6 +173,7 @@ async function checkThrottle(db, key, now = Date.now()) {
 
 async function recordFailedAttempt(db, key, now = Date.now()) {
   const ref = db.collection(THROTTLE_COLLECTION).doc(key);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const data = snapshot.exists ? snapshot.data() || {} : {};
@@ -180,12 +182,12 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
     const failures = (withinWindow ? Number(data.failures || 0) : 0) + 1;
     const locked = failures >= MAX_FAILED_ATTEMPTS;
 
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       failures: locked ? 0 : failures,
       windowStart: withinWindow ? windowStart || now : now,
       lockedUntil: locked ? now + LOCKOUT_MS : 0,
       updatedAt: now,
-    });
+    }, { stored: snapshot }));
 
     return {
       locked,

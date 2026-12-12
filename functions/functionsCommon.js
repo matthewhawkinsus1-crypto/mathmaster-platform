@@ -7,6 +7,9 @@
 // the changed helper, and no others. This file loads no domain module.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
+const { districtStampFor } = require("./lib/districtStamp");
+const { signInClaimsFor } = require("./lib/districtClaims");
 const fs = require("fs");
 const path = require("path");
 const { getAuth } = require("firebase-admin/auth");
@@ -493,6 +496,46 @@ async function requireTeacher(request) {
   return request.auth.uid;
 }
 
+// A function behind a district's feature switch
+// (functions/shared/districtFeatureGate.mjs lists which). For the current
+// district every switch is on and both of these pass. A callable refuses with
+// failed-precondition, after it has checked who is calling; a scheduled job
+// asks districtFeatureEnabled and does nothing when it is off.
+let districtFeatureGateModule = null;
+async function districtFeatureGate() {
+  if (!districtFeatureGateModule) districtFeatureGateModule = await import("./shared/districtFeatureGate.mjs");
+  return districtFeatureGateModule;
+}
+// Whose switches: the caller's district's. A callable passes its request.auth
+// (after it has checked who is calling); a scheduled job has no caller and
+// asks with none. A callable that forgets is refused here, loudly, so the
+// mistake cannot ship as "every caller is the current district".
+async function districtFeatureEnabled(feature, auth = null) {
+  const gate = await districtFeatureGate();
+  return withDistrictRefusals(() => gate.districtFeatureEnabled(feature, auth));
+}
+async function requireDistrictFeature(feature, auth) {
+  if (!auth) throw new Error(`requireDistrictFeature("${feature}") needs the caller: pass request.auth, after the sign-in check.`);
+  const gate = await districtFeatureGate();
+  try {
+    await withDistrictRefusals(() => gate.assertDistrictFeatureOn(feature, auth));
+  } catch (error) {
+    // The details say it is the district's switch (and which), so a screen can
+    // tell "your district does not have this" from a failure and draw nothing.
+    if (error instanceof gate.DistrictFeatureOffError) throw new HttpsError(error.code, error.message, { districtFeatureOff: error.feature });
+    throw error;
+  }
+}
+// A sign-in that names no district the platform has: refused as a callable refuses.
+async function withDistrictRefusals(run) {
+  try {
+    return run();
+  } catch (error) {
+    if (error?.name === "DistrictTenancyError") throw new HttpsError(error.code, error.message);
+    throw error;
+  }
+}
+
 // The role predicates are pure and shared so the negative cases — a teacher
 // carrying forged admin claims, a student asserting a role — are tested
 // directly rather than inferred. See tests/platform/rolePolicy.test.mjs.
@@ -541,8 +584,23 @@ function requireStudent(request) {
   return { uid: request.auth.uid, studentId: String(token.studentId) };
 }
 
-async function assignClaims(uid, claims) {
-  await getAuth().setCustomUserClaims(uid, claims);
+// THE ONLY TWO PLACES THAT WRITE SIGN-IN CLAIMS. Setting an account's claims
+// REPLACES all of them, so a claim one path forgets is wiped at that path's
+// next use: every path comes through here, and here the account's district
+// is added when that switch is on (signInClaimsFor; off as shipped, when the
+// claims are written exactly as given). `record` is the account's own staff
+// or roster record (its data). An empty `claims` clears the account.
+// tests/platform/districtSignInClaims.test.mjs holds that nothing else in the
+// backend reaches setCustomUserClaims or createCustomToken.
+async function assignClaims(uid, claims, record = null) {
+  await getAuth().setCustomUserClaims(uid, await signInClaimsFor(claims, record));
+}
+
+// A custom sign-in token (ID and PIN). Claims inside the token win over the
+// account's for as long as that session lasts, so the token carries the same
+// claims assignClaims wrote, district included.
+async function mintSignInToken(uid, claims, record = null) {
+  return getAuth().createCustomToken(uid, await signInClaimsFor(claims, record));
 }
 
 // The class model is ESM and shared with the browser, so there is exactly one
@@ -590,14 +648,15 @@ async function loadClasses(db) {
 }
 
 async function writeAdminAudit(db, actor, action, target, details = {}) {
-  await db.collection(authLib.ADMIN_AUDIT_COLLECTION).add({
+  const stamp = await districtStampFor();
+  await db.collection(authLib.ADMIN_AUDIT_COLLECTION).add(stamp(authLib.ADMIN_AUDIT_COLLECTION, {
     actorUid: actor.uid,
     actorEmail: actor.email,
     action,
     target,
     details,
     createdAt: FieldValue.serverTimestamp(),
-  });
+  }));
 }
 
 async function resolveJoinCodeMembership(db, joinCode = {}) {
@@ -1256,7 +1315,7 @@ async function countRecoverableWorkspaceDrafts({
   const classId = String(gradeData?.classId || "").trim() || null;
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
   const [scheduleSnapshot, classSnapshot, overrideSnapshot] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     classId ? db.collection(CLASS_COLLECTION).doc(classId).get() : Promise.resolve(null),
     overrideRef ? overrideRef.get() : Promise.resolve(null),
   ]);
@@ -1360,6 +1419,8 @@ module.exports = {
   assertTeacherMayManageAssignment,
   assertTeacherMayManageAssignmentLifecycle,
   assignClaims,
+  mintSignInToken,
+  signInClaimsFor,
   assignmentAudience,
   assignmentForTeacherCall,
   assignmentGradeProgress,
@@ -1394,6 +1455,8 @@ module.exports = {
   DEVICE_REPORT_STALE_MS,
   readPersistencePending,
   requireClassTeacher,
+  districtFeatureEnabled,
+  requireDistrictFeature,
   requireRootAdmin,
   requireStudent,
   requireTeacher,

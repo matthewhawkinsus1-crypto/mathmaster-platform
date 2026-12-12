@@ -201,7 +201,9 @@ test('findings 14 and 15: Home\'s TEAMS status is the visit\'s kept answer, shar
   assert.match(hook, /if \(!key\) return \{ status: 'none', results: \[\] \};/);
   assert.match(hook, /answer\.key === key \? \{ status: 'ready', results: answer\.results \} : \{ status: 'loading', results: \[\] \}/, 'a refresh keeps what the card said');
   const home = read('src/components/teacher/next/NewTeacherHome.jsx');
-  assert.match(home, /const teamsRead = useTeamsSyncStates\(syncClassIds\);/);
+  // Home's read is the hook's, for the teacher's own real classes. (That a district with no gradebook
+  // sync is asked nothing: newTeacherViewDistrict.test.mjs.)
+  assert.match(home, /const teamsRead = useTeamsSyncStates\([^;\n]*\bsyncClassIds\b[^;\n]*\);/);
   assert.doesNotMatch(home, /getTeamsSyncState\b/, 'Home does not ask the server itself');
   // The TEAMS place's cards read the same kept answer in the new view; Grade Export itself asks the server, as always.
   assert.match(card, /const next = await \(focus \? getTeamsSyncStateForVisit : getTeamsSyncState\)\(\{ classId \}\);/);

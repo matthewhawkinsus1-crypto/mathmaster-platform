@@ -122,7 +122,7 @@ test('each new callable has a browser service, and the browser QA bridge can rea
 test('the panel loader has the memory a class needs and reads only the fields it uses', () => {
   assert.match(functionsIndex, /exports\.listTeacherTestCycleRecords = onCall\(TEST_CYCLE_PANEL_OPTIONS, async \(request\) => \{/);
   assert.match(functionsIndex, /const TEST_CYCLE_PANEL_OPTIONS = Object\.freeze\(\{ memory: "1GiB", timeoutSeconds: 120 \}\);/);
-  const roster = region(functionsIndex, 'async function loadTestCycleRoster(', 'async function teacherTestCycleSchedule(', 'loadTestCycleRoster');
+  const roster = topLevelDeclaration(functionsIndex, 'function loadTestCycleRoster');
   // A field mask on both reads: the class query and the record holders by id.
   assert.match(roster, /\.where\("classId", "==", classId\)\.select\(\.\.\.fieldMask\)\.get\(\)/);
   assert.match(roster, /\{ fieldMask \},/);
@@ -130,7 +130,7 @@ test('the panel loader has the memory a class needs and reads only the fields it
   const mask = region(functionsIndex, 'function testCycleRosterFieldMask(', 'async function loadTestCycleRoster(', 'field mask');
   assert.match(mask, /new FieldPath\("gradesByAssignment", assignmentId\)/, 'this assignment\'s tracker, not every assignment\'s');
   // The handler uses that loader, and nothing in it reads the roster unmasked.
-  const list = region(functionsIndex, 'exports.listTeacherTestCycleRecords = onCall(', 'function testCyclePolicyLocks(', 'listTeacherTestCycleRecords');
+  const list = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
   assert.match(list, /await loadTestCycleRoster\(db, \{ assignment, assignmentId, recordsByStudent, identity \}\)/);
   assert.doesNotMatch(executableSource(list), /collection\("grades"\)\.where\(/);
   // The delete check reads only this assignment's evidence entries.
@@ -170,7 +170,7 @@ test('the windows are enforced where every route into a secure session passes', 
   // Start checks it before and inside its transaction; issue checks it per question.
   const start = region(functionsIndex, 'exports.startSecureExamSession = onCall(', 'exports.listStudentSecureExamSessions', 'start');
   assert.equal((start.match(/await assertCourseTestEntryAllowed\(/g) || []).length, 2);
-  const issue = region(functionsIndex, 'exports.issueSecureExamQuestion = onCall(', 'exports.saveSecureExamDraft', 'issue');
+  const issue = topLevelDeclaration(functionsIndex, 'exports.issueSecureExamQuestion');
   assert.match(issue, /assertCourseTestEntryAllowed\(/);
   // A new correction question is issued only inside the home window.
   const corrections = region(functionsIndex, 'exports.issueTestCycleCorrectionQuestion = onCall(', 'exports.submitTestCycleCorrectionResponse', 'corrections');
@@ -180,7 +180,7 @@ test('the windows are enforced where every route into a secure session passes', 
   assert.match(studentCard, /shared\.stages\.resolveTestCycleStage\(\{ policy, record, reviewProgress, schedule \}\)/);
   assert.match(studentCard, /schedule: publicTestCycleSchedule\(shared, schedule,/);
   // And the student's own list drops what can no longer be opened.
-  const listed = region(functionsIndex, 'exports.listStudentSecureExamSessions = onCall(', 'exports.getStudentSecureExamReview', 'student list');
+  const listed = topLevelDeclaration(functionsIndex, 'exports.listStudentSecureExamSessions');
   assert.match(listed, /const stale = await staleCourseTestSessionIds\(db, studentId,/);
   assert.match(listed, /\.filter\(\(docSnapshot\) => !stale\.has\(docSnapshot\.id\)\)/);
 });
@@ -203,7 +203,7 @@ test('the home window reads each student\'s own final close, the way ingestion r
   assert.match(own, /db\.getAll\(db\.collection\("grades"\)\.doc\(studentId\), \{ fieldMask: \["profile"\] \}\)/);
   assert.match(own, /return assignmentFinalCloseAt\(assignment, timeZone, studentId, profile, \{ privateOverride: own \}\);/);
   // The teacher's table reads every row's private record in one batch and hands it on.
-  const table = region(functionsIndex, 'exports.listTeacherTestCycleRecords = onCall(', '\n});\n', 'teacher table');
+  const table = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
   assert.match(table, /await privateOverridesFor\(db, assignmentId, \[\.\.\.gradeDataByStudent\.keys\(\)\]\)/);
   assert.match(table, /studentTestCycleSchedule\(db, shared, \{[^}]*privateOverride: privateOverrides\.get\(studentId\),\s*\}\)/);
 });
@@ -256,9 +256,10 @@ test('a student added to a Test individually is found by their own device and by
   assert.equal(assignmentIsForStudent({ assignedClassIds: ['my-class'] }, me), true);
 
   // The server's proof is the same field, on the student's own grade row.
-  const predicate = region(functionsIndex, 'function studentIndividuallyAssigned(', 'async function assertTeacherMayManageAssignment(', 'audience predicate');
+  const predicate = topLevelDeclaration(functionsIndex, 'function studentIndividuallyAssigned');
   assert.match(predicate, /gradeData\?\.testCycleGrades\?\.\[id\]\?\.individuallyAssigned === true/);
-  assert.match(predicate, /if \(classId && audience\.classIds\.includes\(String\(classId\)\)\) return true;\s*return studentIndividuallyAssigned\(gradeData, assignmentId \|\| assignment\?\.id\);/);
+  // The audience rule asks it, after the class: its own declaration.
+  assert.match(topLevelDeclaration(functionsIndex, 'studentMatchesAssignmentAudience'), /if \(classId && audience\.classIds\.includes\(String\(classId\)\)\) return true;\s*return studentIndividuallyAssigned\(gradeData, assignmentId \|\| assignment\?\.id\);/);
   assert.match(functionsIndex, /\.\.\.\(record\.audience\?\.individual === true \? \{ individuallyAssigned: true \} : \{\}\),/);
   // Their Review answers are accepted on every path a student's work travels.
   assert.equal((functionsIndex.match(/studentMatchesAssignmentAudience\(\{[^}]*gradeData[^}]*assignmentId[^}]*\}\)/g) || []).length >= 5, true);

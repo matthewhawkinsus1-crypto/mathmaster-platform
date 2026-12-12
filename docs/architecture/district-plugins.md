@@ -36,8 +36,8 @@ that may only go down.
 | Slot | Profile field | Implementations today |
 | --- | --- | --- |
 | `identity` | `identity.provider` (+ `pinSignInEnabled`) | `google`, `id-pin`, `none` |
-| `rostering` | `rostering.source` | `manual`, `none` |
-| `gradebook` | `gradebook.adapter` | `frontline-teams`, `none` |
+| `rostering` | `rostering.source` | `manual`, `roster-file` (reads a roster from files and reports what would change; it writes nothing), `none` |
+| `gradebook` | `gradebook.adapter` | `frontline-teams`, `csv-export` (grade files a person carries), `none` |
 | `messaging` | `messaging.adapter` | `schoolstatus`, `none` |
 | `lms` | `lms.adapter` | `google-classroom`, `none` |
 | `lockdown` | `lockdown.adapter` | `none` (secure tests use MathMaster's own secure session, which is core) |
@@ -61,7 +61,9 @@ import { resolveDistrictProfile, districtFeatureOn, districtSetting } from '…/
 import { districtConnector, districtFeatureAvailable } from '…/functions/shared/districtConnectorCatalog.mjs';
 
 districtConnector('gradebook').operations.attendanceCodes();   // this district's code table; {} with none
-districtConnector('gradebook').capabilities.gradePassback;     // false with none
+districtConnector('gradebook').operations.gradeFile(rows);     // one file of final grades; null with none
+districtConnector('gradebook').capabilities.gradePassback;     // MathMaster writes the grades in itself; false with none
+districtConnector('gradebook').capabilities.gradeFiles;        // MathMaster makes grade files for a person to carry
 districtFeatureAvailable('gradebookSync');                      // switch on AND the connector can carry it
 districtSetting('timeZone');
 
@@ -101,13 +103,13 @@ No secrets in a profile. An API key or client secret goes in Secret Manager and 
 ### …a connector (a new vendor for an existing slot)
 
 1. Write the vendor's code in its own modules (as `teamsSync*.mjs` are for TEAMS). A vendor's name belongs there; a district's never does.
-2. In `districtConnectorCatalog.mjs`, add an object with `slot`, `id`, `label`, every capability the slot's contract lists, every operation it lists, `supports` (the feature switches it can carry), `entryPoints` (the callables, modules and extensions it wraps) and, if its profile section has rules, `sectionProblems(section)`. Add it to `BUILT_IN_CONNECTORS`.
-3. Whatever differs between two districts on the same vendor goes in the district's profile section and reaches the connector as its `section` argument. If you are about to write `if (district …)` inside a connector, that value belongs in the section.
+2. In `districtConnectorCatalog.mjs`, add an object with `slot`, `id`, `label`, every capability the slot's contract lists, every operation it lists, `supports` (the feature switches it can carry), `entryPoints` (the callables, modules and extensions it wraps) and, if its profile section has rules, `sectionProblems(section)`. Add it to `BUILT_IN_CONNECTORS`. A feature may be listed in `supports` only if the connector has the capability the slot ties it to (the slot's `needs`): a connector that reads nothing back cannot carry "students see their gradebook average".
+3. Whatever differs between two districts on the same vendor goes in the district's profile section and reaches the connector as its `section` argument. If you are about to write `if (district …)` inside a connector, that value belongs in the section. For a gradebook, "what this district's gradebook accepts" is `gradebook.capabilities`: core never reads inside it, and each connector says what may be there (TEAMS: provisional scores, cleared cells, extra credit; the file export: the file's layout).
 4. Tests: registration succeeds, `districtProblems` is empty for a profile that uses it, and each operation does what the contract says. `tests/platform/districtConnectors.test.mjs` already checks that every callable and module a connector names exists.
 
 ### …a slot (a new kind of outside system)
 
-Rare. Add it to `DISTRICT_SLOTS` and `PLATFORM_DEFAULT_PROFILE` (default `none`) in `districtProfile.mjs`, and its contract to `CONNECTOR_SLOTS` in `districtConnectors.mjs`: the capability flags, and each operation with what `none` answers. Keep the contract to what core code actually calls; it grows when a second implementation shows what is common.
+Rare. Add it to `DISTRICT_SLOTS` and `PLATFORM_DEFAULT_PROFILE` (default `none`) in `districtProfile.mjs`, and its contract to `CONNECTOR_SLOTS` in `districtConnectors.mjs`: its version, the capability flags, each operation with what `none` answers, and for each feature that depends on the slot the capability it rides on (`needs`). Keep the contract to what core code actually calls, and to what every implementation can answer in the same shape; it changes when a second implementation shows what is common. The gradebook contract is at version 2 for that reason: the second connector showed that one operation was a single vendor's (`docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`, section 2). A change to a contract raises its version.
 
 ### …a setting
 
@@ -121,8 +123,8 @@ A setting is a value. If districts need different *behaviour*, not a different n
 ### …a feature switch
 
 1. Add it to `DISTRICT_FEATURES` in `districtProfile.mjs` with `requires` (the slot it needs, or `null`) and a label. It is off for every district until one turns it on.
-2. If it needs a slot, add it to `supports` on each connector that can carry it.
-3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted.
+2. If it needs a slot, say in that slot's `needs` (`districtConnectors.mjs`) which capability it rides on, and add it to `supports` on each connector that can carry it. Registration refuses a feature the slot has not tied to a capability.
+3. For each screen, tab or bridge that exists only with the feature: add an id to `DISTRICT_SCREENS` in `src/platform/district/districtProfile.js` and gate the draw or install on `districtScreenOn('that.id')`. Gate at the single place the screen is mounted. **If only screens that are fetched later ask about the switch** (the lesson builder, Preflight, an editor), do not add it there: that file is in a teacher's first load, which has no room. Add the switch and the screen to `src/platform/district/districtLaterScreens.js` and ask `laterScreenOn('that.id')` (its header says how it stays out of the first load; `aiAssist` is the example).
 4. Gate the server too: a callable for a feature a district does not have should refuse. (Phase 1 gates screens only; see the inventory, section 9.)
 5. Turn it on in the profiles of the districts that have it.
 
@@ -144,3 +146,21 @@ What is never the answer: a copy of the platform for one district, a branch name
 Done: the profile, the registry with today's six connectors wrapped, TEAMS capabilities and attendance codes read from the profile, six district-only screens and bridges behind switches (all on for the current district), and the guard.
 
 Not done: tenancy; server-side refusal when a feature is off; settings read from the profile; the sign-in, Google Classroom and student gradebook screens; building the browser extensions from the profile. The inventory lists each with what it would take.
+
+## Since phase 1
+
+- **The server refuses a switched-off feature** (`functions/shared/districtFeatureGate.mjs`, `requireDistrictFeature`). A feature that is core with one district-bound part gates that part: "Message a family" is for every district, and only its text channel is behind `familyMessaging`.
+- **The new teacher view is built from the switches** (`src/platform/teacher/nextView/teacherPlaces.js`): a tab or place names the feature it needs, and a district without it has no tab, no Find result and no card. Ask `hasScreen(tab, view)` for a link to such a screen, `districtSwitchOn(feature)` for anything that is not a place.
+- **A district's words** (`shortName`, `gradebook.name`, `settings.termName`, `settings.passingScore`) are in its profile; the new view reads them through `districtWords.js`, which is fetched with the new view and never in a first load.
+- **A district id is a label.** Nothing reads meaning out of one; the name guard fails on code that takes one apart.
+- **A district's record** (`functions/shared/districtRecord.mjs`) is the shape a profile takes in the database: the platform's part and the district's settings, two documents. Nothing reads or writes one yet.
+- **AI assistance is a switch** (`aiAssist`, needs no slot). Off, the three callables that send a teacher's request to an outside AI service refuse, and the lesson builder, Preflight and the question editor do not offer MathMaster's own build or repair; copying a request for a tool of the teacher's own stays.
+- **The discipline tracker's form is the district's, and optional** (`settings.disciplineForm`, decision D5): the Google Form's id, its questions' entry ids, its checkboxes and period answers are in the district's profile, and every function that fills the form in is handed it. With none (the platform default) the tracker records and messages families and posts nowhere: a run reads and writes nothing, a new tap is recorded with form state `none`, and the screen and the principal's report say nothing about a form.
+- **A refusal says it is the district's switch.** `requireDistrictFeature` refuses with the details `{ districtFeatureOff: '<switch>' }`. A screen whose feature a district does not have can draw without it instead of reporting a failure, and needs no copy of the switches to do so (`src/services/districtFeatureRefusal.js`). The student's Grades screen does: in a district without `studentGradebookView` it is MathMaster's own grades alone, with no card, no "did not load" and no gradebook's name.
+- **Google Classroom is a connector in fact** (decision D3): everything MathMaster does with a district's LMS is behind the switch `lmsSync`, which needs the `lms` slot filled. Off (and it cannot be on with `lms: none`): 32 callables and scheduled jobs refuse or do nothing, Setup has no tab for it in either teacher view, the workspace does not mount the screen, an assignment has no Classroom action and a save publishes nowhere, Preflight previews no posts, and the weekly Path grades have no Classroom footer. What is left: `docs/handoffs/lanes/district-switches.md`.
+- **A screen named in `src/app/lazyScreens.js` must not start importing the district gate.** That file is in a student's first load and lists what each later screen needs; a new import in one of them changes the list. Such a screen is told by the teacher's workspace instead (a prop), which is a teacher's alone.
+- **"Message a family" reads the district profile** (`functions/shared/familyOutreachDistrict.mjs` `outreachChoicesFromDistrict`): the time zone, the passing grade, what a family is told the gradebook is (`settings.familyGradebookName`) and the text channel with its messaging system's name come from the district's profile and its messaging connector. The outreach table keeps only what the district profile does not describe (lengths, purposes, the email compose window).
+- **Texas in logic is counted** (`tests/platform/texasLogicGuard.test.mjs`, decision Q10): the places the program decides something by TEKS, STAAR, CCMR or TSIA are pinned per file and may only go down. The test's header says how to move one out.
+- Every open question and its answer: `docs/plans/2026-12-09-district-platform-decisions.md`. Where this is going: `docs/plans/2026-12-09-district-platform-strategy.md`.
+- **A second gradebook connector, and the contract it tightened** (2026-12-10). `csv-export` makes grade files for a district with no gradebook system; it is off for the current district. The gradebook contract is version 2: `gradeFiles` beside `gradePassback`, one operation every gradebook connector answers the same way (`gradeFile`), each feature tied to the capability it rides on, and `transport` one of four words. Design and what is not built: `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`.
+- **Rostering in the standard's own terms** (2026-12-10). The rostering contract is version 2: a connector reads its source and hands core a roster snapshot in OneRoster's terms (`functions/shared/rosterContract.mjs`); one comparison, the same for every connector, says what would change (`rosterReport.mjs`). Membership exists there only as enrolments, and MathMaster's side is asked through `rosterMembership.mjs`, which answers with a list: new code that needs "which classes is this student in" or "who teaches this class" asks it, and never reads `classId` or `teacherOfRecord` as "the one". `roster-file` is the first filling beside `manual`; it only reports. Outside ids go to one lookup (`outsideIds.mjs`): an id another system issued is never a key of ours.

@@ -11,7 +11,7 @@ import {
   openQuestionHandover,
 } from '../../functions/shared/askTeacherLifecycle.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const rawIndex = functionsBackendSource();
 const index = executableSource(rawIndex);
@@ -34,7 +34,7 @@ test('the handover runs wherever a student\'s teacher of record changes', () => 
   assert.match(handover, /\.where\("studentId", "==", studentId\)\s*\.where\("status", "==", "open"\)/);
   assert.match(handover, /lifecycle\.openQuestionHandover\(entry\.data\(\) \|\| \{\}, classRecord\)/);
   // The older one-student path that sets a teacher without a class.
-  const legacy = region(index, 'await studentRef.set({ assignedTeacherEmail, classPeriod', 'student_teacher_assignment_changed', 'the legacy assignment');
+  const legacy = region(index, '{ assignedTeacherEmail, classPeriod, updatedAt', 'student_teacher_assignment_changed', 'the legacy assignment');
   assert.match(legacy, /await handOverOpenTeacherQuestions\(db, studentId, \{\s*teacherOfRecord: assignedTeacherEmail,/);
 });
 
@@ -46,7 +46,7 @@ test('a question and its answer are kept one school year after their last change
   assert.equal(askTeacherQuestionExpired({ updatedAt: at(364) }, now), false);
   assert.equal(askTeacherQuestionExpired({ answeredAt: at(400) }, now), true, 'the latest change it has');
   assert.equal(askTeacherQuestionExpired({}, now), false, 'nothing to go by: kept');
-  const job = region(index, 'exports.expireAskTeacherQuestions = onSchedule({', '\n});\n', 'the retention job');
+  const job = topLevelDeclaration(index, 'exports.expireAskTeacherQuestions');
   assert.match(job, /invoker: "private"/);
   assert.match(job, /const cutoff = new Date\(Date\.now\(\) - lifecycle\.ASK_TEACHER_RETENTION_MS\);/);
   assert.match(job, /\.where\("updatedAt", "<", cutoff\)\.limit\(400\)/);

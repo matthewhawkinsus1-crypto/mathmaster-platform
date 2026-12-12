@@ -19,7 +19,7 @@ import {
   movedByClassRestamp,
   movedFromMigrationUpdates,
 } from '../../functions/shared/liveChallengeBulkInvite.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const index = functionsBackendSource();
 
@@ -180,7 +180,7 @@ test('a spent time budget invites nobody more, and says how many were not reache
 });
 
 test('saveClass and migrateClassesFromPeriods hand the students they moved to the bulk invite, after the change is made', () => {
-  const save = region(index, 'exports.saveClass = onCall(', '\n});', 'saveClass');
+  const save = topLevelDeclaration(index, 'exports.saveClass');
   // The students' stored teachers are kept BEFORE the restamp overwrites them, and only when it restamps at all …
   const restamp = region(save, 'if (periodChanged || teacherChanged) {', '\n  await writeAdminAudit(', 'the restamp');
   assert.match(restamp, /storedTeachers = members\.docs\.map\(\(member\) => \(\{ studentId: member\.id, assignedTeacherEmail: member\.data\(\)\?\.assignedTeacherEmail \?\? null \}\)\);/);
@@ -195,7 +195,7 @@ test('saveClass and migrateClassesFromPeriods hand the students they moved to th
   assert.ok(invite < save.indexOf('return { classId: ref.id'), 'and before the answer goes out');
   assert.doesNotMatch(save, /liveChallengeBulkInvite\(\)/, 'nothing about who moved is worked out outside the guard');
 
-  const migrate = region(index, 'exports.migrateClassesFromPeriods = onCall(', '\n});', 'migrateClassesFromPeriods');
+  const migrate = topLevelDeclaration(index, 'exports.migrateClassesFromPeriods');
   const writes = region(migrate, 'if (!dryRun) {', '\n  return { dryRun', 'the writes');
   assert.match(writes, /await inviteStudentsToClassLiveChallengeSafely\(db, \(bulk\) => bulk\.movedFromMigrationUpdates\(plan\.studentUpdates\)\);/);
   assert.ok(writes.indexOf('writeAdminAudit(') < writes.indexOf('inviteStudentsToClassLiveChallengeSafely('), 'after the audit');
@@ -228,6 +228,7 @@ test('a student moved between two classes with live games stays in the first: th
   // …and nothing in it deletes or moves an invite, a roster row or a player.
   const code = single.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(code, /transaction\.delete\(|\.delete\(\)/, 'it removes nothing');
-  assert.equal((code.match(/transaction\.set\(inviteRef, \{/g) || []).length, 1);
-  assert.ok(code.indexOf('in_another_game') < code.indexOf('transaction.set(inviteRef, {'), 'refused before anything is written');
+  // The invite is written in one place.
+  assert.equal((code.match(/transaction\.set\(inviteRef,/g) || []).length, 1);
+  assert.ok(code.indexOf('in_another_game') > 0 && code.indexOf('in_another_game') < code.indexOf('transaction.set(inviteRef,'), 'refused before anything is written');
 });

@@ -354,6 +354,7 @@ import { createAssignmentActivityFlush } from './app/student/assignmentActivity.
 import { createStudentOutbox } from './app/student/studentOutbox.js';
 import { createAssignmentWorkspaceView } from './app/student/assignmentWorkspaceView.jsx';
 import { createStudentShellViews } from './app/student/studentShellViews.jsx';
+import { watchSharedSetting, readSharedSetting } from './platform/district/districtSettings.js';
 
 // What a teacher's controls are before the teacher kit has loaded, and for a
 // student always: none. Only the teacher's screen reads them, and it waits for
@@ -2015,7 +2016,7 @@ function App() {
 
   const fetchClassSchedule = async () => {
     try {
-      const snapshot = await getDoc(doc(db, 'settings', 'classSchedule'));
+      const snapshot = await readSharedSetting(db, 'classSchedule');
       const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(value);
       return value;
@@ -2035,8 +2036,9 @@ function App() {
     // Friday A/B overrides can be changed after students are already signed in;
     // every open client must immediately recompute Warm-Up, DOL and the final
     // five-minute pack-up window from the same schedule.
-    const unsubscribe = onSnapshot(
-      doc(db, 'settings', 'classSchedule'),
+    const unsubscribe = watchSharedSetting(
+      db,
+      'classSchedule',
       (snapshot) => {
         const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
         setClassSchedule(value);
@@ -2051,7 +2053,7 @@ function App() {
 
   const fetchCourseProfiles = async () => {
     try {
-      const snapshot = await getDoc(doc(db, 'settings', 'courseProfiles'));
+      const snapshot = await readSharedSetting(db, 'courseProfiles');
       const value = normalizeCourseProfiles(snapshot.exists() ? snapshot.data()?.profiles : {}, CLASS_PERIODS);
       setCourseProfiles(value);
       return value;
@@ -2065,7 +2067,7 @@ function App() {
 
   const fetchGradingPeriodSettings = async () => {
     try {
-      const snapshot = await getDoc(doc(db, 'settings', GRADING_PERIOD_SETTINGS_DOC));
+      const snapshot = await readSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC);
       const value = normalizeGradingPeriodSettings(snapshot.exists() ? snapshot.data() : {});
       setGradingPeriodSettings(value);
       return value;
@@ -2082,7 +2084,7 @@ function App() {
 
   const fetchAssignmentFolders = async () => {
     try {
-      const snapshot = await getDoc(doc(db, 'settings', 'assignmentFolders'));
+      const snapshot = await readSharedSetting(db, 'assignmentFolders');
       const value = normalizeFolderPaths(snapshot.exists() ? snapshot.data()?.paths : []);
       setAssignmentFolderPaths(value);
       return value;

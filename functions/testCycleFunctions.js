@@ -5,9 +5,12 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
+const { districtStampFor } = require("./lib/districtStamp");
 const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
@@ -159,7 +162,7 @@ function projectedSecureExamTime(session, multiplier) {
 }
 
 /** Teacher action: create a server-owned session for a rostered student. */
-exports.createSecureExamSession = onCall(async (request) => {
+exports.createSecureExamSession = onCall(withCallerDistrict("createSecureExamSession", async (request) => {
   const teacherUid = await requireTeacher(request);
   const studentId = String(request.data?.studentId || "").trim();
   const examType = String(request.data?.examType || "").trim();
@@ -169,6 +172,33 @@ exports.createSecureExamSession = onCall(async (request) => {
   const db = getFirestore();
   const student = await db.collection("grades").doc(studentId).get();
   if (!student.exists || studentId === "test_connection") throw new HttpsError("not-found", "That student is not on the roster.");
+  /*
+   * ONLY THIS STUDENT'S TEACHER SETS THEM A PRACTICE TEST: their assigned
+   * (roster) teacher, the teacher of record of their class, or the root
+   * administrator. "Teaches this student" is decided exactly as the Student
+   * Case Review's evidence decides it (shared/caseReviewEvidence.mjs
+   * authorizeCaseEvidenceCaller, used by loadStudentCaseEvidence and
+   * loadStudentConductEvidence), with the same root administrator test.
+   * Before this, any teacher could set any rostered student a practice test,
+   * which then appeared in the student's list and wrote evidence to their
+   * record (docs/plans/2026-12-11-server-enforcement-work-list.md, "true today,
+   * in one district").
+   */
+  const email = callerEmail(request);
+  const studentRecord = student.data() || {};
+  const studentClassId = String(studentRecord.classId || "").trim();
+  const classSnapshot = studentClassId && !studentClassId.includes("/") ? await db.collection(CLASS_COLLECTION).doc(studentClassId).get() : null;
+  const { authorizeCaseEvidenceCaller } = await import("./shared/caseReviewEvidence.mjs");
+  const decision = authorizeCaseEvidenceCaller({
+    callerEmail: email,
+    callerRole: request.auth?.token?.role,
+    isRootAdmin: request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email),
+    student: studentRecord,
+    classRecord: classSnapshot?.exists ? classSnapshot.data() || {} : null,
+  });
+  if (!decision.allowed) {
+    throw new HttpsError("permission-denied", "Only this student's teacher can set them a practice test.");
+  }
   const requestedCount = Number(request.data?.questionCount);
   const requiredQuestions = Number.isInteger(requestedCount) && requestedCount > 0
     ? Math.min(policy.totalQuestions, requestedCount)
@@ -204,12 +234,13 @@ exports.createSecureExamSession = onCall(async (request) => {
     createdAt: now,
     updatedAt: now,
   };
-  await ref.set(session);
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, session));
   return { success: true, session: secureExam.publicSession(session, { teacher: true }) };
-});
+}));
 
 /** Student action: start or resume only their teacher-created session. */
-exports.startSecureExamSession = onCall(async (request) => {
+exports.startSecureExamSession = onCall(withCallerDistrict("startSecureExamSession", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const db = getFirestore();
@@ -233,6 +264,7 @@ exports.startSecureExamSession = onCall(async (request) => {
     throw error;
   }
   const timeMultiplier = entrySession.status === "not_started" ? await secureExamTimeMultiplier(db, studentId) : 1;
+  const districtStamp = await districtStampFor(request.auth);
   const session = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const current = assertStudentExamSession(snapshot, studentId);
@@ -244,7 +276,7 @@ exports.startSecureExamSession = onCall(async (request) => {
       // stores it now, derived the way every call derives the deadline.
       if (current.autoFinalizeAt !== undefined) return current;
       const resumed = { ...current, autoFinalizeAt: secureExam.autoFinalizeAtFor(current, Date.now()) };
-      transaction.set(ref, { autoFinalizeAt: resumed.autoFinalizeAt }, { merge: true });
+      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: resumed.autoFinalizeAt }, { stored: snapshot }), { merge: true });
       return resumed;
     }
     // The course gate again, through this transaction: a pause or archive that
@@ -273,7 +305,7 @@ exports.startSecureExamSession = onCall(async (request) => {
     };
     // Where the abandoned-test finalizer will look (secureExam.autoFinalizeAtFor).
     const next = { ...started, autoFinalizeAt: secureExam.autoFinalizeAtFor(started, now) };
-    transaction.set(ref, next);
+    transaction.set(ref, districtStamp(ref, next, { stored: snapshot }));
     return next;
   });
   // The first Test start inside a class-period window records that window's
@@ -284,10 +316,10 @@ exports.startSecureExamSession = onCall(async (request) => {
   }
   await syncTestCycleSessionState(db, session);
   return { success: true, session: secureExam.publicSession(session) };
-});
+}));
 
 /** Student dashboard: discover only the caller's assigned secure sessions. */
-exports.listStudentSecureExamSessions = onCall(async (request) => {
+exports.listStudentSecureExamSessions = onCall(withCallerDistrict("listStudentSecureExamSessions", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const [snapshot, timeMultiplier] = await Promise.all([
@@ -303,7 +335,7 @@ exports.listStudentSecureExamSessions = onCall(async (request) => {
     })
     .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   return { sessions };
-});
+}));
 
 /*
  * COURSE-TEST SESSIONS A STUDENT SHOULD NO LONGER BE SHOWN.
@@ -348,7 +380,7 @@ async function staleCourseTestSessionIds(db, studentId, sessions) {
 }
 
 /** Student review: released correctness, answers and worked solutions. */
-exports.getStudentSecureExamReview = onCall(async (request) => {
+exports.getStudentSecureExamReview = onCall(withCallerDistrict("getStudentSecureExamReview", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const snapshot = await getFirestore().collection("examSessions").doc(examSessionId).get();
@@ -418,7 +450,7 @@ exports.getStudentSecureExamReview = onCall(async (request) => {
     readItems: (ids) => secureExamItems.readIssuedItems(snapshot.ref, ids),
   });
   return { success: true, review: reviewWithSteps };
-});
+}));
 const TEST_CYCLE_ACTION_OPTIONS = Object.freeze({ memory: "512MiB", timeoutSeconds: 120 });
 const TEST_CYCLE_SWEEP_OPTIONS = Object.freeze({ memory: "512MiB", timeoutSeconds: 300 });
 
@@ -539,7 +571,7 @@ async function courseAnswersHeld(db, shared, assignmentId, stage, known = {}) {
  * confirms the new list, rather than opening the answers to a student nobody
  * was told about.
  */
-exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("releaseTestCycleAnswers", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -555,12 +587,13 @@ exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
       { reason: "still_testing_changed", unnamed: unnamed.length },
     );
   }
-  await db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(assignmentId).set({
+  const districtStamp = await districtStampFor(request.auth);
+  await db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(assignmentId).set(districtStamp(TEST_CYCLE_ANSWER_RELEASES, {
     assignmentId,
     [stage]: { releasedAt: Date.now(), releasedBy: teacherUid, coveredKeys: stillTestingKeys },
-  }, { merge: true });
+  }), { merge: true });
   return { success: true, stage, covered: stillTestingKeys.length };
-});
+}));
 
 /** Where a navigation request may go, or the student-facing refusal. */
 function secureExamTarget(session, position, closeModule) {
@@ -642,7 +675,7 @@ async function buildSimulationExamItem({ examSessionId, session, position, runti
  * Expected answers never leave Functions, and nothing here says whether any
  * saved answer is right.
  */
-exports.issueSecureExamQuestion = onCall(async (request) => {
+exports.issueSecureExamQuestion = onCall(withCallerDistrict("issueSecureExamQuestion", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const requestedPosition = request.data?.position;
@@ -674,6 +707,7 @@ exports.issueSecureExamQuestion = onCall(async (request) => {
       ? await buildCourseTestExamItem(db, { session, runtimeMode })
       : await buildSimulationExamItem({ examSessionId, session, position: target.position, runtimeMode }))
     : null;
+  const districtStamp = await districtStampFor(request.auth);
 
   const outcome = await db.runTransaction(async (transaction) => {
     const freshSnapshot = await transaction.get(sessionRef);
@@ -727,11 +761,11 @@ exports.issueSecureExamQuestion = onCall(async (request) => {
           },
         } : {}),
       };
-      transaction.set(secureExamItems.itemRef(sessionRef, questionInstanceId), itemData);
+      transaction.set(secureExamItems.itemRef(sessionRef, questionInstanceId), districtStamp(secureExamItems.itemRef(sessionRef, questionInstanceId), itemData));
     }
-    upgrade.writes.forEach((write) => transaction.set(write.ref, write.data));
+    upgrade.writes.forEach((write) => transaction.set(write.ref, districtStamp(write.ref, write.data)));
     next = { ...next, updatedAt: Date.now() };
-    transaction.set(sessionRef, next);
+    transaction.set(sessionRef, districtStamp(sessionRef, next, { stored: freshSnapshot }));
     return { next, itemData, position, questionInstanceId };
   });
   const recorded = !outcome.itemData;
@@ -742,7 +776,7 @@ exports.issueSecureExamQuestion = onCall(async (request) => {
     draftResponse: recorded ? null : secureItems.publicDraft(outcome.itemData.draftResponse),
     session: secureExam.publicSession(outcome.next),
   };
-});
+}));
 
 /*
  * A secure response or draft, as the server will store it.
@@ -806,7 +840,7 @@ async function readWritableExamItem(transaction, sessionRef, upgrade, questionIn
  * review; it may be sent alone (no `responsePayload`) without touching the
  * saved answer. Nothing is graded here.
  */
-exports.saveSecureExamDraft = onCall(async (request) => {
+exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const questionInstanceId = String(request.data?.questionInstanceId || "").trim();
@@ -826,6 +860,7 @@ exports.saveSecureExamDraft = onCall(async (request) => {
   const stamp = draft ? secureExamItems.draftStampOf(request.data) : null;
   const db = getFirestore();
   const ref = db.collection("examSessions").doc(examSessionId);
+  const districtStamp = await districtStampFor(request.auth);
   const outcome = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const session = assertStudentExamSession(snapshot, studentId);
@@ -850,17 +885,17 @@ exports.saveSecureExamDraft = onCall(async (request) => {
     const base = { ...upgrade.session, navigation: navigationNext, updatedAt: now };
     const next = { ...base, summary: { ...(base.summary || {}), completedQuestions: secureExamNavigation.answeredCount(base) } };
     upgrade.writes.forEach((write) => {
-      if (write.ref.id !== questionInstanceId || !draft) transaction.set(write.ref, write.data);
+      if (write.ref.id !== questionInstanceId || !draft) transaction.set(write.ref, districtStamp(write.ref, write.data));
     });
-    if (draft) transaction.set(secureExamItems.itemRef(ref, questionInstanceId), { ...itemData, draftResponse: { ...draft, ...(stamp || {}) }, updatedAt: now });
-    transaction.set(ref, next);
+    if (draft) transaction.set(secureExamItems.itemRef(ref, questionInstanceId), districtStamp(secureExamItems.itemRef(ref, questionInstanceId), { ...itemData, draftResponse: { ...draft, ...(stamp || {}) }, updatedAt: now }));
+    transaction.set(ref, districtStamp(ref, next, { stored: snapshot }));
     return { next, answeredChanged: hasWork !== undefined && hasWork !== (entry.hasWork === true) };
   });
   // The teacher's table reads "in progress, 12 of 25" — kept current only
   // when the answered count actually moved, not on every keystroke.
   if (outcome.answeredChanged && secureExam.isCourseTestSession(outcome.next)) await syncTestCycleSessionState(db, outcome.next);
   return { success: true, recorded: outcome.stale !== true, ...(outcome.stale ? { stale: true } : {}), navigation: secureExam.publicSession(outcome.next).navigation, answeredQuestions: secureExamNavigation.answeredCount(outcome.next) };
-});
+}));
 
 /*
  * RELEASE A PRACTICE TEST'S RESULTS THE MOMENT IT IS FINISHED.
@@ -874,13 +909,14 @@ async function autoReleaseSecureSession(db, session) {
   if (!session || session.releasePolicy !== "automatic" || secureExam.isCourseTestSession(session)) return session;
   if (!secureExam.TERMINAL_STATES.has(session.status) || session.feedbackReleased === true) return session;
   const ref = db.collection("examSessions").doc(String(session.examSessionId));
+  const districtStamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) return session;
     const fresh = snapshot.data() || {};
     if (fresh.feedbackReleased === true || !secureExam.TERMINAL_STATES.has(fresh.status)) return fresh;
     return releaseSessionFeedbackInTransaction(transaction, db, {
-      ref, session: fresh, examSessionId: fresh.examSessionId, teacherUid: "system:automaticRelease", now: Date.now(),
+      ref, session: fresh, examSessionId: fresh.examSessionId, teacherUid: "system:automaticRelease", now: Date.now(), districtStamp,
     });
   });
 }
@@ -893,7 +929,7 @@ async function autoReleaseSecureSession(db, session) {
  * can finish its test. The item is graded now, its result held, and it can no
  * longer be edited. Correctness stays server-only.
  */
-exports.submitSecureExamResponse = onCall(async (request) => {
+exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamResponse", async (request) => {
   // Started now, awaited just before the grading transaction: its cold import
   // overlaps the reads before it and never holds the session (secureExamItems.loadMissEvidence; it never rejects).
   const missEvidenceReady = secureExamItems.loadMissEvidence();
@@ -906,6 +942,7 @@ exports.submitSecureExamResponse = onCall(async (request) => {
   const sessionRef = db.collection("examSessions").doc(examSessionId);
   const markerRef = db.collection("examSubmissions").doc(mathPath.opaqueId("examsub", examSessionId, submissionId));
   await missEvidenceReady;
+  const districtStamp = await districtStampFor(request.auth);
   const result = await db.runTransaction(async (transaction) => {
     const [sessionSnapshot, marker] = await Promise.all([transaction.get(sessionRef), transaction.get(markerRef)]);
     // The idempotency marker answers a retry from the SAME student. Anyone else
@@ -958,9 +995,9 @@ exports.submitSecureExamResponse = onCall(async (request) => {
       updatedAt: now,
     };
     const publicResult = { success: true, submissionId, recorded: true, correctnessReleased: false, needsNextQuestion: !finished, session: secureExam.publicSession(next) };
-    upgrade.writes.forEach((write) => transaction.set(write.ref, write.data));
-    transaction.set(sessionRef, next);
-    transaction.set(markerRef, { examSessionId, studentId, submittedSlotId: entry.slotId || null, submissionId, createdAt: now, result: publicResult });
+    upgrade.writes.forEach((write) => transaction.set(write.ref, districtStamp(write.ref, write.data)));
+    transaction.set(sessionRef, districtStamp(sessionRef, next, { stored: sessionSnapshot }));
+    transaction.set(markerRef, districtStamp(markerRef, { examSessionId, studentId, submittedSlotId: entry.slotId || null, submissionId, createdAt: now, result: publicResult }, { stored: marker }));
     return publicResult;
   });
   // A finished course Test moves the student's card from "Test" to "submitted"
@@ -973,14 +1010,14 @@ exports.submitSecureExamResponse = onCall(async (request) => {
   }
   if (afterSnapshot.exists && result?.needsNextQuestion === false) await autoReleaseSecureSession(db, afterSnapshot.data());
   return result;
-});
+}));
 
 /*
  * Student-observed browser integrity events are idempotent and can only lock.
  * The response says how many events the session has and where the lock is, so
  * the screen can warn BEFORE the event that pauses the test.
  */
-exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
+exports.recordSecureExamIntegrityEvent = onCall(withCallerDistrict("recordSecureExamIntegrityEvent", async (request) => {
   const { studentId } = requireStudent(request);
   const examSessionId = secureExamSessionId(request);
   const eventId = String(request.data?.eventId || "").trim();
@@ -992,6 +1029,7 @@ exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
   const sessionRef = db.collection("examSessions").doc(examSessionId);
   const eventRef = db.collection("examIntegrityEvents").doc(mathPath.opaqueId("integrity", examSessionId, eventId));
   const threshold = secureExam.INTEGRITY_LOCK_THRESHOLD;
+  const districtStamp = await districtStampFor(request.auth);
   return db.runTransaction(async (transaction) => {
     const [sessionSnapshot, existingEvent] = await Promise.all([transaction.get(sessionRef), transaction.get(eventRef)]);
     const session = assertStudentExamSession(sessionSnapshot, studentId);
@@ -1000,8 +1038,8 @@ exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
     const count = Number(session.violationCount || 0) + 1;
     const status = count >= threshold && session.status === "in_progress" ? "locked_integrity" : session.status;
     const now = Date.now();
-    transaction.set(eventRef, { eventId, examSessionId, studentId, type, details, receivedAt: now });
-    transaction.set(sessionRef, { ...session, violationCount: count, status, lockReason: status === "locked_integrity" ? "Integrity event threshold reached; proctor review required." : session.lockReason || null, lockedAt: status === "locked_integrity" ? now : session.lockedAt || null, updatedAt: now });
+    transaction.set(eventRef, districtStamp(eventRef, { eventId, examSessionId, studentId, type, details, receivedAt: now }, { stored: existingEvent }));
+    transaction.set(sessionRef, districtStamp(sessionRef, { ...session, violationCount: count, status, lockReason: status === "locked_integrity" ? "Integrity event threshold reached; proctor review required." : session.lockReason || null, lockedAt: status === "locked_integrity" ? now : session.lockedAt || null, updatedAt: now }, { stored: sessionSnapshot }));
     return {
       success: true,
       status,
@@ -1011,7 +1049,7 @@ exports.recordSecureExamIntegrityEvent = onCall(async (request) => {
       warning: status === "in_progress" && count === threshold - 1,
     };
   });
-});
+}));
 
 /*
  * FINALIZE A SESSION INSIDE THE CALLER'S TRANSACTION: grade every open item.
@@ -1031,7 +1069,7 @@ async function finalizeSecureSessionInTransaction(transaction, ref, session, { s
 }
 
 /** Student submit / verified timer autosubmit. */
-exports.finalizeSecureExam = onCall(async (request) => {
+exports.finalizeSecureExam = onCall(withCallerDistrict("finalizeSecureExam", async (request) => {
   // Started now, awaited just before the grading transaction: its cold import
   // overlaps the reads before it and never holds the session (secureExamItems.loadMissEvidence; it never rejects).
   const missEvidenceReady = secureExamItems.loadMissEvidence();
@@ -1051,6 +1089,7 @@ exports.finalizeSecureExam = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "This secure session was replaced by your teacher. Reopen the assessment from Assignments.");
   }
   await missEvidenceReady;
+  const districtStamp = await districtStampFor(request.auth);
   const next = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const session = assertStudentExamSession(snapshot, studentId);
@@ -1080,13 +1119,13 @@ exports.finalizeSecureExam = onCall(async (request) => {
       status: reason === "timeExpired" ? "time_expired" : "submitted",
       now: Date.now(),
     });
-    transaction.set(ref, updated);
+    transaction.set(ref, districtStamp(ref, updated, { stored: snapshot }));
     return updated;
   });
   await syncTestCycleSessionState(db, next);
   const released = await autoReleaseSecureSession(db, next);
   return { success: true, session: secureExam.publicSession(released || next) };
-});
+}));
 
 /*
  * AN EXPIRED, ABANDONED TIMED TEST IS FINISHED BY THE SERVER.
@@ -1116,11 +1155,12 @@ exports.finalizeSecureExam = onCall(async (request) => {
 async function settleAutoFinalizedSecureSession(db, ref, session) {
   await syncTestCycleSessionState(db, session);
   await autoReleaseSecureSession(db, session);
+  const districtStamp = await districtStampFor();
   await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const current = snapshot.data() || {};
     if (!secureExam.TERMINAL_STATES.has(current.status)) return;
-    if (current.autoFinalizeAt !== null && current.autoFinalizeAt !== undefined) transaction.set(ref, { autoFinalizeAt: null }, { merge: true });
+    if (current.autoFinalizeAt !== null && current.autoFinalizeAt !== undefined) transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }, { stored: snapshot }), { merge: true });
   });
 }
 
@@ -1138,6 +1178,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
     && !secureExam.TERMINAL_STATES.has(before.status)
     && !(await courseTestSessionIsCurrent(db, before));
   await missEvidenceReady;
+  const districtStamp = await districtStampFor();
   const result = await db.runTransaction(async (transaction) => {
     const fresh = await transaction.get(ref);
     if (!fresh.exists) return { outcome: "missing" };
@@ -1150,7 +1191,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
       // Finished some other way: nothing of the student's is touched. A hint
       // left by a path that did not clear it (a previous build) is dropped.
       if (session.autoFinalizeAt !== null && session.autoFinalizeAt !== undefined) {
-        transaction.set(ref, { autoFinalizeAt: null }, { merge: true });
+        transaction.set(ref, districtStamp(ref, { autoFinalizeAt: null }, { stored: fresh }), { merge: true });
       }
       return { outcome: "alreadyFinished" };
     }
@@ -1159,12 +1200,12 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
       const finalized = await finalizeSecureSessionInTransaction(transaction, ref, session, { status: "time_expired", now });
       // The hint stays (cleared once the follow-ups below have run).
       const updated = { ...finalized, autoFinalizedAt: now, autoFinalizeAt: now };
-      transaction.set(ref, updated);
+      transaction.set(ref, districtStamp(ref, updated, { stored: fresh }));
       return { outcome: "finalized", session: updated };
     }
     const hint = replaced ? null : secureExam.autoFinalizeAtFor(session, now);
     if (session.autoFinalizeAt === hint) return { outcome: "notDue" };
-    transaction.set(ref, { autoFinalizeAt: hint }, { merge: true });
+    transaction.set(ref, districtStamp(ref, { autoFinalizeAt: hint }, { stored: fresh }), { merge: true });
     return { outcome: hint === null ? "leftForTeacher" : "rehinted" };
   });
   if (result.session) await settleAutoFinalizedSecureSession(db, ref, result.session);
@@ -1172,6 +1213,7 @@ async function autoFinalizeSecureSession(db, ref, { now = Date.now(), legacyOnly
 }
 
 async function autoFinalizeSecureSessionSafely(db, ref, options, outcomes) {
+  const districtStamp = await districtStampFor();
   try {
     const outcome = await autoFinalizeSecureSession(db, ref, options);
     outcomes[outcome] = (outcomes[outcome] || 0) + 1;
@@ -1186,7 +1228,7 @@ async function autoFinalizeSecureSessionSafely(db, ref, options, outcomes) {
       const snapshot = await transaction.get(ref);
       const current = snapshot.data() || {};
       if (!snapshot.exists || !(Number(current.autoFinalizeAt) > 0 || current.autoFinalizeAt === undefined)) return;
-      transaction.set(ref, { autoFinalizeAt: retryAt }, { merge: true });
+      transaction.set(ref, districtStamp(ref, { autoFinalizeAt: retryAt }, { stored: snapshot }), { merge: true });
     }).catch((backoffError) => logger.error("Could not defer an abandoned secure exam", { examSessionId: ref.id, message: backoffError?.message || String(backoffError) }));
     return "failed";
   }
@@ -1209,6 +1251,7 @@ async function finalizeAbandonedSecureExamBatch(db, now = Date.now()) {
   const sweepSnapshot = await sweepRef.get();
   const state = secureExamAutoFinalize.sweepStateOf(sweepSnapshot.exists ? sweepSnapshot.data() : null, now);
   let legacy = 0;
+  const districtStamp = await districtStampFor();
   if (state) {
     let page = db.collection("examSessions")
       .where("status", "in", secureExamAutoFinalize.SWEEP_STATES)
@@ -1227,7 +1270,7 @@ async function finalizeAbandonedSecureExamBatch(db, now = Date.now()) {
     });
     const stored = sweepSnapshot.exists ? secureExamAutoFinalize.sweepStateOf(sweepSnapshot.data(), now) : null;
     if (!stored || !secureExamAutoFinalize.sameSweepState(stored, next)) {
-      await sweepRef.set({ ...next, updatedAt: now }, { merge: true });
+      await sweepRef.set(districtStamp(sweepRef, { ...next, updatedAt: now }, { stored: sweepSnapshot }), { merge: true });
     }
   }
   if (due.size || legacy) logger.info("Abandoned secure exam batch complete", { examined: due.size, legacy, ...outcomes });
@@ -1240,12 +1283,12 @@ exports.finalizeAbandonedSecureExams = onSchedule({
   // Server infrastructure, private like the other schedulers: the global
   // public invoker exists for client callables only.
   invoker: "private",
-}, async () => {
+}, withEachDistrict("finalizeAbandonedSecureExams", undefined, async () => {
   await finalizeAbandonedSecureExamBatch(getFirestore(), Date.now());
-});
+}));
 
 /** Teacher-only live monitor summaries. No answer payloads are returned. */
-exports.listProctorExamSessions = onCall(async (request) => {
+exports.listProctorExamSessions = onCall(withCallerDistrict("listProctorExamSessions", async (request) => {
   const teacherUid = await requireTeacher(request);
   const examType = String(request.data?.examType || "").trim();
   const db = getFirestore();
@@ -1313,7 +1356,7 @@ exports.listProctorExamSessions = onCall(async (request) => {
         return teachesStudent(session) ? row : withoutExtendedTime(row);
       }),
   };
-});
+}));
 
 function releasedExamEvidence(session, response) {
   const alignmentKeys = (response.alignmentKeys || []).map(mathPath.canonicalAlignmentKey).filter(Boolean);
@@ -1341,7 +1384,7 @@ function releasedExamEvidence(session, response) {
  * evidence feeds mastery. Releasing twice keeps the first release time and adds
  * no second set of evidence events.
  */
-function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, examSessionId, teacherUid, now }) {
+function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, examSessionId, teacherUid, now, districtStamp }) {
   if (!secureExam.TERMINAL_STATES.has(session.status)) throw new HttpsError("failed-precondition", "Submit the exam before releasing feedback.");
   if (!session.feedbackReleased) {
     Object.values(session.responses || {}).forEach((response) => {
@@ -1350,7 +1393,7 @@ function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, ex
       if (response?.unanswered === true) return;
       const eventKey = mathPath.opaqueId("evexam", examSessionId, response.questionInstanceId);
       const eventRef = db.collection("grades").doc(session.studentId).collection("evidenceEvents").doc(eventKey);
-      transaction.set(eventRef, { ...releasedExamEvidence(session, response), eventKey });
+      transaction.set(eventRef, districtStamp(eventRef, { ...releasedExamEvidence(session, response), eventKey }));
     });
   }
   const updated = {
@@ -1360,12 +1403,12 @@ function releaseSessionFeedbackInTransaction(transaction, db, { ref, session, ex
     feedbackReleasedBy: session.feedbackReleased ? (session.feedbackReleasedBy || teacherUid) : teacherUid,
     updatedAt: now,
   };
-  transaction.set(ref, updated);
+  transaction.set(ref, districtStamp(ref, updated, { stored: session }));
   return updated;
 }
 
 /** Authenticated proctor controls replace the insecure client-side PIN draft. */
-exports.proctorExamAction = onCall(async (request) => {
+exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async (request) => {
   // A force-submit grades inside its transaction: the diagnosis it may record
   // starts loading now and is awaited just before (secureExamItems.loadMissEvidence;
   // it never rejects). No other action grades, so no other action loads it.
@@ -1396,12 +1439,13 @@ exports.proctorExamAction = onCall(async (request) => {
     );
   }
   if (missEvidenceReady) await missEvidenceReady;
+  const districtStamp = await districtStampFor(request.auth);
   const next = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) throw new HttpsError("not-found", "Exam session not found.");
     const session = snapshot.data();
     const now = Date.now();
-    if (action === "releaseFeedback") return releaseSessionFeedbackInTransaction(transaction, db, { ref, session, examSessionId, teacherUid, now });
+    if (action === "releaseFeedback") return releaseSessionFeedbackInTransaction(transaction, db, { ref, session, examSessionId, teacherUid, now, districtStamp });
     if (secureExam.TERMINAL_STATES.has(session.status)) throw new HttpsError("failed-precondition", "This submitted exam cannot be changed except to release feedback.");
     /*
      * UNLOCK RESUMES A LOCKED EXAM. IT IS NOT A START BUTTON.
@@ -1435,7 +1479,7 @@ exports.proctorExamAction = onCall(async (request) => {
     if (action !== "forceSubmit") updated = { ...updated, autoFinalizeAt: secureExam.autoFinalizeAtFor(updated, now) };
     // Every open draft is graded exactly as a student's own submit grades it.
     if (action === "forceSubmit") updated = { ...(await finalizeSecureSessionInTransaction(transaction, ref, updated, { status: "force_submitted", now })), lastProctorActionBy: teacherUid };
-    transaction.set(ref, updated);
+    transaction.set(ref, districtStamp(ref, updated, { stored: snapshot }));
     return updated;
   });
   // A course Test releases exactly like a simulation and then, additionally,
@@ -1447,7 +1491,7 @@ exports.proctorExamAction = onCall(async (request) => {
   const settled = action === "forceSubmit" ? (await autoReleaseSecureSession(db, next)) || next : next;
   const row = secureExam.publicSession(settled, { teacher: true });
   return { success: true, session: scope.teachesStudent ? row : withoutExtendedTime(row) };
-});
+}));
 const TEST_CYCLE_MAX_BATCH_STUDENTS = 200;
 
 function testCycleRecordKey(assignmentId, studentId) {
@@ -1456,7 +1500,7 @@ function testCycleRecordKey(assignmentId, studentId) {
 
 /** The bell schedule the platform already stores. Read, never re-entered. */
 async function readBellSchedule(db) {
-  const snapshot = await db.collection("settings").doc("classSchedule").get();
+  const snapshot = await getSharedSetting(db, "classSchedule");
   return snapshot.exists ? snapshot.data() || null : null;
 }
 
@@ -1571,12 +1615,14 @@ async function privateOverridesFor(db, assignmentId, studentIds) {
  * already there, and any other failure is logged — the next start records it.
  */
 async function recordClassTestSitting(db, shared, { assignmentId, schedule, now = Date.now() }) {
+  const districtStamp = await districtStampFor();
   try {
     const sitting = shared.schedule.classSittingToRecord({
       assignmentId, classId: schedule?.classId, classWindows: schedule?.test?.windows, now,
     });
     if (!sitting) return null;
-    await db.collection(shared.schedule.TEST_CYCLE_CLASS_SITTINGS).doc(sitting.id).create(sitting.data);
+    const sittingRef = db.collection(shared.schedule.TEST_CYCLE_CLASS_SITTINGS).doc(sitting.id);
+    await sittingRef.create(districtStamp(sittingRef, sitting.data));
     return sitting.id;
   } catch (error) {
     if (error?.code === 6 || /already exists/i.test(String(error?.message || ""))) return null;
@@ -1662,7 +1708,7 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
  * recomputes the grade from the record before showing it, so a stale projection
  * can move a Classroom grade late but can never invent a different number.
  */
-function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, policy, stage = null }) {
+function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, policy, stage = null, districtStamp }) {
   const normalized = shared.record.normalizeTestCycleRecord(record);
   const gradeState = shared.record.recordGradeState(normalized, policy);
   const resolvedStage = stage || shared.stages.resolveTestCycleStage({ policy, record: normalized })?.stage || null;
@@ -1672,7 +1718,7 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, 
     stage: resolvedStage,
     updatedAt: Date.now(),
   };
-  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document);
+  transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document));
   if (gradeSnapshot?.exists) {
     const previous = gradeSnapshot.data()?.testCycleGrades?.[normalized.assignmentId] || null;
     const projection = testCycleGradeProjection(document, gradeState, resolvedStage, previous);
@@ -1721,6 +1767,7 @@ function testCycleProjectionUnchanged(next, previous) {
 async function mutateTestCycleRecord(db, { assignmentId, studentId, shared, policy, mutate }) {
   const recordRef = db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(assignmentId, studentId));
   const gradeRef = db.collection("grades").doc(String(studentId || ""));
+  const districtStamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [recordSnapshot, gradeSnapshot] = await Promise.all([transaction.get(recordRef), transaction.get(gradeRef)]);
     const current = shared.record.normalizeTestCycleRecord(
@@ -1729,6 +1776,7 @@ async function mutateTestCycleRecord(db, { assignmentId, studentId, shared, poli
     const outcome = await mutate(current, { transaction, exists: recordSnapshot.exists, gradeSnapshot });
     if (!outcome?.record) return { changed: false, record: current, value: outcome?.value ?? null };
     const written = writeTestCycleRecord(transaction, db, {
+      districtStamp,
       record: { ...outcome.record, assignmentId, studentId },
       gradeSnapshot,
       shared,
@@ -2053,6 +2101,7 @@ async function openTestSessionForStudent(db, {
   if (shared.issuance.planRequiresLiveGeneration(plan)) {
     throw new HttpsError("failed-precondition", `The secure Test plan for ${studentId} could not be completed from approved families.`);
   }
+  const districtStamp = await districtStampFor();
   const outcome = await mutateTestCycleRecord(db, {
     assignmentId,
     studentId,
@@ -2089,7 +2138,7 @@ async function openTestSessionForStudent(db, {
         teacherUid,
         title: assignment?.title,
       });
-      transaction.set(ref, session);
+      transaction.set(ref, districtStamp(ref, session));
       return {
         value: { reused: false, examSessionId: session.examSessionId },
         record: {
@@ -2149,6 +2198,7 @@ async function ensureMissedTestRetestSession(db, {
 
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
   const studentSnapshot = await db.collection("grades").doc(studentId).get();
+  const districtStamp = await districtStampFor();
   const outcome = await mutateTestCycleRecord(db, {
     assignmentId,
     studentId,
@@ -2182,8 +2232,8 @@ async function ensureMissedTestRetestSession(db, {
         teacherUid,
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
-      transaction.set(ref, { ...session, courseTest: { ...session.courseTest, withoutOriginal: true } });
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
+      transaction.set(ref, districtStamp(ref, { ...session, courseTest: { ...session.courseTest, withoutOriginal: true } }));
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
@@ -2201,7 +2251,7 @@ async function ensureMissedTestRetestSession(db, {
         },
         plan,
         createdAt: Date.now(),
-      });
+      }));
       return {
         value: { examSessionId: session.examSessionId },
         record: {
@@ -2241,7 +2291,7 @@ async function ensureMissedTestRetestIfDue(db, {
 }
 
 /** Teacher action: open secure Test sessions for a whole class at once. */
-exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (request) => {
+exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("assignTestCycleSessions", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -2381,7 +2431,7 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
     students: created,
     preflight: { errors: preflight.errors, warnings: preflight.warnings, checks: preflight.checks },
   };
-});
+}));
 
 /**
  * Teacher preflight, callable on its own so authoring can block publication.
@@ -2390,14 +2440,14 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
  * standards and coverage, which is exactly what a secure Test keeps out of
  * students' hands and is not another teacher's business either.
  */
-exports.preflightTestCycleAssignment = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.preflightTestCycleAssignment = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("preflightTestCycleAssignment", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
   const { assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
   const { result } = await runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved });
   return { success: true, preflight: result };
-});
+}));
 
 /*
  * A TEST CYCLE CANDIDATE BUILT IN THE BROWSER, CHECKED BEFORE ANYTHING IS READ FOR IT.
@@ -2449,7 +2499,7 @@ async function assertTestCycleCandidateAllowed(request, db, candidate, shared) {
 }
 
 /** Authoritative pre-save gate used only for Test Cycle candidates. */
-exports.preflightTestCycleCandidate = onCall(async (request) => {
+exports.preflightTestCycleCandidate = onCall(withCallerDistrict("preflightTestCycleCandidate", async (request) => {
   await requireTeacher(request);
   const assignment = request.data?.assignment;
   if (!assignment || typeof assignment !== "object" || Array.isArray(assignment)) {
@@ -2472,7 +2522,7 @@ exports.preflightTestCycleCandidate = onCall(async (request) => {
     secureReferenceResolved: resolution.secureReferenceResolved,
   });
   return { success: true, testCycle: true, preflight: result };
-});
+}));
 
 /**
  * What the student is told about timing and tools before they start.
@@ -2505,7 +2555,7 @@ function testCycleDeliveryFacts(blueprint, { timeMultiplier = 1 } = {}) {
  * actually in the Corrections stage, so a student who has submitted a test and
  * is waiting for release cannot infer their result from the payload.
  */
-exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getStudentTestCycle", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   // A READ-ONLY LOOK, for Tests & Exams listing a Test whose session is not
@@ -2672,7 +2722,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) 
     // and it does not change what unlocks it (reviewProgress does that).
     reviewBySkill: await testCycleLib.reviewProgressBySkill(assignment, tracker, { targets: blueprint?.targets }),
   };
-});
+}));
 
 /*
  * The blueprint's skills for the student card. The rules live in
@@ -2796,7 +2846,7 @@ async function assertFollowUpWindowOpen(db, shared, { assignment, policy, record
  * parallel family is preferred, so a correction cannot become "here is the
  * question you got wrong, with the answer".
  */
-exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
+exports.issueTestCycleCorrectionQuestion = onCall(withCallerDistrict("issueTestCycleCorrectionQuestion", async (request) => {
   const { studentId } = requireStudent(request);
   const correctionId = String(request.data?.correctionId || "").trim();
   if (!correctionId) throw new HttpsError("invalid-argument", "A correctionId is required.");
@@ -2892,18 +2942,19 @@ exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
     break;
   }
   if (!issued) throw new HttpsError("failed-precondition", "No parallel practice item could be generated for this correction.");
+  const districtStamp = await districtStampFor(request.auth);
 
   // Two tabs asking at once converge on ONE open question per correction.
   const active = await db.runTransaction(async (transaction) => {
     const fresh = (await transaction.get(planRef)).data() || {};
     const existing = fresh.activeQuestions?.[correctionId];
     if (existing) return existing;
-    transaction.set(planRef, {
+    transaction.set(planRef, districtStamp(planRef, {
       ...fresh,
       activeQuestions: { ...(fresh.activeQuestions || {}), [correctionId]: issued },
       issuedCounts: { ...(fresh.issuedCounts || {}), [correctionId]: Number(fresh.issuedCounts?.[correctionId] || 0) + 1 },
       updatedAt: Date.now(),
-    });
+    }, { stored: fresh }));
     return issued;
   });
 
@@ -2916,7 +2967,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
     secure: false,
     passingScore: policy.passingScore,
   };
-});
+}));
 
 /**
  * Grade one correction response and, when the plan finishes, open the Retest.
@@ -2932,7 +2983,7 @@ exports.issueTestCycleCorrectionQuestion = onCall(async (request) => {
  * A wrong answer now keeps the question open until it is answered correctly or
  * its attempts are used, and only then is a fresh parallel item issued.
  */
-exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
+exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTestCycleCorrectionResponse", async (request) => {
   const { studentId } = requireStudent(request);
   const correctionId = String(request.data?.correctionId || "").trim();
   const questionInstanceId = String(request.data?.questionInstanceId || "").trim();
@@ -2964,6 +3015,7 @@ exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
   // The student's reflection on this skill rides along (TC11), loaded here and
   // never inside the transaction. It is kept only if it passes the normalizer.
   const { withCorrectionReflection } = await import("./shared/testCycleReflection.mjs");
+  const districtStamp = await districtStampFor(request.auth);
 
   const applied = await db.runTransaction(async (transaction) => {
     const [planSnapshot, recordSnapshot] = await Promise.all([transaction.get(planRef), transaction.get(recordRef)]);
@@ -2987,9 +3039,9 @@ exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
     // beside the plan, server-only, for the teacher's view. Not part of the plan
     // the algorithm builds, and it moves no grade.
     const reflections = withCorrectionReflection(stored.reflections, correctionId, request.data?.reflection, now);
-    transaction.set(planRef, {
+    transaction.set(planRef, districtStamp(planRef, {
       ...stored, plan: nextPlan, activeQuestions, ...(Object.keys(reflections).length ? { reflections } : {}), updatedAt: now,
-    });
+    }, { stored: planSnapshot }));
     return {
       nextPlan,
       questionClosed,
@@ -3086,7 +3138,7 @@ exports.submitTestCycleCorrectionResponse = onCall(async (request) => {
     progress,
     retestOpened: Boolean(retest),
   };
-});
+}));
 
 /**
  * Build and open this student's secure Retest.
@@ -3153,6 +3205,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
   if (shared.issuance.planRequiresLiveGeneration(plan)) return null;
 
   const studentSnapshot = await db.collection("grades").doc(studentId).get();
+  const districtStamp = await districtStampFor();
   const outcome = await mutateTestCycleRecord(db, {
     assignmentId,
     studentId,
@@ -3178,8 +3231,8 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
         teacherUid,
         title: `${assignment?.title || blueprint.title} — Retest`,
       });
-      transaction.set(ref, session);
-      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
+      transaction.set(ref, districtStamp(ref, session));
+      transaction.set(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), districtStamp(db.collection(TEST_CYCLE_RETEST_PLANS).doc(current.recordId), {
         recordId: current.recordId,
         assignmentId,
         studentId,
@@ -3187,7 +3240,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
         audit: generated.audit,
         plan,
         createdAt: Date.now(),
-      });
+      }));
       return {
         value: { examSessionId: session.examSessionId, audit: generated.audit },
         record: {
@@ -3209,7 +3262,7 @@ async function ensureRetestSession(db, { assignmentId, assignment, policy, bluep
 }
 
 /** Teacher overrides. Each one is an explicit decision, recorded as such. */
-exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("teacherTestCycleAction", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -3240,6 +3293,7 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
     mutate: async (record, { transaction }) => {
       const controls = shared.policy.applyTeacherControlAction(record.teacherControls, action);
       let next = { ...record, teacherControls: controls };
+      const districtStamp = await districtStampFor();
 
       if (action === "resetSecureSession") {
         const stage = resetStage;
@@ -3270,7 +3324,7 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
           // because `attempt` is part of the plan seed.
           transaction.set(
             db.collection("examSessions").doc(current.examSessionId),
-            { status: "force_submitted", resetByTeacher: teacherUid, resetAt: Date.now(), updatedAt: Date.now(), autoFinalizeAt: null },
+            districtStamp("examSessions", { status: "force_submitted", resetByTeacher: teacherUid, resetAt: Date.now(), updatedAt: Date.now(), autoFinalizeAt: null }),
             { merge: true },
           );
         }
@@ -3285,7 +3339,7 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
             assignmentId, assignment, studentId, studentData: gradeData,
             blueprint, plan, cycleStage: shared.issuance.CYCLE_STAGE.TEST, teacherUid, title: assignment?.title,
           });
-          transaction.set(ref, session);
+          transaction.set(ref, districtStamp(ref, session));
           next = {
             ...next,
             test: {
@@ -3352,7 +3406,7 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
     stage: persisted.stage,
     retestOpened: Boolean(retest),
   };
-});
+}));
 
 /*
  * ONE ROW PER STUDENT, AND A STUDENT WHO HAS NOT STARTED IS STILL A ROW.
@@ -3638,7 +3692,7 @@ function schoolTodayKey(shared, now) {
 }
 
 /** Teacher gradebook: the canonical record for every student on this cycle. */
-exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, async (request) => {
+exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCallerDistrict("listTeacherTestCycleRecords", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -3848,7 +3902,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, async (re
       }];
     }))),
   };
-});
+}));
 
 /*
  * ONE ROW'S FEWER-QUESTIONS FACTS (TC15), for the teacher of record only.
@@ -3963,7 +4017,7 @@ async function retestMistakesFor(db, { studentId, assignmentId, policy, blueprin
 }
 
 /** Teacher inspection of a generated correction or retest plan. */
-exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTeacherTestCyclePlans", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -4004,7 +4058,7 @@ exports.getTeacherTestCyclePlans = onCall(TEST_CYCLE_ACTION_OPTIONS, async (requ
     // What the Retest showed, once it is turned in (TC02).
     retestMistakes: await retestMistakesFor(db, { studentId, assignmentId, policy, blueprint, record, retestPlan }),
   };
-});
+}));
 
 /**
  * The Test Cycle side of releasing secure feedback.
@@ -4132,7 +4186,8 @@ async function applyTestCycleFeedbackRelease(db, session) {
         && controls.requireCorrections
         && !controls.correctionsWaived
         && !controls.retestUnlocked;
-      transaction.set(planRef, {
+      const districtStamp = await districtStampFor();
+      transaction.set(planRef, districtStamp(planRef, {
         recordId: released.recordId,
         assignmentId: courseTest.assignmentId,
         studentId,
@@ -4141,7 +4196,7 @@ async function applyTestCycleFeedbackRelease(db, session) {
         issuedCounts: {},
         createdAt: Date.now(),
         updatedAt: Date.now(),
-      });
+      }, { stored: existingPlan }));
       return {
         value: { plan, correctionsGate },
         record: {
@@ -4210,6 +4265,7 @@ async function syncTestCycleSessionState(db, session) {
     : session.status === "in_progress" || secureExam.LOCKED_STATES.has(session.status)
       ? shared.record.SESSION_STATE.IN_PROGRESS
       : shared.record.SESSION_STATE.ASSIGNED;
+  const districtStamp = await districtStampFor();
 
   await mutateTestCycleRecord(db, {
     assignmentId: courseTest.assignmentId,
@@ -4272,7 +4328,7 @@ async function syncTestCycleSessionState(db, session) {
         const now = Date.now();
         transaction.set(
           db.collection("examSessions").doc(String(record.retest.examSessionId)),
-          { status: "force_submitted", supersededByOriginalTest: true, supersededAt: now, updatedAt: now, autoFinalizeAt: null },
+          districtStamp("examSessions", { status: "force_submitted", supersededByOriginalTest: true, supersededAt: now, updatedAt: now, autoFinalizeAt: null }),
           { merge: true },
         );
       }
@@ -4370,7 +4426,7 @@ async function buildCourseTestExamItem(db, { session, runtimeMode = "secureTest"
 // authority — not a client write any signed-in teacher could make.
 
 /** Release every submitted, current secure session of one stage in one action. */
-exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (request) => {
+exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("releaseTestCycleResults", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -4387,6 +4443,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
 
   const released = [];
   const skipped = [];
+  const districtStamp = await districtStampFor(request.auth);
   for (const record of candidates) {
     const examSessionId = record[stage].examSessionId;
     const ref = db.collection("examSessions").doc(examSessionId);
@@ -4396,7 +4453,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
         const snapshot = await transaction.get(ref);
         if (!snapshot.exists) throw new HttpsError("not-found", "Exam session not found.");
         return releaseSessionFeedbackInTransaction(transaction, db, {
-          ref, session: snapshot.data(), examSessionId, teacherUid, now: Date.now(),
+          ref, session: snapshot.data(), examSessionId, teacherUid, now: Date.now(), districtStamp,
         });
       });
       // eslint-disable-next-line no-await-in-loop
@@ -4407,7 +4464,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
     }
   }
   return { success: true, assignmentId, stage, released: released.length, releasedStudentIds: released, skipped };
-});
+}));
 
 /*
  * THE TEACHER'S RETEST POLICY, CHANGED THROUGH ONE DOOR.
@@ -4418,7 +4475,7 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, async (reques
  * only, validated, normalized, refused once the change would contradict
  * results already released (see `testCyclePolicyLocks`), and audited.
  */
-exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCyclePolicy", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const ref = assignmentSnapshot.ref;
@@ -4510,7 +4567,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request
     changes,
     policy: shared.grade.describeTestCycleGradePolicy(normalized),
   };
-});
+}));
 
 /*
  * SEE THE SECURE TEST EXACTLY AS A STUDENT WILL — WITHOUT A STUDENT.
@@ -4575,7 +4632,10 @@ async function loadTestCycleCandidate(db, candidate, request) {
   return { assignmentId: `candidate-${digest}`, assignment: candidate, policy, blueprint, shared };
 }
 
-exports.previewTestCycleSecureItems = onCall(async (request) => {
+exports.previewTestCycleSecureItems = onCall(withCallerDistrict("previewTestCycleSecureItems", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   let teacherUid;
   let loaded;
@@ -4693,9 +4753,12 @@ exports.previewTestCycleSecureItems = onCall(async (request) => {
     // Stated, so a screen cannot imply otherwise.
     writes: "none",
   };
-});
+}));
 
-exports.gradeTestCyclePreviewItem = onCall(async (request) => {
+exports.gradeTestCyclePreviewItem = onCall(withCallerDistrict("gradeTestCyclePreviewItem", async (request) => {
+  // Signed in, and a teacher, before anything is read: a caller refused for who they are touches nothing
+  // (docs/plans/2026-12-11-touched-before-refusing.md). The owner check after the load still decides whose it is.
+  await requireTeacher(request);
   const db = getFirestore();
   const decoded = decodePreviewItem(request.data?.previewItemId);
   if (!(decoded?.a || decoded?.c === 1) || !decoded?.f || !decoded?.s) throw new HttpsError("invalid-argument", "That preview item is not valid.");
@@ -4740,7 +4803,7 @@ exports.gradeTestCyclePreviewItem = onCall(async (request) => {
     detail: grading.rejected ? grading.detail : null,
     writes: "none",
   };
-});
+}));
 
 /*
  * ATTACH (OR REPLACE) A TEST CYCLE'S CONTRACT — BEFORE ANY STUDENT HAS A TEST.
@@ -4760,7 +4823,7 @@ exports.gradeTestCyclePreviewItem = onCall(async (request) => {
  * students' "equivalent" Tests different tests. Policy-only changes after that
  * point go through `updateTestCyclePolicy`, which has its own locks.
  */
-exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("attachTestCycleContract", async (request) => {
   const db = getFirestore();
   const snapshot = await assignmentForTeacherCall(request, db);
   const ref = snapshot.ref;
@@ -4815,7 +4878,7 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
     updatedAt: new Date(now).toISOString(),
   });
   return { success: true, assignmentId: ref.id, attached: true, preflight: { warnings: result.warnings, checks: result.checks } };
-});
+}));
 
 
 // --- Secure Test Cycle: audience, class-time windows, class-wide operations --
@@ -4862,7 +4925,7 @@ const cleanIdList = (value, limit) => [...new Set((Array.isArray(value) ? value 
  * assigned class the teacher names (`sitsWithClassId`), or in a window opened
  * for them.
  */
-exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAudience", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5010,7 +5073,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
     },
     audienceClassIds: classIdsAfter,
   };
-});
+}));
 
 /*
  * WHEN THE TEST IS OPEN — SET, EXTENDED OR REOPENED BY THE TEACHER OF RECORD.
@@ -5037,7 +5100,7 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reque
  */
 const TEST_WINDOW_MAX_SPAN_MS = 21 * 24 * 60 * 60 * 1000;
 
-exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("updateTestCycleAvailability", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5306,7 +5369,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (r
     return next;
   });
   return { success: true, assignmentId, action, testAvailability: stored, notes };
-});
+}));
 
 /*
  * A TEACHER SETS A STUDENT'S RECORDED GRADE BY HAND — AND SAYS FROM WHAT.
@@ -5322,7 +5385,7 @@ exports.updateTestCycleAvailability = onCall(TEST_CYCLE_ACTION_OPTIONS, async (r
  * Google Classroom follows the recorded grade on the same grade item, and — as
  * for every Test Cycle grade — is never lowered automatically.
  */
-exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("adjustTestCycleGrade", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5392,7 +5455,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request)
     source,
     reason: state.reason,
   };
-});
+}));
 
 /*
  * FEWER TEST QUESTIONS FOR ONE STUDENT — THE TEACHER CHOOSES (TC15).
@@ -5413,7 +5476,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request)
  * plan it would have had, minus the excused questions — every other question
  * exactly as it was.
  */
-exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("setTestCycleReducedItems", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5542,7 +5605,7 @@ exports.setTestCycleReducedItems = onCall(TEST_CYCLE_ACTION_OPTIONS, async (requ
     testQuestions: choice.testQuestions,
     label: rules.describeReducedItemsChoice(choice),
   };
-});
+}));
 
 /*
  * ONE STUDENT'S STEP OF A CLASS-WIDE OPERATION.
@@ -5671,7 +5734,7 @@ const BULK_LEASE_MS = 60 * 1000;
  * The operation document is also the audit record: who asked, when, for which
  * action, and what happened for every student.
  */
-exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("runTestCycleBulkAction", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5697,6 +5760,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
   const targets = existing.exists
     ? null
     : await resolveTestCycleBulkTargets(db, shared, { assignment, assignmentId, scope: request.data?.scope });
+  const districtStamp = await districtStampFor(request.auth);
 
   // Create the operation, or take over an unfinished one, under a lease.
   const claim = await db.runTransaction(async (transaction) => {
@@ -5714,7 +5778,7 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
       // No students at all is a finished operation, not a running one.
       created.status = bulk.bulkStatus(created);
       created.completedAt = created.status === bulk.BULK_STATUS.RUNNING ? null : now;
-      transaction.set(operationRef, created);
+      transaction.set(operationRef, districtStamp(operationRef, created, { stored: snapshot }));
       return { operation: created, mine: created.status === bulk.BULK_STATUS.RUNNING };
     }
     const stored = snapshot.data() || {};
@@ -5770,10 +5834,10 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, async (reques
     await release();
   }
   return { success: true, busy: false, ...bulk.bulkOperationView(operation) };
-});
+}));
 
 /** A class-wide operation's progress and per-student account, for its teacher. */
-exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request) => {
+exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistrict("getTestCycleOperation", async (request) => {
   const db = getFirestore();
   const assignmentSnapshot = await assignmentForTeacherCall(request, db);
   await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -5788,4 +5852,4 @@ exports.getTestCycleOperation = onCall(TEST_CYCLE_ACTION_OPTIONS, async (request
     busy: Number(operation.lease?.until) > Date.now(),
     ...shared.bulk.bulkOperationView(operation),
   };
-});
+}));

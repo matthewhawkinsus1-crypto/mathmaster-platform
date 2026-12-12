@@ -50,13 +50,18 @@ test('a class\'s violations are recorded, changed and read only by its teacher o
 test('a tap is recorded once, for a student on that class\'s roster, at the server\'s time', () => {
   const source = body('recordDisciplineIncident');
   const roster = source.indexOf('if (!student.exists || student.data()?.classId !== authority.classId) {');
-  const write = source.indexOf('transaction.create(ref, record)');
+  // The one write of the tap: the record, created (through the district stamp, districtStamping.test.mjs).
+  const write = source.search(/transaction\.create\(ref, [^\n]*\brecord\b/);
+  assert.equal((source.match(/transaction\.(?:create|set)\(/g) || []).length, 1, 'the tap is written in one place');
   assert.ok(roster > 0 && write > roster, 'the roster is checked before the write');
   assert.match(source, /const nowMs = Date\.now\(\);/);
   assert.match(source, /occurredAtMs: nowMs,/);
   assert.doesNotMatch(source, /request\.data\?\.(occurredAt|dateKey|teacherOfRecord)/, 'the browser does not choose the time or the owner');
   assert.match(source, /const ref = db\.collection\("disciplineIncidents"\)\.doc\(`\$\{authority\.classId\}_\$\{tapId\}`\);/);
   assert.match(source, /if \(existing\.exists\) return existing\.data\(\);/, 'a retried call records the tap once');
+  // Whether the tap waits for a form is the district's (disciplineFormBatch.test.mjs: `pending` with a form, `none` without).
+  assert.match(source, /\bform: newIncidentFormState\(await districtDisciplineForm\(\)\),/);
+  assert.doesNotMatch(source, /state: "pending"/, 'the callable does not decide that there is a form');
 });
 
 test('nothing is ever deleted: an undo marks the tap, and waits while it is being sent', () => {
@@ -73,6 +78,11 @@ test('listing reads the caller\'s own classes, and settings are the caller\'s ow
   const list = body('listDisciplineIncidents');
   assert.match(list, /const teacher = authority \? authority\.teacherOfRecord : callerEmail\(request\);/);
   assert.match(list, /\.where\("teacherOfRecord", "==", teacher\)/);
+  // The screen is told whether the district has a form, and the last check of a form is read only when there is one.
+  assert.match(list, /const districtForm = await districtDisciplineForm\(\);\s*const hasDistrictForm = Boolean\(districtForm\);/);
+  // The form's status, read through the shared settings accessor (settings design, step 1): disciplineStatus/form.
+  assert.match(list, /const formStatus = hasDistrictForm \? \(await getSharedSetting\(db, "disciplineForm"\)\)\.data\(\) \|\| null : null;/);
+  assert.match(list, /return \{\s*incidents,\s*hasDistrictForm,\s*districtFormTitle: districtForm \? districtForm\.title : "",/);
   for (const name of ['getDisciplineSettings', 'saveDisciplineSettings']) {
     assert.match(body(name), /collection\("disciplineSettings"\)\.doc\(email\)/, name);
     assert.match(body(name), /const email = callerEmail\(request\);/, name);

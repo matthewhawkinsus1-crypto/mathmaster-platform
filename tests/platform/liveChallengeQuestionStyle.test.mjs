@@ -12,7 +12,7 @@ import {
   pathToolIdOf,
 } from '../../functions/shared/liveChallenge.mjs';
 import { getChallengeMode, normalizeModeConfig } from '../../functions/shared/liveChallengeModes.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const functionsIndex = functionsBackendSource();
@@ -77,13 +77,10 @@ test('every callable that draws questions honours the style', () => {
   // it.
   const draws = ['exports.createLiveChallenge', 'exports.createChallengeDryRun', 'exports.swapChallengeDryRunRound'];
   draws.forEach((name) => {
-    const start = functionsIndex.indexOf(name);
-    assert.ok(start > 0, `${name} must exist`);
-    // Bound by the next export, not a fixed window: createLiveChallenge loads a
-    // roster first and is far longer than the others, and a window that stopped
-    // short of the draw would pass by never reaching the code it checks.
-    const nextExport = functionsIndex.indexOf('\nexports.', start + name.length);
-    const block = functionsIndex.slice(start, nextExport > start ? nextExport : functionsIndex.length);
+    // The callable's whole declaration: not a fixed window (createLiveChallenge
+    // loads a roster first and is far longer than the others), and not up to
+    // the next export (which took in the helpers between).
+    const block = topLevelDeclaration(functionsIndex, name);
     if (name === 'exports.swapChallengeDryRunRound') {
       assert.match(block, /liveChallengeQuestionPlanner\(mode\)\.swap\(\{ db, dryRun,/, `${name} must draw with the stored dry run`);
       return;
@@ -97,7 +94,7 @@ test('every callable that draws questions honours the style', () => {
   });
 
   // The planner that draws from the bank applies it to every draw.
-  const planners = region(functionsIndex, 'const LIVE_CHALLENGE_QUESTION_PLANNERS', 'function liveChallengeQuestionPlanner(', 'question planners');
+  const planners = topLevelDeclaration(functionsIndex, 'LIVE_CHALLENGE_QUESTION_PLANNERS');
   assert.match(planners, /loadChallengeCandidates\(db, \{\s*courseId, standardCode, questionStyle: modeConfig\.questionStyle,[^}]*\}\)/);
   // Inside the swap's own argument object, not merely somewhere after it.
   assert.match(planners, /loadChallengeCandidates\(db, \{[^}]*questionStyle: dryRun\.questionStyle,[^}]*\}\)/);
@@ -127,7 +124,10 @@ test('the choice is remembered on the room and on the dry run', () => {
   assert.match(roomWrite, /solverRaceFocus,\n    solverRaceDifficulty,/);
   assert.equal(normalizeModeConfig(getChallengeMode('standard'), { solverRaceFocus: 'linearEquation' }).solverRaceFocus, null);
   assert.equal(normalizeModeConfig(getChallengeMode('solverRace'), { solverRaceFocus: 'linearEquation' }).solverRaceFocus, 'linearEquation');
-  const dryRunWrite = functionsIndex.slice(functionsIndex.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)'), functionsIndex.indexOf('const rounds = await Promise.all', functionsIndex.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)')));
+  // Inside the dry-run callable that writes it, from the write to the callable's end.
+  const createDryRun = topLevelDeclaration(functionsIndex, 'exports.createChallengeDryRun');
+  const dryRunWrite = createDryRun.slice(createDryRun.indexOf('const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS)'));
+  assert.ok(dryRunWrite.length < createDryRun.length, 'the dry-run write is in createChallengeDryRun');
   assert.match(dryRunWrite, /standardCode,\n    questionStyle,/);
   assert.match(dryRunWrite, /roundSeconds,\n    timingMode,\n    questionIds,/);
 });

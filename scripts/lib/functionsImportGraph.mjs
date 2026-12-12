@@ -112,6 +112,15 @@ export const COMPUTED_LOADERS = Object.freeze([
     relativeTo: 'repository',
     describe: 'the TEAMS sync target builder (TARGET_BUILDER_ENTRIES, vendored into functions/vendor at predeploy)',
   }),
+  Object.freeze({
+    file: 'functions/shared/districtConnectorCatalog.mjs',
+    within: 'loadVendorModule',
+    map: 'VENDOR_MODULES',
+    // import(VENDOR_MODULES[name]), each path relative to the catalog: a
+    // connector's own modules, loaded only by its load(), out of the
+    // browser's bundle (the catalog's comment says why).
+    describe: "a connector's own modules, loaded by its load() (VENDOR_MODULES)",
+  }),
 ]);
 
 /*

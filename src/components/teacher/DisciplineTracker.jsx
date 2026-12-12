@@ -113,6 +113,11 @@ export default function DisciplineTracker({
   const [dateKey, setDateKey] = useState(today);
   const [incidents, setIncidents] = useState([]);
   const [formStatus, setFormStatus] = useState(null);
+  // Whether the district has a form of its own that violations are also sent to
+  // (its profile's; the server says). Without one the tracker records and
+  // messages, and nothing on this screen speaks of a form.
+  const [hasForm, setHasForm] = useState(true);
+  const [formTitle, setFormTitle] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState(null);
@@ -134,6 +139,8 @@ export default function DisciplineTracker({
       // A tap still saving is kept: a refresh must not drop it mid-save.
       setIncidents((current) => [...listed, ...current.filter((entry) => entry.saving && !listedIds.has(entry.id))]);
       setFormStatus(result.formStatus || null);
+      setHasForm(result.hasDistrictForm !== false);
+      setFormTitle(result.hasDistrictForm === false ? '' : (result.districtFormTitle || 'district'));
       setFamilyMessages(result.familyMessages || []);
       setMessaging(result.familyMessaging || { mode: 'off', testDistrictIds: [] });
       setLoaded(true);
@@ -191,7 +198,7 @@ export default function DisciplineTracker({
     const tapId = newTapId();
     const placeholder = {
       id: `tap-${tapId}`, saving: true, classId, studentId: student.id, type, detail: '',
-      occurredAtMs: Date.now(), dateKey: today, form: { state: 'pending' },
+      occurredAtMs: Date.now(), dateKey: today, form: { state: hasForm ? 'pending' : 'none' },
     };
     setIncidents((current) => [...current, placeholder]);
     try {
@@ -336,9 +343,10 @@ export default function DisciplineTracker({
         asOfDateKey: dateKey,
         teacherName: signature,
         principalName: settings.principalName,
+        formTitle,
       }),
     };
-  }, [incidents, dateKey, studentsById, myClasses, contacts, signature, settings.principalName]);
+  }, [incidents, dateKey, studentsById, myClasses, contacts, signature, settings.principalName, formTitle]);
 
   // Other days (and classes) in the window where a send or a family message
   // waits on the teacher: where the Action Center's rows lead.
@@ -381,8 +389,10 @@ export default function DisciplineTracker({
     <div>
       <h2 id="discipline-heading" style={{ margin: 0 }}>Discipline Tracker</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
-        Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
-        Campus Violation Tracker form after the class period ends.
+        {hasForm
+          ? <>Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
+        Campus Violation Tracker form after the class period ends.</>
+          : <>Tap a violation as it happens. MathMaster saves the time.</>}
       </p>
     </div>
 
@@ -405,11 +415,11 @@ export default function DisciplineTracker({
       <div className="tw-row tw-small" data-discipline-summary>
         <strong>{disciplineLongDay(dateKey)}</strong>
         <span className="tw-muted">
-          {summary.total} violation{summary.total === 1 ? '' : 's'} · {summary.sent} sent to the form · {summary.waiting} waiting
+          {summary.total} violation{summary.total === 1 ? '' : 's'}{hasForm && <> · {summary.sent} sent to the form · {summary.waiting} waiting</>}
           {summary.needsYou > 0 && <> · <strong style={{ color: 'var(--mm-warning-text)' }}>{summary.needsYou} need you</strong></>}
         </span>
         <span className="tw-spacer" />
-        <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !summary.waiting} onClick={sendNow}>{busy ? 'Sending…' : 'Send now'}</button>
+        {hasForm && <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !summary.waiting} onClick={sendNow}>{busy ? 'Sending…' : 'Send now'}</button>}
       </div>
       {otherDays.length > 0 && (
         <div className="tw-row tw-small" data-discipline-other-days>
@@ -475,7 +485,7 @@ export default function DisciplineTracker({
                           {details.map((detail) => <option key={detail.id} value={detail.id}>{detail.label}</option>)}
                         </select>
                       )}
-                      <span className="tw-pill" data-tone={state.tone}>{state.label}</span>
+                      {state && <span className="tw-pill" data-tone={state.tone}>{state.label}</span>}
                       {['unknown', 'failed'].includes(incident.form?.state) && <>
                         <button type="button" className="tw-link" onClick={() => resolve(incident, 'resubmit')}>Send again</button>
                         <button type="button" className="tw-link" onClick={() => resolve(incident, 'markSubmitted')}>It was recorded</button>

@@ -32,12 +32,14 @@ import {
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
-import { isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
 import useWaitingRead from './useWaitingRead.js';
 import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
+
+const NO_CLASS_IDS = Object.freeze([]);
 
 const clock = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const greeting = (now) => {
@@ -100,7 +102,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     () => classIdsForTeacher(classes.filter((entry) => entry?.status !== 'archived' && !isTestClass(entry)), teacherEmail),
     [classes, teacherEmail],
   );
-  const teamsRead = useTeamsSyncStates(syncClassIds);
+  // A district with no gradebook sync is asked nothing about one (the server would refuse).
+  const teamsRead = useTeamsSyncStates(districtSwitchOn('gradebookSync') ? syncClassIds : NO_CLASS_IDS);
   const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
   const jobs = buildHomeJobs({ day, ...said, teams });
   const grading = gradingWaiting(said);

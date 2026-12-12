@@ -49,6 +49,7 @@ import {
 } from './studentAssignmentOverrides.mjs';
 import { authorizeAttendanceExtensionActor } from './attendanceExtensionAuthorization.mjs';
 import { teacherExtensionProblem } from './teacherExtension.mjs';
+import { districtStamper } from './districtTenancy.mjs';
 import {
   ATTENDANCE_EXTENSION_GRANTS_COLLECTION,
   legacyExtensionGrantId,
@@ -168,6 +169,7 @@ export const applyStudentControlsChange = async ({
   const classRef = db.collection('classes').doc(cid);
   const gradeRefs = ids.map((id) => db.collection('grades').doc(id));
   const overrideRefs = ids.map((id) => overrideRef(db, id, aid));
+  const stamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const [assignmentSnap, classSnap, flagSnap, ...rest] = await Promise.all([
@@ -238,8 +240,8 @@ export const applyStudentControlsChange = async ({
     });
 
     results.forEach(({ id, index, plan }) => {
-      transaction.set(overrideRefs[index], { ...plan.record, updatedAt: FieldValue.serverTimestamp() });
-      transaction.set(eventRef(db, id, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() });
+      transaction.set(overrideRefs[index], stamp(overrideRefs[index], { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnaps[index] }));
+      transaction.set(eventRef(db, id, plan.eventId), stamp(eventRef(db, id, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     });
     applySharedWrites(transaction, assignmentRef, sharedWrites);
 
@@ -340,6 +342,7 @@ const absorbChunk = async ({ db, assignmentRef, aid, chunk, dryRun, migrationRun
     counts.derivedFieldsIgnored = derivedFieldsStored(assignment, chunk);
     return counts;
   }
+  const stamp = districtStamper();
 
   return db.runTransaction(async (transaction) => {
     const { assignment, entries } = await plan((ref) => transaction.get(ref));
@@ -361,19 +364,19 @@ const absorbChunk = async ({ db, assignmentRef, aid, chunk, dryRun, migrationRun
 
     entries.forEach(({ id, absorption }) => {
       if (absorption.action === 'create' || absorption.action === 'update') {
-        transaction.set(overrideRef(db, id, aid), { ...absorption.record, updatedAt: FieldValue.serverTimestamp() });
-        transaction.set(eventRef(db, id, absorption.eventId), { ...absorption.event, at: FieldValue.serverTimestamp() });
+        transaction.set(overrideRef(db, id, aid), stamp(overrideRef(db, id, aid), { ...absorption.record, updatedAt: FieldValue.serverTimestamp() }));
+        transaction.set(eventRef(db, id, absorption.eventId), stamp(eventRef(db, id, absorption.eventId), { ...absorption.event, at: FieldValue.serverTimestamp() }));
       }
     });
     audit.forEach(({ id, copy }, index) => {
-      if (!auditSnaps[index].exists) transaction.set(eventRef(db, id, copy.eventId), { ...copy.event, at: FieldValue.serverTimestamp() });
+      if (!auditSnaps[index].exists) transaction.set(eventRef(db, id, copy.eventId), stamp(eventRef(db, id, copy.eventId), { ...copy.event, at: FieldValue.serverTimestamp() }, { stored: auditSnaps[index] }));
     });
     const stubWrites = [];
     extensionItems.forEach((item, index) => {
       if (!grantSnaps[index].exists) {
         transaction.set(
           db.collection('grades').doc(item.studentId).collection(ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(item.grantId),
-          { ...item.grantRecord, migratedAt: FieldValue.serverTimestamp() },
+          stamp(db.collection('grades').doc(item.studentId).collection(ATTENDANCE_EXTENSION_GRANTS_COLLECTION).doc(item.grantId), { ...item.grantRecord, migratedAt: FieldValue.serverTimestamp() }, { stored: grantSnaps[index] }),
         );
       }
       stubWrites.push({ op: 'set', path: ['studentOverrides', item.studentId, 'extension'], value: item.stub });
@@ -426,6 +429,7 @@ export const stripAssignment = async ({ db, assignmentId, dryRun = false, migrat
       archiveWouldBeWritten: !archiveExists,
     };
   }
+  const stamp = districtStamper();
   return db.runTransaction(async (transaction) => {
     const { assignment, privateById } = await read((ref) => transaction.get(ref));
     if (!assignment) return { stripped: false, missing: true };
@@ -435,7 +439,7 @@ export const stripAssignment = async ({ db, assignmentId, dryRun = false, migrat
     const { archiveId, archive } = buildAssignmentOverrideArchive({ assignmentId: aid, assignment, migrationRunId });
     const archiveRef = db.collection(ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION).doc(archiveId);
     const existingArchive = await transaction.get(archiveRef);
-    if (!existingArchive.exists) transaction.set(archiveRef, { ...archive, archivedAt: FieldValue.serverTimestamp() });
+    if (!existingArchive.exists) transaction.set(archiveRef, stamp(archiveRef, { ...archive, archivedAt: FieldValue.serverTimestamp() }, { stored: existingArchive }));
     applySharedWrites(transaction, assignmentRef, planSharedAssignmentStrip(assignment));
     return { stripped: true, archiveId, archiveCreated: !existingArchive.exists, students: Object.keys(privateById).length };
   });
@@ -682,6 +686,7 @@ export const runOverrideMigration = async ({
   // and every full (unprefixed) page advances its pass (advanceMigrationPass),
   // in one transaction with what it read — the retirement gate counts passes.
   const key = prefix ? `${mode}Canary` : mode;
+  const stamp = districtStamper();
   const pass = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(progressRef(db));
     const current = snapshot.exists ? snapshot.data() || {} : {};
@@ -714,7 +719,7 @@ export const runOverrideMigration = async ({
     if (prefix) next.canaryPasses = { ...canaryPasses, [mode]: { ...canaryMode, [prefix]: passState } };
     // The whole document, from what this transaction read: nested pass maps
     // are replaced, never merged key by key with an older pass.
-    transaction.set(progressRef(db), next);
+    transaction.set(progressRef(db), stamp(progressRef(db), next, { stored: snapshot }));
     return advanced;
   });
   return { ...report, pass: passSummary(pass) };

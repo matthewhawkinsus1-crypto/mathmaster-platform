@@ -69,7 +69,7 @@
   justify-content: center;
   gap: 28px;
   background:
-    radial-gradient(120% 120% at 12% 8%, #2f6bff 0%, #1a56d6 42%, #123a95 100%);
+    radial-gradient(120% 120% at 12% 8%, #1f52c4 0%, #1a56d6 42%, #123a95 100%);
   color: #ffffff;
 }
 
@@ -127,7 +127,7 @@
   max-width: 46ch;
   font-size: clamp(calc(15 * var(--mm-px)), calc(1.3vw * var(--mm-text-scale, 1)), calc(18 * var(--mm-px)));
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.86);
+  color: inherit;
 }
 
 .mm-login__points {
@@ -145,7 +145,7 @@
   gap: 11px;
   font-size: calc(15 * var(--mm-px));
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.9);
+  color: inherit;
 }
 
 .mm-login__tick {
@@ -156,7 +156,7 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
   font-size: calc(12 * var(--mm-px));
   font-weight: 900;
 }
@@ -556,8 +556,20 @@
     grid-template-columns: 1fr;
   }
 
+  /* Not drawn on a phone or tablet, but kept for a screen reader: display: none also took away the page's only
+     level-1 heading ("Sign in and pick up exactly where you left off."). Clipped to nothing and taken out of the
+     one-column grid, so nothing on screen moves; it holds no control, so Tab meets nothing new. */
   .mm-login__brand {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .mm-login__panel {

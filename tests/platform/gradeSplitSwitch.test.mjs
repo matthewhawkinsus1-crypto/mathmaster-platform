@@ -268,7 +268,8 @@ test('every writer of a question record passes the switch, read from settings/se
   // The scheduler, a teacher's sweep, the submission queue and a teacher's
   // draft recovery each read the switch once and hand it to every finalizer
   // and every ingestion they run.
-  assert.equal((grading.match(/const serverGradingSettings = \(await db\.collection\("settings"\)\.doc\("serverGrading"\)\.get\(\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
+  // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
+  assert.equal((grading.match(/const serverGradingSettings = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\};/g) || []).length, 4);
   const finalizerCalls = callsOf(grading, 'await finalizeOneResponseCheckpoint');
   assert.equal(finalizerCalls.length, 2);
   finalizerCalls.forEach((call) => assert.match(call, /serverGradingSettings/));
@@ -280,13 +281,14 @@ test('every writer of a question record passes the switch, read from settings/se
   const trackerCalls = callsOf(authoring, 'writeSplitTracker', ');');
   assert.equal(trackerCalls.length, 2, 'the content upgrade and a teacher\'s question repair');
   trackerCalls.forEach((call) => assert.match(call, /, recordPolicy\);$/));
-  assert.equal((authoring.match(/settings: \(await db\.collection\("settings"\)\.doc\("serverGrading"\)\.get\(\)\)\.data\(\) \|\| \{\},/g) || []).length, 2);
+  assert.equal((authoring.match(/settings: \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\) \|\| \{\},/g) || []).length, 2);
 
   // The browser's writer: whole unless told the switch is on, which it reads fresh and treats as off when unreadable.
   const browser = source('src/platform/grades/responseDetailStore.js');
   assert.match(browser, /export const writeTrackerSplit = \(\{ db, writer, studentId, assignmentId, tracker, splitAll = false \}\)/);
   assert.match(browser, /if \(hadSplit \|\| Object\.keys\(details\)\.length\) \{/);
-  assert.match(browser, /splitSwitchOn\(\(await getDoc\(doc\(db, 'settings', 'serverGrading'\)\)\)\.data\(\)\)/);
+  // Read through the shared settings accessor (settings design, step 1): settings/serverGrading.
+  assert.match(browser, /splitSwitchOn\(\(await readSharedSetting\(db, 'serverGrading'\)\)\.data\(\)\)/);
   assert.match(browser, /\} catch \{\n {4}return false;\n {2}\}/);
   // The current-grader repair, one student per batch, reads the switch.
   const app = source('src/App.jsx');

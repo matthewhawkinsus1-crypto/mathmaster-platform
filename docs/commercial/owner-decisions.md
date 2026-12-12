@@ -1,0 +1,465 @@
+# Decisions waiting on you
+
+**Status: every numbered question is answered; none is open.** What remains is the hands-on list in "Still with you" and the go-aheads, which are not covered by any answer below (see "Go-aheads"). None of the answers approves a deploy or a write to production. The answers, each typed by the owner in a lead's session and checked in its record: questions 1 to 31, "accept all", 2026-12-10 14:15 UTC (recorded in the decision log, `docs/plans/2026-12-09-district-platform-decisions.md`, section 7); 34 and 36 (and one settings point, below), "Lets take you recommendation on all open questions", about 19:11 UTC; 35, 37, 38 and 39, "I accept all of your recommendations", about 22:31 UTC; 41, "I approve your recommendations", 23:09 UTC; 40, "yes to question 40 too", 23:12 UTC; 32 and 33, "yes to 32 and 33 too", 23:13 UTC; 42 to 45, "I approve all of your recommendations", 2026-12-11 01:40 UTC. 46 (Claude replaces OpenAI and Gemini) is the owner's own direction, 2026-12-11 02:18 UTC. 47 and 48, "I will accept your recommendations", 2026-12-11 04:39 UTC; 49, "I approve your recommendation", 05:33 UTC; 50 to 52, "I approve all of your recommendations", 12:29 UTC. Questions 32 to 52 and the go-aheads G3 to G8 were added after the first answer, each with the recommendation the owner answered. DRAFT: the legal points still go to counsel.
+**What it is:** every question that is yours to answer, on one page. Each question now shows the answer you gave.
+
+## Still with you
+
+You accepted these on 2026-12-10, and they need your own hands. Nobody else can do them.
+
+| | What | Question |
+| --- | --- | --- |
+| 1 | Name who may run a deletion (and the second person who reads the trial run). | 4 |
+| 2 | Create the company account, the company's web address and the hardware key. | 13 |
+| 3 | Choose one contact email for privacy, security and accessibility. | 16 |
+| 4 | Look up which backups are switched on today (Google Cloud console, Firestore, "Disaster recovery"). | 17 |
+| 5 | Look up where the database and the stored files are located (Firebase console). | 18 |
+| 6 | Confirm both AI accounts are on paid terms that do not train on our content, and keep dated copies. When Claude replaces them (question 46), the same for the Anthropic account, including which retention arrangement it has. | 25, 46 |
+| 7 | Start the conversations with ClassLink, Clever and Edlink. | 26 |
+| 8 | Book the screen-reader reviewer and the person who signs the accessibility report. | 27 |
+| 9 | A lawyer, for the documents, the agreement, the AI wording, Google's terms, insurance and staff checks, and the class-game names. | 20 to 24, 31 |
+| 10 | (Also the browser design's question 6.) Look up one setting in the Firebase console: **Firestore Database → Data → the collection `platformFlags` → the document `assignmentReadScope` → the field `studentListScoped`.** Write down whether it says `true`, `false`, or is not there. | asked by the lead, 2026-12-10 |
+| 11 | Before the weekly Path to Google Classroom fix is released: look up which teachers have automatic publishing turned ON (it can be someone else with console access). Those classes start receiving Classroom grades the Monday after the release. | 38 |
+| 12 | Turn on GitHub's secret scanning and push protection: in the repository's **Settings → Code security** (older name "Code security and analysis"), enable **Secret scanning** and **Push protection**. Tell the lead when it is on, so the security answers can say so. | 32 |
+| 13 | Not urgent: decide on a simple way for teachers to report a bad question to the administrator (it came up with question 44; nothing is built). | 44 |
+| 14 | Before the three helpers that hide text for screen readers are changed (`.mm-visually-hidden`, `.mm-math-spoken`, `.tw-sr-only`): a person checks with a screen reader, because the change may make the page scroll when the reader moves to that text. Source: `docs/accessibility/2026-12-11-hidden-text-placement.md`, "Recommendation". | — |
+
+**What item 10's answer means.** If it says `true`: students already see only their own class's assignments, and the district work needs nothing more here. If it says `false`, or the field or document is not there: any signed-in student can still list every assignment, so before the database starts checking districts, either the platform administrator switches it on (from inside MathMaster; the setting is changed by a server function only the administrator can use, `setAssignmentReadScope`, `functions/accountsFunctions.js:1493`), or the student's assignment list is changed to ask by district. Either way, nothing is changed by reading it.
+
+**Also answered by the owner on 2026-12-10** (typed in the lead's session, checked in its record): "yes to both switches lane items" (16:42 UTC); "yes start both extra sessions", the two more work lanes (16:45 UTC); "yes add the high-contrast outline" on the new teacher view's "More" control (17:38 UTC).
+
+**Also accepted at 19:11 UTC, from the lead's settings work:** while each district's settings move to their own place, teachers keep editing the bell schedule and the grading periods as today. (Source: `docs/plans/2026-12-10-district-settings-per-district-design.md`, "What stays the owner's". The copy and clean-up steps of the move are not approved by this and will be asked on their own.)
+
+Still to answer: no numbered question. What remains is the hands-on list above (items 1 to 14) and the go-aheads below, each asked on its own when its work is ready. None of the answers so far approves a deploy or a write to production. Who the platform administrator account is stays with you (question 40 did not decide it).
+
+## The conclusions first
+
+- **Questions 1 to 31 are answered** (2026-12-10). No numbered question is open; 40, 32 and 33 were answered at about 23:13 UTC, and 42 to 45 on 2026-12-11 at about 01:40 UTC; 35, 37, 38 and 39 were answered at about 22:31 UTC and 41 at about 23:10 UTC; 34 and 36 were answered at 19:11 UTC; six go-aheads (G3 to G8) will come later, each on its own.
+- **Three answers unlock the most:** whether the label that says which district a record belongs to may be switched on (question 11), whose account runs the platform (question 13), and whether backups are on and for how long (question 17).
+- **Nothing has been written to the live system.** Your yes to questions 11 and 12 allows those two steps only; neither has been run. The steps the engineering work will ask for, in order, are in "Go-aheads" just below (G1 to G8); none is asked for today.
+- **Nothing here should go to a district before a lawyer has read it** (questions 20 to 24, and 31).
+
+## Go-aheads the engineering work will ask you for, in order
+
+**Accepting the recommendations on the open questions did not approve any write to the live system: each go-ahead below, and each copy or clean-up step of the settings move, will be asked on its own when its step is ready.** G1 and G2 were accepted on 2026-12-10 (questions 11 and 12) and have not been run. G3 to G8 are not being asked for today. Nothing has been written to the live system. Each later one will come to you on its own, when the step before it has been done and checked. Each is a yes or no. "The lead recommends" is the engineering lead's view in the design documents.
+
+**G1. Switch on the district label for new records.** (Also question 11.) **Accepted 2026-12-10, not yet run; after G2.** How it will be done: `docs/plans/2026-12-10-district-go-ahead-runbooks.md`.
+- What it does: every new record gets a label saying which district it belongs to. Nobody sees a difference, and nothing reads the label yet.
+- The lead recommends: yes, when asked. It is built and its checks are done; it is switched off today.
+- If no: separating districts stops at tests.
+
+**G2. Write the current district's own record.** (Also question 12.) **Accepted 2026-12-10, not yet run; before G1.** How it will be done: `docs/plans/2026-12-10-district-go-ahead-runbooks.md`.
+- What it does: writes the one record that says what the current district has switched on.
+- Order: you answered that this comes before G1.
+- If no: the same as G1.
+
+**G3. Label the older records, one collection at a time.**
+- What it does: adds the district label to records made before G1. The tool is built (`scripts/backfill-district.mjs`, a dry run unless told otherwise) and never run. Smallest collections first, one a day at the start; the two largest (assignments and grades) outside class hours. Each run is reported and checked before the next.
+- The lead recommends: yes to each run, after reading its report. A label can be removed again from the records a report lists, and nothing reads it until the server starts keeping districts apart.
+- If no: those records stay unlabelled, and districts cannot be kept apart.
+
+**G4. Switch on the district label on every sign-in.**
+- What it does: each new sign-in carries the person's district. Nobody is signed out; nothing visible changes.
+- Built and switched off today. The lead recommends: yes, when asked. Undo: switch it off; labels already given are then ignored.
+- If no: the server and the database rules cannot check a person's district.
+
+**G5. Run the one-time pass that labels existing accounts.**
+- What it does: gives every existing account its district label once, a few accounts a second. Nothing visible changes. The tool is built (`scripts/backfill-district-claims.mjs`, a dry run unless told otherwise) and never run.
+- The lead recommends: yes, after G4.
+- If no: existing accounts get the label only at their next sign-in, and the later steps wait longer.
+
+**G6. Put the district check into the database rules, switched off.**
+- What it does: the rules learn the district check, but with the switch off they decide exactly as today.
+- In the design this is the lead's step; like every release, it still goes through the coordinator and you.
+- If no: G7 cannot happen.
+
+**G7. Switch the database rules' district check on.**
+- What it does: the database itself refuses any request for another district's records. **This is the only step that can lock someone out by mistake.** It would be done outside school hours, after rehearsals, and undone in seconds by the same switch.
+- The lead recommends: yes, only after the labels have been complete for five school days and the rehearsals pass.
+- If no: districts are kept apart by the server alone, not also by the database.
+
+**G8. Create the key that seals teachers' Google Classroom permissions, and say go.**
+- What it does: teachers' Classroom permissions would be stored sealed with a key kept in the secret store, instead of as plain fields. **The sealing is built and switched off (`SEAL_TEACHER_TOKENS = false`, `functions/lib/classroom.js:73`; AES-256-GCM with a key from the secret store, `functions/shared/tokenSealing.mjs`); the key does not exist yet; records already stored are re-sealed by `scripts/seal-teacher-tokens.mjs` (a dry run unless told otherwise), never run.**
+- The lead recommends: yes, before the first security questionnaire is answered.
+- If no: the permissions stay protected by Google's own encryption only, and the questionnaire says so.
+
+---
+
+## The five quickest
+
+**1. In the Complex Plane Lab's dark theme, may the blue and purple readouts become a lighter shade?**
+- Why: they are hard to read on the dark background. This is the only accessibility failure the automated check still finds.
+- Recommended: yes. Only the dark theme changes; the arrows change to match.
+- Yes: one small change. No: the accessibility report has to list this failure.
+- Blocks: the accessibility report's last automated failure. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, the lighter shades in the dark theme.
+
+**2. Should a grade file sent to a district's gradebook ever include a student's name?**
+- Why: a file with names is handier for a district with no gradebook, and does more harm if it is sent to the wrong person.
+- Recommended: no, as today. The file carries the district's student number and the grade only.
+- Yes: one setting for that district. No: nothing changes.
+- Blocks: nothing. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** no, as today: student number and grade only.
+
+**3. On My Math Path, may the list beside the mastery wheel count as the accessible version of the wheel's small buttons?**
+- Why: the wheel's buttons are smaller than the accessibility guideline's minimum. The list beside it offers the same choices at full size.
+- Recommended: yes. Nothing changes on screen.
+- Yes: the accessibility report says so. No: the wheel is redesigned.
+- Blocks: nothing. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, the list counts as the accessible version.
+
+**4. Who may run a deletion of a district's data?**
+- Why: a deletion cannot be undone.
+- Recommended: you, or one person you name, with a second person reading the trial run first. The tool records the name.
+- Cost: none. It is a rule, not a build.
+- Blocks: nothing today; it is needed before any district's contract ends. Needs: a name.
+- **Answer (accepted by the owner, 2026-12-10):** you, or one person you name, with a second person reading the trial run. **Still with you:** name that person.
+
+**5. How should a district receive its exported data?**
+- Why: an export is every student's records in one folder.
+- Recommended: an encrypted archive, uploaded to a place the district controls, with the password given by phone. Never by email.
+- Cost: none beyond the export tool already being built.
+- Blocks: nothing today; it is needed before the first export. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** an encrypted archive to a place the district controls, password by phone, never email.
+
+---
+
+## Yes or no today
+
+**6. Should three teacher dialogs close when Escape is pressed?** (Response Inspector, the Library folder dialog, lesson review)
+- Why: today they ignore Escape on purpose, so typed text is not lost. Keyboard users expect Escape to close a dialog.
+- Recommended: Escape closes the dialog when nothing has been typed, and asks first when something has.
+- Blocks: nothing. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** Escape closes when nothing is typed, and asks first when something is.
+
+**7. Which accessibility report goes to buyers?** There are two: a draft from October and a newer one.
+- Recommended: the newer draft becomes the buyer's document after a person has tested it with a screen reader (question 27). The October one is kept as its evidence.
+- Blocks: nothing. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** the newer draft becomes the buyer's document after the screen-reader review; the October one stays as its evidence.
+
+**8. Should a new district get the grade file export without asking for it?**
+- Why: the decision log already counts a file export as included for every district.
+- Recommended: yes, once the Grade Export screen takes its wording from the district's settings. Until then a new district's settings name the export by hand.
+- Blocks: nothing. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, once the Grade Export screen takes its wording from the district's settings.
+
+**9. Should the deletion waiting period be 30 days?**
+- Why: two numbers disagree today. The suggested promise is "deleted within 60 days of the contract ending", but the deletion tool waits 60 days before it may start. A deletion that cannot start before day 60 cannot finish by day 60, and backups take longer still.
+- Recommended: a 30-day wait (time for the district to ask for anything back), delete on day 30, backups gone by day 60. The agreement would then say "deleted from live systems within 30 days, and from backups within 60".
+- Cost: one number in the district's record; nothing is rebuilt either way. *For counsel:* the wording of the promise (question 21).
+- Blocks: an honest deletion promise in any agreement. Needs: yes or no, then the lawyer reads the wording.
+- **Answer (accepted by the owner, 2026-12-10):** yes: a 30-day wait, delete on day 30, backups gone by day 60. The tool's default is now 30 days (`functions/shared/districtRecord.mjs:64`). The wording of the promise is for counsel.
+
+**10. Should the step that deletes students' sign-in accounts and stored files be built?**
+- Why: without it, that part of a deletion is done by hand in the Google console, and the written confirmation sent to the district cannot vouch for it.
+- Recommended: yes, before any district's contract can end. It is small: the export already lists every student, and the same list drives it.
+- Blocks: a complete deletion. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, build it before any district's contract can end. Since then: built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run.
+
+**11. May the label that says which district each new record belongs to be switched on in the live system?**
+- Why: separating districts needs every record to carry its district, and so do the export and deletion tools once there is more than one district (with one district they can assume every record is that district's). This is the first step that writes that label in the live system. Its technical checks are done.
+- Recommended by the lead: it is ready. It is a step that writes to the live system, so it waits for your go-ahead.
+- No: keeping districts apart cannot go further than tests, and the export and deletion tools can serve only the current district.
+- Blocks: the rest of the work to separate districts. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, after question 12. **Not yet done.** It happens as its own reviewed change, through a runbook and the person coordinating changes, never by a work lane or the lead alone.
+
+**12. May the current district's own record be written to the live system?**
+- Why: it is the one record that says what the current district has switched on. It is written by a script that has been tested and has not yet run for real.
+- Blocks: the same work as question 11. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, before question 11. **Not yet done.** The same way: its own reviewed change, through a runbook and the coordinator.
+
+**13. Should the platform's master account belong to the company instead of the current district?**
+- Why: today the one account that can do everything belongs to the current district's Google Workspace. Its IT staff can reset or suspend it. With two districts, that would be a way from one customer's IT department into another customer's student records.
+- Recommended: a company-owned account, protected by a hardware security key, before any second district signs. The current account becomes an ordinary admin of its own district.
+- Cost: a small purchase (a web address the company owns, an account, a hardware key). The code change is one line.
+- No: the platform keeps working for one district. No second district should start.
+- Blocks: a second district. Needs: a small purchase, and only you can create the account.
+- **Answer (accepted by the owner, 2026-12-10):** yes: a company-owned account with a hardware key before any second district signs. **Still with you:** create the account, the web address and the key.
+
+**14. What start date may be promised to a second district?**
+- Recommended: no date earlier than the day district separation is switched on and tested with a made-up second district. A district that must start sooner gets its own separate copy of the platform, and is moved in later.
+- Why: until separation is switched on, one forgotten check could show one district's students to another. A separate copy cannot leak that way.
+- Cost of a separate copy: a second installation to look after. Fine for one district, not for ten.
+- Blocks: nothing in the build; it limits what a sales conversation may promise. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** no start date earlier than the day separation is switched on and tested; a separate copy of the platform is the bridge if one must start sooner.
+
+**15. Who at the company may see a district's students?**
+- Recommended: no one has standing access. To help a district, an administrator enters that one district; the entry is written to that district's own log, where its admin can see it, and the access ends by itself after a set time. A district that wants more can require its own admin to approve each entry.
+- Why: privacy agreements let a vendor's staff touch student data only to provide the service, and expect a record of it.
+- Stricter choice: approval every time, for every district. It is the same mechanism, and it slows help when a teacher is stuck mid-lesson.
+- Blocks: what can be written in a district's agreement and in the staff-access policy. Needs: yes or no; the lawyer reads the policy with the others.
+- **Answer (accepted by the owner, 2026-12-10):** no standing access; one district at a time, logged where the district can see it, ending by itself; a district may require approval each time.
+
+**16. Which email address should districts write to about privacy, security and accessibility?**
+- Why: every questionnaire, the accessibility report and the privacy notice need one. None exists today.
+- Recommended: one address, read by you or someone you name.
+- Blocks: publishing a privacy notice and the accessibility report. Needs: an address.
+- **Answer (accepted by the owner, 2026-12-10):** one address, read by you or someone you name. **Still with you:** choose the address.
+
+**17. Are database backups switched on, and how long should they be kept?**
+- Why: a backup still holds a deleted district's data, so a deletion promise needs a stated backup lifetime. Every questionnaire also asks about backups and disaster recovery. The repository cannot show what is switched on.
+- First: look in the Google Cloud console (Firestore, "Disaster recovery") and write down what is on today.
+- Recommended: daily backups kept 14 days, and point-in-time recovery switched on (it keeps 7 days); agreements then say "backups expire within 30 days". Also confirm the server logs are kept 30 days. (An earlier note in this lane suggested 30 days for backups; the deletion work's later and more detailed recommendation is 14.)
+- Cost: a running storage charge. No document estimates it.
+- Blocks: an honest deletion promise (question 9) and the backup answer on every questionnaire. Needs: a look in the console, a yes, and a small running cost.
+- **Answer (accepted by the owner, 2026-12-10):** daily backups kept 14 days, point-in-time recovery on, "backups expire within 30 days" in agreements, server logs kept 30 days. **Still with you:** look up what is on today.
+
+**18. Where are the database and the file storage located?**
+- Why: every questionnaire asks, and the repository cannot say. The server code runs in Google's central United States region by default.
+- Recommended: read it in the Firebase console and tell the lead.
+- Blocks: the location answer on every questionnaire. Needs: a five-minute look.
+- **Answer (accepted by the owner, 2026-12-10):** read it in the Firebase console and tell the lead. **Still with you:** look it up.
+
+**19. What is included for every district, and what is a paid option?**
+- Recommended: included for every district are the lessons, practice, My Math Path, secure tests, grading, Live Challenge, teacher tools, "Message a family" by email, sign-in with Google or with an ID and PIN, class lists kept by hand, and the discipline tracker. Each link to a district's own outside system is a paid option: gradebook sync and what depends on it, family texting through the district's messaging system, Google Classroom or another learning system, single sign-on and automatic rostering. Nothing is "for one district only"; anything one district pays to have built can be sold to the next.
+- Why: links to outside systems are where the real cost per district is. Each has to be built, watched and fixed when the other company changes something.
+- Cost: none in code. Every item is already a switch, so "included" or "paid" is just which switches a district has on.
+- Blocks: setting a price (question 29). Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** yes, the split as recommended.
+
+**32. Should GitHub's secret scanning and push protection be turned on for the repository?**
+- Why: it warns when a password or key is written into the code, and blocks the push. A security questionnaire asks. It is a repository setting, not a program change.
+- The lead recommends: yes.
+- Blocks: one questionnaire answer. Needs: yes or no, and a few minutes in the repository's settings.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC (23:13:11), "yes to 32 and 33 too", sent from the phone app in the lead's session):** yes. It is a repository setting that only you, or someone you ask, can change; no work session changes repository settings. It is now item 12 under "Still with you". Until you say it is on, the security answers keep it as planned, not as switched on.
+
+**34. May the server's dependency patches be prepared as a tested change?**
+- Why: a nightly check of the program's outside software packages found published security advisories. Every fix for the server code is a small patch within the version range already allowed, a change to the lock file only. The fix for the web app would need a major upgrade of its Firebase library.
+- The lead recommends: yes for the server patches, in this order: the gRPC library first, then the web-request libraries (body-parser, proxy-addr), then the rest. Not the web app's major upgrade for now.
+- If yes: a tested change is prepared; it reaches the live system only through an ordinary release. If no: the advisories stay open, and the security questionnaire says so.
+- Needs: yes or no. Source: `docs/security/dependency-advisories-2026-12-10.md`.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** yes, the server patches, in that order, as a tested change. **Done on the lead branch on 2026-12-10, in the lock files only** (for example `proxy-addr` 2.0.8, `@grpc/grpc-js` 1.14.7, `node-forge` 1.4.4 in `functions/package-lock.json` and `functions-path-admin/package-lock.json`): the server code now has no high or critical advisory. **Not yet live**: it reaches the live system only through an ordinary release. The web app's advisories remain, on purpose (they need a major Firebase upgrade).
+
+**35. On a phone, may the "Student mastery" table move to its own row?**
+- Why: on a phone the table is squeezed to nothing (2 pixels wide), so a teacher sees only one student's card, and a keyboard user's focus goes off the screen. It is not fixed yet because the fix changes what teachers see. Laptops are not affected.
+- The lead recommends: decide when the accessibility lane has shown a before and after picture.
+- If yes: the accessibility report can say this is supported. If no: the report keeps it as "partially supported".
+- Needs: a look at two pictures, then yes or no. Source: accessibility lane status, item 3 (`src/TexasStandardsDashboard.jsx`).
+- Earlier: still open at 19:11, because the before and after did not exist yet. The accessibility lane's before-and-after folder is now on the branch.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes: the table moves to its own row on a phone, applied exactly as shown in the before-and-after folder.
+
+**36. When one student is in two math sections, which section gets the grade?**
+- Decided provisionally by the lead: the student's main class's section, unless the assignment was given only to the other class. No such student exists today.
+- Why it matters: a grade is kept once per student and assignment, so today the same grade would go to both sections in the gradebook.
+- If you confirm: nothing changes today; it applies from the first district where it can happen. If not: say which section should get it, before that district starts.
+- Needs: yes or no, before the first district with such a student. Source: `docs/plans/2026-12-10-memberships-as-records-design.md`, M2.
+- **Answer (accepted by the owner, 2026-12-10, "take your recommendation on all open questions"):** the main class's section, unless the assignment was given only to the other class.
+
+**37. May the browser module the district work needs add about 0.75 to 1.15 KB to the two Home screens' first load, once?**
+- Why: your rule is that nothing more is added to the first load. Room was made for exactly one planned addition. This module is it: it lets the browser carry its district and lets each district's settings (time zone, passing score, the period and term words) move to the district's own place. The sign-in screen gains only a few bytes.
+- The lead recommends: **yes.** It is the one planned spend, and the size check still passes with room to spare (about 3.9 KB of room on a student's Home today, about 8 KB on a teacher's). The sizes are estimates; a trial build measures them before anything ships.
+- If yes: the browser work goes ahead in the order of the design. If no: the browser work waits, and the server work continues.
+- Needs: yes or no. Source: `docs/plans/2026-12-10-browser-district-module-design.md`.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, about 1 KB once on each Home page, inside the existing room. The baseline is not raised, and the work stops if the module comes out larger.
+
+
+**38. May the weekly Path to Google Classroom sync be fixed?**
+- Why: it has never worked in production (since its first day, 2026-09-03). A teacher can turn on automatic publishing and it shows ON, but for a class linked to Google Classroom the weekly job fails, writes only to the server log, and nothing reaches Classroom. The cause is not the district work. Fixing it switches the feature on for the first time.
+- The lead recommended: yes, publishing from the coming week only (no missed weeks sent), and before the fix is released someone with console access looks up which teachers have it ON, because those classes start receiving Classroom grades the following Monday.
+- Source: the lead's report to the owner, 2026-12-10; the export lane prepares the fix with a test.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, from the coming week only, with the look-up first (see "Still with you", item 11). The release itself is a separate step: this answer approves no deploy and no write to production.
+
+**39. May the other two prepared accessibility fixes be applied?** (The new teacher view at 200% text size; the red and green colours in the Complex Plane Lab.) The third prepared fix is question 35.
+- The lead recommended: yes, exactly as shown in the accessibility lane's before-and-after folder.
+- **Answer (accepted by the owner, 2026-12-10, about 22:31 UTC, "I accept all of your recommendations", typed in the lead's session after the lead listed this recommendation):** yes, as shown in the folder.
+
+**40. Once the district checks are switched on, should the platform administrator account see only one district at a time through the browser?**
+- In plain words: today the administrator account sees everything. When each district's records are walled off, the administrator would see only the district named on its own sign-in. Platform staff would reach another district on purpose, through the server, with a record kept of each time.
+- The lead recommends: yes. It fits decision Q4 in the decision log (`docs/plans/2026-12-09-district-platform-decisions.md`): platform staff have no standing access to a district.
+- If yes: nothing changes now; it applies when the district checks are switched on. If no: the administrator keeps a view across all districts, and the rules need an exception for it.
+- Needs: yes or no, before the district checks are switched on. Source: `docs/plans/2026-12-10-browser-carries-district-design.md`, question 2; the lead's report of 2026-12-10.
+- Not decided by "I accept all of your recommendations" (22:31 UTC); asked again on its own.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC (23:12:41), "yes to question 40 too", sent from the phone app in the lead's session):** yes. Once the district checks are on, the platform administrator account sees only the district on its own sign-in through the browser; platform staff enter another district deliberately, through the server, with a record kept of each time (decision Q4). This approves no deploy and no write to production, and switches no check on. **Who the platform administrator account is stays yours and is not decided by this.**
+
+
+**41. May the sign-in page grow by 33 bytes for two pieces of the district module?**
+- The two pieces: (1) the district carried on the sign-in session itself, 4 bytes on the sign-in page; (2) the browser's 17 references to the shared settings moved onto the district module, 29 bytes on the sign-in page and about 0.8 KB on each Home page, inside the limit. The sign-in page is about 136,800 bytes. Question 37 covered only the Home pages, so this needed its own answer.
+- The lead recommended: yes to both, with the baseline not raised.
+- Source: the lead's question to the owner at about 23:01 UTC on 2026-12-10, in the lead's session.
+- **Answer (accepted by the owner, 2026-12-10, about 23:10 UTC (23:09:44), "I approve your recommendations", typed in the lead's session after this question):** yes to both. The sign-in page may grow by about 33 bytes (the lead set a stop at 40); the Home pages stay within the limit already set; the baseline is not raised. This answer approves no deploy and no write to production.
+
+
+**42. Should every teacher keep seeing the district's full class list?**
+- What it shows: each class's name, period, course, status and teacher's email. No student data and no join codes.
+- The lead recommended: leave it visible to every teacher of the district, and before a second district exists limit it to the caller's own district (already on the enforcement work list).
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, as recommended. This approves no deploy and no write to production.
+
+**43. Who may set a practice test for a student?**
+- Why: today any teacher can, by a hand-made request, set a timed practice test for a student they do not teach; a record lands in that student's evidence, and that adult can hold the results.
+- The lead recommended: only the student's own staff: the assigned teacher, a teacher authorised for that student, the teacher of record of the student's class, and the administrator. A counsellor or testing coordinator who is not the student's teacher would be refused until the roles work gives them a role; meanwhile they use the administrator account or are added as an authorised teacher.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, only the student's own staff. This approves no deploy and no write to production.
+
+**44. Who may withdraw a question from the shared question bank?**
+- Why: one call removes a question for every student in every course, no screen uses it, and today it records only the time, not who did it.
+- The lead recommended: the administrator only, with a record of who did it; when a withdrawal would leave a skill short, the system says so and asks for confirmation. Once districts are separate, this belongs to the platform administrator, not a district's.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes, as recommended. This approves no deploy and no write to production.
+
+**45. May the lead open a draft pull request to main once the remaining items land?**
+- The lead recommended: yes, as a draft with a plain description and release notes. The lead does not merge it and does not deploy; both stay yours. The release notes must say: the database rules are part of the release; the look-up of which teachers have automatic Classroom publishing turned ON comes first ("Still with you", item 11); the merge is a squash.
+- **Answer (accepted by the owner, 2026-12-11, about 01:40 UTC (01:40:18), "I approve all of your recommendations", sent from the phone app in the lead's session after the lead's message of 01:35 UTC with these four recommendations):** yes. **The timing of the merge and the release is yours** (the lead suggests outside school hours). This approves no merge, no deploy and no write to production.
+- **Done, 2026-12-11:** the lead opened **draft pull request #777** to main at 04:33 UTC (checked on GitHub: a draft, open, not merged). Nothing was deployed. Whether the lead watches the pull request's checks and comments as they happen was asked at first as a question, not a recommendation, and was not decided then; it is decided later, as question 52. On 2026-12-11 at about 12:29 UTC the pull request was marked "Ready for review" (question 51; checked on GitHub: open, not a draft, not merged, its description opening "DO NOT MERGE without the owner").
+
+
+**46. Which AI provider does the platform use?**
+- **Decided by the owner, 2026-12-11, at about 02:18 UTC** (a message the owner approved and sent to this lane from another of the owner's sessions): MathMaster is replacing OpenAI and Gemini with Claude, from Anthropic, for the platform's API and direct integrations. OpenAI's Codex still reviews code on GitHub; it sees only the code.
+- What it means today: **nothing is switched yet.** The code still calls OpenAI and Gemini, and the paperwork says so, with Claude as the planned replacement (`subprocessors-and-data-flows.md` section 3). This approves no deploy and no write to production.
+- Follows from it: the agreement's list of AI services (question 22) names Anthropic once the change ships; the account check of question 25 covers the Anthropic account ("Still with you", item 6).
+
+
+**47. May the sign-in page's blue panel get four colour values changed, so its text meets the contrast standard?**
+- What changes: four colour values in the sign-in page's styles. Everyone sees it at sign-in on a wide screen. The first load is no larger.
+- Source: the accessibility lane's student review page of 2026-12-11, item 1; the lead recommended yes.
+- **Answer (accepted by the owner, 2026-12-11, about 04:39 UTC (04:39:09), "I will accept your recommendations", sent from the phone app in the lead's session after the lead recommended yes to both):** yes, the prepared change exactly as reviewed. This approves no deploy and no write to production.
+
+**48. May an engineer list which graphs truly have a number overlapped by a line, before anything is changed?**
+- What it is: for each question type, whether a number is really covered by a line, one picture each, with the smallest fix. Nothing visible changes; any fix comes back to you as a before and after.
+- Source: the accessibility lane's student review page of 2026-12-11, item 2; the lead recommended yes.
+- **Answer (accepted by the owner, 2026-12-11, about 04:39 UTC (04:39:09), "I will accept your recommendations", sent from the phone app in the lead's session after the lead recommended yes to both):** yes, the listing only. This approves no deploy and no write to production.
+
+
+**49. May eight server functions check who is asking before they load the requested assignment?**
+- Why: eight functions (six that repair an assignment's content, two that preview a test) load the assignment named in the request before checking who is asking, even for someone not signed in. Their different refusals let an outsider tell whether an assignment id exists, and for two of them something about its state. Nothing is written and nothing else is exposed. Source: the rules lane's measurement, `docs/plans/2026-12-11-touched-before-refusing.md` (on `claude/lane-rules-matrix`; 716 refused calls measured, 24 of them, in these eight functions, read the assignment first).
+- The fix: one line at the top of each, so the teacher check runs first. Nobody who can use these functions today sees any difference; a refused caller always gets "not signed in" or "not permitted". The one thing to know: anything outside the app that calls them signed out or as a student and relies on the old "not found" answer would see a different refusal; none is known.
+- The lead recommended: yes.
+- **Answer (accepted by the owner, 2026-12-11, about 05:33 UTC (05:33:10), "I approve your recommendation", sent from the phone app in the lead's session after the owner asked for the recommendation at 05:32):** yes. This approves no deploy and no write to production.
+
+
+**50. May the graph numbers stop being drawn under curves and axes?**
+- What's wrong today: on graphs, curves and axes are painted over the numbers along the axes, so a student can see a "4" or a "0" with a line through it.
+- What changes: **A**, in 14 question types the numbers are drawn on top of the curves, with a thin edge so the curve stops about 3 pixels short of a number (without it the number fails the contrast standard); **B and C**, in 9 older question types the "0" moves a few pixels into the corner where the axes cross; and **the phone fix**, the same treatment for the plotted line in three question types (Multiple answers, the older Graphing question, Graph story). The accessibility lane compared 45 graphs before and after, on laptop and phone: every line, point, shading and click target stays in place. The phone fix is not built yet and gets the same before-and-after proof first.
+- The lead recommended: yes to all.
+- **Answer (accepted by the owner, 2026-12-11, about 12:29 UTC (12:28:59), "I approve all of your recommendations", sent from the phone app in the lead's session after the owner asked "What are your recommendations" at 12:27 and the lead recommended yes to each of questions 50 to 52):** yes to A (with the edge), B, C and the phone fix. This approves no deploy and no write to production.
+
+**51. May pull request #777 be marked "Ready for review", so the browser test suites run?**
+- Why: while it is a draft, the browser tests (a student and a teacher clicking through the real screens, theme readability, the work view) are skipped. Marking it ready merges nothing and deploys nothing, and it can go back to draft with one click. Its description opens with "DO NOT MERGE without the owner".
+- The lead recommended: yes.
+- **Answer (accepted by the owner, 2026-12-11, about 12:29 UTC (12:28:59), "I approve all of your recommendations", sent from the phone app in the lead's session after the owner asked "What are your recommendations" at 12:27 and the lead recommended yes to each of questions 50 to 52):** yes. This approves no merge, no deploy and no write to production. Merging stays yours (question 45).
+
+**52. May the lead watch pull request #777?**
+- What it means: GitHub tells the lead when a check fails or someone comments. The lead fixes test failures on the branch under the usual gates, and brings anything else to you.
+- The lead recommended: yes.
+- **Answer (accepted by the owner, 2026-12-11, about 12:29 UTC (12:28:59), "I approve all of your recommendations", sent from the phone app in the lead's session after the owner asked "What are your recommendations" at 12:27 and the lead recommended yes to each of questions 50 to 52):** yes. This approves no merge, no deploy and no write to production.
+
+**53. How do people, and AI agents, reach a district?** (ten decisions on one page: `docs/plans/2026-12-11-staff-and-agent-entry-design.md`, section 5)
+- In short: three shelves. District health with no names, open to staff and agents without entering. A district's records: a named person only, inside a logged, time-limited entry that is read-only unless it said beforehand it would change things. Named staff need the owner's yes for each entry, unless the district gives its own. Break-glass only for the company hardware-key account, with limits. The platform account can never be a teacher anywhere. Agents never open a district's records; tickets that leave a district are fixed forms. The paperwork names the AI provider as processing support mail, and a district may opt out of AI on its mail. Google's data-access audit logs go on for the database and the console owner role is held to one account. A new district starts with a person reading its mail.
+- The lead recommended: yes to each of the ten.
+- **Answer (accepted by the owner, 2026-12-11, 12:53 UTC, "Let's accept the recommendations", relayed to the lead from another of the owner's chats with the owner's Allow):** all ten as written. Nothing is built by this answer; decision 9 (the audit logs and the console role) the owner is doing by hand. This approves no deploy and no write to production. Recorded here by the lead.
+
+**54. May a design-only session start on "a way for teachers to report a bad question"?**
+- What it means: a page with options, a recommendation and costs. Nothing built. Whether the feature is for every district, district-only or paid stays the owner's to decide from that page.
+- The lead recommended: yes.
+- **Answer (accepted by the owner, 2026-12-11, about 13:19 UTC, "yes start the report a bad question design too", in the lead's session):** yes. Recorded here by the lead.
+
+---
+
+## Needs a lawyer
+
+None of these should be signed or sent to a district before a lawyer has read it. Each is listed with what the work recommends; the legal conclusion is the lawyer's.
+
+**20. Should every privacy, security and accessibility document be read by a lawyer before any of it goes to a district?**
+- Why: the documents mark each legal statement "for counsel", with its source and the date it was read. None of them says the platform meets a law.
+- Recommended: yes, one review of the whole folder before the first sales conversation.
+- Cost: a lawyer's time. Blocks: sending any document to a district. Needs: a lawyer.
+- **Answer (accepted by the owner, 2026-12-10):** yes, one review of the whole folder before the first sales conversation. **Still with you:** the lawyer.
+
+**21. Should districts be offered the standard student data privacy agreement in its Texas version, with export on request and deletion after the contract ends?**
+- Recommended: use the standard agreement through the Texas Student Privacy Alliance instead of a new contract per district. Promise that a district can have all of its data exported at any time on request, and that its data is deleted after the contract ends and the deletion is confirmed in writing (the number of days is question 9). Offer separate storage only as a priced option.
+- Why: districts in Texas increasingly ask for the standard agreement by name. *For counsel:* this is the lead's reading (decision log, 2026-12-09); two Texas versions are in use (an older one seen in agreements signed in 2026, and a version 2.0 approved in September 2023); which one a district asks for is its choice, and the lawyer should read that text (checked 2026-12-10).
+- Cost: the export and deletion tools must exist before the promise is honest. They are built and tested and have never been used for real; the sign-in and file step is built (`scripts/purge-district-accounts.mjs`, a dry run unless told otherwise with several typed confirmations) and never run (question 10).
+- Blocks: signing with a second district. Needs: a lawyer, then your yes.
+- **Answer (accepted by the owner, 2026-12-10):** yes, as recommended, subject to the lawyer. **Still with you:** the lawyer.
+
+**22. Which AI services must a district's agreement name?**
+- Today the platform uses two: OpenAI (building lessons and repairing questions) and Google Gemini (Honors-depth repair). Neither receives students' records from the program; a teacher's own typed note is passed on as typed.
+- Recommended: name both in the agreement. A district can turn both off together with one switch (built on 2026-12-10); a new district starts with it off.
+- Blocks: the agreement's list of services. Needs: a lawyer to place it in the agreement, and a yes.
+- **Answer (accepted by the owner, 2026-12-10):** name both in the agreement. **Still with you:** the lawyer places it.
+- **Later (question 46, 2026-12-11):** Claude, from Anthropic, replaces both. The agreement names what runs when it is signed: Anthropic once the change ships, with the old two only while they still run.
+
+**23. Should the company accept Google Cloud's data processing terms under its own account?**
+- Recommended: accept the current Cloud Data Processing Addendum under a company account (see question 13), and keep a dated copy.
+- Why: districts ask which terms cover their data on Google's systems. The repository does not record which terms are accepted today.
+- Blocks: the answer on every questionnaire about the hosting company. Needs: a lawyer to read the terms, and the company account.
+- **Answer (accepted by the owner, 2026-12-10):** accept Google Cloud's data processing terms under the company account and keep a dated copy. **Still with you:** the lawyer reads the terms; needs the account from question 13.
+
+**24. Is there cyber insurance, and are staff background-checked?**
+- Why: districts' purchasing offices ask both. *For counsel:* the Texas agreement's breach section makes the provider pay the district's costs after a breach (read 2026-12-10).
+- Recommended: no recommendation is made in any document. Both are marked as yours.
+- Blocks: two questionnaire answers. Needs: a lawyer's view, and money for a policy.
+- **Answer (accepted by the owner, 2026-12-10):** get a cyber insurance quote before a second district, and background-check anyone who can enter a district's data. **Still with you:** the quote, and the lawyer's view.
+
+**31. What should the agreement and the family notice say about real names in class games?**
+- Today: in Live Challenge, each game shows made-up code names by default. For a game, the teacher can instead choose first name and last initial, first name only, or full name. Only that teacher and the students invited to the game can read the board, but a projector shows it to the whole room. The family page already says the teacher chooses.
+- Why: a privacy officer may ask whether students' names are shown to classmates.
+- Recommended: no document recommends an answer; the lead raises it as wording for the agreement.
+- Blocks: nothing. Needs: a lawyer's view on the wording.
+- **Answer (accepted by the owner, 2026-12-10):** code names stay the default; the family notice says plainly that a teacher may show names to the class; the lawyer words it. **Still with you:** the lawyer.
+
+---
+
+## Needs a conversation with a company
+
+**25. Are both AI accounts on paid plans whose terms say our content is not used to train or improve the provider's products?**
+- Why: a district's privacy officer will ask what OpenAI and Google may do with what teachers send.
+- Recommended: confirm both, and keep a dated copy of the terms. If either is on a free plan, stop using it until it is changed.
+- Cost: whatever a paid plan costs; no document estimates it.
+- Blocks: the AI answers in the questionnaire and the agreement. Needs: a look at both accounts and their terms.
+- **Answer (accepted by the owner, 2026-12-10):** confirm both are on paid terms that do not train on our content; keep dated copies; stop using either that is not. **Still with you:** check both accounts.
+
+**26. Should the company start talking to ClassLink, Clever and Edlink now?**
+- Why: districts ask for automatic class lists and single sign-on through them. Each company has an approval step that takes calendar time, and Clever's pages suggest a paid agreement.
+- Recommended: start all three conversations now, and build none until a district asks. Ask each what a district must approve, what it costs, and how long approval takes. Edlink deserves a real look as one link that could reach many systems, weighed against one more company handling student data.
+- Note: ClassLink's developer pages could not be read on 2026-12-10, so nothing about ClassLink in the plans has been checked.
+- Blocks: nothing now; the calendar time is what is saved. Needs: conversations, and possibly money.
+- **Answer (accepted by the owner, 2026-12-10):** start all three conversations now; build none until a district asks. **Still with you:** the conversations.
+
+**27. Who will test the accessibility report with a screen reader and sign it?**
+- Why: no script can do this. The draft says so, and must not be handed to a buyer without it. Public schools are now held to an accessibility standard for the software they buy, so this is asked early.
+- Recommended: book a person to do a screen-reader review, a qualified person to sign the report, and give the report a contact address (question 16).
+- Cost: a reviewer's fee; no document estimates it.
+- Blocks: handing the accessibility report to any buyer. Needs: money and a person.
+- **Answer (accepted by the owner, 2026-12-10):** book a screen-reader reviewer and a qualified signer; the report gets the contact address. **Still with you:** book them.
+
+**33. Tell the person coordinating changes about pull request #766.** When it is merged, one test that checks a district's own words will fail, correctly; the fix belongs in that pull request's new Setup tab. Needs: one message.
+- **Answer (accepted by the owner, 2026-12-10, about 23:13 UTC, "yes to 32 and 33 too") and done:** the lead posted the note on pull request #766 at 23:13 UTC (comment 7603697026). It says the pull request's Setup tab will turn `tests/platform/districtWithoutTeamsWalkthrough.test.mjs` red once both are on main, that the fix belongs in that tab, and that the test is not to be loosened.
+
+---
+
+## Can wait until the first new district
+
+**28. Should a district that turns AI off still see the buttons that only copy a request for the teacher to paste into their own AI tool?**
+- Why: with AI off, the buttons that send anything are gone. The ones that only copy text stay, and their labels still say "AI".
+- Recommended: keep them for now (MathMaster sends nothing anywhere), and decide with the first district that declines AI.
+- Blocks: nothing; the current district does not change. Needs: yes or no only.
+- **Answer (accepted by the owner, 2026-12-10):** keep the copy-only buttons for now; decide with the first district that declines AI.
+
+**29. What is the price per student, and is there a pilot offer?**
+- Why: every purchasing office asks. A price needs to know what a district costs to run (not yet measured per district) and which features are paid (question 19).
+- Recommended: no document recommends a price.
+- Blocks: the first sales conversation. Needs: question 19, then your decision.
+- **Answer (accepted by the owner, 2026-12-10):** no price yet; the cost of running a district is measured first. How to measure it, in one sitting with the consoles: `cost-per-district-measurement.md`.
+
+**30. Go-ahead, later: may the class-list link turn a report of differences into real changes, or read real student records to make that report?**
+- Why: the first writes student and class records; the second reads them.
+- Recommended: not yet. When it comes, the same way as the district label: a report first, the smallest step first, your go-ahead at each.
+- Blocks: nothing now. Needs: yes or no, later.
+- **Answer (accepted by the owner, 2026-12-10):** not yet; when it comes, a report first, the smallest step first, your go-ahead at each.
+
+Two more choices are already made and only need your nod when the first such district arrives: what a teacher sees on the Discipline Tracker in a district with no conduct form (it counts the day's violations and posts nowhere), and each later step of copying the district label onto older records, which will be asked one at a time.
+
+---
+
+## Where this came from
+
+All read on 2026-12-10, on the branch named.
+
+- 1, 3, 6, 7, 27: accessibility lane status, "Needs the owner" 1 to 5 (`claude/lane-accessibility`, `docs/handoffs/lanes/accessibility.md`).
+- 2, 8, 26, 30: rostering and gradebook lane, design section 7 and status (`claude/lane-connectors-rostering`, `docs/plans/2026-12-10-rostering-and-gradebook-connectors.md`).
+- 4, 5, 9, 10, 17: export and deletion lane, section 8 (`claude/lane-district-export-purge`, `docs/commercial/data-export-and-deletion.md`).
+- 11, 12, and the later label steps: the lead's handover, "need the owner's go-ahead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`).
+- 13, 14, 15, 19, 21: the decision log, section 1: Q1, Q2, Q4, Q9 and D2, Q11 (`claude/district-platform-phase2`, `docs/plans/2026-12-09-district-platform-decisions.md`).
+- 16, 24, 29: this lane's sales readiness checklist (`docs/commercial/sales-readiness-checklist.md`) and the strategy document, area 12.
+- 17, 18, 20, 23, 25: this lane's status, "Needs the owner" (`docs/handoffs/lanes/privacy-security-docs.md`).
+- 31: the lead's hand-off, "Open for the lead" (`claude/district-platform-phase2`, `docs/handoffs/district-platform-lead.md`), checked against `src/components/liveChallenge/LiveChallengeTeacher.jsx:1369-1374` and `firestore.rules:1642-1683`.
+- G1 to G8: the four design documents of 2026-12-10 (`docs/plans/2026-12-10-district-backfill-design.md`, `-claims-design.md`, `-server-enforcement-design.md`, `-rules-enforcement-design.md`, each "Order") and the lead's hand-off; the stamping switch is off in `functions/shared/districtTenancy.mjs:53`; no sealing code is in the repository yet. G8, 32 and 33: the lead's answers to this lane, 2026-12-10.
+- 22, 28, and the Discipline Tracker note: district switches lane status, "Needs the owner" (`claude/lane-district-switches`, `docs/handoffs/lanes/district-switches.md`).

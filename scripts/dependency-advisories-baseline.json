@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "description": "High and critical advisories that `npm audit --omit=dev` reports in each place the platform installs production packages from, as measured on 2026-12-10. Ratchet: a count above its number fails the nightly check (scripts/check-dependency-advisories.mjs); lower a number by hand after a deliberate upgrade, never raise it.",
+  "measuredOn": "2026-12-10 (lowered after the server-side patches the same day)",
+  "roots": {
+    ".": {
+      "critical": 1,
+      "high": 5
+    },
+    "functions": {
+      "critical": 0,
+      "high": 0
+    },
+    "functions-path-admin": {
+      "critical": 0,
+      "high": 0
+    }
+  }
+}

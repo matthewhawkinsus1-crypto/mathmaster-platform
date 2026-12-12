@@ -17,14 +17,19 @@
 // tests/platform/studentIdentityContract.test.mjs keeps its own, smaller copy.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { region } from './sourceContract.mjs';
-import { functionsBackendSource } from './functionsBackendSource.mjs';
+import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictStamp, withoutDistrictWiring } from './functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
+// The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
+const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+// The district request wrapper, as deployed: a wrapped callable runs through it here too.
+const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+// The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require('../../../functions/lib/districtSignIn.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -318,27 +323,42 @@ export class HttpsError extends Error {
   }
 }
 
-const SERVER = functionsBackendSource();
+// As written, district stamp and all: this harness RUNS the callable, so it runs what ships.
+const SERVER = functionsBackendSourceAsWritten();
 const constant = (name) => {
   const match = SERVER.match(new RegExp(`^const ${name} = "([^"]+)";`, 'm'));
   assert.ok(match, `functions/index.js no longer defines const ${name}; update serverCallableHarness.mjs`);
   return match[1];
 };
 
-/** One top-level `function name(` / `async function name(` declaration, verbatim. */
-export const topLevelFunction = (name) => {
+// One top-level `function name(` / `async function name(` declaration, as written (district stamp and all):
+// what runServerCallable runs.
+const topLevelFunctionAsWritten = (name) => {
   const start = SERVER.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'));
   assert.notEqual(start, -1, `functions/index.js no longer defines ${name}(); update serverCallableHarness.mjs`);
   return SERVER.slice(start, SERVER.indexOf('\n}\n', start) + 2);
 };
 
-/** The source of `exports.<name> = onCall(...)`, verbatim. */
-export const callableSource = (name) => `${region(SERVER, `exports.${name} = onCall(`, '\n});\n', name)}\n});`;
+// A callable as written: its whole top-level statement (under the district
+// request wrapper it closes "}));" rather than "});"), cut where the statement
+// itself ends, not at a closing marker.
+const callableSourceAsWritten = (name) => {
+  assert.notEqual(SERVER.indexOf(`exports.${name} = onCall(`), -1, `could not find ${name}`);
+  return topLevelDeclaration(SERVER, `exports.${name}`);
+};
+
+/**
+ * One top-level function declaration, and the source of `exports.<name> = onCall(...)`, for a test that
+ * reads or evaluates them itself: WITHOUT the district stamp or the request wrapper, like everything functionsBackendSource()
+ * returns. (runServerCallable, below, runs them as written and supplies the real stamp.)
+ */
+export const topLevelFunction = (name) => withoutDistrictStamp(topLevelFunctionAsWritten(name));
+export const callableSource = (name) => withoutDistrictWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
-  'isAuthorizedTeacher', 'assignClaims', 'readStudentRosterPresence', 'resolveCanonicalStudentId',
-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster',
+  'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];
 
 /**
@@ -349,8 +369,13 @@ const HELPERS = [
 export const runServerCallable = async (name, { db, request, auth = fakeAdminAuth() }) => {
   const collaborators = {
     onCall: (handler) => handler,
+    withCallerDistrict,
+    requestDistrictFromAccountOn,
+    settleRequestDistrictFromRecord,
     HttpsError,
     authLib,
+    districtStampFor,
+    signInClaimsFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
     getAuth: () => auth,
@@ -370,10 +395,15 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
       (db.liveChallengeLateInvites ||= []).push(studentId);
       return { invited: false, reason: 'harness' };
     },
+    // The same for several students at once (saveClass, when a class changes teacher).
+    inviteStudentsToClassLiveChallengeSafely: async (_db, studentIds) => {
+      (db.liveChallengeLateInvites ||= []).push(...(Array.isArray(studentIds) ? studentIds : []));
+      return { invited: 0, reason: 'harness' };
+    },
   };
   const factory = new Function(
     ...Object.keys(collaborators),
-    `"use strict";\n${HELPERS.map(topLevelFunction).join('\n')}\nconst exports = {};\n${callableSource(name)}\nreturn exports.${name};`,
+    `"use strict";\n${HELPERS.map(topLevelFunctionAsWritten).join('\n')}\nconst exports = {};\n${callableSourceAsWritten(name)}\nreturn exports.${name};`,
   );
   try {
     return await factory(...Object.values(collaborators))(request);
@@ -394,7 +424,8 @@ export const fakeAdminAuth = () => {
     claims,
     async getUser(uid) {
       if (!users.has(uid)) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' });
-      return { uid };
+      // As the real one: the account's claims as last set (absent when never set).
+      return claims.has(uid) ? { uid, customClaims: clone(claims.get(uid)) } : { uid };
     },
     async createUser({ uid }) {
       users.add(uid);

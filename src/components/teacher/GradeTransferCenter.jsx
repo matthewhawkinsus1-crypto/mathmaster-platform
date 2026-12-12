@@ -25,6 +25,7 @@ import {
 import Dialog from '../../ui/Dialog.jsx';
 import DistrictIdEditor from './DistrictIdEditor.jsx';
 import { buildGradebookZip } from '../../platform/gradeTransfer/gradeTransferPackage.js';
+import { gradeExportWords, gradeExportWriter } from '../../platform/gradeTransfer/gradeExportDistrict.js';
 import {
   confirmTransferUploaded,
   loadTeacherGradeTransferState,
@@ -81,6 +82,9 @@ const STATUS_GROUPS = [
 const groupOf = (status) => STATUS_GROUPS.find((group) => group.statuses.includes(status))?.id || 'notReady';
 const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]));
 
+// The district's word for its gradebook, and (fetched when a file is made) its grade file writer
+// (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
+const EXPORT_WORDS = gradeExportWords();
 const download = (bytes, fileName, type) => {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
@@ -582,6 +586,8 @@ export default function GradeTransferCenter({
     if (!plan) return;
     setBusy(true);
     try {
+      // The district's writer first: if it cannot be fetched, nothing is recorded and nothing downloads.
+      const fileText = await gradeExportWriter();
       const packageId = plan.packageId || id('package');
       const toPersist = plan.packageUnits.filter((unit) => unit.rows.length);
       // Every file is saved before anything downloads, and each save is
@@ -604,13 +610,13 @@ export default function GradeTransferCenter({
         });
         return;
       }
-      download(buildGradebookZip(plan.packageUnits), gradePackageFileName(plan.packageUnits), 'application/zip');
+      download(buildGradebookZip(plan.packageUnits, { fileText, words: EXPORT_WORDS }), gradePackageFileName(plan.packageUnits), 'application/zip');
       await refreshTransferState();
       setSelected(new Set());
       setPlan(null);
       setMessage({
         tone: 'success',
-        text: `Downloaded ${plan.fileCount} grade file${plan.fileCount === 1 ? '' : 's'} (${plan.gradeCount} grade${plan.gradeCount === 1 ? '' : 's'}). Each lesson is one folder with its Warm-Up, Classwork, Practice and DOL files. Mark it uploaded after it is in TEAMS — you can export it again at any time either way.`,
+        text: `Downloaded ${plan.fileCount} grade file${plan.fileCount === 1 ? '' : 's'} (${plan.gradeCount} grade${plan.gradeCount === 1 ? '' : 's'}). Each lesson is one folder with its Warm-Up, Classwork, Practice and DOL files. Mark it uploaded after it is in ${EXPORT_WORDS.gradebook} — you can export it again at any time either way.`,
       });
     } catch (error) {
       setMessage({ tone: 'danger', text: error.message });
@@ -619,10 +625,17 @@ export default function GradeTransferCenter({
     }
   };
 
-  const downloadAgain = (unit) => {
+  const downloadAgain = async (unit) => {
     const copies = buildSnapshotDownloadUnits({ unit, snapshots });
     if (!copies.length) return;
-    download(buildGradebookZip(copies), gradePackageFileName(copies).replace(/\.zip$/, '_COPY.zip'), 'application/zip');
+    let fileText;
+    try {
+      fileText = await gradeExportWriter();
+    } catch (error) {
+      setMessage({ tone: 'danger', text: `The copy could not be made: ${error.message}` });
+      return;
+    }
+    download(buildGradebookZip(copies, { fileText, words: EXPORT_WORDS }), gradePackageFileName(copies).replace(/\.zip$/, '_COPY.zip'), 'application/zip');
     // An exact copy keeps the district IDs it was made with. If one has been
     // corrected since, say so: uploading the copy would send the old number.
     const outdated = lastFileRowsWithOutdatedDistrictId({ unit, snapshots });
@@ -754,7 +767,7 @@ export default function GradeTransferCenter({
       </summary>
       <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
         <p className="tw-small tw-muted" style={{ margin: 0 }}>
-          Their MathMaster account and work stay exactly where they are. TEAMS files use this digits-only district number instead of the MathMaster account key.
+          Their MathMaster account and work stay exactly where they are. {EXPORT_WORDS.gradebook} files use this digits-only district number instead of the MathMaster account key.
         </p>
         {sisProblems.map((problem) => (
           <div key={problem.studentId} className="tw-row" style={{ justifyContent: 'space-between' }}>
@@ -793,7 +806,7 @@ export default function GradeTransferCenter({
       </summary>
       <div className="tw-disclosure__body tw-stack" style={{ gap: 9 }}>
         <p className="tw-small tw-muted" style={{ margin: 0 }}>
-          TEAMS files use each student&apos;s district ID, never their MathMaster ID. If a district ID is wrong — even one that looks
+          {EXPORT_WORDS.gradebook} files use each student&apos;s district ID, never their MathMaster ID. If a district ID is wrong — even one that looks
           like a valid number — correct it here or in Student Access. The student&apos;s MathMaster account, work, grades and sign-in stay
           exactly as they are; only future exports change.
         </p>
@@ -995,7 +1008,7 @@ export default function GradeTransferCenter({
             <dt>Files</dt><dd>{plan.fileCount} CSV file{plan.fileCount === 1 ? '' : 's'} · {plan.gradeCount} student grade{plan.gradeCount === 1 ? '' : 's'}</dd>
             <dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd>
             {plan.excused.length > 0 && <><dt>Excused</dt><dd>{plan.excused.length} (no numeric grade is sent)</dd></>}
-            <dt>In TEAMS</dt><dd>{!plan.overwrite
+            <dt>In {EXPORT_WORDS.gradebook}</dt><dd>{!plan.overwrite
               ? 'Answer NO to “Overwrite existing grades?” — first export for these files.'
               : plan.overwriteFileCount === plan.fileCount
                 ? 'Answer YES to “Overwrite existing grades?” — this replaces grades already sent.'
@@ -1006,7 +1019,7 @@ export default function GradeTransferCenter({
               <dd data-reidentified={plan.reidentified.length}>
                 Corrected since the last export for {plan.reidentified.length} student{plan.reidentified.length === 1 ? '' : 's'}:{' '}
                 {plan.reidentified.map((entry) => `${personLabel(entry)} (district ID ${entry.previousSisStudentId} → ${entry.sisStudentId})`).join(', ')}.
-                {' '}This file sends their grades under the corrected ID. A grade TEAMS already accepted under the old ID stays there until you remove it in TEAMS.
+                {' '}This file sends their grades under the corrected ID. A grade {EXPORT_WORDS.gradebook} already accepted under the old ID stays there until you remove it in {EXPORT_WORDS.gradebook}.
               </dd>
             </>}
           </dl>
@@ -1028,7 +1041,7 @@ export default function GradeTransferCenter({
       </Dialog>
     )}
 
-    {showsFiles && <p className="tw-small tw-muted" style={{ margin: 0 }}>TEAMS files contain only the verified numeric district student ID and grade. Student names and MathMaster account keys stay on this screen and never appear in a CSV.</p>}
+    {showsFiles && <p className="tw-small tw-muted" style={{ margin: 0 }}>{EXPORT_WORDS.gradebook} files contain only the verified numeric district student ID and grade. Student names and MathMaster account keys stay on this screen and never appear in a CSV.</p>}
   </section>;
 }
 

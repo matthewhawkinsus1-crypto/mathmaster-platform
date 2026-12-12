@@ -46,6 +46,7 @@
  *            card's own class reads (functions/lib/myTeamsGrades.js)
  */
 
+const { getSharedSetting, sharedSettingsBound } = require("./sharedSettings");
 const text = (value) => String(value ?? "").trim();
 const CLASS_FACTS_MS = 60 * 1000;
 const ASSIGNMENT_MS = 5 * 60 * 1000;
@@ -53,7 +54,8 @@ const ASSIGNMENT_MS = 5 * 60 * 1000;
 let modulesPromise = null;
 function stepModules() {
   if (!modulesPromise) {
-    modulesPromise = Promise.all([
+    // The store reads the shared settings through the shared module directly: bound to the server first (settings move, step 3).
+    modulesPromise = sharedSettingsBound().then(() => Promise.all([
       import("../shared/latePassStore.mjs"),
       import("../shared/latePass.mjs"),
       import("../shared/myTeamsLatePass.mjs"),
@@ -66,7 +68,7 @@ function stepModules() {
       import("../shared/classPoints.mjs"),
     ]).then(([store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points]) => ({
       store, rules, steps, grants, practice, overrides, calendar, passFacts, card, points,
-    }));
+    })));
   }
   return modulesPromise;
 }
@@ -84,7 +86,7 @@ const cachedIn = async (cache, name, key, ttl, now, load) => {
 const classPassFacts = (db, m, cid, { cache, now, readOpenReviews }) => cachedIn(cache, "latePassClass", cid, CLASS_FACTS_MS, now, async () => {
   const [policy, periods, classRecord, reviews] = await Promise.all([
     db.collection(m.store.LATE_PASS_POLICIES_COLLECTION).doc(cid).get(),
-    db.collection("settings").doc("gradingPeriods").get(),
+    getSharedSetting(db, "gradingPeriods"),
     db.collection("classes").doc(cid).get(),
     readOpenReviews(cid),
   ]);

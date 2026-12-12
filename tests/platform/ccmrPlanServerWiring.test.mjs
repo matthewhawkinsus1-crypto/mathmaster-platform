@@ -19,7 +19,7 @@ const admin = require('../../functions/lib/admin.js');
 const index = functionsBackendSource();
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 
-const callable = executableSource(region(index, 'exports.setMyCcmrPlan = onCall(', '\n}));', 'setMyCcmrPlan'));
+const callable = executableSource(topLevelDeclaration(index, 'exports.setMyCcmrPlan'));
 
 test('setMyCcmrPlan is a student-only callable that validates with the shared rule before reading anything', () => {
   const requireAt = callable.indexOf('requireStudent(request)');
@@ -44,7 +44,7 @@ test('the write happens in a transaction, carries the roster authorization, and 
   assert.match(transaction, /transaction\.get\(ref\)/);
   assert.match(transaction, /buildCcmrPlanRecord\(\{[\s\S]*student, classRecord/);
   const skipAt = transaction.indexOf('if (unchanged) return');
-  const setAt = transaction.indexOf('transaction.set(ref, record)');
+  const setAt = transaction.search(/transaction\.set\(ref, [^\n]*\brecord\b/);
   assert.ok(skipAt > -1 && setAt > skipAt, 'an unchanged plan returns before the write');
   assert.match(callable, /loadStudentClass\(db, student\)/);
   assert.match(callable, /return \{ success: true, plan: ccmrPlan\.publicCcmrPlan\(saved\) \}/,

@@ -30,7 +30,7 @@ import {
   rosterAuthorizationFromRecords,
   stageLiveChallengeRewards,
 } from '../../functions/shared/liveChallengeClassPoints.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, withoutDistrictStamp } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const SERVER = functionsBackendSource();
@@ -45,7 +45,8 @@ const effects = new Function(
     // The classic report the writer stores (and a Solver Race's class memory reads).
     'classicChallengeReportFromResult',
     'writeWarmupCreditFromResult', 'writeChallengeEvidenceFromResult',
-  ].map(topLevelFunction).join('\n')}\nreturn { writeLiveChallengeReportFromResult, writeWarmupCreditFromResult, writeChallengeEvidenceFromResult };`,
+    // Without the district stamp: these writers are run here for whom they write to, not for the stamp.
+  ].map((name) => withoutDistrictStamp(topLevelFunction(name))).join('\n')}\nreturn { writeLiveChallengeReportFromResult, writeWarmupCreditFromResult, writeChallengeEvidenceFromResult };`,
 )(
   FAKE_FIELD_VALUE,
   REPORTS,

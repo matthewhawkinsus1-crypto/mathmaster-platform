@@ -156,7 +156,7 @@ test('the finalizer decides inside its transaction and finishes exactly as time-
   assert.match(transactionBody, /if \(!replaced && secureExam\.autoFinalizeDue\(session, now\)\) \{\s*const finalized = await finalizeSecureSessionInTransaction\(transaction, ref, session, \{ status: "time_expired", now \}\);/);
   // Its own finish keeps the hint until the follow-ups have run, and a later
   // run that finds it finished that way runs them again instead of skipping.
-  assert.match(transactionBody, /const updated = \{ \.\.\.finalized, autoFinalizedAt: now, autoFinalizeAt: now \};\s*transaction\.set\(ref, updated\);/);
+  assert.match(transactionBody, /const updated = \{ \.\.\.finalized, autoFinalizedAt: now, autoFinalizeAt: now \};\s*transaction\.set\(ref, (?:districtStamp\(ref, )?updated\)?\);/);
   assert.match(transactionBody, /if \(Number\(session\.autoFinalizedAt\) > 0 && session\.autoFinalizeAt !== null && session\.autoFinalizeAt !== undefined\) \{\s*return \{ outcome: "settled", session \};/);
   assert.match(finalizer, /if \(result\.session\) await settleAutoFinalizedSecureSession\(db, ref, result\.session\);/);
   // The time-up finish's follow-ups: the record sync, then the release.
@@ -166,9 +166,9 @@ test('the finalizer decides inside its transaction and finishes exactly as time-
 
 test('every path that moves the deadline moves the hint, and every finish clears it', () => {
   const start = region(functionsSource, 'exports.startSecureExamSession = onCall', 'exports.', 'start');
-  assert.match(start, /const next = \{ \.\.\.started, autoFinalizeAt: secureExam\.autoFinalizeAtFor\(started, now\) \};\s*transaction\.set\(ref, next\);/);
+  assert.match(start, /const next = \{ \.\.\.started, autoFinalizeAt: secureExam\.autoFinalizeAtFor\(started, now\) \};\s*transaction\.set\(ref, (?:districtStamp\(ref, )?next\)?\);/);
   // A resume of a session started before the hint stores it, and only then.
-  assert.match(start, /if \(current\.autoFinalizeAt !== undefined\) return current;\s*const resumed = \{ \.\.\.current, autoFinalizeAt: secureExam\.autoFinalizeAtFor\(current, Date\.now\(\)\) \};\s*transaction\.set\(ref, \{ autoFinalizeAt: resumed\.autoFinalizeAt \}, \{ merge: true \}\);/);
+  assert.match(start, /if \(current\.autoFinalizeAt !== undefined\) return current;\s*const resumed = \{ \.\.\.current, autoFinalizeAt: secureExam\.autoFinalizeAtFor\(current, Date\.now\(\)\) \};\s*transaction\.set\(ref, (?:districtStamp\(ref, )?\{ autoFinalizeAt: resumed\.autoFinalizeAt \}\)?, \{ merge: true \}\);/);
   const proctor = topLevelDeclaration(functionsSource, 'exports.proctorExamAction');
   assert.match(proctor, /if \(action !== "forceSubmit"\) updated = \{ \.\.\.updated, autoFinalizeAt: secureExam\.autoFinalizeAtFor\(updated, now\) \};/);
   const holds = region(functionsSource, 'async function holdCourseTestClocks', '\n}\n', 'the assignment hold');

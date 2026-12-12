@@ -40,6 +40,8 @@ import {
   assignmentAiDiagnostics,
   assignmentAiFailureMessage,
   assignmentAiFallbackRecommended,
+  AI_BUILD_OFFERED,
+  AI_REPAIR_OFFERED,
   buildAssignmentWithAI,
   repairQuestionWithAI,
 } from '../../services/assignmentAiService.js';
@@ -64,6 +66,7 @@ import {
   unavailableTestCycleFamilies,
 } from '../../platform/teacher/testCycleFamilyRegistration.js';
 import Dialog from '../../ui/Dialog.jsx';
+import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import RepresentationAudit from './RepresentationAudit';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
@@ -246,6 +249,9 @@ const StepBlockers = ({ blockers }) => {
 
 export const LessonPreflightModal = ({
   assignmentV5,
+  // Whether the district has an LMS to publish to. Without one, Preflight
+  // does not preview posts for it.
+  hasLms = true,
   initialDraft = {},
   classPeriods = [],
   classes = [],
@@ -298,6 +304,12 @@ export const LessonPreflightModal = ({
   // with no certified Recovery): which list the repair request is built from.
   const [repairPurpose, setRepairPurpose] = useState('blocker');
   const [repairInstruction, setRepairInstruction] = useState('');
+  // Escape closes the review; when anything has been typed or changed since it opened (a field of the draft, a repair
+  // applied, a repair instruction) it asks first, and not while a request is in flight (ui/escapeAsksFirst.js).
+  const openedDraftRef = useRef(null);
+  if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
+  const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
+  const onReviewEscape = useEscapeThatAsks(reviewTyped, onClose);
   const [repairBusy, setRepairBusy] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
   // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
@@ -1333,14 +1345,16 @@ export const LessonPreflightModal = ({
               MathMaster will not post a blank handout. Finish the two-page notes package here. All repair paths below are publishing-only: assignment questions are protected from the notes import.
             </div>
             <div style={{ marginTop: 9, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                disabled={publishingAiBusy}
-                onClick={buildMissingPublishingPackageWithAi}
-                style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900, cursor: publishingAiBusy ? 'wait' : 'pointer' }}
-              >
-                {publishingAiBusy ? 'Building notes…' : 'Build notes with MathMaster AI'}
-              </button>
+              {AI_BUILD_OFFERED && (
+                <button
+                  type="button"
+                  disabled={publishingAiBusy}
+                  onClick={buildMissingPublishingPackageWithAi}
+                  style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900, cursor: publishingAiBusy ? 'wait' : 'pointer' }}
+                >
+                  {publishingAiBusy ? 'Building notes…' : 'Build notes with MathMaster AI'}
+                </button>
+              )}
               <button type="button" disabled={publishingAiBusy} onClick={copyPublishingRepairRequest} style={{ minHeight: 42, padding: '8px 13px', border: '1px solid #b78103', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 900 }}>
                 Copy notes request
               </button>
@@ -1588,15 +1602,17 @@ export const LessonPreflightModal = ({
             )}
 
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={buildHonorsDepthWithAi}
-                disabled={honorsAiBusy || !allowQuestionRepair}
-                title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
-                style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
-              >
-                {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
-              </button>
+              {AI_BUILD_OFFERED && (
+                <button
+                  type="button"
+                  onClick={buildHonorsDepthWithAi}
+                  disabled={honorsAiBusy || !allowQuestionRepair}
+                  title={!allowQuestionRepair ? 'Duplicate the assignment before rewriting Honors content because student records already exist.' : 'Use MathMaster’s embedded AI to repair the missing Honors depth requirements, then rerun Preflight.'}
+                  style={{ minHeight: 44, padding: '9px 15px', border: 0, borderRadius: 8, background: honorsAiBusy || !allowQuestionRepair ? '#c9b5df' : '#6f2da8', color: '#fff', fontWeight: 900, cursor: honorsAiBusy || !allowQuestionRepair ? 'not-allowed' : 'pointer' }}
+                >
+                  {honorsAiBusy ? '✨ Repairing Honors depth…' : '✨ Build Honors Depth with MathMaster AI'}
+                </button>
+              )}
               <button type="button" onClick={copyHonorsDepthRepairRequest} disabled={honorsAiBusy || !allowQuestionRepair} style={{ minHeight: 44, padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>
                 Copy outside-AI repair request
               </button>
@@ -1905,6 +1921,7 @@ export const LessonPreflightModal = ({
         )}
       </fieldset>
 
+      {hasLms && (
       <fieldset style={fieldsetStyle}>
         <legend style={legendStyle}>Google Classroom posts</legend>
         <p style={{ margin: '0 0 12px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -1913,6 +1930,7 @@ export const LessonPreflightModal = ({
         <label style={labelStyle}>Separate Practice due date (optional)<input type="datetime-local" value={draft.homeworkDueAt || ''} onChange={(event) => setField('homeworkDueAt', event.target.value)} style={inputStyle} /></label>
         <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{publicationPlan.summary}</div>
       </fieldset>
+      )}
 
       <details style={{ ...fieldsetStyle, padding: 0 }}>
         <summary style={{ ...legendStyle, padding: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}>
@@ -2026,9 +2044,11 @@ export const LessonPreflightModal = ({
         />
       </label>
       <div style={{ display: 'flex', gap: 8, marginTop: 9, flexWrap: 'wrap' }}>
-        <button type="button" onClick={repairQuestionWithMathMasterAi} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
-          {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
-        </button>
+        {AI_REPAIR_OFFERED && (
+          <button type="button" onClick={repairQuestionWithMathMasterAi} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#6f2da8', color: '#fff', fontWeight: 800 }}>
+            {repairBusy ? 'Repairing…' : '✨ Repair with MathMaster AI'}
+          </button>
+        )}
         <button type="button" onClick={copyQuestionRepairRequest} disabled={repairBusy} style={{ minHeight: 40, padding: '8px 12px', border: 0, borderRadius: 7, background: '#1a73e8', color: '#fff', fontWeight: 800 }}>
           Copy AI Repair Request
         </button>
@@ -2097,14 +2117,14 @@ export const LessonPreflightModal = ({
           assignment, information only on an existing one; it never stops
           anything (ClassworkExampleCoveragePanel.jsx). Its heading is one
           below the step's, which a phone does not draw. */}
-      <ClassworkExampleCoveragePanel coverage={classworkExamples} isNew={!isUpdateMode} headingLevel={isNarrow ? 4 : 5} />
+      <ClassworkExampleCoveragePanel coverage={classworkExamples} isNew={!isUpdateMode} headingLevel={isNarrow ? 3 : 4} />
 
       {/* SP-5, new assignments only: answer boxes that ask for what a tool
           produces, and three or more parts with no checked step
           (newAssignmentRulesPreflight.js). A warning that never stops
           anything, beside the coverage panel; an existing assignment draws
           nothing (NewAssignmentRulesPanel.jsx). */}
-      <NewAssignmentRulesPanel rules={preflightModel.newAssignmentRules} headingLevel={isNarrow ? 4 : 5} />
+      <NewAssignmentRulesPanel rules={preflightModel.newAssignmentRules} headingLevel={isNarrow ? 3 : 4} />
 
       {/* The advice below, counted (TT14, TT21), every panel of it, each
           count in the number it needs ("1 hint that states the answer"): it
@@ -2603,8 +2623,8 @@ export const LessonPreflightModal = ({
     <div className="preflight-modal-backdrop" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.64)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: isNarrow ? 0 : 12 }}>
       <Dialog
         as="section"
-        onClose={onClose}
-        closeOnEscape={false}
+        onClose={onReviewEscape}
+        closeOnEscape={!busy}
         aria-label="Lesson pre-flight review"
         style={{
           background: 'var(--mm-surface)',
@@ -2621,7 +2641,10 @@ export const LessonPreflightModal = ({
       >
         <header style={{ padding: isNarrow ? '12px 14px' : '15px 20px', background: '#1a73e8', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
           <div style={{ textAlign: 'left', minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: isNarrow ? 'calc(17 * var(--mm-px))' : 'calc(20 * var(--mm-px))' }}>{isUpdateMode ? 'Review assignment setup' : 'Review assignment'}</h3>
+            {/* aria-level: the review is the page's second level for a screen reader (it opens over a level-1 page); its
+                steps are level 3 and what they hold level 4. Only what is announced changes: the tags, and so the
+                look, stay as they were. */}
+            <h3 aria-level={2} style={{ margin: 0, fontSize: isNarrow ? 'calc(17 * var(--mm-px))' : 'calc(20 * var(--mm-px))' }}>{isUpdateMode ? 'Review assignment setup' : 'Review assignment'}</h3>
             {/* Full white, not 92%: white at 92% on this blue is 4.06:1 (small text needs 4.5:1, white is 4.51:1) — TT27. */}
             <span style={{ fontSize: 'calc(12 * var(--mm-px))', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
@@ -2677,7 +2700,7 @@ export const LessonPreflightModal = ({
           {stepsToRender.map((stepId, index) => (
             <div key={stepId} id={`preflight-step-${stepId}`} style={{ marginTop: !isNarrow && index > 0 ? 30 : 0, scrollMarginTop: 8 }}>
               {!isNarrow && (
-                <h4 style={{ margin: '0 0 12px', paddingBottom: 6, borderBottom: '2px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)' }}>
+                <h4 aria-level={3} style={{ margin: '0 0 12px', paddingBottom: 6, borderBottom: '2px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)' }}>
                   {index + 1}. {PREFLIGHT_STEPS[index]?.label}
                 </h4>
               )}

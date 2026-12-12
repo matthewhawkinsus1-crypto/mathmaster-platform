@@ -30,7 +30,7 @@ import {
 } from '../../functions/shared/liveChallengeServerSweep.mjs';
 import { ROUND_CLOSE_AFTER_DEADLINE_MS, hostEndedNote } from '../../src/platform/liveChallenge/challengeShellModel.js';
 import { SUBMISSION_ARRIVAL_GRACE_MS } from '../../functions/shared/liveChallengeParity.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const NOW = Date.UTC(2026, 9, 16, 15, 0, 0);
 const open = (endsAtMs, extra = {}) => ({ status: 'running', roundState: 'open', currentRound: 2, roundVersion: 3, endsAt: endsAtMs, ...extra });
@@ -305,11 +305,11 @@ test("the host's heartbeat is written at most once a minute and ages out after t
 const index = functionsBackendSource();
 
 test("the scheduled sweep is private, runs every minute, and uses the console's own close and finish", () => {
-  const scheduler = region(index, 'exports.closeOverdueLiveChallengeRounds = onSchedule({', '\n});', 'the scheduler');
+  const scheduler = topLevelDeclaration(index, 'exports.closeOverdueLiveChallengeRounds');
   assert.match(scheduler, /schedule: "every 1 minutes"/);
   assert.match(scheduler, /invoker: "private"/);
   assert.match(scheduler, /sweepOverdueLiveChallengeRooms\(/);
-  const room = executableSource(region(index, 'async function sweepLiveChallengeRoom(', 'async function sweepOverdueLiveChallengeRooms(', 'one room'));
+  const room = executableSource(topLevelDeclaration(index, 'function sweepLiveChallengeRoom'));
   assert.match(room, /closeLiveChallengeRoundForRoom\(db, \{ roomRef, expected: plan\.expected \}\)/, 'the close, never forced');
   // The end is the console's own: Cancel Session for a lobby the sweep chose
   // to cancel (N73), End Game for anything else, through the one finalizer,
@@ -333,7 +333,7 @@ test("the scheduled sweep is private, runs every minute, and uses the console's 
   assert.match(switchRecheck, /nowMs: Date\.now\(\),/);
   assert.match(switchRecheck, /settings: serverSweep\.sweepSettingsFrom\(latestSwitch\.exists \? latestSwitch\.data\(\) : null\),/);
   // The host's command is the same function.
-  const callable = region(index, 'exports.closeLiveChallengeRound = onCall(', '\n});', 'the close callable');
+  const callable = topLevelDeclaration(index, 'exports.closeLiveChallengeRound');
   assert.match(callable, /return closeLiveChallengeRoundForRoom\(db, \{/);
   // The finish honours the re-check before it writes anything.
   const finalize = region(index, 'async function finalizeLiveChallengeMatch(', 'exports.joinLiveChallenge', 'finalize');
@@ -348,7 +348,7 @@ test('every lobby, round opening and close sets when the server looks next, and 
   assert.match(opening, /serverSweepDueAt: liveChallengeSweepDate\(engine\.serverSweep\.sweepDueAfterOpeningMs\(\{ endsAtMs: timer\.endsAtMs, startsAtMs: timer\.startsAtMs \}\)\)/);
   // A lobby is due a host-away window after it opens (N73), on the private
   // state the create writes (the room is what students listen to).
-  const create = region(index, 'exports.createLiveChallenge = onCall(', 'await rootBatch.commit();', 'the create');
+  const create = region(topLevelDeclaration(index, 'exports.createLiveChallenge'), 'exports.createLiveChallenge = onCall(', 'await rootBatch.commit();', 'the create');
   const privateWrite = region(create, 'rootBatch.set(privateRef, {', '\n  });', 'the private state');
   assert.match(privateWrite, /serverSweepDueAt: liveChallengeSweepDate\(engine\.serverSweep\.sweepDueForLobbyMs\(\{ nowMs: Date\.now\(\) \}\)\),/);
   assert.doesNotMatch(region(create, 'rootBatch.set(roomRef, {', 'rootBatch.set(privateRef, {', 'the room'), /serverSweepDueAt/, 'never on the room the class listens to');
@@ -359,7 +359,7 @@ test('every lobby, round opening and close sets when the server looks next, and 
 });
 
 test("the console's calibration is the host heartbeat, and a student added mid-game is invited", () => {
-  const calibrate = region(index, 'exports.calibrateLiveChallengeClock = onCall(', '\n});', 'calibration');
+  const calibrate = topLevelDeclaration(index, 'exports.calibrateLiveChallengeClock');
   assert.match(calibrate, /if \(isTeacher && roomId\) await recordLiveChallengeHostHeard\(request, roomId, serverAt\);/);
   // The roster changes that put one student into a class.
   for (const [name, call] of [
@@ -367,7 +367,7 @@ test("the console's calibration is the host heartbeat, and a student added mid-g
     ['exports.assignStudentToTeacher', 'if (assignedTeacherEmail) await inviteStudentToClassLiveChallengeSafely(db, studentId);'],
     ['exports.createStudentAccount', 'await inviteStudentToClassLiveChallengeSafely(db, studentId);'],
   ]) {
-    assert.ok(region(index, `${name} = onCall(`, '\n});', name).includes(call), `${name} invites the student to their class's game`);
+    assert.ok(topLevelDeclaration(index, name).includes(call), `${name} invites the student to their class's game`);
   }
 });
 
@@ -384,7 +384,7 @@ test('LC05, N73: a teacher who comes back to a game the server ended, or a lobby
     assert.equal(hostEndedNote(room), null, JSON.stringify(room));
   }
   // The finish and the cancel record exactly the value the console reads.
-  const room = executableSource(region(index, 'async function sweepLiveChallengeRoom(', 'async function sweepOverdueLiveChallengeRooms(', 'one room'));
+  const room = executableSource(topLevelDeclaration(index, 'function sweepLiveChallengeRoom'));
   assert.match(room, /endedBy: serverSweep\.HOST_AWAY_ENDED_BY,/);
   // And the console prints it in the finished game's panel and the cancelled one's.
   const teacher = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8');

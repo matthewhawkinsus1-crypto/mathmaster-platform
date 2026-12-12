@@ -20,6 +20,16 @@ html[data-teacher-view='new'] .mm-dashboard-content {
   padding: 16px 24px 48px !important; max-width: 1240px; margin: 0 auto; box-sizing: border-box;
 }
 
+/*
+ * A control Tab reaches is scrolled clear of the bars that stay on screen: the top bar, and on a phone the rail at
+ * the foot of the screen (WCAG 2.2, 2.4.11). This is only where the browser scrolls to when it shows what has
+ * focus: nothing is drawn differently. tests/browser/accessibility/sweep.mjs walks every screen of the view.
+ */
+html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+@media (max-width: 760px) {
+  html[data-teacher-view='new'] { scroll-padding-top: 116px; scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
 /* ------------------------------------------------------------ Icons (drawn, not emoji) */
 .tn-icon {
   display: inline-block; width: 22px; height: 22px; flex: 0 0 auto; background: currentColor;
@@ -30,7 +40,9 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 /* ------------------------------------------------------------ Rail */
 .tn-rail {
   position: sticky; top: 0; align-self: flex-start; z-index: 30;
-  flex: 0 0 76px; width: 76px; height: 100vh; box-sizing: border-box;
+  /* 76px at the default text size, and wider as the text grows (--mm-px), so a label such as "Families" is not cut
+     off at 200% (owner review 2026-12-10, item 8). */
+  flex: 0 0 calc(76 * var(--mm-px)); width: calc(76 * var(--mm-px)); height: 100vh; box-sizing: border-box;
   display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 6px;
   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
 }
@@ -50,6 +62,10 @@ html[data-teacher-view='new'] .mm-dashboard-content {
 .tn-rail__item:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
 .tn-rail__item--last { margin-top: auto; }
 .tn-rail__more { display: none; }
+/* Under a contrast theme every other rail item keeps the edge the system gives a button (src/theme/forcedColors.css);
+ * "More" is a <summary>, which that rule does not reach, so it lost its edge. The same line, under a contrast theme only
+ * (the owner's yes, 2026-12-10): nothing changes in any other theme. */
+@media (forced-colors: active) { .tn-rail__more > summary { outline: 1px solid ButtonText; outline-offset: -1px; } }
 .tn-badge {
   position: absolute; top: 4px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
   border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
@@ -196,7 +212,8 @@ html[data-teacher-view='new'] .mm-dashboard-content {
   }
   .tn-rail__sheet .tn-rail__item { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px; font-size: calc(14 * var(--mm-px)); }
   .tn-top { flex-wrap: wrap; gap: 6px 8px; padding: 6px 10px; }
-  .tn-top__place { display: none; }
+  /* Not drawn on a phone, and still the screen's level-1 heading for a screen reader. */
+  .tn-top__place { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tn-class { flex: 1 1 auto; min-width: 0; }
   .tn-class__select { width: 100%; max-width: none; min-height: 44px; }
   .tn-tabs { order: 3; flex: 1 1 100%; }

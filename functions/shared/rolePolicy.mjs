@@ -113,10 +113,25 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   'resetPreproductionTestData',
   'lockPreproductionResetForProduction',
   'diagnosePathSkill',
+  // Withdrawing a question from the shared Math Path bank: was open to any
+  // teacher; the administrator's since the owner's approval (2026-12-11).
+  'withdrawQuestionFromPathBank',
   'listAdminAuditLog',
   'assignmentAiSelfTest',
   // Crash reporting: the mode, and deleting what was collected (lib/platformHealth.js).
   'managePlatformHealthReporting',
+  // The district's family-messaging mode and the Teams notice switch: the
+  // server always refused all but the administrator (requireRootAdmin after the
+  // teacher and feature checks); they were missing from this list.
+  'setFamilyMessagingMode',
+  'setTeamsNoticeSwitch',
+  // The Path release control plane, a codebase of its own
+  // (functions-path-admin/index.js): each of its callables refuses all but the
+  // administrator (lib/authorization.js, through authorizeRootAdmin).
+  'getCoursePathReleaseStatusV2',
+  'publishCoursePathReleaseV2',
+  'resumeCoursePathReleaseV2',
+  'getCoursePathReleaseJobV2',
 ]);
 
 export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(operation);

@@ -625,7 +625,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
               />
             ) : (
               <div style={{ textAlign: 'left' }}>
-                <h3 style={heading}>Start as a fresh student</h3>
+                <h3 aria-level={2} style={heading}>Start as a fresh student</h3>
                 <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6, margin: '0 0 14px' }}>
                   This shows the student&apos;s own dashboard, Path and CCMR screens for an isolated
                   simulated learner. Everything you do to them here stays here.
@@ -638,7 +638,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </div>
 
           <aside style={{ ...panel, position: 'sticky', top: 12 }}>
-            <h3 style={heading}>Teacher controls</h3>
+            <h3 aria-level={2} style={heading}>Teacher controls</h3>
 
             <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Simulation
               <select value={activeSlot.id} onChange={(event) => setActiveSlotId(event.target.value)} style={input}>
@@ -859,6 +859,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
                   value={snapshotLabel}
                   onChange={(event) => setSnapshotLabel(event.target.value)}
                   placeholder="e.g. Systems — before Q4"
+                  aria-label="Snapshot name"
                   style={input}
                 />
                 <button type="button" onClick={takeSnapshot} style={{ ...smallButton, marginTop: 6, width: '100%' }}>Save snapshot</button>
@@ -887,7 +888,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
 
       {mode === 'bench' && !runnableAssignments.length && (
         <div style={panel}>
-          <h3 style={heading}>Question Bench</h3>
+          <h3 aria-level={2} style={heading}>Question Bench</h3>
           <p style={{ margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.6 }}>
             No classroom assignment exists yet. That does <strong>not</strong> block My Math Path — switch to Student experience to run the secure Path bank.
             Question Bench appears after you create an assignment because its job is to QA a particular authored assignment question.
@@ -898,7 +899,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
 
       {mode === 'bench' && runnableAssignments.length > 0 && (
       <div style={panel}>
-        <h3 style={heading}>1. Choose what to simulate</h3>
+        <h3 aria-level={2} style={heading}>1. Choose what to simulate</h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 14 }}>
           <label style={{ fontWeight: 800 }}>Assignment
             <select value={assignmentId} onChange={(event) => { setAssignmentId(event.target.value); setQuestionIndex(0); setSession(null); }} style={input}>
@@ -937,7 +938,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
       {mode === 'bench' && runnableAssignments.length > 0 && session && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 0 }}>
           <div style={panel}>
-            <h3 style={heading}>2. One question, in the real renderer</h3>
+            <h3 aria-level={2} style={heading}>2. One question, in the real renderer</h3>
             <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '0 0 12px' }}>
               This is the student question renderer itself, not a teacher copy of it.
             </p>
@@ -981,7 +982,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </div>
 
           <div style={panel}>
-            <h3 style={heading}>3. Simulation Controls</h3>
+            <h3 aria-level={2} style={heading}>3. Simulation Controls</h3>
             <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '0 0 12px', lineHeight: 1.55 }}>
               These do not change the screen. Each one records real attempts through the attempt
               policy, then the mastery and routing engines re-evaluate from that evidence.
@@ -997,7 +998,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
 
           {explanation && (
             <div style={{ ...panel, borderLeft: `5px solid ${DECISION_COLOR[explanation.decision] || '#5f6368'}` }}>
-              <h3 style={heading}>4. Why this next?</h3>
+              <h3 aria-level={2} style={heading}>4. Why this next?</h3>
               {evaluated?.learningProfile && <div style={{ marginBottom: 12 }}><StudentPerformanceBadge profile={evaluated.learningProfile} studentName={session?.learner?.name || 'Simulated student'} /></div>}
               <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'minmax(min(100%, 150px), auto) 1fr', gap: '7px 14px', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5 }}>
                 <dt style={{ fontWeight: 800 }}>Current skill</dt><dd style={{ margin: 0 }}>{explanation.currentSkill}</dd>
@@ -1032,7 +1033,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           )}
 
           <div style={panel}>
-            <h3 style={heading}>5. Graph inspection</h3>
+            <h3 aria-level={2} style={heading}>5. Graph inspection</h3>
             <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '0 0 12px', lineHeight: 1.55 }}>
               What is actually holding a skill closed, and what would open it. Only <strong>required</strong>{' '}
               prerequisites can lock — helpful and related ones change ranking and support, never access.
@@ -1114,7 +1115,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </div>
 
           <div style={panel}>
-            <h3 style={heading}>6. CCMR pathways</h3>
+            <h3 aria-level={2} style={heading}>6. CCMR pathways</h3>
             <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '0 0 12px', lineHeight: 1.55 }}>
               The same skill seen through each assessment. Set a framework proficiency to check the
               routing — core mastery is a separate record and will not move, which is how a
@@ -1161,7 +1162,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </div>
 
           <div style={panel}>
-            <h3 style={heading}>7. Path history</h3>
+            <h3 aria-level={2} style={heading}>7. Path history</h3>
             <ol style={{ margin: 0, paddingLeft: 20, fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.65 }}>
               {session.timeline.map((entry) => (
                 <li key={entry.id} style={{ marginBottom: 4 }}>
@@ -1178,7 +1179,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </div>
 
           <div style={panel}>
-            <h3 style={heading}>8. Inspector &amp; feedback</h3>
+            <h3 aria-level={2} style={heading}>8. Inspector &amp; feedback</h3>
             <button type="button" onClick={() => setShowInspector((current) => !current)} style={smallButton}>
               {showInspector ? '▾' : '▸'} Inspect question
             </button>

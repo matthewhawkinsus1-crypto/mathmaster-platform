@@ -12,6 +12,7 @@
  * names, and the features that live on the screen.
  */
 
+import { CURRENT_DISTRICT_SWITCHES } from '../../district/districtProfile.js';
 import { DISTRICT_WORDS } from './districtWords.js';
 
 /*
@@ -24,14 +25,43 @@ import { DISTRICT_WORDS } from './districtWords.js';
 export const screenKey = (tabId, view = null) => (view ? `${tabId}:${view}` : tabId);
 const tab = (id, label, keywords = '', view = null) => Object.freeze({ id, view, key: screenKey(id, view), label, keywords });
 
-export const TEACHER_PLACES = Object.freeze([
+/*
+ * WHAT A DISTRICT DOES NOT HAVE IS NOT IN ITS NAVIGATION
+ * (docs/architecture/district-plugins.md).
+ *
+ * Some screens exist only for a district with an optional feature: the
+ * gradebook sync, the Discipline Tracker, failure notices. Such a screen
+ * names its feature switch here (`needs`), and a district without the switch
+ * gets the places without it: no tab, no Find result, no card. Nothing asks
+ * which district this is.
+ *
+ * The gradebook place is the district's gradebook sync AND MathMaster's own
+ * grade files. With the sync off it is the files alone, under a plain name
+ * (`without`). A place left with no screen at all is not listed.
+ *
+ * ALL_TEACHER_PLACES is every place there is. TEACHER_PLACES, below, is the
+ * current district's, and is what the screens read.
+ */
+const needs = (feature, entry) => Object.freeze({ ...entry, feature });
+
+/**
+ * Whether the district has a feature switch on: for the few things on the new
+ * view that are not a place (Home's card and the read behind it). A misspelt
+ * switch throws: it must not quietly hide something, or quietly show it.
+ */
+export const districtSwitchOn = (feature, switches = CURRENT_DISTRICT_SWITCHES) => {
+  if (!Object.hasOwn(CURRENT_DISTRICT_SWITCHES, feature)) throw new Error(`Unknown feature switch "${feature}".`);
+  return switches?.[feature] === true;
+};
+
+export const ALL_TEACHER_PLACES = Object.freeze([
   Object.freeze({ id: 'home', label: 'Home', tabs: Object.freeze([
     tab('home', 'Home', 'today live room live class live view warm-up classwork practice dol lesson controls who is stuck needs you'),
   ]) }),
   Object.freeze({ id: 'class', label: 'Class', tabs: Object.freeze([
     tab('classesWorkspace', 'Class page', 'classes roster today lessons'),
     tab('attendanceHistory', 'Attendance', 'attendance history absent late present excused return check-in extension'),
-    tab('discipline', 'Conduct', 'discipline tracker tardy dress code id violation device collected principal report'),
+    needs('disciplineTracker', tab('discipline', 'Conduct', 'discipline tracker tardy dress code id violation device collected principal report')),
     tab('liveChallenge', 'Live Challenge', 'game competition warm-up challenge'),
   ]) }),
   Object.freeze({ id: 'grading', label: 'Grading', tabs: Object.freeze([
@@ -42,17 +72,26 @@ export const TEACHER_PLACES = Object.freeze([
     tab('standards', 'Mastery', 'teks mastery standards item analysis ccmr readiness'),
     tab('analytics', 'Readiness', 'analytics sat act tsia strands groups'),
   ]) }),
-  Object.freeze({ id: 'teams', label: DISTRICT_WORDS.gradebookName, tabs: Object.freeze([
-    tab('gradeTransfer', 'Sync', 'teams sync automatic send now sections link class status district id grade export grade transfer'),
-    tab('gradeTransfer', 'Differences', 'audit grid differences teams value what mathmaster would send', 'differences'),
-    tab('gradeTransfer', 'Routes & make-ups', 'routing routes make-ups make-up rules extra credit daily test category counted not sent match lessons remove lessons practice pass', 'routes'),
-    tab('gradeTransfer', 'Outlook', 'outlook who can still reach 70 long game view as student teams card', 'outlook'),
-    tab('gradeTransfer', `${DISTRICT_WORDS.gradebookName} gradebook`, 'teams gradebook mirror copy of teams as last read choose lessons', 'gradebook'),
-    tab('gradeTransfer', 'Files (CSV)', 'csv files grade package export download upload not exported', 'files'),
-  ]) }),
+  Object.freeze({
+    id: 'teams',
+    label: DISTRICT_WORDS.gradebookName,
+    feature: 'gradebookSync',
+    // A district with no gradebook sync: MathMaster's own grade files, on the tab itself.
+    without: Object.freeze({ label: 'Grade export', tabs: Object.freeze([
+      tab('gradeTransfer', 'Files (CSV)', 'csv files grade package export download upload not exported grade export grade transfer'),
+    ]) }),
+    tabs: Object.freeze([
+      tab('gradeTransfer', 'Sync', 'teams sync automatic send now sections link class status district id grade export grade transfer'),
+      tab('gradeTransfer', 'Differences', 'audit grid differences teams value what mathmaster would send', 'differences'),
+      tab('gradeTransfer', 'Routes & make-ups', 'routing routes make-ups make-up rules extra credit daily test category counted not sent match lessons remove lessons practice pass', 'routes'),
+      tab('gradeTransfer', 'Outlook', 'outlook who can still reach 70 long game view as student teams card', 'outlook'),
+      tab('gradeTransfer', `${DISTRICT_WORDS.gradebookName} gradebook`, 'teams gradebook mirror copy of teams as last read choose lessons', 'gradebook'),
+      tab('gradeTransfer', 'Files (CSV)', 'csv files grade package export download upload not exported', 'files'),
+    ]),
+  }),
   Object.freeze({ id: 'families', label: 'Families', tabs: Object.freeze([
     tab('parentContacts', 'Contact', 'parent contacts family contact record contact follow-up owed to-do history progress brief message a family'),
-    tab('parentContacts', 'Failure notices', 'failure notices failing email parents below 70 teams email', 'failureNotices'),
+    needs('failureNotices', tab('parentContacts', 'Failure notices', 'failure notices failing email parents below 70 teams email', 'failureNotices')),
     tab('rewards', 'Points & passes', 'class points rewards reward requests practice pass late pass late passes not allowed refused limit settings'),
   ]) }),
   Object.freeze({ id: 'students', label: 'Students', tabs: Object.freeze([
@@ -67,12 +106,32 @@ export const TEACHER_PLACES = Object.freeze([
   Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
     tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
     tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
-    tab('classroom', 'Google Classroom', 'google classroom publish passback'),
+    needs('lmsSync', tab('classroom', 'Google Classroom', 'google classroom publish passback')),
     tab('mathTools', 'Math Tools', 'math tools lab try a tool'),
     tab('simulator', 'Path Simulator', 'path simulator simulated student'),
     tab('demo', 'Demo', 'demo experience demo classroom'),
   ]) }),
 ]);
+
+/**
+ * The places of a district with these feature switches (a district profile's
+ * `features`); left out, the current district's. Only `true` is on.
+ */
+export const teacherPlacesFor = (switches = CURRENT_DISTRICT_SWITCHES) => {
+  const on = (feature) => !feature || switches?.[feature] === true;
+  return Object.freeze(ALL_TEACHER_PLACES.flatMap((place) => {
+    const shown = on(place.feature) ? place : (place.without ? { ...place, ...place.without } : null);
+    const tabs = shown ? shown.tabs.filter((entry) => on(entry.feature)) : [];
+    if (!tabs.length) return [];
+    return [tabs.length === place.tabs.length && shown === place ? place : Object.freeze({ ...shown, tabs: Object.freeze(tabs) })];
+  }));
+};
+
+/** The current district's places: what the rail, the top bar, Find and Home read. */
+export const TEACHER_PLACES = teacherPlacesFor();
+
+/** Whether a screen (a tab, or a view of one) is among a district's places; the current district's when none are given. */
+export const hasScreen = (tabId, view = null, places = TEACHER_PLACES) => places.some((place) => place.tabs.some((entry) => entry.key === screenKey(tabId, view)));
 
 const PLACE_BY_TAB = new Map(TEACHER_PLACES.flatMap((place) => place.tabs.map((entry) => [entry.id, place])));
 
@@ -120,11 +179,11 @@ export const PHONE_BAR_PLACES = Object.freeze(['home', 'class', 'grading', 'team
  * best first: a match in the name before a match in the place, before a match
  * only in the keywords.
  */
-export const findScreens = (query, { limit = 5 } = {}) => {
+export const findScreens = (query, { limit = 5, places = TEACHER_PLACES } = {}) => {
   const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length || words.join('').length < 2) return [];
   const scored = [];
-  TEACHER_PLACES.forEach((place) => place.tabs.forEach((entry) => {
+  places.forEach((place) => place.tabs.forEach((entry) => {
     const label = entry.label.toLowerCase();
     const placeLabel = place.label.toLowerCase();
     const haystack = `${label} ${placeLabel} ${entry.keywords}`;

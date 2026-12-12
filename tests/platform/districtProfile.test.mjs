@@ -4,13 +4,16 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
   DISTRICT_FEATURES, DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, DISTRICT_SLOTS, DistrictProfileError, NO_CONNECTOR, PLATFORM_DEFAULT_PROFILE,
   buildDistrictProfile, districtConnectorId, districtFeatureOn, districtProfileProblems, districtSetting, mergeDistrictProfile,
   resolveDistrictProfile, validateDistrictProfile,
 } from '../../functions/shared/districtProfile.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
-import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, TEACHER_TAB_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { CURRENT_DISTRICT_SWITCHES, DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/platform/district/districtProfile.js';
+import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
+import { ALL_TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import * as lightFeatures from '../../functions/shared/districtFeatures.mjs';
 import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
 import { DEFAULT_PASSING_SCORE } from '../../functions/shared/testCyclePolicy.mjs';
@@ -20,11 +23,13 @@ const problemsOf = (overrides) => districtProfileProblems(mergeDistrictProfile(o
 
 /* ---------------------------------------------------------------- defaults */
 
-test('a district with an empty profile is valid and gets the platform defaults: no outside system, every optional feature off', () => {
+test('a district with an empty profile is valid and gets the platform defaults: grade files for a gradebook, no other outside system, every optional feature off', () => {
   const profile = buildDistrictProfile('empty-district', {});
   assert.equal(profile.id, 'empty-district');
   assert.deepEqual(problemsOf({}), []);
-  for (const slot of ['gradebook', 'messaging', 'lms', 'lockdown']) assert.equal(districtConnectorId(slot, profile), NO_CONNECTOR, `${slot} has no connector by default`);
+  for (const slot of ['messaging', 'lms', 'lockdown']) assert.equal(districtConnectorId(slot, profile), NO_CONNECTOR, `${slot} has no connector by default`);
+  // The owner's decision 8 (2026-12-10): a new district gets the grade file export.
+  assert.equal(districtConnectorId('gradebook', profile), 'csv-export');
   assert.equal(districtConnectorId('identity', profile), 'google');
   assert.equal(profile.identity.pinSignInEnabled, true);
   assert.equal(districtConnectorId('rostering', profile), 'manual');
@@ -47,7 +52,33 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.timeZone, SCHOOL_TIME_ZONE);
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.passingScore, DEFAULT_PASSING_SCORE);
   assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodsPerDay, DEFAULT_PERIODS.length);
-  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district overrides no setting');
+  // The district's words default to none, and a term to what the platform's own screens call one.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.termName, 'marking period');
+  // A class period is a "period" ("Period 3", classModel.mjs's DEFAULT_PERIODS); a district may name it otherwise.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.periodName, 'period');
+  assert.ok(DEFAULT_PERIODS.every((label) => label.toLowerCase().startsWith(`${PLATFORM_DEFAULT_PROFILE.settings.periodName} `)));
+  assert.deepEqual(problemsOf({ settings: { periodName: 'block' } }), []);
+  assert.deepEqual([PLATFORM_DEFAULT_PROFILE.shortName, PLATFORM_DEFAULT_PROFILE.gradebook.name], ['', '']);
+  assert.deepEqual(problemsOf({ shortName: 'North', gradebook: { adapter: 'some-sis', name: 'Gradebook Plus' }, settings: { termName: 'six weeks' } }), []);
+  assert.equal(districtSetting('timeZone'), SCHOOL_TIME_ZONE, 'the current district keeps the platform\'s time zone');
+  // What a family is told the gradebook is: the words "Message a family" has always used (familyOutreach.test.mjs ties the two).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.familyGradebookName, 'the gradebook');
+  assert.match(problemsOf({ settings: { familyGradebookName: '' } }).join(' '), /familyGradebookName must be text/);
+  assert.deepEqual(problemsOf({ settings: { familyGradebookName: 'Family Access' } }), []);
+  // A district's own conduct form: none by default (the tracker then posts
+  // nowhere). The current district has one, and it is the only setting it
+  // overrides (disciplineTracker.test.mjs pins it to what the program held).
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.disciplineForm, null);
+  assert.equal(buildDistrictProfile('plain-district', {}).settings.disciplineForm, null);
+  assert.deepEqual(Object.keys(DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings), ['disciplineForm']);
+  assert.equal(districtSetting('disciplineForm').title, 'Campus Violation Tracker');
+  assert.ok(Object.isFrozen(districtSetting('disciplineForm').fields.studentId), 'a setting that is an object cannot be changed by its reader');
+  // The form is a setting of the tracker: without the tracker it is refused; with it, accepted whole.
+  const form = DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID].settings.disciplineForm;
+  assert.match(problemsOf({ settings: { disciplineForm: form } }).join(' '), /disciplineForm is given but features\.disciplineTracker is off/);
+  assert.deepEqual(problemsOf({ settings: { disciplineForm: form }, features: { disciplineTracker: true } }), []);
+  assert.deepEqual(problemsOf({ features: { disciplineTracker: true } }), [], 'the tracker needs no form');
+  assert.match(problemsOf({ settings: { disciplineForm: { ...form, formId: '' } }, features: { disciplineTracker: true } }).join(' '), /settings\.disciplineForm: formId must be/);
   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
 });
 
@@ -109,6 +140,18 @@ test('each field is checked for what it is', () => {
     [{ settings: { timeZone: 'Central' } }, /timeZone must be an IANA time zone/],
     [{ settings: { passingScore: 170 } }, /passingScore/],
     [{ settings: { periodsPerDay: 0 } }, /periodsPerDay/],
+    [{ settings: { termName: '' } }, /termName must be text of 1 to 40 characters/],
+    [{ settings: { termName: 6 } }, /termName must be text/],
+    [{ settings: { termName: 'x'.repeat(41) } }, /termName must be text/],
+    [{ settings: { periodName: '' } }, /periodName must be text of 1 to 40 characters/],
+    [{ settings: { periodName: 3 } }, /periodName must be text/],
+    [{ settings: { periodName: 'x'.repeat(41) } }, /periodName must be text/],
+    [{ shortName: 7 }, /shortName must be text/],
+    [{ shortName: 'x'.repeat(41) }, /shortName must be text of at most 40/],
+    [{ gradebook: { adapter: 'some-sis', name: 9 } }, /gradebook\.name must be text/],
+    [{ gradebook: { adapter: 'some-sis', name: 'x'.repeat(41) } }, /gradebook\.name must be text of at most 40/],
+    // A district with no gradebook system has no name for one.
+    [{ gradebook: { adapter: NO_CONNECTOR, name: 'Gradebook Plus' } }, /gradebook\.name must be empty while gradebook\.adapter is "none"/],
     [{ features: { disciplineTracker: 'on' } }, /features\.disciplineTracker must be true or false/],
     [{ version: 2 }, /version must be 1/],
   ];
@@ -125,7 +168,8 @@ test('each field is checked for what it is', () => {
 
 test('a feature that needs an outside system cannot be on while that slot is "none"', () => {
   for (const [feature, { requires }] of Object.entries(DISTRICT_FEATURES)) {
-    const problems = problemsOf({ features: { [feature]: true } }).join(' ');
+    // The slot set to "none" by name: the gradebook's default is a connector (the file export), the others' none.
+    const problems = problemsOf({ ...(requires ? { [requires]: { [DISTRICT_SLOTS[requires].key]: NO_CONNECTOR } } : {}), features: { [feature]: true } }).join(' ');
     if (requires) assert.match(problems, new RegExp(`features\\.${feature} is on but ${requires}\\.`), `${feature} needs ${requires}`);
     else assert.equal(problems, '', `${feature} needs no connector`);
   }
@@ -133,8 +177,8 @@ test('a feature that needs an outside system cannot be on while that slot is "no
 });
 
 test('"none" in the gradebook slot carries no capabilities and no codes', () => {
-  assert.match(problemsOf({ gradebook: { capabilities: { extraCreditWrites: true } } }).join(' '), /capabilities must be null while gradebook\.adapter is "none"/);
-  assert.match(problemsOf({ gradebook: { attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } } }).join(' '), /attendanceCodes must be empty while gradebook\.adapter is "none"/);
+  assert.match(problemsOf({ gradebook: { adapter: NO_CONNECTOR, capabilities: { extraCreditWrites: true } } }).join(' '), /capabilities must be null while gradebook\.adapter is "none"/);
+  assert.match(problemsOf({ gradebook: { adapter: NO_CONNECTOR, attendanceCodes: { ABS: { kind: 'absent', label: 'Absent' } } } }).join(' '), /attendanceCodes must be empty while gradebook\.adapter is "none"/);
 });
 
 test('an invalid profile is never built: the error lists every problem', () => {
@@ -202,8 +246,27 @@ test('the light switch reader the teacher\'s first load uses answers exactly as 
     assert.equal(districtScreenOn(screen), districtFeatureOn(feature, profile), `${screen} with no profile given is the current district's`);
   }
   assert.throws(() => lightFeatures.featureOnIn('teamsSync'), /Unknown feature switch/);
-  // The browser's copy of the switches (its first load cannot import the profile) is the profile's, every switch.
-  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(Object.keys(DISTRICT_FEATURES).map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  // The browser's copy of the switches (its first load cannot import the
+  // profile) is the profile's, for every switch it holds. A switch it leaves
+  // out is one that only a later-loaded screen asks about: it is in that
+  // screen's own copy (districtLaterScreens.js, held equal to the profile by
+  // districtLaterScreens.test.mjs), so the copy that is in a first load with
+  // no room left does not grow. Nothing that reads the
+  // copy may name a switch it does not hold.
+  const copied = Object.keys(CURRENT_DISTRICT_SWITCHES);
+  assert.deepEqual(CURRENT_DISTRICT_SWITCHES, Object.fromEntries(copied.map((feature) => [feature, districtFeatureOn(feature, profile)])));
+  const leftOut = Object.keys(DISTRICT_FEATURES).filter((feature) => !copied.includes(feature));
+  assert.deepEqual(leftOut, Object.keys(LATER_DISTRICT_SWITCHES), 'a switch the first-load copy leaves out is in the later screens\' copy');
+  const askedLater = new Set(Object.values(LATER_DISTRICT_SCREENS));
+  const askedOfTheCopy = new Set([
+    ...Object.values(DISTRICT_SCREENS),
+    ...ALL_TEACHER_PLACES.flatMap((place) => [place.feature, ...place.tabs.map((entry) => entry.feature)]).filter(Boolean),
+  ]);
+  leftOut.forEach((feature) => {
+    assert.ok(askedLater.has(feature), `${feature} is not in the first-load copy, so a later-loaded screen must be what asks about it`);
+    assert.ok(!askedOfTheCopy.has(feature), `${feature} is asked of the first-load copy, which does not hold it: it would read as off`);
+  });
+  askedOfTheCopy.forEach((feature) => assert.ok(copied.includes(feature), `${feature} is asked of the first-load copy`));
   assert.equal(lightFeatures.featureOnIn('disciplineTracker', {}), false, 'a switch left out is off');
 });
 
@@ -224,8 +287,35 @@ test('a screen for an optional feature follows its switch, and an unknown screen
 
 test('a teacher tab with no switch is always there; one with a switch follows it', () => {
   const off = buildDistrictProfile('plain-district', {});
-  assert.deepEqual(Object.keys(TEACHER_TAB_SCREENS), ['discipline']);
-  assert.equal(teacherTabOn('discipline', off), false);
-  assert.equal(teacherTabOn('discipline'), true);
-  for (const tab of ['home', 'assignments', 'grades', 'gradeTransfer', 'parentContacts']) assert.equal(teacherTabOn(tab, off), true, `${tab} is core`);
+  // A tab that depends on a switch is the screen `teacher.<tab id>`: the
+  // Discipline Tracker's, and Setup's tab for the district's LMS (item 18).
+  const switched = Object.keys(DISTRICT_SCREENS).filter((screen) => /^teacher\.[A-Za-z]+$/.test(screen)).map((screen) => screen.slice('teacher.'.length));
+  assert.deepEqual(switched, ['discipline', 'classroom']);
+  for (const tab of switched) {
+    assert.equal(teacherTabOn(tab, off), false, `${tab} is not in the rail of a district without its feature`);
+    assert.equal(teacherTabOn(tab), true, `${tab} is in the current district's rail, as it always was`);
+  }
+  // Each follows its own switch and no other.
+  const trackerOnly = buildDistrictProfile('tracker-district', { features: { disciplineTracker: true } });
+  assert.deepEqual([teacherTabOn('discipline', trackerOnly), teacherTabOn('classroom', trackerOnly)], [true, false]);
+  const lmsOnly = buildDistrictProfile('lms-district', { lms: { adapter: 'google-classroom' }, features: { lmsSync: true } });
+  assert.deepEqual([teacherTabOn('discipline', lmsOnly), teacherTabOn('classroom', lmsOnly)], [false, true]);
+  // The rail's own tab ids: every other one is core, whatever the district has.
+  const sidebar = readFileSync(new URL('../../src/TeacherSidebar.jsx', import.meta.url), 'utf8');
+  const railTabs = [...new Set([...sidebar.matchAll(/tabs: \[([^\]]*)\]/g)].flatMap((match) => [...match[1].matchAll(/'([A-Za-z]+)'/g)].map((entry) => entry[1])))];
+  assert.ok(railTabs.length > 15 && railTabs.includes('classroom') && railTabs.includes('discipline'), `the rail's tabs were read (${railTabs.length})`);
+  for (const tab of railTabs.filter((entry) => !switched.includes(entry))) assert.equal(teacherTabOn(tab, off), true, `${tab} is core`);
+  // (A view inside a tab, such as teacher.gradeTransfer.sync, is not a tab's screen.)
+  assert.equal(teacherTabOn('gradeTransfer', off), true);
+});
+
+test('a district with no LMS cannot have LMS publishing on, and the rail is drawn through the one gate', () => {
+  assert.equal(DISTRICT_FEATURES.lmsSync.requires, 'lms');
+  assert.match(problemsOf({ features: { lmsSync: true } }).join(' '), /features\.lmsSync is on but lms\.adapter is "none"/);
+  assert.deepEqual(problemsOf({ lms: { adapter: 'google-classroom' }, features: { lmsSync: true } }), []);
+  assert.equal(districtFeatureOn('lmsSync'), true, 'on for the current district');
+  assert.equal(districtFeatureOn('lmsSync', buildDistrictProfile('new-district', {})), false);
+  const sidebar = readFileSync(new URL('../../src/TeacherSidebar.jsx', import.meta.url), 'utf8');
+  assert.match(sidebar, /tabs: group\.tabs\.filter\(\(tab\) => teacherTabOn\(tab\)\)/);
+  assert.match(sidebar, /\.filter\(\(group\) => group\.tabs\.length > 0\)|tabs\.length/, 'a group left with no tab is not drawn');
 });

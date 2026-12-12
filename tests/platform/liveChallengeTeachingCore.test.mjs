@@ -27,13 +27,17 @@ import {
 import { planLifecycleCommand } from '../../functions/shared/liveChallengeLifecycle.mjs';
 import { timerAcceptsArrival } from '../../functions/shared/liveChallengeTimer.mjs';
 
-import { region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const server = functionsBackendSource();
-// The repo's strict helper: an end marker that is missing fails the test
-// instead of binding the assertion to the rest of the file.
-const regionOf = (source, startMarker, endMarker) => region(source, startMarker, endMarker);
+// The one declaration the start marker names, whole: a function, or an
+// `exports.name = ...`. (A cut to the next "\nexports." or "\n}\n" ran on
+// over the helpers between; topLevelDeclaration ends where the statement does.)
+const regionOf = (source, startMarker) => {
+  const [, exported, fn] = startMarker.match(/^(?:exports\.([\w$]+)|(?:async )?function ([\w$]+))/) || [];
+  assert.ok(exported || fn, `not a declaration: ${startMarker}`);
+  return topLevelDeclaration(source, exported ? `exports.${exported}` : `function ${fn}`);
+};
 
 /* ---------- solution reveal: never while the question can be answered ---------- */
 
@@ -77,23 +81,26 @@ test('the published document names a question and its review, never a student', 
 });
 
 test('the server captures the solution privately at opening and publishes it only from the closing paths', () => {
-  const builder = regionOf(server, 'async function buildLiveChallengePublicQuestion(', '\nasync function ');
+  const builder = regionOf(server, 'async function buildLiveChallengePublicQuestion(');
   // The review goes to the sink, and the public payload is built without it.
   assert.match(builder, /solutionSink\.record = solutionReveal\.roundSolutionRecord\(/);
   const returned = builder.slice(builder.lastIndexOf('return {'));
   assert.doesNotMatch(returned, /solution/i);
-  const opening = regionOf(server, 'function applyLiveChallengeRoundOpening(', '\n}\n');
+  const opening = regionOf(server, 'function applyLiveChallengeRoundOpening(');
   // Private state carries it; the room write does not.
   const privateWrite = opening.slice(opening.indexOf('transaction.set(privateRef'), opening.indexOf('transaction.set(roomRef'));
   assert.match(privateWrite, /roundSolutions: \{ \[String\(roundIndex\)\]: opening\.solution \}/);
   const roomWrite = opening.slice(opening.indexOf('transaction.set(roomRef'));
   assert.doesNotMatch(roomWrite, /opening\.solution/);
   // Published after the close, and at the finish — never from submit or open.
-  const close = regionOf(server, 'exports.closeLiveChallengeRound = onCall', 'exports.advanceLiveChallenge');
+  // The callable closes through closeLiveChallengeRoundForRoom, which reveals after it closes.
+  assert.match(regionOf(server, 'exports.closeLiveChallengeRound = onCall'), /closeLiveChallengeRoundForRoom\(/);
+  const close = regionOf(server, 'async function closeLiveChallengeRoundForRoom(');
+  assert.ok(close.indexOf('applyLiveChallengeRoundClose(') > -1);
   assert.ok(close.indexOf('applyLiveChallengeSolutionReveals(') > close.indexOf('applyLiveChallengeRoundClose('));
-  const finalization = regionOf(server, 'function applyLiveChallengeMatchFinalization(', '\n}\n');
+  const finalization = regionOf(server, 'function applyLiveChallengeMatchFinalization(');
   assert.match(finalization, /if \(status === lifecycle\.SESSION_STATUS\.FINISHED\) \{\s*applyLiveChallengeSolutionReveals\(/);
-  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall', '\nexports.');
+  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall');
   assert.doesNotMatch(submit, /applyLiveChallengeSolutionReveals|roundSolutions/);
 });
 
@@ -139,7 +146,7 @@ test('a round past the class deadline waits for an unfinished student inside the
 });
 
 test('the server reads the multiplier at join, keeps it private, and judges arrivals against it', () => {
-  const join = regionOf(server, 'exports.joinLiveChallenge = onCall', '\nexports.');
+  const join = regionOf(server, 'exports.joinLiveChallenge = onCall');
   // From the student's own support profile, read in the join's transaction,
   // and only where the mode gives extended time.
   assert.match(join, /const supportProfile = gradeSnapshot\.exists \? \(gradeSnapshot\.data\(\)\?\.profile \|\| null\) : null;/);
@@ -148,10 +155,10 @@ test('the server reads the multiplier at join, keeps it private, and judges arri
   // Never on the public player row.
   const publicRow = join.slice(join.indexOf('transaction.set(publicPlayerRef'), join.indexOf('transaction.set(inviteRef'));
   assert.doesNotMatch(publicRow, /timeMultiplier/);
-  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall', '\nexports.');
+  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall');
   // Two arrival checks (before and inside the transaction) and the speed score.
   assert.equal((submit.match(/accommodations\.personalRoundTimer\(/g) || []).length, 3);
-  const completion = regionOf(server, 'function liveChallengeRoundCompletion(', '\n}\n');
+  const completion = regionOf(server, 'function liveChallengeRoundCompletion(');
   assert.match(completion, /extendedTimePendingCount\(/);
 });
 
@@ -169,10 +176,10 @@ test('no DOK-3 question under a 45-second timer; DOK 4 never in a timed round', 
 });
 
 test('the candidate filter applies the timing rule on the server', () => {
-  const loader = regionOf(server, 'async function loadChallengeCandidates(', '\n}\n');
+  const loader = regionOf(server, 'async function loadChallengeCandidates(');
   // Judged against the round the question would actually run, not the baseline.
   assert.match(loader, /difficulty\.fitsTimedRound\(question, \{\s*roundSeconds: challenge\.complexityAdjustedRoundSeconds\(\{ baselineSeconds: roundSeconds, question \}\),\s*timingMode,\s*\}\)/);
-  const create = regionOf(server, 'exports.createLiveChallenge = onCall', '\nexports.');
+  const create = regionOf(server, 'exports.createLiveChallenge = onCall');
   assert.match(create, /\.plan\(\{\s*db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,/);
 });
 
@@ -193,7 +200,7 @@ test('the projector shows the top few unless the teacher opted into full standin
   assert.equal(finalPlaceIsHeadline(3, { lastRank: 3 }), false);
   assert.equal(finalPlaceIsHeadline(1, { lastRank: 1 }), false, 'everyone tied: everyone is last');
   assert.equal(finalPlaceIsHeadline(1), false);
-  const create = regionOf(server, 'exports.createLiveChallenge = onCall', '\nexports.');
+  const create = regionOf(server, 'exports.createLiveChallenge = onCall');
   assert.match(create, /standingsDisplay: engine\.privacy\.normalizeStandingsDisplay\(request\.data\?\.standingsDisplay\)/);
 });
 
@@ -211,9 +218,9 @@ test('a closing threshold shortens the class\'s deadline, never an accommodated 
   // The student's screen counts down to the same deadline the server judges.
   assert.equal(personalRoundClock({ startsAtMs: 10_000, endsAtMs: 22_000, timeMultiplier: 1.5, fullDurationMs: 30_000 }).endsAtMs, 55_000);
   // And the server passes the full length on every judgement.
-  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall', '\nexports.');
+  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall');
   assert.equal((submit.match(/fullDurationMs: engine\.accommodations\.roomFullRoundMs\(/g) || []).length, 3);
-  const completion = regionOf(server, 'function liveChallengeRoundCompletion(', '\n}\n');
+  const completion = regionOf(server, 'function liveChallengeRoundCompletion(');
   assert.match(completion, /fullDurationMs: engine\.accommodations\.roomFullRoundMs\(room\)/);
 });
 
@@ -254,20 +261,20 @@ test('a student\'s board lists classmates by the projector\'s rule: never a plac
 /* ---------- audit follow-ups: nothing public names an accommodated student ---------- */
 
 test('joining with extended time writes nothing to the room; the round\'s opening says only that someone has it', () => {
-  const join = regionOf(server, 'exports.joinLiveChallenge = onCall', '\nexports.');
+  const join = regionOf(server, 'exports.joinLiveChallenge = onCall');
   // A room field changing in the same commit as one student's public row would name them.
   assert.doesNotMatch(join, /transaction\.set\(roomRef/);
-  const opening = regionOf(server, 'function applyLiveChallengeRoundOpening(', '\n}\n');
+  const opening = regionOf(server, 'function applyLiveChallengeRoundOpening(');
   assert.match(opening, /extendedTimeInPlay: liveChallengeExtendedTimeInPlay\(engine, room, players\)/);
-  const start = regionOf(server, 'exports.startLiveChallenge = onCall', '\nexports.');
+  const start = regionOf(server, 'exports.startLiveChallenge = onCall');
   assert.match(start, /players: playersFromSnapshot\(privatePlayers\)/);
 });
 
 test('an answer after the class\'s deadline reaches the public row only when the round closes', () => {
-  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall', '\nexports.');
+  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall');
   assert.match(submit, /if \(!answeredAfterClassDeadline\) \{\s*transaction\.set\(publicPlayerRef, liveChallengePublicAnswerRow\(/);
   assert.match(submit, /publicRowPendingRound: answeredAfterClassDeadline \? submittedRound : null/);
-  const close = regionOf(server, 'function applyLiveChallengeRoundClose(', '\n}\n');
+  const close = regionOf(server, 'function applyLiveChallengeRoundClose(');
   assert.match(close, /Number\(player\.publicRowPendingRound\) !== Number\(roundIndex\)/);
   assert.match(close, /transaction\.set\(roomRef\.collection\("players"\)\.doc\(String\(player\.playerKey\)\), liveChallengePublicAnswerRow\(player, player, roundIndex\)/);
 });
@@ -284,13 +291,13 @@ test('the class sees only recognitions that name no struggle; a Warm-Up game onl
   const all = ['mostImproved', 'steadiest', 'bestComeback', 'firstToAnswer', 'teamEffort'].map((id) => ({ id }));
   assert.deepEqual(classVisibleRecognitions(all).map((entry) => entry.id), ['steadiest', 'firstToAnswer', 'teamEffort']);
   assert.deepEqual(classVisibleRecognitions(all, { warmup: true }).map((entry) => entry.id), ['teamEffort']);
-  const finalization = regionOf(server, 'function applyLiveChallengeMatchFinalization(', '\n}\n');
+  const finalization = regionOf(server, 'function applyLiveChallengeMatchFinalization(');
   assert.match(finalization, /recognitions: engine\.recognitions\.classVisibleRecognitions\(recognitions, \{ warmup: Boolean\(room\.assignmentId\) \}\)/);
 });
 
 test('the reveal and the replay plan read Second Chance through one predicate', () => {
-  const reveal = regionOf(server, 'function liveChallengeRevealableRounds(', '\n}\n');
-  const plan = regionOf(server, 'function planNextLiveChallengeRound(', '\n}\n');
+  const reveal = regionOf(server, 'function liveChallengeRevealableRounds(');
+  const plan = regionOf(server, 'function planNextLiveChallengeRound(');
   assert.match(reveal, /liveChallengeSecondChancePossible\(room, mode\)/);
   assert.match(plan, /!liveChallengeSecondChancePossible\(room, mode\)/);
 });
@@ -313,12 +320,12 @@ test('the DOK rule judges the round a question would really run, and the opening
   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50 }), DOK3_MIN_ROUND_SECONDS);
   assert.equal(timedRoundSecondsFor({ question: { dok: 2 }, adjustedSeconds: 50 }), 50);
   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50, timingMode: 'pace' }), 50);
-  const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(', '\n}\n');
+  const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(');
   assert.match(opening, /const roundSeconds = difficulty\.timedRoundSecondsFor\(\{/);
 });
 
 test('an extended-time student is scored for speed against their own round', () => {
-  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall', '\nexports.');
+  const submit = regionOf(server, 'exports.submitLiveChallengeResponse = onCall');
   assert.match(submit, /\* 1000 \* timeMultiplier\);/);
   assert.match(submit, /remainingMs: personalEndsAtMs \? Math\.max\(0, personalEndsAtMs - nowMs\) : 0,/);
 });

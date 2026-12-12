@@ -1,0 +1,101 @@
+From 923681febe3fd7eded272e0cb9a4407f273b49dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 20:39:11 +0000
+Subject: [PATCH 2/3] APPROVED AND APPLIED: the mastery matrix stays in sight
+ on a phone (owner review item 6)
+
+Approved by the owner 2026-12-10 22:31 UTC ("I accept all of your recommendations"); applied on the lane branch.
+Before: on a phone the TEKS & Mastery matrix (new view Grading > Mastery,
+and the classic screen) shared a grid row with the selected student's
+card, which kept its 280px; the matrix was about 2px wide, out of sight,
+and its ~28 names were still Tab stops. After: the two wrap. The matrix
+keeps a row of its own on a narrow screen, scrolling sideways in its box,
+with the card under it; wherever the matrix keeps 200px or more (every
+laptop) they sit exactly as before (screenshots of both views at
+1366x768 identical). The certification of the new view's Grading screens
+then finds nothing, so the baseline's one key comes out (0). The test holds
+the row; three deliberate breaks red.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNvZwkdNneM3zHGQwE
+---
+ scripts/accessibility-baseline.json              | 10 ++--------
+ src/TexasStandardsDashboard.jsx                  |  9 ++++++---
+ .../platform/accessibilityNamedControls.test.mjs | 16 ++++++++++++++++
+ 3 files changed, 24 insertions(+), 11 deletions(-)
+
+diff --git a/scripts/accessibility-baseline.json b/scripts/accessibility-baseline.json
+index 0df28c3d..d2f7a13e 100644
+--- a/scripts/accessibility-baseline.json
++++ b/scripts/accessibility-baseline.json
+@@ -1,12 +1,6 @@
+ {
+   "version": 1,
+   "description": "WCAG 2.1 AA violations (axe-core) per screen|viewport|rule — failing node counts. Ratchet: counts may only go down. Regenerate with `npm run certify:accessibility -- --write-baseline` after a deliberate reduction.",
+-  "counts": {
+-    "teacher-new-grading/mastery|phone|mm-focus-obscured": 1
+-  },
+-  "targets": {
+-    "teacher-new-grading/mastery|phone|mm-focus-obscured": [
+-      "div[aria-label=\"Student mastery matrix\"] > button[type=button] \"Adler, Parker\""
+-    ]
+-  }
++  "counts": {},
++  "targets": {}
+ }
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index d97fe2ed..05191d84 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -342,8 +342,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       {view === 'matrix' && (
+-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(min(100%, 280px), 370px)', gap: '14px', alignItems: 'start' }}>
+-          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
++        // The matrix and the selected student's card side by side, and on a screen too narrow for both, the card under
++        // the matrix: as a grid, the card kept its 280px and the matrix was left about 2px wide on a phone, out of sight
++        // with every name in it still a Tab stop (owner review 2026-12-10, item 6). Wide screens are as they were.
++        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start' }}>
++          <div role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
+             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${650 + visibleCodes.length * 90}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
+               <thead>
+                 <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+@@ -380,7 +383,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+             </table>
+           </div>
+ 
+-          <aside style={{ padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
++          <aside style={{ flex: '0 1 370px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+             {selectedStudent ? (
+               <>
+                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index 4238393d..bc6e6544 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -388,6 +388,22 @@ test('in the dark theme the Complex Plane Lab draws its blue and purple values l
+   assert.match(visual, /const theme = usePageTheme\(\);/, 'and the theme followed as it changes');
+ });
+ 
++// On a phone the mastery matrix shared a grid row with the selected student's card, which kept its 280px: the matrix
++// was left about 2px wide, out of sight, with each of its ~28 names still a Tab stop. The two now wrap: side by side
++// where the matrix keeps 200px or more (every laptop, exactly as the grid laid them out), the card under it otherwise.
++test('the mastery matrix is never squeezed out of sight beside the student card', () => {
++  const source = read('src/TexasStandardsDashboard.jsx');
++  const matrix = openingTags(source, 'div').find(({ attributes }) => attributes.includes('aria-label="Student mastery matrix"'));
++  assert.ok(matrix, 'the matrix region');
++  const row = source.slice(source.lastIndexOf('<div style={{', matrix.start), matrix.start);
++  assert.match(row, /display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-start'/, 'a row that wraps, not a grid with a fixed column');
++  assert.doesNotMatch(row, /gridTemplateColumns/);
++  assert.match(matrix.attributes, /flex: '1 1 200px', minWidth: 0/, 'the matrix takes what is left, and wraps rather than go under 200px');
++  const card = openingTags(source, 'aside').find(({ start }) => start > matrix.start);
++  assert.ok(card, 'the student card after it');
++  assert.match(card.attributes, /flex: '0 1 370px', minWidth: 'min\(100%, 280px\)', boxSizing: 'border-box'/, 'the card at 370px, as the grid gave it, never under 280px');
++});
++
+ // ------------------------------------------------------------- 5. the new teacher view
+ const NEW_VIEW_SHEET = 'src/components/teacher/next/teacherNext.css';
+ const PHONE = '(max-width: 760px)';
+-- 
+2.43.0
+

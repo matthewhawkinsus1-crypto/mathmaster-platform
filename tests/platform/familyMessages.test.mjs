@@ -207,7 +207,10 @@ test('a sent message leaves a Parent Contacts record with exactly the fields a t
   // the server adds createdAtServer.
   const rules = readFileSync('firestore.rules', 'utf8');
   const block = rules.slice(rules.indexOf('match /parentContactLogs/{contactId}'));
-  const allowed = [...block.slice(block.indexOf('hasOnly(['), block.indexOf('])')).matchAll(/'([A-Za-z]+)'/g)].map(([, key]) => key);
+  // `district` is on the list too, accepted only as the caller's own; no
+  // writer sends it until the browser carries its district (item 10).
+  const allowed = [...block.slice(block.indexOf('hasOnly(['), block.indexOf('])')).matchAll(/'([A-Za-z]+)'/g)].map(([, key]) => key)
+    .filter((key) => key !== 'district');
   assert.deepEqual([...Object.keys(contact), 'createdAtServer'].sort(), allowed.sort());
   assert.equal(contact.method, 'text');
   assert.equal(contact.category, 'cellphone');

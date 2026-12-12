@@ -5,6 +5,8 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
+const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -716,6 +718,7 @@ const liveChallengePrivateStateIsRecoverable = (privateSnapshot, { roomId, teach
 
 async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
   const activePointerRef = db.collection(LIVE_CHALLENGE_TEACHER_ACTIVE).doc(teacherEmail);
+  const districtStamp = await districtStampFor();
   const recovery = await db.runTransaction(async (transaction) => {
     const activePointer = await transaction.get(activePointerRef);
     const roomId = String(activePointer.data()?.roomId || "").trim();
@@ -748,7 +751,7 @@ async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
     // The transaction observes the room, pointer and private document together.
     // If any is repaired or replaced concurrently Firestore retries instead of
     // allowing stale cleanup to cancel the repaired/current session.
-    transaction.set(roomRef, {
+    transaction.set(roomRef, districtStamp(roomRef, {
       status: challenge.LIVE_CHALLENGE_STATUS.CANCELLED,
       phase: "finished",
       staleSession: true,
@@ -760,7 +763,7 @@ async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
       roundToken: null,
       finishedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: activeRoom }), { merge: true });
     transaction.delete(activePointerRef);
     return { action: "retire", roomId };
   });
@@ -782,7 +785,8 @@ async function recoverTeacherActiveChallenge(db, { teacherEmail, challenge }) {
  * it) and its private state, which no match result will ever need, is removed.
  */
 async function retireUnusedChallengeRoom(db, { roomRef, privateRef, teacherEmail = null, invitesMayExist = false }) {
-  await roomRef.set({
+  const districtStamp = await districtStampFor();
+  await roomRef.set(districtStamp(roomRef, {
     status: "cancelled",
     phase: "finished",
     staleSession: true,
@@ -794,7 +798,7 @@ async function retireUnusedChallengeRoom(db, { roomRef, privateRef, teacherEmail
     roundToken: null,
     finishedAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
   if (invitesMayExist && teacherEmail) {
     await updateLiveChallengeInvitesByRoom(db, {
       roomId: roomRef.id,
@@ -824,7 +828,7 @@ const LIVE_CHALLENGE_CONFIG_ERRORS = new Set(["GraphFeatureRushConfigError", "In
 
 // Live lobby creation has exceeded 512 MiB for both Graph Feature Rush and
 // Systems of Equations Rush. Keep the headroom across Firebase deployments.
-exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
+exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("createLiveChallenge", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required for Live Challenge.");
@@ -1016,8 +1020,10 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     answeredRound: -1,
   }));
 
+  // Asked for BEFORE its first use: the room and its private record, just below.
+  const districtStamp = await districtStampFor(request.auth);
   const rootBatch = db.batch();
-  rootBatch.set(roomRef, {
+  rootBatch.set(roomRef, districtStamp(roomRef, {
     schemaVersion: 2,
     title,
     teacherEmail,
@@ -1079,8 +1085,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     extendedTimeInPlay: false,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
-  rootBatch.set(privateRef, {
+  }));
+  rootBatch.set(privateRef, districtStamp(privateRef, {
     schemaVersion: 2,
     roomId: roomRef.id,
     teacherEmail,
@@ -1122,7 +1128,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueForLobbyMs({ nowMs: Date.now() })),
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  }));
   await rootBatch.commit();
 
   // CLAIM THE TEACHER'S ONE ACTIVE ROOM BEFORE ANYONE IS INVITED. Two creates
@@ -1144,7 +1150,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
         return { claimed: false, roomId: otherRoomId };
       }
     }
-    transaction.set(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() });
+    transaction.set(activePointerRef, districtStamp(activePointerRef, { roomId: roomRef.id, teacherEmail, classId, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: pointer }));
     return { claimed: true };
   });
   if (!claim.claimed) {
@@ -1164,7 +1170,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     for (let start = 0; start < playerRecords.length; start += 200) {
       const batch = db.batch();
       playerRecords.slice(start, start + 200).forEach((player) => {
-        batch.set(privateRef.collection("players").doc(player.studentId), {
+        batch.set(privateRef.collection("players").doc(player.studentId), districtStamp(privateRef.collection("players").doc(player.studentId), {
           playerKey: player.playerKey,
           slot: player.slot,
           alias: player.alias,
@@ -1176,8 +1182,8 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
           streak: 0,
           answeredRound: -1,
           updatedAt: FieldValue.serverTimestamp(),
-        });
-        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), {
+        }));
+        batch.set(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), districtStamp(db.collection(LIVE_CHALLENGE_INVITES).doc(player.studentId), {
           roomId: roomRef.id,
           title,
           teacherEmail,
@@ -1197,7 +1203,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
           slot: player.slot,
           status: "invited",
           updatedAt: FieldValue.serverTimestamp(),
-        });
+        }));
       });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
@@ -1222,7 +1228,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, async (request) => {
     eligibleCount: aliasOrder.length,
     trimmed: actualRoundCount < requestedRoundCount,
   };
-});
+}));
 
 async function loadPrivateChallengePlayers(privateRef) {
   const snapshot = await privateRef.collection("players").get();
@@ -1281,7 +1287,7 @@ async function requireOwnedDryRun(db, request, dryRunId) {
   return { teacherEmail, ref, dryRun };
 }
 
-exports.createChallengeDryRun = onCall(async (request) => {
+exports.createChallengeDryRun = onCall(withCallerDistrict("createChallengeDryRun", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
@@ -1325,7 +1331,8 @@ exports.createChallengeDryRun = onCall(async (request) => {
   const questionIds = selected.map((entry) => entry.question.id);
 
   const ref = db.collection(LIVE_CHALLENGE_DRY_RUNS).doc();
-  await ref.set({
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, {
     schemaVersion: 1,
     teacherEmail,
     courseId,
@@ -1341,7 +1348,7 @@ exports.createChallengeDryRun = onCall(async (request) => {
     questionIds,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  });
+  }));
 
   const rounds = await Promise.all(questionIds.map(async (questionId, roundIndex) => ({
     roundIndex,
@@ -1351,9 +1358,9 @@ exports.createChallengeDryRun = onCall(async (request) => {
   })));
 
   return { dryRunId: ref.id, courseId, standardCode, questionStyle, challengeMode: mode.id, solverRaceFocus, solverRaceDifficulty, roundSeconds, timingMode, roundCount: rounds.length, rounds };
-});
+}));
 
-exports.swapChallengeDryRunRound = onCall(async (request) => {
+exports.swapChallengeDryRunRound = onCall(withCallerDistrict("swapChallengeDryRunRound", async (request) => {
   const db = getFirestore();
   const roundIndex = Number(request.data?.roundIndex);
   if (!Number.isInteger(roundIndex) || roundIndex < 0) throw new HttpsError("invalid-argument", "roundIndex is required.");
@@ -1372,7 +1379,8 @@ exports.swapChallengeDryRunRound = onCall(async (request) => {
     roundQuestions[roundIndex] = swapped.authoredQuestion;
     patch.roundQuestions = roundQuestions;
   }
-  await ref.set(patch, { merge: true });
+  const districtStamp = await districtStampFor(request.auth);
+  await ref.set(districtStamp(ref, patch, { stored: dryRun }), { merge: true });
 
   return {
     roundIndex,
@@ -1380,9 +1388,9 @@ exports.swapChallengeDryRunRound = onCall(async (request) => {
       roomId: ref.id, roundIndex, questionId: swapped.questionId, authoredQuestion: swapped.authoredQuestion || null,
     }),
   };
-});
+}));
 
-exports.gradeChallengeDryRunResponse = onCall(async (request) => {
+exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallengeDryRunResponse", async (request) => {
   const db = getFirestore();
   const roundIndex = Number(request.data?.roundIndex);
   if (!Number.isInteger(roundIndex) || roundIndex < 0) throw new HttpsError("invalid-argument", "roundIndex is required.");
@@ -1431,14 +1439,14 @@ exports.gradeChallengeDryRunResponse = onCall(async (request) => {
     rank: null,
     dryRun: true,
   };
-});
+}));
 
-exports.discardChallengeDryRun = onCall(async (request) => {
+exports.discardChallengeDryRun = onCall(withCallerDistrict("discardChallengeDryRun", async (request) => {
   const db = getFirestore();
   const { ref } = await requireOwnedDryRun(db, request, request.data?.dryRunId);
   await ref.delete();
   return { discarded: true };
-});
+}));
 
 // ---------------------------------------------------------------------------
 // THE LIVE CHALLENGE LIFECYCLE ON THE SERVER.
@@ -1485,9 +1493,9 @@ function lifecycleHttpsError(plan) {
  * not to any student's row, and says nothing the held round does not already
  * show. Returns the refusal for the caller to throw after the commit.
  */
-function refuseLiveChallengeRoundCommand(transaction, { roomRef, room, plan }) {
+function refuseLiveChallengeRoundCommand(transaction, { districtStamp, roomRef, room, plan }) {
   if (plan?.readiness === "extended_time" && room?.extendedTimeInPlay !== true) {
-    transaction.set(roomRef, { extendedTimeInPlay: true, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    transaction.set(roomRef, districtStamp(roomRef, { extendedTimeInPlay: true, updatedAt: FieldValue.serverTimestamp() }, { stored: room }), { merge: true });
     return { refused: plan };
   }
   throw lifecycleHttpsError(plan);
@@ -1611,7 +1619,7 @@ function liveChallengeExtendedTimeInPlay(engine, room, players = []) {
 const liveChallengeSweepDate = (ms) => (Number.isFinite(ms) ? new Date(ms) : null);
 
 /** Open a round inside a transaction. Room and private state move together. */
-function applyLiveChallengeRoundOpening(transaction, {
+function applyLiveChallengeRoundOpening(transaction, { districtStamp,
   engine, challenge, roomRef, privateRef, room, privateState, privatePatch = null, opening, nowMs, players = [],
 }) {
   const { lifecycle } = engine;
@@ -1632,7 +1640,7 @@ function applyLiveChallengeRoundOpening(transaction, {
   const scheduledRoundCount = Number(privateState.scheduledRoundCount) || Number(room.roundCount) || 0;
   const isReplay = Object.prototype.hasOwnProperty.call(secondChanceOf, String(roundIndex));
 
-  transaction.set(privateRef, {
+  transaction.set(privateRef, districtStamp(privateRef, {
     ...privatePatch,
     // Private until the round closes (and any replay of it has).
     ...(opening.solution ? { roundSolutions: { [String(roundIndex)]: opening.solution } } : {}),
@@ -1646,8 +1654,8 @@ function applyLiveChallengeRoundOpening(transaction, {
     // no deadline, when it first asks whether the host is still there (N73).
     serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueAfterOpeningMs({ endsAtMs: timer.endsAtMs, startsAtMs: timer.startsAtMs })),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
-  transaction.set(roomRef, {
+  }, { stored: privateState }), { merge: true });
+  transaction.set(roomRef, districtStamp(roomRef, {
     status: lifecycle.SESSION_STATUS.RUNNING,
     roundState: lifecycle.ROUND_STATE.OPEN,
     currentRound: roundIndex,
@@ -1672,7 +1680,7 @@ function applyLiveChallengeRoundOpening(transaction, {
     pausedAt: null,
     pausedRemainingMs: null,
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }, { stored: room }), { merge: true });
 
   return {
     currentQuestion: opening.currentQuestion,
@@ -1691,15 +1699,15 @@ function applyLiveChallengeRoundOpening(transaction, {
  * player's placement points to their match total. Returns the players as they
  * stand after the round, for a finalization in the same transaction.
  */
-function applyLiveChallengeRoundClose(transaction, {
+function applyLiveChallengeRoundClose(transaction, { districtStamp,
   engine, roomRef, privateRef, room, privateState, players, roundIndex, nowMs,
 }) {
   // Answers given in extended time after the class's deadline reach the
   // public rows now, with everyone else's — never while the class waits.
   players.forEach((player) => {
     if (player.joined !== true || !player.playerKey || Number(player.publicRowPendingRound) !== Number(roundIndex)) return;
-    transaction.set(roomRef.collection("players").doc(String(player.playerKey)), liveChallengePublicAnswerRow(player, player, roundIndex), { merge: true });
-    transaction.set(privateRef.collection("players").doc(player.studentId), { publicRowPendingRound: null }, { merge: true });
+    transaction.set(roomRef.collection("players").doc(String(player.playerKey)), districtStamp(roomRef.collection("players").doc(String(player.playerKey)), liveChallengePublicAnswerRow(player, player, roundIndex)), { merge: true });
+    transaction.set(privateRef.collection("players").doc(player.studentId), districtStamp(privateRef.collection("players").doc(player.studentId), { publicRowPendingRound: null }), { merge: true });
   });
   const scoringStrategyId = engine.scoring.roomScoringStrategyId(room);
   const strategy = engine.scoring.getScoringStrategy(scoringStrategyId);
@@ -1714,10 +1722,10 @@ function applyLiveChallengeRoundClose(transaction, {
     secondChanceOf: privateState.secondChanceOf || {},
     closedAtMs: nowMs,
   });
-  transaction.set(privateRef.collection("rounds").doc(String(roundIndex)), {
+  transaction.set(privateRef.collection("rounds").doc(String(roundIndex)), districtStamp(privateRef.collection("rounds").doc(String(roundIndex)), {
     ...roundResult,
     closedAt: FieldValue.serverTimestamp(),
-  });
+  }));
 
   const perRound = strategy.accumulation === engine.scoring.SCORE_ACCUMULATION.PER_ROUND;
   // A question-set round leaves each player their own round facts on their
@@ -1726,7 +1734,7 @@ function applyLiveChallengeRoundClose(transaction, {
   const questionSet = engine.modes.roundStructureFor(engine.modes.getChallengeMode(room.challengeMode)).id
     === engine.modes.ROUND_STRUCTURE.QUESTION_SET;
   const updatedPlayers = perRound || questionSet
-    ? applyLiveChallengeRoundPlayerTotals(transaction, {
+    ? applyLiveChallengeRoundPlayerTotals(transaction, { districtStamp,
       engine, roomRef, privateRef, room, players, roundIndex, roundResult, scoringStrategyId, perRound, questionSet,
     })
     : players;
@@ -1743,15 +1751,15 @@ function applyLiveChallengeRoundClose(transaction, {
   // the console and the projector it drives; and each student's own summary
   // their own place in the round and the match (liveChallengePlayerSummary).
   const hostSummary = engine.results.publicRoundSummary(roundResult, { standingsAfterRound });
-  transaction.set(roomRef.collection(LIVE_CHALLENGE_HOST_ROUNDS).doc(String(roundIndex)), {
+  transaction.set(roomRef.collection(LIVE_CHALLENGE_HOST_ROUNDS).doc(String(roundIndex)), districtStamp(roomRef.collection(LIVE_CHALLENGE_HOST_ROUNDS).doc(String(roundIndex)), {
     ...hostSummary,
     closedAt: FieldValue.serverTimestamp(),
-  });
-  transaction.set(roomRef.collection("rounds").doc(String(roundIndex)), {
+  }));
+  transaction.set(roomRef.collection("rounds").doc(String(roundIndex)), districtStamp(roomRef.collection("rounds").doc(String(roundIndex)), {
     ...engine.results.classRoundSummary(roundResult, { standingsAfterRound }),
     closedAt: FieldValue.serverTimestamp(),
-  });
-  writeLiveChallengeRoundSummaries(transaction, { engine, roomRef, roundResult, summary: hostSummary, standingsAfterRound });
+  }));
+  writeLiveChallengeRoundSummaries(transaction, { districtStamp, engine, roomRef, roundResult, summary: hostSummary, standingsAfterRound });
   // The caller writes the class's standings snapshot from these same
   // standings (writeExactStandingsProjection), or the final one when the
   // match ends in the same transaction.
@@ -1771,12 +1779,12 @@ const liveChallengePlayerSummaryRef = (roomRef, engine, studentId) => roomRef
   .collection(engine.playerSummary.PLAYER_SUMMARY_COLLECTION)
   .doc(String(studentId));
 
-function writeLiveChallengeRoundSummaries(transaction, { engine, roomRef, roundResult, summary, standingsAfterRound }) {
+function writeLiveChallengeRoundSummaries(transaction, { districtStamp, engine, roomRef, roundResult, summary, standingsAfterRound }) {
   const entries = engine.playerSummary.roundSummaryEntries({
     roundResult, summary, standingsAfterRound, byPoints: engine.results.roundTableByPoints(summary),
   });
   entries.forEach((item) => {
-    transaction.set(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), {
+    transaction.set(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), districtStamp(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), {
       schemaVersion: engine.playerSummary.PLAYER_SUMMARY_SCHEMA_VERSION,
       roomId: roomRef.id,
       playerKey: item.playerKey,
@@ -1784,14 +1792,14 @@ function writeLiveChallengeRoundSummaries(transaction, { engine, roomRef, roundR
       // Merged: one entry per closed round, kept for the whole match.
       rounds: { [String(item.roundIndex)]: item.entry },
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
   });
 }
 
 /** Each placed player's final place, from the match result's standings (a finished match only). */
-function writeLiveChallengeFinalSummaries(transaction, { engine, roomRef, standings, status }) {
+function writeLiveChallengeFinalSummaries(transaction, { districtStamp, engine, roomRef, standings, status }) {
   engine.playerSummary.finalSummaryEntries({ standings }).forEach((item) => {
-    transaction.set(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), {
+    transaction.set(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), districtStamp(liveChallengePlayerSummaryRef(roomRef, engine, item.studentId), {
       schemaVersion: engine.playerSummary.PLAYER_SUMMARY_SCHEMA_VERSION,
       roomId: roomRef.id,
       playerKey: item.playerKey,
@@ -1799,7 +1807,7 @@ function writeLiveChallengeFinalSummaries(transaction, { engine, roomRef, standi
       status,
       final: item.entry,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
   });
 }
 
@@ -1836,21 +1844,21 @@ function liveChallengePublicAnswerRow(player, finalPlayer, roundIndex) {
  */
 const standingsProjectionRef = (roomRef, standings) => roomRef.collection(standings.STANDINGS_COLLECTION).doc(standings.STANDINGS_DOC_ID);
 
-function writeExactStandingsProjection(transaction, {
+function writeExactStandingsProjection(transaction, { districtStamp,
   engine, roomRef, room, kind, standings, status = null, nowMs, source,
 }) {
   try {
     const projection = engine.standings.exactProjectionFromStandings({
       roomId: roomRef.id, room, kind, standings, status,
     });
-    transaction.set(standingsProjectionRef(roomRef, engine.standings), {
+    transaction.set(standingsProjectionRef(roomRef, engine.standings), districtStamp(standingsProjectionRef(roomRef, engine.standings), {
       ...projection,
       digest: engine.standings.projectionDigest(projection),
       source,
       sourceReadMs: nowMs,
       publishedAt: FieldValue.serverTimestamp(),
       publishedAtMs: nowMs,
-    });
+    }));
     return true;
   } catch (error) {
     logger.error("liveChallenge.standings.exact.failed", { roomId: roomRef.id, kind, message: error?.message || String(error) });
@@ -1863,7 +1871,7 @@ function writeExactStandingsProjection(transaction, {
  * per-round strategy) and the player's own public round facts (a question-set
  * round). Returns the players as they stand after the round.
  */
-function applyLiveChallengeRoundPlayerTotals(transaction, {
+function applyLiveChallengeRoundPlayerTotals(transaction, { districtStamp,
   engine, roomRef, privateRef, room, players, roundIndex, roundResult, scoringStrategyId, perRound, questionSet,
 }) {
   const publicStandings = new Map(engine.results.publicRoundSummary(roundResult).standings.map((row) => [row.playerKey, row]));
@@ -1876,10 +1884,10 @@ function applyLiveChallengeRoundPlayerTotals(transaction, {
       if (totals && !totals.alreadyApplied) {
         const { alreadyApplied: _alreadyApplied, ...rest } = totals;
         patch = rest;
-        transaction.set(privateRef.collection("players").doc(player.studentId), {
+        transaction.set(privateRef.collection("players").doc(player.studentId), districtStamp(privateRef.collection("players").doc(player.studentId), {
           ...patch,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       }
     }
     if (player.joined === true && player.playerKey && standing) {
@@ -1910,10 +1918,10 @@ function applyLiveChallengeRoundPlayerTotals(transaction, {
         } : {}),
       };
       if (Object.keys(publicPatch).length) {
-        transaction.set(roomRef.collection("players").doc(String(player.playerKey)), {
+        transaction.set(roomRef.collection("players").doc(String(player.playerKey)), districtStamp(roomRef.collection("players").doc(String(player.playerKey)), {
           ...publicPatch,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       }
     }
     return patch ? { ...player, ...patch } : player;
@@ -1995,7 +2003,7 @@ function liveChallengeRevealableRounds({ challenge, engine, room, privateState, 
  * round the class played together publishes what the class drew most often
  * (counts only), now that nobody can answer it.
  */
-function applyLiveChallengeSolutionReveals(transaction, { engine, roomRef, room, privateState, rounds, nowMs, players = [] }) {
+function applyLiveChallengeSolutionReveals(transaction, { districtStamp, engine, roomRef, room, privateState, rounds, nowMs, players = [] }) {
   const already = Array.isArray(room.revealedSolutionRounds) ? room.revealedSolutionRounds : [];
   const fresh = engine.solutionReveal.newlyRevealedRounds(rounds, already);
   if (!fresh.length) return already;
@@ -2004,7 +2012,7 @@ function applyLiveChallengeSolutionReveals(transaction, { engine, roomRef, room,
     const original = secondChanceOf[String(round)];
     const stored = privateState.roundSolutions?.[String(round)] || null;
     const record = stored?.lineGraph ? engine.lineReveal.withClassLineFacts({ record: stored, players, roundIndex: round }) : stored;
-    transaction.set(roomRef.collection(engine.solutionReveal.SOLUTIONS_COLLECTION).doc(String(round)), {
+    transaction.set(roomRef.collection(engine.solutionReveal.SOLUTIONS_COLLECTION).doc(String(round)), districtStamp(roomRef.collection(engine.solutionReveal.SOLUTIONS_COLLECTION).doc(String(round)), {
       ...engine.solutionReveal.publicSolutionDocument({
         roundIndex: round,
         record,
@@ -2012,10 +2020,10 @@ function applyLiveChallengeSolutionReveals(transaction, { engine, roomRef, room,
         revealedAtMs: nowMs,
       }),
       revealedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   });
   const revealed = [...new Set([...already.map(Number), ...fresh])].sort((a, b) => a - b);
-  transaction.set(roomRef, { revealedSolutionRounds: revealed }, { merge: true });
+  transaction.set(roomRef, districtStamp(roomRef, { revealedSolutionRounds: revealed }, { stored: room }), { merge: true });
   return revealed;
 }
 
@@ -2099,7 +2107,7 @@ function liveChallengeFinalizationEffects(room = {}, status) {
  * the same commit. The room can never be terminal without a result, and a
  * result can never exist for a room that is still running.
  */
-function applyLiveChallengeMatchFinalization(transaction, {
+function applyLiveChallengeMatchFinalization(transaction, { districtStamp,
   engine, db, roomRef, privateRef, pointerRef, pointsHere, room, privateState, players, status, nowMs,
 }) {
   const { lifecycle } = engine;
@@ -2131,7 +2139,7 @@ function applyLiveChallengeMatchFinalization(transaction, {
   const recognitions = finished && engine.rewardRules.recognitionsEnabled(engine.rewardRules.storedRewardPolicy(privateState.rewardPolicy || null))
     ? engine.recognitions.publicRecognitions(engine.recognitions.matchRecognitions(matchResult))
     : [];
-  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), {
+  transaction.set(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), districtStamp(db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomRef.id), {
     ...matchResult,
     standings: resultStandings,
     ...(finished ? { recognitions } : {}),
@@ -2143,7 +2151,7 @@ function applyLiveChallengeMatchFinalization(transaction, {
     effectsPending: true,
     effectsAttempts: 0,
     finalizedAt: FieldValue.serverTimestamp(),
-  });
+  }));
   const hadRound = Number.isInteger(Number(room.currentRound)) && Number(room.currentRound) >= 0;
   const terminal = {
     status,
@@ -2151,7 +2159,7 @@ function applyLiveChallengeMatchFinalization(transaction, {
     finalizationId,
     updatedAt: FieldValue.serverTimestamp(),
   };
-  transaction.set(roomRef, {
+  transaction.set(roomRef, districtStamp(roomRef, {
     ...terminal,
     phase: "finished",
     currentQuestion: null,
@@ -2162,14 +2170,14 @@ function applyLiveChallengeMatchFinalization(transaction, {
     // The room shows only the recognitions that name no struggle (the full
     // list stays on the server-only result, for rewards and each recap).
     ...(finished ? { recognitions: engine.recognitions.classVisibleRecognitions(recognitions, { warmup: Boolean(room.assignmentId) }) } : {}),
-  }, { merge: true });
+  }, { stored: room }), { merge: true });
   // A terminal match is never swept again.
-  transaction.set(privateRef, { ...terminal, serverSweepDueAt: null }, { merge: true });
+  transaction.set(privateRef, districtStamp(privateRef, { ...terminal, serverSweepDueAt: null }, { stored: privateState }), { merge: true });
   if (pointsHere) transaction.delete(pointerRef);
   // THE RECAP: a finished match publishes every solution it held. Nothing can
   // be answered any more. A cancelled match publishes nothing.
   if (status === lifecycle.SESSION_STATUS.FINISHED) {
-    applyLiveChallengeSolutionReveals(transaction, {
+    applyLiveChallengeSolutionReveals(transaction, { districtStamp,
       engine,
       roomRef,
       room,
@@ -2183,7 +2191,7 @@ function applyLiveChallengeMatchFinalization(transaction, {
   }
   // The final standings and podium every screen shows ARE the match result's:
   // written in this commit, from its standings, and never replaced after.
-  writeExactStandingsProjection(transaction, {
+  writeExactStandingsProjection(transaction, { districtStamp,
     engine,
     roomRef,
     room: { ...room, status },
@@ -2195,7 +2203,7 @@ function applyLiveChallengeMatchFinalization(transaction, {
   });
   // And each student's own final place, from the same standings. A cancelled
   // match records nothing, so it places nobody.
-  if (finished) writeLiveChallengeFinalSummaries(transaction, { engine, roomRef, standings: matchResult.standings, status });
+  if (finished) writeLiveChallengeFinalSummaries(transaction, { districtStamp, engine, roomRef, standings: matchResult.standings, status });
   return matchResult;
 }
 
@@ -2206,13 +2214,14 @@ function applyLiveChallengeMatchFinalization(transaction, {
  */
 async function updateLiveChallengeInvitesForRoom(db, { roomId, studentIds = [], fields }) {
   const ids = [...new Set(studentIds.map((id) => String(id || "").trim()).filter(Boolean))];
+  const districtStamp = await districtStampFor();
   for (let start = 0; start < ids.length; start += 100) {
     const refs = ids.slice(start, start + 100).map((id) => db.collection(LIVE_CHALLENGE_INVITES).doc(id));
     // eslint-disable-next-line no-await-in-loop
     await db.runTransaction(async (transaction) => {
       const snapshots = await transaction.getAll(...refs);
       snapshots.forEach((snapshot) => {
-        if (snapshot.exists && snapshot.data()?.roomId === roomId) transaction.set(snapshot.ref, fields, { merge: true });
+        if (snapshot.exists && snapshot.data()?.roomId === roomId) transaction.set(snapshot.ref, districtStamp(snapshot.ref, fields, { stored: snapshot }), { merge: true });
       });
     });
   }
@@ -2300,10 +2309,11 @@ async function writeClassMemoryFromResult(db, result) {
   const memory = memoryRules.buildClassMemory({ result, room: roomSnapshot.data() || {}, report });
   if (!memory) return;
   const memoryRef = db.collection(LIVE_CHALLENGE_CLASS_MEMORY).doc(memoryRules.classMemoryId(memory.classId, memory.game));
+  const districtStamp = await districtStampFor();
   await db.runTransaction(async (transaction) => {
     const stored = await transaction.get(memoryRef);
     if (stored.exists && memoryRules.memoryIsNewer(stored.data(), memory)) return;
-    transaction.set(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() });
+    transaction.set(memoryRef, districtStamp(memoryRef, { ...memory, updatedAt: FieldValue.serverTimestamp() }, { stored: stored }));
   });
 }
 
@@ -2343,12 +2353,13 @@ async function writeLiveChallengeReportFromResult(db, result) {
   // A student deleted while the match finished is not reported (SI07): their
   // rows leave the report as permanent deletion's scrub would take them out.
   const reportRef = db.collection(LIVE_CHALLENGE_REPORTS).doc(result.roomId);
+  const districtStamp = await districtStampFor();
   await db.runTransaction(async (transaction) => {
     const recipients = await liveChallengeEffectRecipients(transaction, db, reportRules.reportStudentIds(document));
-    transaction.set(reportRef, {
+    transaction.set(reportRef, districtStamp(reportRef, {
       ...document,
       ...reportRules.reportRowsWithout(document, (studentId) => !recipients.has(studentId)),
-    });
+    }));
   });
 }
 
@@ -2395,6 +2406,7 @@ async function writeWarmupCreditFromResult(db, result) {
   // would make an absence indistinguishable from a student who sat through
   // the game and answered nothing.
   const joinedPlayers = (result.standings || []).filter((player) => player.joined === true && player.studentId);
+  const districtStamp = await districtStampFor();
   for (let start = 0; start < joinedPlayers.length; start += 200) {
     const chunk = joinedPlayers.slice(start, start + 200);
     // eslint-disable-next-line no-await-in-loop
@@ -2412,7 +2424,7 @@ async function writeWarmupCreditFromResult(db, result) {
             joinedAtRound: player.joinedAtRound,
           }),
         });
-        transaction.set(db.collection("grades").doc(player.studentId), {
+        transaction.set(db.collection("grades").doc(player.studentId), districtStamp("grades", {
           warmupChallengeByAssignment: {
             [result.assignmentId]: {
               ...credit,
@@ -2423,7 +2435,7 @@ async function writeWarmupCreditFromResult(db, result) {
               recordedAt: FieldValue.serverTimestamp(),
             },
           },
-        }, { merge: true });
+        }), { merge: true });
       });
     });
   }
@@ -2486,6 +2498,7 @@ async function writeChallengeEvidenceFromResult(db, result) {
       last.count += studentEvents.length;
     }
   });
+  const districtStamp = await districtStampFor();
   for (const chunk of chunks) {
     // eslint-disable-next-line no-await-in-loop
     await db.runTransaction(async (transaction) => {
@@ -2494,7 +2507,7 @@ async function writeChallengeEvidenceFromResult(db, result) {
         byStudent.get(studentId).forEach((evidenceEvent) => {
           const ref = db.collection("grades").doc(evidenceEvent.studentId)
             .collection("evidenceEvents").doc(mathPath.opaqueId("challengeEvidence", evidenceEvent.eventKey));
-          transaction.set(ref, evidenceEvent);
+          transaction.set(ref, districtStamp(ref, evidenceEvent));
         });
       });
     });
@@ -2581,6 +2594,7 @@ async function runLiveChallengeFinalizationEffects(db, roomId) {
       logger.warn("liveChallenge.finalization.privateCleanup.failed", { roomId, message: error?.message || String(error) });
     }
   }
+  const districtStamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const latest = await transaction.get(resultRef);
@@ -2595,13 +2609,13 @@ async function runLiveChallengeFinalizationEffects(db, roomId) {
     if (state.abandoned) {
       logger.error("liveChallenge.finalization.abandoned", { roomId, effects: merged, attempts });
     }
-    transaction.set(resultRef, {
+    transaction.set(resultRef, districtStamp(resultRef, {
       effects: merged,
       effectsPending: state.pending,
       effectsAbandoned: state.abandoned,
       effectsAttempts: attempts,
       effectsUpdatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: latest }), { merge: true });
     return { effects: merged, effectsPending: state.pending };
   });
 }
@@ -2625,6 +2639,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
   const privateRef = db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId);
   const teacherKey = String(room.teacherEmail || "").trim().toLowerCase();
   const pointerRef = teacherKey ? db.collection(LIVE_CHALLENGE_TEACHER_ACTIVE).doc(teacherKey) : null;
+  const districtStamp = await districtStampFor();
 
   const outcome = await db.runTransaction(async (transaction) => {
     const [roomSnapshot, privateSnapshot, playersSnapshot, pointerSnapshot] = await Promise.all([
@@ -2653,7 +2668,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
       }
       // A room whose private state is gone cannot produce a result. Retire it
       // the way stale-session recovery does, releasing only its own pointer.
-      transaction.set(roomRef, {
+      transaction.set(roomRef, districtStamp(roomRef, {
         status: lifecycle.SESSION_STATUS.CANCELLED,
         phase: "finished",
         roundState: hadRound ? lifecycle.ROUND_STATE.CLOSED : null,
@@ -2666,7 +2681,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
         roundToken: null,
         finishedAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: roomSnapshot }), { merge: true });
       if (pointsHere) transaction.delete(pointerRef);
       return { staleCancelled: true };
     }
@@ -2680,14 +2695,14 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
     // it as played (results.playedRoundCountAt).
     if (plan.closeCurrentRound && status === lifecycle.SESSION_STATUS.FINISHED
       && engine.results.openRoundStartedAt(currentRoom, nowMs)) {
-      players = applyLiveChallengeRoundClose(transaction, {
+      players = applyLiveChallengeRoundClose(transaction, { districtStamp,
         engine, roomRef, privateRef, room: currentRoom, privateState, players, roundIndex: plan.roundIndex, nowMs,
       }).players;
     }
-    applyLiveChallengeMatchFinalization(transaction, {
+    applyLiveChallengeMatchFinalization(transaction, { districtStamp,
       engine, db, roomRef, privateRef, pointerRef, pointsHere, room: currentRoom, privateState, players, status, nowMs,
     });
-    if (endedBy) transaction.set(roomRef, { endedBy }, { merge: true });
+    if (endedBy) transaction.set(roomRef, districtStamp(roomRef, { endedBy }, { stored: roomSnapshot }), { merge: true });
     return { finalized: true };
   });
 
@@ -2714,7 +2729,7 @@ async function finalizeLiveChallengeMatch(db, { roomRef, room, command, status, 
   return { roomId, status, roundCount: Number(room.roundCount) || 0 };
 }
 
-exports.joinLiveChallenge = onCall(async (request) => {
+exports.joinLiveChallenge = onCall(withCallerDistrict("joinLiveChallenge", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const { lifecycle, modes, accommodations, experience } = await liveChallengeEngine();
@@ -2726,6 +2741,7 @@ exports.joinLiveChallenge = onCall(async (request) => {
   const privateRef = db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId);
   const privatePlayerRef = privateRef.collection("players").doc(studentId);
   const gradeRef = db.collection("grades").doc(studentId);
+  const districtStamp = await districtStampFor(request.auth);
 
   const joined = await db.runTransaction(async (transaction) => {
     const [inviteSnapshot, roomSnapshot, playerSnapshot, gradeSnapshot] = await Promise.all([
@@ -2797,8 +2813,8 @@ exports.joinLiveChallenge = onCall(async (request) => {
     // The same identity every time: the player key was fixed when the room
     // was created, so a reconnect can never mint a second player. The alias
     // follows the room's name setting (above).
-    transaction.set(privatePlayerRef, joinedPlayer, { merge: true });
-    transaction.set(publicPlayerRef, {
+    transaction.set(privatePlayerRef, districtStamp(privatePlayerRef, joinedPlayer), { merge: true });
+    transaction.set(publicPlayerRef, districtStamp(publicPlayerRef, {
       playerKey: player.playerKey,
       // The seat of this player's rank in the standings snapshot. A room
       // created before seats has none; its snapshot seats players by key.
@@ -2811,20 +2827,20 @@ exports.joinLiveChallenge = onCall(async (request) => {
       streak: Math.max(0, Math.round(Number(player.streak) || 0)),
       answeredRound: Number.isInteger(Number(player.answeredRound)) ? Number(player.answeredRound) : -1,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-    transaction.set(inviteRef, {
+    }), { merge: true });
+    transaction.set(inviteRef, districtStamp(inviteRef, {
       status: room.status === lifecycle.SESSION_STATUS.RUNNING ? "running" : "joined",
       // The student's own round clock (1 = the class's). Only they read it.
       timeMultiplier,
       // The name their screen shows them as: the one on the board.
       alias: seat.alias,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: inviteSnapshot }), { merge: true });
     return { playerKey: player.playerKey, rejoined: player.joined === true, timeMultiplier };
   });
 
   return { roomId, joined: true, playerKey: joined.playerKey, rejoined: joined.rejoined, timeMultiplier: joined.timeMultiplier };
-});
+}));
 
 /*
  * THE HOST'S HEARTBEAT. A console calibrates its clock every 30 s while its
@@ -2864,13 +2880,14 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
 
 // A deliberately tiny calibration endpoint. Calling it several times lets the
 // browser estimate offset/RTT without granting it any scoring authority.
-exports.calibrateLiveChallengeClock = onCall(async (request) => {
+exports.calibrateLiveChallengeClock = onCall(withCallerDistrict("calibrateLiveChallengeClock", async (request) => {
   const isTeacher = request.auth?.token?.role === "teacher";
   const studentId = isTeacher ? null : requireStudent(request).studentId;
   if (isTeacher) await requireTeacher(request);
   const serverAt = Date.now();
   const roomId = String(request.data?.roomId || "").trim();
   if (isTeacher && roomId) await recordLiveChallengeHostHeard(request, roomId, serverAt);
+  const districtStamp = await districtStampFor(request.auth);
   if (studentId && roomId && (request.data?.quality || request.data?.launchReport)) {
     const db = getFirestore();
     const privatePlayer = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("players").doc(studentId).get();
@@ -2905,12 +2922,12 @@ exports.calibrateLiveChallengeClock = onCall(async (request) => {
           ...launch,
           ...(request.data?.quality ? { connectionUpdatedAt: FieldValue.serverTimestamp() } : {}),
         };
-        transaction.set(diagnosticsRef, fields, { mergeFields: Object.keys(fields) });
+        transaction.set(diagnosticsRef, districtStamp(diagnosticsRef, fields), { mergeFields: Object.keys(fields) });
       });
     }
   }
   return { serverAt };
-});
+}));
 
 /*
  * THE TEACHER'S ROSTER FOR A ROOM: player key -> student name.
@@ -2928,7 +2945,7 @@ exports.calibrateLiveChallengeClock = onCall(async (request) => {
  * written in the finishing transaction) still knows who played under which
  * key, so the roster is read from it then.
  */
-exports.getLiveChallengeHostRoster = onCall(async (request) => {
+exports.getLiveChallengeHostRoster = onCall(withCallerDistrict("getLiveChallengeHostRoster", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -2971,9 +2988,9 @@ exports.getLiveChallengeHostRoster = onCall(async (request) => {
         joined: player.joined === true,
       })),
   };
-});
+}));
 
-exports.startLiveChallenge = onCall(async (request) => {
+exports.startLiveChallenge = onCall(withCallerDistrict("startLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -2994,6 +3011,7 @@ exports.startLiveChallenge = onCall(async (request) => {
     roomId, room, privateState: privateSnapshot.data() || {}, roundIndex: 0,
   });
 
+  const districtStamp = await districtStampFor(request.auth);
   const outcome = await db.runTransaction(async (transaction) => {
     const [roomSnapshot, latestPrivate, latestJoined, privatePlayers] = await Promise.all([
       transaction.get(roomRef),
@@ -3010,7 +3028,7 @@ exports.startLiveChallenge = onCall(async (request) => {
     if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.ALREADY_APPLIED) return { alreadyApplied: true, room: currentRoom };
     if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.REJECT) throw lifecycleHttpsError(plan);
     return {
-      opened: applyLiveChallengeRoundOpening(transaction, {
+      opened: applyLiveChallengeRoundOpening(transaction, { districtStamp,
         engine, challenge, roomRef, privateRef, room: currentRoom, privateState: latestPrivate.data() || {}, opening, nowMs: Date.now(),
         players: playersFromSnapshot(privatePlayers),
       }),
@@ -3025,7 +3043,7 @@ exports.startLiveChallenge = onCall(async (request) => {
     fields: { status: "running", updatedAt: FieldValue.serverTimestamp() },
   });
   return outcome.opened;
-});
+}));
 
 /*
  * CLOSE THE CURRENT ROUND WITHOUT OPENING THE NEXT ONE.
@@ -3037,7 +3055,7 @@ exports.startLiveChallenge = onCall(async (request) => {
  * Next Round button does close-and-open in one step through advance; this is
  * the seam a host that shows round results between rounds uses.
  */
-exports.closeLiveChallengeRound = onCall(async (request) => {
+exports.closeLiveChallengeRound = onCall(withCallerDistrict("closeLiveChallengeRound", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3045,7 +3063,7 @@ exports.closeLiveChallengeRound = onCall(async (request) => {
   return closeLiveChallengeRoundForRoom(db, {
     roomRef, expected: expectedRoundFromRequest(request.data, room), force: request.data?.force === true,
   });
-});
+}));
 
 /**
  * The close itself, for the host's command and for the server's own close of
@@ -3059,6 +3077,7 @@ async function closeLiveChallengeRoundForRoom(db, { roomRef, expected, force = f
   const engine = await liveChallengeEngine();
   const { lifecycle } = engine;
   const privateRef = db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId);
+  const districtStamp = await districtStampFor();
 
   const outcome = await db.runTransaction(async (transaction) => {
     const [roomSnapshot, latestPrivate, latestPlayers] = await Promise.all([
@@ -3082,16 +3101,16 @@ async function closeLiveChallengeRoundForRoom(db, { roomRef, expected, force = f
       force,
     });
     if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.ALREADY_APPLIED) return { alreadyApplied: true, room: currentRoom };
-    if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.REJECT) return refuseLiveChallengeRoundCommand(transaction, { roomRef, room: currentRoom, plan });
+    if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.REJECT) return refuseLiveChallengeRoundCommand(transaction, { districtStamp, roomRef, room: currentRoom, plan });
     // As in advance: a close that raced a Finish is answered from the room.
     if (!latestPrivate.exists) throw new HttpsError("not-found", "The private challenge state is missing.");
     const privateState = latestPrivate.data() || {};
-    const { roundResult, players: roundPlayers, standingsAfterRound } = applyLiveChallengeRoundClose(transaction, {
+    const { roundResult, players: roundPlayers, standingsAfterRound } = applyLiveChallengeRoundClose(transaction, { districtStamp,
       engine, roomRef, privateRef, room: currentRoom, privateState, players, roundIndex: plan.roundIndex, nowMs,
     });
     // The worked solution, now that nobody can answer this round (held while
     // a Second Chance replay of it may still come).
-    applyLiveChallengeSolutionReveals(transaction, {
+    applyLiveChallengeSolutionReveals(transaction, { districtStamp,
       engine,
       roomRef,
       room: currentRoom,
@@ -3103,7 +3122,7 @@ async function closeLiveChallengeRoundForRoom(db, { roomRef, expected, force = f
       players: roundPlayers,
     });
     // Every screen's standings, exact as of the close.
-    writeExactStandingsProjection(transaction, {
+    writeExactStandingsProjection(transaction, { districtStamp,
       engine,
       roomRef,
       room: { ...currentRoom, roundState: lifecycle.ROUND_STATE.CLOSED },
@@ -3112,19 +3131,19 @@ async function closeLiveChallengeRoundForRoom(db, { roomRef, expected, force = f
       nowMs,
       source: "roundClose",
     });
-    transaction.set(roomRef, {
+    transaction.set(roomRef, districtStamp(roomRef, {
       roundState: lifecycle.ROUND_STATE.CLOSED,
       phase: "results",
       roundClosedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-    transaction.set(privateRef, {
+    }, { stored: roomSnapshot }), { merge: true });
+    transaction.set(privateRef, districtStamp(privateRef, {
       roundState: lifecycle.ROUND_STATE.CLOSED,
       // Results nobody moves on from, with no host screen heard, end the
       // game (liveChallengeServerSweep.mjs).
       serverSweepDueAt: liveChallengeSweepDate(engine.serverSweep.sweepDueAfterCloseMs({ nowMs })),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: latestPrivate }), { merge: true });
     return { roundResult: engine.results.publicRoundSummary(roundResult) };
   });
   if (outcome.refused) throw lifecycleHttpsError(outcome.refused);
@@ -3272,7 +3291,7 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   // every decision is re-checked in its command's transaction — only slower.
   maxInstances: 1,
   timeoutSeconds: 300,
-}, async (event) => {
+}, withEachDistrict("closeOverdueLiveChallengeRounds", undefined, async (event) => {
   // A run takes the rooms that were due by the time it was scheduled for
   // (a late run is no different); each room's decision uses the real now.
   const scheduledMs = Date.parse(event?.scheduleTime || "");
@@ -3283,9 +3302,9 @@ exports.closeOverdueLiveChallengeRounds = onSchedule({
   });
   if (result.scanned) logger.info("liveChallenge.serverSweep", result);
   return result;
-});
+}));
 
-exports.advanceLiveChallenge = onCall(async (request) => {
+exports.advanceLiveChallenge = onCall(withCallerDistrict("advanceLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3321,6 +3340,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
 
   const teacherKey = String(room.teacherEmail || "").trim().toLowerCase();
   const pointerRef = teacherKey ? db.collection(LIVE_CHALLENGE_TEACHER_ACTIVE).doc(teacherKey) : null;
+  const districtStamp = await districtStampFor(request.auth);
   const outcome = await db.runTransaction(async (transaction) => {
     const [roomSnapshot, latestPrivate, latestPlayers, pointerSnapshot] = await Promise.all([
       transaction.get(roomRef),
@@ -3344,7 +3364,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
       nowMs,
     });
     if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.ALREADY_APPLIED) return { alreadyApplied: true, room: currentRoom };
-    if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.REJECT) return refuseLiveChallengeRoundCommand(transaction, { roomRef, room: currentRoom, plan });
+    if (plan.outcome === lifecycle.LIFECYCLE_OUTCOME.REJECT) return refuseLiveChallengeRoundCommand(transaction, { districtStamp, roomRef, room: currentRoom, plan });
     // Required only by a command that changes the match: a press that raced a
     // Finish was answered above, from the room, even after the finished
     // match's effects deleted its private state.
@@ -3354,7 +3374,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
     let roundPlayers = players;
     let closedStandings = null;
     if (plan.closeCurrentRound) {
-      const closed = applyLiveChallengeRoundClose(transaction, {
+      const closed = applyLiveChallengeRoundClose(transaction, { districtStamp,
         engine, roomRef, privateRef, room: currentRoom, privateState, players, roundIndex: plan.roundIndex, nowMs,
       });
       roundPlayers = closed.players;
@@ -3368,7 +3388,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
     // live snapshot (a round closed earlier already wrote its own). When the
     // match ends here instead, the finalization writes the final standings.
     if (closedStandings && !next.finish) {
-      writeExactStandingsProjection(transaction, {
+      writeExactStandingsProjection(transaction, { districtStamp,
         engine,
         roomRef,
         room: { ...currentRoom, roundState: lifecycle.ROUND_STATE.CLOSED },
@@ -3379,7 +3399,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
       });
     }
     if (next.finish) {
-      applyLiveChallengeMatchFinalization(transaction, {
+      applyLiveChallengeMatchFinalization(transaction, { districtStamp,
         engine,
         db,
         roomRef,
@@ -3395,7 +3415,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
       return { finished: true };
     }
     // Solutions this close (or the replay plan it just made) released.
-    applyLiveChallengeSolutionReveals(transaction, {
+    applyLiveChallengeSolutionReveals(transaction, { districtStamp,
       engine,
       roomRef,
       room: currentRoom,
@@ -3412,7 +3432,7 @@ exports.advanceLiveChallenge = onCall(async (request) => {
       ? draftOpening
       : await prepareLiveChallengeRoundOpening(db, { roomId, room: currentRoom, privateState: next.privateState, roundIndex: next.roundIndex });
     return {
-      opened: applyLiveChallengeRoundOpening(transaction, {
+      opened: applyLiveChallengeRoundOpening(transaction, { districtStamp,
         engine,
         challenge,
         roomRef,
@@ -3437,9 +3457,9 @@ exports.advanceLiveChallenge = onCall(async (request) => {
     return { roomId, status: lifecycle.SESSION_STATUS.FINISHED, roundCount: Number(room.roundCount) || 0 };
   }
   return outcome.opened;
-});
+}));
 
-exports.finishLiveChallenge = onCall(async (request) => {
+exports.finishLiveChallenge = onCall(withCallerDistrict("finishLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3448,9 +3468,9 @@ exports.finishLiveChallenge = onCall(async (request) => {
   return finalizeLiveChallengeMatch(db, {
     roomRef, room, command: lifecycle.LIFECYCLE_COMMAND.FINISH, status: lifecycle.SESSION_STATUS.FINISHED,
   });
-});
+}));
 
-exports.cancelLiveChallenge = onCall(async (request) => {
+exports.cancelLiveChallenge = onCall(withCallerDistrict("cancelLiveChallenge", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3459,7 +3479,7 @@ exports.cancelLiveChallenge = onCall(async (request) => {
   return finalizeLiveChallengeMatch(db, {
     roomRef, room, command: lifecycle.LIFECYCLE_COMMAND.CANCEL, status: lifecycle.SESSION_STATUS.CANCELLED,
   });
-});
+}));
 
 /*
  * LIVE STANDINGS FOR THE CLASS: ONE SNAPSHOT, AT MOST ONCE A SECOND.
@@ -3522,6 +3542,7 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
   const projection = standings.liveProjectionFromPublicRows({ roomId: roomRef.id, room: read.room, rows: read.rows, nowMs: sourceReadMs });
   const digest = standings.projectionDigest(projection);
   if (stored?.digest === digest) return { published: false, reason: "unchanged" };
+  const districtStamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const latestSnapshot = await transaction.get(ref);
@@ -3531,25 +3552,25 @@ async function publishLiveStandingsSnapshot(db, { roomRef, room }) {
     const nowMs = Date.now();
     const latestWait = standingsPublishWaitMs(standings, latest, nowMs);
     if (latestWait > 0) return { published: false, reason: "too-soon", retryAfterMs: latestWait };
-    transaction.set(ref, {
+    transaction.set(ref, districtStamp(ref, {
       ...projection,
       digest,
       source: "host",
       sourceReadMs,
       publishedAt: FieldValue.serverTimestamp(),
       publishedAtMs: nowMs,
-    });
+    }, { stored: latestSnapshot }));
     return { published: true, sourceReadMs, count: projection.count };
   });
 }
 
-exports.publishLiveChallengeStandings = onCall(async (request) => {
+exports.publishLiveChallengeStandings = onCall(withCallerDistrict("publishLiveChallengeStandings", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
   const { roomRef, room } = await requireOwnedChallenge(db, request, roomId);
   return publishLiveStandingsSnapshot(db, { roomRef, room });
-});
+}));
 
 /*
  * THE END-OF-GAME RECAP (lib/liveChallengeRecap.js): a student's own rounds
@@ -3557,7 +3578,7 @@ exports.publishLiveChallengeStandings = onCall(async (request) => {
  * recognitions they earned — for a FINISHED match they were in, and nothing
  * about anyone else.
  */
-exports.getLiveChallengeMatchRecap = onCall(async (request) => {
+exports.getLiveChallengeMatchRecap = onCall(withCallerDistrict("getLiveChallengeMatchRecap", async (request) => {
   const { studentId } = requireStudent(request);
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId || roomId.length > 200 || roomId.includes("/")) throw new HttpsError("invalid-argument", "roomId is required.");
@@ -3566,7 +3587,7 @@ exports.getLiveChallengeMatchRecap = onCall(async (request) => {
     studentId,
     fail: (code, message) => new HttpsError(code, message),
   });
-});
+}));
 
 /*
  * A FINISHED ROOM'S FINAL STANDINGS, REBUILT FROM ITS MATCH RESULT IF MISSING.
@@ -3580,7 +3601,7 @@ exports.getLiveChallengeMatchRecap = onCall(async (request) => {
  * standings the podium and rewards use) and writes it once. Asking again
  * changes nothing.
  */
-exports.ensureLiveChallengeFinalStandings = onCall(async (request) => {
+exports.ensureLiveChallengeFinalStandings = onCall(withCallerDistrict("ensureLiveChallengeFinalStandings", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3612,12 +3633,13 @@ exports.ensureLiveChallengeFinalStandings = onCall(async (request) => {
   if (!resultSnapshot.exists) return { ensured: false, reason: "no-result" };
   const result = resultSnapshot.data() || {};
   const resultStandings = Array.isArray(result.standings) ? result.standings : [];
+  const districtStamp = await districtStampFor(request.auth);
   return db.runTransaction(async (transaction) => {
     const [latest, latestSummary] = await Promise.all([transaction.get(ref), summaryRef ? transaction.get(summaryRef) : Promise.resolve(null)]);
     const projectionDone = finalIsCurrent(latest);
     const summariesDone = summaryIsCurrent(latestSummary);
     if (projectionDone && summariesDone) return { ensured: true, existing: true };
-    const written = projectionDone || writeExactStandingsProjection(transaction, {
+    const written = projectionDone || writeExactStandingsProjection(transaction, { districtStamp,
       engine,
       roomRef,
       room,
@@ -3628,10 +3650,10 @@ exports.ensureLiveChallengeFinalStandings = onCall(async (request) => {
       source: "repair",
     });
     // Every player's own final place, from the same standings, in one commit.
-    if (!summariesDone) writeLiveChallengeFinalSummaries(transaction, { engine, roomRef, standings: resultStandings, status: room.status });
+    if (!summariesDone) writeLiveChallengeFinalSummaries(transaction, { districtStamp, engine, roomRef, standings: resultStandings, status: room.status });
     return written ? { ensured: true, repaired: true } : { ensured: false, reason: "unbuildable" };
   });
-});
+}));
 
 /**
  * The room's speed setting, which the scoring strategy applies natively.
@@ -3664,7 +3686,7 @@ async function liveChallengeSpeedInfluence(db, engine, roomId, room = {}) {
  * graded here from the server-held question before a productive milestone can
  * become an authoritative receipt; the browser never supplies depth or points.
  */
-exports.reportLiveChallengeProgress = onCall(async (request) => {
+exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChallengeProgress", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const challenge = await liveChallengeRules();
@@ -3768,6 +3790,7 @@ exports.reportLiveChallengeProgress = onCall(async (request) => {
   }
 
   const publicPlayerRef = roomRef.collection("players").doc(String(player.playerKey));
+  const districtStamp = await districtStampFor(request.auth);
   const outcome = await db.runTransaction(async (transaction) => {
     const [latestRoomSnapshot, latestPlayerSnapshot] = await Promise.all([
       transaction.get(roomRef), transaction.get(privatePlayerRef),
@@ -3804,20 +3827,20 @@ exports.reportLiveChallengeProgress = onCall(async (request) => {
       ? (perRoundScoring ? { rawScore: milestone.totalScore } : { score: milestone.totalScore, rawScore: milestone.totalScore })
       : {};
 
-    transaction.set(privatePlayerRef, {
+    transaction.set(privatePlayerRef, districtStamp(privatePlayerRef, {
       ...(milestone.accepted ? {
         challengeMilestoneProgress: milestone.challengeMilestoneProgress,
         submissionReceipts: milestone.submissionReceipts,
         ...scoreFields,
       } : {}),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
-    transaction.set(publicPlayerRef, {
+    }), { merge: true });
+    transaction.set(publicPlayerRef, districtStamp(publicPlayerRef, {
       provisionalPoints,
       provisionalRound: roundIndex,
       ...scoreFields,
       provisionalAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }), { merge: true });
     return {
       recorded: true,
       provisionalPoints,
@@ -3830,7 +3853,7 @@ exports.reportLiveChallengeProgress = onCall(async (request) => {
   });
 
   return outcome;
-});
+}));
 
 async function maybeCompressLiveChallengeRoundAfterThreshold(db, { roomRef, roundIndex, roundVersion }) {
   const challenge = await liveChallengeRules();
@@ -3903,7 +3926,7 @@ async function maybeCompressLiveChallengeRoundAfterThreshold(db, { roomRef, roun
   return { compressed, answeredCount, joinedCount, thresholdCount };
 }
 
-exports.updateLiveChallengePacing = onCall(async (request) => {
+exports.updateLiveChallengePacing = onCall(withCallerDistrict("updateLiveChallengePacing", async (request) => {
   const roomId = String(request.data?.roomId || "").trim();
   if (!roomId) throw new HttpsError("invalid-argument", "roomId is required.");
   const db = getFirestore();
@@ -3915,7 +3938,8 @@ exports.updateLiveChallengePacing = onCall(async (request) => {
     return { roomId, roundClosingThreshold: null };
   }
   const roundClosingThreshold = challenge.normalizeRoundClosingThreshold(request.data?.roundClosingThreshold);
-  await roomRef.set({ roundClosingThreshold, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  const districtStamp = await districtStampFor(request.auth);
+  await roomRef.set(districtStamp(roomRef, { roundClosingThreshold, updatedAt: FieldValue.serverTimestamp() }, { stored: room }), { merge: true });
   if (room.status === challenge.LIVE_CHALLENGE_STATUS.RUNNING) {
     await maybeCompressLiveChallengeRoundAfterThreshold(db, {
       roomRef,
@@ -3924,7 +3948,7 @@ exports.updateLiveChallengePacing = onCall(async (request) => {
     });
   }
   return { roomId, roundClosingThreshold };
-});
+}));
 
 // A device's answer id: the alphabet of a UUID, never a server receipt key.
 const LIVE_CHALLENGE_SUBMISSION_ID = /^[A-Za-z0-9_-]{1,100}$/;
@@ -3948,7 +3972,7 @@ const liveChallengeArrivalRefusal = (arrival) => new HttpsError(
 // (the question was deleted mid-game); the student is told what happens next.
 const LIVE_CHALLENGE_QUESTION_UNAVAILABLE = "This round's question could not be checked, so answers to it are not counted. Your teacher can move on to the next round.";
 
-exports.submitLiveChallengeResponse = onCall(async (request) => {
+exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChallengeResponse", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4039,6 +4063,7 @@ exports.submitLiveChallengeResponse = onCall(async (request) => {
   let scoringStrategyId = null;
   // The room as the committing attempt read it: what the pacing check below needs.
   let roomAtSubmit = null;
+  const districtStamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const [latestRoomSnapshot, latestPlayerSnapshot] = await Promise.all([
       transaction.get(roomRef), transaction.get(privatePlayerRef),
@@ -4224,12 +4249,12 @@ exports.submitLiveChallengeResponse = onCall(async (request) => {
     // the close copies it (liveChallengePublicRowAfterClose).
     const answeredAfterClassDeadline = Boolean(latestEndsAtMs)
       && requestArrivedAt > latestEndsAtMs + parity.SUBMISSION_ARRIVAL_GRACE_MS;
-    transaction.set(privatePlayerRef, {
+    transaction.set(privatePlayerRef, districtStamp(privatePlayerRef, {
       ...finalPlayer,
       publicRowPendingRound: answeredAfterClassDeadline ? submittedRound : null,
-    }, { merge: true });
+    }), { merge: true });
     if (!answeredAfterClassDeadline) {
-      transaction.set(publicPlayerRef, liveChallengePublicAnswerRow(player, finalPlayer, submittedRound), { merge: true });
+      transaction.set(publicPlayerRef, districtStamp(publicPlayerRef, liveChallengePublicAnswerRow(player, finalPlayer, submittedRound)), { merge: true });
     }
   });
 
@@ -4276,7 +4301,7 @@ exports.submitLiveChallengeResponse = onCall(async (request) => {
     serverConfirmed: true,
     duplicate: false,
   };
-});
+}));
 
 
 // ---------------------------------------------------------------------------
@@ -4399,7 +4424,7 @@ function graphFeatureRushIssuer({ questions, rushState, studentId, roundIndex })
   };
 }
 
-exports.getGraphFeatureRushRound = onCall(async (request) => {
+exports.getGraphFeatureRushRound = onCall(withCallerDistrict("getGraphFeatureRushRound", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const roomId = String(request.data?.roomId || "").trim();
@@ -4433,9 +4458,9 @@ exports.getGraphFeatureRushRound = onCall(async (request) => {
   // `poolSize` is where the round's graphs end; `joined` tells a device whose
   // join is still on its way to ask again rather than to give up.
   return { roomId, roundIndex, roundOpen, joined, poolSize, state, questions };
-});
+}));
 
-exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
+exports.submitGraphFeatureRushAttempts = onCall(withCallerDistrict("submitGraphFeatureRushAttempts", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4461,6 +4486,7 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
   if (!arrivalCheck.accepted) throw liveChallengeArrivalRefusal(arrivalCheck);
   const poolSize = mode.questionSpecs.length;
   const issue = graphFeatureRushIssuer({ questions, rushState, studentId, roundIndex });
+  const districtStamp = await districtStampFor(request.auth);
 
   const outcome = await db.runTransaction(async (transaction) => {
     const [latestRoomSnapshot, latestPlayerSnapshot] = await Promise.all([
@@ -4496,7 +4522,7 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
     // batch of only those writes nothing either.
     if (applied.recorded > 0) {
       const { totals } = applied;
-      transaction.set(privatePlayerRef, {
+      transaction.set(privatePlayerRef, districtStamp(privatePlayerRef, {
         submissionReceipts: applied.receipts,
         attemptSequence: applied.attemptSequence,
         score: totals.score,
@@ -4508,10 +4534,10 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
         targetHits: totals.targetHits,
         matchAccuracy: totals.matchAccuracy,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       // The player's own public row: the board's numbers and the host's
       // "racing now" signal. No student id, no answers.
-      transaction.set(roomRef.collection("players").doc(String(player.playerKey)), {
+      transaction.set(roomRef.collection("players").doc(String(player.playerKey)), districtStamp(roomRef.collection("players").doc(String(player.playerKey)), {
         score: totals.score,
         rawScore: totals.rawScore,
         correctCount: totals.correctCount,
@@ -4523,7 +4549,7 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
         rushRoundPoints: Math.round((Number(applied.state.scoreTotal) || 0) * 1000) / 1000,
         rushActiveAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
     }
     return {
       verdicts: applied.verdicts,
@@ -4539,9 +4565,9 @@ exports.submitGraphFeatureRushAttempts = onCall(async (request) => {
   const { paceRefused, ...reply } = outcome;
   if (paceRefused > 0) logger.warn("liveChallenge.rush.paceRefused", { roomId, roundIndex, refused: paceRefused });
   return { roomId, roundIndex, ...reply };
-});
+}));
 
-exports.previewGraphFeatureRush = onCall(async (request) => {
+exports.previewGraphFeatureRush = onCall(withCallerDistrict("previewGraphFeatureRush", async (request) => {
   await requireTeacher(request);
   const { generator, config } = await graphFeatureRushRules();
   let normalized;
@@ -4559,9 +4585,9 @@ exports.previewGraphFeatureRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
-exports.previewInequalityRush = onCall(async (request) => {
+exports.previewInequalityRush = onCall(withCallerDistrict("previewInequalityRush", async (request) => {
   await requireTeacher(request);
   const { generator } = await inequalityRushRules();
   let normalized;
@@ -4578,9 +4604,9 @@ exports.previewInequalityRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
-exports.previewSystemsRush = onCall(async (request) => {
+exports.previewSystemsRush = onCall(withCallerDistrict("previewSystemsRush", async (request) => {
   await requireTeacher(request);
   const { rules, generator } = await systemsRushRules();
   let normalized;
@@ -4597,7 +4623,7 @@ exports.previewSystemsRush = onCall(async (request) => {
     seed, studentKey: "preview", roundIndex: 0, questionIndex, config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
 // ---------------------------------------------------------------------------
 // GRAPH THE LINE (docs/architecture/graph-the-line.md)
@@ -4707,7 +4733,7 @@ function lineGraphIssuer({ modules, lineState, config, studentId, roundIndex }) 
   };
 }
 
-exports.getLineGraphRound = onCall(async (request) => {
+exports.getLineGraphRound = onCall(withCallerDistrict("getLineGraphRound", async (request) => {
   const { studentId } = requireStudent(request);
   const db = getFirestore();
   const roomId = String(request.data?.roomId || "").trim();
@@ -4745,9 +4771,9 @@ exports.getLineGraphRound = onCall(async (request) => {
   // them, here (liveChallengeAccommodations.planTurnsOnSlopeHelper).
   const slopeHelper = config.slopeHelper === true || player.lineSlopeHelper === true;
   return { roomId, roundIndex, roundOpen, joined, poolSize, state, questions, slopeHelper };
-});
+}));
 
-exports.submitLineGraphAttempts = onCall(async (request) => {
+exports.submitLineGraphAttempts = onCall(withCallerDistrict("submitLineGraphAttempts", async (request) => {
   const requestArrivedAt = Date.now();
   const { studentId } = requireStudent(request);
   const db = getFirestore();
@@ -4776,6 +4802,7 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
   const arrivalCheck = lineGraphArrival(engine, { mode, room, player: playerAtStart, arrivedAtMs: requestArrivedAt });
   if (!arrivalCheck.accepted) throw liveChallengeArrivalRefusal(arrivalCheck);
   const issue = lineGraphIssuer({ modules, lineState, config, studentId, roundIndex });
+  const districtStamp = await districtStampFor(request.auth);
 
   const outcome = await db.runTransaction(async (transaction) => {
     const [latestRoomSnapshot, latestPlayerSnapshot] = await Promise.all([
@@ -4815,7 +4842,7 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
     const raceRecorded = applied.recorded - applied.extraTimeRecorded;
     if (applied.recorded > 0) {
       const { totals } = applied;
-      transaction.set(privatePlayerRef, {
+      transaction.set(privatePlayerRef, districtStamp(privatePlayerRef, {
         attemptSequence: applied.attemptSequence,
         ...(raceRecorded > 0 ? {
           submissionReceipts: applied.receipts,
@@ -4832,7 +4859,7 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
         // the race's receipts, which alone are ranked.
         ...(applied.extraTimeRecorded > 0 ? { [engine.responses.EXTRA_TIME_RECEIPTS_FIELD]: applied.extraTimeReceipts } : {}),
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }), { merge: true });
       // The player's own public row: the board's numbers and the host's
       // "racing now" signal, in the race fields the rush's board already
       // reads — and whether they have worked through the whole round, which
@@ -4841,7 +4868,7 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
       // answers. The race only: work in extra time after the buzzer never
       // moves it — a row that changed then would name the student.
       if (raceRecorded > 0) {
-        transaction.set(roomRef.collection("players").doc(String(player.playerKey)), {
+        transaction.set(roomRef.collection("players").doc(String(player.playerKey)), districtStamp(roomRef.collection("players").doc(String(player.playerKey)), {
           score: totals.score,
           rawScore: totals.rawScore,
           correctCount: totals.correctCount,
@@ -4852,7 +4879,7 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
           rushRoundFinished: applied.raceState.finished === true,
           rushActiveAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       }
     }
     return {
@@ -4864,9 +4891,9 @@ exports.submitLineGraphAttempts = onCall(async (request) => {
     };
   });
   return { roomId, roundIndex, ...outcome };
-});
+}));
 
-exports.previewLineGraph = onCall(async (request) => {
+exports.previewLineGraph = onCall(withCallerDistrict("previewLineGraph", async (request) => {
   await requireTeacher(request);
   const { generator, config: configRules, rules } = await lineGraphModules();
   const format = String(request.data?.format || "");
@@ -4892,13 +4919,13 @@ exports.previewLineGraph = onCall(async (request) => {
     config: normalized,
   })));
   return { config: normalized, questions };
-});
+}));
 
 
 exports.retryLiveChallengeAchievementJobs = onSchedule({
   schedule: "every 15 minutes",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("retryLiveChallengeAchievementJobs", undefined, async () => {
   const db = getFirestore();
   const rewards = await liveChallengeClassPoints();
 
@@ -4941,15 +4968,16 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     .where("classPointsRecoveryPending", "==", true)
     .limit(20)
     .get();
+  const districtStamp = await districtStampFor();
 
   for (const roomDoc of recoveryRooms.docs) {
     const room = roomDoc.data() || {};
     if (room.status !== challengeRules.LIVE_CHALLENGE_STATUS.FINISHED) {
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: roomDoc }), { merge: true });
       continue;
     }
 
@@ -4959,10 +4987,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
     if (!privateSnapshot.exists) {
       logger.error("liveChallenge.classPoints.recoveryMissingPrivateState", { roomId: roomDoc.id });
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: roomDoc }), { merge: true });
       continue;
     }
 
@@ -4981,10 +5009,10 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       // eslint-disable-next-line no-await-in-loop
       await deletePrivateChallengeState(db, privateRef, players);
       // eslint-disable-next-line no-await-in-loop
-      await roomDoc.ref.set({
+      await roomDoc.ref.set(districtStamp(roomDoc.ref, {
         classPointsRecoveryPending: false,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: roomDoc }), { merge: true });
     } catch (error) {
       logger.error("liveChallenge.classPoints.recoveryRoom.failed", {
         roomId: roomDoc.id,
@@ -4992,4 +5020,4 @@ exports.retryLiveChallengeAchievementJobs = onSchedule({
       });
     }
   }
-});
+}));

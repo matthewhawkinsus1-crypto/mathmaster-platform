@@ -320,7 +320,7 @@ test('the extension callable writes the deadline to the student\'s private contr
   // A new grant document under this student, holding only what the builder keeps.
   assert.match(callable, /const grantsRef = gradeRef\.collection\(privacy\.ATTENDANCE_EXTENSION_GRANTS_COLLECTION\);/);
   assert.match(callable, /const grant = privacy\.buildExtensionGrantRecord\(\{/);
-  assert.match(callable, /transaction\.set\(grantsRef\.doc\(\), \{ \.\.\.grant, grantedAt: FieldValue\.serverTimestamp\(\) \}\);/);
+  assert.match(callable, /const grantRef = grantsRef\.doc\(\);\s*transaction\.set\(grantRef, \{ \.\.\.grant, grantedAt: FieldValue\.serverTimestamp\(\) \}\);/);
   // The browser's object is never spread onto any document.
   assert.doesNotMatch(callable, /\.\.\.extension,/);
 });
@@ -329,7 +329,7 @@ test('permanent deletion and the content release apply the rule', () => {
   const index = functionsBackendSource();
   const deletion = executableSource(topLevelDeclaration(index, 'exports.permanentlyDeleteStudent'));
   assert.match(deletion, /await removeStudentFromAssignmentDocuments\(db, studentId, receipt, deleted\)/);
-  const release = executableSource(region(index, 'exports.createAssignmentContentVersion', 'transaction.set(releaseRef, release)', 'createAssignmentContentVersion'));
+  const release = executableSource(region(index, 'exports.createAssignmentContentVersion', 'transaction.set(releaseRef,', 'createAssignmentContentVersion'));
   assert.match(release, /stripInstanceState: stripAssignmentInstanceState/);
 });
 

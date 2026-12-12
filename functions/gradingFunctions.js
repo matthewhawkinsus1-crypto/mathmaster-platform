@@ -5,7 +5,10 @@
 // also uses are in functionsCommon.js.
 
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { getSharedSetting } = require("./lib/sharedSettings");
+const { districtStampFor } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
@@ -84,6 +87,8 @@ const {
   requireClassTeacher,
   requireStudent,
   requireTeacher,
+  requireDistrictFeature,
+  districtFeatureEnabled,
   resolveCheckpointClassPeriod,
   secureAssignmentMode,
   serverAssignmentTrackerGrade,
@@ -99,7 +104,7 @@ const {
 } = require("./functionsCommon");
 
 // Explicit, audited correction workflow. Ordinary support-profile saves never call it.
-exports.reviewRetroactiveAccommodation = onCall(async (request) => {
+exports.reviewRetroactiveAccommodation = onCall(withCallerDistrict("reviewRetroactiveAccommodation", async (request) => {
   const { createRetroactiveAccommodationService } = require("./lib/retroactiveAccommodation");
   return createRetroactiveAccommodationService({
     db: getFirestore(), FieldPath, FieldValue, HttpsError,
@@ -107,7 +112,7 @@ exports.reviewRetroactiveAccommodation = onCall(async (request) => {
     // the same one combineStudentAccounts compares two accounts with.
     gradeFor: serverAssignmentTrackerGrade,
   })(request);
-});
+}));
 
 /*
  * DEADLINE AUTO-SUBMIT.
@@ -190,6 +195,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
     gradePreread.exists ? gradePreread.data() : null,
     classPeriodCache,
   );
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const checkpointSnapshot = await transaction.get(ref);
@@ -361,7 +367,8 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       transaction.set(
         gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
           .doc(String(finalization.gradingEvidenceDocumentId)),
-        {
+        stamp(gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
+          .doc(String(finalization.gradingEvidenceDocumentId)), {
           schemaVersion: Number(finalization.gradingEvidence.schemaVersion) || 1,
           assignmentId,
           questionIndex: Number(checkpoint.questionIndex),
@@ -375,7 +382,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
           academicOccurredAt: new Date(finalization.academicAt),
           writtenAt: FieldValue.serverTimestamp(),
           source: "deadline-auto-submit",
-        },
+        }),
       );
     }
     if (finalization.evidenceEvent?.eventKey) {
@@ -384,7 +391,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       // evidence record.
       transaction.set(
         gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)),
-        finalization.evidenceEvent,
+        stamp(gradeRef.collection("evidenceEvents").doc(String(finalization.evidenceEvent.eventKey)), finalization.evidenceEvent),
       );
     }
     retire(decision.status, decision.reason, {
@@ -409,7 +416,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
     // explicitly keep scheduled work private just like the other schedulers.
     invoker: "private",
   },
-  async () => {
+  withEachDistrict("finalizeStudentResponseCheckpoints", undefined, async () => {
     const db = getFirestore();
     const now = Date.now();
     const due = await db.collection(CHECKPOINT_COLLECTION)
@@ -438,10 +445,10 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       .get();
     if (due.empty && unhinted.empty) return;
 
-    const scheduleSnapshot = await db.collection("settings").doc("classSchedule").get();
+    const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
     const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
     // Whether records are written split (splitGradeRecords), read once per run.
-    const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+    const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
     const classPeriodCache = new Map();
     const outcomes = {};
 
@@ -459,7 +466,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       }
     }
     logger.info("Deadline response checkpoint batch complete", { examined: due.size + unhinted.size, unhinted: unhinted.size, ...outcomes });
-  },
+  }),
 );
 
 /*
@@ -496,7 +503,7 @@ const closedSectionKeys = (assignment = {}) => {
 
 exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
   "assignments/{assignmentId}",
-  async (event) => {
+  withRecordDistrict("expediteCheckpointsOnSectionClose", async (event) => {
     const before = event.data?.before?.exists ? event.data.before.data() : null;
     const after = event.data?.after?.exists ? event.data.after.data() : null;
     if (!after) return;
@@ -533,7 +540,7 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
         assignmentId, classId: entry.classId, activityRole: entry.activityRole, count: outstanding.size,
       });
     }
-  },
+  }),
 );
 
 let submissionIngestionModule = null;
@@ -578,6 +585,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
   // The AUTHENTICATED student's own controls on this assignment — the id comes
   // from the caller's token (`studentId`), never from the envelope.
   const overrideRef = await studentOverrideRef(db, studentId, envelope.assignmentId);
+  const stamp = await districtStampFor();
 
   return db.runTransaction(async (transaction) => {
     const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
@@ -694,7 +702,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       if (!dispositions.RETIRING_DISPOSITIONS.includes(decision.disposition)) {
         return { actionId: envelope.actionId, disposition: decision.disposition, reason: decision.reason };
       }
-      transaction.set(receiptRef, {
+      transaction.set(receiptRef, stamp(receiptRef, {
         studentId,
         actionId: envelope.actionId,
         assignmentId: envelope.assignmentId,
@@ -703,7 +711,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: decision.reason || null,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      });
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: decision.disposition,
@@ -741,7 +749,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         // outbox may retire this action instead of retrying it forever. (A
         // teacher who later undoes the pass makes Practice required again;
         // the student answers it afresh.) No grade, no evidence, no attempt is ever written for it.
-        transaction.set(receiptRef, {
+        transaction.set(receiptRef, stamp(receiptRef, {
           studentId,
           actionId: envelope.actionId,
           assignmentId,
@@ -750,7 +758,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           reason: "practice-pass-redeemed",
           capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
           issuedAt: FieldValue.serverTimestamp(),
-        });
+        }, { stored: receiptSnapshot }));
         return {
           actionId: envelope.actionId,
           disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
@@ -843,7 +851,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // so its record, response evidence, evidence events and checkpoint stay
       // exactly as they are. Only the receipt is written, so the device can
       // retire the delivery.
-      transaction.set(receiptRef, {
+      transaction.set(receiptRef, stamp(receiptRef, {
         studentId,
         actionId: envelope.actionId,
         assignmentId,
@@ -852,7 +860,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
         reason: built.reason,
         capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
         issuedAt: FieldValue.serverTimestamp(),
-      });
+      }, { stored: receiptSnapshot }));
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
@@ -910,7 +918,8 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       transaction.set(
         gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
           .doc(String(built.gradingEvidenceDocumentId)),
-        {
+        stamp(gradeRef.collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
+          .doc(String(built.gradingEvidenceDocumentId)), {
           schemaVersion: Number(built.gradingEvidence.schemaVersion) || 1,
           assignmentId,
           questionIndex: Number(envelope.questionIndex),
@@ -922,7 +931,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
           academicOccurredAt: new Date(built.academicAt),
           writtenAt: FieldValue.serverTimestamp(),
           source: "server-ingestion",
-        },
+        }),
       );
     }
 
@@ -931,7 +940,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // failure repeats the same write rather than appending a second record.
       transaction.set(
         gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)),
-        built.evidenceEvent,
+        stamp(gradeRef.collection("evidenceEvents").doc(String(built.evidenceEvent.eventKey)), built.evidenceEvent),
       );
     }
 
@@ -947,7 +956,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       });
     }
 
-    transaction.set(receiptRef, {
+    transaction.set(receiptRef, stamp(receiptRef, {
       studentId,
       actionId: envelope.actionId,
       assignmentId,
@@ -962,7 +971,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       // the gap between them rather than by moving the grade.
       academicOccurredAt: new Date(built.academicAt),
       issuedAt: FieldValue.serverTimestamp(),
-    });
+    }, { stored: receiptSnapshot }));
 
     return {
       actionId: envelope.actionId,
@@ -1038,7 +1047,7 @@ async function recordOneQuestionProgress({ db, studentId, envelope }) {
 // about 3 seconds).
 const INGESTION_CALL_BUDGET_MS = 40_000;
 
-exports.ingestStudentSubmissions = onCall(async (request) => {
+exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmissions", async (request) => {
   const { studentId } = requireStudent(request);
   const ingestion = await submissionIngestion();
   const dispositions = await submissionDisposition();
@@ -1054,7 +1063,7 @@ exports.ingestStudentSubmissions = onCall(async (request) => {
   // Platform switches for server grading (settings/serverGrading), read once
   // per call. `requireStepWork` retires the legacy Step Algebra step path once
   // queues from clients built before step work existed have drained.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};
   for (const raw of incoming) {
@@ -1132,7 +1141,7 @@ exports.ingestStudentSubmissions = onCall(async (request) => {
     }
   }
   return { receipts, ingestedAt: now };
-});
+}));
 
 /*
  * PRACTICE-BASED RECOVERY — THE ONLY WRITER OF A STUDENT'S RECOVERY RECORD.
@@ -1197,7 +1206,7 @@ function serverSectionVariantMode(assignment = {}, role = "") {
   return ["shared", "personalized", "variant", "adaptive"].includes(mode) ? mode : "personalized";
 }
 
-exports.advanceSectionRecovery = onCall(async (request) => {
+exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecovery", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const section = String(request.data?.section || "").trim().toLowerCase();
@@ -1218,7 +1227,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
   // Reads that do not need to be transactional: the schedule, the class
   // period and, when the decision needs it, that day's attendance.
   const [scheduleSnapshot, preGrade, preAssignment] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     gradeRef.get(),
     assignmentRef.get(),
   ]);
@@ -1251,6 +1260,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
   const misconceptionRecords = RECOVERY_ACTIONS_WITH_TARGETING.has(action)
     ? await readRecoveryMisconceptionRecords(gradeRef, assignmentId, service.MISCONCEPTION_EVIDENCE_COLLECTION)
     : null;
+  const stamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1331,7 +1341,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
           occurredAt: actedAt,
         }).forEach((evidenceRecord) => transaction.set(
           gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey),
-          evidenceRecord,
+          stamp(gradeRef.collection(service.MISCONCEPTION_EVIDENCE_COLLECTION).doc(evidenceRecord.eventKey), evidenceRecord),
         ));
       }
       return {
@@ -1351,7 +1361,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
     logger.error("Section recovery action failed", { studentId, assignmentId, section, action, message: error?.message });
     throw new HttpsError("internal", "Recovery could not be updated. Your work is still saved; try again.");
   }
-});
+}));
 
 /*
  * A TEACHER RESOLVES A HELD PRACTICE-BASED RECOVERY.
@@ -1374,7 +1384,7 @@ exports.advanceSectionRecovery = onCall(async (request) => {
  * student. Each is appended to the record's history and written to
  * gradeOverrideAudits, and signals the Classroom triggers to re-run.
  */
-exports.resolveHeldSectionRecovery = onCall(async (request) => {
+exports.resolveHeldSectionRecovery = onCall(withCallerDistrict("resolveHeldSectionRecovery", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1400,13 +1410,14 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
   const assignmentRef = db.collection("assignments").doc(assignmentId);
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
   const [scheduleSnapshot, preGrade] = await Promise.all([
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     gradeRef.get(),
   ]);
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
   const preGradeData = preGrade.exists ? preGrade.data() || {} : {};
   const classPeriod = await resolveCheckpointClassPeriod(db, authoritativeStudentClassId(preGradeData), preGradeData, new Map());
   const nowIso = new Date().toISOString();
+  const stamp = await districtStampFor(request.auth);
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1527,7 +1538,8 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
         new FieldPath("classroomReleaseSignals", assignmentId),
         { requestedAt: nowIso, reason: "manual-retry", source: "teacher-recovery-resolution" },
       );
-      transaction.set(gradeRef.collection("gradeOverrideAudits").doc(), {
+      const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
+      transaction.set(auditRef, stamp(auditRef, {
         scope: "sectionRecovery",
         sectionRole: section,
         assignmentId,
@@ -1545,7 +1557,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
         rawScoreAfter: applied.record.rawScore ?? null,
         recordedScoreAfter: applied.gradeState?.recordedScore ?? null,
         replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
-      });
+      }));
       return {
         status: applied.record.status,
         rawScore: applied.record.rawScore ?? null,
@@ -1561,7 +1573,7 @@ exports.resolveHeldSectionRecovery = onCall(async (request) => {
     logger.error("Held Recovery resolution failed", { studentId, assignmentId, section, action, message: error?.message });
     throw new HttpsError("internal", "The Recovery could not be updated. Nothing was changed; try again.");
   }
-});
+}));
 const ASSIGNMENT_ZERO_REASONS = Object.freeze({
   cellPhoneUse: "Prohibited cellphone use",
   academicDishonesty: "Unauthorized assistance / cheating",
@@ -1576,7 +1588,7 @@ const SECTION_INTEGRITY_KEY_PREFIX = "__sectionIntegrity_";
  * rule-protected teacher override projection. Expected answers are returned
  * only when the exact delivered question is authoritative.
  */
-exports.inspectStudentResponse = onCall(async (request) => {
+exports.inspectStudentResponse = onCall(withCallerDistrict("inspectStudentResponse", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1698,7 +1710,7 @@ exports.inspectStudentResponse = onCall(async (request) => {
     gradingEvidence,
     auditHistory,
   });
-});
+}));
 
 // Review My Work (student, read-only): the caller's OWN answers beside the
 // worked solutions once the assignment is closed for them and feedback is
@@ -1708,15 +1720,15 @@ exports.inspectStudentResponse = onCall(async (request) => {
 // (reviewMyWork.js latePassChoiceBeforeSolutions): `latePassCheck` is the
 // confirm step's own decision (latePassStore.mjs spendLatePass, check: true),
 // read the way checkLatePassUse reads it. It writes nothing.
-exports.loadMyReviewWork = onCall((request) => require("./lib/reviewMyWork").loadMyReviewWorkHandler({
+exports.loadMyReviewWork = onCall(withCallerDistrict("loadMyReviewWork", (request) => require("./lib/reviewMyWork").loadMyReviewWorkHandler({
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
   latePassCheck: reviewMyWorkLatePassCheck,
-}));
+})));
 // "Practice anyway" on closed work a Late Pass could still reopen: the same
 // record, written before the no-credit copy shows answers (reviewMyWork.js).
-exports.recordClosedPractice = onCall((request) => require("./lib/reviewMyWork").recordClosedPracticeHandler({
+exports.recordClosedPractice = onCall(withCallerDistrict("recordClosedPractice", (request) => require("./lib/reviewMyWork").recordClosedPracticeHandler({
   db: getFirestore(), auth: requireStudent(request), data: request.data, now: Date.now(),
-}));
+})));
 async function reviewMyWorkLatePassCheck({ db, studentId, assignmentId }) {
   const facts = require("./lib/latePassFacts");
   const { store } = await facts.latePassModules();
@@ -1738,7 +1750,7 @@ async function reviewMyWorkLatePassCheck({ db, studentId, assignmentId }) {
  * what extensionReasons.mjs keeps (days marked absent, class meetings added,
  * the dates). The id is the token's, never the request's.
  */
-exports.loadMyExtensionReasons = onCall(async (request) => {
+exports.loadMyExtensionReasons = onCall(withCallerDistrict("loadMyExtensionReasons", async (request) => {
   const { studentId } = requireStudent(request);
   const privacy = await import("./shared/assignmentPrivacy.mjs");
   const { extensionReasonsByAssignment } = await import("./shared/extensionReasons.mjs");
@@ -1746,7 +1758,7 @@ exports.loadMyExtensionReasons = onCall(async (request) => {
     .collection(privacy.ATTENDANCE_EXTENSION_GRANTS_COLLECTION)
     .orderBy("grantedAtMs", "desc").limit(300).get();
   return { reasons: extensionReasonsByAssignment(snapshot.docs.map((entry) => entry.data() || {})) };
-});
+}));
 
 /**
  * Student Case Review (teacher, read-only): the records a case review needs
@@ -1763,7 +1775,7 @@ exports.loadMyExtensionReasons = onCall(async (request) => {
  * show: no response text, no answer key, no draft contents, no other student.
  * See docs/STUDENT_CASE_REVIEW_DESIGN.md §5.2.
  */
-exports.loadStudentCaseEvidence = onCall(async (request) => {
+exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvidence", async (request) => {
   await requireTeacher(request);
   const caseEvidence = await import("./shared/caseReviewEvidence.mjs");
   const validation = caseEvidence.validateCaseEvidenceRequest(request.data || {});
@@ -1844,14 +1856,14 @@ exports.loadStudentCaseEvidence = onCall(async (request) => {
       chunks: chunks.length,
     });
   return response;
-});
+}));
 
 /**
  * Teacher grade correction. The active override lives in the rule-protected
  * top-level teacherGradeOverridesByAssignment map, never in the client-writable
  * question record. The original automatic attempt stays untouched.
  */
-exports.overrideStudentResponseGrade = onCall(async (request) => {
+exports.overrideStudentResponseGrade = onCall(withCallerDistrict("overrideStudentResponseGrade", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -1876,6 +1888,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
   const inspectionEvidenceRef = gradeRef
     .collection(RESPONSE_INSPECTION_EVIDENCE_COLLECTION)
     .doc(inspector.responseInspectionEvidenceDocumentId({ assignmentId, questionIndex }));
+  const stamp = await districtStampFor(request.auth);
 
   const result = await db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap, inspectionEvidenceSnapshot] = await Promise.all([
@@ -2092,7 +2105,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
     transaction.update(gradeRef, ...updates);
 
     const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       ...correction.audit,
       assignmentId,
       questionIndex,
@@ -2100,7 +2113,7 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
       automaticStatus: record.status || null,
       automaticScore: inspector.automaticQuestionScore(record),
       overrideActiveAfter: Boolean(correction.override),
-    });
+    }));
 
     return {
       authoritativeScore: inspector.effectiveQuestionScore(record, correction.override),
@@ -2110,14 +2123,14 @@ exports.overrideStudentResponseGrade = onCall(async (request) => {
   });
 
   return result;
-});
+}));
 
 /**
  * Teacher assignment-level grade action. This deliberately reuses the same
  * rule-protected teacherGradeOverridesByAssignment map as question corrections.
  * Browsers cannot forge this value; only this Admin SDK callable writes it.
  */
-exports.overrideStudentAssignmentGrade = onCall(async (request) => {
+exports.overrideStudentAssignmentGrade = onCall(withCallerDistrict("overrideStudentAssignmentGrade", async (request) => {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   const studentId = String(request.data?.studentId || "").trim();
@@ -2160,6 +2173,7 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
   const nowIso = new Date().toISOString();
   const identity = await studentIdentity();
   const integrityPrivacy = await import("./shared/integrityOverridePrivacy.mjs");
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, assignmentSnap] = await Promise.all([transaction.get(gradeRef), transaction.get(assignmentRef)]);
@@ -2218,10 +2232,10 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
       new FieldPath("teacherGradeOverridesByAssignment", assignmentId), assignmentOverrides,
       new FieldPath("classroomReleaseSignals", assignmentId), { requestedAt: nowIso, reason: "manual-retry", source: "teacher-assignment-grade-override" });
     const auditRef = gradeRef.collection("gradeOverrideAudits").doc();
-    transaction.set(auditRef, { scope, sectionRole: scope === "section" ? sectionRole : null, assignmentId, questionIndex: null,
+    transaction.set(auditRef, stamp(auditRef, { scope, sectionRole: scope === "section" ? sectionRole : null, assignmentId, questionIndex: null,
       action, reasonCode, reason: action === "issueZero" ? ASSIGNMENT_ZERO_REASONS[reasonCode] : "Restore integrity consequence",
       participantRole, teacherConfirmed: true, note: note || null, actor, at: nowIso, previousOverride: previousOverride || null,
-      newOverride: nextOverride, overrideActiveAfter: action === "issueZero" });
+      newOverride: nextOverride, overrideActiveAfter: action === "issueZero" }));
 
     if (action === "issueZero") {
       // studentName is the real name or null — never the id. Teacher screens
@@ -2232,17 +2246,17 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
         originClassId: gradeData.classId || null, originTeacherEmail: teacherEmail,
         createdByEmail: teacherEmail, authorizedTeacherEmails: [teacherEmail], createdAt: nowIso, createdAtServer: FieldValue.serverTimestamp(),
         source: "teacher", confidence: "confirmed", relatedEventId: incidentRef.id };
-      transaction.set(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
+      transaction.set(incidentRef, stamp(incidentRef, { ...commonEvent, kind: "academicIntegrityIncident", stage: "teacherConfirmed",
         signalKey: `academicIntegrityIncident:${incidentRef.id}`, summary: ASSIGNMENT_ZERO_REASONS[reasonCode], note: incidentDetails.note,
         actor: incidentDetails.actor,
-        evidence: { scope, sectionRole: scope === "section" ? sectionRole : null, incidentReason: reasonCode, participantRole: incidentDetails.participantRole } });
-      transaction.set(parentFollowUpRef, { ...commonEvent, kind: "parentFollowUp", stage: "teacherConfirmed",
+        evidence: { scope, sectionRole: scope === "section" ? sectionRole : null, incidentReason: reasonCode, participantRole: incidentDetails.participantRole } }));
+      transaction.set(parentFollowUpRef, stamp(parentFollowUpRef, { ...commonEvent, kind: "parentFollowUp", stage: "teacherConfirmed",
         signalKey: `parentFollowUp:${parentFollowUpRef.id}`, summary: "Parent follow-up for confirmed academic-integrity incident", note: "",
-        evidence: { incidentId: incidentRef.id, scope, sectionRole: scope === "section" ? sectionRole : null } });
+        evidence: { incidentId: incidentRef.id, scope, sectionRole: scope === "section" ? sectionRole : null } }));
     }
     return { override: nextOverride, incidentId: action === "issueZero" ? incidentRef.id : null };
   });
-});
+}));
 
 /*
  * THE ONLY WAY A PER-STUDENT ATTENDANCE EXTENSION IS WRITTEN.
@@ -2272,7 +2286,7 @@ exports.overrideStudentAssignmentGrade = onCall(async (request) => {
  * `storeLessonNotesPdf` above for the same pattern against a different
  * nested assignment field.
  */
-exports.applyStudentAttendanceExtension = onCall(async (request) => {
+exports.applyStudentAttendanceExtension = onCall(withCallerDistrict("applyStudentAttendanceExtension", async (request) => {
   await requireTeacher(request);
   const teacherEmail = callerEmail(request);
   if (!teacherEmail) throw new HttpsError("permission-denied", "A verified teacher email is required.");
@@ -2351,6 +2365,7 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
   const { zonedDateKey } = await import("./shared/instructionalCalendar.mjs");
   const { SCHOOL_TIME_ZONE } = await import("./shared/sectionDeadline.mjs");
   const overrideRef = await studentOverrideRef(db, studentId, assignmentId);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [gradeSnap, classSnap, assignmentSnap, overrideSnap, storageMode] = await Promise.all([
@@ -2450,14 +2465,15 @@ exports.applyStudentAttendanceExtension = onCall(async (request) => {
       nowMs: grantedAtMs,
       storageMode,
     });
-    transaction.set(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() });
-    transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() });
+    transaction.set(overrideRef, stamp(overrideRef, { ...plan.record, updatedAt: FieldValue.serverTimestamp() }, { stored: overrideSnap }));
+    transaction.set(await studentOverrideEventRef(db, studentId, plan.eventId), stamp(await studentOverrideEventRef(db, studentId, plan.eventId), { ...plan.event, at: FieldValue.serverTimestamp() }));
     applySharedCopyWrites(transaction, assignmentRef, plan.sharedWrites);
-    transaction.set(grantsRef.doc(), { ...grant, grantedAt: FieldValue.serverTimestamp() });
+    const grantRef = grantsRef.doc();
+    transaction.set(grantRef, stamp(grantRef, { ...grant, grantedAt: FieldValue.serverTimestamp() }));
 
     return { assignmentId, studentId, lateDueAt: lateDueAtIso };
   });
-});
+}));
 
 function trustedResponseInspectionEvidence(snapshot, {
   assignmentId,
@@ -2493,7 +2509,7 @@ const DEVICE_QUEUE_COUNT_MAX = 10_000;
 // How many of a student's rows a new device's report reads to find the oldest.
 const DEVICE_REPORT_EVICTION_SCAN = 200;
 
-exports.reportStudentDeviceQueue = onCall(async (request) => {
+exports.reportStudentDeviceQueue = onCall(withCallerDistrict("reportStudentDeviceQueue", async (request) => {
   const { studentId } = requireStudent(request);
   const deviceId = String(request.data?.deviceId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
   if (!deviceId) throw new HttpsError("invalid-argument", "A device id is required.");
@@ -2555,6 +2571,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
   const reportRef = db.collection(DEVICE_QUEUE_REPORT_COLLECTION).doc(`${encodeURIComponent(studentId)}__${deviceId}`);
   const nextByAssignment = assignmentCountMap(summary.queuedGradeBearingByAssignment);
   const gradeData = (await db.collection("grades").doc(studentId).get()).data() || {};
+  const stamp = await districtStampFor(request.auth);
 
   /*
    * THIS DOCUMENT IS A SNAPSHOT, SO IT IS WRITTEN AS ONE.
@@ -2621,7 +2638,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
         .forEach((doc) => transaction.delete(doc.ref));
     }
 
-    transaction.set(reportRef, {
+    transaction.set(reportRef, stamp(reportRef, {
       studentId,
       deviceId,
       summarySchemaVersion,
@@ -2648,7 +2665,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
       // Tuesday".
       firstReportedAt: previousData.firstReportedAt || FieldValue.serverTimestamp(),
       reportedAt: FieldValue.serverTimestamp(),
-    });
+    }, { stored: previousSnapshot }));
     return {
       applied: true,
       reason: null,
@@ -2689,7 +2706,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
     await gradeRef.update(...updates);
   }
   return { success: true, applied: true, ignored: false, reportGeneration, summarySchemaVersion };
-});
+}));
 
 /*
  * CLASSWORK COMPLETION IS DERIVED FROM CANONICAL ATTEMPTS, BY THE SERVER.
@@ -2716,7 +2733,7 @@ exports.reportStudentDeviceQueue = onCall(async (request) => {
  * the answer is identical to the one ingestion would have computed, and an
  * attempt still sitting in a device queue cannot contribute to it.
  */
-exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
+exports.reconcileAssignmentActivityProjection = onCall(withCallerDistrict("reconcileAssignmentActivityProjection", async (request) => {
   const { studentId } = requireStudent(request);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "An assignmentId is required.");
@@ -2771,7 +2788,7 @@ exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
     classworkGrade,
   );
   return { reconciled: true, reason: null, completion, classworkGrade };
-});
+}));
 
 /*
  * CLOSING A PERSISTENCE INCIDENT THAT CANNOT BE RECOVERED.
@@ -2805,7 +2822,7 @@ exports.reconcileAssignmentActivityProjection = onCall(async (request) => {
  * and reports queued grade-bearing work — that raises its own reason, which no
  * resolution suppresses, and the hard hold is active again.
  */
-exports.resolveStudentPersistenceHold = onCall(async (request) => {
+exports.resolveStudentPersistenceHold = onCall(withCallerDistrict("resolveStudentPersistenceHold", async (request) => {
   const studentId = String(request.data?.studentId || "").trim();
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
@@ -2909,7 +2926,8 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
 
   const resolutionRef = db.collection(PERSISTENCE_RESOLUTION_COLLECTION)
     .doc(persistenceResolutionDocumentId({ studentId, assignmentId }));
-  await resolutionRef.set({
+  const stamp = await districtStampFor(request.auth);
+  await resolutionRef.set(stamp(resolutionRef, {
     studentId,
     assignmentId,
     classId,
@@ -2924,7 +2942,7 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
     acknowledgement: "The teacher of record acknowledged an unrecoverable discrepancy and permitted normal "
       + "finalization using the canonical evidence that exists. No grade, attempt or score was created.",
     revokedAt: null,
-  });
+  }));
   await writeAdminAudit(
     db,
     { uid: request.auth?.uid || null, email },
@@ -2947,7 +2965,7 @@ exports.resolveStudentPersistenceHold = onCall(async (request) => {
     acknowledgedWorked: worked,
     acknowledgedCanonicalAttempted: canonicalAttempted,
   };
-});
+}));
 
 /**
  * B. FINALIZE OUTSTANDING CHECKPOINTS FOR ONE ASSIGNMENT AND CLASS, NOW.
@@ -2998,7 +3016,7 @@ async function runBounded(items, limit, worker) {
   await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, take));
 }
 
-exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCallerDistrict("sweepStudentResponseCheckpoints", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
@@ -3007,10 +3025,10 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async 
 
   const db = getFirestore();
   const now = Date.now();
-  const scheduleSnapshot = await db.collection("settings").doc("classSchedule").get();
+  const scheduleSnapshot = await getSharedSetting(db, "classSchedule");
   const schedule = scheduleSnapshot.exists ? scheduleSnapshot.data() : null;
   // Whether records are written split (splitGradeRecords), read once per sweep.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const classPeriodCache = new Map();
 
   const outcomes = {};
@@ -3112,7 +3130,7 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, async 
         .get()).data().count
       : 0,
   };
-});
+}));
 
 const RECOVERY_REPORT_STUDENT_LIMIT = 60;
 
@@ -3380,7 +3398,7 @@ async function buildStudentRecoveryRow({
  * class. Built entirely from server-authoritative data, and carrying no
  * student's raw responses.
  */
-exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, async (request) => {
+exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, withCallerDistrict("getStudentPersistenceRecoveryReport", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
@@ -3389,7 +3407,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
   const db = getFirestore();
   const [assignmentSnapshot, scheduleSnapshot, roster] = await Promise.all([
     db.collection("assignments").doc(assignmentId).get(),
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
     db.collection("grades").where("classId", "==", classId).limit(RECOVERY_REPORT_STUDENT_LIMIT).get(),
   ]);
   if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
@@ -3463,7 +3481,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
     },
     students: rows.sort((left, right) => right.unaccountedForQuestions - left.unaccountedForQuestions),
   };
-});
+}));
 
 /**
  * Apply workspace-draft recovery for one assignment and class.
@@ -3481,7 +3499,7 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, as
  * Only entries the five proofs hold for are eligible; everything else stays
  * exactly where it is and keeps showing up in the report.
  */
-exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, withCallerDistrict("applyWorkspaceDraftRecovery", async (request) => {
   const assignmentId = String(request.data?.assignmentId || "").trim();
   const classId = String(request.data?.classId || "").trim();
   const commit = request.data?.commit === true;
@@ -3503,7 +3521,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
 
   const [assignmentSnapshot, scheduleSnapshot] = await Promise.all([
     db.collection("assignments").doc(assignmentId).get(),
-    db.collection("settings").doc("classSchedule").get(),
+    getSharedSetting(db, "classSchedule"),
   ]);
   if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
   const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
@@ -3631,7 +3649,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
 
   // Platform switches for server grading (settings/serverGrading), read once:
   // a recovered response is ingested as any submission is.
-  const serverGradingSettings = (await db.collection("settings").doc("serverGrading").get()).data() || {};
+  const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const applied = [];
   for (const proposal of proposals) {
     try {
@@ -3659,7 +3677,7 @@ exports.applyWorkspaceDraftRecovery = onCall({ timeoutSeconds: 540 }, async (req
   }
   logger.info("Workspace draft recovery committed", { assignmentId, classId, by: email, applied: applied.length });
   return { assignmentId, classId, committed: true, proposalCount: proposals.length, applied };
-});
+}));
 
 
 
@@ -3699,7 +3717,7 @@ async function gradeTransferClassAuthority(db, request, classId) {
   return { classId: cleanClassId, email, isRootAdmin, classData: snapshot.data() || {} };
 }
 
-exports.listGradeTransferState = onCall(async (request) => {
+exports.listGradeTransferState = onCall(withCallerDistrict("listGradeTransferState", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const classIds = [...new Set(
@@ -3737,12 +3755,12 @@ exports.listGradeTransferState = onCall(async (request) => {
     .filter((value) => !value.startsWith("__"))))];
 
   return { snapshots, practicePassKeys };
-});
+}));
 
 // The most rows one Grade Transfer snapshot may hold: far above a class roster.
 const GRADE_TRANSFER_MAX_ROWS = 300;
 
-exports.persistGradeTransferSnapshot = onCall(async (request) => {
+exports.persistGradeTransferSnapshot = onCall(withCallerDistrict("persistGradeTransferSnapshot", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const input = request.data?.snapshot || {};
@@ -3805,6 +3823,7 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
   };
 
   const ref = db.collection("gradeTransferSnapshots").doc(transferId);
+  const stamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (existing.exists) {
@@ -3819,12 +3838,12 @@ exports.persistGradeTransferSnapshot = onCall(async (request) => {
       }
       return;
     }
-    transaction.set(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() });
+    transaction.set(ref, stamp(ref, { ...snapshot, createdAt: FieldValue.serverTimestamp() }, { stored: existing }));
   });
   return { transferId };
-});
+}));
 
-exports.confirmGradeTransferUploaded = onCall(async (request) => {
+exports.confirmGradeTransferUploaded = onCall(withCallerDistrict("confirmGradeTransferUploaded", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const transferId = String(request.data?.transferId || "").trim();
@@ -3843,7 +3862,7 @@ exports.confirmGradeTransferUploaded = onCall(async (request) => {
     });
   }
   return { transferId, confirmed: true };
-});
+}));
 
 /*
  * Frontline TEAMS sync (route E, #612/#613). MathMaster's server holds the
@@ -3858,7 +3877,15 @@ exports.confirmGradeTransferUploaded = onCall(async (request) => {
  *   teamsSyncLedger/{docId}      what MathMaster wrote to TEAMS, per lesson section and TEAMS section
  */
 let teamsSyncServerModule = null;
-const teamsSyncServer = async () => {
+// The gradebook connector's module is behind gradebookSync whoever loads it:
+// a callable hands over its caller, whose district's switch it is.
+const teamsSyncServer = async (auth) => {
+  await requireDistrictFeature("gradebookSync", auth);
+  return loadTeamsSyncServer();
+};
+// For the scheduled job alone, which has no caller and has asked
+// districtFeatureEnabled itself.
+const loadTeamsSyncServer = async () => {
   if (!teamsSyncServerModule) teamsSyncServerModule = await import("./shared/teamsSyncServer.mjs");
   return teamsSyncServerModule;
 };
@@ -3875,10 +3902,10 @@ const teamsSyncInput = (module, fn) => {
 // Firestore refuses undefined; the engine's objects are plain JSON.
 const teamsSyncPlain = (value) => JSON.parse(JSON.stringify(value ?? null));
 
-exports.setTeamsSyncSections = onCall(async (request) => {
+exports.setTeamsSyncSections = onCall(withCallerDistrict("setTeamsSyncSections", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const sections = teamsSyncInput(module, () => module.normalizeTeamsSections(request.data?.sections));
   // THE CAPABILITIES ARE THE CLASS'S OWN, never the request's (review round 2
@@ -3888,6 +3915,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
   // them (by hand, on the class document); this keeps what is stored.
   let capabilities = null;
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     capabilities = teamsSyncInput(module, () => module.normalizeTeamsCapabilities(existing.capabilities || null));
@@ -3903,7 +3931,7 @@ exports.setTeamsSyncSections = onCall(async (request) => {
         transaction.delete(teamsGradebookCopyDoc(ref, authority.classId, entry.sectionRef));
         transaction.delete(teamsReportCardDoc(ref, authority.classId, entry.sectionRef));
       });
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId,
       teacherOfRecord: authority.email,
       sections,
@@ -3913,10 +3941,10 @@ exports.setTeamsSyncSections = onCall(async (request) => {
       issued: null,
       updatedAt: FieldValue.serverTimestamp(),
       updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }, { stored: existing }), { merge: true });
   });
   return { classId: authority.classId, sections, capabilities };
-});
+}));
 
 /**
  * Validate and store one class's published targets, replacing its set. Used
@@ -4028,20 +4056,21 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   const changed = targets.filter((target) => stored.get(teamsSyncDocId(classId, target.key)) !== JSON.stringify(teamsSyncPlain(target)));
   const removed = existing.docs.filter((entry) => !keep.has(entry.id));
   const anyChange = changed.length > 0 || removed.length > 0 || Number(classState.targetCount || 0) !== targets.length;
+  const stamp = await districtStampFor();
   const writes = [
     ...changed.map((target) => (batch) => batch.set(
       db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)),
-      { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy },
+      stamp(db.collection("teamsSyncTargets").doc(teamsSyncDocId(classId, target.key)), { classId, key: target.key, target: teamsSyncPlain(target), publishedAt: FieldValue.serverTimestamp(), publishedBy }),
     )),
     ...removed.map((entry) => (batch) => batch.delete(entry.ref)),
-    (batch) => batch.set(classRef, {
+    (batch) => batch.set(classRef, stamp(classRef, {
       classId,
       teacherOfRecord: email,
       targetCount: targets.length,
       targetsCheckedAt: FieldValue.serverTimestamp(),
       targetsCheckedBy: publishedBy === "schedule" ? "schedule" : "teacher",
       ...(anyChange ? { targetsPublishedAt: FieldValue.serverTimestamp() } : {}),
-    }, { merge: true }),
+    }, { stored: classState }), { merge: true }),
     // The record of raises given, so a grade a rule raised is never lowered
     // by a later change of setting (teamsMakeupRules.mjs). Replaced whole,
     // after the set above has made sure the class document exists.
@@ -4072,16 +4101,16 @@ async function writeTeamsSyncTargets({ db, module, classId, email, teacherOfReco
   };
 }
 
-exports.publishTeamsSyncTargets = onCall(async (request) => {
+exports.publishTeamsSyncTargets = onCall(withCallerDistrict("publishTeamsSyncTargets", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return writeTeamsSyncTargets({
     db, module, classId: authority.classId, email: authority.email, teacherOfRecord: authority.classData.teacherOfRecord,
     targetsInput: request.data?.targets, publishedBy: request.auth.uid,
   });
-});
+}));
 
 /*
  * Every linked class's TEAMS sync grades, rebuilt on the server with the
@@ -4093,9 +4122,10 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   schedule: "every 30 minutes from 06:00 to 22:00",
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
-}, async () => {
+}, withEachDistrict("publishTeamsSyncTargetsOnSchedule", undefined, async () => {
+  if (!(await districtFeatureEnabled("gradebookSync"))) return;
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
   const result = await publishScheduledTeamsSyncTargets({
     db,
@@ -4108,7 +4138,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
     skipped: result.skipped,
     failed: result.failed,
   });
-});
+}));
 
 /*
  * The gradebook mirror's documents: one per linked TEAMS section, in a
@@ -4116,13 +4146,13 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
  * section keeps no grades and says so, rather than failing the sync.
  */
 const teamsSyncMirrorDoc = (classRef, classId, sectionRef) => classRef.collection("mirror").doc(teamsSyncDocId(classId, sectionRef));
-function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, preview }) {
+function writeTeamsSyncMirror({ transaction, module, classRef, classId, mirror, preview, stamp }) {
   Object.entries(mirror || {}).forEach(([sectionRef, value]) => {
     const json = module.serializeTeamsMirror(value);
-    transaction.set(teamsSyncMirrorDoc(classRef, classId, sectionRef), {
+    transaction.set(teamsSyncMirrorDoc(classRef, classId, sectionRef), stamp(teamsSyncMirrorDoc(classRef, classId, sectionRef), {
       classId, sectionRef, readAt: value.readAt, preview: preview === true,
       mirror: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   });
 }
 
@@ -4138,13 +4168,13 @@ const teamsGradebookCopyDoc = (classRef, classId, sectionRef) => classRef.collec
  * document per linked section, server-only like the gradebook copy.
  */
 const teamsReportCardDoc = (classRef, classId, sectionRef) => classRef.collection("reportCard").doc(teamsSyncDocId(classId, sectionRef));
-function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview }) {
+function writeTeamsGradebookCopies({ transaction, module, classRef, classId, copies, preview, stamp }) {
   Object.entries(copies || {}).forEach(([sectionRef, value]) => {
     const json = module.serializeTeamsGradebookCopy(value);
-    transaction.set(teamsGradebookCopyDoc(classRef, classId, sectionRef), {
+    transaction.set(teamsGradebookCopyDoc(classRef, classId, sectionRef), stamp(teamsGradebookCopyDoc(classRef, classId, sectionRef), {
       classId, sectionRef, readAt: value.readAt, preview: preview === true,
       copy: json || "", tooLarge: !json, updatedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   });
 }
 
@@ -4153,10 +4183,10 @@ function writeTeamsGradebookCopies({ transaction, module, classRef, classId, cop
  * section at the last preview or sync (teamsSyncMirror.mjs), and what the
  * teacher chose to sync.
  */
-exports.getTeamsSyncMirror = onCall(async (request) => {
+exports.getTeamsSyncMirror = onCall(withCallerDistrict("getTeamsSyncMirror", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const classState = (await classRef.get()).data() || {};
@@ -4201,18 +4231,19 @@ exports.getTeamsSyncMirror = onCall(async (request) => {
       };
     }),
   };
-});
+}));
 
 /*
  * What a sync sends for this class: every lesson, or only the ones the
  * teacher checked (normalizeTeamsSelectionRequest). teamsSyncStep applies it.
  */
-exports.setTeamsSyncSelection = onCall(async (request) => {
+exports.setTeamsSyncSelection = onCall(withCallerDistrict("setTeamsSyncSelection", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   // "Send this one now": one lesson, the next sync only; the saved choice is
   // left as it is (teamsSyncServer.mjs normalizeTeamsSendOnceRequest).
   if (request.data && Object.prototype.hasOwnProperty.call(request.data, "sendOnce")) {
@@ -4224,7 +4255,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
     const selection = await db.runTransaction(async (transaction) => {
       const existing = (await transaction.get(ref)).data() || {};
       if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-      transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+      transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
       transaction.update(ref, { sendOnce: sendOnce ? teamsSyncPlain(sendOnce) : null });
       return existing.selection;
     });
@@ -4237,12 +4268,12 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
   await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     transaction.update(ref, { selection: teamsSyncPlain(saved) });
   });
   logger.info("TEAMS sync selection", { classId: authority.classId, by: authority.email, mode: selection.mode, lessons: selection.targetKeys.length });
   return { classId: authority.classId, selection: module.teamsSelectionState(saved) };
-});
+}));
 
 /*
  * A MAKE-UP RULE ON A TEAMS ASSIGNMENT (functions/shared/teamsMakeupRules.mjs):
@@ -4255,7 +4286,7 @@ exports.setTeamsSyncSelection = onCall(async (request) => {
 async function saveTeamsSyncMakeupRule(request, ruleInput) {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const input = (fn) => {
@@ -4266,6 +4297,7 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
       throw error;
     }
   };
+  const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4283,7 +4315,7 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
     const next = input(() => module.applyTeamsMakeupRuleRequest(existing, asked, {
       classId: authority.classId, titles, by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // Both maps are replaced whole, so a cleared make-up is gone, not merged back.
     transaction.update(ref, { makeupRules: teamsSyncPlain(next.makeupRules), makeups: teamsSyncPlain(next.makeups) });
     return { state: { ...existing, makeupRules: next.makeupRules, makeups: next.makeups }, effect: asked.rule ? asked.rule.effect : "cleared" };
@@ -4292,16 +4324,16 @@ async function saveTeamsSyncMakeupRule(request, ruleInput) {
   return { classId: authority.classId, makeups: module.teamsMakeupLinkState(saved.state), makeupRules: module.teamsMakeupRuleState(saved.state) };
 }
 
-exports.setTeamsSyncMakeupRule = onCall(async (request) => saveTeamsSyncMakeupRule(request, request.data?.rule));
+exports.setTeamsSyncMakeupRule = onCall(withCallerDistrict("setTeamsSyncMakeupRule", async (request) => saveTeamsSyncMakeupRule(request, request.data?.rule)));
 
 /*
  * The older call (Grade Export before make-up rules): one assignment as a
  * link, which changes no grade. `assignmentId: null` clears the make-up.
  */
-exports.setTeamsSyncMakeup = onCall(async (request) => {
+exports.setTeamsSyncMakeup = onCall(withCallerDistrict("setTeamsSyncMakeup", async (request) => {
   const assignmentId = request.data?.assignmentId;
   return saveTeamsSyncMakeupRule(request, assignmentId === null ? null : { options: [{ assignmentId, section: "" }], effect: "link" });
-});
+}));
 
 /*
  * How one lesson section goes to TEAMS (teamsSyncServer.mjs
@@ -4309,13 +4341,14 @@ exports.setTeamsSyncMakeup = onCall(async (request) => {
  * make-up, or not sent. The lesson must be this class's. teamsSyncStep
  * applies it from the next sync.
  */
-exports.setTeamsSyncRoute = onCall(async (request) => {
+exports.setTeamsSyncRoute = onCall(withCallerDistrict("setTeamsSyncRoute", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsRouteRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const routes = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4324,7 +4357,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
       // The class's own stored capability, never the request's.
       extraCreditWrites: module.teamsExtraCreditWritesOn(existing.capabilities),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // The whole map is replaced, so a cleared route is gone, not merged back.
     transaction.update(ref, { routes: teamsSyncPlain(next) });
     // Answered as they are in force (teamsRoutesInForce), as Grade Export reads them.
@@ -4332,7 +4365,7 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
   });
   logger.info("TEAMS sync route", { classId: authority.classId, by: authority.email, post: asked.post || "counted" });
   return { classId: authority.classId, routes: module.teamsRouteState(routes) };
-});
+}));
 
 /*
  * Daily or Test for one lesson section in TEAMS (teamsSyncServer.mjs
@@ -4341,27 +4374,28 @@ exports.setTeamsSyncRoute = onCall(async (request) => {
  * class's. Stored beside the routes; the server applies it to every stored
  * target and every sync step, so a browser cannot send another category.
  */
-exports.setTeamsSyncCategory = onCall(async (request) => {
+exports.setTeamsSyncCategory = onCall(withCallerDistrict("setTeamsSyncCategory", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const asked = teamsSyncInput(module, () => module.normalizeTeamsCategoryRequest(request.data || {}, authority.classId));
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const categories = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
     const next = teamsSyncInput(module, () => module.applyTeamsCategoryRequest(existing.categories, asked, {
       by: authority.email, at: new Date().toISOString(),
     }));
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     // The whole map is replaced, so a cleared choice is gone, not merged back.
     transaction.update(ref, { categories: teamsSyncPlain(next) });
     return next;
   });
   logger.info("TEAMS sync category", { classId: authority.classId, by: authority.email, category: asked.category || "default" });
   return { classId: authority.classId, categories: module.teamsCategoryState(categories) };
-});
+}));
 
 /*
  * WHAT A USED PRACTICE PASS GIVES IN TEAMS, AND HOW MANY A STUDENT MAY USE
@@ -4372,10 +4406,10 @@ exports.setTeamsSyncCategory = onCall(async (request) => {
  * applies `grade` (writeTeamsSyncTargets); nothing is sent from here. The
  * class need not be linked to TEAMS: the limit holds either way.
  */
-exports.setTeamsSyncPracticePass = onCall(async (request) => {
+exports.setTeamsSyncPracticePass = onCall(withCallerDistrict("setTeamsSyncPracticePass", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   let asked;
   try {
@@ -4386,27 +4420,29 @@ exports.setTeamsSyncPracticePass = onCall(async (request) => {
   }
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
   const at = new Date().toISOString();
+  const stamp = await districtStampFor(request.auth);
   const state = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId, ...asked, practicePassUpdatedAt: at, practicePassUpdatedBy: authority.email,
       updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }, { stored: existing }), { merge: true });
     return { ...existing, ...asked, practicePassUpdatedAt: at };
   });
   logger.info("TEAMS sync Practice Pass", { classId: authority.classId, by: authority.email, grade: asked.practicePassGrade || null, limit: asked.practicePassLimit ?? null });
   return { classId: authority.classId, practicePass: module.teamsPracticePassState(state) };
-});
+}));
 
-exports.teamsSyncStep = onCall(async (request) => {
+exports.teamsSyncStep = onCall(withCallerDistrict("teamsSyncStep", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const dryRun = request.data?.dryRun === true;
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const targetDocs = await db.collection("teamsSyncTargets").where("classId", "==", authority.classId).get();
   const targets = targetDocs.docs.map((entry) => entry.data()?.target).filter(Boolean);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const classState = (await transaction.get(classRef)).data() || {};
@@ -4430,14 +4466,14 @@ exports.teamsSyncStep = onCall(async (request) => {
     }));
     // What TEAMS showed, for Grade Export's gradebook mirror and the whole
     // gradebook copy (preview or step).
-    writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun });
-    writeTeamsGradebookCopies({ transaction, module, classRef, classId: authority.classId, copies: result.copies, preview: dryRun });
+    writeTeamsSyncMirror({ transaction, module, classRef, classId: authority.classId, mirror: result.mirror, preview: dryRun, stamp });
+    writeTeamsGradebookCopies({ transaction, module, classRef, classId: authority.classId, copies: result.copies, preview: dryRun, stamp });
     if (!result.changed) {
       // Beside the mirror, a preview records only the TEAMS assignments it
       // read (names and dates), so Grade Export can match lessons to them
       // before any sync.
       if (result.teamsColumns) {
-        transaction.set(classRef, { updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        transaction.set(classRef, stamp(classRef, { updatedAt: FieldValue.serverTimestamp() }, { stored: classState }), { merge: true });
         transaction.update(classRef, { teamsColumns: teamsSyncPlain(result.teamsColumns) });
       }
       return result.response;
@@ -4445,17 +4481,17 @@ exports.teamsSyncStep = onCall(async (request) => {
 
     const changed = module.changedTeamsLedgerKeys(ledger, result.ledger);
     if (changed.length > 450) throw new HttpsError("resource-exhausted", "Too many lesson sections changed in one step. Publish fewer at once.");
-    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
+    changed.forEach((key) => transaction.set(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), stamp(db.collection("teamsSyncLedger").doc(teamsSyncDocId(authority.classId, key)), {
       classId: authority.classId, key, entry: teamsSyncPlain(result.ledger[key]), updatedAt: FieldValue.serverTimestamp(),
-    }));
-    transaction.set(classRef, {
+    })));
+    transaction.set(classRef, stamp(classRef, {
       ...teamsSyncPlain({
         stepCounter: result.classState.stepCounter,
         issued: result.classState.issued,
         capabilities: result.classState.capabilities,
       }),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: classState }), { merge: true });
     // Replaced whole, not merged: a lesson section that no longer writes to a
     // TEAMS assignment must drop out of the map, and what one step recorded
     // (a choice of lessons) must not outlive it in the next one's.
@@ -4473,7 +4509,7 @@ exports.teamsSyncStep = onCall(async (request) => {
     });
     return result.response;
   });
-});
+}));
 
 /*
  * A STUDENT'S OWN TEAMS GRADES (plan 2026-12-02, steps 3 to 5, and "lock it
@@ -4489,12 +4525,16 @@ const myTeamsGradesCache = myTeamsGradesLib.createMyTeamsGradesCache();
 let myTeamsGradesModules = null;
 // The pure modules behind a student's card, loaded once per instance. The
 // teacher's views (below) use the same ones, and the class outlook's own.
-const myTeamsGradesModulesLoaded = async () => {
+// The gradebook connector's module is among them, so every caller's district
+// is asked for gradebookSync each time: the modules are kept for the whole
+// instance, and one district's answer is never another's.
+const myTeamsGradesModulesLoaded = async (auth) => {
+  await requireDistrictFeature("gradebookSync", auth);
   if (!myTeamsGradesModules) {
     const [model, districtIds, server, recoveryPolicy, testCyclePolicy, outlook, identity, longGame, reportCard] = await Promise.all([
       import("./shared/myTeamsGrades.mjs"),
       import("./shared/studentDistrictId.mjs"),
-      teamsSyncServer(),
+      loadTeamsSyncServer(),
       import("./shared/recoveryPolicy.mjs"),
       import("./shared/testCyclePolicy.mjs"),
       import("./shared/classTeamsOutlook.mjs"),
@@ -4511,18 +4551,19 @@ const myTeamsGradesContext = async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in to see your TEAMS grades.");
   const token = request.auth.token || {};
   if (token.role !== "student" || !token.studentId) throw new HttpsError("permission-denied", "TEAMS grades are shown to signed-in students.");
+  await requireDistrictFeature("studentGradebookView", request.auth);
   const studentId = String(token.studentId);
   return {
     db: getFirestore(), studentId, data: request.data || {}, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
   };
 };
 
 /** The signed-in student's TEAMS average and grades; with `whatIf`, what typed scores would give. */
-exports.getMyTeamsGrades = onCall(async (request) => {
+exports.getMyTeamsGrades = onCall(withCallerDistrict("getMyTeamsGrades", async (request) => {
   const context = await myTeamsGradesContext(request);
   return myTeamsGradesLib.getMyTeamsGrades({ ...context, latePassSteps: await myTeamsLatePassSteps(context.db) });
-});
+}));
 
 /*
  * "Use a Late Pass on Lesson 4.3: up to +3" (Late Pass plan, phase 5): the
@@ -4568,13 +4609,13 @@ const myTeamsClassPasses = async (db) => {
  * "Lock it in": the student asks for one of their own grades to go first in
  * the teacher's next TEAMS sync. It changes no grade. One write.
  */
-exports.requestMyTeamsSend = onCall(async (request) => {
+exports.requestMyTeamsSend = onCall(withCallerDistrict("requestMyTeamsSend", async (request) => {
   const context = await myTeamsGradesContext(request);
   const result = await myTeamsGradesLib.requestMyTeamsSend(context);
   if (result.refused) throw new HttpsError("failed-precondition", result.refused);
   if (result.added) logger.info("TEAMS send requested by a student", { classId: String(context.data.classId || "") });
   return { item: result.item };
-});
+}));
 
 /*
  * THE TEACHER'S VIEW OF STUDENTS' TEAMS GRADES (plan 2026-12-04, phase 6;
@@ -4590,30 +4631,32 @@ const classTeamsOutlookLib = require("./lib/classTeamsOutlook");
  * One small row per student on the class's TEAMS lists, each read off the
  * answer that student's own card gets: who can still reach 70, in how many steps.
  */
-exports.getClassTeamsOutlook = onCall(async (request) => {
+exports.getClassTeamsOutlook = onCall(withCallerDistrict("getClassTeamsOutlook", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   return classTeamsOutlookLib.getClassTeamsOutlook({
     db, classId: authority.classId, teacherOfRecord: authority.classData.teacherOfRecord, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
     // "With your passes", decided as each student's own card decides it.
     passes: await myTeamsClassPasses(db),
   });
-});
+}));
 
 /**
  * "View as student": what getMyTeamsGrades answers one student of the class,
  * and with `whatIf` what typed scores would give. It changes nothing, and
  * there is no "lock it in" here: only the student can ask for that.
  */
-exports.getStudentTeamsGrades = onCall(async (request) => {
+exports.getStudentTeamsGrades = onCall(withCallerDistrict("getStudentTeamsGrades", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const answer = await classTeamsOutlookLib.getStudentTeamsGrades({
     db, classId: authority.classId, studentId: request.data?.studentId, data: { whatIf: request.data?.whatIf }, now: Date.now(),
-    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
+    cache: myTeamsGradesCache, modules: await myTeamsGradesModulesLoaded(request.auth), copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc,
     // Exactly what the student sees, "With your passes", the Late Pass step
     // and the long game included (owner 2026-12-05). It reads; it never spends.
     latePassSteps: await myTeamsLatePassSteps(db),
@@ -4621,7 +4664,7 @@ exports.getStudentTeamsGrades = onCall(async (request) => {
   // Not in this class: the same answer whether or not the student exists.
   if (answer.notInClass) throw new HttpsError("permission-denied", "That student is not in this class.");
   return answer;
-});
+}));
 
 /*
  * "MESSAGE A FAMILY" (docs/plans/2026-12-08-family-message-creator.md): a
@@ -4645,11 +4688,13 @@ const familyOutreachCall = async (fn) => {
     return await fn();
   } catch (error) {
     if (error?.name === "FamilyOutreachError" || error?.name === "FamilyMessageError") throw new HttpsError(error.code || "failed-precondition", error.message);
+    // A sign-in that names no district the platform has (the text channel asks whose district it is).
+    if (error?.name === "DistrictTenancyError") throw new HttpsError(error.code, error.message);
     throw error;
   }
 };
 
-exports.familyOutreach = onCall(async (request) => {
+exports.familyOutreach = onCall(withCallerDistrict("familyOutreach", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const email = callerEmail(request);
@@ -4658,7 +4703,7 @@ exports.familyOutreach = onCall(async (request) => {
   const action = String(data.action || "").slice(0, 20);
   const nowMs = Date.now();
   const fallbackName = String(request.auth?.token?.name || "").slice(0, 120);
-  if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ db, teacherEmail: email, fallbackName, nowMs }));
+  if (action === "open") return familyOutreachCall(() => familyOutreachLib.openOutreach({ auth: request.auth, db, teacherEmail: email, fallbackName, nowMs }));
   // The screen's look at the texts it is waiting on: only the caller's own.
   if (action === "messages") {
     return familyOutreachCall(() => familyOutreachLib.outreachMessageStates({
@@ -4674,6 +4719,10 @@ exports.familyOutreach = onCall(async (request) => {
     }));
   }
   if (!["draft", "sendTexts", "logEmail"].includes(action)) throw new HttpsError("invalid-argument", "Choose open, messages, saveSettings, draft, sendTexts or logEmail.");
+  // A text rides the district's family messaging system. A district without
+  // it is refused here, before anything is read; an email needs no district
+  // system, so the rest of this door is for every district.
+  if (action === "sendTexts") await requireDistrictFeature("familyMessaging", request.auth);
 
   // The class, and that the caller is its teacher of record, before anything
   // about a student is read.
@@ -4687,13 +4736,14 @@ exports.familyOutreach = onCall(async (request) => {
   }
 
   if (action === "draft") {
-    const modules = await myTeamsGradesModulesLoaded();
+    const modules = await myTeamsGradesModulesLoaded(request.auth);
     const latePassSteps = await myTeamsLatePassSteps(db);
     // Exactly what the student's own card is answered ("View as student").
     const loadPlan = (studentId) => classTeamsOutlookLib.getStudentTeamsGrades({
       db, classId, studentId, data: {}, now: nowMs, cache: myTeamsGradesCache, modules, copyDoc: teamsGradebookCopyDoc, reportCardDoc: teamsReportCardDoc, latePassSteps,
     });
     return familyOutreachCall(() => familyOutreachLib.draftOutreach({
+      auth: request.auth,
       db, teacherEmail: email, classId, classData, fallbackName, loadPlan, now: nowMs,
       studentIds: Array.isArray(data.studentIds) ? data.studentIds.slice(0, 200).map((id) => String(id ?? "").slice(0, 320)) : [],
       purpose: String(data.purpose || "").slice(0, 40),
@@ -4710,6 +4760,7 @@ exports.familyOutreach = onCall(async (request) => {
   });
   if (action === "sendTexts") {
     const result = await familyOutreachCall(() => familyOutreachLib.sendOutreachTexts({
+      auth: request.auth,
       db, teacherEmail: email, classId, classData, fallbackName, nowMs,
       messages: (Array.isArray(data.messages) ? data.messages : []).slice(0, 200).map(messageOf),
     }));
@@ -4717,11 +4768,12 @@ exports.familyOutreach = onCall(async (request) => {
     return result;
   }
   const result = await familyOutreachCall(() => familyOutreachLib.logOutreachEmail({
+    auth: request.auth,
     db, teacherEmail: email, classId, classData, fallbackName, nowMs, ...messageOf(data.message), serverTimestamp: () => FieldValue.serverTimestamp(),
   }));
   logger.info("Family outreach email logged", { by: email, classId, logged: result.logged });
   return result;
-});
+}));
 
 /*
  * THE LONG GAME (plan 2026-12-05): the TEAMS report card, read by the
@@ -4731,11 +4783,12 @@ exports.familyOutreach = onCall(async (request) => {
  * copy is replaced whole. READS: the authority check, 1 class. WRITES: one
  * per section sent (at most 3).
  */
-exports.postTeamsReportCards = onCall(async (request) => {
+exports.postTeamsReportCards = onCall(withCallerDistrict("postTeamsReportCards", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("gradebookSync", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
-  const { reportCard } = await myTeamsGradesModulesLoaded();
+  const { reportCard } = await myTeamsGradesModulesLoaded(request.auth);
   const classRef = db.collection("teamsSyncClasses").doc(authority.classId);
   const classState = (await classRef.get()).data() || {};
   const linked = new Set((classState.sections || []).map((entry) => String(entry?.sectionRef || "")));
@@ -4756,27 +4809,30 @@ exports.postTeamsReportCards = onCall(async (request) => {
     return { sectionRef, json, students: normalized.students.length, columns: normalized.columns, notes: normalized.notes };
   });
   const batch = db.batch();
-  copies.forEach(({ sectionRef, json }) => batch.set(teamsReportCardDoc(classRef, authority.classId, sectionRef), {
+  const stamp = await districtStampFor(request.auth);
+  copies.forEach(({ sectionRef, json }) => batch.set(teamsReportCardDoc(classRef, authority.classId, sectionRef), stamp(teamsReportCardDoc(classRef, authority.classId, sectionRef), {
     classId: authority.classId, sectionRef, readAt: at, copy: json, updatedAt: FieldValue.serverTimestamp(),
-  }));
+  })));
   await batch.commit();
   logger.info("TEAMS report cards read", { classId: authority.classId, sections: copies.map(({ sectionRef, students, columns }) => ({ sectionRef, students, columns })) });
   return { readAt: at, sections: copies.map(({ sectionRef, students, columns, notes }) => ({ sectionRef, students, columns, notes })) };
-});
+}));
 
 /*
  * The teacher's switch for the long game's "the year is still winnable"
  * notice to students below 70 (plan 2026-12-05). On unless turned off.
  * READS: the authority check. WRITES: 1.
  */
-exports.setTeamsLongGameNotices = onCall(async (request) => {
+exports.setTeamsLongGameNotices = onCall(withCallerDistrict("setTeamsLongGameNotices", async (request) => {
   await requireTeacher(request);
+  await requireDistrictFeature("studentGradebookView", request.auth);
   const db = getFirestore();
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   if (typeof request.data?.on !== "boolean") throw new HttpsError("invalid-argument", "Say on (true) or off (false).");
-  await db.collection("teamsSyncClasses").doc(authority.classId).set({ longGameNotices: request.data.on }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await db.collection("teamsSyncClasses").doc(authority.classId).set(stamp("teamsSyncClasses", { longGameNotices: request.data.on }), { merge: true });
   return { classId: authority.classId, on: request.data.on };
-});
+}));
 
 /*
  * Remove a lesson section from TEAMS, confirm how many TEAMS grades go with
@@ -4784,12 +4840,13 @@ exports.setTeamsLongGameNotices = onCall(async (request) => {
  * The lesson stays in MathMaster either way. The extension carries the removal
  * out on its next sync; this only records the teacher's decision.
  */
-exports.setTeamsSyncRemoval = onCall(async (request) => {
+exports.setTeamsSyncRemoval = onCall(withCallerDistrict("setTeamsSyncRemoval", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   // Several lessons at once (`targetKeys`): each is checked and applied on its
   // own, in one transaction, and the answer says what became of each.
   if (module.isTeamsRemovalBatch(request.data)) {
@@ -4801,7 +4858,7 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       });
       // Nothing is written when no lesson could be taken.
       if (applied.results.some((result) => result.ok)) {
-        transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+        transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
         transaction.update(ref, { removals: teamsSyncPlain(applied.removals) });
       }
       return applied;
@@ -4820,13 +4877,13 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
       by: authority.email, at: new Date().toISOString(),
     }));
     // The whole map is replaced, so a restored lesson's entry is gone, not merged back.
-    transaction.set(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { merge: true });
+    transaction.set(ref, stamp(ref, { classId: authority.classId, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid }, { stored: existing }), { merge: true });
     transaction.update(ref, { removals: teamsSyncPlain(next) });
     return next;
   });
   logger.info("TEAMS sync removal", { classId: authority.classId, by: authority.email, action: removalRequest.action, targetKey: removalRequest.targetKey });
   return { classId: authority.classId, removals };
-});
+}));
 
 /*
  * Which of the teacher's own TEAMS assignments each lesson section goes to
@@ -4835,12 +4892,13 @@ exports.setTeamsSyncRemoval = onCall(async (request) => {
  * matches, and saving it, even with no match, records that the teacher has
  * reviewed them, which lets the sync create TEAMS assignments for the rest.
  */
-exports.setTeamsSyncMatches = onCall(async (request) => {
+exports.setTeamsSyncMatches = onCall(withCallerDistrict("setTeamsSyncMatches", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const ref = db.collection("teamsSyncClasses").doc(authority.classId);
+  const stamp = await districtStampFor(request.auth);
   const saved = await db.runTransaction(async (transaction) => {
     const existing = (await transaction.get(ref)).data() || {};
     if (!(existing.sections || []).length) throw new HttpsError("failed-precondition", "Link this class to its TEAMS section first.");
@@ -4850,21 +4908,21 @@ exports.setTeamsSyncMatches = onCall(async (request) => {
       columnMap: existing.columnMap || {},
     }));
     const at = new Date().toISOString();
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       classId: authority.classId, matchesReviewedAt: at, matchesReviewedBy: authority.email, updatedAt: FieldValue.serverTimestamp(), updatedByUid: request.auth.uid,
-    }, { merge: true });
+    }, { stored: existing }), { merge: true });
     // The whole map is replaced: a lesson set back to "a new TEAMS assignment" loses its match.
     transaction.update(ref, { matches: teamsSyncPlain(matches) });
     return { matches, matchesReviewedAt: at };
   });
   logger.info("TEAMS sync matches", { classId: authority.classId, by: authority.email, matched: Object.keys(saved.matches).length });
   return { classId: authority.classId, ...saved };
-});
+}));
 
-exports.getTeamsSyncState = onCall(async (request) => {
+exports.getTeamsSyncState = onCall(withCallerDistrict("getTeamsSyncState", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const module = await teamsSyncServer();
+  const module = await teamsSyncServer(request.auth);
   const authority = await gradeTransferClassAuthority(db, request, request.data?.classId);
   const classState = (await db.collection("teamsSyncClasses").doc(authority.classId).get()).data() || {};
   return {
@@ -4895,4 +4953,4 @@ exports.getTeamsSyncState = onCall(async (request) => {
     practicePass: module.teamsPracticePassState(classState),
     batchLeasedUntil: classState.issued?.leaseUntil ? new Date(Number(classState.issued.leaseUntil)).toISOString() : null,
   };
-});
+}));

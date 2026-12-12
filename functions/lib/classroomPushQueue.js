@@ -21,6 +21,7 @@
  */
 
 const { FieldPath, FieldValue, Timestamp } = require("firebase-admin/firestore");
+const { districtStampFor } = require("./districtStamp");
 
 const CLASSROOM_PUSH_QUEUE = "classroomPushQueue";
 const CLASSROOM_PUSH_DRAIN_LEASE = "classroomPushQueueState/drain";
@@ -80,10 +81,11 @@ async function enqueueClassroomPushes(db, {
   const run = runFields({ runId, scopeTeacherUid });
   const students = [...new Set((studentIds || []).map(clean).filter(Boolean))];
   if (!assignment || !why || !students.length) return 0;
+  const stamp = await districtStampFor();
   for (let start = 0; start < students.length; start += 400) {
     const batch = db.batch();
     students.slice(start, start + 400).forEach((studentId) => {
-      batch.set(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), {
+      batch.set(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), stamp(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), {
         assignmentId: assignment,
         studentId,
         reason: why,
@@ -93,7 +95,7 @@ async function enqueueClassroomPushes(db, {
         quotaRetry: 0,
         notBefore: Timestamp.fromMillis(nowMs),
         queuedAt: FieldValue.serverTimestamp(),
-      });
+      }));
     });
     // eslint-disable-next-line no-await-in-loop
     await batch.commit();
@@ -122,8 +124,9 @@ async function requeueClassroomPushAfterQuota(db, {
   if (attempt >= MAX_QUOTA_RETRIES) return { requeued: false };
   const why = clean(reason) || "quota-retry";
   const retryAtMs = nowMs + quotaBackoffMs(attempt);
+  const stamp = await districtStampFor();
   try {
-    await db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignmentId, studentId, why, run.scopeTeacherUid)).create({
+    await db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignmentId, studentId, why, run.scopeTeacherUid)).create(stamp(CLASSROOM_PUSH_QUEUE, {
       assignmentId: clean(assignmentId),
       studentId: clean(studentId),
       reason: why,
@@ -133,7 +136,7 @@ async function requeueClassroomPushAfterQuota(db, {
       quotaRetry: attempt + 1,
       notBefore: Timestamp.fromMillis(retryAtMs),
       queuedAt: FieldValue.serverTimestamp(),
-    });
+    }));
   } catch (error) {
     if (error?.code !== 6 && !/already exists/i.test(String(error?.message || ""))) throw error;
   }
@@ -213,11 +216,12 @@ function releaseSignalFor(entry, releasedAt) {
 // Scheduler runs can overlap if one is slow; the second one then does nothing.
 async function acquireDrainLease(db, nowMs, leaseMs = 55_000) {
   const ref = db.doc(CLASSROOM_PUSH_DRAIN_LEASE);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const leaseUntil = snapshot.exists ? snapshot.data()?.leaseUntil?.toMillis?.() || 0 : 0;
     if (leaseUntil > nowMs) return false;
-    transaction.set(ref, { leaseUntil: Timestamp.fromMillis(nowMs + leaseMs) }, { merge: true });
+    transaction.set(ref, stamp(ref, { leaseUntil: Timestamp.fromMillis(nowMs + leaseMs) }, { stored: snapshot }), { merge: true });
     return true;
   });
 }

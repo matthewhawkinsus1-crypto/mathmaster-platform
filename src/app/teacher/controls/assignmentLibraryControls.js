@@ -3,13 +3,14 @@
  *
  * Moved verbatim from App.jsx, which calls this where the code was and passes what it reads by name. It holds no state and runs no effects: App keeps the busy flags and hands their setters in. It reaches App through the teacher kit (teacherKit.js), so it loads for a teacher and never with a student's Home.
  */
-import { doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { doc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../../../firebase';
 import { localDateKey } from '../../../assignmentLifecycle';
 import { assignmentFolderMatches, normalizeFolderPath, normalizeFolderPaths, renameFolderPath } from '../../../assignmentFolders';
 import { manageAssignmentLifecycle } from '../../../services/assessmentLifecycleService.js';
 import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
 import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
+import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
 
 export function createAssignmentLibraryControls(
   confirmAction, toastError, toastSuccess, classes, assignments, setEditingAssignmentId, setEditingAssignmentDates,
@@ -18,7 +19,7 @@ export function createAssignmentLibraryControls(
 ) {
   const saveAssignmentFolderPaths = async (paths) => {
     const normalized = normalizeFolderPaths(paths);
-    await setDoc(doc(db, 'settings', 'assignmentFolders'), { paths: normalized });
+    await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
     setAssignmentFolderPaths(normalized);
     return normalized;
   };
@@ -203,7 +204,7 @@ export function createAssignmentLibraryControls(
     const normalized = normalizeGradingPeriodSettings(next);
     setGradingPeriodBusy(true);
     try {
-      await setDoc(doc(db, 'settings', GRADING_PERIOD_SETTINGS_DOC), {
+      await writeSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC, {
         periods: normalized.periods,
         currentPeriodId: normalized.currentPeriodId,
         updatedAt: new Date().toISOString(),

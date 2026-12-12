@@ -5,12 +5,16 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
+const { districtStampFor } = require("./lib/districtStamp");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -31,6 +35,8 @@ const {
   LIVE_CHALLENGE_TEACHER_ACTIVE,
   activeAssignmentGradeOverride,
   assignClaims,
+  mintSignInToken,
+  signInClaimsFor,
   authorizationContext,
   callerEmail,
   classModel,
@@ -107,6 +113,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
 
   const apply = async (docs, computeChange) => {
     let updated = 0;
+    const stamp = await districtStampFor();
     for (let index = 0; index < docs.length; index += 400) {
       const chunk = docs.slice(index, index + 400);
       const batch = db.batch();
@@ -114,7 +121,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
       chunk.forEach((entry) => {
         const change = computeChange(entry);
         if (!change) return;
-        batch.set(entry.ref, change, { merge: true });
+        batch.set(entry.ref, stamp(entry.ref, change, { stored: entry }), { merge: true });
         queued += 1;
       });
       if (queued) {
@@ -164,6 +171,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
   // "Ask my teacher": a question still waiting goes to the new teacher of
   // record, so it reaches a list someone reads (TT26).
   counts.askTeacherQuestions = await handOverOpenTeacherQuestions(db, studentId, classRecord, apply);
+  const stamp = await districtStampFor();
 
   // Class Points accounts and transactions are scoped to studentId + classId
   // and must never migrate between classes -- a wallet the student earned in
@@ -180,7 +188,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const accountSnapshot = await accountRef.get();
     if (accountSnapshot.exists) {
       const change = classPointsChange(accountSnapshot);
-      if (change) await accountRef.set(change, { merge: true });
+      if (change) await accountRef.set(stamp(accountRef, change, { stored: accountSnapshot }), { merge: true });
       counts.classPointAccounts = change ? 1 : 0;
     } else {
       counts.classPointAccounts = 0;
@@ -232,7 +240,7 @@ async function reauthorizeStudentRecords(db, studentId, classRecord) {
     const change = auth.reauthorizeContext(snapshot.data() || {}, { classRecord });
     if (change) {
       // eslint-disable-next-line no-await-in-loop
-      await ref.set(change, { merge: true });
+      await ref.set(stamp(ref, change, { stored: snapshot }), { merge: true });
     }
     counts[collectionName] = change ? 1 : 0;
   }
@@ -255,9 +263,12 @@ function translateClassError(error) {
 async function readStudentRosterPresence(db, studentId) {
   const [snapshot] = await db.getAll(
     db.collection("grades").doc(String(studentId)),
-    { fieldMask: ["classPeriod", "status"] },
+    { fieldMask: ["classPeriod", "status", "district"] },
   );
-  return snapshot.exists ? { exists: true, classPeriod: snapshot.data()?.classPeriod || null } : { exists: false };
+  if (!snapshot.exists) return { exists: false };
+  // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor).
+  const district = snapshot.data()?.district;
+  return { exists: true, classPeriod: snapshot.data()?.classPeriod || null, ...(district === undefined ? {} : { district }) };
 }
 
 const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no longer on a class roster. Ask your teacher.";
@@ -271,6 +282,16 @@ const STUDENT_NOT_ON_ROSTER_MESSAGE = "This MathMaster student account is no lon
  * rather than stranding the student's history in a near-duplicate record. The
  * result is cached as an alias, so the scan happens at most once per student.
  */
+/** The roster id a sign-in key names, read only: the alias when there is one, else a case-insensitive match, else the id typed. */
+async function readCanonicalStudentId(db, key, typedId) {
+  const alias = await db.collection(authLib.ALIAS_COLLECTION).doc(key).get();
+  const cached = alias.exists ? alias.data()?.studentId : null;
+  if (cached) return cached;
+  const roster = await db.collection("grades").select().get();
+  const match = roster.docs.find((rosterDoc) => rosterDoc.id.trim().toUpperCase() === key);
+  return match ? match.id : typedId;
+}
+
 async function resolveCanonicalStudentId(db, key, typedId) {
   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(key);
   const alias = await aliasRef.get();
@@ -280,8 +301,9 @@ async function resolveCanonicalStudentId(db, key, typedId) {
   const roster = await db.collection("grades").select().get();
   const match = roster.docs.find((rosterDoc) => rosterDoc.id.trim().toUpperCase() === key);
   const studentId = match ? match.id : typedId;
+  const stamp = await districtStampFor();
 
-  await aliasRef.set({ key, studentId, createdAt: FieldValue.serverTimestamp() }, { merge: true });
+  await aliasRef.set(stamp(aliasRef, { key, studentId, createdAt: FieldValue.serverTimestamp() }, { stored: alias }), { merge: true });
   return studentId;
 }
 
@@ -290,7 +312,7 @@ async function resolveCanonicalStudentId(db, key, typedId) {
  * custom claims. The client calls this after every Google or password sign-in
  * and then force-refreshes its ID token.
  */
-exports.resolveSignedInRole = onCall(async (request) => {
+exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Sign in first.");
   }
@@ -308,6 +330,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
   }
 
   const email = callerEmail(request);
+  const stamp = await districtStampFor(request.auth);
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);
@@ -318,22 +341,27 @@ exports.resolveSignedInRole = onCall(async (request) => {
     const nextClaims = isRootAdmin
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
+    // The teacher's own staff record says whose they are. With the district
+    // claim switched off (as shipped) `wanted` is nextClaims and names none.
+    const staffRecord = teacherDirectory?.data() ?? null;
+    const wanted = await signInClaimsFor(nextClaims, staffRecord);
     if (
       token.role !== "teacher"
       || Boolean(token.admin) !== isRootAdmin
       || Boolean(token.rootAdmin) !== isRootAdmin
       || Boolean(token.assignmentRepairer) !== assignmentRepairer
+      || (wanted.district !== undefined && token.district !== wanted.district)
     ) {
-      await assignClaims(uid, nextClaims);
+      await assignClaims(uid, nextClaims, staffRecord);
     }
     await db.collection(authLib.TEACHER_COLLECTION).doc(email).set(
-      {
+      stamp(authLib.TEACHER_COLLECTION, {
         email,
         active: true,
         accessLevel: isRootAdmin ? "rootAdmin" : "teacher",
         lastSignInAt: FieldValue.serverTimestamp(),
         uid,
-      },
+      }, { stored: teacherDirectory }),
       { merge: true },
     );
     return { role: "teacher", email, accessLevel: isRootAdmin ? "rootAdmin" : "teacher", rootAdmin: isRootAdmin, assignmentRepairer };
@@ -348,8 +376,13 @@ exports.resolveSignedInRole = onCall(async (request) => {
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
-      if (token.role !== "student" || token.studentId !== studentId) {
-        await assignClaims(uid, { role: "student", studentId });
+      const wanted = await signInClaimsFor({ role: "student", studentId }, record);
+      if (
+        token.role !== "student"
+        || token.studentId !== studentId
+        || (wanted.district !== undefined && token.district !== wanted.district)
+      ) {
+        await assignClaims(uid, { role: "student", studentId }, record);
       }
       return { role: "student", studentId, classPeriod: record.classPeriod || "Unassigned" };
     }
@@ -357,7 +390,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
 
   // Signed in with Google, but we do not yet know who this is on the roster.
   return { role: null, needsLink: true, email };
-});
+}));
 
 /**
  * Student ID + PIN sign-in. Returns a Firebase custom token so the rest of the
@@ -366,7 +399,7 @@ exports.resolveSignedInRole = onCall(async (request) => {
  * A student whose account has no PIN yet supplies their class join code and
  * chooses one in the same call, which keeps first-time setup to a single form.
  */
-exports.studentSignIn = onCall(async (request) => {
+exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (request) => {
   const db = getFirestore();
 
   let typedId;
@@ -379,6 +412,14 @@ exports.studentSignIn = onCall(async (request) => {
   }
 
   const passcode = String(request.data?.passcode ?? "").trim();
+  // With requestDistrictFromAccount on, the sign-in is in the district of the student's own roster
+  // record, decided before it writes anything (a record of a district the platform does not know is
+  // refused here). Off, this reads nothing, and the sign-in runs exactly as before.
+  if (await requestDistrictFromAccountOn()) {
+    const roster = await readStudentRosterPresence(db, await readCanonicalStudentId(db, key, typedId));
+    // No roster record: nothing to decide from; the sign-in refuses such an ID itself, further on.
+    if (roster.exists) await settleRequestDistrictFromRecord(roster);
+  }
   const throttleKey = `student_${key}`;
   const throttle = await authLib.checkThrottle(db, throttleKey);
   if (throttle.locked) {
@@ -392,6 +433,7 @@ exports.studentSignIn = onCall(async (request) => {
 
   let classPeriod = null;
   let joinMembership = null;
+  const stamp = await districtStampFor(request.auth);
 
   if (needsSetup) {
     const rawCode = request.data?.classCode;
@@ -438,13 +480,13 @@ exports.studentSignIn = onCall(async (request) => {
       await authLib.recordFailedAttempt(db, throttleKey);
       throw new HttpsError("permission-denied", "That class code does not match the class assigned to this student ID.");
     }
-    await credentialRef.set({
+    await credentialRef.set(stamp(credentialRef, {
       studentIdKey: key,
       ...authLib.hashPasscode(chosenPasscode),
       resetRequired: false,
       updatedAt: FieldValue.serverTimestamp(),
       createdAt: credential?.createdAt || FieldValue.serverTimestamp(),
-    });
+    }));
   } else if (!authLib.verifyPasscode(passcode, credential)) {
     const result = await authLib.recordFailedAttempt(db, throttleKey);
     if (result.locked) {
@@ -481,23 +523,23 @@ exports.studentSignIn = onCall(async (request) => {
   const claims = { role: "student", studentId };
   try {
     await getAuth().getUser(uid);
-    await assignClaims(uid, claims);
+    await assignClaims(uid, claims, record);
   } catch (error) {
     if (error?.code !== "auth/user-not-found") throw error;
     // No displayName: the student ID is not a name, and an Auth profile that
     // calls the student '101410' is one more place for the ID to surface as one.
     await getAuth().createUser({ uid });
-    await assignClaims(uid, claims);
+    await assignClaims(uid, claims, record);
   }
 
-  const customToken = await getAuth().createCustomToken(uid, claims);
+  const customToken = await mintSignInToken(uid, claims, record);
   return {
     token: customToken,
     studentId,
     classPeriod: record.classPeriod || classPeriod || "Unassigned",
     firstTimeSetup: needsSetup,
   };
-});
+}));
 
 /**
  * The student's own teacher (the roster teacher or the class's teacher of
@@ -532,7 +574,7 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
 }
 
 /** Teacher action: force a student to choose a new PIN at their next sign-in. */
-exports.resetStudentPasscode = onCall(async (request) => {
+exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
 
@@ -543,25 +585,26 @@ exports.resetStudentPasscode = onCall(async (request) => {
     throw translateAuthError(error);
   }
   await requireStudentsTeacherForAccount(db, request, authLib.normalizeStudentId(request.data?.studentId));
+  const stamp = await districtStampFor(request.auth);
 
   await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
-    {
+    stamp(authLib.CREDENTIALS_COLLECTION, {
       studentIdKey: key,
       resetRequired: true,
       hash: FieldValue.delete(),
       salt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true },
   );
   // Clearing the lockout matters: a reset is usually the fix for a student who
   // just locked themselves out, and they should be able to retry immediately.
   await authLib.clearThrottle(db, `student_${key}`);
   return { studentIdKey: key, resetRequired: true };
-});
+}));
 
 /** Teacher action: unlink a Google account so a student can re-link a new one. */
-exports.unlinkStudentAccount = onCall(async (request) => {
+exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
 
@@ -595,10 +638,10 @@ exports.unlinkStudentAccount = onCall(async (request) => {
   }
 
   return { studentId, unlinked: links.size };
-});
+}));
 
 /** Teacher action: rotate the join code for one real class. */
-exports.issueClassJoinCode = onCall(async (request) => {
+exports.issueClassJoinCode = onCall(withCallerDistrict("issueClassJoinCode", async (request) => {
   const uid = await requireTeacher(request);
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
@@ -648,8 +691,9 @@ exports.issueClassJoinCode = onCall(async (request) => {
   }
 
   const batch = db.batch();
-  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, { active: false }, { merge: true }));
-  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), {
+  const stamp = await districtStampFor(request.auth);
+  existing.docs.forEach((codeDoc) => batch.set(codeDoc.ref, stamp(codeDoc.ref, { active: false }, { stored: codeDoc }), { merge: true }));
+  batch.set(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), stamp(db.collection(authLib.JOIN_CODE_COLLECTION).doc(code), {
     code,
     classId,
     className: classRecord.name || null,
@@ -657,14 +701,14 @@ exports.issueClassJoinCode = onCall(async (request) => {
     active: true,
     createdAt: FieldValue.serverTimestamp(),
     createdBy: uid,
-  });
+  }));
   await batch.commit();
 
   return { code, classId, className: classRecord.name || null, classPeriod };
-});
+}));
 
 /** Teacher view of the active join code per real class. */
-exports.listClassJoinCodes = onCall(async (request) => {
+exports.listClassJoinCodes = onCall(withCallerDistrict("listClassJoinCodes", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const teacherEmail = callerEmail(request);
@@ -687,14 +731,14 @@ exports.listClassJoinCodes = onCall(async (request) => {
         classPeriod: entry.classPeriod || "Unassigned",
       })),
   };
-});
+}));
 
 /**
  * Teacher view of who can sign in, and how. Roster-centric on purpose: the
  * teacher's question is "can this student on my list get in?", so every student
  * appears whether or not they have set a PIN yet.
  */
-exports.listSignInAccess = onCall(async (request) => {
+exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const isRootAdmin = request.auth?.token?.rootAdmin === true
@@ -771,10 +815,10 @@ exports.listSignInAccess = onCall(async (request) => {
     }) : [],
     bootstrapTeachers: isRootAdmin ? authLib.bootstrapTeacherEmails() : [],
   };
-});
+}));
 
 /** Root-admin action: create a roster/sign-in account shell for a new student. */
-exports.createStudentAccount = onCall(async (request) => {
+exports.createStudentAccount = onCall(withCallerDistrict("createStudentAccount", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let studentId;
@@ -894,7 +938,8 @@ exports.createStudentAccount = onCall(async (request) => {
   const aliasRef = db.collection(authLib.ALIAS_COLLECTION).doc(studentKey);
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   const batch = db.batch();
-  batch.set(rosterRef, {
+  const stamp = await districtStampFor(request.auth);
+  batch.set(rosterRef, stamp(rosterRef, {
     firstName: firstName || null,
     lastName: lastName || null,
     displayName: displayName || null,
@@ -913,13 +958,13 @@ exports.createStudentAccount = onCall(async (request) => {
     supportUsageByAssignment: {},
     createdAt: FieldValue.serverTimestamp(),
     createdBy: actor.uid,
-  });
-  batch.set(aliasRef, {
+  }));
+  batch.set(aliasRef, stamp(aliasRef, {
     key: studentKey,
     studentId,
     createdAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
-  batch.set(auditRef, {
+  }, { stored: aliasSnapshot }), { merge: true });
+  batch.set(auditRef, stamp(auditRef, {
     actorUid: actor.uid,
     actorEmail: actor.email,
     action: "student_account_created",
@@ -933,7 +978,7 @@ exports.createStudentAccount = onCall(async (request) => {
       displayName: displayName || null,
     },
     createdAt: FieldValue.serverTimestamp(),
-  });
+  }));
 
   try {
     await batch.commit();
@@ -963,10 +1008,10 @@ exports.createStudentAccount = onCall(async (request) => {
     assignedTeacherEmail,
     signInSetupRequired: true,
   };
-});
+}));
 
 /** Root-admin action: assign/reassign a student to a teacher and class period. */
-exports.assignStudentToTeacher = onCall(async (request) => {
+exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeacher", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let studentId;
@@ -991,7 +1036,8 @@ exports.assignStudentToTeacher = onCall(async (request) => {
     }
   }
   const classPeriod = String(request.data?.classPeriod || studentSnapshot.data()?.classPeriod || "Unassigned").trim().slice(0, 80) || "Unassigned";
-  await studentRef.set({ assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await studentRef.set(stamp(studentRef, { assignedTeacherEmail, classPeriod, updatedAt: FieldValue.serverTimestamp() }, { stored: studentSnapshot }), { merge: true });
   // A question still waiting follows the student to this teacher (TT26).
   if (assignedTeacherEmail) {
     await handOverOpenTeacherQuestions(db, studentId, {
@@ -1000,9 +1046,10 @@ exports.assignStudentToTeacher = onCall(async (request) => {
     }, async (docs, change) => {
       const batch = db.batch();
       let queued = 0;
+      const stamp = await districtStampFor();
       docs.forEach((entry) => {
         const patch = change(entry);
-        if (patch) { batch.set(entry.ref, patch, { merge: true }); queued += 1; }
+        if (patch) { batch.set(entry.ref, stamp(entry.ref, patch, { stored: entry }), { merge: true }); queued += 1; }
       });
       if (queued) await batch.commit();
       return queued;
@@ -1011,7 +1058,7 @@ exports.assignStudentToTeacher = onCall(async (request) => {
   await writeAdminAudit(db, actor, "student_teacher_assignment_changed", studentId, { assignedTeacherEmail, classPeriod });
   if (assignedTeacherEmail) await inviteStudentToClassLiveChallengeSafely(db, studentId);
   return { studentId, assignedTeacherEmail, classPeriod };
-});
+}));
 
 // --- Classes ------------------------------------------------------------------
 //
@@ -1020,7 +1067,7 @@ exports.assignStudentToTeacher = onCall(async (request) => {
 // write the collection directly (see firestore.rules).
 
 /** Every class. Teachers need this to know their own; admins to manage all. */
-exports.listClasses = onCall(async (request) => {
+exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const classes = await loadClasses(db);
@@ -1028,10 +1075,10 @@ exports.listClasses = onCall(async (request) => {
     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
       || String(a.name || "").localeCompare(String(b.name || ""))),
   };
-});
+}));
 
 /** Root-admin action: create a class, or edit one. */
-exports.saveClass = onCall(async (request) => {
+exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1056,12 +1103,14 @@ exports.saveClass = onCall(async (request) => {
   }
 
   const isNew = !existingSnapshot?.exists;
-  await ref.set({
+  // Asked for BEFORE its first use: the class record's own save, just below.
+  const stamp = await districtStampFor(request.auth);
+  await ref.set(stamp(ref, {
     ...record,
     ...(isNew ? { createdAt: FieldValue.serverTimestamp(), createdBy: actor.uid } : {}),
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }, { merge: true });
+  }, { stored: existingSnapshot }), { merge: true });
 
   // A class stamps its period and its teacher onto every student in it. Those
   // copies are what the roster query and the security rule read, so a change
@@ -1079,11 +1128,11 @@ exports.saveClass = onCall(async (request) => {
     storedTeachers = members.docs.map((member) => ({ studentId: member.id, assignedTeacherEmail: member.data()?.assignedTeacherEmail ?? null }));
     const batch = db.batch();
     members.docs.forEach((member) => {
-      batch.set(member.ref, {
+      batch.set(member.ref, stamp(member.ref, {
         classPeriod: record.period,
         assignedTeacherEmail: record.teacherOfRecord,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: member }), { merge: true });
     });
     if (members.size) await batch.commit();
     rostersUpdated = members.size;
@@ -1104,7 +1153,7 @@ exports.saveClass = onCall(async (request) => {
   // that cannot be reached never fails it.
   await inviteStudentsToClassLiveChallengeSafely(db, (bulk) => bulk.movedByClassRestamp({ members: storedTeachers, teacherEmail: record.teacherOfRecord }));
   return { classId: ref.id, ...record, rostersUpdated };
-});
+}));
 
 /**
  * Root-admin action: archive a class, or delete an empty one.
@@ -1113,7 +1162,7 @@ exports.saveClass = onCall(async (request) => {
  * silently, so it is refused with the count and the archive alternative.
  * Archiving keeps the record and every relationship it explains.
  */
-exports.setClassStatus = onCall(async (request) => {
+exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1140,10 +1189,11 @@ exports.setClassStatus = onCall(async (request) => {
   }
 
   const status = action === "restore" ? model.CLASS_STATUS.ACTIVE : model.CLASS_STATUS.ARCHIVED;
-  await ref.set({ status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await ref.set(stamp(ref, { status, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { stored: snapshot }), { merge: true });
   await writeAdminAudit(db, actor, status === model.CLASS_STATUS.ARCHIVED ? "class_archived" : "class_restored", classId, { memberCount: members.size });
   return { classId, status, memberCount: members.size };
-});
+}));
 
 /**
  * Root-admin action: one-time creation of a class per existing period.
@@ -1152,7 +1202,7 @@ exports.setClassStatus = onCall(async (request) => {
  * eight-string world into real memberships without anyone retyping a roster.
  * Safe to run twice: a period that already has a class is left alone.
  */
-exports.migrateClassesFromPeriods = onCall(async (request) => {
+exports.migrateClassesFromPeriods = onCall(withCallerDistrict("migrateClassesFromPeriods", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1163,9 +1213,11 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
 
   const [existingClasses, profileSnapshot, roster] = await Promise.all([
     loadClasses(db),
-    db.collection("settings").doc("courseProfiles").get(),
-    db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status").get(),
+    getSharedSetting(db, "courseProfiles"),
+    // `district` too: each roster record is handed to the stamp below as the record it stores.
+    db.collection("grades").select("classPeriod", "classId", "assignedTeacherEmail", "status", "district").get(),
   ]);
+  const rosterById = new Map(roster.docs.map((studentDoc) => [studentDoc.id, studentDoc]));
 
   const students = roster.docs
     .filter((studentDoc) => studentDoc.id !== "test_connection")
@@ -1176,17 +1228,18 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
     classes: existingClasses,
     courseProfiles: profileSnapshot.data()?.profiles || {},
   });
+  const stamp = await districtStampFor(request.auth);
 
   if (!dryRun) {
     if (plan.classesToCreate.length) {
       const batch = db.batch();
       plan.classesToCreate.forEach((record) => {
-        batch.set(db.collection(CLASS_COLLECTION).doc(record.classId), {
+        batch.set(db.collection(CLASS_COLLECTION).doc(record.classId), stamp(CLASS_COLLECTION, {
           ...record,
           createdAt: FieldValue.serverTimestamp(),
           createdBy: actor.uid,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }), { merge: true });
       });
       await batch.commit();
     }
@@ -1197,10 +1250,11 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
       const chunk = plan.studentUpdates.slice(index, index + 400);
       const batch = db.batch();
       chunk.forEach((update) => {
-        batch.set(db.collection("grades").doc(update.studentId), {
+        const storedStudent = rosterById.get(update.studentId);
+        batch.set(db.collection("grades").doc(update.studentId), stamp("grades", {
           ...update.fields,
           updatedAt: FieldValue.serverTimestamp(),
-        }, { merge: true });
+        }, { stored: storedStudent }), { merge: true });
       });
       // eslint-disable-next-line no-await-in-loop
       await batch.commit();
@@ -1214,7 +1268,7 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
   }
 
   return { dryRun, ...plan.report };
-});
+}));
 
 /**
  * Root-admin action: give existing evidence, mastery and scratchpad records the
@@ -1228,7 +1282,7 @@ exports.migrateClassesFromPeriods = onCall(async (request) => {
  * `dryRun` reports without writing. Idempotent: a record that already has the
  * fields is skipped, so a second run changes nothing.
  */
-exports.backfillRecordAuthorization = onCall(async (request) => {
+exports.backfillRecordAuthorization = onCall(withCallerDistrict("backfillRecordAuthorization", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const auth = await authorizationContext();
@@ -1238,6 +1292,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
   const classes = new Map((await loadClasses(db)).map((entry) => [entry.classId, entry]));
 
   const totals = { studentsScanned: 0, recordsScanned: 0, recordsUpdated: 0, studentsWithNoTeacher: [] };
+  const stamp = await districtStampFor(request.auth);
 
   for (const studentDoc of roster.docs) {
     if (studentDoc.id === "test_connection") continue;
@@ -1265,10 +1320,10 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
           const batch = db.batch();
           chunk.forEach((update) => {
             const { authorizationBackfilledAt, ...fields } = update.fields;
-            batch.set(db.collection(spec.path(studentDoc.id)).doc(update.id), {
+            batch.set(db.collection(spec.path(studentDoc.id)).doc(update.id), stamp(db.collection(spec.path(studentDoc.id)).doc(update.id), {
               ...fields,
               authorizationBackfilledAt: FieldValue.serverTimestamp(),
-            }, { merge: true });
+            }), { merge: true });
           });
           // eslint-disable-next-line no-await-in-loop
           await batch.commit();
@@ -1292,7 +1347,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
       if (!dryRun && plan.updates.length) {
         const { authorizationBackfilledAt, ...fields } = plan.updates[0].fields;
         // eslint-disable-next-line no-await-in-loop
-        await ref.set({ ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }, { merge: true });
+        await ref.set(stamp(ref, { ...fields, authorizationBackfilledAt: FieldValue.serverTimestamp() }, { stored: snapshot }), { merge: true });
       }
     }
   }
@@ -1305,7 +1360,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
   };
   if (!dryRun) await writeAdminAudit(db, actor, "record_authorization_backfilled", "children", report);
   return report;
-});
+}));
 
 /**
  * Root-admin action: take attendance-extension details off the shared
@@ -1323,7 +1378,7 @@ exports.backfillRecordAuthorization = onCall(async (request) => {
  * alone and a grant record that already exists is never rewritten, so a second
  * run plans nothing.
  */
-exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateAssignmentPrivacy", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
@@ -1346,6 +1401,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
 
   const PAGE = 200;
   let cursor = null;
+  const stamp = await districtStampFor(request.auth);
   for (;;) {
     let query = db.collection("assignments").orderBy(FieldPath.documentId()).select("studentOverrides").limit(PAGE);
     if (cursor) query = query.startAfter(cursor);
@@ -1387,10 +1443,10 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
             const fieldsAndValues = [];
             chunk.forEach((entry) => {
               if (entry.createGrant) {
-                transaction.create(grantsFor(entry.studentId).doc(entry.grantId), {
+                transaction.create(grantsFor(entry.studentId).doc(entry.grantId), stamp(grantsFor(entry.studentId).doc(entry.grantId), {
                   ...entry.grantRecord,
                   migratedAt: FieldValue.serverTimestamp(),
-                });
+                }));
               }
               fieldsAndValues.push(new FieldPath("studentOverrides", entry.studentId, "extension"), entry.stub);
             });
@@ -1421,7 +1477,7 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
   };
   if (!dryRun) await writeAdminAudit(db, actor, "assignment_privacy_migrated", "assignments", report);
   return report;
-});
+}));
 
 /**
  * Root-admin action: turn class-scoped assignment lists for students on or off
@@ -1437,13 +1493,14 @@ exports.migrateAssignmentPrivacy = onCall({ timeoutSeconds: 540 }, async (reques
  * Turning either off again is the rollback (by-id first), and needs no deploy.
  * A call with neither boolean only reads.
  */
-exports.setAssignmentReadScope = onCall(async (request) => {
+exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadScope", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const privacy = await import("./shared/assignmentPrivacy.mjs");
   const ref = db.collection(privacy.PLATFORM_FLAGS_COLLECTION).doc(privacy.ASSIGNMENT_READ_SCOPE_FLAG);
   const wantsList = typeof request.data?.studentListScoped === "boolean";
   const wantsGet = typeof request.data?.studentGetScoped === "boolean";
+  const stamp = await districtStampFor(request.auth);
   // Read and write in one transaction: two racing calls (one turning lists
   // off, one turning the by-id switch on) cannot end in "by-id on, lists off",
   // because each re-checks the state it is about to leave behind.
@@ -1466,12 +1523,12 @@ exports.setAssignmentReadScope = onCall(async (request) => {
           : "Turn off class-scoped opening of an assignment first: it protects nothing once every assignment can be listed again.",
       );
     }
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...(wantsList ? { [privacy.STUDENT_LIST_SCOPED_FIELD]: next.studentListScoped } : {}),
       ...(wantsGet ? { [privacy.STUDENT_GET_SCOPED_FIELD]: next.studentGetScoped } : {}),
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: actor.uid,
-    }, { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return { ...next, changed: true };
   });
   if (!outcome.changed) return outcome;
@@ -1495,7 +1552,7 @@ exports.setAssignmentReadScope = onCall(async (request) => {
     );
   }
   return outcome;
-});
+}));
 
 /* =========================================================================
  * A STUDENT'S PRIVATE ASSIGNMENT CONTROLS (PR #415 I-4).
@@ -1536,7 +1593,7 @@ function translateStudentControlsError(error) {
  * Each student must currently belong to that class and the assignment must be
  * assigned to it; otherwise nothing is written.
  */
-exports.setStudentAssignmentControls = onCall(async (request) => {
+exports.setStudentAssignmentControls = onCall(withCallerDistrict("setStudentAssignmentControls", async (request) => {
   const uid = await requireTeacher(request);
   const email = callerEmail(request);
   if (!email) throw new HttpsError("permission-denied", "Sign in with a verified school email to change a student's controls.");
@@ -1554,7 +1611,7 @@ exports.setStudentAssignmentControls = onCall(async (request) => {
   } catch (error) {
     throw translateStudentControlsError(error);
   }
-});
+}));
 
 /**
  * Root-admin action: one bounded pass of the staged migration — `backfill`
@@ -1563,7 +1620,7 @@ exports.setStudentAssignmentControls = onCall(async (request) => {
  * `restore` (the rollback of a strip). Dry run by default; pass the returned
  * `nextCursor` as `startAfter` until `done`. Idempotent and safe to interrupt.
  */
-exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, async (request) => {
+exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, withCallerDistrict("migrateStudentAssignmentOverrides", async (request) => {
   const actor = await requireRootAdmin(request);
   const store = await studentOverrideStore();
   const gate = await overrideRetirementGate();
@@ -1612,7 +1669,7 @@ exports.migrateStudentAssignmentOverrides = onCall({ timeoutSeconds: 540 }, asyn
   } catch (error) {
     throw translateStudentControlsError(error);
   }
-});
+}));
 
 let overrideRetirementGateModule = null;
 async function overrideRetirementGate() {
@@ -1684,7 +1741,7 @@ const reportedBuild = (value) => (value && typeof value === "object" ? {
  * Who acted and on what evidence goes to the root-only migration record and the
  * admin audit log — never onto the flag, which every signed-in client can read.
  */
-exports.setAssignmentOverrideStorage = onCall(async (request) => {
+exports.setAssignmentOverrideStorage = onCall(withCallerDistrict("setAssignmentOverrideStorage", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const overrides = await studentOverrides();
@@ -1711,6 +1768,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
   if (action === "status") {
     return report(await readState(), await liveHostingBuild(), false);
   }
+  const stamp = await districtStampFor(request.auth);
 
   if (action === "confirmClientCutover") {
     const hosting = await liveHostingBuild();
@@ -1729,7 +1787,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
         throw new HttpsError("failed-precondition", "The shared copy is already retired.");
       }
       const current = progressSnap.exists ? progressSnap.data() || {} : {};
-      transaction.set(progressRef, {
+      transaction.set(progressRef, stamp(progressRef, {
         ...current,
         cutover: {
           confirmedAtMs: nowMs,
@@ -1744,7 +1802,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           functionsBuild: { gitSha: deployProvenance.gitSha || null, treeClean: deployProvenance.treeClean ?? null },
           previousConfirmedAtMs: Number(current.cutover?.confirmedAtMs) || null,
         },
-      });
+      }, { stored: progressSnap }));
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_client_cutover_confirmed", overrides.OVERRIDE_STORAGE_FLAG, {
       hosting: evidence,
@@ -1782,11 +1840,11 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
       if (!fresh.canRetire) {
         throw new HttpsError("failed-precondition", "The retirement gate changed while retiring. Check the status and try again.", { gates: gateSummary(fresh) });
       }
-      transaction.set(flagRef, {
+      transaction.set(flagRef, stamp(flagRef, {
         [overrides.SHARED_RETIRED_FIELD]: true,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
-      transaction.set(progressRef, {
+      }, { stored: flagSnap }), { merge: true });
+      transaction.set(progressRef, stamp(progressRef, {
         ...current,
         retirement: {
           retiredAtMs: nowMs,
@@ -1799,7 +1857,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           cutoverConfirmedAtMs: fresh.confirmedAtMs,
           mirroredAgainAtMs: null,
         },
-      });
+      }, { stored: progressSnap }));
       return fresh;
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_retired", overrides.OVERRIDE_STORAGE_FLAG, {
@@ -1821,7 +1879,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
       const [flagSnap, progressSnap] = await Promise.all([transaction.get(flagRef), transaction.get(progressRef)]);
       const wasRetired = flagSnap.exists && flagSnap.data()?.[overrides.SHARED_RETIRED_FIELD] === true;
       const current = progressSnap.exists ? progressSnap.data() || {} : {};
-      transaction.set(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      transaction.set(flagRef, stamp(flagRef, { [overrides.SHARED_RETIRED_FIELD]: false, updatedAt: FieldValue.serverTimestamp() }, { stored: flagSnap }), { merge: true });
       if (wasRetired) {
         const next = { ...current };
         if (current.retirement && typeof current.retirement === "object") next.retirement = { ...current.retirement, mirroredAgainAtMs: nowMs };
@@ -1829,7 +1887,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
           next.previousCutover = { ...current.cutover, supersededAtMs: nowMs };
           next.cutover = null;
         }
-        transaction.set(progressRef, next);
+        transaction.set(progressRef, stamp(progressRef, next, { stored: progressSnap }));
       }
     });
     await writeAdminAudit(db, actor, "student_assignment_overrides_shared_mirrored", overrides.OVERRIDE_STORAGE_FLAG, { sharedRetired: false });
@@ -1837,7 +1895,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
   }
 
   throw new HttpsError("invalid-argument", "Unknown action. Use status, confirmClientCutover, retire or mirror.");
-});
+}));
 
 /**
  * THE ABSORBER. A client from the previous release (or a stale tab) can still
@@ -1849,7 +1907,7 @@ exports.setAssignmentOverrideStorage = onCall(async (request) => {
  */
 exports.absorbSharedStudentControls = onDocumentWritten(
   "assignments/{assignmentId}",
-  async (event) => {
+  withRecordDistrict("absorbSharedStudentControls", async (event) => {
     const before = event.data?.before?.exists ? event.data.before.data() : null;
     const after = event.data?.after?.exists ? event.data.after.data() : null;
     const store = await studentOverrideStore();
@@ -1865,7 +1923,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
         ...outcome,
       });
     }
-  },
+  }),
 );
 
 /**
@@ -1875,7 +1933,7 @@ exports.absorbSharedStudentControls = onDocumentWritten(
  * a grade — `classId: null` means "not in a class right now", which is a
  * schedule fact, not a disciplinary one.
  */
-exports.setStudentClass = onCall(async (request) => {
+exports.setStudentClass = onCall(withCallerDistrict("setStudentClass", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1902,12 +1960,13 @@ exports.setStudentClass = onCall(async (request) => {
   }
 
   const previous = studentSnapshot.data() || {};
-  await studentRef.set({
+  const stamp = await districtStampFor(request.auth);
+  await studentRef.set(stamp(studentRef, {
     // membershipFieldsFor carries assignedTeacherEmail, so the roster record
     // and the security rule it feeds can never disagree with the class.
     ...model.membershipFieldsFor(classRecord),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }, { stored: studentSnapshot }), { merge: true });
 
   // The student's existing evidence, mastery and scratchpads move with them.
   // Without this the new teacher would hold a roster row for a child whose
@@ -1931,7 +1990,7 @@ exports.setStudentClass = onCall(async (request) => {
     assignedTeacherEmail: classRecord?.teacherOfRecord || null,
     reauthorized,
   };
-});
+}));
 
 /**
  * Root-admin action: deactivate a student account, or bring it back.
@@ -1940,7 +1999,7 @@ exports.setStudentClass = onCall(async (request) => {
  * the roster entry, the grades and the evidence are all left exactly as they
  * are, and the same call reverses it.
  */
-exports.setStudentAccountStatus = onCall(async (request) => {
+exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountStatus", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const model = await classModel();
@@ -1970,21 +2029,22 @@ exports.setStudentAccountStatus = onCall(async (request) => {
       await getAuth().revokeRefreshTokens(uid).catch(() => {});
     }
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await studentRef.set({
+  await studentRef.set(stamp(studentRef, {
     status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
     deactivatedAt: active ? null : FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }, { stored: studentSnapshot }), { merge: true });
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
     sessionsRevoked: active ? 0 : uids.length,
   });
   return { studentId, status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED, sessionsRevoked: active ? 0 : uids.length };
-});
+}));
 
 /** Root-admin action: grant or revoke an ordinary teacher's access. */
-exports.setTeacherAccess = onCall(async (request) => {
+exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2008,7 +2068,7 @@ exports.setTeacherAccess = onCall(async (request) => {
     if (active) {
       await getAuth().updateUser(uid, { disabled: false });
       const userRecord = await getAuth().getUser(uid);
-      await assignClaims(uid, { ...userRecord.customClaims, role: "teacher" });
+      await assignClaims(uid, { ...userRecord.customClaims, role: "teacher" }, existing.data() ?? null);
     } else {
       // Disabling the Firebase user closes the gap in which an already-issued
       // teacher token could otherwise retain access until its normal expiry.
@@ -2017,24 +2077,25 @@ exports.setTeacherAccess = onCall(async (request) => {
       await getAuth().revokeRefreshTokens(uid).catch(() => {});
     }
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await ref.set({
+  await ref.set(stamp(ref, {
     email,
     active,
     accessLevel: "teacher",
     updatedAt: FieldValue.serverTimestamp(),
     updatedBy: actor.uid,
-  }, { merge: true });
+  }, { stored: existing }), { merge: true });
   await writeAdminAudit(db, actor, active ? "teacher_access_granted" : "teacher_access_revoked", email, {
     existingAccount: existing.exists,
     hasSignedIn: Boolean(uid),
   });
 
   return { email, active };
-});
+}));
 
 /** Root-admin action: grant/revoke the narrow shared-library repair capability. */
-exports.setAssignmentRepairerAccess = onCall(async (request) => {
+exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRepairerAccess", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   let email;
@@ -2047,13 +2108,14 @@ exports.setAssignmentRepairerAccess = onCall(async (request) => {
   const uid = snapshot.data()?.uid || null;
   if (uid) {
     const userRecord = await getAuth().getUser(uid);
-    await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled });
+    await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled }, snapshot.data() ?? null);
     await getAuth().revokeRefreshTokens(uid);
   }
-  await ref.set({ assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { merge: true });
+  const stamp = await districtStampFor(request.auth);
+  await ref.set(stamp(ref, { assignmentRepairer: enabled, updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid }, { stored: snapshot }), { merge: true });
   await writeAdminAudit(db, actor, enabled ? "assignment_repairer_granted" : "assignment_repairer_revoked", email, { hasSignedIn: Boolean(uid) });
   return { email, assignmentRepairer: enabled, tokenRefreshRequired: Boolean(uid) };
-});
+}));
 
 async function recursiveDeleteDocument(db, ref, deleted, label) {
   const snapshot = await ref.get();
@@ -2100,10 +2162,11 @@ async function removeStudentFromAssignmentDocuments(db, studentId, receipt, dele
   const overrides = await studentOverrides();
   const archives = await db.collection(overrides.ASSIGNMENT_OVERRIDE_ARCHIVES_COLLECTION)
     .where("studentIds", "array-contains", studentId).get();
+  const stamp = await districtStampFor();
   for (const archiveDoc of archives.docs) {
     const scrubbed = overrides.scrubStudentFromArchive(archiveDoc.data() || {}, studentId, `deleted-student:${receipt}`);
     // eslint-disable-next-line no-await-in-loop
-    await archiveDoc.ref.set(scrubbed);
+    await archiveDoc.ref.set(stamp(archiveDoc.ref, scrubbed));
   }
   if (archives.size) deleted.assignmentOverrideArchiveEntries = Number(deleted.assignmentOverrideArchiveEntries || 0) + archives.size;
   return updated;
@@ -2211,7 +2274,7 @@ async function clearPreproductionCollection(db, collectionName, deleted) {
 }
 
 /** Root-admin view of recent privileged account-management actions. */
-exports.listAdminAuditLog = onCall(async (request) => {
+exports.listAdminAuditLog = onCall(withCallerDistrict("listAdminAuditLog", async (request) => {
   await requireRootAdmin(request);
   const limit = Math.max(1, Math.min(100, Number(request.data?.limit) || 40));
   const snapshot = await getFirestore()
@@ -2232,7 +2295,7 @@ exports.listAdminAuditLog = onCall(async (request) => {
       };
     }),
   };
-});
+}));
 
 /**
  * Root-admin-only pre-production reset.
@@ -2243,7 +2306,7 @@ exports.listAdminAuditLog = onCall(async (request) => {
  * mode requires an exact typed phrase even though only the root administrator
  * can call it.
  */
-exports.resetPreproductionTestData = onCall(async (request) => {
+exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproductionTestData", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const dryRun = request.data?.dryRun === true;
@@ -2330,7 +2393,7 @@ exports.resetPreproductionTestData = onCall(async (request) => {
     deletedRecords: deleted,
     preservedCollections: [...adminPolicy.PREPRODUCTION_PRESERVED_COLLECTIONS],
   };
-});
+}));
 
 /**
  * One-way root-admin production lock for the bulk test reset.
@@ -2338,7 +2401,7 @@ exports.resetPreproductionTestData = onCall(async (request) => {
  * There is deliberately no unlock callable. Re-enabling the reset after this
  * point requires an explicit backend change outside the application.
  */
-exports.lockPreproductionResetForProduction = onCall(async (request) => {
+exports.lockPreproductionResetForProduction = onCall(withCallerDistrict("lockPreproductionResetForProduction", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2359,20 +2422,21 @@ exports.lockPreproductionResetForProduction = onCall(async (request) => {
       lockedAt: serializableDate(existing.data()?.lockedAt),
     };
   }
+  const stamp = await districtStampFor(request.auth);
 
-  await ref.set({
+  await ref.set(stamp(ref, {
     locked: true,
     lockedAt: FieldValue.serverTimestamp(),
     lockedByUid: actor.uid,
     lockedByEmail: actor.email || null,
-  });
+  }));
 
   await writeAdminAudit(db, actor, "preproduction_reset_locked_for_production", "preproduction-test-data", {
     irreversibleInApp: true,
   });
 
   return { success: true, alreadyLocked: false, locked: true };
-});
+}));
 
 /**
  * Erase the complete Class Points footprint for a permanently-deleted
@@ -2549,6 +2613,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   // the transaction above: no round closed later can name them again.
   const roomIds = new Set([membership?.roomId, ...playedSnapshot.docs.map((resultDoc) => resultDoc.id)].filter(Boolean));
   let roundsScrubbed = 0;
+  const stamp = await districtStampFor();
   for (const roomId of roomIds) {
     // eslint-disable-next-line no-await-in-loop
     const rounds = await db.collection(LIVE_CHALLENGE_PRIVATE).doc(roomId).collection("rounds").get();
@@ -2556,7 +2621,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
       const standings = Array.isArray(roundDoc.data()?.standings) ? roundDoc.data().standings : [];
       if (!standings.some((row) => row?.studentId === studentId)) continue;
       // eslint-disable-next-line no-await-in-loop
-      await roundDoc.ref.set({ standings: standings.filter((row) => row?.studentId !== studentId) }, { merge: true });
+      await roundDoc.ref.set(stamp(roundDoc.ref, { standings: standings.filter((row) => row?.studentId !== studentId) }, { stored: roundDoc }), { merge: true });
       roundsScrubbed += 1;
     }
   }
@@ -2564,9 +2629,10 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
 
   const scrub = async (collectionName, patchOf) => {
     const snapshot = await db.collection(collectionName).where("studentIds", "array-contains", studentId).get();
+    const stamp = await districtStampFor();
     for (const recordDoc of snapshot.docs) {
       // eslint-disable-next-line no-await-in-loop
-      await recordDoc.ref.set(patchOf(recordDoc.data() || {}), { merge: true });
+      await recordDoc.ref.set(stamp(recordDoc.ref, patchOf(recordDoc.data() || {}), { stored: recordDoc }), { merge: true });
     }
     return snapshot.size;
   };
@@ -2590,7 +2656,7 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
  * the server resolves every MathMaster collection that can contain student
  * identity, assessment, practice, evidence, or Classroom-link data.
  */
-exports.permanentlyDeleteStudent = onCall(async (request) => {
+exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
 
@@ -2757,7 +2823,7 @@ exports.permanentlyDeleteStudent = onCall(async (request) => {
     deletedRecords: deleted,
     receipt,
   };
-});
+}));
 
 /*
  * A STUDENT ADDED TO A CLASS WHILE ITS GAME IS ON.
@@ -2813,6 +2879,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
   const playerRef = privateRef.collection("players").doc(id);
   const inviteRef = db.collection(LIVE_CHALLENGE_INVITES).doc(id);
   const live = (status) => [challenge.LIVE_CHALLENGE_STATUS.LOBBY, challenge.LIVE_CHALLENGE_STATUS.RUNNING].includes(status);
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const [roomSnapshot, privateSnapshot, playerSnapshot, inviteSnapshot, latestGrade] = await Promise.all([
       transaction.get(roomRef), transaction.get(privateRef), transaction.get(playerRef), transaction.get(inviteRef), transaction.get(gradeRef),
@@ -2852,7 +2919,7 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       slot,
       ...experience.seatAliasUnder({ room, student, studentId: id, player: { codeAlias: challenge.challengeAlias(slot, aliasSeed) } }),
     };
-    transaction.set(playerRef, {
+    transaction.set(playerRef, stamp(playerRef, {
       ...player,
       joined: false,
       score: 0,
@@ -2861,8 +2928,8 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       streak: 0,
       answeredRound: -1,
       updatedAt: FieldValue.serverTimestamp(),
-    });
-    transaction.set(inviteRef, {
+    }, { stored: playerSnapshot }));
+    transaction.set(inviteRef, stamp(inviteRef, {
       roomId,
       title: room.title || null,
       teacherEmail,
@@ -2877,9 +2944,9 @@ async function inviteStudentToClassLiveChallenge(db, studentId) {
       // A running game's invites say so (startLiveChallenge set the rest).
       status: room.status === challenge.LIVE_CHALLENGE_STATUS.RUNNING ? "running" : "invited",
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    }, { stored: inviteSnapshot }));
     // The console's "Joined X of N" and its roster read follow the class.
-    transaction.set(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    transaction.set(roomRef, stamp(roomRef, { eligibleCount: slot + 1, updatedAt: FieldValue.serverTimestamp() }, { stored: roomSnapshot }), { merge: true });
     return { invited: true, roomId, status: room.status };
   });
 }
@@ -2953,7 +3020,7 @@ async function inviteStudentsToClassLiveChallengeSafely(db, moved) {
  * student's attempt history is loaded. The audit entry keeps the previous
  * district ID, so a correction can always be traced and undone.
  */
-exports.setStudentSisId = onCall(async (request) => {
+exports.setStudentSisId = onCall(withCallerDistrict("setStudentSisId", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const districtIds = await studentDistrictIds();
@@ -2971,6 +3038,7 @@ exports.setStudentSisId = onCall(async (request) => {
   // Every way this number can be stored (leading zeros do not make a
   // different district number): at most 20, so one `in` query and one getAll.
   const variants = districtIds.districtStudentIdVariants(sisStudentId);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [snapshot] = await transaction.getAll(studentRef, { fieldMask: ["assignedTeacherEmail", "classId", "sisStudentId"] });
@@ -3012,17 +3080,17 @@ exports.setStudentSisId = onCall(async (request) => {
       sisStudentIdVerifiedBy: email,
       updatedAt: FieldValue.serverTimestamp(),
     });
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       actorUid: request.auth?.uid || null,
       actorEmail: email,
       action: "sis_student_id_set",
       target: studentId,
       details: change.details,
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return change.response;
   });
-});
+}));
 
 /**
  * Teacher action: set or correct a student's name.
@@ -3039,7 +3107,7 @@ exports.setStudentSisId = onCall(async (request) => {
  * Removing identityBackfill marks the name as a person's decision, so rolling
  * back an automated backfill can never undo it.
  */
-exports.setStudentName = onCall(async (request) => {
+exports.setStudentName = onCall(withCallerDistrict("setStudentName", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
   const identity = await studentIdentity();
@@ -3053,6 +3121,7 @@ exports.setStudentName = onCall(async (request) => {
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   const readMask = [...identity.STUDENT_IDENTITY_FIELDS, "assignedTeacherEmail", "classId", "sisStudentId", "status"];
   const storedText = (value) => (typeof value === "string" ? value : null);
+  const stamp = await districtStampFor(request.auth);
 
   return db.runTransaction(async (transaction) => {
     const [snapshot] = await transaction.getAll(studentRef, { fieldMask: readMask });
@@ -3091,17 +3160,17 @@ exports.setStudentName = onCall(async (request) => {
       nameUpdatedBy: email,
       identityBackfill: FieldValue.delete(),
     });
-    transaction.set(auditRef, {
+    transaction.set(auditRef, stamp(auditRef, {
       actorUid: request.auth?.uid || null,
       actorEmail: email,
       action: "student_name_set",
       target: studentId,
       details: { previous, next },
       createdAt: FieldValue.serverTimestamp(),
-    });
+    }));
     return { studentId, ...next };
   });
-});
+}));
 
 /*
  * ROOT-ADMIN ACTION: COMBINE TWO ACCOUNTS THAT BELONG TO ONE STUDENT.
@@ -3377,11 +3446,12 @@ async function finishAccountMerge(db, { retireId, mergeRef }) {
     failures,
     finishedAt: FieldValue.serverTimestamp(),
   };
-  await mergeRef.set({ afterCommit }, { merge: true });
+  const stamp = await districtStampFor();
+  await mergeRef.set(stamp(mergeRef, { afterCommit }), { merge: true });
   return { sessionsRevoked, googleUsersDisabled: googleUids.length, reauthorized, failures };
 }
 
-exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request) => {
+exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistrict("combineStudentAccounts", async (request) => {
   const actor = await requireRootAdmin(request);
   const db = getFirestore();
   const districtIds = await studentDistrictIds();
@@ -3447,6 +3517,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
   const mergeRef = db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc();
   const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   let committed;
+  const stamp = await districtStampFor(request.auth);
   try {
     committed = await db.runTransaction(async (transaction) => {
       const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
@@ -3479,7 +3550,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
       }
 
       const copied = plan.assignments.filter((row) => row.copied);
-      transaction.set(mergeRef, {
+      transaction.set(mergeRef, stamp(mergeRef, {
         format: merge.ACCOUNT_MERGE_SNAPSHOT_FORMAT,
         status: "combined",
         keepStudentId: keepId,
@@ -3508,9 +3579,9 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         createdBy: actor.email,
         createdByUid: actor.uid,
         afterCommit: null,
-      });
+      }));
       parts.forEach((text, index) => {
-        transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text });
+        transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), stamp(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text }));
       });
 
       // KEEP: each copied assignment's work, as one unit, and the district ID.
@@ -3537,7 +3608,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
       plan.writes.keepDocs.forEach((write) => {
         const ref = keepRef.collection(write.collection).doc(write.id);
         if (write.delete) transaction.delete(ref);
-        else transaction.set(ref, write.data);
+        else transaction.set(ref, stamp(ref, write.data));
       });
 
       // RETIRE: deactivated, out of its class, and no longer holding a number.
@@ -3552,7 +3623,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
         updatedAt: FieldValue.serverTimestamp(),
       });
 
-      transaction.set(auditRef, {
+      transaction.set(auditRef, stamp(auditRef, {
         actorUid: actor.uid,
         actorEmail: actor.email,
         action: "student_accounts_combined",
@@ -3569,7 +3640,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
           keptAssignments: plan.assignments.filter((row) => !row.copied).map((row) => row.assignmentId),
         },
         createdAt: FieldValue.serverTimestamp(),
-      });
+      }));
       return { planDigest, previousSisStudentId, nameCarried, assignments: plan.assignments, copiedAssignmentCount: copied.length };
     });
   } catch (error) {
@@ -3597,4 +3668,4 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, async (request)
     ...committed,
     afterCommit,
   };
-});
+}));

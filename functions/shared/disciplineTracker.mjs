@@ -39,8 +39,9 @@ const text = (value) => String(value ?? '').trim();
 /* ------------------------------------------------------------ the catalog */
 
 /**
- * Each violation a teacher can record. `formOption` is the checkbox the
- * district form has for it; `details` are MathMaster's own, finer record.
+ * Each violation a teacher can record. `details` are MathMaster's own, finer
+ * record. Which checkbox a district's form has for each is the district's
+ * (its form's `optionByViolation`: formOptionsFor).
  * Wording for parents is written to be factual, neutral and brief: what was
  * observed, when, and the expectation, never a judgement of the student.
  */
@@ -48,7 +49,6 @@ export const VIOLATION_TYPES = Object.freeze([
   Object.freeze({
     id: 'tardy',
     label: 'Tardy',
-    formOption: 'Tardy',
     contactCategory: 'attendance',
     details: Object.freeze([]),
     parent: Object.freeze({
@@ -60,7 +60,6 @@ export const VIOLATION_TYPES = Object.freeze([
   Object.freeze({
     id: 'dressCode',
     label: 'Dress Code',
-    formOption: 'Dress Code',
     contactCategory: 'behavior',
     details: Object.freeze([
       Object.freeze({
@@ -80,7 +79,6 @@ export const VIOLATION_TYPES = Object.freeze([
   Object.freeze({
     id: 'idViolation',
     label: 'ID Violation',
-    formOption: 'ID Violation',
     contactCategory: 'behavior',
     details: Object.freeze([
       Object.freeze({
@@ -108,7 +106,6 @@ export const VIOLATION_TYPES = Object.freeze([
   Object.freeze({
     id: 'deviceCollected',
     label: 'Device Collected',
-    formOption: 'Electronic Device Collected',
     contactCategory: 'cellphone',
     details: Object.freeze([]),
     parent: Object.freeze({
@@ -192,37 +189,47 @@ export const schoolDaysEndingOn = (dateKey, count) => {
 
 /* ------------------------------------------------------------ the district form */
 
-/**
- * DeSoto ISD's "Campus Violation Tracker" (read 2026-11-27). Anyone with the
- * link can respond: no sign-in, so MathMaster's backend submits it itself.
- * Before every batch the backend reads the live form again and checks it
- * against this (checkDistrictForm), so an edited form stops the batch rather
- * than recording the wrong thing.
+/*
+ * A DISTRICT'S OWN CONDUCT FORM IS OPTIONAL, AND IT IS THE DISTRICT'S DATA.
+ *
+ * The form (its id, its questions' entry ids, its checkboxes and period
+ * answers) is the setting `disciplineForm` of the district's profile
+ * (functions/shared/districtProfile.mjs disciplineFormProblems;
+ * decision log 2026-12-09, D5). Nothing here names one: every function below
+ * is handed the form. A district with no form has `null`, and the tracker
+ * then records and messages and posts nowhere (lib/disciplineFormBatch.js).
+ *
+ * Anyone with a form's link can respond: no sign-in, so MathMaster's backend
+ * submits it itself. Before every batch the backend reads the live form
+ * again and checks it against the profile's (checkDistrictForm), so an
+ * edited form stops the batch rather than recording the wrong thing.
  */
-export const DISTRICT_VIOLATION_FORM = Object.freeze({
-  formId: '1FAIpQLSfYSd6Z_xOg2btdwGG3RqzjZnQ0QTE0r2BkYcC77gbIQg2ZAw',
-  title: 'Campus Violation Tracker',
-  fields: Object.freeze({
-    studentId: Object.freeze({ title: 'Student ID', entry: '53561676' }),
-    firstName: Object.freeze({ title: 'First Name', entry: '1778257346' }),
-    lastName: Object.freeze({ title: 'Last Name', entry: '516660125' }),
-    classPeriod: Object.freeze({ title: 'Class Period', entry: '601474741' }),
-    violations: Object.freeze({ title: 'Violation Assigned', entry: '420745546' }),
-  }),
-  options: Object.freeze(['Dress Code', 'Tardy', 'ID Violation', 'Electronic Device Collected']),
-  periodOptions: Object.freeze(['1st period', '2nd period', '3rd period', '4th period', '5th period', '6th period', '7th period', '8th period']),
-});
+const requireForm = (form) => {
+  if (!form || typeof form !== 'object') throw new Error('A district form is required here: a district with no form has nothing to post to.');
+  return form;
+};
+
+/**
+ * The form's checkboxes for a set of violation type ids, in the form's own
+ * order. A type the form has no checkbox for is left out.
+ */
+export const formOptionsFor = (types, form) => {
+  const { options, optionByViolation } = requireForm(form);
+  const wanted = new Set([...(types || [])].map((type) => optionByViolation[type]).filter(Boolean));
+  return options.filter((option) => wanted.has(option));
+};
 
 /**
  * The form's Class Period answer for a MathMaster class period ("Period 5" ->
- * "5th period"), or '' when the class has no period 1-8 on file.
+ * the form's fifth answer), or '' when the class has no such period on file.
  */
-export const districtFormPeriod = (classPeriod, form = DISTRICT_VIOLATION_FORM) => {
-  const number = /^\s*period\s*([1-8])\s*$/i.exec(text(classPeriod))?.[1];
-  return number ? form.periodOptions[Number(number) - 1] : '';
+export const districtFormPeriod = (classPeriod, form) => {
+  const { periodOptions } = requireForm(form);
+  const number = Number(/^\s*period\s*(\d{1,2})\s*$/i.exec(text(classPeriod))?.[1] || 0);
+  return (number >= 1 && periodOptions[number - 1]) || '';
 };
-export const districtFormViewUrl = (form = DISTRICT_VIOLATION_FORM) => `https://docs.google.com/forms/d/e/${form.formId}/viewform`;
-export const districtFormResponseUrl = (form = DISTRICT_VIOLATION_FORM) => `https://docs.google.com/forms/d/e/${form.formId}/formResponse`;
+export const districtFormViewUrl = (form) => `https://docs.google.com/forms/d/e/${requireForm(form).formId}/viewform`;
+export const districtFormResponseUrl = (form) => `https://docs.google.com/forms/d/e/${requireForm(form).formId}/formResponse`;
 
 /**
  * The questions a Google Form page declares (its FB_PUBLIC_LOAD_DATA_):
@@ -261,7 +268,8 @@ const sameTitle = (left, right) => text(left).toLowerCase() === text(right).toLo
  * question, a removed checkbox, or a new required question stops the batch.
  * Returns the entry ids to post to.
  */
-export const checkDistrictForm = (definition, form = DISTRICT_VIOLATION_FORM) => {
+export const checkDistrictForm = (definition, form) => {
+  requireForm(form);
   if (!definition) return { ok: false, problems: ['The district form could not be read (it may now require a sign-in).'] };
   const problems = [];
   const entries = {};
@@ -296,9 +304,10 @@ export const formStudentName = (student = {}) => {
  * The form requires every answer, and a wrong one would land on the
  * district's record, so nothing is guessed: a student without a valid
  * district ID or without a first and last name, or a class without a period
- * 1-8, waits in `blocked` and goes through once it is on file.
+ * the form has an answer for, waits in `blocked` and goes through once it is on file.
  */
-export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map() } = {}) => {
+export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(), form } = {}) => {
+  requireForm(form);
   const groups = new Map();
   const blocked = [];
   for (const incident of incidents || []) {
@@ -314,18 +323,17 @@ export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(
     const { firstName, lastName } = studentNamePartsFromIdentity(resolveStudentIdentity({ id: group.studentId, ...student }));
     // The period the class had when the violation was recorded (the earliest tap's).
     const earliest = group.incidents.slice().sort((a, b) => Number(a.occurredAtMs) - Number(b.occurredAtMs));
-    const classPeriod = districtFormPeriod(earliest.map((incident) => text(incident.classPeriod)).find(Boolean));
+    const classPeriod = districtFormPeriod(earliest.map((incident) => text(incident.classPeriod)).find(Boolean), form);
     const ids = group.incidents.map((incident) => incident.id);
     const reason = !isValidDistrictStudentId(sisStudentId) ? 'Missing or invalid district student ID'
       : !firstName && !lastName ? 'No student name on file'
         : !firstName || !lastName ? 'No first and last name on file'
-          : !classPeriod ? 'No class period (1-8) on file for this class'
+          : !classPeriod ? `No class period (1-${form.periodOptions.length}) on file for this class`
             : '';
     if (reason) {
       blocked.push({ ...group, incidentIds: ids, reason });
       continue;
     }
-    const categories = new Set(group.incidents.map((incident) => violationType(incident.type)?.formOption).filter(Boolean));
     submissions.push({
       key: group.key,
       classId: group.classId,
@@ -335,7 +343,7 @@ export const pendingFormSubmissions = ({ incidents = [], studentsById = new Map(
       firstName,
       lastName,
       classPeriod,
-      options: DISTRICT_VIOLATION_FORM.options.filter((option) => categories.has(option)),
+      options: formOptionsFor(group.incidents.map((incident) => incident.type), form),
       incidentIds: ids,
       firstOccurredAtMs: Math.min(...group.incidents.map((incident) => Number(incident.occurredAtMs))),
       lastRecordedAtMs: Math.max(...group.incidents.map((incident) => Number(incident.occurredAtMs))),
@@ -528,13 +536,14 @@ export const parentMessage = ({ student = {}, incidents = [], dateKey, teacherNa
 /* ------------------------------------------------------------ principal report */
 
 /**
- * Where one violation stands with the district's Campus Violation Tracker
- * form, as the principal reads it: nothing when it was submitted, otherwise
- * what is true. The report never claims a submission that did not happen.
+ * Where one violation stands with the district's own form, as the principal
+ * reads it: nothing when it was submitted, otherwise what is true. The
+ * report never claims a submission that did not happen. Nothing either for a
+ * violation recorded where there is no form (`none`).
  */
 const reportFormNote = (incident = {}) => {
   const state = text(incident.form?.state) || 'pending';
-  if (state === 'submitted') return '';
+  if (state === 'submitted' || state === 'none') return '';
   if (state === 'unknown') return ' (may not be on the district form: its send got no answer)';
   if (state === 'failed') return ' (not on the district form: the send failed)';
   if (state === 'testOnly') return ' (a SchoolStatus test student: never sent to the district form)';
@@ -547,23 +556,27 @@ const CONTACT_METHOD_WORDS = Object.freeze({ phone: 'Phone call', email: 'Email'
  * The principal's email: each repeat offender with name, district ID, class,
  * every violation with its date and time, and how and when the family was
  * contacted (from MathMaster's parent contact log), or that they have not
- * been yet.
+ * been yet. `formTitle` is what the district calls its own conduct form (its
+ * profile's); with none, the district has no form and the report says
+ * nothing about one.
  */
 export const principalReport = ({
   offenders = [], studentsById = new Map(), classLabelsById = new Map(), contactsByStudentId = new Map(),
-  asOfDateKey, teacherName = '', principalName = '', rule = REPEAT_RULE,
+  asOfDateKey, teacherName = '', principalName = '', rule = REPEAT_RULE, formTitle = '',
 } = {}) => {
+  const formName = text(formTitle);
+  const formNote = (incident) => (formName ? reportFormNote(incident) : '');
   const from = schoolDaysEndingOn(asOfDateKey, rule.totalSchoolDays)[0] || asOfDateKey;
   const subject = `Repeat student violations: ${disciplineShortDay(from)} to ${disciplineShortDay(asOfDateKey)}${teacherName ? ` (${teacherName})` : ''}`;
   const listed = offenders.flatMap((offender) => offender.incidents || []);
-  const allSubmitted = listed.length > 0 && listed.every((incident) => !reportFormNote(incident));
+  const allSubmitted = listed.length > 0 && listed.every((incident) => !formNote(incident));
   const lines = [
     principalName ? `${principalName},` : 'Hello,',
     '',
     offenders.length
-      ? `These students have repeated violations in my classes over the last ${rule.totalSchoolDays} school days (${rule.totalCount} or more violations, or the same violation ${rule.sameTypeCount} times in ${rule.sameTypeSchoolDays} school days). ${allSubmitted
-        ? 'Each was also submitted to the Campus Violation Tracker form.'
-        : 'Each violation was submitted to the Campus Violation Tracker form unless its line says otherwise.'}`
+      ? `These students have repeated violations in my classes over the last ${rule.totalSchoolDays} school days (${rule.totalCount} or more violations, or the same violation ${rule.sameTypeCount} times in ${rule.sameTypeSchoolDays} school days).${!formName ? '' : allSubmitted
+        ? ` Each was also submitted to the ${formName} form.`
+        : ` Each violation was submitted to the ${formName} form unless its line says otherwise.`}`
       : `No student has repeated violations in my classes over the last ${rule.totalSchoolDays} school days.`,
   ];
   offenders.forEach((offender, index) => {
@@ -572,7 +585,7 @@ export const principalReport = ({
     const classes = [...new Set(offender.incidents.map((incident) => classLabelsById.get(incident.classId) || incident.classPeriod || ''))].filter(Boolean);
     lines.push('', `${index + 1}. ${formStudentName(student) || 'Name unavailable'} (ID ${isValidDistrictStudentId(sis) ? sis : 'not on file'})${classes.length ? `, ${classes.join(', ')}` : ''}: ${offender.reasons.join('; ')}`);
     offender.incidents.forEach((incident) => {
-      lines.push(`   - ${disciplineShortDay(incident.dateKey)} ${disciplineTime(incident.occurredAtMs)}: ${violationLabel(incident)}${reportFormNote(incident)}`);
+      lines.push(`   - ${disciplineShortDay(incident.dateKey)} ${disciplineTime(incident.occurredAtMs)}: ${violationLabel(incident)}${formNote(incident)}`);
     });
     const firstAt = offender.incidents[0]?.occurredAtMs ?? 0;
     const contacts = (contactsByStudentId.get(offender.studentId) || [])

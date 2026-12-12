@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
 import { readClassRewardDraft, writeClassRewardDraft } from '../../src/platform/rewards/classRewardDraftStore.js';
 import { clearAccountTabStorage } from '../../src/auth/accountTabStorage.js';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const code = (rel) => executableSource(readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8'));
 const before = (text, first, second, message) => {
@@ -85,14 +85,14 @@ test('keyboard focus is never left on the page after a request or a resolution',
 
 test('extended time never reaches the public player row, however the row is built', () => {
   const server = executableSource(functionsBackendSource());
-  const join = region(server, 'exports.joinLiveChallenge = onCall', '\nexports.', 'joinLiveChallenge');
+  const join = topLevelDeclaration(server, 'exports.joinLiveChallenge');
   // The public row is an inline literal, so nothing built elsewhere can carry a field into it…
   const row = region(join, 'transaction.set(publicPlayerRef, {', '}, { merge: true });', 'the public row');
   assert.doesNotMatch(row, /timeMultiplier/);
   // …nor Graph the Line's slope helper from the plan, which goes to the
   // private record only (and not even to the student's own invite).
   assert.doesNotMatch(row, /SlopeHelper/);
-  assert.doesNotMatch(region(join, 'transaction.set(inviteRef, {', '}, { merge: true });', 'the invite'), /SlopeHelper/);
+  assert.doesNotMatch(region(join, 'transaction.set(inviteRef,', '}, { merge: true });', 'the invite'), /SlopeHelper/);
   assert.match(region(join, 'const joinedPlayer = {', '};', 'the private record'), /lineSlopeHelper: accommodations\.planTurnsOnSlopeHelper\(supportProfile\)/);
   // Its only spread is the seat; no other object can be spread into it.
   assert.equal((row.match(/\.\.\./g) || []).length, (row.match(/\.\.\.\(Number\.isInteger\(player\.slot\) \? \{ slot: player\.slot \} : \{\}\)/g) || []).length);

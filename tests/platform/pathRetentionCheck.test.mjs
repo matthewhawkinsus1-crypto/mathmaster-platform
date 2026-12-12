@@ -183,7 +183,7 @@ test('every finished retention check, weekly or not, completes and writes the sh
   const transaction = region(submit, 'const transactionResult = await db.runTransaction(', 'return transactionResult.result;', 'the answer transaction');
   assert.doesNotMatch(transaction, /await import\(/, 'no module is imported inside the answer transaction');
   assert.match(write, /retentionCheck\.retentionCheckOutcome\(\{\s*teksCode: displayCode,\s*summary: nextSummary,\s*currentSchedule: schedules\[displayCode\] \|\| \{\},\s*now,\s*\}\)/);
-  assert.match(write, /transaction\.set\(retentionRef, \{ schedules: \{ \.\.\.schedules, \[displayCode\]: verdict\.schedule \}, updatedAt: now \}, \{ merge: true \}\);/);
+  assert.match(write, /transaction\.set\(retentionRef, (?:stamp\(retentionRef, )?\{ schedules: \{ \.\.\.schedules, \[displayCode\]: verdict\.schedule \}, updatedAt: now \}\)?, \{ merge: true \}\);/);
   assert.match(write, /nextSession\.retentionOutcome = verdict\.outcome;/);
   assert.doesNotMatch(write, /independentSuccesses >= 2/, 'the pass rule has one home, the shared module');
 });

@@ -45,6 +45,7 @@ import {
   trackerForStorage,
   trackerWhole,
 } from '../../../functions/shared/gradeEntryStorage.mjs';
+import { readSharedSetting } from '../district/districtSettings.js';
 
 export { RESPONSE_DETAIL_COLLECTION };
 
@@ -152,7 +153,7 @@ export class UnjoinedTrackerError extends Error {
  */
 export const readSplitSwitch = async (db) => {
   try {
-    return splitSwitchOn((await getDoc(doc(db, 'settings', 'serverGrading'))).data());
+    return splitSwitchOn((await readSharedSetting(db, 'serverGrading')).data());
   } catch {
     return false;
   }

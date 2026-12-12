@@ -5,6 +5,10 @@
 // also uses are in functionsCommon.js.
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
+const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
@@ -93,6 +97,8 @@ const {
   studentRequiredIndices,
   toDate,
   translateAuthError,
+  requireDistrictFeature,
+  districtFeatureEnabled,
 } = require("./functionsCommon");
 
 let driveResourcesModule = null;
@@ -280,7 +286,7 @@ function resolveClassroomGradeStage({ assignment, progress, releaseSignal, nowVa
  * code is what proves the person holding the Google account belongs in that
  * class period.
  */
-exports.linkGoogleAccount = onCall(async (request) => {
+exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Sign in first.");
   }
@@ -334,8 +340,9 @@ exports.linkGoogleAccount = onCall(async (request) => {
     );
   }
   const studentId = rosterMatch.id;
+  const stamp = await districtStampFor(request.auth);
   await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
-    { key, studentId, createdAt: FieldValue.serverTimestamp() },
+    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
     { merge: true },
   );
   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
@@ -379,31 +386,33 @@ exports.linkGoogleAccount = onCall(async (request) => {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
   await directoryRef.set(
-    { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid },
+    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
     { merge: true },
   );
-  await db.collection("grades").doc(studentId).set({ linkedEmail: email }, { merge: true });
-  await assignClaims(request.auth.uid, { role: "student", studentId });
+  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }, { stored: rosterSnapshot }), { merge: true });
+  await assignClaims(request.auth.uid, { role: "student", studentId }, record);
   await authLib.clearThrottle(db, throttleKey);
 
   return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
-});
+}));
 
 // --- OAuth connect flow -----------------------------------------------------
 
-exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.getGoogleAuthUrl = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("getGoogleAuthUrl", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const state = crypto.randomBytes(16).toString("hex");
-  await db.doc(`oauthStates/${state}`).set({
+  const stamp = await districtStampFor(request.auth);
+  await db.doc(`oauthStates/${state}`).set(stamp(db.doc(`oauthStates/${state}`), {
     createdAt: FieldValue.serverTimestamp(),
     expiresAt: Date.now() + 10 * 60 * 1000,
     createdBy: teacherUid,
-  });
+  }));
   return { url: classroomLib().buildAuthUrl(state) };
-});
+}));
 
-exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, res) => {
+exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, withRequestBeforeSignIn("oauthCallback", async (req, res) => {
   const { code, state, error } = req.query;
   const appBaseUrl = readStudentAppBaseUrl();
 
@@ -434,6 +443,18 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, r
     res.status(400).send("Invalid or expired OAuth state.");
     return;
   }
+  // The teacher's district: the state record's own (getGoogleAuthUrl stamped it with the teacher's
+  // district), from the record the transaction above read. With requestDistrictFromAccount on, the
+  // tokens are written in that district, and a state naming a district the platform does not have is
+  // refused here, before Google is called (the state is already used up, as any state is once read).
+  // Off, nothing is decided and nothing more is read.
+  try {
+    await settleRequestDistrictFromRecord(stateData);
+  } catch (refusal) {
+    if (!(refusal instanceof HttpsError)) throw refusal;
+    res.status(403).send(refusal.message);
+    return;
+  }
 
   try {
     const tokens = await classroomLib().exchangeCodeForTokens(String(code));
@@ -451,20 +472,22 @@ exports.oauthCallback = onRequest({ secrets: GOOGLE_API_SECRETS }, async (req, r
     logger.error("OAuth token exchange failed", err);
     res.redirect(302, `${appBaseUrl}?classroomError=token_exchange_failed`);
   }
-});
+}));
 
 exports.getClassroomConnectionStatus = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("getClassroomConnectionStatus", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     return classroomLib().getConnectionHealth(teacherUid);
-  }
+  })
 );
 
 exports.getGoogleClassroomDiagnostics = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("getGoogleClassroomDiagnostics", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const problems = [];
     const checks = {};
 
@@ -541,24 +564,26 @@ exports.getGoogleClassroomDiagnostics = onCall(
     }
 
     return { ok: problems.length === 0, problems, checks };
-  }
+  })
 );
 
 // --- Courses and course-specific roster links -------------------------------
 
-exports.listGoogleCourses = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.listGoogleCourses = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("listGoogleCourses", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   return { courses: await classroomLib().listCourses(classroom) };
-});
+}));
 
-exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("listClassroomStudents", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId } = request.data || {};
   if (!courseId) throw new HttpsError("invalid-argument", "courseId is required.");
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   return { students: await classroomLib().listStudents(classroom, String(courseId)) };
-});
+}));
 
 function classroomMappingDocumentId(teacherUid, courseId) {
   return crypto
@@ -647,8 +672,9 @@ function classroomMappingResponse(doc) {
   };
 }
 
-exports.listClassroomCourseMappings = onCall(async (request) => {
+exports.listClassroomCourseMappings = onCall(withCallerDistrict("listClassroomCourseMappings", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   try {
     const snap = await getFirestore()
       .collection("classroomCourseMappings")
@@ -672,10 +698,11 @@ exports.listClassroomCourseMappings = onCall(async (request) => {
       },
     );
   }
-});
+}));
 
-exports.saveClassroomCourseMapping = onCall(async (request) => {
+exports.saveClassroomCourseMapping = onCall(withCallerDistrict("saveClassroomCourseMapping", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const teacherEmail = callerEmail(request);
   const { courseId, courseName, courseSection, classId } = request.data || {};
   if (!courseId || !classId) {
@@ -697,8 +724,9 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
   }
 
   const id = classroomMappingDocumentId(teacherUid, String(courseId));
+  const stamp = await districtStampFor(request.auth);
   await db.doc(`classroomCourseMappings/${id}`).set(
-    {
+    stamp("classroomCourseMappings", {
       mappingId: id,
       teacherUid,
       teacherEmail: teacherEmail || null,
@@ -709,14 +737,15 @@ exports.saveClassroomCourseMapping = onCall(async (request) => {
       className: classRecord.name || null,
       classPeriod: classRecord.period || null,
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true }
   );
   return { saved: true, mappingId: id };
-});
+}));
 
-exports.listClassroomRosterLinks = onCall(async (request) => {
+exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRosterLinks", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const courseId = String(request.data?.courseId || "").trim();
   if (!courseId) throw new HttpsError("invalid-argument", "courseId is required.");
 
@@ -745,7 +774,7 @@ exports.listClassroomRosterLinks = onCall(async (request) => {
         name: identity.acceptStudentName(entry.name, entry) || null,
       })),
   };
-});
+}));
 
 /**
  * The Google identity a Classroom link copies onto grades/{studentId} and onto
@@ -776,8 +805,9 @@ function classroomGoogleIdentityFields(
   return fields;
 }
 
-exports.linkStudentToClassroom = onCall(async (request) => {
+exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassroom", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, studentId, googleUserId, email, name, classId } = request.data || {};
   if (!courseId || !studentId || !googleUserId) {
     throw new HttpsError(
@@ -805,8 +835,9 @@ exports.linkStudentToClassroom = onCall(async (request) => {
   const existingLink = await rosterLinkRef.get();
   // Only a real name/email is copied; a blank one never erases what is on file.
   const linkInput = { studentId: cleanStudentId, googleUserId: cleanGoogleUserId, name, email };
+  const stamp = await districtStampFor(request.auth);
   await rosterLinkRef.set(
-    {
+    stamp(rosterLinkRef, {
       rosterLinkId,
       teacherUid,
       classId: effectiveClassId,
@@ -819,11 +850,11 @@ exports.linkStudentToClassroom = onCall(async (request) => {
         { nameField: "name", emailField: "email" },
       ),
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }, { stored: existingLink }),
     { merge: true }
   );
   await db.doc(`grades/${cleanStudentId}`).set(
-    {
+    stamp("grades", {
       googleUserId: cleanGoogleUserId,
       ...classroomGoogleIdentityFields(
         identity,
@@ -831,7 +862,7 @@ exports.linkStudentToClassroom = onCall(async (request) => {
         { nameField: "googleName", emailField: "googleEmail" },
       ),
       classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
-    },
+    }, { stored: student }),
     { merge: true }
   );
   return {
@@ -841,10 +872,11 @@ exports.linkStudentToClassroom = onCall(async (request) => {
     classId: effectiveClassId,
     studentId: cleanStudentId,
   };
-});
+}));
 
-exports.linkClassroomRosterBatch = onCall(async (request) => {
+exports.linkClassroomRosterBatch = onCall(withCallerDistrict("linkClassroomRosterBatch", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { courseId, classId, links } = request.data || {};
   const cleanCourseId = String(courseId || "");
   const cleanClassId = String(classId || "");
@@ -942,6 +974,7 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     [...linksBeingReplaced.values()].map((entry) => String(entry.studentId || "")).filter(Boolean)
   )];
   const targetStudentIds = new Set(prepared.map((item) => item.studentId));
+  const stamp = await districtStampFor(request.auth);
   for (const oldStudentId of oldStudentIds) {
     // A student who is also a target in this same batch remains linked to the
     // course; the target write below will replace the copied Google identity.
@@ -952,14 +985,14 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     ));
     batch.set(
       db.doc(`grades/${oldStudentId}`),
-      {
+      stamp("grades", {
         classroomCourseIds: FieldValue.arrayRemove(cleanCourseId),
         ...(hasRemainingLink ? {} : {
           googleUserId: FieldValue.delete(),
           googleEmail: FieldValue.delete(),
           googleName: FieldValue.delete(),
         }),
-      },
+      }),
       { merge: true }
     );
   }
@@ -972,7 +1005,7 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
     // file (googleName is the only name some legacy students have).
     batch.set(
       db.doc(`classroomRosterLinks/${rosterLinkId}`),
-      {
+      stamp("classroomRosterLinks", {
         rosterLinkId,
         teacherUid,
         classId: cleanClassId,
@@ -985,27 +1018,28 @@ exports.linkClassroomRosterBatch = onCall(async (request) => {
           { nameField: "name", emailField: "email" },
         ),
         updatedAt: FieldValue.serverTimestamp(),
-      },
+      }),
       { merge: true }
     );
     batch.set(
       db.doc(`grades/${item.studentId}`),
-      {
+      stamp("grades", {
         googleUserId: item.googleUserId,
         ...classroomGoogleIdentityFields(identity, item, { nameField: "googleName", emailField: "googleEmail" }),
         classroomCourseIds: FieldValue.arrayUnion(cleanCourseId),
-      },
+      }),
       { merge: true }
     );
   }
   if (prepared.length || linksBeingReplaced.size) await batch.commit();
   return { linked: prepared.length, replaced: linksBeingReplaced.size };
-});
+}));
 
 exports.ensureClassroomTopics = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("ensureClassroomTopics", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const courseIds = [...new Set((Array.isArray(request.data?.courseIds) ? request.data.courseIds : []).map(String).filter(Boolean))];
     const topicNames = [...new Set(
       (Array.isArray(request.data?.topicNames) ? request.data.topicNames : []).map((value) => String(value).trim().slice(0, 120)).filter(Boolean)
@@ -1055,10 +1089,14 @@ exports.ensureClassroomTopics = onCall(
       }
     }
     return { results };
-  }
+  })
 );
 
-exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, async (request) => {
+exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, withCallerDistrict("storeLessonNotesPdf", async (request) => {
+  // The notes PDF is kept for publishing to the district's LMS. (Whose
+  // assignment it is, is checked below, once the assignment is read.)
+  await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { assignmentId, fileName, title, pageCount, base64 } = request.data || {};
   const cleanAssignmentId = String(assignmentId || "").trim();
   if (!cleanAssignmentId) throw new HttpsError("invalid-argument", "assignmentId is required.");
@@ -1180,12 +1218,13 @@ exports.storeLessonNotesPdf = onCall({ secrets: GOOGLE_API_SECRETS }, async (req
   }
   await assignmentRef.update(...updateArgs);
   return { ...asset, driveAsset, driveStatus };
-});
+}));
 
 exports.publishClassroomMaterial = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("publishClassroomMaterial", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const { title, description, topicName, materialKey } = request.data || {};
     const courseIds = [...new Set((Array.isArray(request.data?.courseIds) ? request.data.courseIds : []).map(String).filter(Boolean))];
     let materials = cleanMaterials(request.data?.materials);
@@ -1210,6 +1249,7 @@ exports.publishClassroomMaterial = onCall(
         materials = preferDriveNotesMaterial(materials, resourceAssignment.data());
       }
     }
+    const stamp = await districtStampFor(request.auth);
 
     for (const courseId of courseIds) {
       const mapping = await getTeacherClassroomMapping(db, teacherUid, courseId);
@@ -1250,7 +1290,7 @@ exports.publishClassroomMaterial = onCall(
         });
         // eslint-disable-next-line no-await-in-loop
         await ref.set(
-          {
+          stamp(ref, {
             materialPublicationId: id,
             teacherUid,
             courseId,
@@ -1262,7 +1302,7 @@ exports.publishClassroomMaterial = onCall(
             alternateLink: item.alternateLink || null,
             status: "published",
             publishedAt: FieldValue.serverTimestamp(),
-          },
+          }, { stored: existing }),
           { merge: true }
         );
         results.push({
@@ -1280,7 +1320,7 @@ exports.publishClassroomMaterial = onCall(
       }
     }
     return { results };
-  }
+  })
 );
 
 // --- Multi-course publication ----------------------------------------------
@@ -1309,6 +1349,7 @@ async function resolvePublicationRef(db, assignmentId, courseId) {
 
 async function claimPublication(ref, baseRecord) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
     const current = snap.exists ? snap.data() : {};
@@ -1334,23 +1375,24 @@ async function claimPublication(ref, baseRecord) {
       error: FieldValue.delete(),
     };
     if (!snap.exists) patch.createdAt = FieldValue.serverTimestamp();
-    transaction.set(ref, patch, { merge: true });
+    transaction.set(ref, stamp(ref, patch, { stored: snap }), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
 
 async function finishPublication(ref, attemptId, patch) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snap = await transaction.get(ref);
     if (!snap.exists || snap.data().attemptId !== attemptId) return false;
     transaction.set(
       ref,
-      {
+      stamp(ref, {
         ...patch,
         updatedAt: FieldValue.serverTimestamp(),
         publishLeaseExpiresAt: FieldValue.delete(),
-      },
+      }, { stored: snap }),
       { merge: true }
     );
     return true;
@@ -1545,6 +1587,7 @@ async function publishOneCourse({
 
 async function publishAssignmentBatch(request) {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const {
     assignmentId,
     materials,
@@ -1677,7 +1720,7 @@ async function publishAssignmentBatch(request) {
 
 exports.publishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  publishAssignmentBatch
+  withCallerDistrict("publishAssignmentToClassrooms", publishAssignmentBatch)
 );
 
 // --- Updating already-published posts ---------------------------------------
@@ -1693,6 +1736,7 @@ exports.publishAssignmentToClassrooms = onCall(
 
 async function updateAssignmentClassroomPublications(request) {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
 
   const { assignmentId, courseIds } = request.data || {};
   if (!assignmentId) {
@@ -1742,6 +1786,7 @@ async function updateAssignmentClassroomPublications(request) {
 
   const classroom = await classroomLib().getClassroomClient(teacherUid);
   const results = [];
+  const stamp = await districtStampFor(request.auth);
 
   for (const { ref, data } of publications) {
     const courseId = String(data.courseId);
@@ -1771,13 +1816,13 @@ async function updateAssignmentClassroomPublications(request) {
       // Written only after Google confirmed, so a failed patch leaves the
       // record honestly stale rather than claiming a sync that never happened.
       await ref.set(
-        {
+        stamp(ref, {
           syncedDueAt: serializableDate(dueAtValue),
           lastSyncedAt: FieldValue.serverTimestamp(),
           syncStatus: "in-sync",
           syncError: FieldValue.delete(),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }, { stored: data }),
         { merge: true }
       );
 
@@ -1794,11 +1839,11 @@ async function updateAssignmentClassroomPublications(request) {
         err
       );
       await ref.set(
-        {
+        stamp(ref, {
           syncStatus: "stale",
           syncError: String(err.message || err),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }, { stored: data }),
         { merge: true }
       );
       results.push({
@@ -1823,7 +1868,7 @@ async function updateAssignmentClassroomPublications(request) {
 
 exports.updateAssignmentClassroomPublications = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  updateAssignmentClassroomPublications
+  withCallerDistrict("updateAssignmentClassroomPublications", updateAssignmentClassroomPublications)
 );
 
 
@@ -1831,7 +1876,7 @@ exports.updateAssignmentClassroomPublications = onCall(
 // Backward-compatible one-course callable used by older frontends.
 exports.publishAssignmentToClassroom = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("publishAssignmentToClassroom", async (request) => {
     const batch = await publishAssignmentBatch(request);
     const result = batch.results[0];
     if (!result || result.status === "failed") {
@@ -1844,7 +1889,7 @@ exports.publishAssignmentToClassroom = onCall(
       assignmentId: batch.assignmentId,
       ...result,
     };
-  }
+  })
 );
 
 function classroomDeleteAlreadyGone(error) {
@@ -1912,8 +1957,9 @@ async function queueRepostedAssignmentGrades({
 // are queued for passback to the new submissions.
 exports.repairClassroomAssignmentPublications = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("repairClassroomAssignmentPublications", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const requestedCourseIds = Array.isArray(request.data?.courseIds)
       ? new Set(request.data.courseIds.map((value) => String(value)).filter(Boolean))
@@ -2034,6 +2080,7 @@ exports.repairClassroomAssignmentPublications = onCall(
     ).data || {};
     const classroomPackage = assignment.classroomPackage || {};
     const assignmentPost = classroomPackage.assignmentPost || {};
+    const stamp = await districtStampFor(request.auth);
 
     for (const mapping of targetMappings) {
       const courseId = String(mapping.courseId || "");
@@ -2109,7 +2156,7 @@ exports.repairClassroomAssignmentPublications = onCall(
           if (String(current.courseworkId || "") !== priorCourseworkId) return false;
           transaction.set(
             publication.ref,
-            {
+            stamp(publication.ref, {
               status: "missing",
               missingCourseworkId: priorCourseworkId,
               missingReason: existingCourseWork
@@ -2118,7 +2165,7 @@ exports.repairClassroomAssignmentPublications = onCall(
               missingDetectedAt: FieldValue.serverTimestamp(),
               error: FieldValue.delete(),
               updatedAt: FieldValue.serverTimestamp(),
-            },
+            }, { stored: currentSnap }),
             { merge: true }
           );
           return true;
@@ -2177,26 +2224,26 @@ exports.repairClassroomAssignmentPublications = onCall(
       if (publication && priorCourseworkId) {
         // eslint-disable-next-line no-await-in-loop
         await publication.ref.set(
-          {
+          stamp(publication.ref, {
             repostedAt: FieldValue.serverTimestamp(),
             repostedBy: teacherUid,
             repostedFromCourseworkId: priorCourseworkId,
             missingCourseworkId: FieldValue.delete(),
             missingReason: FieldValue.delete(),
             missingDetectedAt: FieldValue.delete(),
-          },
+          }, { stored: publication.data }),
           { merge: true }
         );
       } else {
         const resolved = await resolvePublicationRef(db, assignmentId, courseId);
         // eslint-disable-next-line no-await-in-loop
         await resolved.ref.set(
-          {
+          stamp(resolved.ref, {
             repostedAt: FieldValue.serverTimestamp(),
             repostedBy: teacherUid,
             repostedFromCourseworkId: null,
             repostReason: publication ? "publication-had-no-coursework-id" : "missing-publication-record",
-          },
+          }, { stored: resolved.snap }),
           { merge: true }
         );
       }
@@ -2254,7 +2301,7 @@ exports.repairClassroomAssignmentPublications = onCall(
         ignoredPriorDestinations,
       },
     };
-  }
+  })
 );
 
 // Explicit teacher override: create a NEW Google Classroom assignment post in
@@ -2264,7 +2311,7 @@ exports.repairClassroomAssignmentPublications = onCall(
 // unchanged; grade passback is repointed to the new CourseWork id.
 exports.forceRepublishAssignmentToClassrooms = onCall(
   { secrets: GOOGLE_AND_LINK_SECRETS },
-  async (request) => {
+  withCallerDistrict("forceRepublishAssignmentToClassrooms", async (request) => {
     const teacherUid = await requireTeacher(request);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const forceRequestId = String(request.data?.forceRequestId || crypto.randomUUID()).trim();
@@ -2328,6 +2375,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
     const dueAtValue = assignment.dueAt || assignment.dueDate || null;
     const functionsBaseUrl = requirePublicEnv("FUNCTIONS_BASE_URL").replace(/\/$/, "");
     const results = [];
+    const stamp = await districtStampFor(request.auth);
 
     for (const courseId of courseIds) {
       const course = courseMap.get(courseId);
@@ -2472,7 +2520,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
         }
 
         // eslint-disable-next-line no-await-in-loop
-        await publicationRef.set(update, { merge: true });
+        await publicationRef.set(stamp(publicationRef, update, { stored: publicationSnap }), { merge: true });
 
         let gradeQueue = { linkedStudents: 0, queuedStudents: 0 };
         try {
@@ -2535,7 +2583,7 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
         queuedGrades: results.reduce((total, item) => total + Number(item.queuedGrades || 0), 0),
       },
     };
-  }
+  })
 );
 
 // Read the live Google Classroom roster and the live coursework audience.
@@ -2543,8 +2591,9 @@ exports.forceRepublishAssignmentToClassrooms = onCall(
 // ALL_STUDENTS through Classroom's modifyAssignees endpoint.
 exports.inspectClassroomPublication = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("inspectClassroomPublication", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     const repairAudience = request.data?.repairAudience === true;
     if (!assignmentId) {
@@ -2641,13 +2690,14 @@ exports.inspectClassroomPublication = onCall(
         failed: results.filter((item) => ["failed", "mismatched"].includes(item.status)).length,
       },
     };
-  }
+  })
 );
 
 exports.removeAssignmentClassroomPackage = onCall(
   { secrets: GOOGLE_API_SECRETS },
-  async (request) => {
+  withCallerDistrict("removeAssignmentClassroomPackage", async (request) => {
     const teacherUid = await requireTeacher(request);
+    await requireDistrictFeature("lmsSync", request.auth);
     const assignmentId = String(request.data?.assignmentId || "").trim();
     if (!assignmentId) {
       throw new HttpsError("invalid-argument", "assignmentId is required.");
@@ -2670,6 +2720,7 @@ exports.removeAssignmentClassroomPackage = onCall(
     const classroom = publications.length ? await classroomLib().getClassroomClient(teacherUid) : null;
 
     const results = [];
+    const stamp = await districtStampFor(request.auth);
 
     for (const { ref, data } of publications) {
       const courseId = String(data.courseId);
@@ -2725,7 +2776,7 @@ exports.removeAssignmentClassroomPackage = onCall(
         }
 
         await materialRef.set(
-          {
+          stamp(materialRef, {
             status: result.material === "failed" ? "remove-failed" : "removed",
             googleMaterialId: result.material === "failed"
               ? materialSnap.data().googleMaterialId
@@ -2735,7 +2786,7 @@ exports.removeAssignmentClassroomPackage = onCall(
               : FieldValue.delete(),
             removedAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
-          },
+          }, { stored: materialSnap }),
           { merge: true }
         );
       }
@@ -2744,14 +2795,14 @@ exports.removeAssignmentClassroomPackage = onCall(
       const failed = assignmentFailed || result.material === "failed";
 
       await ref.set(
-        {
+        stamp(ref, {
           status: failed ? "remove-failed" : "removed",
           courseworkId: assignmentFailed ? data.courseworkId : FieldValue.delete(),
           classroomUrl: assignmentFailed ? data.classroomUrl || null : FieldValue.delete(),
           launchUrl: assignmentFailed ? data.launchUrl || null : FieldValue.delete(),
           removedAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
-        },
+        }, { stored: data }),
         { merge: true }
       );
 
@@ -2771,7 +2822,7 @@ exports.removeAssignmentClassroomPackage = onCall(
         ).length,
       },
     };
-  }
+  })
 );
 
 /*
@@ -2791,8 +2842,9 @@ async function readOwnClassroomLinks(db, teacherUid, callable, options = {}) {
   return read.docs;
 }
 
-exports.listPublishedAssignments = onCall(async (request) => {
+exports.listPublishedAssignments = onCall(withCallerDistrict("listPublishedAssignments", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const links = (await readOwnClassroomLinks(db, teacherUid, "listPublishedAssignments"))
     .map((doc) => ({ id: doc.id, ...doc.data() }))
@@ -2802,7 +2854,7 @@ exports.listPublishedAssignments = onCall(async (request) => {
       return bDate - aDate;
     });
   return { links };
-});
+}));
 
 // --- Student launch link resolution ----------------------------------------
 
@@ -2825,7 +2877,7 @@ exports.resolveLaunchToken = onRequest(
   }
 );
 
-exports.getAssignmentByLaunchId = onCall(async (request) => {
+exports.getAssignmentByLaunchId = onCall(withCallerDistrict("getAssignmentByLaunchId", async (request) => {
   const { assignmentId } = request.data || {};
   // Called before sign-in (the launch preview), so the id is one assignment
   // document id and nothing else: a path with a slash would name a document
@@ -2842,26 +2894,28 @@ exports.getAssignmentByLaunchId = onCall(async (request) => {
     title,
     dueAt: serializableDate(dueAt || dueDate || null),
   };
-});
+}));
 
 // --- Grade passback to every published course -------------------------------
 
 async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   const syncId = gradeSyncDocumentId(publicationId, studentId);
+  const stamp = await districtStampFor();
   await db.doc(`classroomGradeSyncs/${syncId}`).set(
-    {
+    stamp("classroomGradeSyncs", {
       syncId,
       publicationId,
       studentId,
       ...patch,
       updatedAt: FieldValue.serverTimestamp(),
-    },
+    }),
     { merge: true }
   );
 }
 
-exports.listClassroomGradeSyncs = onCall(async (request) => {
+exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   // The caller's own posts, as "Published assignments" reads them: only their
   // ids and assignments are needed.
@@ -2905,10 +2959,11 @@ exports.listClassroomGradeSyncs = onCall(async (request) => {
     logger.warn("The grade passback monitor read a teacher's reconcile runs up to its limit", { teacherUid, runs: reconcile.runs.length });
   }
   return { syncs, pushQueue: { waiting: waiting.length }, reconcileRuns: reconcile.runs };
-});
+}));
 
-exports.retryClassroomGradeSync = onCall(async (request) => {
+exports.retryClassroomGradeSync = onCall(withCallerDistrict("retryClassroomGradeSync", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const { publicationId, studentId, assignmentId } = request.data || {};
   if (!publicationId || !studentId || !assignmentId) {
     throw new HttpsError(
@@ -2958,15 +3013,16 @@ exports.retryClassroomGradeSync = onCall(async (request) => {
     source: "teacher-retry",
   });
   return { queued: true };
-});
+}));
 
 // "Retry all eligible failures": every failed push this teacher owns, queued
 // in one call. The browser used to call retryClassroomGradeSync once for each
 // failed row it had been sent (any 500 rows), and every call went to Google
 // at once: on Oct 14, 2026, 208 of them became about 2,000 Classroom requests
 // in 70 seconds against a limit of 600 a minute.
-exports.retryAllClassroomGradeSyncs = onCall(async (request) => {
+exports.retryAllClassroomGradeSyncs = onCall(withCallerDistrict("retryAllClassroomGradeSyncs", async (request) => {
   const teacherUid = await requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const db = getFirestore();
   const failedSnap = await db.collection("classroomGradeSyncs")
     .where("status", "==", "failed")
@@ -3019,7 +3075,7 @@ exports.retryAllClassroomGradeSyncs = onCall(async (request) => {
     });
   }
   return { failedRows, queued, assignments: studentsByAssignment.size };
-});
+}));
 
 exports.syncGradeToClassroom = onDocumentWritten(
   {
@@ -3027,7 +3083,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
     secrets: GOOGLE_API_SECRETS,
     ...CLASSROOM_GRADE_TRIGGER_CAPACITY,
   },
-  async (event) => {
+  withRecordDistrict("syncGradeToClassroom", async (event) => {
     const after = event.data?.after;
     if (!after || !after.exists) return;
 
@@ -3887,7 +3943,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
         }
       }
     }
-  }
+  })
 );
 
 // Quiz/Test grade writes happen as students work, but the central activity
@@ -3896,7 +3952,7 @@ exports.syncGradeToClassroom = onDocumentWritten(
 // who has this assignment so Classroom passback happens exactly then.
 exports.queueReleasedAssessmentGrades = onDocumentWritten(
   { document: "assignments/{assignmentId}" },
-  async (event) => {
+  withRecordDistrict("queueReleasedAssessmentGrades", async (event) => {
     const after = event.data?.after;
     if (!after || !after.exists) return;
     const assignment = after.data() || {};
@@ -3923,7 +3979,7 @@ exports.queueReleasedAssessmentGrades = onDocumentWritten(
       source: "assessment-release",
     });
     logger.info(`Queued released assessment grade passback for ${targets.length} student record(s) on assignment ${assignmentId}.`);
-  }
+  })
 );
 
 const CLASSROOM_GRADE_CHECKPOINT_COLLECTION = "classroomGradeCheckpointState";
@@ -3984,7 +4040,8 @@ async function queueClassroomGradeSignalForAudience({
 exports.queueClassroomGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
-}, async () => {
+}, withEachDistrict("queueClassroomGradeCheckpoints", undefined, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
   const requestedAt = new Date(now).toISOString();
@@ -4066,6 +4123,7 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
   let reconcileAssignments = 0;
   let queuedStudents = 0;
   let studentCheckpointStudents = 0;
+  const stamp = await districtStampFor();
 
   for (const { assignmentId, assignment, dueAt, lateDueAt } of scheduled) {
     const stateRef = db.collection(CLASSROOM_GRADE_CHECKPOINT_COLLECTION).doc(assignmentId);
@@ -4106,14 +4164,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         finalQueuedAt: requestedAt,
         finalDueAt: lateDueAt.toISOString(),
         finalQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       finalAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4134,14 +4192,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         dueQueuedAt: requestedAt,
         dueAt: dueAt.toISOString(),
         dueQueuedStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       dueAssignments += 1;
       queuedStudents += count;
       continue;
@@ -4163,13 +4221,13 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
         requestedAt,
       });
       // eslint-disable-next-line no-await-in-loop
-      await stateRef.set({
+      await stateRef.set(stamp(stateRef, {
         assignmentId,
         reconcileVersion: RECONCILE_VERSION,
         reconciledAt: requestedAt,
         reconciledStudents: count,
         updatedAt: FieldValue.serverTimestamp(),
-      }, { merge: true });
+      }, { stored: stateSnap }), { merge: true });
       reconcileAssignments += 1;
       queuedStudents += count;
     }
@@ -4192,4 +4250,4 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: classroomAssignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
-});
+}));

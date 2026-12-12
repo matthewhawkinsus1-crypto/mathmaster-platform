@@ -1,0 +1,2768 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /liveChallengeAchievementJobs/{jobId} {
+      allow read, write: if false;
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function teacher() {
+      return signedIn() && request.auth.token.get('role', '') == 'teacher';
+    }
+
+    function rootAdmin() {
+      return teacher()
+        && request.auth.token.get('admin', false) == true
+        && request.auth.token.get('rootAdmin', false) == true;
+    }
+
+    /*
+     * KEEPING DISTRICTS APART (docs/plans/2026-12-10-district-rules-enforcement-design.md).
+     *
+     * The caller's district: the `district` claim on their sign-in
+     * (functions/shared/districtTenancy.mjs signInClaims). Empty when the
+     * sign-in carries none, and empty refuses wherever a district is asked
+     * for: no sign-in reaches a district by having no district.
+     */
+    function callerDistrict() {
+      return request.auth != null ? request.auth.token.get('district', '') : '';
+    }
+
+    /*
+     * THE SWITCH (the design's option A): platformFlags/districtTenancy,
+     * field `enforced`, read the way platformFlags/assignmentReadScope is.
+     * Absent, or `enforced` anything but true: every check below passes
+     * without reading anything else, and every decision is exactly what it
+     * was before the district check existed (proven cell for cell by
+     * tests/rules/districtIsolationMatrix*.test.mjs). Only the platform's
+     * server writes platformFlags; undo is the same switch.
+     *
+     * A DRAFT FOR REVIEW: not to be merged or deployed until the lead has
+     * read it and the design's step 1 is met.
+     */
+    function districtEnforced() {
+      let flag = /databases/$(database)/documents/platformFlags/districtTenancy;
+      return exists(flag) && get(flag).data.get('enforced', false) == true;
+    }
+
+    function isCallerDistrict(district) {
+      return callerDistrict() != '' && district == callerDistrict();
+    }
+
+    // The district on this record is not being changed (an update keeps it;
+    // anything else passes). This closes the known gap of
+    // tests/rules/districtStampRules.test.mjs.
+    function districtUnchanged() {
+      return !districtEnforced()
+        || request.method != 'update'
+        || request.resource.data.get('district', null) == resource.data.get('district', null);
+    }
+
+    // THIS RECORD IS IN THE CALLER'S DISTRICT, for a record that carries its
+    // own (a district's top-level records). A create: the new record's. A
+    // list: the records' (the query must ask by district; a rule is not a
+    // filter). A get, update or delete: the stored record's, where a record
+    // that does not exist yet holds nothing and passes (a first walkthrough,
+    // a report not written yet). An update also keeps it.
+    function recordInCallerDistrict() {
+      return !districtEnforced() || (
+        request.method == 'create'
+          ? isCallerDistrict(request.resource.data.get('district', ''))
+          : request.method == 'list'
+            ? isCallerDistrict(resource.data.district)
+            : (resource == null || (isCallerDistrict(resource.data.get('district', '')) && districtUnchanged())));
+    }
+
+    // The same for a record under a student's roster row, which carries no
+    // district of its own: the roster row's (design point 3). A rule that
+    // asks about the student already reads that row, so this is no new read.
+    function rosterInCallerDistrict(studentId) {
+      return !districtEnforced() || (
+        isCallerDistrict(get(/databases/$(database)/documents/grades/$(studentId)).data.get('district', ''))
+        && districtUnchanged());
+    }
+
+    // ... under a class (classes/{classId}): the class's.
+    function classInCallerDistrict(classId) {
+      return !districtEnforced() || (
+        isCallerDistrict(get(/databases/$(database)/documents/classes/$(classId)).data.get('district', ''))
+        && districtUnchanged());
+    }
+
+    // ... under a live game (liveChallengeRooms/{roomId}): the room's.
+    function roomInCallerDistrict(roomId) {
+      return !districtEnforced() || (
+        isCallerDistrict(get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.get('district', ''))
+        && districtUnchanged());
+    }
+
+    // A record a browser writes whole, under a rule that lists its keys, may
+    // carry `district` only as the caller's own (design point 6; the browser
+    // design's step 0). A sign-in with no district claim, as every sign-in is
+    // today, still cannot write the field at all.
+    function districtKeyIsCallers(data) {
+      return !data.keys().hasAny(['district'])
+        || (callerDistrict() != '' && data.district == callerDistrict());
+    }
+
+    function ownsStudent(studentId) {
+      return signedIn()
+        && request.auth.token.get('role', '') == 'student'
+        && request.auth.token.get('studentId', '') == studentId;
+    }
+
+    // SI06: a student's own writes need their roster row. Permanent deletion
+    // (permanentlyDeleteStudent) revokes the student's refresh tokens and then
+    // deletes the row, but an ID token already issued stays valid for up to an
+    // hour and rules cannot see a revocation. Without this, a deleted
+    // student's open tab could re-create what the deletion just erased: a
+    // presence heartbeat, engagement minutes, a scratchpad, a draft, a
+    // checkpoint. Writes whose rule already reads the row (support evidence,
+    // Ask my teacher, Spotlight frames) were closed already. No legitimate
+    // student is without a row: the app does not sign one in ("Your student
+    // record is not available"). Known limit: a hand-built client can first
+    // create its own bare row (the student's create on grades/{studentId});
+    // docs/handoffs/STUDENT_PASS3_D10_PHASE0.md §6.6.
+    function studentRowExists(studentId) {
+      return exists(/databases/$(database)/documents/grades/$(studentId));
+    }
+
+    // A teacher's roster is the students in the classes they are teacher of
+    // record for. `assignedTeacherEmail` is written onto the student by the
+    // admin callables whenever their class or its teacher changes, and is read
+    // here rather than following classId into the classes collection: a rule
+    // that called get() per document would break any roster over ten students.
+    //
+    // A student with no class has no assignedTeacherEmail and so belongs to no
+    // teacher — only the root administrator can see them, which is what makes
+    // unplaced students findable and resolvable.
+    function teachesStudent() {
+      return teacher()
+        && resource.data.get('assignedTeacherEmail', null) == request.auth.token.email
+        && recordInCallerDistrict();
+    }
+
+    // The same question for a child record — evidence, mastery, a scratchpad —
+    // answered from the record itself for the same reason: a get() per document
+    // would break any query over ten of them.
+    //
+    // The list holds the teacher this work happened under, who keeps access
+    // because they are still accountable for it, and the student's current
+    // teacher, who needs the history to teach them. See the policy note in
+    // functions/shared/authorizationContext.mjs.
+    // The student a Class Points account id names, for an account that does
+    // not exist yet. A student id containing ':' never matches: fail closed.
+    function missingClassPointAccountIsOwn(accountId) {
+      return signedIn()
+        && request.auth.token.get('role', '') == 'student'
+        && request.auth.token.get('studentId', '') != ''
+        && accountId.split(':').size() >= 3
+        && accountId.split(':')[0] == string(request.auth.token.get('studentId', '').size())
+        && accountId.split(':')[1] == request.auth.token.get('studentId', '');
+    }
+
+    function authorizedTeacher() {
+      // hasAny works for both a stored list on a single-document get and the
+      // LIST_CONTAINS constraint Firestore exposes while proving an
+      // array-contains query. Using "in" here makes individual gets work but
+      // list queries fail even when they use the exact authorized-teacher
+      // constraint.
+      return teacher()
+        && resource.data.authorizedTeacherEmails.hasAny([request.auth.token.email]);
+    }
+
+    // Presence is readable only for a student the signed-in teacher currently
+    // teaches. Live presence is intentionally NOT a school-wide teacher feed.
+    function teachesPresenceStudent(studentId) {
+      return teacher()
+        && get(/databases/$(database)/documents/grades/$(studentId)).data.get('assignedTeacherEmail', null)
+          == request.auth.token.email
+        && rosterInCallerDistrict(studentId);
+    }
+
+    // "Ask my teacher" (src/platform/supports/helpRequest.js): a time and a
+    // question position, nothing else — no text a student could use to
+    // message through the teacher's monitor.
+    // "Ask my teacher" (src/platform/supports/helpRequest.js): a time within
+    // the last day (an hour of clock skew allowed) and a question position.
+    function presenceHelpRequestValid(data) {
+      return (!data.keys().hasAny(['helpRequestedAt']) || (data.helpRequestedAt is int
+          && data.helpRequestedAt > request.time.toMillis() - 86400000
+          && data.helpRequestedAt < request.time.toMillis() + 3600000))
+        && (!data.keys().hasAny(['helpQuestionIndex']) || (data.helpQuestionIndex is int && data.helpQuestionIndex >= 0 && data.helpQuestionIndex < 1000));
+    }
+
+    // Exactly the keys the student heartbeat writes (App.jsx payload and
+    // src/livePresence.js buildLiveStatus) — so no free text rides in under
+    // another name — and an activity role the platform knows, since the
+    // teacher's monitor prints it ("in <role>"). PR #462 review m7.
+    function presenceKeysKnown(data) {
+      return data.keys().hasOnly([
+          'studentId', 'name', 'classId', 'classPeriod', 'currentTeksCode',
+          'assignmentId', 'assignmentTitle', 'activityRole',
+          'questionIndex', 'questionCount', 'sectionQuestionIndex', 'sectionQuestionCount',
+          'questionLabel', 'representation', 'questionStates', 'currentAttempts',
+          'focusLossCount', 'answeredCount', 'correctCount', 'accuracy',
+          'rapidCorrectCount', 'rapidDeepCorrectCount', 'timedIndependentCorrectCount',
+          'attemptSignalCount',
+          'sessionActiveSeconds', 'lastInteractionAt', 'startedAt', 'pageVisible', 'updatedAt',
+          'helpRequestedAt', 'helpQuestionIndex', 'district'
+        ])
+        && districtKeyIsCallers(data)
+        && (!data.keys().hasAny(['activityRole']) || data.activityRole in [
+          'warmup', 'classwork', 'dol', 'practice', 'quiz', 'test', 'review', 'corrections'
+        ])
+        // How many attempt facts wait for the teacher (attemptSignals below):
+        // a small count, never a fact.
+        && (!data.keys().hasAny(['attemptSignalCount'])
+          || (data.attemptSignalCount is int && data.attemptSignalCount >= 0 && data.attemptSignalCount <= 999));
+    }
+
+    /*
+     * TEACHER SIGNALS: one fact about one attempt
+     * (src/platform/signals/attemptSignalFacts.js buildAttemptSignalRecord;
+     * docs/platform/SHOWING_THE_PROCESS.md, section 7).
+     *
+     * The closed list of keys is the privacy rule: a position, a kind and
+     * small counts. There is no key a response, a pasted text, a keystroke
+     * log, a screenshot or a URL could ride in under, and no string longer
+     * than an assignment id. The id is the fact's own position, so a question
+     * holds each kind once (a paste once per part).
+     */
+    function attemptSignalInt(d, key, low, high) {
+      return d[key] is int && d[key] >= low && d[key] <= high;
+    }
+
+    // The supports a signal may name beside it: the catalog's own ids
+    // (functions/shared/supportCatalog.mjs; held to it by
+    // tests/platform/attemptSignalFacts.test.mjs).
+    function attemptSignalSupportIds() {
+      return [
+        'text-to-speech', 'calculator', 'calculator-override-computation', 'reteach-resources', 'study-sheet',
+        'graph-paper', 'translation', 'glossary-lookup', 'chunked-directions', 'sentence-frames', 'extra-time',
+        'extra-time-written-response', 'visual-chunking', 'declutter-ui', 'no-countdown', 'disable-idle-timer',
+        'high-contrast', 'large-text', 'graph-read-out', 'word-processor-response', 'keyboard-access',
+        'every-part-at-once', 'algebra-auto-apply', 'reduced-item-count-same-rigor', 'graphic-organizer',
+        'reduced-choices', 'extra-attempts', 'repeat-instructions', 'directions-multiple-ways',
+        'check-for-understanding', 'frequent-feedback', 'on-task-prompt', 'reminder-of-expectations',
+        'verbalize-steps', 'whisper-read-aloud', 'planner-communication', 'highlighted-materials',
+        'study-aids-manipulatives', 'adult-reteach', 'inclusion-support', 'co-teaching',
+        'paraprofessional-support', 'small-group-instruction', 'other-service', 'reduce-complexity',
+        'prefill-first-step', 'reduced-coverage', 'modified-assignment', 'modified-standard', 'reduced-dok'
+      ];
+    }
+
+    // The context stored beside every kind of fact: the section, whether the
+    // attempt was in the class's scheduled time (a yes or a no, nothing else
+    // about where the student was), and the supports in effect (catalog ids).
+    function attemptSignalContextValid(d) {
+      // Recorded on the four sections of a classroom assignment and nowhere
+      // else: the sections the case review counts signals out of.
+      return d.keys().hasAny(['activityRole'])
+        && d.activityRole in ['warmup', 'classwork', 'practice', 'dol']
+        && (!d.keys().hasAny(['duringClass']) || d.duringClass is bool)
+        && (!d.keys().hasAny(['supports']) || (d.supports is list && d.supports.size() <= 50
+          && d.supports.toSet().hasOnly(attemptSignalSupportIds())));
+    }
+
+    // The assignment is a real one, given to this student, and the question
+    // is one of its own. A made-up id or position cannot be used to fill a
+    // student's record with facts. "Given to this student" is the same
+    // server-owned proof an assignment read asks for
+    // (studentRosterGrantsAssignment below): their roster class is one the
+    // assignment is assigned to; or the assignment is in their own
+    // `gradesByAssignment` (work they already hold on it, as after a move to
+    // another class); or it is in their `testCycleGrades` (a Test they were
+    // added to on their own). A student writes none of the three. No stored
+    // assignment carries a per-student mark: the device's own
+    // `assignedToStudentIndividually` is display only and is not read here.
+    function attemptSignalAssignmentValid(studentId, d) {
+      let assignment = get(/databases/$(database)/documents/assignments/$(d.assignmentId)).data;
+      let roster = get(/databases/$(database)/documents/grades/$(studentId)).data;
+      return exists(/databases/$(database)/documents/assignments/$(d.assignmentId))
+        && ((roster.get('classId', '') is string && roster.get('classId', '') != ''
+            && assignment.get('assignedClassIds', []).hasAny([roster.get('classId', '')]))
+          || d.assignmentId in roster.get('gradesByAssignment', {})
+          || d.assignmentId in roster.get('testCycleGrades', {}))
+        && d.questionIndex < assignmentQuestionCount(assignment);
+    }
+
+    function attemptSignalValid(studentId, signalId) {
+      let d = request.resource.data;
+      let common = ['schemaVersion', 'studentId', 'assignmentId', 'questionIndex', 'kind', 'attemptNumber', 'recordedAt'];
+      let context = ['activityRole', 'duringClass', 'supports'];
+      return d.keys().hasAll(common)
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && d.assignmentId is string && d.assignmentId.size() > 0 && d.assignmentId.size() <= 200
+        // The document id below names one assignment and one question only if
+        // the assignment id has no "_" at either end and no "__" (as for Ask
+        // my teacher, SI04).
+        && !d.assignmentId.matches('_.*|.*_|.*__.*')
+        && attemptSignalInt(d, 'questionIndex', 0, 999)
+        && attemptSignalAssignmentValid(studentId, d)
+        && attemptSignalInt(d, 'attemptNumber', 1, 99)
+        && d.recordedAt == request.time
+        && attemptSignalContextValid(d)
+        && (
+          (d.kind == 'pasted'
+            && d.keys().hasOnly(common.concat(context).concat(['partIndex']))
+            && attemptSignalInt(d, 'partIndex', 0, 49)
+            && signalId == d.assignmentId + '__' + string(d.questionIndex) + '__pasted__' + string(d.partIndex))
+          || (d.kind == 'leftThenRight'
+            && d.keys().hasOnly(common.concat(context).concat(['partCount', 'awaySeconds']))
+            && attemptSignalInt(d, 'partCount', 2, 50)
+            && attemptSignalInt(d, 'awaySeconds', 0, 300)
+            && signalId == d.assignmentId + '__' + string(d.questionIndex) + '__leftThenRight')
+          || (d.kind == 'hardFirstTry'
+            && d.keys().hasOnly(common.concat(context).concat(['partCount', 'difficultyBand']))
+            && attemptSignalInt(d, 'partCount', 1, 50)
+            && attemptSignalInt(d, 'difficultyBand', 3, 9)
+            && d.attemptNumber == 1
+            && signalId == d.assignmentId + '__' + string(d.questionIndex) + '__hardFirstTry')
+        );
+    }
+
+    // A teacher's review of a fact ("Mark reviewed"): who, when and, if they
+    // choose, a short note of their own. Once: a later teacher cannot put
+    // their name, time or words over it, and nothing else about the fact
+    // changes. A reviewed fact stays in the record.
+    function attemptSignalDismissalValid() {
+      let d = request.resource.data;
+      return !resource.data.keys().hasAny(['dismissedAt', 'dismissedByEmail', 'reviewNote'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['dismissedAt', 'dismissedByEmail', 'reviewNote'])
+        && d.dismissedAt == request.time
+        && d.dismissedByEmail == request.auth.token.email
+        && (!d.keys().hasAny(['reviewNote']) || (d.reviewNote is string && d.reviewNote.size() > 0 && d.reviewNote.size() <= 500));
+    }
+
+    function presenceCarriesNoResponse(data) {
+      return !data.keys().hasAny([
+        'response', 'responses', 'rawResponse', 'answer', 'answerState',
+        'keystrokes', 'screenshot', 'screen', 'url', 'browserHistory'
+      ]);
+    }
+
+    // Roster membership is authorization, not ordinary grade/profile data.
+    // Client updates may change student work fields, but moving a student or
+    // changing their teacher must go through the audited Admin SDK callables.
+    /*
+     * THE RECORDED TEST CYCLE GRADE IS SERVER-DERIVED.
+     *
+     * `grades/{studentId}` is updatable by the teacher of record (the repair
+     * flows their client runs) and, for one engagement field only, by the
+     * student who owns it (studentChangesOnlyClientOwnedFields below). The Test
+     * Cycle projection written there is different in kind: it is the single
+     * source the Grade Center, the teacher gradebook and Google Classroom
+     * passback all read, it is written ONLY by the secure release path, and
+     * writing it is what wakes `syncGradeToClassroom`.
+     *
+     * Left open, a client with a console could set a recorded grade and have
+     * the platform post it to Google Classroom on the student's behalf. So the
+     * map is pinned from EVERY client exactly the way the roster fields are.
+     * The Admin SDK bypasses rules, so the server release path is unaffected.
+     */
+    function testCycleGradesUnchanged() {
+      return request.resource.data.get('testCycleGrades', {})
+        == resource.data.get('testCycleGrades', {});
+    }
+
+    /*
+     * A create has no prior document to compare against, so "unchanged" cannot
+     * express the invariant there. The equivalent is that a client may not
+     * bring the document INTO EXISTENCE with a recorded grade already in it:
+     * before the row exists, an owner's `setDoc` is otherwise a blank cheque
+     * for the very map the update rule above pins.
+     */
+    function testCycleGradesAbsentOnCreate() {
+      return request.resource.data.get('testCycleGrades', {}) == {};
+    }
+
+    /*
+     * PRACTICE-BASED RECOVERY IS SERVER-DERIVED, ON THE SAME CLIENT-WRITABLE DOC.
+     *
+     * `sectionRecoveryByAssignment` holds each Warm-Up/DOL Recovery: the
+     * server-graded Practice evidence that unlocked it, its plan and its raw
+     * score. The recorded grade the Grade Center, the gradebook, Grade
+     * Transfer and Classroom passback show is derived from it, so a student
+     * who could write it could raise their own DOL. Only the
+     * `advanceSectionRecovery` callable (Admin SDK, rules bypassed) writes it.
+     *
+     * `warmupChallengeByAssignment` is the Live Challenge Warm-Up credit,
+     * written only by the server's match finalization effects
+     * (writeWarmupCreditFromResult, Admin SDK). Recovery reads it to
+     * recognise a Warm-Up delivered as a Live Challenge, so it is pinned the
+     * same way; no client has ever written it.
+     */
+    function serverRecoveryFieldsUnchanged() {
+      return request.resource.data.get('sectionRecoveryByAssignment', {})
+          == resource.data.get('sectionRecoveryByAssignment', {})
+        && request.resource.data.get('warmupChallengeByAssignment', {})
+          == resource.data.get('warmupChallengeByAssignment', {});
+    }
+
+    function serverRecoveryFieldsAbsentOnCreate() {
+      return request.resource.data.get('sectionRecoveryByAssignment', {}) == {}
+        && request.resource.data.get('warmupChallengeByAssignment', {}) == {};
+    }
+
+    /*
+     * TEACHER GRADE OVERRIDES ARE SERVER-AUTHORITATIVE.
+     *
+     * Canonical question records remain client-writable for the teacher of
+     * record's existing repair workflows, so an override cannot live inside a
+     * question record that a browser may rewrite. The server stores the active
+     * override in this top-level map and every client update must preserve it
+     * byte-for-byte. The audited Admin SDK callables (overrideStudentResponseGrade,
+     * overrideStudentAssignmentGrade) bypass rules and are the only writers.
+     */
+    function teacherGradeOverridesUnchanged() {
+      return request.resource.data.get('teacherGradeOverridesByAssignment', {})
+        == resource.data.get('teacherGradeOverridesByAssignment', {});
+    }
+
+    function workloadCorrectionsUnchanged() {
+      return request.resource.data.get('profile', {}).get('workloadCorrections', {})
+        == resource.data.get('profile', {}).get('workloadCorrections', {});
+    }
+
+    function teacherGradeOverridesAbsentOnCreate() {
+      return request.resource.data.get('teacherGradeOverridesByAssignment', {}) == {};
+    }
+
+    /*
+     * A STUDENT'S DEVICE MAY CHANGE EXACTLY ONE FIELD OF THEIR GRADE DOCUMENT.
+     *
+     * The grade document holds the canonical question records
+     * (`gradesByAssignment`) and every projection the server derives from
+     * them — Classwork completion, the DOL projection, support usage, the
+     * Classroom release signals and receipts. Google Classroom passback, the
+     * Grade Center, the teacher gradebook, Grade Transfer and server
+     * ingestion's own attempt policy all read them. Since Student Persistence
+     * V3 and server grading (#247, #412) every one of them is written by the
+     * server, so a student's client has no business writing any of them —
+     * and while the old rule ("the owner may update, except these pinned
+     * maps") let it, a console could mark questions correct, reset an
+     * exhausted attempt count, or force a final Classroom release.
+     *
+     * So the student branch is an ALLOW-LIST, not a list of pinned fields.
+     * The only field a student's own client may change is `assignmentActivity`:
+     * engagement time, which only the browser can measure. Everything else —
+     * a canonical record or any field inside one, a projection, a release
+     * signal, a receipt, or a field nothing reads yet — is refused, whether
+     * the write is an update, a merge, a batch or a transaction, and whatever
+     * the field path is spelled as. A value re-sent unchanged is not a change.
+     *
+     * Ordinary work still reaches the record: the durable outbox delivers it
+     * to `ingestStudentSubmissions`, which authenticates the student, grades
+     * the raw response and applies the attempt policy on the server.
+     *
+     * Mirrors STUDENT_CLIENT_OWNED_GRADE_FIELDS in
+     * functions/shared/gradeDocumentAuthority.mjs; a parity test keeps them
+     * equal (tests/platform/gradeDocumentAuthority.test.mjs).
+     */
+    function studentClientOwnedGradeFields() {
+      return ['assignmentActivity'];
+    }
+
+    function studentChangesOnlyClientOwnedFields() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(studentClientOwnedGradeFields());
+    }
+
+    /*
+     * A row a student creates for themselves may not be born holding grade
+     * state: before the row exists, an owner's `setDoc` would otherwise be a
+     * blank cheque for exactly the fields the update rule protects.
+     *
+     * Create gets the same allow-list idea as update — there is just no prior
+     * document to diff against. A student's create may carry only `status`,
+     * the support-profile slot (empty), the engagement field, and the grade
+     * maps — and those must be empty. Mirrors STUDENT_CREATE_FIELDS and
+     * GRADE_FIELDS_EMPTY_ON_STUDENT_CREATE (the Test Cycle, override and
+     * Recovery maps also have their own create checks below, for every creator).
+     *
+     * NO ROSTER PLACEMENT. `classId`, `classPeriod` and `assignedTeacherEmail`
+     * are authorization: the assignment rules read a student's class from this
+     * row (studentListsOwnClassAssignments, studentMayOpenAssignment) and a
+     * teacher's roster reads assignedTeacherEmail. A student account whose row
+     * did not exist yet could otherwise create it in any class and read that
+     * class's assignments (D10 Phase 0 review). No client creates its own row —
+     * accounts and placement come from the Admin SDK callables
+     * (createStudentAccount, setStudentClass) — so nothing legitimate is lost.
+     */
+    function studentCreateFields() {
+      return [
+        'status', 'profile', 'assignmentActivity',
+        'gradesByAssignment', 'classworkGradesByAssignment', 'dolGradesByAssignment', 'supportUsageByAssignment',
+        'classroomReleaseSignals', 'classroomSyncStatusByAssignment', 'classroomSectionSyncStatusByAssignment',
+        'testCycleGrades', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment'
+      ];
+    }
+
+    function serverOwnedGradeStateAbsentOnStudentCreate() {
+      return request.resource.data.keys().hasOnly(studentCreateFields())
+        && request.resource.data.get('gradesByAssignment', {}) == {}
+        && request.resource.data.get('classworkGradesByAssignment', {}) == {}
+        && request.resource.data.get('dolGradesByAssignment', {}) == {}
+        && request.resource.data.get('supportUsageByAssignment', {}) == {}
+        && request.resource.data.get('classroomReleaseSignals', {}) == {}
+        && request.resource.data.get('classroomSyncStatusByAssignment', {}) == {}
+        && request.resource.data.get('classroomSectionSyncStatusByAssignment', {}) == {};
+    }
+
+    function rosterAuthorizationUnchanged() {
+      return request.resource.data.get('classId', null) == resource.data.get('classId', null)
+        && request.resource.data.get('classPeriod', null) == resource.data.get('classPeriod', null)
+        && request.resource.data.get('assignedTeacherEmail', null)
+          == resource.data.get('assignedTeacherEmail', null);
+    }
+
+    // SIS identity is an administrative/export identity, not student work.
+    // Only audited Admin SDK callables may add or change it. This prevents a
+    // student (or a normal grade update) from changing the TEAMS import key.
+    //
+    // The combined-account marker (mergedInto, mergedAt, mergedBy, mergeId)
+    // belongs with it: a record marked as combined into another account no
+    // longer holds its district number (functions/shared/studentDistrictId.mjs
+    // isMergedStudentRecord), so a browser that could set or clear it could
+    // move a TEAMS number between students. Only combineStudentAccounts writes it.
+    function sisIdentityUnchanged() {
+      return request.resource.data.get('sisStudentId', null) == resource.data.get('sisStudentId', null)
+        && request.resource.data.get('sisStudentIdVerifiedAt', null) == resource.data.get('sisStudentIdVerifiedAt', null)
+        && request.resource.data.get('sisStudentIdVerifiedBy', null) == resource.data.get('sisStudentIdVerifiedBy', null)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(accountMergeFields());
+    }
+
+    function accountMergeFields() {
+      return ['mergedInto', 'mergedAt', 'mergedBy', 'mergeId'];
+    }
+
+    function sisIdentityAbsentOnClientCreate() {
+      return !request.resource.data.keys().hasAny([
+        'sisStudentId', 'sisStudentIdVerifiedAt', 'sisStudentIdVerifiedBy'
+      ])
+        && !request.resource.data.keys().hasAny(accountMergeFields());
+    }
+
+    /*
+     * A STUDENT'S NAME IS SERVER-OWNED.
+     *
+     * The canonical name (firstName, lastName, displayName), every legacy and
+     * Google Classroom copy the name resolver reads, the Google identity a
+     * Classroom link copies, and the provenance of a correction or backfill are
+     * written only by audited Admin SDK callables (createStudentAccount,
+     * setStudentName, the Classroom link callables, the identity backfill),
+     * which bypass these rules. A browser that could rewrite them could rename
+     * a student, put an ID where a name belongs, or erase the only name a
+     * legacy record has. No client writes any of them.
+     *
+     * The list mirrors SERVER_OWNED_IDENTITY_FIELDS in
+     * functions/shared/studentIdentity.mjs; a parity test keeps them equal
+     * (tests/platform/studentIdentityServerContract.test.mjs).
+     */
+    function serverOwnedIdentityFields() {
+      return [
+        'firstName', 'lastName', 'displayName', 'googleName', 'name', 'studentName',
+        'googleEmail', 'googleUserId', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
+      ];
+    }
+
+    function studentIdentityUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedIdentityFields());
+    }
+
+    function studentIdentityAbsentOnClientCreate() {
+      return !request.resource.data.keys().hasAny(serverOwnedIdentityFields());
+    }
+
+    /*
+     * THE SUPPORT PROFILE IS STAFF-AUTHORED.
+     *
+     * `profile` is the student-readable projection of their support plan
+     * (functions/shared/supportProfileModel.mjs). The student's own runtime
+     * applies it, the server derives entitlements and individualized deadlines
+     * from it, and the support evidence report reads it — so the student it
+     * describes must not be able to grant, remove or backdate their own
+     * supports. The only client writer is the teacher of record (a revision
+     * and this projection in one batch); the Admin SDK bypasses rules.
+     */
+    function supportProfileUnchanged() {
+      return request.resource.data.get('profile', null) == resource.data.get('profile', null);
+    }
+
+    function supportProfileAbsentOnStudentCreate() {
+      return request.resource.data.get('profile', {}) == {};
+    }
+
+    // --- Support evidence helpers (grades/{studentId}/support* subcollections) ---
+    //
+    // Every record is immutable, carries server time (== request.time), names
+    // its author when staff wrote it, and is authorized to the student's
+    // teacher of record at write time. Field lists mirror
+    // functions/shared/supportEvidenceModel.mjs and supportProfileModel.mjs.
+
+    function rosterRow(studentId) {
+      return get(/databases/$(database)/documents/grades/$(studentId)).data;
+    }
+
+    function staffForStudent(studentId) {
+      return rootAdmin() || teachesPresenceStudent(studentId);
+    }
+
+    function optionalString(data, key, maxSize) {
+      return data.get(key, null) == null || (data.get(key, null) is string && data.get(key, '').size() <= maxSize);
+    }
+
+    function isDateKeyString(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function staffAuthorship(data, emailKey) {
+      return data.get(emailKey, null) == request.auth.token.email
+        && data.authorizedTeacherEmails == [request.auth.token.email];
+    }
+
+    // A staff record is filed under the student's real class (or none, for the
+    // root administrator resolving an unplaced student).
+    function classMatchesRoster(data, studentId) {
+      return data.get('classId', null) == rosterRow(studentId).get('classId', null)
+        || (rootAdmin() && data.get('classId', null) == null);
+    }
+
+    function supportRevisionValid(studentId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'schemaVersion', 'studentId', 'classId', 'revision', 'supersedesRevisionId', 'legacySnapshot',
+          'status', 'effectiveStart', 'effectiveEnd', 'sourceLabel', 'sourceNote', 'inclusionStatus',
+          'accommodations', 'modifications', 'serviceExpectations', 'translationLanguage',
+          'createdByEmail', 'authorizedTeacherEmails', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'schemaVersion', 'studentId', 'revision', 'status', 'sourceLabel', 'accommodations',
+          'modifications', 'createdByEmail', 'authorizedTeacherEmails', 'createdAt'
+        ])
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && d.revision is int && d.revision >= 0 && d.revision < 100000
+        && d.status in ['active', 'inactive']
+        && d.sourceLabel is string && d.sourceLabel.size() > 0 && d.sourceLabel.size() <= 120
+        && optionalString(d, 'sourceNote', 600)
+        && optionalString(d, 'supersedesRevisionId', 160)
+        && optionalString(d, 'translationLanguage', 12)
+        && d.get('inclusionStatus', false) is bool
+        && d.get('legacySnapshot', false) is bool
+        && d.accommodations is list && d.accommodations.size() <= 40
+        && d.modifications is list && d.modifications.size() <= 40
+        && (d.get('serviceExpectations', null) == null
+          || (d.serviceExpectations is list && d.serviceExpectations.size() <= 6))
+        // Only the one-time snapshot of a pre-versioning profile may be undated.
+        && (isDateKeyString(d.get('effectiveStart', null)) || d.get('legacySnapshot', false) == true)
+        && (d.get('effectiveEnd', null) == null || isDateKeyString(d.get('effectiveEnd', null)))
+        && staffAuthorship(d, 'createdByEmail')
+        && d.createdAt == request.time
+        && classMatchesRoster(d, studentId);
+    }
+
+    function optionalIntIn(data, key, minValue, maxValue) {
+      return data.get(key, null) == null
+        || (data.get(key, null) is int && data.get(key, minValue) >= minValue && data.get(key, maxValue) <= maxValue);
+    }
+
+    function optionalStringIn(data, key, values) {
+      return data.get(key, null) == null || data.get(key, '') in values;
+    }
+
+    // A record's compact, typed facts (functions/shared/supportEvidenceModel.mjs
+    // EVIDENCE_DETAIL_FIELDS): what a reduced-item projection delivered, which
+    // language resource a translation came from, why a support was
+    // unavailable. Bounded so no record can carry question text, answers or a
+    // copy of the profile.
+    function evidenceDetailsValid(d) {
+      let details = d.get('details', null);
+      return details == null || (
+        details is map
+        && details.keys().hasOnly([
+          'targetPercent', 'originalCount', 'assignedCount', 'actualPercentTenths', 'variance',
+          'contentFingerprint', 'algorithmVersion', 'omittedIndices', 'language', 'provider',
+          'coverage', 'deliveryMode', 'surface', 'toolType', 'reason', 'itemCount'
+        ])
+        && optionalIntIn(details, 'targetPercent', 0, 100)
+        && optionalIntIn(details, 'originalCount', 0, 1000)
+        && optionalIntIn(details, 'assignedCount', 0, 1000)
+        && optionalIntIn(details, 'actualPercentTenths', 0, 1000)
+        && optionalIntIn(details, 'algorithmVersion', 0, 99)
+        && optionalIntIn(details, 'itemCount', 0, 1000)
+        && (details.get('variance', null) == null || (details.get('variance', []) is list && details.get('variance', []).size() <= 8
+          && details.get('variance', []).hasOnly([
+            'rounding', 'too-few-items', 'coverage', 'indivisible-group', 'answered-before-reduction',
+            'practice-pass', 'limited-to-activities', 'secure-assessment'
+          ])))
+        // At most 200 indices of up to three digits, as "1,5,9".
+        && (details.get('omittedIndices', null) == null || (details.get('omittedIndices', '') is string
+          && details.get('omittedIndices', '').matches('^[0-9]{1,3}(,[0-9]{1,3}){0,199}$')))
+        && optionalString(details, 'contentFingerprint', 16)
+        && optionalString(details, 'language', 12)
+        && optionalString(details, 'provider', 32)
+        && optionalString(details, 'toolType', 40)
+        && optionalString(details, 'reason', 48)
+        && optionalStringIn(details, 'coverage', ['full', 'partial', 'none'])
+        && optionalStringIn(details, 'deliveryMode', ['automatic', 'on-demand'])
+        && optionalStringIn(details, 'surface', ['assignment', 'path', 'rich-tool', 'enlarged'])
+      );
+    }
+
+    function supportEvidenceCommonValid(studentId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly([
+          'schemaVersion', 'studentId', 'classId', 'assignmentId', 'activityRole', 'questionIndex',
+          'supportId', 'classification', 'profileRevisionId', 'eventType', 'source', 'actorType',
+          'actorEmail', 'providerRole', 'note', 'durationSeconds', 'voidsEventId', 'details',
+          'authorizedTeacherEmails', 'occurredAt'
+        ])
+        && evidenceDetailsValid(d)
+        && d.keys().hasAll([
+          'schemaVersion', 'studentId', 'supportId', 'classification', 'eventType', 'source',
+          'actorType', 'authorizedTeacherEmails', 'occurredAt'
+        ])
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && d.supportId is string && d.supportId.size() > 0 && d.supportId.size() <= 160
+        && d.classification in ['accommodation', 'modification', 'service']
+        && d.occurredAt == request.time
+        && optionalString(d, 'assignmentId', 160)
+        && optionalString(d, 'profileRevisionId', 160)
+        && optionalString(d, 'voidsEventId', 160)
+        && (d.get('activityRole', null) == null
+          || d.get('activityRole', null) in ['warmup', 'classwork', 'practice', 'dol', 'quiz', 'test'])
+        && (d.get('questionIndex', null) == null
+          || (d.get('questionIndex', null) is int && d.get('questionIndex', -1) >= 0 && d.get('questionIndex', 1000) < 1000))
+        && (d.get('durationSeconds', null) == null
+          || (d.get('durationSeconds', null) is int && d.get('durationSeconds', 0) > 0 && d.get('durationSeconds', 0) <= 86400));
+    }
+
+    // A correction may withdraw only a staff record its own author wrote: a
+    // later teacher cannot erase an earlier teacher's documentation from the
+    // counts. The withdrawn record itself is never touched.
+    function voidTargetIsOwnStaffRecord(studentId, eventId) {
+      let target = /databases/$(database)/documents/grades/$(studentId)/supportEvidence/$(eventId);
+      return exists(target)
+        && get(target).data.get('actorType', '') in ['teacher', 'provider']
+        && get(target).data.get('actorEmail', null) == request.auth.token.email;
+    }
+
+    function voidTargetIsOwnServiceEntry(studentId, entryId) {
+      let target = /databases/$(database)/documents/grades/$(studentId)/supportServiceLog/$(entryId);
+      return exists(target)
+        && get(target).data.get('createdByEmail', null) == request.auth.token.email;
+    }
+
+    // Staff: one-click classroom actions, provider entries, determinations.
+    function staffSupportEvidenceValid(studentId) {
+      let d = request.resource.data;
+      return staffForStudent(studentId)
+        && d.eventType in ['teacher-documented', 'provider-documented', 'provided', 'declined', 'not-applicable']
+        && d.source in ['teacher-click', 'provider-entry', 'existing-platform-event']
+        && d.actorType in ['teacher', 'provider']
+        && staffAuthorship(d, 'actorEmail')
+        && (d.get('providerRole', null) == null || d.get('providerRole', null) in [
+          'teacher-of-record', 'inclusion-teacher', 'special-education-teacher', 'paraprofessional',
+          'related-service-provider', 'other'
+        ])
+        && (d.actorType != 'provider' || d.get('providerRole', null) != null)
+        && d.get('details', null) == null
+        && optionalString(d, 'note', 280)
+        && (d.get('voidsEventId', null) == null || voidTargetIsOwnStaffRecord(studentId, d.get('voidsEventId', '')))
+        && classMatchesRoster(d, studentId);
+    }
+
+    // The student's own client: platform telemetry about supports the student
+    // is actually entitled to — never a staff fact, a note, or another class.
+    function studentSupportEvidenceValid(studentId) {
+      let d = request.resource.data;
+      let roster = rosterRow(studentId);
+      let profile = roster.get('profile', {});
+      return ownsStudent(studentId)
+        && d.eventType in ['available', 'provided', 'activated', 'used', 'not-applicable', 'unavailable']
+        // Only the platform's own evaluations can be negative facts: a client
+        // must never silence a "no staff record" gap for any other support.
+        && (!(d.eventType in ['not-applicable', 'unavailable']) || d.supportId in [
+          'reduced-item-count-same-rigor', 'text-to-speech', 'translation', 'glossary-lookup', 'chunked-directions', 'sentence-frames'
+        ])
+        && d.source == 'automatic-telemetry'
+        && d.actorType in ['student', 'system']
+        && d.get('actorEmail', null) == null
+        && d.get('providerRole', null) == null
+        && d.get('note', '') == ''
+        && d.get('voidsEventId', null) == null
+        && roster.get('assignedTeacherEmail', null) is string
+        && d.authorizedTeacherEmails == [roster.get('assignedTeacherEmail', null)]
+        && d.get('classId', null) == roster.get('classId', null)
+        && (
+          d.supportId in profile.get('accommodations', [])
+          || d.supportId in profile.get('modifications', [])
+          || d.supportId in profile.get('supportPlan', {}).get('entitledIds', [])
+          // A pre-versioning profile authorizes translation by its language
+          // alone (a versioned one lists it in entitledIds).
+          || (d.supportId == 'translation' && profile.get('translationLanguage', null) is string
+            && profile.get('translationLanguage', '').matches('^[a-z]{2,3}(-[a-z0-9]{2,8})?$')
+            && !profile.get('translationLanguage', '').matches('^en(-.*)?$'))
+          || (profile.get('inclusionStatus', false) == true && d.supportId in [
+            'declutter-ui', 'visual-chunking', 'high-contrast', 'large-text', 'no-countdown', 'disable-idle-timer'
+          ])
+        );
+    }
+
+    // "Optional notes can be added after": the author of a staff record may
+    // fill its EMPTY note once, within 15 minutes, and the time they did so is
+    // recorded. Nothing else about the record — what, when, who — can change.
+    function staffNoteAfterValid(studentId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return staffForStudent(studentId)
+        && before.get('actorEmail', null) == request.auth.token.email
+        && before.get('actorType', '') in ['teacher', 'provider']
+        && before.get('note', '') == ''
+        && after.diff(before).affectedKeys().hasOnly(['note', 'noteAddedAt'])
+        && after.note is string && after.note.size() > 0 && after.note.size() <= 280
+        && after.noteAddedAt == request.time
+        && request.time < before.occurredAt + duration.value(15, 'm');
+    }
+
+    // An imported gradebook snapshot saved with one student's case file
+    // (Student Case Review). Staff only, immutable, one student's rows only —
+    // the browser drops every other student before saving. Field list mirrors
+    // functions/shared/sisGradebookSnapshot.mjs buildSisSnapshotDocument.
+    function sisGradebookSnapshotValid(studentId) {
+      let d = request.resource.data;
+      return staffForStudent(studentId)
+        && d.keys().hasOnly([
+          'schemaVersion', 'studentId', 'classId', 'fileName', 'layout', 'matchedBy', 'items', 'categories',
+          'categoryAverages', 'officialAverage', 'confirmedMatches', 'importedByEmail', 'authorizedTeacherEmails', 'importedAt'
+        ])
+        && d.keys().hasAll([
+          'schemaVersion', 'studentId', 'layout', 'matchedBy', 'items', 'importedByEmail', 'authorizedTeacherEmails', 'importedAt'
+        ])
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && d.layout in ['wide', 'long', 'mathmaster-teams']
+        && d.matchedBy in ['sis-id', 'mathmaster-id', 'teacher-confirmed-row']
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 300
+        && d.get('categories', []) is list && d.get('categories', []).size() <= 30
+        && d.get('categoryAverages', []) is list && d.get('categoryAverages', []).size() <= 30
+        && (d.get('officialAverage', null) == null || d.get('officialAverage', null) is number)
+        && d.get('confirmedMatches', {}) is map && d.get('confirmedMatches', {}).size() <= 300
+        && optionalString(d, 'fileName', 160)
+        && staffAuthorship(d, 'importedByEmail')
+        && d.importedAt == request.time
+        && classMatchesRoster(d, studentId);
+    }
+
+    function serviceLogEntryValid(studentId) {
+      let d = request.resource.data;
+      return staffForStudent(studentId)
+        && d.keys().hasOnly([
+          'schemaVersion', 'studentId', 'classId', 'dateKey', 'startMinute', 'endMinute', 'minutes',
+          'serviceType', 'classification', 'providerRole', 'providerLabel', 'assignmentId', 'topic',
+          'note', 'voidsEntryId', 'createdByEmail', 'authorizedTeacherEmails', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'schemaVersion', 'studentId', 'dateKey', 'minutes', 'serviceType', 'classification',
+          'providerRole', 'createdByEmail', 'authorizedTeacherEmails', 'createdAt'
+        ])
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && isDateKeyString(d.dateKey)
+        && d.minutes is int && d.minutes >= 0 && d.minutes <= 600
+        // Zero minutes only as a correction that voids an earlier entry.
+        && (d.minutes > 0 || d.get('voidsEntryId', null) != null)
+        && d.serviceType in [
+          'inclusion-support', 'co-teaching', 'paraprofessional-support', 'small-group-instruction', 'other-service'
+        ]
+        && d.classification == 'service'
+        && d.providerRole in [
+          'teacher-of-record', 'inclusion-teacher', 'special-education-teacher', 'paraprofessional',
+          'related-service-provider', 'other'
+        ]
+        && (d.get('startMinute', null) == null
+          || (d.get('startMinute', null) is int && d.get('startMinute', -1) >= 0 && d.get('startMinute', 1440) < 1440))
+        && (d.get('endMinute', null) == null
+          || (d.get('endMinute', null) is int && d.get('endMinute', 0) > 0 && d.get('endMinute', 1441) <= 1440))
+        && optionalString(d, 'providerLabel', 80)
+        && optionalString(d, 'assignmentId', 160)
+        && optionalString(d, 'topic', 120)
+        && optionalString(d, 'note', 280)
+        && optionalString(d, 'voidsEntryId', 160)
+        && (d.get('voidsEntryId', null) == null || voidTargetIsOwnServiceEntry(studentId, d.get('voidsEntryId', '')))
+        && staffAuthorship(d, 'createdByEmail')
+        && d.createdAt == request.time
+        && classMatchesRoster(d, studentId);
+    }
+
+    // The active-engagement ledger: the only minute a client may add is the
+    // one the server clock is in (or the one before, for latency). A student
+    // cannot backdate, pre-fill or replay minutes, and a second tab adding the
+    // same minute changes nothing.
+    function currentEpochMinute() {
+      return int(request.time.toMillis() / 60000);
+    }
+
+    function engagementCreateValid(studentId, ledgerId) {
+      let d = request.resource.data;
+      let minute = currentEpochMinute();
+      return d.keys().hasOnly(['schemaVersion', 'studentId', 'assignmentId', 'utcDay', 'minutes', 'lastRecordedAt'])
+        && d.keys().hasAll(['schemaVersion', 'studentId', 'assignmentId', 'utcDay', 'minutes', 'lastRecordedAt'])
+        && d.schemaVersion == 1
+        && d.studentId == studentId
+        && d.assignmentId is string && d.assignmentId.size() > 0 && d.assignmentId.size() <= 160
+        && d.utcDay is int
+        && (d.utcDay == int(request.time.toMillis() / 86400000)
+          || d.utcDay == int((request.time.toMillis() - 60000) / 86400000))
+        && ledgerId == d.assignmentId + '__' + string(d.utcDay)
+        && d.lastRecordedAt == request.time
+        && d.minutes is list && d.minutes.size() >= 1 && d.minutes.size() <= 2
+        && d.minutes.toSet().hasOnly([minute, minute - 1]);
+    }
+
+    function engagementUpdateValid() {
+      let d = request.resource.data;
+      let minute = currentEpochMinute();
+      return d.diff(resource.data).affectedKeys().hasOnly(['minutes', 'lastRecordedAt'])
+        && d.lastRecordedAt == request.time
+        && d.minutes is list && d.minutes.size() <= 1440
+        && d.minutes.toSet().hasAll(resource.data.minutes)
+        && d.minutes.toSet().difference(resource.data.minutes.toSet()).hasOnly([minute, minute - 1]);
+    }
+
+    // Student work: students read only their own document and change only its
+    // client-owned engagement field (studentChangesOnlyClientOwnedFields); a
+    // teacher only their own students; the root administrator the school.
+    // Permanent account deletion is never a client permission — even the root
+    // administrator must use the audited server callable that removes the
+    // student's complete cross-collection footprint.
+    match /grades/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesStudent()) && (recordInCallerDistrict());
+      allow update: if ((rootAdmin() || teachesStudent()
+          || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
+        && rosterAuthorizationUnchanged()
+        && sisIdentityUnchanged()
+        && studentIdentityUnchanged()
+        && testCycleGradesUnchanged()
+        && teacherGradeOverridesUnchanged()
+        && workloadCorrectionsUnchanged()
+        && serverRecoveryFieldsUnchanged()) && (recordInCallerDistrict());
+      // Creation stays open to any teacher: a roster row may be written before
+      // the student has been placed in a class, and it carries no work yet.
+      // "No work yet" is enforced, not assumed, for the one field that is
+      // server-derived — otherwise the update rule's guarantee lasts only until
+      // someone deletes and recreates the row, or creates it for the first time.
+      allow create: if ((teacher()
+          || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
+        && sisIdentityAbsentOnClientCreate()
+        && studentIdentityAbsentOnClientCreate()
+        && testCycleGradesAbsentOnCreate()
+        && teacherGradeOverridesAbsentOnCreate()
+        && request.resource.data.get('profile', {}).get('workloadCorrections', {}) == {}
+        && serverRecoveryFieldsAbsentOnCreate()) && (recordInCallerDistrict());
+      allow delete: if false;
+
+      // A question record's DETAIL (functions/shared/gradeEntryStorage.mjs):
+      // its parts, steps, last response, support flags, algebra state and
+      // family pin, stored beside the grades document because one document
+      // per student approached Firestore's 1 MiB cap (Nov 16, 2026). Readable
+      // by exactly who may read the grades document: the student, the teacher
+      // whose roster row it is, root. Written by the server, and by that
+      // teacher's own correction or current-grader repair (the authority that
+      // already writes gradesByAssignment), always for this student and this
+      // assignment. Never deleted from a browser.
+      match /responseDetail/{assignmentId} {
+        allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
+        allow create, update: if ((rootAdmin() || teachesPresenceStudent(studentId))
+          && request.resource.data.studentId == studentId
+          && request.resource.data.assignmentId == assignmentId
+          && request.resource.data.questions is map) && (rosterInCallerDistrict(studentId));
+        allow delete: if false;
+      }
+
+      /*
+       * STUDENT SUPPORT PROFILE HISTORY — privileged and immutable.
+       * Source labels, notes and service expectations live here, never on the
+       * student-readable roster row. A change is a new revision.
+       */
+      match /supportProfileRevisions/{revisionId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create: if (staffForStudent(studentId) && supportRevisionValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow update, delete: if false;
+      }
+
+      // Corrections are audited Admin SDK actions, never client support evidence.
+      match /accommodationAdjustments/{eventId} {
+        allow read: if (staffForStudent(studentId)) && (rosterInCallerDistrict(studentId));
+        allow write: if false;
+      }
+
+      // Support evidence events: staff documentation and the student's own
+      // platform telemetry. Students cannot read them (teacher notes, provider
+      // roles) and nobody can edit or delete one.
+      match /supportEvidence/{eventId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create: if (supportEvidenceCommonValid(studentId)
+          && (staffSupportEvidenceValid(studentId) || studentSupportEvidenceValid(studentId))) && (rosterInCallerDistrict(studentId));
+        allow update: if (staffNoteAfterValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow delete: if false;
+      }
+
+      // Service / support minutes. A correction is a new entry that voids an
+      // older one; nothing is edited or deleted.
+      match /supportServiceLog/{entryId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create: if (serviceLogEntryValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow update, delete: if false;
+      }
+
+      // Student Case Review: a gradebook snapshot the teacher chose to save with
+      // this student's case file. Read-only analysis — nothing reads it to
+      // change a grade. Students cannot read it; nobody can edit or delete it.
+      match /sisGradebookSnapshots/{snapshotId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create: if (sisGradebookSnapshotValid(studentId)) && (rosterInCallerDistrict(studentId));
+        allow update, delete: if false;
+      }
+
+      // Attendance-extension grants: why a student's deadline moved (absence
+      // dates, meetings, the granting teacher). One immutable record per
+      // grant, written only by `applyStudentAttendanceExtension` and the
+      // privacy migration (Admin SDK). The shared assignment document keeps
+      // only the deadline (functions/shared/assignmentPrivacy.mjs). Staff
+      // only: classmates never could need this, and the student's own screens
+      // read only their deadline.
+      match /attendanceExtensionGrants/{grantId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create, update, delete: if false;
+      }
+
+      // The history of a student's assignment controls: one immutable entry
+      // per change (who, before, after), the verbatim shared-copy data each
+      // migration step moved, and the student's share of the DOL recovery
+      // audit. Staff only — it names who granted what — and written only by
+      // the Admin SDK (studentAssignmentOverrides.mjs).
+      match /assignmentOverrideEvents/{eventId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create, update, delete: if false;
+      }
+
+      // Server-timed active-engagement minutes, one ledger per assignment per
+      // UTC day. Written only by the student's own client, only ever growing.
+      match /engagementMinutes/{ledgerId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
+        allow create: if (ownsStudent(studentId) && studentRowExists(studentId) && engagementCreateValid(studentId, ledgerId)) && (rosterInCallerDistrict(studentId));
+        allow update: if (ownsStudent(studentId) && studentRowExists(studentId) && engagementUpdateValid()) && (rosterInCallerDistrict(studentId));
+        allow delete: if false;
+      }
+
+      /*
+       * TEACHER SIGNALS (docs/platform/SHOWING_THE_PROCESS.md, section 7).
+       * Facts about an attempt, "worth a conversation" and nothing more:
+       * written once by the student's own client (attemptSignalValid above),
+       * read only by the teacher who teaches the student. The student cannot
+       * read them back, nobody can edit a fact, and the only later write is
+       * one review (who, when, an optional note), by that teacher or the root
+       * administrator (who can read it too). Reviewed is not deleted: the
+       * fact stays for the assignment's results and the case review. No
+       * grade, attempt or mastery path reads this collection
+       * (tests/platform/attemptSignalsNeverGrade.test.mjs).
+       */
+      match /attemptSignals/{signalId} {
+        allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
+        allow create: if (ownsStudent(studentId) && studentRowExists(studentId) && attemptSignalValid(studentId, signalId)) && (rosterInCallerDistrict(studentId));
+        allow update: if ((rootAdmin() || teachesPresenceStudent(studentId)) && attemptSignalDismissalValid()) && (rosterInCallerDistrict(studentId));
+        allow delete: if false;
+      }
+
+      /*
+       * Immutable teacher correction audit. The inspector reads it through the
+       * authenticated callable, so no browser needs direct access and no client
+       * can forge, edit, or delete an audit entry.
+       */
+      match /gradeOverrideAudits/{auditId} {
+        allow read, write: if false;
+      }
+
+      // Exact submitted-response/grader snapshots are Admin-SDK evidence.
+      // Keeping them off the client-readable grade document prevents a student
+      // from forging the evidence a teacher later uses for replay or diagnosis.
+      match /responseInspectionEvidence/{evidenceId} {
+        allow read, write: if false;
+      }
+
+      match /scratchpads/{scratchpadId} {
+        allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create, update: if (rootAdmin() || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow delete: if (rootAdmin() || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+      }
+
+      // Attempt evidence is written ONLY by the Admin SDK (assignment
+      // ingestion, the checkpoint finalizer, My Math Path, Live Challenge,
+      // modeling labs, secure exams — all server paths that bypass rules).
+      //
+      // It used to be creatable from the student client with no schema, and
+      // the mastery trigger (updateMyMathPathMasteryFromEvidence) credits what
+      // it reads here: a student could mint "mastered" evidence, or copy an
+      // arbitrary teacher onto their mastery profile. The only client writer
+      // was dead code and has been removed, so creation is now closed.
+      match /evidenceEvents/{eventId} {
+        allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow create, update, delete: if false;
+      }
+
+      // Misconception evidence from Section Recovery and Recovery Practice
+      // items (functions/shared/misconceptionEvidenceSites.mjs). Teacher
+      // evidence, never a grade: written only by the advanceSectionRecovery
+      // callable (Admin SDK) and read only by the case review callable
+      // (loadStudentCaseEvidence), which authorizes the teacher. No browser
+      // reads or writes it — a forged record could otherwise become evidence,
+      // and a student's own codes are not shown to students.
+      match /misconceptionEvidence/{recordId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Persistent teacher support / intervention history. This is deliberately
+    // separate from live presence: presence is ephemeral telemetry, while these
+    // records are the small set of signals, teacher confirmations, dismissals,
+    // interventions and follow-up actions worth keeping.
+    //
+    // Records are append-only. A machine signal is never edited into a teacher
+    // finding later; confirmation/dismissal/resolution is a new event. That
+    // preserves the audit distinction between "the system suggested" and "the
+    // teacher observed".
+    match /studentSupportEvents/{eventId} {
+      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create: if (rootAdmin() || (
+        teacher()
+        && request.resource.data.studentId is string
+        && request.resource.data.createdByEmail == request.auth.token.email
+        && request.resource.data.authorizedTeacherEmails is list
+        // A teacher may not mint a record that grants another teacher access.
+        // Reassignment adds the next authorized teacher through the audited
+        // Admin SDK path later, while preserving the original teacher.
+        && request.resource.data.authorizedTeacherEmails.size() == 1
+        && request.auth.token.email in request.resource.data.authorizedTeacherEmails
+        && get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('assignedTeacherEmail', null) == request.auth.token.email
+        && (
+          (
+            get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null) != null
+            && request.resource.data.get('classId', null)
+              == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null)
+          )
+          || (
+            get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null) == null
+            && request.resource.data.get('classPeriod', null)
+              == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classPeriod', null)
+          )
+        )
+      )) && (recordInCallerDistrict());
+      allow update, delete: if false;
+    }
+
+    // Private parent-contact records. They are deliberately separate from the
+    // student-readable grade tree and append-only. The fixed schema prevents
+    // response/grader evidence from being copied into this human contact log.
+    match /parentContactLogs/{contactId} {
+      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create: if (rootAdmin() || (
+        teacher()
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'studentId', 'studentName', 'classId', 'classPeriod',
+          'occurredAt', 'method', 'category', 'notes', 'outcome', 'followUpDate',
+          'recordType', 'parentContactId', 'createdByEmail', 'originTeacherEmail',
+          'originClassId', 'authorizedTeacherEmails',
+          'createdAt', 'createdAtServer', 'district'
+        ])
+        && districtKeyIsCallers(request.resource.data)
+        && request.resource.data.studentId is string
+        && request.resource.data.recordType in ['contact', 'followUpResolution']
+        && (request.resource.data.recordType == 'contact' || request.resource.data.parentContactId is string)
+        && request.resource.data.createdByEmail == request.auth.token.email
+        && request.resource.data.originTeacherEmail == request.auth.token.email
+        && request.resource.data.originClassId == request.resource.data.classId
+        && request.resource.data.authorizedTeacherEmails == [request.auth.token.email]
+        && request.resource.data.method in ['phone', 'email', 'text', 'conference', 'voicemail', 'other']
+        && request.resource.data.category in ['academics', 'failingGrade', 'missingWork', 'attendance', 'behavior', 'academicIntegrity', 'cellphone', 'positiveContact', 'other']
+        && get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('assignedTeacherEmail', null) == request.auth.token.email
+        && request.resource.data.get('classId', null) == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classId', null)
+      )) && (recordInCallerDistrict());
+      allow update, delete: if false;
+    }
+
+    // One temporary student-facing Path recommendation created only through
+    // the audited teacher callable. Students may read their own instructional
+    // recommendation; teachers may read only their current roster. Private
+    // concern/reason notes never live here.
+    match /studentPathInterventions/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // The student's CCMR plan: the tests they are preparing for and an
+    // optional test date (functions/shared/ccmrPlan.mjs). Written only by the
+    // setMyCcmrPlan callable, which validates it and copies the authorization
+    // context from the roster row, so no client may write it. The student
+    // reads their own. A teacher reads it from the record's own access list
+    // (which also proves an array-contains query), or as the student's current
+    // teacher of record — the second branch is what lets a teacher's screen
+    // read "no plan yet" for a student who has not saved one, instead of an error.
+    match /studentCcmrPlans/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Compact server-generated session summaries. Students never write or read
+    // these directly. They contain only counts/durations already visible to the
+    // teacher in Live Class — no answers, URLs, screenshots or keystrokes.
+    match /studentSessionSummaries/{summaryId} {
+      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Class Points: a classroom participation reward currency, scoped to
+    // studentId + classId. It is NOT assignment credit, mastery, Live
+    // Challenge score, or evidence of proficiency, and it never touches any
+    // of those. See functions/shared/classPoints.mjs for the domain model.
+    //
+    // Every balance-changing write goes through awardClassPoints/
+    // reverseClassPointAward on the Admin SDK, which bypasses these rules —
+    // what the rules guarantee is the other direction: no client, not even
+    // the root administrator, may write the ledger, the account projection,
+    // or the idempotency record directly. A client that could write the
+    // account could award itself points; a client that could write the
+    // ledger could forge or erase the history behind it.
+    //
+    // Reads reuse `authorizedTeacherEmails`, the exact field
+    // functions/shared/authorizationContext.mjs already uses for evidence and
+    // support history, so a teacher's access here rises and falls with the
+    // same roster reassignment logic instead of a second, parallel notion of
+    // "this teacher's student."
+    match /classPointAccounts/{accountId} {
+      // A student who was never awarded anything has no account document, and
+      // the wallet listens to it anyway. With no document there is no
+      // resource.data to check, so the id names the owner instead:
+      // `${studentId.length}:${studentId}:${classId}` (classPoints.mjs
+      // accountId) — the same pattern studentWorkspaceDrafts uses. A missing
+      // account read is an empty wallet, never "Temporarily unavailable".
+      allow read: if (rootAdmin()
+        || (resource == null
+          ? missingClassPointAccountIsOwn(accountId)
+          : (ownsStudent(resource.data.studentId) || authorizedTeacher()))) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    match /classPointTransactions/{transactionId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Idempotency records map a caller-supplied requestId to the transaction
+    // it produced. They carry no student-facing information and exist purely
+    // so a retried award cannot double-write; no client ever needs to read
+    // one directly.
+    match /classPointIdempotencyKeys/{idempotencyKey} {
+      allow read, write: if false;
+    }
+
+    // Reward redemptions (Practice Pass, and any future reward) are the
+    // server-written record of a spend already reflected in
+    // classPointTransactions/classPointAccounts above. A student may read
+    // only their own; the teacher of record for the redemption's own class
+    // may read it for visibility into their roster. Nobody may create,
+    // modify, or delete one from the client -- only the redemption callable
+    // (Admin SDK, functions/index.js `redeemPracticePass`) may grant a
+    // waiver.
+    match /classPointRewardRedemptions/{redemptionId} {
+      allow read: if (rootAdmin()
+        || ownsStudent(resource.data.studentId)
+        || (teacher()
+          && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Item rewards a student holds — a Practice Pass, a badge — each its own
+    // document with its own available/redeemed/expired/revoked history (see
+    // functions/shared/rewardGrants.mjs). Issued only by the server from a
+    // finished match's reward rules. A student reads their own; teachers read
+    // through the same authorizedTeacherEmails field the ledger uses. No client
+    // may issue, spend, revoke or erase one.
+    match /rewardGrants/{grantId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Class rewards: a teacher's own NON-ACADEMIC redeemables ("Choose your
+    // seat for a day", 50 Class Points) and the requests students make with
+    // them (functions/shared/classRewardCatalog.mjs). Every write goes through
+    // the callables in functions/lib/classRewardStore.js on the Admin SDK — a
+    // client that could write a request could skip paying for it, and one
+    // that could write the catalog could put a grade effect on it — so no
+    // client writes either collection, not even the root administrator.
+    //
+    // The catalog is one document per class, keyed by classId. A student
+    // reads only their OWN class's (their grade record names it); a teacher
+    // reads only a class they are teacher of record for.
+    function classRewardClassTeacher(classId) {
+      return teacher()
+        && get(/databases/$(database)/documents/classes/$(classId)).data.get('teacherOfRecord', null)
+          == request.auth.token.email
+        && classInCallerDistrict(classId);
+    }
+
+    function classRewardClassStudent(classId) {
+      return signedIn()
+        && request.auth.token.get('role', '') == 'student'
+        && request.auth.token.get('studentId', '') != ''
+        && get(/databases/$(database)/documents/grades/$(request.auth.token.studentId)).data.get('classId', null)
+          == classId
+        && classInCallerDistrict(classId);
+    }
+
+    match /classRewardCatalogs/{classId} {
+      allow get: if (rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
+      allow list: if (rootAdmin()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // The Late Pass (docs/plans/2026-12-04-late-pass.md): one use document
+    // per (student, class, assignment), written with the pass it spent and the
+    // student's 24-hour cutoff in one server transaction
+    // (functions/shared/latePassStore.mjs). A client that could write one
+    // could reopen work without a pass, so no client writes it, not even the
+    // root administrator. The student reads their own; teachers read through
+    // authorizedTeacherEmails, as for rewardGrants.
+    match /latePassUses/{useId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // A class's Late Pass settings (on or off, the limits, a price), one
+    // document per class. Read like the class reward catalog: the class's
+    // teachers and its own students. Written only by the server.
+    match /latePassClassPolicies/{classId} {
+      allow get: if (rootAdmin() || classRewardClassTeacher(classId) || classRewardClassStudent(classId)) && (recordInCallerDistrict());
+      allow list: if (rootAdmin()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // A request is private to the student who made it and the class's
+    // teachers: `authorizedTeacherEmails` (the ledger's own field, so a
+    // pending-requests query is provable), or the class's CURRENT teacher of
+    // record for a single read after the class changed hands.
+    match /classRewardRequests/{requestDocId} {
+      allow read: if (rootAdmin()
+        || ownsStudent(resource.data.studentId)
+        || authorizedTeacher()
+        || classRewardClassTeacher(resource.data.classId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Live class monitoring. Ephemeral by design: a student's client writes
+    // its own document on a heartbeat and deletes it on leaving, and nothing
+    // reads it outside the teacher's live grid. It carries no response text —
+    // only which question the student is on and how many are right — so a
+    // teacher reading it learns no more than walking past the desk.
+    match /presence/{studentId} {
+      allow read: if (rootAdmin() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      // A teacher observes presence; only the student owns the heartbeat. This
+      // prevents one teacher client from fabricating or clearing another
+      // student's live telemetry.
+      allow create, update: if (ownsStudent(studentId)
+        && studentRowExists(studentId)
+        && presenceCarriesNoResponse(request.resource.data)
+        && presenceKeysKnown(request.resource.data)
+        && presenceHelpRequestValid(request.resource.data)) && (recordInCallerDistrict());
+      allow delete: if (ownsStudent(studentId)) && (recordInCallerDistrict());
+    }
+
+    /*
+     * "ASK MY TEACHER" THAT ANSWERS BACK (src/platform/supports/askTeacher.js).
+     *
+     * In class: the teacher's "Seen" / "On my way" for a raised hand. One
+     * document per student, written only by a teacher who teaches that student
+     * and only for the hand their presence is raising right now (it names the
+     * hand by its helpRequestedAt). The student reads their own; no free text.
+     */
+    match /helpAcknowledgements/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+      allow create, update: if teachesPresenceStudent(studentId)
+        && request.resource.data.keys().hasOnly([
+          'studentId', 'assignmentId', 'helpRequestedAt', 'status', 'teacherEmail', 'acknowledgedAt', 'district'
+        ])
+        && districtKeyIsCallers(request.resource.data)
+        && request.resource.data.studentId == studentId
+        && request.resource.data.status in ['seen', 'onMyWay']
+        && request.resource.data.teacherEmail == request.auth.token.email
+        && request.resource.data.acknowledgedAt == request.time
+        && request.resource.data.helpRequestedAt is int
+        && request.resource.data.assignmentId is string
+        && get(/databases/$(database)/documents/presence/$(studentId)).data.get('helpRequestedAt', null)
+          == request.resource.data.helpRequestedAt
+        && get(/databases/$(database)/documents/presence/$(studentId)).data.get('assignmentId', null)
+          == request.resource.data.assignmentId;
+      allow delete: if false;
+    }
+
+    /*
+     * Out of class: a short question a student leaves for their teacher about
+     * one question of one assignment, and the teacher's answer. Student-written
+     * text about a minor's work, so it is private to exactly two parties:
+     *   - only the student writes their own question (one per question of an
+     *     assignment — the id is student__assignment__questionIndex — and
+     *     only to the teacher of record on their roster row), about a real
+     *     question of a real assignment of the class on that row: an id or a
+     *     position made up for the purpose is refused, so a student cannot fill
+     *     their teacher's list;
+     *   - only that student and their teacher read it (the teacher it was sent
+     *     to, or the student's current teacher of record for a single read
+     *     after the class changed hands);
+     *   - only the teacher answers it, and the answer is the only thing a
+     *     teacher can change. Nothing deletes one from a browser; account
+     *     deletion removes them with the student's footprint (functions/lib/admin.js);
+     *   - once answered, the student may ask ONE follow-up on the same
+     *     document (TT01): it opens again with the new words in `text` and the
+     *     exchange so far kept in `earlierText` and `earlierAnswer`, which must
+     *     equal what the document already holds, so a student cannot write the
+     *     teacher's words. A second follow-up has no room: `earlierText` is
+     *     there for good.
+     */
+    function teacherQuestionTextValid(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    // How many questions an assignment has, numbered the way the app numbers
+    // them (the index a question is asked about): a v5 assignment's sections'
+    // questions one after another (functions/lib/assignmentRuntime.js
+    // runtimeQuestionsFromAssignment), anything older its own list. Counted over
+    // at most eight sections; the largest assignment in the repository has four.
+    function sectionQuestionCount(sections, index) {
+      return sections.size() > index ? sections[index].get('questions', []).size() : 0;
+    }
+
+    function assignmentQuestionCount(assignment) {
+      let sections = assignment.get('sections', []);
+      return assignment.get('schemaVersion', 0) in [5, '5']
+        ? sectionQuestionCount(sections, 0) + sectionQuestionCount(sections, 1)
+          + sectionQuestionCount(sections, 2) + sectionQuestionCount(sections, 3)
+          + sectionQuestionCount(sections, 4) + sectionQuestionCount(sections, 5)
+          + sectionQuestionCount(sections, 6) + sectionQuestionCount(sections, 7)
+        : assignment.get('questions', []).size();
+    }
+
+    function teacherQuestionCreateValid(questionId) {
+      let data = request.resource.data;
+      let roster = get(/databases/$(database)/documents/grades/$(data.studentId)).data;
+      return ownsStudent(data.studentId)
+        && data.keys().hasOnly([
+          'schemaVersion', 'studentId', 'classId', 'teacherEmail', 'assignmentId', 'assignmentTitle',
+          'questionIndex', 'questionLabel', 'text', 'status', 'createdAt', 'updatedAt', 'district'
+        ])
+        && districtKeyIsCallers(data)
+        && data.keys().hasAll([
+          'schemaVersion', 'studentId', 'teacherEmail', 'assignmentId', 'questionIndex', 'text', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.schemaVersion == 1
+        && data.assignmentId is string && data.assignmentId.size() > 0 && data.assignmentId.size() <= 200
+        // SI04: the question id below names one student and one assignment only
+        // if the assignment id has no "_" at either end and no "__" (askTeacher.js
+        // teacherQuestionId). Auto-ids have no "_" at all.
+        && !data.assignmentId.matches('_.*|.*_|.*__.*')
+        && exists(/databases/$(database)/documents/assignments/$(data.assignmentId))
+        && get(/databases/$(database)/documents/assignments/$(data.assignmentId)).data
+          .get('assignedClassIds', []).hasAny([roster.get('classId', '')])
+        // One of the assignment's own questions: a made-up position would let one
+        // student fill the teacher's waiting list (it shows 100) with questions
+        // about questions that do not exist.
+        && data.questionIndex is int && data.questionIndex >= 0
+        && data.questionIndex < assignmentQuestionCount(
+          get(/databases/$(database)/documents/assignments/$(data.assignmentId)).data)
+        && questionId == data.studentId + '__' + data.assignmentId + '__' + string(data.questionIndex)
+        && data.teacherEmail is string
+        && data.teacherEmail == roster.get('assignedTeacherEmail', null)
+        && data.get('classId', null) == roster.get('classId', null)
+        && (!data.keys().hasAny(['assignmentTitle']) || (data.assignmentTitle is string && data.assignmentTitle.size() <= 200))
+        && (!data.keys().hasAny(['questionLabel']) || (data.questionLabel is string && data.questionLabel.size() <= 120))
+        && teacherQuestionTextValid(data.text, 500)
+        && data.status == 'open'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function teacherQuestionTeacher() {
+      return ((teacher() && resource.data.teacherEmail == request.auth.token.email)
+        || teachesPresenceStudent(resource.data.studentId))
+        && recordInCallerDistrict();
+    }
+
+    function followUpAddressedToCurrentTeacher() {
+      let roster = get(/databases/$(database)/documents/grades/$(resource.data.studentId)).data;
+      let moved = request.resource.data.diff(resource.data).affectedKeys();
+      // Both move together, to both of the roster's values (as at creation).
+      return !moved.hasAny(['teacherEmail', 'classId'])
+        || (request.resource.data.teacherEmail == roster.get('assignedTeacherEmail', null)
+          && request.resource.data.get('classId', null) == roster.get('classId', null));
+    }
+
+    match /askTeacherQuestions/{questionId} {
+      allow read: if (rootAdmin()
+        || ownsStudent(resource.data.studentId)
+        || teacherQuestionTeacher()) && (recordInCallerDistrict());
+      allow create: if (teacherQuestionCreateValid(questionId)) && (recordInCallerDistrict());
+      allow update: if
+        // The student rewords a question nobody has answered yet.
+        ((ownsStudent(resource.data.studentId)
+          && resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt'])
+          && teacherQuestionTextValid(request.resource.data.text, 500)
+          && request.resource.data.updatedAt == request.time)
+        // The teacher answers it (or rewords their answer).
+        || (teacherQuestionTeacher()
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'answer', 'answeredBy', 'answeredAt', 'updatedAt'])
+          && request.resource.data.status == 'answered'
+          && teacherQuestionTextValid(request.resource.data.answer, 1000)
+          && request.resource.data.answeredBy == request.auth.token.email
+          && request.resource.data.answeredAt == request.time
+          && request.resource.data.updatedAt == request.time)
+        // The student asks one follow-up after the answer: the document opens
+        // again, the new words replace `text`, and the first exchange moves
+        // beside it, copied from the document itself. (The status line is
+        // implied by the copies below, which an unanswered document cannot
+        // match; it stays so the rule reads as it works.) If the class has
+        // changed teachers since the answer, the follow-up is addressed to the
+        // teacher on the student's roster row now, exactly as a new question
+        // is: `teacherEmail` and `classId` may change, only to those values.
+        || (ownsStudent(resource.data.studentId)
+          && resource.data.status == 'answered'
+          && !resource.data.keys().hasAny(['earlierText', 'earlierAnswer'])
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'text', 'earlierText', 'earlierAnswer', 'updatedAt', 'teacherEmail', 'classId'])
+          && followUpAddressedToCurrentTeacher()
+          && request.resource.data.status == 'open'
+          && teacherQuestionTextValid(request.resource.data.text, 500)
+          && request.resource.data.earlierText == resource.data.text
+          && request.resource.data.earlierAnswer == resource.data.answer
+          && request.resource.data.updatedAt == request.time)) && (recordInCallerDistrict());
+      allow delete: if false;
+    }
+
+    // One authoritative, teacher-owned pace/timer document per walkthrough.
+    // It contains no roster or answer data and is intentionally unreadable by
+    // students; projector output is an allow-listed client projection.
+    match /walkthroughSessions/{sessionId} {
+      // A first-ever walkthrough has no document yet. Allow an authenticated
+      // teacher to perform that single-document existence check without making
+      // any existing teacher-owned session readable to another teacher.
+      allow get: if (rootAdmin() || (teacher() && (
+        !exists(/databases/$(database)/documents/walkthroughSessions/$(sessionId))
+        || resource.data.ownerUid == request.auth.uid
+      ))) && (recordInCallerDistrict());
+      allow list: if (rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid)) && (recordInCallerDistrict());
+      allow create: if (rootAdmin() || (teacher()
+        && request.resource.data.sessionId == sessionId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.teacherEmail == request.auth.token.email
+        && !request.resource.data.keys().hasAny([
+          'students', 'studentNames', 'grades', 'responses', 'answers',
+          'evidence', 'mastery', 'attemptHistory'
+        ]))) && (recordInCallerDistrict());
+      allow update: if (rootAdmin() || (teacher()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.teacherEmail == resource.data.teacherEmail
+        && request.resource.data.classId == resource.data.classId
+        && request.resource.data.assignmentId == resource.data.assignmentId
+        && !request.resource.data.keys().hasAny([
+          'students', 'studentNames', 'grades', 'responses', 'answers',
+          'evidence', 'mastery', 'attemptHistory'
+        ]))) && (recordInCallerDistrict());
+      allow delete: if (rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid)) && (recordInCallerDistrict());
+    }
+
+    /*
+     * Student Spotlight is deliberately separate from presence and private
+     * workspace recovery. A request contains authorization/consent only; the
+     * answer-bearing frame cannot exist until that request is affirmatively
+     * accepted, and becomes unreadable as soon as it stops or expires.
+     */
+    function spotlightClassTeacher(classId) {
+      return teacher()
+        && get(/databases/$(database)/documents/classes/$(classId)).data.teacherOfRecord
+          == request.auth.token.email
+        && classInCallerDistrict(classId);
+    }
+
+    function spotlightStudentInClass(studentId, classId) {
+      return get(/databases/$(database)/documents/grades/$(studentId)).data.classId == classId;
+    }
+
+    function spotlightRequestTeacherCurrent(data) {
+      return get(/databases/$(database)/documents/classes/$(data.classId)).data.teacherOfRecord
+        == data.teacherEmail;
+    }
+
+    function activeSpotlightRequest(requestId) {
+      let spotlight = get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data;
+      return spotlight.status == 'accepted'
+        && spotlight.expiresAt > request.time
+        && spotlightRequestTeacherCurrent(spotlight)
+        && spotlightStudentInClass(spotlight.studentId, spotlight.classId);
+    }
+
+    match /liveSpotlightRequests/{requestId} {
+      allow create: if (rootAdmin() || (
+        spotlightClassTeacher(request.resource.data.classId)
+        && spotlightStudentInClass(request.resource.data.studentId, request.resource.data.classId)
+        && request.resource.data.requestId == requestId
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherEmail == request.auth.token.email
+        && request.resource.data.status == 'requested'
+        && request.resource.data.assignmentId is string
+        && request.resource.data.assignmentId.size() > 0
+        && request.resource.data.requestedAt == request.time
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(5, 'm')
+      )) && (recordInCallerDistrict());
+      allow read: if (rootAdmin()
+        || ownsStudent(resource.data.studentId)
+        || (spotlightClassTeacher(resource.data.classId)
+          && resource.data.teacherEmail == request.auth.token.email
+          && spotlightStudentInClass(resource.data.studentId, resource.data.classId))) && (recordInCallerDistrict());
+      allow update: if (rootAdmin()
+        || (ownsStudent(resource.data.studentId)
+          && resource.data.status == 'requested'
+          && resource.data.expiresAt > request.time
+          && spotlightRequestTeacherCurrent(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status in ['accepted', 'declined']
+          && request.resource.data.respondedAt == request.time)
+        || (ownsStudent(resource.data.studentId)
+          && resource.data.status == 'accepted'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'stoppedAt', 'stoppedBy'])
+          && request.resource.data.status == 'stopped'
+          && request.resource.data.stoppedAt == request.time
+          && request.resource.data.stoppedBy == 'student')
+        || (spotlightClassTeacher(resource.data.classId)
+          && resource.data.teacherEmail == request.auth.token.email
+          && spotlightStudentInClass(resource.data.studentId, resource.data.classId)
+          && resource.data.status in ['requested', 'accepted']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'stoppedAt', 'stoppedBy'])
+          && request.resource.data.status == 'stopped'
+          && request.resource.data.stoppedAt == request.time
+          && request.resource.data.stoppedBy == 'teacher')) && (recordInCallerDistrict());
+      allow delete: if false;
+    }
+
+    match /liveSpotlightFrames/{requestId} {
+      allow read: if (rootAdmin() || (
+        activeSpotlightRequest(requestId)
+        && spotlightClassTeacher(
+          get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.classId
+        )
+      )) && (recordInCallerDistrict());
+      allow create, update: if (ownsStudent(request.resource.data.studentId)
+        && request.resource.data.keys().hasOnly([
+          'schemaVersion', 'requestId', 'studentId', 'assignmentId',
+          'assignmentTitle', 'questionIndex', 'studentLabel', 'question',
+          'work', 'truncated', 'updatedAtMs', 'updatedAt', 'expiresAt', 'district'
+        ])
+        && districtKeyIsCallers(request.resource.data)
+        && request.resource.data.keys().hasAll([
+          'schemaVersion', 'requestId', 'studentId', 'assignmentId',
+          'assignmentTitle', 'questionIndex', 'studentLabel', 'question',
+          'work', 'updatedAtMs', 'updatedAt', 'expiresAt'
+        ])
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.requestId == requestId
+        && request.resource.data.studentId
+          == get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.studentId
+        && request.resource.data.assignmentId
+          == get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.assignmentId
+        && request.resource.data.expiresAt
+          == get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.expiresAt
+        && activeSpotlightRequest(requestId)
+        && request.resource.data.updatedAt == request.time) && (recordInCallerDistrict());
+      // Content is removed at either party's stop path. The request remains as
+      // a content-free session receipt, but an inactive request never grants a
+      // frame read or write.
+      allow delete: if (ownsStudent(resource.data.studentId)
+        || rootAdmin()
+        || spotlightClassTeacher(
+          get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.classId
+        ) && get(/databases/$(database)/documents/liveSpotlightRequests/$(requestId)).data.teacherEmail
+          == request.auth.token.email) && (recordInCallerDistrict());
+    }
+
+    // Live Challenge. All writes go through Cloud Functions so a student can
+    // never post their own score or inspect an answer-bearing round record.
+    // Each student gets one small invite pointer; that pointer is also the
+    // membership proof the room read rule checks.
+    match /liveChallengeInvites/{studentId} {
+      allow read: if (ownsStudent(studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    match /liveChallengeRooms/{roomId} {
+      allow read: if (rootAdmin()
+        || (teacher() && resource.data.teacherEmail == request.auth.token.email)
+        || (signedIn()
+          && request.auth.token.role == 'student'
+          && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+
+      // NOBODY IS PUBLICLY LAST — ALSO TO A STUDENT READING FIRESTORE
+      // DIRECTLY (functions/shared/liveChallengePrivacy.mjs). A classmate
+      // reads only what the projector would show the class: the standings
+      // snapshot and each round's class copy hold the public rule's top rows
+      // and nothing else. Every player's score, rank and round result lives
+      // where only that player (or the room's teacher) can read it.
+
+      // Anonymous per-player rows are separate documents so a whole class
+      // can answer at once without every response contending on one hot room
+      // document: game alias, score and progress counters, the last round's
+      // own facts. A score is a place once you can read everyone's, so a
+      // student reads their OWN row only — the one their invite names — and
+      // never lists the collection. The room's teacher reads every row (the
+      // console and its projector).
+      match /players/{playerKey} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
+          || (signedIn()
+            && request.auth.token.role == 'student'
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.playerKey == playerKey)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // The class's standings snapshot (standings/current), written by the
+      // server: the public rule's rows (alias, rank, score), how many play and
+      // where the last group starts. Read by exactly the audience of the room.
+      match /standings/{snapshotId} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
+          || (signedIn()
+            && request.auth.token.role == 'student'
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // A closed round's CLASS copy, written once when the round closes: the
+      // public rule's rows of the round's table and of the standings after it
+      // (alias, rank, points), and counts. Readable by exactly the audience of
+      // the standings above; it carries no student id.
+      match /rounds/{roundIndex} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
+          || (signedIn()
+            && request.auth.token.role == 'student'
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // A closed round's WHOLE anonymous table and standings, every player's
+      // place: the teacher's console and the projector it drives (a teacher
+      // session) read it, and nobody else.
+      match /hostRounds/{roundIndex} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // Each student's OWN place (liveChallengePlayerSummary.mjs): their place
+      // in each closed round and in the match after it, and their final place.
+      // Keyed by the student's id, so a student may get only their own; only
+      // the room's teacher (or a root admin) may list them. Server-written.
+      match /playerSummaries/{studentId} {
+        allow get: if (ownsStudent(studentId)
+          || rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow list: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // A closed round's worked solution (liveChallengeSolutionReveal.mjs):
+      // the prompt, its standard and the authored review — no student. Written
+      // by the server only after nobody can answer the round (and any Second
+      // Chance replay of it has closed); read by exactly the room's audience.
+      match /solutions/{roundIndex} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)
+          || (signedIn()
+            && request.auth.token.role == 'student'
+            && get(/databases/$(database)/documents/liveChallengeInvites/$(request.auth.token.studentId)).data.roomId == roomId)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+
+      // Per-device health is visible to the room owner only. Students may read
+      // standings, but never another student's network/device diagnostics.
+      match /diagnostics/{playerKey} {
+        allow read: if (rootAdmin()
+          || (teacher() && get(/databases/$(database)/documents/liveChallengeRooms/$(roomId)).data.teacherEmail == request.auth.token.email)) && (roomInCallerDistrict(roomId));
+        allow create, update, delete: if false;
+      }
+    }
+
+    // One tiny pointer lets a teacher recover the currently active room after
+    // a refresh without querying years of completed game history.
+    match /liveChallengeTeacherActive/{teacherEmail} {
+      allow read: if (rootAdmin() || (teacher() && request.auth.token.email == teacherEmail)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // What a finished game left behind: which standards the class missed, who
+    // never joined, and named per-student results. Students see aliases during
+    // the game precisely so they are not ranked against each other by name, so
+    // the report that does name them is readable only by the teacher who ran it.
+    // A report not written yet reads as nothing to a teacher, as a class's
+    // missing memory does: the room finishes first and the report is written a
+    // moment after it, so the console follows it from the moment the room
+    // finishes (liveChallengeService.js, watchChallengeReport).
+    match /liveChallengeReports/{roomId} {
+      allow read: if (rootAdmin()
+        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email))) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // What a class did the last time it played a rush game, and with which
+    // settings (functions/shared/liveChallengeClassMemory.mjs): the setup
+    // card's "last played … → try …", one document per class and game. Class
+    // totals only — no student is named. The teacher who ran that game reads
+    // it; a class with no memory yet reads as nothing rather than a refusal,
+    // so the setup asks without first knowing. Only the server writes it.
+    match /liveChallengeClassMemory/{memoryId} {
+      allow read: if (rootAdmin()
+        || (teacher() && (resource == null || resource.data.teacherEmail == request.auth.token.email))) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // A teacher's rehearsal of their own challenge. It holds the question ids
+    // for that dry run, so it is server-only for the same reason the private
+    // game state is: a document a browser can read is a document a browser can
+    // be made to read. The teacher sees the questions through the callable,
+    // which decides what to send.
+    match /liveChallengeDryRuns/{dryRunId} {
+      allow read, create, update, delete: if false;
+    }
+
+    // The durable final result of a finished match: named standings, the
+    // reward policy it was played under, and the bookkeeping of its
+    // finalization effects. Teachers see it through the report; nothing but
+    // the server reads or writes it.
+    match /liveChallengeMatchResults/{roomId} {
+      allow read, write: if false;
+    }
+
+    // Question IDs, roster membership, per-student scores before public
+    // anonymization, and all other private game state stay server-only.
+    match /liveChallengePrivate/{roomId} {
+      allow read, write: if false;
+    }
+    match /liveChallengePrivate/{roomId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Route history: why the adaptive path sent a student where it did. A
+    // student may read their own so the app can explain a decision back to
+    // them, but only the platform's teacher role writes it — a student who
+    // could forge routing history could talk themselves out of remediation.
+    // A teacher reads or changes only a student on their own roster
+    // (security review 2026-11-28, R3); the student's own app logs each route.
+    match /pathHistory/{studentId} {
+      allow read: if (rootAdmin() || teachesPresenceStudent(studentId) || ownsStudent(studentId)) && (recordInCallerDistrict());
+      allow create, update: if (rootAdmin() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId))) && (recordInCallerDistrict());
+      allow delete: if (rootAdmin() || teachesPresenceStudent(studentId)) && (recordInCallerDistrict());
+    }
+
+    // Shared instructional content is readable after sign-in. Only teachers
+    // can mutate assignments, schedules, and the secure path question bank.
+    //
+    // `studentOverrides` is the one field a client update may never touch,
+    // whatever else it changes. It carries per-student attendance-extension
+    // final cutoffs (src/platform/attendance/extensionReconciliation.js) and
+    // the existing excused/reopened flags, and — like the Class Points
+    // ledger below — is written only by the `applyStudentAttendanceExtension`
+    // Cloud Function, which runs with Admin SDK credentials and independently
+    // re-verifies the caller is this student's own class's teacher of record
+    // AND that the proposed cutoff never shortens one already on file
+    // (functions/shared/attendanceExtensionAuthorization.mjs). A blanket
+    // `teacher()` rule has no roster/class scoping at all, so allowing this
+    // field through it would let any teacher move any other class's
+    // student's deadline.
+    //
+    // READING. Any signed-in user may open one assignment by id. LISTING is
+    // narrower for a student once the transition switch is on: a student's
+    // list must be their own class's assignments (assignedClassIds contains
+    // the class on their roster row), so a device no longer downloads every
+    // class's assignments and every other class's per-student entries.
+    // Old student tabs list the whole collection, and a rule that refused
+    // them would cut off their live assignment updates mid-day, so the
+    // narrowing waits on `platformFlags/assignmentReadScope.studentListScoped`
+    // — set by a root administrator (`setAssignmentReadScope`) once this
+    // release's client has been live for a school day (PR #407 deep dive §8,
+    // "pair a rule that removes access with a client release one release
+    // earlier"; functions/shared/assignmentPrivacy.mjs).
+    function studentAssignmentListScoped() {
+      let flag = /databases/$(database)/documents/platformFlags/assignmentReadScope;
+      return exists(flag) && get(flag).data.get('studentListScoped', false) == true;
+    }
+
+    function studentListsOwnClassAssignments() {
+      return signedIn()
+        && request.auth.token.get('role', '') == 'student'
+        && resource.data.assignedClassIds.hasAny([
+          rosterRow(request.auth.token.get('studentId', '')).get('classId', '')
+        ]);
+    }
+
+    /*
+     * ONCE THE SHARED COPY IS RETIRED, NO CLIENT PUTS PER-STUDENT DATA BACK.
+     *
+     * A student's controls (deadline, excusal, reopen, DOL attempts) live in
+     * `studentAssignmentOverrides` (below; functions/shared/
+     * studentAssignmentOverrides.mjs). Until `platformFlags/
+     * assignmentOverrideStorage.sharedRetired` is set, the server mirrors them
+     * onto the shared assignment for the previous release's clients, and a
+     * teacher tab from that release may still write a per-student DOL grant
+     * the old way (the absorber trigger moves it into private storage).
+     * Once it is set — after the new client has been live for a school day —
+     * a client write may not add or change any per-student field: a stale
+     * tab rewriting the whole `dol` map from an old snapshot would otherwise
+     * publish every classmate's grant again. `studentOverrides` itself was
+     * already server-only and still is.
+     */
+    function sharedStudentControlsRetired() {
+      let flag = /databases/$(database)/documents/platformFlags/assignmentOverrideStorage;
+      return exists(flag) && get(flag).data.get('sharedRetired', false) == true;
+    }
+
+    // Same-typed empty defaults: comparing a list or map with null is an
+    // evaluation error in the rules language, not `false`. An empty list or
+    // map carries no student's data, so it counts as absent.
+    function perStudentSharedFieldsUnchanged() {
+      return request.resource.data.get('excusedStudentIds', []) == resource.data.get('excusedStudentIds', [])
+        && request.resource.data.get('reopenedStudentIds', []) == resource.data.get('reopenedStudentIds', [])
+        && request.resource.data.get('dol', {}).get('attemptGrantsByStudentId', {})
+          == resource.data.get('dol', {}).get('attemptGrantsByStudentId', {});
+    }
+
+    function perStudentSharedFieldsAbsent() {
+      return request.resource.data.get('excusedStudentIds', []).size() == 0
+        && request.resource.data.get('reopenedStudentIds', []).size() == 0
+        && request.resource.data.get('dol', {}).get('attemptGrantsByStudentId', {}).size() == 0;
+    }
+
+    /*
+     * THE ASSESSMENT CONTRACT AND THE LIFECYCLE CHANGE THROUGH THE SERVER ONLY.
+     *
+     * `assessmentPolicy` decides who owes corrections and the highest grade a
+     * retest can record; `testBlueprint` / `secureTestReference` decide what the
+     * secure Test asks; `archived` / `unpublished` close an assessment to every
+     * student. All of them are set when an assignment is CREATED, and after
+     * that change only through `updateTestCyclePolicy` and
+     * `manageAssignmentLifecycle` — which check the caller is the teacher of
+     * record, refuse a policy change that would contradict results already
+     * released, and keep an audit row. A blanket `teacher()` update could
+     * otherwise let any teacher raise another class's retest cap, swap its
+     * blueprint, or archive its Test mid-period. A client save that DROPS one
+     * of these fields is refused too: dropping `assessmentPolicy` is exactly
+     * how a Test Cycle silently became an ordinary lesson.
+     *
+     * DELETING an assignment can erase student evidence, so it goes through
+     * `manageAssignmentLifecycle` as well, which refuses once any student has
+     * worked on it and offers Archive. Only the root administrator keeps a
+     * direct client delete, for repair.
+     */
+    function serverOwnedAssignmentFields() {
+      return [
+        'assessmentPolicy', 'testBlueprint', 'secureTestReference', 'assessmentPolicyHistory',
+        'archived', 'archivedAt', 'archivedBy',
+        'unpublished', 'unpublishedAt', 'unpublishedBy',
+        'lifecycleHistory',
+        // When the secure Test is open (its class-time windows and the home
+        // window's close) and the audit of who was added to it. Changed only
+        // by updateTestCycleAvailability / updateTestCycleAudience, which
+        // check the teacher of record and read the bell schedule: a window a
+        // browser could write is a Test any teacher account could open early.
+        'testAvailability', 'testAvailabilityHistory', 'audienceHistory',
+        // Recovery V2 (functions/shared/recoveryContent.mjs): the certified
+        // families that generate a static question's Recovery, which the
+        // server grades against. Written at creation (Pre-Flight's bindings
+        // ride the create) and afterwards only by
+        // commitRecoveryContentUpgrade, which re-certifies against the live
+        // questions and keeps an audit row — never by a browser save, which
+        // could otherwise drop or swap the content a student's Recovery pins
+        // were dealt from.
+        'recoveryContent',
+      ];
+    }
+
+    /*
+     * WHO MAY OPEN ONE ASSIGNMENT BY ID (D10 Phase 0, P0-3;
+     * docs/handoffs/ANSWER_KEY_SERVER_SIDE_DESIGN.md §3, owner decision O3).
+     *
+     * An assignment carries its answer keys and worked solutions, and any
+     * signed-in account could open any of them by id: a student of another
+     * class, or any account at all. Once the switch below is on, a get is
+     * allowed only to
+     *   - a teacher (the root administrator is one);
+     *   - a student whose roster class is in the assignment's
+     *     `assignedClassIds` (their class's lesson; the class query reads the
+     *     same set);
+     *   - a student with that assignment in their own `gradesByAssignment`
+     *     (O3: past work, Review My Work, work from before a class move) or
+     *     `testCycleGrades` (a Test they were added to on their own, before
+     *     they have answered anything). Both maps, and the row's `classId`,
+     *     are server-owned: a student cannot add an id to either map, change
+     *     their class, or create their own row with a class in it (the
+     *     `grades` rules; studentCreateFields carries no placement), so a
+     *     student cannot grant themselves an assignment.
+     * A missing document stays "not found" rather than "refused" for every
+     * signed-in user: an id reveals nothing, and a client that revalidates a
+     * deleted assignment must still see it is gone.
+     *
+     * This REMOVES access, so it waits on
+     * `platformFlags/assignmentReadScope.studentGetScoped`, set only by the
+     * root administrator (`setAssignmentReadScope`, which refuses it while the
+     * class-scoped list is still off — a narrowed get is no protection while
+     * the whole collection can be listed). Off or absent, the get rule is
+     * exactly what it was: any signed-in user.
+     *
+     * Rules' own get()s (the Batch 8 question rule above) are not reads by the
+     * user and are unaffected.
+     */
+    function studentAssignmentGetScoped() {
+      let flag = /databases/$(database)/documents/platformFlags/assignmentReadScope;
+      return exists(flag) && get(flag).data.get('studentGetScoped', false) == true;
+    }
+
+    function studentMayOpenAssignment(assignmentId) {
+      let studentId = request.auth.token.get('studentId', '');
+      return request.auth.token.get('role', '') == 'student'
+        && studentId is string
+        && studentId != ''
+        && exists(/databases/$(database)/documents/grades/$(studentId))
+        && studentRosterGrantsAssignment(rosterRow(studentId), assignmentId);
+    }
+
+    function studentRosterGrantsAssignment(row, assignmentId) {
+      return (row.get('classId', '') is string
+          && row.get('classId', '') != ''
+          && resource.data.get('assignedClassIds', []).hasAny([row.get('classId', '')]))
+        || assignmentId in row.get('gradesByAssignment', {})
+        || assignmentId in row.get('testCycleGrades', {});
+    }
+
+    match /assignments/{assignmentId} {
+      allow get: if (signedIn() && (
+        !studentAssignmentGetScoped()
+        || resource == null
+        || teacher()
+        || rootAdmin()
+        || studentMayOpenAssignment(assignmentId))) && (recordInCallerDistrict());
+      allow list: if (teacher()
+        || studentListsOwnClassAssignments()
+        || (signedIn() && !studentAssignmentListScoped())) && (recordInCallerDistrict());
+      allow create: if (teacher()
+        && !request.resource.data.keys().hasAny(['studentOverrides'])
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent())) && (recordInCallerDistrict());
+      allow delete: if (rootAdmin()) && (recordInCallerDistrict());
+      allow update: if (teacher()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
+        && (rootAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && (recordInCallerDistrict());
+    }
+
+    /*
+     * ONE STUDENT'S CONTROLS ON ONE ASSIGNMENT (functions/shared/
+     * studentAssignmentOverrides.mjs): their individual final cutoff, the
+     * extension stub attendance reconciliation compares, excused/reopened, and
+     * their DOL attempt grant. Keyed `{len}:{studentId}:{assignmentId}`.
+     *
+     * The student reads their own (the query the client makes is
+     * `where('studentId', '==', <their id>)`), their teacher reads through the
+     * record's own `authorizedTeacherEmails` (one bounded query for a whole
+     * roster, never a get() per student — authorizationContext.mjs), and the
+     * root administrator reads all. A classmate can neither read one nor list
+     * them: every list must prove one of those three from its constraints.
+     *
+     * Nobody writes one from a browser — not the student, not a teacher, not
+     * the root administrator. They change only through callables that check
+     * the caller is the class's teacher of record (Admin SDK), so a student
+     * cannot give themselves a later deadline, a reopen or an attempt, and a
+     * teacher cannot touch another class's student.
+     */
+    match /studentAssignmentOverrides/{overrideId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Verbatim copies of per-student data removed from a shared assignment
+    // (several students per document), and the resumable migration state.
+    // Root administrator only; written only by the Admin SDK.
+    match /assignmentOverrideArchives/{archiveId} {
+      allow read: if (rootAdmin()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    match /platformMigrations/{migrationId} {
+      allow read: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+
+    /*
+     * AN ASSIGNMENT'S ANSWER KEY, KEPT APART FROM THE ASSIGNMENT (D10 Phase 1,
+     * P1-3; docs/handoffs/ANSWER_KEY_SERVER_SIDE_DESIGN.md §3; SI02).
+     *
+     * The answer keys, accepted answers, correct choices and worked solutions
+     * of `assignments/{assignmentId}`, split out by
+     * functions/shared/assignmentKeySplit.mjs and written only by the Admin SDK
+     * (the shadowAssignmentKeys trigger, functions/entry.js). A student never
+     * reads one, by id or by list, whatever class or work they have: keeping
+     * keys off students' devices is what the store is for. A teacher and the
+     * root administrator read them (the design's O5 recommendation: any
+     * teacher, the same accounts that may edit an assignment today). No
+     * browser writes one, the root administrator's included.
+     *
+     * In Phase 1 the assignment itself still carries every key, so this rule
+     * changes nothing anyone can read today. It is deployed before the trigger
+     * so the store is closed before anything is written to it.
+     */
+    match /assignmentKeys/{assignmentId} {
+      allow read: if (teacher() || rootAdmin()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    /*
+     * A RESPONSE CHECKPOINT IS A DRAFT A STUDENT WRITES AND A FUNCTION READS.
+     *
+     * That combination is what makes these rules load-bearing: an Admin SDK
+     * function later acts on this document, so the shape a student can write
+     * must not be sufficient to forge a grade. The finalizer re-validates all
+     * of it — these rules exist to reject the obviously malformed early, and
+     * to pin the identity a later write must keep.
+     *
+     * The acknowledgement time is request.time, so an offline browser cannot
+     * backdate work across a cutoff no matter what its own clock says. Secure
+     * and Test Cycle responses are rejected outright and stay in their
+     * dedicated server-owned state machines.
+     */
+    function checkpointCarriesNoGrade(data) {
+      return !data.keys().hasAny([
+        'isCorrect', 'score', 'grade', 'record', 'submissionEnvelope',
+        'evidenceEvent', 'evidence', 'mastery', 'masteryResult',
+        'partialCredit', 'partialCreditPercent', 'partGrades',
+        'totalAttempts', 'attemptCount', 'answerKey', 'acceptedAnswers',
+        'solution', 'seed',
+      ]);
+    }
+
+    function checkpointIdentityUnchanged(incoming, existing, checkpointId) {
+      return incoming.studentId == existing.studentId
+        && incoming.assignmentId == existing.assignmentId
+        && incoming.questionIndex == existing.questionIndex
+        && incoming.questionId == existing.questionId
+        && incoming.variantIndex == existing.variantIndex
+        && incoming.generationKey == existing.generationKey
+        && incoming.activityRole == existing.activityRole
+        && incoming.documentId == checkpointId;
+    }
+
+    match /studentResponseCheckpoints/{checkpointId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow create: if (ownsStudent(request.resource.data.studentId)
+        && studentRowExists(request.resource.data.studentId)
+        && request.resource.data.documentId == checkpointId
+        && request.resource.data.secure == false
+        && request.resource.data.schemaVersion == 2
+        && request.resource.data.serverAcknowledgedAt == request.time
+        && request.resource.data.status == 'active'
+        // A null query time is a checkpoint that is simply never due. It is
+        // allowed so an edge case (a deadline a teacher has not set yet) keeps
+        // recoverable work instead of failing the student's write.
+        && (request.resource.data.candidateFinalizeAt is timestamp || request.resource.data.candidateFinalizeAt == null)
+        && request.resource.data.isComplete is bool
+        && request.resource.data.revision is number
+        && request.resource.data.previousTotalAttempts is number
+        && checkpointCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
+      // A new revision keeps the identity and moves forward. A student may
+      // also retire their own checkpoint when they submit explicitly, which
+      // takes it out of the scheduler's active query.
+      allow update: if (ownsStudent(resource.data.studentId)
+        && studentRowExists(resource.data.studentId)
+        && checkpointIdentityUnchanged(request.resource.data, resource.data, checkpointId)
+        && request.resource.data.secure == false
+        && request.resource.data.revision >= resource.data.revision
+        && checkpointCarriesNoGrade(request.resource.data)
+        && (
+          (request.resource.data.status == 'active'
+            && request.resource.data.serverAcknowledgedAt == request.time
+            && (request.resource.data.candidateFinalizeAt is timestamp || request.resource.data.candidateFinalizeAt == null))
+          || (request.resource.data.status == 'explicitly-submitted'
+            && request.resource.data.candidateFinalizeAt == null)
+        )) && (recordInCallerDistrict());
+      // History is never deleted by the student it belongs to.
+      allow delete: if false;
+    }
+
+    /*
+     * UNFINISHED WORK, SO A CHROMEBOOK RESTART DOES NOT COST IT.
+     *
+     * This is a workspace, not a result: no attempt, no grade, no evidence, no
+     * mastery, and nothing Google Classroom ever hears about — which is also
+     * why it is deliberately NOT stored on the grades document, whose writes
+     * wake Classroom passback.
+     *
+     * Owner-only in both directions. A student may not read another student's
+     * unfinished work, which would otherwise be a way to read their answers.
+     */
+    /*
+     * Deliberately NO monotonic revision check.
+     *
+     * A per-device revision is not a global ordering — device A's revision 15
+     * and device B's revision 2 say nothing about which is newer — so a rule
+     * built on one would lock a fresh Chromebook out of saving entirely.
+     * Ordering is handled where it can be done correctly: the client merges
+     * per draft key inside a transaction, newest `savedAt` winning, so two
+     * devices editing different questions never conflict at all.
+     */
+    function workspaceDraftCarriesNoGrade(data) {
+      return !data.keys().hasAny([
+        'isCorrect', 'score', 'grade', 'record', 'gradesByAssignment',
+        'classworkGradesByAssignment', 'dolGradesByAssignment',
+        'evidenceEvent', 'evidence', 'mastery', 'partGrades', 'partialCredit',
+        'totalAttempts', 'attemptCount', 'answerKey', 'acceptedAnswers',
+        'solution', 'seed', 'classroomSyncStatusByAssignment',
+      ]);
+    }
+
+    match /studentWorkspaceDrafts/{draftId} {
+      // The client saves inside a transaction that READS the draft first, so a
+      // student must be able to read their own draft before it exists. With no
+      // document there is no resource.data to check; the id itself
+      // ({studentId}__{assignmentId}) is what names the owner.
+      allow read: if (rootAdmin()
+        || (resource == null
+          ? ownsStudent(draftId.split('__')[0])
+          : ownsStudent(resource.data.studentId))) && (recordInCallerDistrict());
+      allow create: if (ownsStudent(request.resource.data.studentId)
+        && studentRowExists(request.resource.data.studentId)
+        && request.resource.data.documentId == draftId
+        // The id names its owner (see read): nobody creates a draft under
+        // another student's id, which would lock that student out of it.
+        && draftId.split('__')[0] == request.resource.data.studentId
+        && request.resource.data.secure == false
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.updatedAt == request.time
+        && workspaceDraftCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
+      allow update: if (ownsStudent(resource.data.studentId)
+        && studentRowExists(resource.data.studentId)
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.assignmentId == resource.data.assignmentId
+        && request.resource.data.documentId == draftId
+        && request.resource.data.secure == false
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.updatedAt == request.time
+        && workspaceDraftCarriesNoGrade(request.resource.data)) && (recordInCallerDistrict());
+      allow delete: if false;
+    }
+
+    /*
+     * THE RECEIPT FOR ONE CANONICAL SUBMISSION.
+     *
+     * Written ONLY by the server ingestion callable, through the Admin SDK,
+     * which bypasses these rules. It is the durable answer a student's device
+     * retires its queue row against, so the student may read their own — and
+     * nobody may write one, because a forged receipt would tell a Chromebook to
+     * throw away work that never reached the gradebook.
+     *
+     * It carries no response and no grade: an action id, a disposition, a
+     * reason and the attempt count the server itself wrote.
+     */
+    match /studentSubmissionReceipts/{receiptId} {
+      // No authorizedTeacher() clause: a receipt carries no
+      // `authorizedTeacherEmails` list, so that helper would deny rather than
+      // grant. Teachers reach receipts only through the audited recovery report
+      // callable, which runs on the Admin SDK and scopes them to their class.
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    /*
+     * WHAT ONE CHROMEBOOK IS STILL HOLDING.
+     *
+     * An IndexedDB queue is invisible to every server query, so the device
+     * reports its own depth after it reconnects. Written only through the
+     * audited student callable (Admin SDK), never directly: a client-writable
+     * document here would let one student fabricate another's incident record.
+     *
+     * Counts and blocked-reason labels only. No responses, no records, nothing
+     * that could become a grade.
+     */
+    match /studentDevicePersistenceReports/{reportId} {
+      // Same reason as receipts above: the teacher's path is the recovery
+      // report callable, not a direct read.
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    /*
+     * A PERSISTENCE INCIDENT A TEACHER OF RECORD HAS CLOSED.
+     *
+     * This record is what lets a final Classroom passback resume after a
+     * session/canonical discrepancy has been proven unrecoverable, so a client
+     * that could write one could release its own final grade. NOBODY writes
+     * here from a client — not a student, not a teacher, not the root
+     * administrator. The only writer is `resolveStudentPersistenceHold`, which
+     * runs on the Admin SDK and bypasses these rules after checking that the
+     * caller is the teacher of record for the class the student is actually in.
+     *
+     * This is also why the flag does not live on `grades/{studentId}`: the
+     * teacher of record's client may write parts of that document, a student
+     * may write its engagement field, and no field a client can reach may
+     * ever release a final grade.
+     *
+     * Reads are for the audited teacher recovery report, which likewise runs
+     * on the Admin SDK; a student may read their own so a device can explain
+     * its own state without a second store.
+     */
+    match /studentPersistenceResolutions/{resolutionId} {
+      allow read: if (rootAdmin() || ownsStudent(resource.data.studentId)) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Broken or unfinished authoring drafts never enter the shared assignments
+    // collection. They are visible only to the teacher who owns the draft (or
+    // the root administrator). Ownership is immutable from the client so one
+    // teacher cannot transfer a draft to another teacher by editing its UID.
+    match /assignmentAuthoringDrafts/{draftId} {
+      allow create: if (rootAdmin() || (
+        teacher()
+        && request.resource.data.authoringReview.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+      allow read, delete: if (rootAdmin() || (
+        teacher()
+        && resource.data.authoringReview.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+      allow update: if (rootAdmin() || (
+        teacher()
+        && resource.data.authoringReview.ownerUid == request.auth.uid
+        && request.resource.data.authoringReview.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+    }
+
+    // Private teacher review notes for normal Library assignments. Assignments
+    // themselves are student-readable, so flags/repair notes must never be
+    // stored on /assignments. The owner and assignment identity are immutable
+    // so a browser cannot transfer a private review document to another user or
+    // point it at a different assignment after creation.
+    match /assignmentQuestionReviews/{reviewId} {
+      allow create: if (rootAdmin() || (
+        teacher()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.assignmentId is string
+      )) && (recordInCallerDistrict());
+      allow read: if (rootAdmin() || (
+        teacher()
+        && resource.data.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+      allow update: if (rootAdmin() || (
+        teacher()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.assignmentId == resource.data.assignmentId
+      )) && (recordInCallerDistrict());
+      allow delete: if (rootAdmin() || (
+        teacher()
+        && resource.data.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+    }
+
+    // Teacher review screenshots. Stored apart from both the assignment (which
+    // students can read) and the review context (which is capped at 1 MiB and
+    // read constantly), so the image never reaches a student and never bloats a
+    // note. Ownership is pinned on create and immutable on update, exactly as
+    // for the written notes these belong to.
+    match /assignmentReviewScreenshots/{screenshotId} {
+      allow create: if (rootAdmin() || (
+        teacher()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.assignmentId is string
+      )) && (recordInCallerDistrict());
+      allow read, delete: if (rootAdmin() || (
+        teacher()
+        && resource.data.ownerUid == request.auth.uid
+      )) && (recordInCallerDistrict());
+      allow update: if (rootAdmin() || (
+        teacher()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.assignmentId == resource.data.assignmentId
+      )) && (recordInCallerDistrict());
+    }
+
+    // The shared documents the teacher screens manage. Any other document
+    // here, above all a platform switch the server trusts
+    // (settings/serverGrading: how grade records are stored, whether step
+    // work is required), is the root administrator's alone (security review
+    // 2026-11-28, R1).
+    function teacherManagedSettingsDoc(docId) {
+      return docId in [
+        'classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders',
+        'classPacing', 'weeklyPathGoals', 'skillOverrides'
+      ];
+    }
+
+    match /settings/{docId} {
+      allow read: if signedIn();
+      allow create, update, delete: if rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId));
+    }
+
+    /*
+     * A teacher's own preferences (src/platform/classroom/teacherTopicStyle.js,
+     * TT07): so far the style Classroom topics are named in, which used to be
+     * remembered per browser. One document per teacher, named by their sign-in
+     * id, that only that teacher can read or write, so the choice follows them
+     * from device to device. It holds nothing about a student. It is not under
+     * `settings`, which every signed-in user reads and any teacher writes.
+     * Nothing deletes one from a browser.
+     */
+    match /teacherPreferences/{teacherUid} {
+      allow get: if (teacher() && request.auth.uid == teacherUid) && (recordInCallerDistrict());
+      allow list: if false;
+      allow create, update: if (teacher() && request.auth.uid == teacherUid
+        && request.resource.data.keys().hasOnly(['classroomTopicStyle', 'updatedAt', 'district'])
+        && districtKeyIsCallers(request.resource.data)
+        && request.resource.data.classroomTopicStyle in ['module', 'week', 'weekModule']
+        && request.resource.data.updatedAt == request.time) && (recordInCallerDistrict());
+      allow delete: if false;
+    }
+
+    // Platform transition switches (shared/assignmentPrivacy.mjs). Every
+    // signed-in client may read them — the rules above read them too — and
+    // only audited root-admin callables (Admin SDK) change them.
+    match /platformFlags/{flagId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    /*
+     * CRASH COUNTS (functions/lib/platformHealth.js, shared/crashReport.mjs).
+     * Written only by the reportClientCrashes callable (Admin SDK), and only
+     * while the owner has reporting on (platformFlags/crashReporting).
+     *
+     * platformHealthDaily: one document per day of counts in closed-shape
+     * buckets. It names no student, but it is the platform's fault record,
+     * not a classroom's: only the root administrator reads it. No teacher, no
+     * student, and nobody writes it from a browser.
+     *
+     * platformHealthReporters: the per-account daily rate limit behind those
+     * counts. Its document names are a hash of an account and a day, so no
+     * client reads it at all, the root administrator included.
+     */
+    match /platformHealthDaily/{day} {
+      allow read: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+    match /platformHealthReporters/{reporterId} { allow read, write: if false; }
+
+    // Classes are the authoritative record of who teaches what course to whom,
+    // so every screen may read them but only the audited admin callables may
+    // write them. A teacher who could edit this collection could hand
+    // themselves another teacher's roster.
+    match /classes/{classId} {
+      allow read: if (signedIn()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+
+      // Public Class Points announcements, nested under the class rather
+      // than filtered by a `classId` field, so a student's own roster
+      // membership is checked ONCE for the whole list instead of once per
+      // matched document — the same cost shape `liveChallengeRooms/players`
+      // already relies on below. They carry only a safe "First L." label,
+      // never a studentId, so a classmate can never resolve one back to a
+      // full identity or a private balance. Server-only: a client that could
+      // write one could manufacture a fake announcement or leak another
+      // class's activity into this one.
+      match /classPointAnnouncements/{announcementId} {
+        allow read: if (rootAdmin()
+          || (teacher()
+            && get(/databases/$(database)/documents/classes/$(classId)).data.teacherOfRecord == request.auth.token.email)
+          || (signedIn()
+            && request.auth.token.role == 'student'
+            && get(/databases/$(database)/documents/grades/$(request.auth.token.studentId)).data.classId == classId)) && (classInCallerDistrict(classId));
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /pathQuestionBank/{questionId} {
+      allow read, create, update, delete: if teacher();
+    }
+
+    // Which standards My Math Path can actually issue a question for. Read by
+    // the student wheel so it never offers a dead end, and by the teacher
+    // coverage audit. Written only by the server, which computes it with the
+    // same issuability check the runtime uses — a client that could write this
+    // could make an uncovered standard look launchable.
+    match /pathCoverage/{courseId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // Path Release V2 control plane.
+    //
+    // WHICH certified course release production is serving, and whether it is
+    // active or mid-update. Readable by any signed-in client so a runtime or
+    // status surface can tell "updating" from "active"; it holds a release id,
+    // hashes and counts, never question or answer content. Only the path-admin
+    // callables may write it, through the Admin SDK — a client that could write
+    // this could tell every student the bank had been replaced.
+    match /pathReleaseState/{releaseDocId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    // The active release's id -> content-hash index, sharded. Question IDs are
+    // administrative metadata rather than content, so this stays root-admin
+    // read-only and is never client-writable.
+    match /pathReleaseState/{releaseDocId}/documentIndex/{shardId} {
+      allow read: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // One resumable release job per release, with the actor, the phase, the
+    // change plan and any structured failure. Administrative diagnostics: root
+    // admin reads them, nothing client-side writes them.
+    match /pathReleaseJobs/{jobId} {
+      allow read: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /pathReleaseJobs/{jobId}/chunks/{chunkId} {
+      allow read: if rootAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Phase 6A private modeling criteria are never student-readable. Teachers
+    // author them; grading reads them through the Admin SDK callable.
+    match /modelingLabDefinitions/{labId} {
+      allow read, create, update, delete: if (teacher()) && (recordInCallerDistrict());
+    }
+
+    // Phase 6C exam item answer keys are teacher-authored. Runtime sessions,
+    // responses, integrity logs, and submission markers are callable-only so
+    // a student cannot bypass the server state machine with a direct write.
+    match /examQuestionBank/{questionId} {
+      allow read, create, update, delete: if (teacher()) && (recordInCallerDistrict());
+    }
+
+    // Students can read their derived Phase 5 state but cannot forge it, and a
+    // teacher reads it only for a student they are authorized for.
+    //
+    // Nobody writes it from a client — not the student, not a teacher, not
+    // the root administrator. It is derived state: the evidence trigger
+    // (updateMyMathPathMasteryFromEvidence) writes it from server-only
+    // evidenceEvents, and the roster/backfill/reset paths maintain it, all on
+    // the Admin SDK. It pays growth rewards (5 Class Points per newly Mastered
+    // skill, functions/shared/growthRewardRules.mjs), and authorizedTeacherEmails
+    // keeps FORMER teachers, so a teacher write here let anyone who ever had
+    // the student mint points and badges by writing made-up Mastered skills.
+    // No client wrote it (the browser only reads it, masteryStateService.js).
+    match /studentMasteryProfiles/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow write: if false;
+    }
+
+    // Weekly growth snapshots of the profile above, written only by the mastery
+    // trigger in the same transaction (functions/shared/masteryHistory.mjs).
+    // Read exactly as the profile is read; no browser writes it, root included.
+    match /studentMasteryHistory/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow create, update, delete: if false;
+    }
+
+    // Written only by the server (mathPathFunctions.js), as the mastery
+    // profile is: a browser that could write it would choose when a
+    // retention probe is due, or widen its own access list (security review
+    // 2026-11-28, R2).
+    match /studentRetentionSchedules/{studentId} {
+      allow read: if (rootAdmin() || ownsStudent(studentId) || authorizedTeacher()) && (recordInCallerDistrict());
+      allow write: if false;
+    }
+
+    /*
+     * Frontline TEAMS sync (#612/#613): which TEAMS sections a class is linked
+     * to, what Grade Transfer published to send, and what MathMaster wrote to
+     * TEAMS. Only the backend reads or writes them (functions/gradingFunctions.js,
+     * the teamsSync* callables), after its own teacher-of-record check.
+     */
+    match /teamsSyncClasses/{classId} { allow read, write: if false; }
+    match /teamsSyncTargets/{targetId} { allow read, write: if false; }
+    match /teamsSyncLedger/{entryId} { allow read, write: if false; }
+
+    /*
+     * Discipline tracker: a teacher's violation taps, their settings, and the
+     * last check of the district form. Only the backend reads or writes them
+     * (functions/disciplineFunctions.js), after its own teacher-of-record
+     * check. Students never see them.
+     */
+    match /disciplineIncidents/{incidentId} { allow read, write: if false; }
+    match /disciplineSettings/{teacherEmail} { allow read, write: if false; }
+    match /disciplineStatus/{statusId} { allow read, write: if false; }
+    // Messages to families, queued for the MathMaster extension to send
+    // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
+    match /familyMessages/{messageId} { allow read, write: if false; }
+    // "Message a family": the name a teacher signs with and their tutoring
+    // times (lib/familyOutreach.js). Only the backend reads or writes them.
+    match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
+    // Emails to families through the teacher's TEAMS (Parent Contact →
+    // Failure notices), queued for the MathMaster TEAMS Sync extension, and
+    // the teacher's saved default text (lib/teamsNoticeOutbox.js).
+    match /teamsNoticeJobs/{jobId} { allow read, write: if false; }
+    match /teamsNoticeSettings/{teacherEmail} { allow read, write: if false; }
+
+    /*
+     * Immutable SIS transfer evidence. A teacher can create a snapshot only
+     * for a class they own and can subsequently add only upload-confirmation
+     * fields. Downloading never writes those fields. Students have no access.
+     */
+    match /gradeTransferSnapshots/{transferId} {
+      allow read: if (rootAdmin() || (teacher()
+        && resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email)) && (recordInCallerDistrict());
+      allow create: if (teacher()
+        && request.resource.data.transferId == transferId
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherOfRecord == request.auth.token.email
+        && request.resource.data.keys().hasAll(['classId', 'assignmentId', 'assignmentTitle', 'exportKind', 'createdAt', 'rows', 'withheld', 'fileName', 'packageId'])
+        && !request.resource.data.keys().hasAny(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])) && (recordInCallerDistrict());
+      allow update: if (teacher()
+        && resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(database)/documents/classes/$(resource.data.classId)).data.teacherOfRecord == request.auth.token.email
+        // Confirmation is a one-way transition. Without these guards the
+        // exporter could replace the audit timestamp or actor after upload.
+        && !resource.data.keys().hasAny(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])
+        && request.resource.data.keys().hasAll(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uploadConfirmedAt', 'uploadConfirmedByUid', 'uploadConfirmedByEmail'])
+        && request.resource.data.uploadConfirmedAt == request.time
+        && request.resource.data.uploadConfirmedByUid == request.auth.uid
+        && request.resource.data.uploadConfirmedByEmail == request.auth.token.email) && (recordInCallerDistrict());
+      allow delete: if false;
+    }
+
+    // Authentication internals, Classroom integration, My Math Path sessions,
+    // idempotency records, and mastery-application markers are server-only.
+    match /teacherIntegrations/{docId} { allow read, write: if false; }
+    match /oauthStates/{stateId} { allow read, write: if false; }
+    match /classroomLinks/{publicationId} { allow read, write: if false; }
+    match /classroomRosterLinks/{rosterLinkId} { allow read, write: if false; }
+    match /classroomGradeSyncs/{syncId} { allow read, write: if false; }
+    // What a teacher's "Reconcile section grades" run did, column counts per
+    // student. Written by the grade trigger; teachers read it through the
+    // grade passback monitor's callable (functions/lib/classroomReconcileRuns.js).
+    match /classroomReconcileRuns/{runDocId} { allow read, write: if false; }
+    match /studentCredentials/{docId} { allow read, write: if false; }
+    match /studentAliases/{docId} { allow read, write: if false; }
+    match /studentDirectory/{docId} { allow read, write: if false; }
+    match /teacherDirectory/{docId} { allow read, write: if false; }
+    match /adminAuditLog/{docId} { allow read, write: if false; }
+    // What combineStudentAccounts overwrote or copied when it combined a
+    // student's two accounts, kept so the change can be undone by hand
+    // (functions/shared/studentAccountMerge.mjs). It holds grade records and
+    // district IDs of two accounts: server only, no browser reads or writes it.
+    match /studentAccountMerges/{mergeId} { allow read, write: if false; }
+    match /studentAccountMerges/{mergeId}/{document=**} { allow read, write: if false; }
+    // A district's own record and its settings beneath it
+    // (functions/shared/districtRecord.mjs). The record says which outside
+    // systems a district is connected to and what it has switched on, and the
+    // platform alone writes it. No browser reads or writes either today: the
+    // server reads them for a caller. When a screen needs a district's
+    // settings, that reader is added here with its own emulator cases
+    // (tests/rules/districtRecordRules.test.mjs), for that district's people only.
+    match /districts/{districtId} {
+      allow read, write: if false;
+      match /settings/{settingId} { allow read, write: if false; }
+      match /status/{statusId} { allow read, write: if false; }
+    }
+    // The outside-ids lookup (docs/plans/2026-12-10-outside-ids-lookup-design.md,
+    // O6): which MathMaster record an id issued by another system (a student
+    // information system, a sign-in provider) means, keyed by a fingerprint of
+    // the district, the system, the kind and the id. It holds every student's id
+    // in the district's own system, so it is the server's alone: the store
+    // (functions/lib/outsideIdStore.js) is its only reader and writer, and a
+    // screen that shows a link asks a callable. Emulator cases:
+    // tests/rules/outsideIdsRules.test.mjs.
+    match /outsideIds/{key} { allow read, write: if false; }
+    // A district's schools (docs/plans/2026-12-10-schools-as-records-design.md,
+    // S1): each one's name, short name, the state's campus number and the
+    // grades it serves. No people. Nothing in the browser reads a school in
+    // version 1 (S7): the store (functions/lib/schoolStore.js) is its only
+    // reader and writer, and the first screen that shows a school's name adds
+    // its own read rule with the rules-enforcement work. Emulator cases:
+    // tests/rules/schoolsRules.test.mjs.
+    match /schools/{schoolId} { allow read, write: if false; }
+    // Full-audit actor metadata, question history and platform defect reports
+    // are callable-only. /assignments is student-readable and must never carry
+    // this private maintenance evidence.
+    match /assignmentRepairAudits/{docId} { allow read, write: if false; }
+    match /assignmentRepairHistory/{docId} { allow read, write: if false; }
+    match /assignmentPlatformIssues/{docId} { allow read, write: if false; }
+    match /assignmentVersionEvents/{docId} { allow read, write: if false; }
+    match /classJoinCodes/{docId} { allow read, write: if false; }
+    match /authThrottle/{docId} { allow read, write: if false; }
+    match /activePathLocks/{docId} { allow read, write: if false; }
+    match /weeklyPathGoalSnapshots/{docId} { allow read, write: if false; }
+    match /pathSessions/{docId} { allow read, write: if false; }
+    match /pathSubmissions/{docId} { allow read, write: if false; }
+    match /masteryEvidenceApplications/{docId} { allow read, write: if false; }
+    match /modelingLabSubmissions/{docId} { allow read, write: if false; }
+    match /examSessions/{docId} { allow read, write: if false; }
+    // A secure session's issued items and the student's drafts of them (the
+    // answer key travels with each item). Admin-SDK only, like the session.
+    match /examSessions/{docId}/items/{itemId} { allow read, write: if false; }
+    // The Test Cycle's canonical record, its generated correction plans and its
+    // generated retest plans. All three are Admin-SDK territory: the record is
+    // the single source of a recorded grade, and the two plan documents hold
+    // the approved families, generator seeds and private grading for questions
+    // a student has not reached yet. A teacher reads them through the
+    // authenticated Test Cycle callables, never from a client.
+    match /testCycleRecords/{docId} { allow read, write: if false; }
+    match /testCycleCorrectionPlans/{docId} { allow read, write: if false; }
+    // A class-period Test day's resolved times, recorded by the first Test
+    // start inside it (testCycleAvailability.mjs classSittingToRecord) and read
+    // back only when that day no longer resolves. It decides who missed the
+    // Test, so no browser may write one, and none needs to read one.
+    match /testCycleClassSittings/{docId} { allow read, write: if false; }
+    // Secure Test manifests include blueprint family ids and issuance metadata.
+    // Assignments expose only an opaque reference; Functions resolve it.
+    match /secureTestManifests/{docId} { allow read, write: if false; }
+    match /testCycleRetestPlans/{docId} { allow read, write: if false; }
+    // A class-wide Test Cycle operation: who asked, for which action, and what
+    // happened for every student. It is the audit record of a bulk change and
+    // names students, so teachers read it through getTestCycleOperation (which
+    // checks the teacher of record) and nobody writes it from a client.
+    match /testCycleOperations/{docId} { allow read, write: if false; }
+    match /examSubmissions/{docId} { allow read, write: if false; }
+    // Who deleted which assignment, written by manageAssignmentLifecycle after
+    // it has proved no student evidence existed. An audit trail is only worth
+    // something if no client can write or erase it.
+    match /assignmentDeletionLog/{docId} { allow read, write: if false; }
+    match /examIntegrityEvents/{docId} { allow read, write: if false; }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

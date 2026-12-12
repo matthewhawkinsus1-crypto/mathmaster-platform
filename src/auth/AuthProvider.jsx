@@ -50,6 +50,7 @@ function toSession(firebaseUser, claims) {
     uid: firebaseUser.uid,
     role: claims.role,
     studentId: claims.studentId || null,
+    district: claims.district || null,
     email: firebaseUser.email || claims.email || null,
     displayName: sessionDisplayName(firebaseUser, claims),
     photoURL: firebaseUser.photoURL || null,

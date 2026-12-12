@@ -26,7 +26,7 @@ import {
 } from '../../functions/shared/pathSessionRecap.mjs';
 import { FakeFirestore, HttpsError, topLevelFunction } from './helpers/serverCallableHarness.mjs';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const recapLib = require('../../functions/lib/pathSessionRecap.js');
@@ -302,7 +302,7 @@ test('the server loader returns the owner\'s missed questions from the finalizin
 // The callable, cut out of functions/index.js and run with its real
 // authorization and diagnostics helpers.
 const runRecapCallable = async ({ db, request }) => {
-  const source = region(SERVER, 'exports.getMyPathSessionRecap = onCall(', '\n}));\n', 'getMyPathSessionRecap');
+  const source = topLevelDeclaration(SERVER, 'exports.getMyPathSessionRecap');
   const helpers = ['requireStudent', 'isHttpsCallableError', 'pathDiagnosticId', 'withPathCallableDiagnostics'].map(topLevelFunction);
   const collaborators = {
     onCall: (handler) => handler,
@@ -314,7 +314,7 @@ const runRecapCallable = async ({ db, request }) => {
   };
   const factory = new Function(
     ...Object.keys(collaborators),
-    `"use strict";\n${helpers.join('\n')}\nconst exports = {};\n${source}\n}));\nreturn exports.getMyPathSessionRecap;`,
+    `"use strict";\n${helpers.join('\n')}\nconst exports = {};\n${source}\nreturn exports.getMyPathSessionRecap;`,
   );
   return factory(...Object.values(collaborators))(request);
 };
@@ -350,7 +350,7 @@ test('getMyPathSessionRecap: an active session is refused, a foreign one is not 
 test('submitPathResponse records the entry on the finalizing submission, from rules loaded before the transaction', () => {
   const source = executableSource(SERVER);
   assert.match(source, /^const pathSessionRecap = require\("\.\/lib\/pathSessionRecap"\);$/m);
-  const submit = region(source, 'exports.submitPathResponse = onCall(', 'exports.getMyPathSessionRecap', 'submitPathResponse');
+  const submit = topLevelDeclaration(source, 'exports.submitPathResponse');
   const preload = submit.indexOf('const recapRules = await pathSessionRecap.pathSessionRecapRules();');
   assert.ok(preload > 0 && preload < submit.indexOf('db.runTransaction('),
     'a cold module import must never run inside the submit transaction');
@@ -358,7 +358,7 @@ test('submitPathResponse records the entry on the finalizing submission, from ru
   assert.match(recorded, /currentQuestion,/);
   assert.match(recorded, /grading: result\.grading,/);
   assert.match(recorded, /solutionReview: attemptSupport\.solutionReview,/);
-  assert.match(recorded, /transaction\.set\(submissionRef, \{ studentId, sessionId, submissionId, createdAt: now, result, \.\.\.\(recapJson \? \{ recapJson \} : \{\}\) \}\);/);
+  assert.match(recorded, /transaction\.set\(submissionRef, (?:stamp\(submissionRef, )?\{ studentId, sessionId, submissionId, createdAt: now, result, \.\.\.\(recapJson \? \{ recapJson \} : \{\}\) \}\)?\);/);
 });
 
 test('the recap re-sends the stored item the way issueNextQuestion does, keeping its issued choice ids', () => {

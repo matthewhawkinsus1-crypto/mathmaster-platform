@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import Dialog from './ui/Dialog.jsx';
+import { useEscapeThatAsks } from './ui/escapeAsksFirst.js';
 import {
   UNCATEGORIZED,
   assignmentFolderMatches,
@@ -78,7 +79,7 @@ function FolderRow({
           type="button"
           onClick={() => children.length && onToggleExpanded(path)}
           aria-label={children.length ? `${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}` : undefined}
-          style={{ width: 22, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
+          style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
         >
           {children.length ? (expanded ? '⌄' : '›') : '·'}
         </button>
@@ -87,6 +88,7 @@ function FolderRow({
           onClick={() => onSelect(path)}
           style={{
             flex: 1,
+            minHeight: 24,
             textAlign: 'left',
             border: 'none',
             background: 'transparent',
@@ -207,6 +209,11 @@ export default function AssignmentLibrary({
   const uncategorizedCount = visibleForSmartView.filter((assignment) => !normalizeFolderPath(assignment.folder)).length;
 
   const closeDialog = () => { setFolderDialog(null); setDialogError(null); };
+  // Escape closes the folder dialog; with a new name typed (a folder's name, or a rename that differs) it asks first
+  // (ui/escapeAsksFirst.js). Deleting holds nothing typed.
+  const folderTyped = Boolean(folderDialog) && folderDialog.mode !== 'delete'
+    && String(folderDialog.input || '').trim() !== (folderDialog.mode === 'rename' ? String(folderDialog.path || '').trim() : '');
+  const onFolderEscape = useEscapeThatAsks(folderTyped, closeDialog);
 
   const submitDialog = () => {
     if (!folderDialog) return;
@@ -282,6 +289,7 @@ export default function AssignmentLibrary({
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           placeholder="Search title or folder"
+          aria-label="Search title or folder"
           style={{ flex: '1 1 220px', padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: '8px' }}
         />
         <select value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Sort library assignments" style={{ padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}><option value="title">Sort: Title</option><option value="due">Sort: Due date</option><option value="status">Sort: Status</option></select>
@@ -448,7 +456,7 @@ export default function AssignmentLibrary({
 
       {folderDialog && (
         <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog(); }} style={dialogOverlayStyle}>
-          <Dialog closeOnEscape={false} aria-labelledby={folderDialogTitleId} onClose={closeDialog} style={dialogCardStyle}>
+          <Dialog aria-labelledby={folderDialogTitleId} onClose={onFolderEscape} style={dialogCardStyle}>
             {folderDialog.mode === 'delete' ? (
               <>
                 <h3 id={folderDialogTitleId} style={{ marginTop: 0 }}>Delete &ldquo;{getFolderLabel(folderDialog.path)}&rdquo;?</h3>

@@ -1,0 +1,399 @@
+// STAMPING A DISTRICT'S RECORDS WITH THEIR DISTRICT (tenancy design,
+// docs/plans/2026-12-07-district-tenancy-design.md, step 1; priorities item 7).
+//
+// Keeping districts' data apart starts with every record saying whose it is:
+// a `district` field on each document of a district's collections. This
+// module is the switch for that, the district a write belongs to, and the
+// stamp itself.
+//
+// THE SWITCH IS OFF. While it is off `stampDistrict` hands back the very
+// record it was given, so wiring a writer to it changes nothing that is
+// written. Turning it on writes a new field on live records, and is a
+// reviewed change of its own with these done first
+// (tests/platform/districtStamping.test.mjs holds the switch off and names
+// them):
+//   1. no rule refuses the browser's next save of a stamped document. DONE for
+//      the rules as they stand, and it needed no rules change: the four rules
+//      that list a document's keys are for documents the browser writes whole
+//      (tests/rules/districtStampRules.test.mjs in the emulator; the list of
+//      such rules is held by tests/platform/districtStamping.test.mjs);
+//   2. proof that a write changing only `district` wakes none of the
+//      grades/assignments triggers into doing anything (priorities item 8).
+//      DONE for the code as it stands: tests/platform/districtStampTriggers.test.mjs
+//      runs every shipped trigger on a stamp-only write. A new trigger must
+//      join it;
+//   3. the owner's go-ahead: it writes to production data.
+//
+// WHICH WRITES ARE STAMPED. A writer does not decide: it hands the stamp the
+// place it is writing to, `stamp(ref, record)` (a document or collection
+// reference, or the collection's name), for EVERY create and set, and the
+// stamp decides from the path:
+//   - a document of a top-level collection that is a district's: stamped;
+//   - a subcollection document: not stamped (it sits under a stamped parent);
+//   - a platform collection, or one of the documents that is still one for
+//     the whole deployment (COLLECTIONS_NOT_STAMPED): not stamped.
+// An `update` is not stamped (the document exists; the backfill stamps what
+// is already there). tests/platform/districtStamping.test.mjs holds the list
+// below equal to the tenancy inventory.
+//
+// WHOSE DISTRICT: the caller's `district` claim. No account carries one
+// yet, so until the claims are backfilled (priorities item 9) a caller with
+// none belongs to the one current district. `claimRequired` ends that.
+//
+// Pure and shared. It names no collection.
+
+import { resolveDistrictProfile } from './districtProfile.mjs';
+import { DISTRICT_FIELD } from './districtScope.mjs';
+
+export { DISTRICT_FIELD };
+
+/** The tenancy switches as shipped. All off: nothing is stamped, no sign-in is given a district, and a caller needs no claim. */
+export const DISTRICT_TENANCY = Object.freeze({
+  /** Add `district` to the records the wired writers create. */
+  stampNewWrites: false,
+  /**
+   * Put `district` on the claims every sign-in path writes (signInClaims,
+   * below). Off: an account's claims are exactly what they were. Turning it
+   * on writes to sign-in accounts as people sign in: the owner's go-ahead
+   * (docs/plans/2026-12-10-district-claims-design.md).
+   */
+  issueDistrictClaim: false,
+  /** Refuse a caller whose sign-in carries no district, instead of reading them as the current district's. */
+  claimRequired: false,
+  /**
+   * Which district a request is in, decided once per request by the request
+   * wrapper (functions/lib/districtRequest.js) and asked by requestDistrict():
+   * a sign-in with no label is read from the account's own record (a
+   * teacher's staff record, a student's roster record), and a trigger or a
+   * job is in the district of its record or run. Off: requestDistrict(auth)
+   * is callerDistrictId(auth), exactly, and the wrapper reads nothing
+   * (docs/plans/2026-12-11-callers-district-design.md, rules 2 to 4).
+   */
+  requestDistrictFromAccount: false,
+  /**
+   * A district is known when its record is active and valid, as well as when
+   * it is in the checked-in list (the design's "known", piece 5). The request
+   * wrapper reads the active records (functions/lib/districtRecords.js, kept a
+   * minute) and hands their profiles to districtProfileOf. A district in the
+   * checked-in list keeps the list's profile. Off: only the list, and nothing
+   * is read.
+   */
+  knownDistrictsFromRecords: false,
+  /**
+   * Refuse a district whose record says it is not active (being set up,
+   * suspended, ended): at sign-in (functions/lib/districtClaims.js, before any
+   * claim is set or token minted) and at the request wrapper (before the
+   * handler). A district with no record, or a record that is not valid, is not
+   * refused by this switch; a read that fails keeps the last answer, and an
+   * instance that never had one allows (functions/lib/districtRequest.js,
+   * gap 12). Moved here from functions/lib/districtRecords.js. Off: nothing is
+   * read. Turning it on is the owner's go-ahead, with the current district's
+   * record checked active in the same release.
+   */
+  refuseInactiveDistrict: false,
+  /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
+  readDistrictSettings: false,
+  /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
+  dualWriteDistrictSettings: false,
+});
+
+export class DistrictTenancyError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'DistrictTenancyError';
+    this.code = code;
+  }
+}
+
+let switchesForTest = null;
+
+/**
+ * TESTS ONLY: run as if these switches were set, until the returned function
+ * is called. Nothing in the program can turn stamping on at run time: that is
+ * a change to DISTRICT_TENANCY, reviewed and deployed.
+ */
+export const standInDistrictTenancyForTest = (switches) => {
+  switchesForTest = switches && typeof switches === 'object' ? { ...DISTRICT_TENANCY, ...switches } : null;
+  return () => { switchesForTest = null; };
+};
+
+/** The switches in force. */
+export const districtTenancy = () => switchesForTest || DISTRICT_TENANCY;
+
+/**
+ * THE PROFILE OF A DISTRICT THE PLATFORM KNOWS: the one place that answers
+ * whether a district id is known, for the caller's district, an account's
+ * district, the feature switches and family outreach. Today a district is
+ * known when it is in the checked-in list (districtProfileData.mjs); an id
+ * that is not throws, and is never read as another district. With
+ * `knownDistrictsFromRecords` on, a district whose record is active and
+ * valid is known as well (the design's piece 5; setDistrictRecordProfiles).
+ */
+let profilesForTest = null;
+
+/**
+ * TESTS ONLY: districts known as well as the checked-in list, as profile
+ * data in the list's own form ({ id: overrides }), until the returned
+ * function is called. A test stands a second district in this way; nothing in
+ * the program can.
+ */
+export const standInDistrictProfilesForTest = (data) => {
+  profilesForTest = data && typeof data === 'object' ? { ...data } : null;
+  return () => { profilesForTest = null; };
+};
+
+/**
+ * The profiles of the districts whose records are active, by id, as the
+ * request wrapper last read them; null before any read. Consulted only while
+ * knownDistrictsFromRecords is on.
+ */
+let profilesFromRecords = null;
+
+/**
+ * The request wrapper hands in the active records' profiles ({ id: profile },
+ * each built and validated by buildDistrictProfile) after each read. Anything
+ * not a plain object is taken as none.
+ */
+export const setDistrictRecordProfiles = (profiles) => {
+  profilesFromRecords = profiles && typeof profiles === 'object' ? Object.freeze({ ...profiles }) : null;
+};
+
+const fromRecords = (districtId) => (districtTenancy().knownDistrictsFromRecords && profilesFromRecords
+  && Object.hasOwn(profilesFromRecords, String(districtId)) ? profilesFromRecords[String(districtId)] : null);
+
+export const districtProfileOf = (districtId) => {
+  if (profilesForTest && Object.hasOwn(profilesForTest, String(districtId))) return resolveDistrictProfile({ districtId, data: profilesForTest });
+  try {
+    return resolveDistrictProfile({ districtId });
+  } catch (error) {
+    // Not in the checked-in list: a district whose record is active, with the switch on; else the list's refusal.
+    const found = fromRecords(districtId);
+    if (found) return found;
+    throw error;
+  }
+};
+
+/**
+ * The district a signed-in caller belongs to. `auth` is a callable's
+ * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
+ * claim. A claim that names no district the platform has is refused: it is
+ * never read as another district.
+ */
+export const callerDistrictId = (auth = null) => {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  if (claim === undefined || claim === null) {
+    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+    return resolveDistrictProfile().id;
+  }
+  try {
+    if (typeof claim !== 'string') throw new Error('not text');
+    return districtProfileOf(claim).id;
+  } catch {
+    throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  }
+};
+
+/**
+ * The district of an account, from the account's own record (a teacher's
+ * staff record or a student's roster record: the document's data), never
+ * from anything a browser sent. A record that carries no district yet belongs
+ * to the one current district, until `claimRequired` ends that. A record
+ * naming a district the platform does not have is refused.
+ */
+export const accountDistrictId = (record = null) => {
+  const found = record?.[DISTRICT_FIELD];
+  if (found === undefined || found === null) {
+    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+    return resolveDistrictProfile().id;
+  }
+  try {
+    if (typeof found !== 'string') throw new Error('not text');
+    return districtProfileOf(found).id;
+  } catch {
+    throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  }
+};
+
+/**
+ * THE CLAIMS A SIGN-IN PATH WRITES. Every place that sets an account's
+ * claims, or mints a sign-in token, hands what it would write through here
+ * (functions/functionsCommon.js assignClaims and mintSignInToken are the only
+ * two that reach the sign-in service; a test holds that).
+ *
+ * Switch off: the very object it was given. Switch on: a copy with the
+ * account's `district`, from the account's own record. Claims that are being
+ * CLEARED (an empty object: an unlinked Google account, a teacher switched
+ * off) stay empty: an account with no role gets no district. Claims that
+ * already name another district are refused: a sign-in never moves an
+ * account between districts.
+ */
+export const signInClaims = (claims, record = null) => {
+  if (!districtTenancy().issueDistrictClaim) return claims;
+  if (!claims || typeof claims !== 'object' || Array.isArray(claims)) throw new DistrictTenancyError('internal', 'Sign-in claims are an object.');
+  if (Object.keys(claims).length === 0) return claims;
+  const districtId = accountDistrictId(record);
+  const already = claims[DISTRICT_FIELD];
+  if (already !== undefined && already !== districtId) {
+    throw new DistrictTenancyError('permission-denied', 'That account belongs to another district.');
+  }
+  return { ...claims, [DISTRICT_FIELD]: districtId };
+};
+
+/**
+ * Top-level collections whose documents are NOT a district's records to
+ * stamp. Every other top-level collection is a district's (the tenancy
+ * inventory, tests/platform/tenancy/tenancyInventory.mjs: the test holds the
+ * two equal, so a new platform collection cannot be left off this list).
+ */
+export const COLLECTIONS_NOT_STAMPED = Object.freeze({
+  // The platform's own: the same for every district.
+  adminControl: 'platform',
+  classroomPushQueueState: 'platform',
+  pathBankReleases: 'platform',
+  pathContentReleases: 'platform',
+  pathCoverage: 'platform',
+  pathQuestionBank: 'platform',
+  pathReleaseJobs: 'platform',
+  pathReleaseState: 'platform',
+  platformFlags: 'platform',
+  platformHealthDaily: 'platform',
+  platformHealthReporters: 'platform',
+  platformMigrations: 'platform',
+  // Documents with a fixed name, one for the whole deployment today. A field
+  // cannot make one document mean two districts: each moves to a path of the
+  // district's own (priorities item 21), and is not stamped where it is.
+  settings: 'singleton',
+  disciplineStatus: 'singleton',
+  // A district's own record: its id IS the district, so a field saying so
+  // would be a second copy that could disagree with the first.
+  districts: 'record',
+});
+
+const isText = (value) => typeof value === 'string' && value !== '';
+const isPlainRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/** The path a write is going to: a reference's `path`, or a collection's name. */
+const pathOf = (place) => {
+  const path = isText(place) ? place : place?.path;
+  if (!isText(path)) throw new DistrictTenancyError('internal', 'A stamp needs the place being written to: a reference, or a collection\'s name.');
+  return path.split('/').filter(Boolean);
+};
+
+/**
+ * Whether a write to this place is stamped: a top-level collection's document
+ * (`collection`, or `collection/id`) that is a district's. A subcollection
+ * document is not, whatever its parent.
+ */
+export const placeIsStamped = (place) => {
+  const segments = pathOf(place);
+  if (segments.length > 2) return false;
+  return !Object.hasOwn(COLLECTIONS_NOT_STAMPED, segments[0]);
+};
+
+/**
+ * A record about to be created or set at `place`, with its district on it.
+ *
+ * Switch off: the record itself, untouched (the same object), whatever it is
+ * and wherever it goes. Switch on: for a place that is stamped, a copy with
+ * `district`; for one that is not, the record itself. A record that already
+ * says another district is refused: a write never moves a record between
+ * districts.
+ */
+/**
+ * The district a stored record says, from what a writer already holds: a
+ * document snapshot (exists or not), the record's data, or nothing (null or
+ * undefined: none stored). undefined when it says none.
+ */
+const storedDistrictOf = (stored) => {
+  if (stored === null || stored === undefined) return undefined;
+  const data = typeof stored.data === 'function' ? (stored.exists === false ? undefined : stored.data()) : stored;
+  const found = data?.[DISTRICT_FIELD];
+  return found === null ? undefined : found;
+};
+
+export const stampDistrict = (place, record, districtId, options = {}) => {
+  if (!districtTenancy().stampNewWrites) return record;
+  if (!isText(districtId)) throw new DistrictTenancyError('internal', 'A stamp needs the district it is for.');
+  if (!placeIsStamped(place)) return record;
+  if (!isPlainRecord(record)) throw new DistrictTenancyError('internal', 'Only a record (an object) can be stamped with a district.');
+  const already = record[DISTRICT_FIELD];
+  if (already !== undefined && already !== districtId) {
+    throw new DistrictTenancyError('permission-denied', 'That record belongs to another district.');
+  }
+  // Gap 7 of the two-district rehearsal: a set with a merge over a record that is stored keeps the record's
+  // own fields, and the stamp would replace its district. A writer that holds the stored record hands it in
+  // (`{ stored }`), and a record that already names ANOTHER district is refused. A stored record with no
+  // district (every record before the backfill) is never "another district".
+  if (options && Object.hasOwn(options, 'stored')) {
+    const storedDistrict = storedDistrictOf(options.stored);
+    if (storedDistrict !== undefined && storedDistrict !== districtId) {
+      throw new DistrictTenancyError('permission-denied', 'That record belongs to another district.');
+    }
+  }
+  return { ...record, [DISTRICT_FIELD]: districtId };
+};
+
+/**
+ * WHICH DISTRICT THE REQUEST NOW RUNNING IS IN
+ * (docs/plans/2026-12-11-callers-district-design.md, option B).
+ *
+ * The request wrapper decides once, at the start of each request, and keeps
+ * the answer with the request; this asks for it. `auth` is the caller's
+ * sign-in when the asker has it, or nothing.
+ *
+ * Switch `requestDistrictFromAccount` off (as shipped): callerDistrictId(auth),
+ * exactly, wherever it is asked. On: inside a request the wrapper decided,
+ * that request's district (a sign-in whose district could not be worked out
+ * is refused here, as callerDistrictId refuses it); outside any request (a
+ * function not yet wrapped, a script), callerDistrictId(auth), which refuses
+ * a caller with no label once `claimRequired` is on.
+ */
+let requestContext = () => null;
+
+/** Where requestDistrict finds the request now running: { district, unknownDistrict } or null. Set by functions/lib/districtStamp.js. */
+export const useRequestContextForDistrict = (provider) => {
+  requestContext = typeof provider === 'function' ? provider : () => null;
+};
+
+export const requestDistrict = (auth = null) => {
+  if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+  const current = requestContext();
+  if (!current) return callerDistrictId(auth);
+  if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  if (isText(current.district)) return current.district;
+  // A request with no district of its own (a callable before sign-in): as today.
+  return callerDistrictId(auth);
+};
+
+/**
+ * What the request wrapper decides for a callable, once. `accountRecord` is
+ * the caller's own record when the wrapper read one (only with the switch on
+ * and no label), or undefined. Switch off, or a label present:
+ * callerDistrictId(auth), exactly. A label always wins over the record.
+ */
+export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
+  const claim = auth?.token?.[DISTRICT_FIELD];
+  if (claim !== undefined && claim !== null) return callerDistrictId(auth);
+  if (!districtTenancy().requestDistrictFromAccount || accountRecord === undefined) return callerDistrictId(auth);
+  return accountDistrictId(accountRecord);
+};
+
+/**
+ * Where a signed-in caller's own record is, for decideRequestDistrict: a
+ * teacher's staff record by email, a student's roster record by the id in
+ * the sign-in. null when there is none to read (no sign-in, another role).
+ */
+export const accountRecordPathFor = (auth = null) => {
+  const token = auth?.token ?? {};
+  if (token.role === 'teacher' && isText(token.email)) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+  if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
+  return null;
+};
+
+/** The stamp for one caller's writes: `const stamp = districtStamper(request.auth); transaction.create(ref, stamp(ref, record))`. */
+export const districtStamper = (auth = null) => {
+  // The request's district (requestDistrict): with requestDistrictFromAccount off, callerDistrictId(auth)
+  // exactly. So every writer, the ones handed no caller included, asks the one answer.
+  const districtId = requestDistrict(auth);
+  return (place, record, options) => stampDistrict(place, record, districtId, options);
+};

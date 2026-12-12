@@ -10,7 +10,7 @@ import {
 } from '../../functions/shared/liveChallengeExperience.mjs';
 import { replayExperienceFromRoom, replayRequestFromRoom } from '../../src/platform/liveChallenge/challengeReplayModel.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * A GAME PLAYED WITH NAMES IS PLAYED WITH NAMES, FROM THE FIRST SEAT TO PLAY AGAIN.
@@ -131,20 +131,20 @@ test('createLiveChallenge names every seat from the request\'s setting before an
 });
 
 test('a join puts the name the room\'s setting gives on the board, the seat and the invite, inside its transaction', () => {
-  const join = region(server, 'exports.joinLiveChallenge = onCall(', '\n});\n', 'joinLiveChallenge');
+  const join = topLevelDeclaration(server, 'exports.joinLiveChallenge');
   const transaction = region(join, 'const joined = await db.runTransaction(async (transaction) => {', 'return { playerKey: player.playerKey', 'the join transaction');
   // Read from the room and the student's record as this transaction saw them.
   assert.match(transaction, /const seat = experience\.seatAliasUnder\(\{\s*room,\s*student: gradeSnapshot\.exists \? gradeSnapshot\.data\(\) \|\| \{\} : \{\},\s*studentId,\s*player,\s*\}\);/);
   assert.match(region(transaction, 'const joinedPlayer = {', '};', 'the seat'), /alias: seat\.alias,\s*codeAlias: seat\.codeAlias,/);
   assert.match(region(transaction, 'transaction.set(publicPlayerRef, {', '}, { merge: true });', 'the public row'), /alias: seat\.alias,/);
   assert.doesNotMatch(region(transaction, 'transaction.set(publicPlayerRef, {', '}, { merge: true });', 'the public row'), /alias: player\.alias/);
-  assert.match(region(transaction, 'transaction.set(inviteRef, {', '}, { merge: true });', 'the invite'), /alias: seat\.alias,/);
+  assert.match(region(transaction, 'transaction.set(inviteRef,', '}, { merge: true });', 'the invite'), /alias: seat\.alias,/);
 });
 
 test('a student added mid-game is seated under the room\'s setting', () => {
   const invite = region(server, 'async function inviteStudentToClassLiveChallenge(db, studentId) {', 'async function inviteStudentToClassLiveChallengeSafely', 'late invite');
   assert.match(invite, /\.\.\.experience\.seatAliasUnder\(\{ room, student, studentId: id, player: \{ codeAlias: challenge\.challengeAlias\(slot, aliasSeed\) \} \}\)/);
-  assert.match(region(invite, 'transaction.set(inviteRef, {', '});', 'the late invite'), /alias: player\.alias,/);
+  assert.match(region(invite, 'transaction.set(inviteRef,', '});', 'the late invite'), /alias: player\.alias,/);
 });
 
 test('the teacher\'s create and Play Again both send the name setting with the create request', () => {

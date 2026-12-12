@@ -30,6 +30,7 @@
  * gradebook average, what is open about the student, family and conduct).
  */
 import { Suspense, lazy } from 'react';
+import { hasScreen } from '../../platform/teacher/nextView/teacherPlaces.js';
 
 const NewTeacherHome = lazy(() => import('../../components/teacher/next/NewTeacherHome.jsx'));
 const ToReview = lazy(() => import('../../components/teacher/next/ToReview.jsx'));
@@ -47,7 +48,8 @@ export const newViewScreenFor = (teacherTab, view = null) => {
   if (teacherTab === 'actionCenter') return 'toReview';
   if (teacherTab === 'grades') return view === 'grid' ? 'grid' : null;
   if (teacherTab === 'rewards') return 'rewards';
-  if (teacherTab === 'parentContacts') return view === 'failureNotices' ? 'failureNotices' : 'contact';
+  // Failure notices is a screen only for a district that has them; without, the view reads as Contact.
+  if (teacherTab === 'parentContacts') return view === 'failureNotices' && hasScreen('parentContacts', 'failureNotices') ? 'failureNotices' : 'contact';
   return null;
 };
 

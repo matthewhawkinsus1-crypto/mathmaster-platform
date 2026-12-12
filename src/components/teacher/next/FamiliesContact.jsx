@@ -16,6 +16,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { FAMILY_MESSAGE_CREATOR_READY, clearDatedHandOff, contactToDo, messageFamilyAction, withHandOffEnd } from '../../../platform/teacher/nextView/familiesModel.js';
+import { hasScreen } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useWaitingRead from './useWaitingRead.js';
 import { localDateKeyOf } from '../../../platform/attendance/classMeetings.js';
 import '../teacherWorkspace.css';
@@ -74,7 +75,7 @@ export default function FamiliesContact({
         </h2>
         <span className="tw-row">
           <span className="tw-muted tw-small">{classRecord ? classRecord.name : 'All classes'}</span>
-          <button type="button" className="tw-link tw-small" onClick={() => onOpenTab('parentContacts', 'failureNotices')}>Failure notices</button>
+          {hasScreen('parentContacts', 'failureNotices') && <button type="button" className="tw-link tw-small" onClick={() => onOpenTab('parentContacts', 'failureNotices')}>Failure notices</button>}
           <button type="button" className="tw-link tw-small" onClick={() => onOpenTab('attendanceHistory')}>Back from an absence</button>
         </span>
       </div>

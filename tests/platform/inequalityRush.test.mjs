@@ -60,7 +60,7 @@ import {
   toggleAxisArrow,
 } from '../../src/platform/liveChallenge/rushSession.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 /*
  * INEQUALITY GRAPHING RUSH (docs/architecture/inequality-rush.md).
@@ -613,7 +613,7 @@ test('the server plans, issues, grades, reveals and reports an inequality room t
   // A teacher's settings errors are a sentence, not a crash.
   assert.match(index, /const LIVE_CHALLENGE_CONFIG_ERRORS = new Set\(\[[^\]]*"InequalityRushConfigError"/);
   // The preview is a teacher's, writes nothing, and names the settings it used.
-  const preview = region(index, 'exports.previewInequalityRush = onCall(', '\n});\n', 'the preview');
+  const preview = topLevelDeclaration(index, 'exports.previewInequalityRush');
   assert.match(preview, /await requireTeacher\(request\);/);
   assert.doesNotMatch(preview, /\.set\(|\.update\(|runTransaction/);
   const service = read('src/platform/liveChallenge/liveChallengeService.js');

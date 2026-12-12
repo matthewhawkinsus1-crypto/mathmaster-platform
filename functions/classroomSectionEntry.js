@@ -1,12 +1,15 @@
 "use strict";
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
+const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
+const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
 const classroomLib = require("./lib/classroom");
 const authLib = require("./lib/auth");
@@ -164,6 +167,7 @@ async function loadTeacherMappings(db, teacherUid) {
 
 async function claimSectionPublication(ref, baseRecord) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const current = snapshot.exists ? snapshot.data() || {} : {};
@@ -175,7 +179,7 @@ async function claimSectionPublication(ref, baseRecord) {
     }
 
     const attemptId = crypto.randomUUID();
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...baseRecord,
       status: "publishing",
       attemptId,
@@ -183,21 +187,22 @@ async function claimSectionPublication(ref, baseRecord) {
       error: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
       ...(snapshot.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
-    }, { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return { action: "publish", attemptId, current };
   });
 }
 
 async function finishSectionPublication(ref, attemptId, patch) {
   const db = getFirestore();
+  const stamp = await districtStampFor();
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists || snapshot.data()?.attemptId !== attemptId) return false;
-    transaction.set(ref, {
+    transaction.set(ref, stamp(ref, {
       ...patch,
       publishLeaseExpiresAt: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: snapshot }), { merge: true });
     return true;
   });
 }
@@ -417,8 +422,9 @@ async function queueGradeSignalForAssignmentAudience({
   });
 }
 
-const reconcileClassroomSectionGrades = onCall(async (request) => {
+const reconcileClassroomSectionGrades = onCall(withCallerDistrict("reconcileClassroomSectionGrades", async (request) => {
   const teacherUid = requireTeacher(request);
+  await requireDistrictFeature("lmsSync", request.auth);
   const assignmentId = String(request.data?.assignmentId || "").trim();
   if (!assignmentId) throw new HttpsError("invalid-argument", "assignmentId is required.");
 
@@ -483,7 +489,7 @@ const reconcileClassroomSectionGrades = onCall(async (request) => {
     runId: run.runId,
     reconciliationVersion: CLASSROOM_SECTION_GRADE_RECONCILIATION_VERSION,
   };
-});
+}));
 
 async function publishAssignmentSectionsHandler(request) {
   const teacherUid = requireTeacher(request);
@@ -642,13 +648,14 @@ const resolveClassroomSectionLaunchToken = onRequest(
 
 async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
   const syncId = gradeSyncDocumentId(publicationId, studentId);
-  await db.doc(`classroomGradeSyncs/${syncId}`).set({
+  const stamp = await districtStampFor();
+  await db.doc(`classroomGradeSyncs/${syncId}`).set(stamp("classroomGradeSyncs", {
     syncId,
     publicationId,
     studentId,
     ...patch,
     updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  }), { merge: true });
 }
 
 function sectionPublicationReleased(publication, now = Date.now()) {
@@ -662,7 +669,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
     secrets: GOOGLE_API_SECRETS,
     ...CLASSROOM_GRADE_TRIGGER_CAPACITY,
   },
-  async (event) => {
+  withRecordDistrict("syncSectionGradeToClassroom", async (event) => {
     const after = event.data?.after;
     if (!after?.exists) return;
     const afterData = after.data() || {};
@@ -1391,7 +1398,7 @@ const syncSectionGradeToClassroom = onDocumentWritten(
       await reportRun();
     }
   }
-);
+));
 
 const queueClassroomSectionGradeCheckpoints = onSchedule({
   schedule: "every 5 minutes",
@@ -1399,7 +1406,8 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // A catch-up flags several whole classes. A run cut off at the 60 s default
   // carries on without CPU and overlaps the next one (Oct 14, 2026).
   timeoutSeconds: 300,
-}, async () => {
+}, withEachDistrict("queueClassroomSectionGradeCheckpoints", undefined, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const db = getFirestore();
   const now = Date.now();
   const cutoff = now - SECTION_CHECKPOINT_LOOKBACK_MS;
@@ -1443,6 +1451,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
     existingAssignments.map((snapshot) => db.collection(SECTION_CHECKPOINT_COLLECTION).doc(snapshot.id))
   );
   const stateById = new Map(stateSnapshots.map((snapshot) => [snapshot.id, snapshot]));
+  const stamp = await districtStampFor();
 
   for (const assignmentSnapshot of existingAssignments) {
     const assignmentId = assignmentSnapshot.id;
@@ -1506,12 +1515,12 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       reason,
     });
     // eslint-disable-next-line no-await-in-loop
-    await stateRef.set({
+    await stateRef.set(stamp(stateRef, {
       assignmentId,
       ...statePatch,
       queuedStudents,
       updatedAt: FieldValue.serverTimestamp(),
-    }, { merge: true });
+    }, { stored: stateSnapshot }), { merge: true });
   }
 
   // The run may last 300 s; one that takes this long says so while it still fits.
@@ -1521,17 +1530,18 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       links: scan.docs.length, assignments: assignmentIds.length, elapsedMs, concerns: ["slow-run"],
     });
   }
-});
+}));
 
 // Releases queued Classroom grade pushes a minute's worth at a time.
 const drainClassroomPushQueue = onSchedule({
   schedule: "every 1 minutes",
   invoker: "private",
   timeoutSeconds: 120,
-}, async () => {
+}, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
+  if (!(await districtFeatureEnabled("lmsSync"))) return;
   const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore());
   if (result.due) logger.info("Classroom push queue", result);
-});
+}));
 
 module.exports = {
   publishAssignmentSectionsHandler,

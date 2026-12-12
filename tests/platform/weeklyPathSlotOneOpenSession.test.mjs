@@ -29,7 +29,7 @@ import {
   freezeWeeklyPathGoalProposal,
   openWeeklySlotSession,
 } from '../../functions/shared/weeklyPathSlotAuthority.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require = createRequire(import.meta.url);
 const mathPath = require('../../functions/lib/mathPath.js');
@@ -91,10 +91,14 @@ const unexpected = (name) => () => {
 const sharedImport = (specifier) => import(new URL(`../../functions/${String(specifier).replace(/^\.\//, '')}`, import.meta.url));
 
 const startCallable = (db, overrides = {}) => {
-  const callable = `${region(SERVER, 'exports.startMyMathPathSession = onCall(', '\n}));\n', 'startMyMathPathSession')}\n}));`
+  const callable = topLevelDeclaration(SERVER, 'exports.startMyMathPathSession')
     .replaceAll('import("./shared/', 'sharedImport("./shared/');
   const tools = `${region(SERVER, 'const WEEKLY_SLOT_TEKS_TOOLS = ', '\n});\n', 'weekly slot TEKS tools')}\n});`;
   const collaborators = {
+    // The real district stamp: off as shipped, so what the callable writes is unchanged.
+    districtStampFor: require('../../functions/lib/districtStamp.js').districtStampFor,
+    // The real shared settings accessor (settings design, step 1): settings/courseProfiles, on the fake database.
+    getSharedSetting: require('../../functions/lib/sharedSettings.js').getSharedSetting,
     onCall: (handler) => handler,
     withPathCallableDiagnostics: async (operation, handler) => handler(),
     HttpsError,

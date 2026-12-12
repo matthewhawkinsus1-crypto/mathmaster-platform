@@ -240,7 +240,7 @@ export default function RelationshipModel({
         <section style={{ marginTop: '22px' }}>
           <h3>5. Interpret the starting point</h3>
           {originMode === 'open' ? (
-            <textarea disabled={disabled} value={values.originMeaning} onChange={(event) => setField('originMeaning', event.target.value)} placeholder="Explain what the starting point means in the situation." style={{ width: '100%', minHeight: '105px', padding: '12px', boxSizing: 'border-box', borderRadius: '9px', border: `2px solid ${statusFor(feedback, 'origin') === 'incorrect' ? '#d93025' : statusFor(feedback, 'origin') === 'correct' ? '#188038' : 'var(--mm-border)'}`, font: 'inherit' }} />
+            <textarea disabled={disabled} value={values.originMeaning} onChange={(event) => setField('originMeaning', event.target.value)} placeholder="Explain what the starting point means in the situation." aria-label="Explain what the starting point means in the situation" style={{ width: '100%', minHeight: '105px', padding: '12px', boxSizing: 'border-box', borderRadius: '9px', border: `2px solid ${statusFor(feedback, 'origin') === 'incorrect' ? '#d93025' : statusFor(feedback, 'origin') === 'correct' ? '#188038' : 'var(--mm-border)'}`, font: 'inherit' }} />
           ) : (
             <PointMeaningBuilder
               config={originConfig}

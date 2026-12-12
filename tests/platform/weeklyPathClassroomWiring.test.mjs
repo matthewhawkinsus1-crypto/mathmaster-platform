@@ -3,18 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { executableSource } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const functionsIndex = functionsBackendSource();
 const panel = fs.readFileSync('src/components/teacher/WeeklyPathGradePanel.jsx', 'utf8');
 const control = fs.readFileSync('src/components/teacher/WeeklyPathAutoPublish.jsx', 'utf8');
 const deploy = fs.readFileSync('scripts/deploy-assignment-v5-followup.sh', 'utf8');
 
-const blockAfter = (source, marker, length = 2600) => {
-  const start = source.indexOf(marker);
-  assert.ok(start >= 0, `${marker} must exist`);
-  return source.slice(start, start + length);
-};
+// The one declaration a marker names, whole (a fixed-length window ran on
+// into whatever followed, and stopped short of long functions).
+const blockAfter = (source, marker) => topLevelDeclaration(source, marker.replace(/^async function /, 'function '));
 
 test('automatic publishing is off until a human turns it on for that class', () => {
   // Deploying this must never retroactively push grades for a class nobody has
@@ -24,7 +22,7 @@ test('automatic publishing is off until a human turns it on for that class', () 
   assert.match(setter, /requireClassTeacher\(request, classId\)/);
   assert.match(setter, /enabled = request\.data\?\.enabled === true/);
 
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 1200);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /WEEKLY_PATH_CLASSROOM_CONFIG\)\.where\("enabled", "==", true\)/);
 });
 
@@ -33,7 +31,7 @@ test('the schedule runs after the deadline, not before it', () => {
   // A student finishing at 11pm Sunday must have that count, and a job running
   // before the week is really over publishes a grade the student could still
   // have changed.
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 800);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /schedule: "0 7 \* \* 1"/);
   assert.match(scheduled, /timeZone: "America\/Chicago"/);
   assert.match(scheduled, /invoker: "private"/);
@@ -46,7 +44,7 @@ test('the completion query reaches past the UTC week boundary to catch Sunday ni
   // The window now lives in functions/shared/weeklyPathCompletion.mjs so the
   // teacher table and the student panel use the same one; assert the loader
   // reads it and that it really spans eight days.
-  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek', 2600);
+  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek');
   assert.match(loader, /weeklyCompletionWindow\(weekKey\)/);
   assert.match(loader, /\.where\("completedAt", "<", weekEnd\)/);
   const { weeklyCompletionWindow } = await import('../../functions/shared/weeklyPathCompletion.mjs');
@@ -55,26 +53,34 @@ test('the completion query reaches past the UTC week boundary to catch Sunday ni
 });
 
 test('the publisher reads the week\'s attendance and hands it to the decision (TT03)', () => {
-  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek', 4600);
+  const loader = blockAfter(functionsIndex, 'async function loadWeeklyPathClassWeek');
   assert.match(loader, /const weekDays = weeklyCompletion\.weekDateKeys\(weekKey\)/);
   assert.match(loader, /collection\("studentSupportEvents"\)\s*\.where\("classId", "==", classId\)\s*\.where\("dateKey", "==", dateKey\)/);
   assert.match(loader, /studentsMarkedAbsent\(\{[\s\S]*?classId,\s*dateKeys: weekDays,/);
-  const run = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync', 3200);
+  const run = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync');
   assert.match(run, /absentStudentIds: data\.absentStudentIds,/);
   assert.match(control, /student_was_marked_absent_this_week: '/);
 });
 
 test('the job grades the week that ended, using the same weekKeyFor students got', () => {
   // A second definition of the week boundary here would let the job grade a week
-  // nobody was ever assigned.
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 1800);
-  assert.match(scheduled, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
-  assert.match(scheduled, /weekKeyFor\(now - 3 \* 24 \* 60 \* 60 \* 1000\)/);
-  assert.doesNotMatch(scheduled, /toISOString\(\)\.slice/);
+  // nobody was ever assigned. The week is computed in one place,
+  // closedWeeklyPathWeekKey, which the job and a teacher's "sync now" both use,
+  // so the two can never publish different weeks.
+  const closed = functionsDeclaration('closedWeeklyPathWeekKey');
+  assert.match(closed, /await import\("\.\/shared\/weeklyPathGrade\.mjs"\)/);
+  assert.match(closed, /return closedWeekKeyFor\(now\);/);
+  assert.doesNotMatch(closed, /24 \* 60 \* 60/, 'no clock arithmetic of its own: the closed week is the week before this one');
+  const scheduled = functionsDeclaration('publishWeeklyPathGrades');
+  assert.match(scheduled, /const weekKey = await closedWeeklyPathWeekKey\(now\);/);
+  assert.doesNotMatch(scheduled, /weekKeyFor\(|toISOString\(\)\.slice/);
+  // "Sync now" publishes that week only; only its preview may look at another.
+  const now = functionsDeclaration('runWeeklyPathClassroomSyncNow');
+  assert.match(now, /if \(request\.data\?\.dryRun !== true && weekKey !== await closedWeeklyPathWeekKey\(\)\) \{\s*throw new HttpsError\("failed-precondition"/);
 });
 
 test('one broken class or student never costs the others their grade', () => {
-  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades', 2400);
+  const scheduled = blockAfter(functionsIndex, 'exports.publishWeeklyPathGrades');
   assert.match(scheduled, /catch \(error\)/);
   assert.match(scheduled, /failed for one class/);
 
@@ -90,7 +96,7 @@ test('every grade write is preceded by a decision and recorded for idempotency',
 
   // What was published is stored, so a re-run recognises its own last value and
   // can tell it apart from a teacher's edit.
-  const runner = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync', 3200);
+  const runner = blockAfter(functionsIndex, 'async function runWeeklyPathClassroomSync');
   assert.match(runner, /publishedByStudentId/);
   assert.match(runner, /WEEKLY_PATH_CLASSROOM_SYNCS/);
   assert.match(runner, /dryRun/);
@@ -122,4 +128,27 @@ test('the new Classroom functions ship with the focused deploy', () => {
   ]) {
     assert.ok(deploy.includes(name), `${name} must be in the focused deploy`);
   }
+});
+
+test('the closed week is the week before the current one on every day of the week, by the Texas calendar', async () => {
+  const { closedWeekKeyFor, weekKeyFor, shiftWeekKey } = await import('../../functions/shared/weeklyPathGrade.mjs');
+  // Monday 30 November to Sunday 6 December 2026, at noon in Chicago (18:00 UTC): the closed week is 23 November's.
+  for (let day = 30; day <= 36; day += 1) {
+    const noon = Date.UTC(2026, 10, day, 18, 0, 0);
+    assert.equal(weekKeyFor(noon), '2026-11-30', `day ${day} is in the week of 30 November`);
+    assert.equal(closedWeekKeyFor(noon), '2026-11-23', `on day ${day} the closed week is 23 November's, never the open one`);
+  }
+  // Thursday 3 December 2026: "three days ago" is Monday of the OPEN week. That was the fault.
+  const thursday = Date.UTC(2026, 11, 3, 18, 0, 0);
+  assert.equal(weekKeyFor(thursday - 3 * 24 * 60 * 60 * 1000), '2026-11-30');
+  assert.equal(closedWeekKeyFor(thursday), '2026-11-23');
+  // The Monday job, 06:05 in Chicago (12:05 UTC) on 7 December: the week that just ended is 30 November's.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 12, 5, 0)), '2026-11-30');
+  // Sunday 23:30 in Chicago is already Monday in UTC: still the open week's Sunday, so the closed week does not move early.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 5, 30, 0)), '2026-11-23');
+  // Monday 00:30 in Chicago: the new week has begun, and the one that just ended is closed.
+  assert.equal(closedWeekKeyFor(Date.UTC(2026, 11, 7, 6, 30, 0)), '2026-11-30');
+  // Across the new year, by date arithmetic.
+  assert.equal(closedWeekKeyFor(Date.UTC(2027, 0, 6, 18, 0, 0)), shiftWeekKey('2027-01-04', -1));
+  assert.equal(closedWeekKeyFor(Date.UTC(2027, 0, 6, 18, 0, 0)), '2026-12-28');
 });

@@ -41,7 +41,7 @@ import { buildSupportProjection } from '../../functions/shared/supportProfileMod
 import { describeTeacherRow, teacherActionsForRow } from '../../src/platform/teacher/testCycleTeacherRows.js';
 import { fewerItemsFormModel } from '../../src/platform/teacher/testCycleTeacherTools.js';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
-import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
 
 const require_ = createRequire(import.meta.url);
 const secureExam = require_('../../functions/lib/secureExam.js');
@@ -335,7 +335,7 @@ test('the teacher\'s form groups the questions by skill and refuses what the ser
 
 /* --- the wiring: the server applies the choice everywhere a Test is planned ------ */
 
-const callable = region(functionsIndex, 'exports.setTestCycleReducedItems = onCall(', '\n});\n', 'setTestCycleReducedItems');
+const callable = topLevelDeclaration(functionsIndex, 'exports.setTestCycleReducedItems');
 
 test('the callable is the teacher of record\'s, for a student in the audience whose plan lists it', () => {
   assert.match(callable, /^exports\.setTestCycleReducedItems = onCall\(TEST_CYCLE_ACTION_OPTIONS, async \(request\) => \{/);

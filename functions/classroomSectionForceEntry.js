@@ -1,6 +1,7 @@
 "use strict";
 
 const crypto = require("crypto");
+const { districtStampFor } = require("./lib/districtStamp");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { HttpsError } = require("firebase-functions/v2/https");
 
@@ -168,6 +169,7 @@ async function forceOneSection({
   const effectiveMaterials = materials.length
     ? materials
     : cleanMaterials(prior.materials);
+  const stamp = await districtStampFor();
 
   try {
     // A transport retry may arrive after Google created the new post but before
@@ -243,7 +245,7 @@ async function forceOneSection({
       update.forcedRepostedFromCourseworkId = priorCourseworkId;
     }
 
-    await publicationRef.set(update, { merge: true });
+    await publicationRef.set(stamp(publicationRef, update, { stored: publicationSnapshot }), { merge: true });
 
     return {
       courseId,

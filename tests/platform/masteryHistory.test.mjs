@@ -258,7 +258,7 @@ test('the trigger reads the history inside the mastery transaction and writes it
   assert.match(build, /\bauthorization,/);
   assert.match(build, /occurredAt: evidence\.occurredAt/);
   // Written whole: a merge would keep weeks the pruning removed.
-  assert.match(transaction, /transaction\.set\(historyRef, historyDocument\);/);
+  assert.match(transaction, /transaction\.set\(historyRef, (?:stamp\(historyRef, )?historyDocument\)?\);/);
   // The history can never be what stops a mastery update.
   assert.match(transaction, /try \{\s*historyDocument = masteryHistory\.buildMasteryHistoryDocument/);
   assert.ok(transaction.indexOf('transaction.set(profileRef') < transaction.indexOf('transaction.set(historyRef'));
@@ -267,7 +267,7 @@ test('the trigger reads the history inside the mastery transaction and writes it
 test('the profile and its history are authorized by one derived object', () => {
   const transaction = region(trigger, 'await db.runTransaction(async (transaction) => {', 'transaction.set(applicationRef', 'mastery transaction');
   assert.match(transaction, /const authorization = masteryHistory\.derivedMasteryAuthorization\(evidence\);/);
-  const profileWrite = region(transaction, 'transaction.set(profileRef, {', '\n      });', 'profile write');
+  const profileWrite = region(transaction, 'transaction.set(profileRef,', '\n      })', 'profile write');
   assert.match(profileWrite, /\.\.\.authorization,/);
   assert.doesNotMatch(profileWrite, /authorizedTeacherEmails:/, 'a second derivation could let the two drift apart');
 });
