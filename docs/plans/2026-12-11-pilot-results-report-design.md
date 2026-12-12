@@ -208,6 +208,35 @@ Each slice is invisible until the switch is on.
 
 Slices 1 to 7 do not wait for the second-district work: they read by class and are useful to the current district. About five weeks in all for 1 to 6 (4a and 4b add one), plus a week for the two separate faults.
 
+## 11. After the audit (2026-12-12): who was in each week, what was counted, and how a class is named
+
+The audit lane attacked the first build. Findings 1, 2, 4, 8, 10, 11 and 12 are fixed in the code (suppression against subtraction, shares that name fewer than 5 on either side, one district per report, `answersRecorded`, the target on the unrounded share, weeks at target over the printed weeks with `weeksNotShown`, and no week in progress). Three need state that does not exist today, or a decision; this is the design, short.
+
+**Who was in the class each week (findings 5 and 7).** Today a student's record names their class now, and nothing says when they joined or left. So a student who left disappears from every past week, a past week's numbers change when someone moves, and an export of week 2 made in week 4 differs from one made in week 3.
+
+- **What is needed is a record that does not exist: a weekly snapshot.** When a pilot week ends, the server writes, for each pilot class, who was on the roster and who was active that week: `districts/{district}/pilots/{pilot}/weeks/{weekKey}`. **It is a new write to production data** and carries students' ids, so it is the district's record (in its export, deleted with it, and cleared of a student when that student is permanently deleted). **Built behind a per-district switch that starts off**, with a writer nothing loads, dry-run by default, never run against a real project by this lane. Turning it on is the owner's go-ahead.
+- **Written once.** A week's snapshot is created when the week has ended and never rewritten (create-only; a second write is refused). Past weeks are read from it, never recomputed, so **an export of a past week is byte-identical whenever it is made**.
+- **Leavers stay in the weeks they were enrolled**; the class version gains a count, `leftDuringPilot` (students on an earlier week's roster and not on the latest), hidden by the same small-number rules.
+- **Joiners count from the first week they are on a snapshot**, which ends the joiner question (section 2, decision 3): with snapshots, neither first answers nor record dates are needed. Weeks before snapshots existed fall back to today's rule and are marked "reconstructed".
+- **A disabled student** (account status not active) is not on that week's roster: they leave from the week they were disabled.
+
+**What was counted (findings 6 and 9).** Today the assignments counted are the classes' assignments as they are now: a due date moved later, or an assignment archived, changes past weeks.
+
+- **The same snapshot holds the week's assignments:** every assignment given to a pilot class and due that week, with the due date it had then. An assignment counts in the week its snapshot names it, whatever happens to it after.
+- **Archived or deleted before it was due: never counted. Archived after it was due: still counted** in the week it was due. **Unpublished (a draft): not counted.** A test cycle is not an assignment here (as now).
+- **Completion stays "as of the report date"** (a student who finishes late counts as complete), labelled so on the page. Only the weekly figures are frozen.
+
+**How a class is named in the no-names versions (finding 13).** The class version was keyed by the class's id, and some ids are made from a period name. It is now keyed `class-1`, `class-2`, … in the order of the pilot's class ids; the teacher's version holds the map from those keys to the classes. No stored state is needed.
+
+**Decisions (the lead's unless marked):**
+
+| # | Decision | Recommendation |
+| --- | --- | --- |
+| 20 | A weekly snapshot, written once when each week ends, behind a per-district switch that starts off | Yes. **Turning it on writes students' ids to production: the owner's go-ahead** |
+| 21 | Completion: as of the report date, or frozen at each assignment's week | As of the report date, labelled |
+| 22 | An assignment archived after it was due | Still counted in its week |
+| 23 | Class keys in the no-names versions | `class-1`, `class-2`, … by the pilot's class order |
+
 ## Decisions
 
 | # | Decision | Recommendation | Whose, and the outcome |
