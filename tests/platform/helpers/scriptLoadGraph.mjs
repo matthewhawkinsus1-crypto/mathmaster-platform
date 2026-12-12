@@ -12,8 +12,12 @@
 //                     - firebase-admin or firebase-admin/app (initializeApp);
 //                     - a path into node_modules/firebase-admin (any string
 //                       in the file naming one, computed or not);
-//                     - @google-cloud/firestore (new Firestore() opens a
-//                       project with no firebase-admin at all);
+//                     - any other of Google's client packages
+//                       (scripts/lib/googleClientPackages.mjs: the client
+//                       SDK, the firebase CLI, @google-cloud/*, gaxios, ...),
+//                       and a path into one: each opens a project with no
+//                       firebase-admin at all (firebase-functions only from a
+//                       file under scripts/: deployed code loads it);
 //                     - functions/index.js, which initialises the SDK when
 //                       it is loaded;
 //                   and, in a file under scripts/ itself, also: any other
@@ -29,6 +33,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+
+import { googleClientPackageInPath, isGoogleClientPackage, packageOfSpecifier } from '../../../scripts/lib/googleClientPackages.mjs';
 
 
 /**
@@ -149,7 +155,9 @@ export const loaderNames = (text) => {
   }
   return names;
 };
-const NAMES_A_PATH_INTO_THE_SDK = /['"`][^'"`\n]*node_modules\/firebase-admin[^'"`\n]*['"`]/;
+const PATH_INTO_A_PACKAGE = /['"`][^'"`\n]*node_modules\/((?:@[^/'"`\n]+\/)?[^/'"`\n]+)/g;
+/** The first of Google's client packages a string in the text names a path into (firebase-functions aside), or ''. */
+const pathIntoTheSdkNamed = (text) => [...text.matchAll(PATH_INTO_A_PACKAGE)].map((match) => match[1]).find((name) => name !== 'firebase-functions' && isGoogleClientPackage(name)) ?? '';
 
 /** Where a createRequire'd function resolves relative modules from: a functions/... literal in its base, else the file's own folder. */
 const baseOf = (argument, fileDir, root) => {
@@ -212,15 +220,17 @@ export const loadsOf = (root, file) => {
     loads.push({ module: match[3], from: (match[1] && bases[match[1]]) || fileDir, index: match.index + match[0].length - match[3].length - 2 });
   }
   // A load written inside a string (a message, code generated as text) is not a load.
-  return { text, loads: loads.filter((load) => !scanned.inString(callStartOf(text, load.index))), namesAPathIntoTheSdk: NAMES_A_PATH_INTO_THE_SDK.test(text) };
+  return { text, loads: loads.filter((load) => !scanned.inString(callStartOf(text, load.index))), namesAPathIntoTheSdk: pathIntoTheSdkNamed(text) };
 };
 
 /** What a load reaching a package means here, or '' when nothing. `inScripts`: the loading file is under scripts/. */
 const packageOpens = (module, inScripts, text, index) => {
   if (/^firebase-admin(?:\/app)?$/.test(module) || /node_modules\/firebase-admin/.test(module)) return module;
   // Google's client libraries open a project with no firebase-admin at all, wherever they are loaded from.
-  if (/^(?:@google-cloud\/|google-auth-library(?:\/|$)|googleapis(?:\/|$))/.test(module)) return module;
+  const named = packageOfSpecifier(module);
+  if (named !== 'firebase-admin' && named !== 'firebase-functions' && isGoogleClientPackage(named)) return module;
   if (!inScripts) return '';
+  if (named === 'firebase-functions') return module;
   if (module === 'firebase-admin/firestore') {
     const member = text.slice(index).match(/^(['"`])firebase-admin\/firestore\1\s*\)\s*\.\s*([A-Za-z_$][\w$]*)/);
     if (member) return FIRESTORE_VALUES.has(member[2]) ? '' : `firebase-admin/firestore (its ${member[2]})`;
@@ -259,7 +269,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
     if (!/\.(?:mjs|cjs|js)$/.test(current)) return;
     const { text, loads, namesAPathIntoTheSdk } = loadsOf(root, current);
     const inScripts = current.startsWith('scripts/');
-    if (namesAPathIntoTheSdk) reachesTheSdk.push(`${current}: a path into node_modules/firebase-admin`);
+    if (namesAPathIntoTheSdk) reachesTheSdk.push(`${current}: a path into node_modules/${namesAPathIntoTheSdk}`);
     for (const load of loads) {
       if (load.module.startsWith('node:')) continue;
       const opens = packageOpens(load.module, inScripts, text, load.index);
@@ -276,7 +286,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
       if (!path.isAbsolute(target)) continue; // a built-in
       const inside = target.startsWith(`${root}${path.sep}`) && !target.slice(root.length).split(path.sep).includes('node_modules');
       if (inside) visit(path.relative(root, target).split(path.sep).join('/'));
-      else if (local && /[\\/]node_modules[\\/]firebase-admin(?:[\\/]|$)/.test(target)) reachesTheSdk.push(`${current}: ${load.module} (a path into firebase-admin)`);
+      else if (local && googleClientPackageInPath(target)) reachesTheSdk.push(`${current}: ${load.module} (a path into ${googleClientPackageInPath(target)})`);
     }
   };
   visit(file);

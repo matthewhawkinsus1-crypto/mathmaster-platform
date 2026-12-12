@@ -14,10 +14,13 @@
 // module.require, createRequire'd requires and Module._load alike) that judges
 // every load BY WHERE IT RESOLVES and BY WHO ASKS:
 //
-//   what is guarded  anything that resolves into node_modules/firebase-admin,
-//                    node_modules/@google-cloud/*, google-auth-library or
-//                    googleapis, and the deployed codebases' entry files
-//                    (DEPLOYED_ENTRIES: loading one initialises the Admin SDK);
+//   what is guarded  anything that resolves into one of Google's client
+//                    packages (scripts/lib/googleClientPackages.mjs: the Admin
+//                    SDK, the client SDK, the firebase CLI, @google-cloud/*,
+//                    google-auth-library, gaxios, @grpc/* and the rest of the
+//                    installed closure onto Google's credentials), and the
+//                    deployed codebases' entry files (DEPLOYED_ENTRIES: loading
+//                    one initialises the Admin SDK);
 //   who asks         the innermost frame of this repository on the call stack
 //                    (so a createRequire made to look like another file is
 //                    seen as the file that called it); with no such frame (an
@@ -31,8 +34,11 @@
 //   - the deployed codebases' entry files (DEPLOYED_ENTRIES), which initialise
 //     the SDK as they do when deployed;
 //   - other deployed code under functions/ or functions-path-admin/, for
-//     anything but firebase-admin itself or /app, @google-cloud/firestore and
-//     google-auth-library;
+//     firebase-functions, googleapis, @google-cloud/* but firestore, and
+//     firebase-admin but itself or /app;
+//   - nobody, when it is the process's own program (a tool may start the
+//     firebase CLI, which then loads its own: tests/platform/
+//     googleClientClosure.test.mjs holds which commands a tool gives it);
 // and loading a DEPLOYED ENTRY (which initialises the SDK) is guarded as the
 // SDK is;
 // or when the process's main script is one of OPENS_THE_SDK_ITSELF (on main
@@ -50,6 +56,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import workerThreads from 'node:worker_threads';
+
+import { googleClientPackageInPath } from './googleClientPackages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GUARD = fileURLToPath(import.meta.url);
@@ -72,8 +80,8 @@ export const OPENS_THE_SDK_ITSELF = Object.freeze([
 /** Entries that run only against the emulators, through a test harness that loads the SDK: allowed only with an emulator host. */
 export const EMULATOR_ONLY = Object.freeze([
   'scripts/certify-student-assignment-overrides-cost.mjs', 'scripts/certify-student-controls-client-cost.mjs',
-  'scripts/generate-callable-isolation.mjs', 'scripts/measure-same-district-rows.mjs', 'scripts/profile-live-challenge-standings.mjs',
-  'scripts/rehearse-student-assignment-overrides-migration.mjs',
+  'scripts/generate-callable-isolation.mjs', 'scripts/generate-district-isolation-matrix.mjs', 'scripts/measure-same-district-rows.mjs',
+  'scripts/profile-live-challenge-standings.mjs', 'scripts/rehearse-student-assignment-overrides-migration.mjs', 'scripts/rules-change-worklist.mjs',
 ]);
 /**
  * Entries that load a functions codebase (this checkout's, or a copy of another commit's) to list what it exports
@@ -89,9 +97,9 @@ export const DEPLOYED_ENTRIES = Object.freeze([
   'functions/platformEntry.js', 'functions/entry.js', 'functions/index.js', 'functions-path-admin/index.js',
 ]);
 
-const SDK_PACKAGE = /\/node_modules\/(firebase-admin|@google-cloud\/[^/]+|google-auth-library|googleapis)(?:\/|$)/;
-// What deployed code under functions/ may not load (it opens a project, or initialises the Admin SDK).
-const NOT_FROM_FUNCTIONS = new Set(['@google-cloud/firestore', 'google-auth-library']);
+// What deployed code under functions/ may load (the rest opens a project, or initialises the Admin SDK).
+const DEPLOYED_CODE_MAY_LOAD = (what) => what === 'firebase-functions' || what === 'googleapis'
+  || (what.startsWith('@google-cloud/') && what !== '@google-cloud/firestore');
 
 const relativeToRoot = (file) => path.relative(ROOT, file).split(path.sep).join('/');
 const realFile = (file) => {
@@ -139,22 +147,23 @@ const requesterOf = (parentURL) => {
 };
 
 /** Why a load is refused, or '' when it is allowed. */
-export const refusalFor = ({ resolvedFile, requester, entry, environment = process.env }) => {
-  const sdk = resolvedFile.match(SDK_PACKAGE);
+export const refusalFor = ({ resolvedFile, requester, entry, environment = process.env, isTheProgram = false }) => {
+  const sdk = googleClientPackageInPath(resolvedFile);
   const loadsAnEntry = DEPLOYED_ENTRIES.includes(relativeToRoot(resolvedFile));
   if (!sdk && !loadsAnEntry) return '';
+  if (isTheProgram && !loadsAnEntry) return '';
   if (OPENS_THE_SDK_ITSELF.includes(entry)) return '';
   if (EMULATOR_ONLY.includes(entry) && isLoopback(environment.FIRESTORE_EMULATOR_HOST)) return '';
   if (READS_THE_FUNCTIONS_CODEBASE.includes(entry)) return '';
   const who = requester.file ? relativeToRoot(requester.file) : '';
-  const what = loadsAnEntry ? relativeToRoot(resolvedFile) : sdk[1];
+  const what = loadsAnEntry ? relativeToRoot(resolvedFile) : sdk;
   if (who === THE_OPENER) return '';
   if (who.split('/').includes('node_modules')) return '';
   if (DEPLOYED_ENTRIES.includes(who)) return '';
   if (!loadsAnEntry && /^functions(?:-path-admin)?\//.test(who)) {
     const subpath = resolvedFile.slice(resolvedFile.indexOf(`/node_modules/${what}`) + `/node_modules/${what}`.length);
     const firebaseAdminRootOrApp = what === 'firebase-admin' && (/^\/?(?:lib\/)?(?:index\.js)?$/.test(subpath) || /^\/lib\/app(?:\/|$)/.test(subpath));
-    if (!NOT_FROM_FUNCTIONS.has(what) && !firebaseAdminRootOrApp) return '';
+    if (DEPLOYED_CODE_MAY_LOAD(what) || (what === 'firebase-admin' && !firebaseAdminRootOrApp)) return '';
   }
   return `REFUSED: ${requester.who || 'this code'} loads ${what} (${relativeToRoot(resolvedFile)}). Google's services are opened only through ${THE_OPENER} (openDatabase, openAccountsAndDatabase, openAdminServices, openServices), which decides the backend and checks the project first. Nothing was opened.`;
 };
@@ -178,7 +187,8 @@ export const installOperatorLoadGuard = () => {
       const result = nextResolve(specifier, context);
       const resolvedFile = fileOf(result.url);
       if (!resolvedFile) return result;
-      const problem = refusalFor({ resolvedFile, requester: requesterOf(context.parentURL), entry });
+      const isTheProgram = Boolean(process.argv[1]) && resolvedFile === realFile(path.resolve(process.argv[1]));
+      const problem = refusalFor({ resolvedFile, requester: requesterOf(context.parentURL), entry, isTheProgram });
       if (problem) throw Object.assign(new Error(problem), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
       return result;
     },

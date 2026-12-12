@@ -23,6 +23,7 @@ import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GUARD = 'scripts/lib/operatorLoadGuard.mjs';
+const PACKAGES = 'scripts/lib/googleClientPackages.mjs';
 
 /** The first static import of a module's text, or null. */
 const firstImport = (text) => executableSource(text).match(/^import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/m)?.[1] ?? null;
@@ -77,6 +78,20 @@ const STUBS = {
   'functions/lib/opensWithAdc.js': "const { GoogleAuth } = require('google-auth-library');\nexports.auth = () => new GoogleAuth();\n",
   'functions/lib/startsTheApp.js': "require('../index.js');\nexports.y = 2;\n",
   'tests/helper.mjs': "import { GoogleAuth } from 'google-auth-library';\nexport const auth = new GoogleAuth();\n",
+  // The fourth pass on 393ab921, N1: the rest of Google's client packages, each of which reaches its credentials or
+  // transport without firebase-admin. The firebase CLI is a program a tool may start (a deploy); it loads its own.
+  ...Object.fromEntries(['firebase-tools', 'firebase', '@firebase/firestore', 'google-gax', 'googleapis-common', 'gtoken', 'gaxios',
+    'gcp-metadata', '@grpc/grpc-js', '@googleapis/sqladmin', 'firebase-functions'].flatMap((name) => [
+    [`node_modules/${name}/package.json`, JSON.stringify({ name, main: 'index.js', exports: { '.': './index.js', './*': './sub/*.js' } })],
+    [`node_modules/${name}/index.js`, `module.exports = { opened: ${JSON.stringify(name)} };\n`],
+  ])),
+  'node_modules/firebase/sub/firestore.js': "module.exports = { getFirestore: () => 'a client' };\n",
+  'node_modules/firebase-functions/sub/v2/https.js': "module.exports = { onCall: () => 'a handler' };\n",
+  'node_modules/firebase-tools/lib/bin/firebase.js': "require('google-auth-library');\nrequire('gaxios');\nconsole.log('CLI RAN');\n",
+  'functions/lib/clientSdk.js': "module.exports = require('firebase/firestore');\n",
+  'functions/lib/newFirestore.js': "const { Firestore } = require('@google-cloud/firestore');\nexports.db = () => new Firestore();\n",
+  'functions/lib/initialises.js': "require('firebase-admin/app').initializeApp();\nexports.z = 3;\n",
+  'functions/lib/handler.js': "module.exports = require('firebase-functions/v2/https');\n",
 };
 
 const world = () => {
@@ -86,6 +101,7 @@ const world = () => {
     fs.writeFileSync(path.join(root, file), text);
   }
   fs.copyFileSync(path.join(repoRoot, GUARD), path.join(root, GUARD));
+  if (fs.existsSync(path.join(repoRoot, PACKAGES))) fs.copyFileSync(path.join(repoRoot, PACKAGES), path.join(root, PACKAGES));
   return root;
 };
 const GUARD_IMPORT = "import './lib/operatorLoadGuard.mjs';\n";
@@ -121,6 +137,13 @@ const FORMS = {
   'loading functions/index.js, which initialises the SDK': "req('../functions/index.js');",
   'a functions/ module that loads functions/index.js': "req('../functions/lib/startsTheApp.js');",
   'a functions/ module doing new GoogleAuth()': "req('../functions/lib/opensWithAdc.js').auth();",
+  ...Object.fromEntries(['firebase-tools', 'firebase/firestore', '@firebase/firestore', 'google-gax', 'googleapis-common', 'gtoken', 'gaxios',
+    'gcp-metadata', '@grpc/grpc-js', '@googleapis/sqladmin', 'firebase-functions'].map((name) => [`${name} (N1)`, `req(${JSON.stringify(name)});`])),
+  'firebase-tools, imported (N1)': "await import('firebase-tools');",
+  'a functions/ module loading the client SDK (N1)': "req('../functions/lib/clientSdk.js');",
+  'a functions/ module doing new Firestore()': "req('../functions/lib/newFirestore.js').db();",
+  'a functions/ module that initialises the SDK itself': "req('../functions/lib/initialises.js');",
+  'running functions/index.js as a program (N1: a tool\'s own program is only a package\'s)': "const { spawnSync } = await import('node:child_process');\nconst run = spawnSync(process.execPath, [new URL('../functions/index.js', import.meta.url).pathname], { encoding: 'utf8' });\nif (run.status !== 0) throw new Error(run.stderr);",
 };
 
 test('the re-check of 1afd2ede: each way round the static scan loads the SDK without the guard, and is refused with it', () => {
@@ -147,6 +170,8 @@ test('what is allowed: the opener, the SDK\'s own loads, deployed code within it
     for (const [what, body] of [
       ['the opener opens', "const { open, firestoreLater } = await import('./lib/districtDataCli.mjs');\nopen();\nfirestoreLater().getFirestore();"],
       ['deployed code loads firebase-admin/firestore', "req('../functions/lib/plain.js');"],
+      ['deployed code loads firebase-functions/v2/https', "req('../functions/lib/handler.js');"],
+      ['a tool starts the firebase CLI, which loads its own', "const { spawnSync } = await import('node:child_process');\nconst cli = spawnSync(process.execPath, [new URL('../node_modules/firebase-tools/lib/bin/firebase.js', import.meta.url).pathname], { encoding: 'utf8' });\nif (!/CLI RAN/.test(cli.stdout)) throw new Error(cli.stderr);"],
       ['anything else', "req('node:fs');\nawait import('node:path');"],
     ]) {
       const run = runIn(root, `${HEAD}${body}\nconsole.log('LOADED');\n`);
@@ -200,6 +225,10 @@ test('the exempt entries: an older tool opens itself; an emulator-only one only 
     const load = "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('firebase-admin');\nconsole.log('LOADED');\n";
     assert.match(runIn(root, load, { name: 'apply-upward-regrade.mjs' }).out, /LOADED/, 'an older tool, as on main');
     assert.match(runIn(root, load, { name: 'generate-callable-isolation.mjs', env: { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' } }).out, /LOADED/);
+    for (const name of ['generate-district-isolation-matrix.mjs', 'rules-change-worklist.mjs']) {
+      assert.match(runIn(root, load, { name, env: { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' } }).out, /LOADED/, name);
+      assert.match(runIn(root, load, { name }).err, /REFUSED/, name);
+    }
     for (const host of [undefined, 'firestore.example.test:443', '10.0.0.5:8080']) {
       const run = runIn(root, load, { name: 'generate-callable-isolation.mjs', env: host ? { FIRESTORE_EMULATOR_HOST: host } : {} });
       assert.notEqual(run.status, 0, String(host));

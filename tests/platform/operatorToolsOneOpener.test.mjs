@@ -104,9 +104,12 @@ export const OLDER_TOOLS_THAT_OPEN_THE_SDK = Object.freeze({
 export const EMULATOR_ONLY_THROUGH_A_HARNESS = Object.freeze({
   'scripts/certify-student-controls-client-cost.mjs': 'counts a student\'s controls\' cost through the persistence harness',
   'scripts/generate-callable-isolation.mjs': 'writes the callable isolation table through the callable harness',
+  // The fourth pass on 393ab921 (N1): seen once the client SDK counted; both refuse without FIRESTORE_EMULATOR_HOST.
+  'scripts/generate-district-isolation-matrix.mjs': 'writes the rules isolation matrix through the rules harness (the client SDK)',
   'scripts/measure-same-district-rows.mjs': 'measures same-district rows through the callable harness',
   'scripts/profile-live-challenge-standings.mjs': 'profiles Live Challenge standings; refuses without FIRESTORE_EMULATOR_HOST',
   'scripts/rehearse-student-assignment-overrides-migration.mjs': 'rehearses the overrides migration through the persistence harness',
+  'scripts/rules-change-worklist.mjs': 'measures a rules change\'s worklist through the rules harness (the client SDK)',
 });
 
 /**
@@ -235,11 +238,28 @@ test('the re-check of 6e60d81b: each of the audit\'s cases reaches the SDK in th
     [`${FUNCTIONS_REQUIRE}const { getStorage } = r('firebase-admin/storage');`, /firebase-admin\/storage/],
     ["import { GoogleAuth } from 'google-auth-library';", /google-auth-library/],
     ["const { google } = require('googleapis');", /googleapis/],
+    // The fourth pass on 393ab921 (N1): the rest of Google's client packages, the client SDK and the CLI among them.
+    ...['firebase-tools', 'firebase/firestore', 'firebase/app', '@firebase/firestore', 'google-gax', 'googleapis-common', 'gtoken', 'gaxios',
+      'gcp-metadata', '@grpc/grpc-js', '@googleapis/sqladmin', '@google-cloud/pubsub', 'firebase-functions/v2/https']
+      .map((name) => [`const loaded = await import('${name}');`, new RegExp(`: ${name.replace(/[/.]/g, '\\$&')}$`)]),
+    ["import { createRequire } from 'node:module';\nconst cli = createRequire(import.meta.url)('/opt/app/node_modules/firebase-tools/lib/index.js');", /a path into node_modules\/firebase-tools/],
     [`${FUNCTIONS_REQUIRE}const db = r('firebase-admin/firestore').getFirestore();`, /firebase-admin\/firestore \(its getFirestore\)/],
     ["import * as firestore from 'firebase-admin/firestore';", /firebase-admin\/firestore \(for more than/],
   ]) {
     const { reachesTheSdk } = walkMadeUp(source);
     assert.ok(reachesTheSdk.some((why) => expected.test(why)), `${source}\n-> ${JSON.stringify(reachesTheSdk)}`);
+  }
+  // A load that names no package but resolves into one (a package.json "imports" alias): the resolved path counts.
+  const aliased = madeUpRepository({
+    'package.json': JSON.stringify({ name: 'made-up', type: 'module', imports: { '#client': 'gaxios' } }),
+    'node_modules/gaxios/package.json': JSON.stringify({ name: 'gaxios', main: 'index.js' }),
+    'node_modules/gaxios/index.js': 'module.exports = {};\n',
+    'scripts/made-up-tool.mjs': "import client from '#client';\n",
+  });
+  try {
+    assert.deepEqual(walkFrom(aliased, 'scripts/made-up-tool.mjs').reachesTheSdk, ['scripts/made-up-tool.mjs: #client (a path into gaxios)']);
+  } finally {
+    fs.rmSync(aliased, { recursive: true, force: true });
   }
   // A listed loader used as a loader: reached, so the file using it must be listed.
   assert.deepEqual(walkMadeUp("import { functionsManifest } from './functions-manifest.mjs';\nfunctionsManifest('/anywhere');").computedLoaders, ['scripts/functions-manifest.mjs']);
@@ -282,7 +302,7 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
 });
 
 test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
-  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER].map((list) => Object.keys(list).length), [25, 5, 23, 15]);
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER].map((list) => Object.keys(list).length), [25, 7, 23, 15]);
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
@@ -320,6 +340,11 @@ test('the re-check of 1afd2ede: the walk reads as JavaScript does, resolves as N
     ["import x from '#opens';", /firebase-admin/],
     ["import '../packages/opener';", /firebase-admin/],
     ["const { google } = require('googleapis');", /googleapis/],
+    // The fourth pass on 393ab921 (N1): the rest of Google's client packages, the client SDK and the CLI among them.
+    ...['firebase-tools', 'firebase/firestore', 'firebase/app', '@firebase/firestore', 'google-gax', 'googleapis-common', 'gtoken', 'gaxios',
+      'gcp-metadata', '@grpc/grpc-js', '@googleapis/sqladmin', '@google-cloud/pubsub', 'firebase-functions/v2/https']
+      .map((name) => [`const loaded = await import('${name}');`, new RegExp(`: ${name.replace(/[/.]/g, '\\$&')}$`)]),
+    ["import { createRequire } from 'node:module';\nconst cli = createRequire(import.meta.url)('/opt/app/node_modules/firebase-tools/lib/index.js');", /a path into node_modules\/firebase-tools/],
   ]) {
     const { reachesTheSdk } = walkMadeUpWith(source);
     assert.ok(reachesTheSdk.some((why) => expected.test(why)), `${source}\n-> ${JSON.stringify(reachesTheSdk)}`);
