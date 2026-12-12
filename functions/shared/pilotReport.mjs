@@ -521,3 +521,27 @@ const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => 
   });
   return versions;
 };
+
+// --- Who may ask for which version (audit, fourth pass, F5: the design as it is) ----------------------------
+//
+// A teacher gets only their own classes' version, their students by name. The class-by-class versions and the
+// whole pilot stay with the district's administrators. Widening who sees what is the owner's call.
+
+export const PILOT_REPORT_AUDIENCES = Object.freeze({
+  teacher: Object.freeze(['teacher']),
+  districtAdministrator: Object.freeze(['teacher', 'class', 'pilot']),
+});
+
+/** The part of a report one caller may have. `ownClassIds`: the classes a teacher teaches. Any other role is refused. */
+export const reportFor = (report, { role, ownClassIds = [] } = {}) => {
+  if (!Object.hasOwn(PILOT_REPORT_AUDIENCES, text(role))) throw new Error(`A ${text(role) || 'caller without a role'} may not have the pilot report.`);
+  if (role === 'districtAdministrator') return report;
+  const own = new Set(ownClassIds.map(text));
+  const teacher = Object.fromEntries(Object.entries(report.teacher || {}).filter(([classId]) => own.has(classId))
+    .map(([classId, version]) => {
+      // The class key leads into the no-names versions, which a teacher does not get.
+      const { classKey: _key, ...rest } = version;
+      return [classId, rest];
+    }));
+  return { firstWeek: report.firstWeek, lastWeek: report.lastWeek, teacher };
+};

@@ -653,3 +653,19 @@ test('a class-week that does not print stores { prints: false } and nothing else
   assert.equal(loneVersion.completionShare, HIDDEN_SHARE);
   assert.deepEqual(loneVersion.enrolledByWeek, [NOT_SHOWN, NOT_SHOWN]);
 });
+
+test('who may ask for which version: a teacher gets only their own class\'s version; the class-by-class and pilot versions stay with the district\'s administrators (audit, fourth pass, F5)', async () => {
+  const { PILOT_REPORT_AUDIENCES, reportFor } = await import('../../functions/shared/pilotReport.mjs');
+  assert.deepEqual(PILOT_REPORT_AUDIENCES, { teacher: ['teacher'], districtAdministrator: ['teacher', 'class', 'pilot'] }, 'widening who sees what is the owner\'s call');
+  const report = reportOf(merge(makeClass('class-a', 12), makeClass('class-b', 14)));
+  const own = reportFor(report, { role: 'teacher', ownClassIds: ['class-a'] });
+  assert.deepEqual(Object.keys(own).sort(), ['firstWeek', 'lastWeek', 'teacher']);
+  assert.deepEqual(Object.keys(own.teacher), ['class-a']);
+  assert.ok(!JSON.stringify(own).includes('class-b'), 'nothing of another class');
+  assert.ok(!Object.hasOwn(own.teacher['class-a'], 'classKey') || own.teacher['class-a'].classKey === undefined, 'no key into the no-names versions');
+  assert.deepEqual(reportFor(report, { role: 'teacher', ownClassIds: [] }).teacher, {}, 'a teacher of no pilot class gets nothing');
+  const admin = reportFor(report, { role: 'districtAdministrator' });
+  assert.deepEqual(Object.keys(admin).sort(), ['class', 'firstWeek', 'lastWeek', 'pilot', 'teacher']);
+  assert.equal(JSON.stringify(admin), JSON.stringify(report));
+  for (const role of ['student', 'platformStaff', '', undefined]) assert.throws(() => reportFor(report, { role }), /may not/, String(role));
+});

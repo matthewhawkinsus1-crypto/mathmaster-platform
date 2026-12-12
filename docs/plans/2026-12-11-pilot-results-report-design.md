@@ -187,6 +187,8 @@ The owner records a 3-minute video on accounts with made-up names, with no real 
 
 Designed so any answer is cheap: a switch `pilotReport` in `DISTRICT_FEATURES` (`functions/shared/districtFeatures.mjs`), `requires: null`, off unless a district turns it on. `getPilotReport` calls `requireDistrictFeature("pilotReport", request.auth)` (`functions/functionsCommon.js`) and refuses when it is off; the button is not drawn. Pilot-only, paid, or everyone: the switch is turned on for those districts. No code differs.
 
+**Who sees what on the report screen.** A teacher gets only their own class's version, their students by name; the class-by-class export and the whole pilot stay with the district's administrators (`reportFor` and `PILOT_REPORT_AUDIENCES` in `functions/shared/pilotReport.mjs`, pinned by a test). Widening that is the owner's call.
+
 **Nothing is added to the first load.** The report screen is a new on-demand screen in `src/app/lazyScreens.js`, opened from the administration and gradebook areas; the switch is read through the light switch module the first load already carries. Checked on each slice by `npm run check:first-load` and `npm run budget:exact`.
 
 ## 10. Build order
@@ -287,6 +289,7 @@ The printing rule held, and all 16 of the audit's mutations were caught. Three f
 - **A week that does not print says "not shown" (F2).** Not "fewer than 5", which was false (a class running 10, 9, 15, 15 printed 10 and then "fewer than 5" three times). The same word marks the sums and leavers of a class with no printed week.
 - **A class-week that does not print stores no count (F4, the lead's decision; the lead tells the owner).** It stores `{ prints: false }` and nothing else. Before, a stored week kept exact counts for a class that never printed: for a class of 1, that was one student's week, and it outlived their deletion. Weeks not shown are counted from the flag. Completion with nothing due in a printed week is "too few to show" if a week was not shown (whether anything was due in it is not stored), and nothing if every week printed. A test holds a class of 1 and checks that its stored weeks do not differ with that student's activity.
 - **A deletion is never undone by the weekly write (F3).** The week is read before its write. A student forgotten in between is not in the rolling record the write reads, so they are new there; the write reads each new member's roster row again, inside its transaction, and leaves out one that is gone or marked for deletion. A mark written after that read makes the transaction retry. `forgetStudent` now runs over every pilot of the district, including pilots a newer record replaced.
+- **Who sees what stays as designed (F5).** A teacher gets only their own class's version; the class-by-class export and the whole pilot stay with the district's administrators. `reportFor` cuts a report to what a caller may have, and a test pins it: a teacher's copy holds only their classes, without the key into the no-names versions; any role but teacher and district administrator is refused. Widening who sees what is the owner's call.
 
 ## Decisions
 
