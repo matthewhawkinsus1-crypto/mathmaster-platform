@@ -288,7 +288,7 @@ export default function WeeklyPathControls({
                         </div>
                       )}
                       {row.joinedThisWeekNote && (
-                        <div data-joined-this-week style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
+                        <div data-joined-this-week style={{ marginTop: 3, minWidth: 'min(16em, 60vw)', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
                           {row.joinedThisWeekNote}
                         </div>
                       )}
@@ -311,7 +311,7 @@ export default function WeeklyPathControls({
                         onClick={onOpenStudent ? () => onOpenStudent(row.studentId) : null}
                       />
                     </td>
-                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
+                    <td style={{ padding: 10, textAlign: 'right', fontWeight: 900, color: row.grade === null ? 'var(--mm-text-muted)' : row.passing ? 'var(--mm-success-text)' : row.complete ? 'var(--mm-text)' : 'var(--mm-warning-text)' }}>
                       {progressLoading ? '…' : row.grade === null ? '—' : `${Math.round(row.grade)}%`}
                     </td>
                     <td style={{ padding: 10, color: row.overdue ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
