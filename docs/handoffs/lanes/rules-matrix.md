@@ -87,7 +87,9 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - At 13d79402a:
       - **B (F7)**: My Path active time, behind `PATH_ACTIVE_TIME_SWITCHES.record`, which is off. There is no new callable and the manifest is identical. The bound is 15 minutes per answer, and never more than the real time since the last counted answer. A forging-browser test covers it.
       - **C (F4)**: the TEKS dashboard shows the server's combined record (My Path, released tests, graded assignment evidence) beside the assignment evidence. It is read after the first load, and the rules are unchanged; a rules test proves the teacher's query is allowed. Export columns are appended and never replace one.
-    - F1, F2, F8 and F10 wait for the owner. F3 is the lead's fix; its pin turns round when the fix arrives with the spine.
+    - Pushed at b0437d291, gate 45/45: B and C, with the spine at 0ec4ac542 merged first. Its F3 fix arrived, and the journey's F3 pins were turned round.
+    - The spine at af5c7881a (round 31) was merged, keeping the lead's F3 lines. The switch ledger boxes all 53 of this lane's hunks (decision 58): C is a. A is a where a student, a teacher or Classroom sees it and d for its plumbing. B's server side is b (the switch is off). B's browser side is c: it counts and sends, and the server ignores it with the switch off. `npm run ledger:switches` exits 0, and it and `check-text-pinned-tests` are in this lane's gate.
+    - F1, F2, F8 and F10 wait for the owner. F3 is fixed (the lead's, decision 59).
 
 ## Needs the lead
 

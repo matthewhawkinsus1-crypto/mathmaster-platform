@@ -1,448 +1,790 @@
 {
- "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
- "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "35df0a2b",
- "base": "15e6927c",
- "files": {
-  "functions/classroomFunctions.js": [
-   {
-    "key": "2b1f52ae11b89d6e",
-    "at": "+3998",
-    "box": "b",
-    "what": "grade checkpoint helper takes walkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "7bf47bd07e8d6120",
-    "at": "+4007,2",
-    "box": "b",
-    "what": "roster read selects district only when scoped; off the same select(); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "166cf80c72b8c488",
-    "at": "+4052,2",
-    "box": "b",
-    "what": "checkpoint job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "c64d8e4fad594709",
-    "at": "+4055,2",
-    "box": "b",
-    "what": "checkpoint links: district filter and field only when scoped; off the same query; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "0206fb53717f8f6f",
-    "at": "+4083",
-    "box": "b",
-    "what": "assignment field mask gains district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "675cbc1cd2794abf",
-    "at": "+4153",
-    "box": "b",
-    "what": "passes walkDistrict on (null off)"
-   },
-   {
-    "key": "675cbc1cd2794abf#2",
-    "at": "+4182",
-    "box": "b",
-    "what": "passes walkDistrict on (null off)"
-   },
-   {
-    "key": "675cbc1cd2794abf#3",
-    "at": "+4212",
-    "box": "b",
-    "what": "passes walkDistrict on (null off)"
-   },
-   {
-    "key": "0c5a019e8635a825",
-    "at": "+9",
-    "box": "b",
-    "what": "requires jobWalkScope (null and the fields unchanged while scopeJobWalks is off)"
-   }
-  ],
-  "functions/lib/disciplineFormBatch.js": [
-   {
-    "key": "81261548518cbec8",
-    "at": "+53,9",
-    "box": "b",
-    "what": "the conduct form of the request's district; with requestDistrictFromAccount off requestDistrict() is the current district (jobs design, decision 4)"
-   },
-   {
-    "key": "fb37332f4477512a",
-    "at": "+64,3",
-    "box": "b",
-    "what": "same: districtProfileOf(the current district) is the same profile"
-   }
-  ],
-  "functions/lib/districtGuard.js": [
-   {
-    "key": "8586a811ef20b623",
-    "at": "+37,4",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "e1db96528fdeb658",
-    "at": "+144,17",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "0fa9f88d252763db",
-    "at": "+162",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "eb1620cd4a4a06b2",
-    "at": "+184,4",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "81557d259919656a",
-    "at": "+193",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "b8d5063c8b582ce2",
-    "at": "+200",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "0888ea894c471bbd",
-    "at": "+289,2",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   },
-   {
-    "key": "aea0101de616678b",
-    "at": "+294",
-    "box": "b",
-    "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
-   }
-  ],
-  "functions/lib/districtRequest.js": [
-   {
-    "key": "7e2114443da995a3",
-    "at": "+333,2",
-    "box": "c",
-    "what": "comment: an empty district list fails the job"
-   },
-   {
-    "key": "d15a071f00465646",
-    "at": "+350,6",
-    "box": "c",
-    "what": "withEachDistrict fails a job on an empty district list; every caller lists the current district only (currentDistrictOnly), so the list is never empty as shipped"
-   }
-  ],
-  "functions/lib/jobWalkScope.js": [
-   {
-    "key": "85c423f9169d9bac",
-    "at": "+1,35 (added)",
-    "box": "b",
-    "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
-   }
-  ],
-  "functions/lib/pathRouting.js": [
-   {
-    "key": "a496d74a13a6bbb0",
-    "at": "+247,3",
-    "box": "d",
-    "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
-   }
-  ],
-  "functions/lib/weeklyPathClassroom.js": [
-   {
-    "key": "b2696367c3db2ee8",
-    "at": "+136",
-    "box": "d",
-    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
-   },
-   {
-    "key": "3e382d020240ac48",
-    "at": "+157,6",
-    "box": "d",
-    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
-   }
-  ],
-  "functions/lib/weeklyPathFreezeInputs.js": [
-   {
-    "key": "eaf472d3fd17ebe1",
-    "at": "+41,22",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "f4a45f935686261b",
-    "at": "+96",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "df6be693e5335e66",
-    "at": "+127",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   }
-  ],
-  "functions/lib/weeklyPathHistory.js": [
-   {
-    "key": "9c8a327b4f7993f3",
-    "at": "+37,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "027bd4086edd190c",
-    "at": "+43",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "5ad25b0927a4dea3",
-    "at": "+91,2",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
-   },
-   {
-    "key": "6079682de05e9cb0",
-    "at": "+96",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   }
-  ],
-  "functions/lib/weeklyPathSync.js": [
-   {
-    "key": "75a95cb3ba242858",
-    "at": "+147,3",
-    "box": "d",
-    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
-   },
-   {
-    "key": "afb742be958ca89d",
-    "at": "+160",
-    "box": "d",
-    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
-   }
-  ],
-  "functions/liveChallengeFunctions.js": [
-   {
-    "key": "a79048285f2b71a6",
-    "at": "+8",
-    "box": "b",
-    "what": "requires jobWalkDistrict (null off)"
-   },
-   {
-    "key": "ae64486798f26422",
-    "at": "+4911,2",
-    "box": "b",
-    "what": "live challenge recovery job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "ae97ba3b596c0c50",
-    "at": "+4914,4",
-    "box": "b",
-    "what": "pending match results: district where only when scoped; off the same query"
-   },
-   {
-    "key": "0de28e420dc76526",
-    "at": "+4934",
-    "box": "b",
-    "what": "achievement retry passes walkDistrict (null off)"
-   },
-   {
-    "key": "aadb70a82031be31",
-    "at": "+4945,4",
-    "box": "b",
-    "what": "recovery rooms: district where only when scoped; off the same query"
-   }
-  ],
-  "functions/mathPathFunctions.js": [
-   {
-    "key": "98aee4ad306e2077",
-    "at": "+1377,3",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before); the history read also reads the student's record for its class"
-   },
-   {
-    "key": "0e58c9caa437637f",
-    "at": "+1382",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "282748f544e4fa82",
-    "at": "+1793,8",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
-   },
-   {
-    "key": "199f2df0ac41fc25",
-    "at": "+1907",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "fbf2a5415bf1eb10",
-    "at": "+1909,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "3309d8948bb83d40",
-    "at": "+1714,9",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before): loadClassWeekStartsOn; closedWeeklyPathWeekKey takes the week start"
-   },
-   {
-    "key": "740671e80dccb9e3",
-    "at": "+1724",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "28c8075baf6c1277",
-    "at": "+1834,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (sync-now refusal on the class's own closed week)"
-   },
-   {
-    "key": "a6d991db6017ac2c",
-    "at": "+1900,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "f8cb4dcc1e725f22",
-    "at": "+1903",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (the job's week computed per class)"
-   }
-  ],
-  "functions/shared/districtTenancy.mjs": [
-   {
-    "key": "d33459ac381ab250",
-    "at": "+98,13",
-    "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
-   },
-   {
-    "key": "283a78875b1c97a8",
-    "at": "+113,34",
-    "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
-   }
-  ],
-  "functions/shared/liveChallengeClassPoints.mjs": [
-   {
-    "key": "c4334a5123ce3b1b",
-    "at": "+534,3",
-    "box": "b",
-    "what": "retryPendingLiveChallengeAchievementJobs takes walkDistrict (null off)"
-   },
-   {
-    "key": "ae393507d41313c8",
-    "at": "+538,3",
-    "box": "b",
-    "what": "district where only when walkDistrict is given (null off); same query off"
-   }
-  ],
-  "functions/shared/rosterContract.mjs": [
-   {
-    "key": "5e0195dffa54368b",
-    "at": "+206",
-    "box": "c",
-    "what": "roster contract, used only by rostering connectors (today's district has none): the message no longer quotes a sourcedId"
-   },
-   {
-    "key": "377b5502e2cb203e",
-    "at": "+225",
-    "box": "c",
-    "what": "same: the message no longer quotes an id"
-   }
-  ],
-  "functions/shared/weeklyPathHistory.mjs": [
-   {
-    "key": "7c0f6d7710100803",
-    "at": "+45,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "d24344bc13bc4e08",
-    "at": "+48",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "318b8e18ad770d1d",
-    "at": "+112,3",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
-   },
-   {
-    "key": "4a5f1f83b7c642a2",
-    "at": "+135",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
-   },
-   {
-    "key": "b36c7d17f1e56d16",
-    "at": "+137,2",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
-   },
-   {
-    "key": "925ebb45f8980fdd",
-    "at": "+186,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "b14693f51675f5d3",
-    "at": "+189,2",
-    "box": "d",
-    "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   }
-  ],
-  "src/GraphDisplay.jsx": [
-   {
-    "key": "559bdc0c745dfc6f",
-    "at": "+47,4",
-    "box": "a",
-    "what": "axis-number edge in the plane's background colour (decision 55, the phone fix)"
-   },
-   {
-    "key": "8c3e57ed58e8b5c8",
-    "at": "+827,15",
-    "box": "a",
-    "what": "axis numbers drawn after every plotted line, curve and segment, on an edge (decision 55, the phone fix)"
-   },
-   {
-    "key": "30acf6cc61aa7b36",
-    "at": "+655,0",
-    "box": "a",
-    "what": "the older graphs' axis numbers move after every plotted line (decision 55, the phone fix)"
-   }
-  ],
-  "src/firebaseApp.js": [
-   {
-    "key": "3fd815d86546b918",
-    "at": "+31,0",
-    "box": "c",
-    "what": "the unused Analytics measurement id removed: nothing imported analytics or read the id (274a708b0)"
-   }
-  ],
-  "src/platform/mastery/progressPresentation.js": [
-   {
-    "key": "9466fce747216341",
-    "at": "+161,4",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
-   }
-  ]
- }
+  "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
+  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+  "head": "6b725b3b0",
+  "base": "15e6927c2",
+  "files": {
+    "functions/classroomFunctions.js": [
+      {
+        "key": "2b1f52ae11b89d6e",
+        "at": "+3998",
+        "box": "b",
+        "what": "grade checkpoint helper takes walkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "7bf47bd07e8d6120",
+        "at": "+4007,2",
+        "box": "b",
+        "what": "roster read selects district only when scoped; off the same select(); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "166cf80c72b8c488",
+        "at": "+4052,2",
+        "box": "b",
+        "what": "checkpoint job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "c64d8e4fad594709",
+        "at": "+4055,2",
+        "box": "b",
+        "what": "checkpoint links: district filter and field only when scoped; off the same query; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "0206fb53717f8f6f",
+        "at": "+4083",
+        "box": "b",
+        "what": "assignment field mask gains district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "675cbc1cd2794abf",
+        "at": "+4153",
+        "box": "b",
+        "what": "passes walkDistrict on (null off)"
+      },
+      {
+        "key": "675cbc1cd2794abf#2",
+        "at": "+4182",
+        "box": "b",
+        "what": "passes walkDistrict on (null off)"
+      },
+      {
+        "key": "675cbc1cd2794abf#3",
+        "at": "+4212",
+        "box": "b",
+        "what": "passes walkDistrict on (null off)"
+      },
+      {
+        "key": "0c5a019e8635a825",
+        "at": "+9",
+        "box": "b",
+        "what": "requires jobWalkScope (null and the fields unchanged while scopeJobWalks is off)"
+      }
+    ],
+    "functions/lib/disciplineFormBatch.js": [
+      {
+        "key": "81261548518cbec8",
+        "at": "+53,9",
+        "box": "b",
+        "what": "the conduct form of the request's district; with requestDistrictFromAccount off requestDistrict() is the current district (jobs design, decision 4)"
+      },
+      {
+        "key": "fb37332f4477512a",
+        "at": "+64,3",
+        "box": "b",
+        "what": "same: districtProfileOf(the current district) is the same profile"
+      }
+    ],
+    "functions/lib/districtGuard.js": [
+      {
+        "key": "8586a811ef20b623",
+        "at": "+37,4",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "e1db96528fdeb658",
+        "at": "+144,17",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "0fa9f88d252763db",
+        "at": "+162",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "eb1620cd4a4a06b2",
+        "at": "+184,4",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "81557d259919656a",
+        "at": "+193",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "b8d5063c8b582ce2",
+        "at": "+200",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "0888ea894c471bbd",
+        "at": "+289,2",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      },
+      {
+        "key": "aea0101de616678b",
+        "at": "+294",
+        "box": "b",
+        "what": "district guard, counting only and installed by nothing: a read whose own projection leaves the district field out is counted as notSelected"
+      }
+    ],
+    "functions/lib/districtRequest.js": [
+      {
+        "key": "7e2114443da995a3",
+        "at": "+333,2",
+        "box": "c",
+        "what": "comment: an empty district list fails the job"
+      },
+      {
+        "key": "d15a071f00465646",
+        "at": "+350,6",
+        "box": "c",
+        "what": "withEachDistrict fails a job on an empty district list; every caller lists the current district only (currentDistrictOnly), so the list is never empty as shipped"
+      }
+    ],
+    "functions/lib/jobWalkScope.js": [
+      {
+        "key": "85c423f9169d9bac",
+        "at": "+1,35 (added)",
+        "box": "b",
+        "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
+      }
+    ],
+    "functions/lib/pathActiveTime.js": [
+      {
+        "key": "f0ca5fc1774125ee",
+        "at": "+1,29 (added)",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the switch itself"
+      }
+    ],
+    "functions/lib/pathRouting.js": [
+      {
+        "key": "a496d74a13a6bbb0",
+        "at": "+247,3",
+        "box": "d",
+        "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
+      }
+    ],
+    "functions/lib/weeklyPathClassroom.js": [
+      {
+        "key": "b2696367c3db2ee8",
+        "at": "+136",
+        "box": "d",
+        "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+      },
+      {
+        "key": "3e382d020240ac48",
+        "at": "+157,6",
+        "box": "d",
+        "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+      }
+    ],
+    "functions/lib/weeklyPathFreezeInputs.js": [
+      {
+        "key": "eaf472d3fd17ebe1",
+        "at": "+41,22",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "f4a45f935686261b",
+        "at": "+96",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "df6be693e5335e66",
+        "at": "+127",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      }
+    ],
+    "functions/lib/weeklyPathHistory.js": [
+      {
+        "key": "9c8a327b4f7993f3",
+        "at": "+37,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "027bd4086edd190c",
+        "at": "+43",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "6079682de05e9cb0",
+        "at": "+96",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "55c022db6f62633d",
+        "at": "+91,4",
+        "box": "a",
+        "what": "decision 59 (F6, wording awaits the owner's yes) and decision 58 (A, F5: a closed week graded as of its publish): the history loader passes teacherChangedAt and gradedAsOf through; the student sees the teacher-changed note and the as-of grade"
+      }
+    ],
+    "functions/lib/weeklyPathSync.js": [
+      {
+        "key": "75a95cb3ba242858",
+        "at": "+147,3",
+        "box": "d",
+        "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+      },
+      {
+        "key": "afb742be958ca89d",
+        "at": "+160",
+        "box": "d",
+        "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+      },
+      {
+        "key": "e1de841cb0a4c889",
+        "at": "+70,2",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): sync takes a gradeMoment dependency (plumbing)"
+      },
+      {
+        "key": "4d62f152b6e04e1a",
+        "at": "+128,4",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom on a hand re-run: graded as of the first publish, not the re-run"
+      },
+      {
+        "key": "c6c9e7f500632dbf",
+        "at": "+136",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom: the moment passed to the grader"
+      },
+      {
+        "key": "96dcce82ebd8e46e",
+        "at": "+139",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): gradedAsOf read from the grade (plumbing)"
+      },
+      {
+        "key": "5bbd367ccad93c3b",
+        "at": "+187",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): results carry gradedAsOf (plumbing)"
+      }
+    ],
+    "functions/liveChallengeFunctions.js": [
+      {
+        "key": "a79048285f2b71a6",
+        "at": "+8",
+        "box": "b",
+        "what": "requires jobWalkDistrict (null off)"
+      },
+      {
+        "key": "ae64486798f26422",
+        "at": "+4911,2",
+        "box": "b",
+        "what": "live challenge recovery job asks jobWalkDistrict (null off); scopeJobWalks off: jobWalkDistrict() returns null, withDistrictField returns the fields unchanged; jobWalkScope.test.mjs, districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "ae97ba3b596c0c50",
+        "at": "+4914,4",
+        "box": "b",
+        "what": "pending match results: district where only when scoped; off the same query"
+      },
+      {
+        "key": "0de28e420dc76526",
+        "at": "+4934",
+        "box": "b",
+        "what": "achievement retry passes walkDistrict (null off)"
+      },
+      {
+        "key": "aadb70a82031be31",
+        "at": "+4945,4",
+        "box": "b",
+        "what": "recovery rooms: district where only when scoped; off the same query"
+      }
+    ],
+    "functions/mathPathFunctions.js": [
+      {
+        "key": "98aee4ad306e2077",
+        "at": "+1377,3",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before); the history read also reads the student's record for its class"
+      },
+      {
+        "key": "0e58c9caa437637f",
+        "at": "+1382",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "282748f544e4fa82",
+        "at": "+1793,8",
+        "box": "a",
+        "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
+      },
+      {
+        "key": "199f2df0ac41fc25",
+        "at": "+1907",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "fbf2a5415bf1eb10",
+        "at": "+1909,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "3309d8948bb83d40",
+        "at": "+1714,9",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before): loadClassWeekStartsOn; closedWeeklyPathWeekKey takes the week start"
+      },
+      {
+        "key": "740671e80dccb9e3",
+        "at": "+1724",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "28c8075baf6c1277",
+        "at": "+1834,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (sync-now refusal on the class's own closed week)"
+      },
+      {
+        "key": "a6d991db6017ac2c",
+        "at": "+1900,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "f8cb4dcc1e725f22",
+        "at": "+1903",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (the job's week computed per class)"
+      },
+      {
+        "key": "3b2c93d956ccc28c",
+        "at": "+1571,15",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table gets each student's moment; the open week reads the same (the moment is never past now)"
+      },
+      {
+        "key": "3733602d906b0c8b",
+        "at": "+1768,2",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): imports and the class week start (plumbing)"
+      },
+      {
+        "key": "a61c7f450b00f11b",
+        "at": "+1787,3",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom: the Monday job and sync-now grade as of one moment"
+      },
+      {
+        "key": "490ef99d634ae6a1",
+        "at": "+1808,5",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the sync record keeps gradedAsOf (stored, not shown)"
+      },
+      {
+        "key": "28db02f5b4d455a6",
+        "at": "+2984,3",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): submitPathResponse reads the switch; off, loads nothing"
+      },
+      {
+        "key": "eaa98d2c9e142aae",
+        "at": "+3188,8",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the session write, only with the switch on"
+      }
+    ],
+    "functions/shared/districtTenancy.mjs": [
+      {
+        "key": "d33459ac381ab250",
+        "at": "+98,13",
+        "box": "b",
+        "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+      },
+      {
+        "key": "283a78875b1c97a8",
+        "at": "+113,34",
+        "box": "b",
+        "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+      }
+    ],
+    "functions/shared/liveChallengeClassPoints.mjs": [
+      {
+        "key": "c4334a5123ce3b1b",
+        "at": "+534,3",
+        "box": "b",
+        "what": "retryPendingLiveChallengeAchievementJobs takes walkDistrict (null off)"
+      },
+      {
+        "key": "ae393507d41313c8",
+        "at": "+538,3",
+        "box": "b",
+        "what": "district where only when walkDistrict is given (null off); same query off"
+      }
+    ],
+    "functions/shared/pathActiveTime.mjs": [
+      {
+        "key": "696abd1631ce5786",
+        "at": "+1,36 (added)",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the bound; used only with the switch on, or where a session holds active seconds, which none does off"
+      }
+    ],
+    "functions/shared/rosterContract.mjs": [
+      {
+        "key": "5e0195dffa54368b",
+        "at": "+206",
+        "box": "c",
+        "what": "roster contract, used only by rostering connectors (today's district has none): the message no longer quotes a sourcedId"
+      },
+      {
+        "key": "377b5502e2cb203e",
+        "at": "+225",
+        "box": "c",
+        "what": "same: the message no longer quotes an id"
+      }
+    ],
+    "functions/shared/weeklyPathCompletion.mjs": [
+      {
+        "key": "280261818532ea57",
+        "at": "+59,4",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): completion rows carry activeSeconds only where recorded"
+      },
+      {
+        "key": "0dee9cb06018587e",
+        "at": "+76,2",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): same"
+      },
+      {
+        "key": "130aa40a2a383020",
+        "at": "+97",
+        "box": "b",
+        "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): same"
+      }
+    ],
+    "functions/shared/weeklyPathGrade.mjs": [
+      {
+        "key": "4db6014d7411e6c4",
+        "at": "+321,61",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the moment rule (scheduledPublishAt, weeklyGradeMoment, gradeWeeklyGoalAsOf); weeklyPathGradeMoment.test.mjs"
+      }
+    ],
+    "functions/shared/weeklyPathHistory.mjs": [
+      {
+        "key": "7c0f6d7710100803",
+        "at": "+45,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "d24344bc13bc4e08",
+        "at": "+48",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "318b8e18ad770d1d",
+        "at": "+112,3",
+        "box": "a",
+        "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+      },
+      {
+        "key": "4a5f1f83b7c642a2",
+        "at": "+135",
+        "box": "a",
+        "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+      },
+      {
+        "key": "b36c7d17f1e56d16",
+        "at": "+137,2",
+        "box": "a",
+        "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
+      },
+      {
+        "key": "925ebb45f8980fdd",
+        "at": "+186,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "b14693f51675f5d3",
+        "at": "+189,2",
+        "box": "d",
+        "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+      },
+      {
+        "key": "9521ba7bda5a6ab2",
+        "at": "+32,2",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish) and F7: imports (plumbing)"
+      },
+      {
+        "key": "37ed3e387fccad32",
+        "at": "+86",
+        "box": "d",
+        "what": "decision 59 (F9): the week summary takes weekStartsOn (plumbing)"
+      },
+      {
+        "key": "6940ae593fe628e4",
+        "at": "+102",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): an empty week counts 0 finished after grading (plumbing)"
+      },
+      {
+        "key": "4f4bfa670d5c629c",
+        "at": "+112,3",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: a past week in the history is graded as of its publish"
+      },
+      {
+        "key": "0d3f445012c56ea3",
+        "at": "+136,4",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: \"N finished after this week was graded\"; the activeSeconds field is absent with PATH_ACTIVE_TIME_SWITCHES.record off"
+      },
+      {
+        "key": "7fc147d5892399f4",
+        "at": "+208",
+        "box": "d",
+        "what": "decision 59 (F9): the history passes the class week start (plumbing)"
+      }
+    ],
+    "src/GraphDisplay.jsx": [
+      {
+        "key": "559bdc0c745dfc6f",
+        "at": "+47,4",
+        "box": "a",
+        "what": "axis-number edge in the plane's background colour (decision 55, the phone fix)"
+      },
+      {
+        "key": "8c3e57ed58e8b5c8",
+        "at": "+827,15",
+        "box": "a",
+        "what": "axis numbers drawn after every plotted line, curve and segment, on an edge (decision 55, the phone fix)"
+      },
+      {
+        "key": "30acf6cc61aa7b36",
+        "at": "+655,0",
+        "box": "a",
+        "what": "the older graphs' axis numbers move after every plotted line (decision 55, the phone fix)"
+      }
+    ],
+    "src/TexasStandardsDashboard.jsx": [
+      {
+        "key": "74c31bdd4dffb3d5",
+        "at": "+1",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "54608ced09254b89",
+        "at": "+20,5",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "21ce817b9a306f58",
+        "at": "+135,14",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "89d23a5f0ec3bf6a",
+        "at": "+190,3",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "efc4bb723533e936",
+        "at": "+196",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "aa0412a08254ed9d",
+        "at": "+232",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "f1fbd8ff844ce1c3",
+        "at": "+235",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "3d22c1630e9af136",
+        "at": "+251,7",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "3e850acab4158bcb",
+        "at": "+265,2",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "c86f4be4e8223ff7",
+        "at": "+278",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "ae5614f21bec2d9a",
+        "at": "+308,9",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "3bce64fde7486029",
+        "at": "+388,3",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "46de37f5361ccc7e",
+        "at": "+412,7",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "3cc6cefa972c036b",
+        "at": "+425,6",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      },
+      {
+        "key": "94886fb5b812286e",
+        "at": "+463,16",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+      }
+    ],
+    "src/components/student/MyMathPathProductionContainer.jsx": [
+      {
+        "key": "8c4695e6bed945ec",
+        "at": "+13",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      },
+      {
+        "key": "2167e4db082900c1",
+        "at": "+305",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      },
+      {
+        "key": "701f2ca63efba80a",
+        "at": "+314",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      },
+      {
+        "key": "8873ae32c8363da1",
+        "at": "+317",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      },
+      {
+        "key": "23130f2f341d966a",
+        "at": "+335",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      }
+    ],
+    "src/firebaseApp.js": [
+      {
+        "key": "3fd815d86546b918",
+        "at": "+31,0",
+        "box": "c",
+        "what": "the unused Analytics measurement id removed: nothing imported analytics or read the id (274a708b0)"
+      }
+    ],
+    "src/platform/mastery/progressPresentation.js": [
+      {
+        "key": "9466fce747216341",
+        "at": "+161,4",
+        "box": "a",
+        "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
+      },
+      {
+        "key": "c2ac66b0126039fe",
+        "at": "+140,3",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: the words \" · N finished after this week was graded\""
+      }
+    ],
+    "src/platform/mastery/serverMasteryRecord.js": [
+      {
+        "key": "998c9a7985476842",
+        "at": "+1,48 (added)",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check): labels and cells (new)"
+      }
+    ],
+    "src/platform/mastery/teacherServerMasteryReads.js": [
+      {
+        "key": "07908838fb713ad7",
+        "at": "+1,16 (added)",
+        "box": "a",
+        "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check): the teacher's one query, read after the first load; rules unchanged (studentMasteryProfilesTeacherQueryRules.test.mjs)"
+      }
+    ],
+    "src/platform/path/pathStore.js": [
+      {
+        "key": "60a49779fc6ad9bf",
+        "at": "+306,2",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table receives gradedAsOfByStudentId; the open week reads the same"
+      }
+    ],
+    "src/platform/path/usePathActiveSeconds.js": [
+      {
+        "key": "38c573bdce321d91",
+        "at": "+1,43 (added)",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek): the browser clock (new)"
+      }
+    ],
+    "src/platform/path/weeklyPathGoal.js": [
+      {
+        "key": "4c2f5dcd113568ff",
+        "at": "+30",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): import (plumbing)"
+      },
+      {
+        "key": "65602d68926c03e9",
+        "at": "+451",
+        "box": "d",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher view takes an entry's gradedAsOf (plumbing)"
+      },
+      {
+        "key": "a62412a3a4b5eaa6",
+        "at": "+453,4",
+        "box": "a",
+        "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table grades as of the server's moment; the open week (the only one a teacher screen shows) reads the same"
+      }
+    ],
+    "src/services/pathSessionService.js": [
+      {
+        "key": "9176690dfb89ce88",
+        "at": "+237,3",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      },
+      {
+        "key": "a4c7d2eb712edb34",
+        "at": "+283",
+        "box": "c",
+        "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+      }
+    ]
+  }
 }
