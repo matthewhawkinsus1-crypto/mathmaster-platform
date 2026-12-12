@@ -1817,14 +1817,9 @@ async function runWeeklyPathClassroomSync({ classId, weekKey, dryRun = false, no
   const stamp = await districtStampFor();
 
   if (!dryRun && report.ok) {
-    const nextPublished = { ...publishedByStudentId };
-    report.results.filter((entry) => entry.published).forEach((entry) => {
-      nextPublished[entry.studentId] = {
-        points: entry.points, score: entry.score, at: Date.now(),
-        // The moment it was graded at, so every view regrades exactly this (F5).
-        ...(Number.isFinite(Number(entry.gradedAsOf)) ? { gradedAsOf: Number(entry.gradedAsOf) } : {}),
-      };
-    });
+    // A grade written and returned, and a grade written whose return did not go
+    // through (kept as ours, returnPending, so the next run finishes it).
+    const nextPublished = weeklyPathSync.nextPublishedByStudentId(publishedByStudentId, report.results, Date.now());
     // The teacher has since changed a grade MathMaster sent: kept on our record
     // of that send (the score stays what we sent; the teacher's is in Classroom),
     // so the student's history can say so instead of repeating our number.

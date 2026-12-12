@@ -34,6 +34,7 @@ const clean = (value) => String(value ?? "").trim();
 const SKIP = Object.freeze({
   NO_GOAL: "no_weekly_goal_for_this_student",
   NO_SUBMISSION: "no_classroom_submission_for_this_student",
+  RETURN_PENDING: "classroom_took_the_grade_but_not_the_return",
 });
 
 /**
@@ -155,6 +156,32 @@ async function syncWeeklyPathClassWeek({
     // teacher graded it first, and it is theirs.
     const teacherGradedFirst = currentGrade !== null && lastPublishedPoints === null;
 
+    // Our own grade is in Classroom but its return did not go through last time
+    // (recorded as returnPending). It is ours, not the teacher's: finish the
+    // return, and write nothing again. A teacher who changed it meanwhile is
+    // seen as an edit by the decision below, and left alone.
+    if (previous?.returnPending && !teacherEdited && enabled && submission && currentGrade !== null) {
+      const waiting = {
+        score: previous.score ?? null,
+        points: previous.points,
+        ...(Number.isFinite(Number(previous.gradedAsOf)) ? { gradedAsOf: Number(previous.gradedAsOf) } : {}),
+      };
+      if (dryRun) {
+        results.push({ studentId, published: false, reason: "dry_run", ...waiting });
+        continue;
+      }
+      try {
+        await returnSubmission({ courseId, courseWorkId, submissionId: submission.id });
+        results.push({ studentId, published: true, courseWorkId, ...waiting });
+      } catch (error) {
+        logger?.error?.("Weekly Path grade return failed again for one student", {
+          classId, weekKey, studentId, message: error?.message || String(error),
+        });
+        results.push({ studentId, published: false, reason: SKIP.RETURN_PENDING, gradeWritten: true, ...waiting });
+      }
+      continue;
+    }
+
     const points = weeklyPathPoints({ score, maxPoints: work.maxPoints });
     const decision = weeklyPathPublishDecision({
       enabled,
@@ -183,14 +210,25 @@ async function syncWeeklyPathClassWeek({
 
     try {
       await patchGrade({ courseId, courseWorkId, submissionId: submission.id, grade: points });
-      await returnSubmission({ courseId, courseWorkId, submissionId: submission.id });
-      results.push({ studentId, published: true, score, points, courseWorkId, gradedAsOf });
     } catch (error) {
       // One broken link must not cost the rest of the class their grade.
       logger?.error?.("Weekly Path grade write failed for one student", {
         classId, weekKey, studentId, message: error?.message || String(error),
       });
       results.push({ studentId, published: false, reason: "classroom_rejected_the_grade_write", score });
+      continue;
+    }
+    try {
+      await returnSubmission({ courseId, courseWorkId, submissionId: submission.id });
+      results.push({ studentId, published: true, score, points, courseWorkId, gradedAsOf });
+    } catch (error) {
+      // The grade is in Classroom and the return is not. Say so, so the caller
+      // records the write as ours: the next run would otherwise find a grade it
+      // has no record of, take it for the teacher's, and never finish.
+      logger?.error?.("Weekly Path grade was written but not returned for one student", {
+        classId, weekKey, studentId, message: error?.message || String(error),
+      });
+      results.push({ studentId, published: false, reason: SKIP.RETURN_PENDING, gradeWritten: true, score, points, gradedAsOf });
     }
   }
 
@@ -207,4 +245,25 @@ async function syncWeeklyPathClassWeek({
   };
 }
 
-module.exports = { SKIP, syncWeeklyPathClassWeek };
+/**
+ * What is kept of each student's weekly grade after a run: a grade that was
+ * written and returned, and a grade that was written but whose return did not
+ * go through (returnPending), which the next run finishes.
+ */
+function nextPublishedByStudentId(publishedByStudentId = {}, results = [], nowMs = Date.now()) {
+  const next = { ...publishedByStudentId };
+  (Array.isArray(results) ? results : []).forEach((entry) => {
+    if (!entry?.published && !entry?.gradeWritten) return;
+    next[entry.studentId] = {
+      points: entry.points,
+      score: entry.score,
+      at: nowMs,
+      // The moment it was graded at, so every view regrades exactly this (F5).
+      ...(Number.isFinite(Number(entry.gradedAsOf)) ? { gradedAsOf: Number(entry.gradedAsOf) } : {}),
+      ...(entry.published ? {} : { returnPending: true }),
+    };
+  });
+  return next;
+}
+
+module.exports = { SKIP, syncWeeklyPathClassWeek, nextPublishedByStudentId };
