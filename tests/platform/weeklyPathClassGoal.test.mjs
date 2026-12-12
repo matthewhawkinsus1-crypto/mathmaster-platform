@@ -63,3 +63,43 @@ test('a malformed week key is refused; malformed records are ignored', () => {
 test('the record id names the class and the week', () => {
   assert.equal(classWeekGoalId('class-a', '2026-11-30'), 'class-a__2026-11-30');
 });
+
+// THE TRIGGER'S PLAN: which records a write to settings/weeklyPathGoals keeps.
+const { classWeekGoalRecordsFor } = await import('../../functions/shared/weeklyPathClassGoal.mjs');
+// Wednesday 2 December 2026, 15:00 UTC (09:00 in Chicago): the week of Monday 30 November; for a Sunday class, of 29 November.
+const WEDNESDAY = Date.UTC(2026, 11, 2, 15);
+
+test('a change to one class\'s goal keeps that class\'s config from before, for its current week; other classes are untouched', () => {
+  const before = { byClass: { 'class-a': { sessionCount: 3 }, 'class-b': { sessionCount: 2 } } };
+  const after = { byClass: { 'class-a': { sessionCount: 4 }, 'class-b': { sessionCount: 2 } } };
+  assert.deepEqual(classWeekGoalRecordsFor({ before, after, now: WEDNESDAY }), [
+    { id: 'class-a__2026-11-30', classKey: 'class-a', weekKey: '2026-11-30', before: { sessionCount: 3 } },
+  ]);
+});
+
+test('a class whose week starts on Sunday is recorded under its own week; a new class keeps null; a removed one keeps its config', () => {
+  const before = { byClass: { 'class-sun': { sessionCount: 3, weekStartsOn: 0 }, 'class-gone': { sessionCount: 2 } } };
+  const after = { byClass: { 'class-sun': { sessionCount: 5, weekStartsOn: 0 }, 'class-new': { sessionCount: 1 } } };
+  assert.deepEqual(classWeekGoalRecordsFor({ before, after, now: WEDNESDAY }).map(({ id, before: was }) => [id, was]), [
+    ['class-gone__2026-11-30', { sessionCount: 2 }],
+    ['class-new__2026-11-30', null],
+    ['class-sun__2026-11-29', { sessionCount: 3, weekStartsOn: 0 }],
+  ]);
+});
+
+test('a write that changes no class\'s config (keys reordered, another field) records nothing; the document created or deleted records each class', () => {
+  const before = { byClass: { 'class-a': { sessionCount: 3, selectionMode: 'auto' } }, updatedAt: 1 };
+  const after = { byClass: { 'class-a': { selectionMode: 'auto', sessionCount: 3 } }, updatedAt: 2 };
+  assert.deepEqual(classWeekGoalRecordsFor({ before, after, now: WEDNESDAY }), []);
+  assert.deepEqual(classWeekGoalRecordsFor({ before: null, after: before, now: WEDNESDAY }).map(({ id, before: was }) => [id, was]), [['class-a__2026-11-30', null]]);
+  assert.deepEqual(classWeekGoalRecordsFor({ before, after: null, now: WEDNESDAY }).map(({ id, before: was }) => [id, was]), [['class-a__2026-11-30', { sessionCount: 3, selectionMode: 'auto' }]]);
+  assert.throws(() => classWeekGoalRecordsFor({ before, after }), /now is required/);
+});
+
+test('the plan and the lookup agree: a mid-week change keeps the week on its opening goal and the next week on the new one', () => {
+  const before = { byClass: { 'class-a': { sessionCount: 3 } } };
+  const after = { byClass: { 'class-a': { sessionCount: 4 } } };
+  const records = classWeekGoalRecordsFor({ before, after, now: WEDNESDAY });
+  assert.deepEqual(classGoalForWeek({ weekKey: '2026-11-30', current: after.byClass['class-a'], records }), { sessionCount: 3 });
+  assert.deepEqual(classGoalForWeek({ weekKey: '2026-12-07', current: after.byClass['class-a'], records }), { sessionCount: 4 });
+});

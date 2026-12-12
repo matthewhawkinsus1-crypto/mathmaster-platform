@@ -25,6 +25,8 @@
  * Firestore, no clock.
  */
 
+import { weekKeyFor } from './weeklyPathGrade.mjs';
+
 /** A week key is an ISO date (YYYY-MM-DD), so keys order as strings. */
 const isWeekKey = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
@@ -48,3 +50,41 @@ export const classGoalForWeek = ({ weekKey, current = null, records = [] } = {})
 
 /** The record id for a class and week. */
 export const classWeekGoalId = (classId, weekKey) => `${String(classId || '').trim()}__${weekKey}`;
+
+/** The collection the trigger writes (one record per class and week whose goal changed). */
+export const CLASS_WEEK_GOALS_COLLECTION = 'weeklyPathClassWeekGoals';
+
+/** The day a class's week starts (0 = Sunday), from its config; Monday when unset (lib/weeklyPathFreezeInputs.js, the same rule). */
+const weekStartsOnOf = (config) => (Number.isFinite(Number(config?.weekStartsOn))
+  ? Math.min(6, Math.max(0, Math.round(Number(config.weekStartsOn))))
+  : 1);
+
+/** Two configs say the same, whatever order their keys were written in. */
+const sameConfig = (a, b) => {
+  const canonical = (value) => (value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]))
+    : Array.isArray(value) ? value.map(canonical) : value);
+  return JSON.stringify(canonical(a ?? null)) === JSON.stringify(canonical(b ?? null));
+};
+
+/**
+ * WHAT A WRITE TO settings/weeklyPathGoals RECORDS (the trigger
+ * recordWeeklyPathClassWeekGoals). For each class key (a class id, or a period
+ * for settings kept by period) whose config the write changed: the record of
+ * that class's CURRENT week, holding the config from before the change. The
+ * writer creates it only when absent, so the first change in a week is the one
+ * kept: the goal as the week opened. The week is the class's own (its
+ * weekStartsOn, from the config before the change, else after), at `now`.
+ * Pure: the documents' data before and after, and the time.
+ */
+export const classWeekGoalRecordsFor = ({ before = null, after = null, now } = {}) => {
+  if (!Number.isFinite(now)) throw new Error('classWeekGoalRecordsFor: now is required');
+  const was = before?.byClass && typeof before.byClass === 'object' ? before.byClass : {};
+  const is = after?.byClass && typeof after.byClass === 'object' ? after.byClass : {};
+  return [...new Set([...Object.keys(was), ...Object.keys(is)])].sort()
+    .filter((classKey) => String(classKey).trim() && !sameConfig(was[classKey], is[classKey]))
+    .map((classKey) => {
+      const weekKey = weekKeyFor(now, weekStartsOnOf(was[classKey] ?? is[classKey]));
+      return { id: classWeekGoalId(classKey, weekKey), classKey, weekKey, before: was[classKey] ?? null };
+    });
+};

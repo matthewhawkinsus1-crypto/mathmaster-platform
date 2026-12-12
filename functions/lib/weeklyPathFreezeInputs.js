@@ -61,20 +61,28 @@ async function loadClassWeekStartsOn(db, classId) {
 }
 
 /**
- * THE CLASS'S GOAL FOR A WEEK, as it stood when the week opened (F1, F2; the
- * owner, 2026-12-12): one interface, so the week's goal is decided in one place.
- * Today it is the class's current config (by class id, then period), read as
- * the freeze reads it: nothing yet records a change (that waits for the
- * owner's yes to the trigger), so classGoalForWeek is given no records. With
- * the trigger, this reads that class's weeklyPathClassWeekGoals records too.
+ * THE CLASS'S GOAL FOR A WEEK, as it stood when the week opened (F1, F2;
+ * decision 65): one interface, so the week's goal is decided in one place.
+ * The class's current config (by class id, then period, as the freeze reads
+ * it), and the records the trigger recordWeeklyPathClassWeekGoals kept of each
+ * week's first change (weeklyPathClassWeekGoals, by the same key), read
+ * through classGoalForWeek. A class whose goal never changed has no records:
+ * every week reads its current config.
  */
 async function loadClassGoalForWeek(db, { classId = null, period = null, weekKey } = {}) {
-  const { classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
+  const { CLASS_WEEK_GOALS_COLLECTION, classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
   const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
   const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
   const id = String(classId || "").trim();
-  const current = (id && byClass[id]) || (period && byClass[period]) || null;
-  return classGoalForWeek({ weekKey, current, records: [] });
+  const byPeriod = String(period || "").trim();
+  const keys = [id, byPeriod].filter(Boolean);
+  if (!keys.length) return null;
+  const recorded = await db.collection(CLASS_WEEK_GOALS_COLLECTION).where("classKey", "in", keys).get();
+  const recordsFor = (key) => recorded.docs.map((entry) => entry.data()).filter((record) => record.classKey === key);
+  // The class's own key when it has a config or a record, else its period's.
+  const key = keys.find((candidate) => byClass[candidate] || recordsFor(candidate).length) || null;
+  if (!key) return null;
+  return classGoalForWeek({ weekKey, current: byClass[key] || null, records: recordsFor(key) });
 }
 
 async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, classRecord = null, goal = null, now = Date.now(), plannerOptions = {} } = {}) {
