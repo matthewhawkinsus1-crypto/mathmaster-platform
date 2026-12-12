@@ -241,6 +241,30 @@ test('the fourth pass on 393ab921, N5: untracked files hidden from git status by
   }
 });
 
+test('the fourth pass on 393ab921, N7: a node_modules that is a link is where node_modules is expected; anywhere else it is not', async () => {
+  const { dir } = madeUpCheckout();
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'linked-modules-'));
+  try {
+    fs.writeFileSync(path.join(elsewhere, 'index.js'), 'module.exports = 1;\n');
+    fs.symlinkSync(elsewhere, path.join(dir, 'node_modules'));
+    fs.symlinkSync(elsewhere, path.join(dir, 'functions/node_modules'));
+    const linked = readCheckout(dir);
+    assert.deepEqual(linked.unexpectedIgnored, [], 'a linked node_modules (listed with no trailing slash) is expected');
+    assert.equal((await vouch(functionsSay({ gitSha: linked.headSha, treeClean: true }), linked)).vouches, true);
+    // The same name elsewhere is not, and neither is a file with a name that only starts like one.
+    fs.symlinkSync(elsewhere, path.join(dir, 'functions/lib/node_modules'));
+    fs.writeFileSync(path.join(dir, 'node_modules.local'), 'x\n');
+    // Nor any other expected place written with no slash (a link named dist), nor the start of one (release).
+    fs.writeFileSync(path.join(dir, '.git/info/exclude'), 'dist\nrelease\n');
+    fs.symlinkSync(elsewhere, path.join(dir, 'dist'));
+    fs.writeFileSync(path.join(dir, 'release'), 'x\n');
+    assert.deepEqual(readCheckout(dir).unexpectedIgnored.sort(), ['dist', 'functions/lib/node_modules', 'node_modules.local', 'release']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(elsewhere, { recursive: true, force: true });
+  }
+});
+
 test('a checkout whose state cannot be read refuses', async () => {
   for (const [extra, expected] of [
     [{ hidden: null }, /index cannot be read \(git ls-files -v\)/],

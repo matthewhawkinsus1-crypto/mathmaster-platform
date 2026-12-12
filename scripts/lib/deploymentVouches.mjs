@@ -53,6 +53,13 @@ export const IGNORED_PLACES = Object.freeze([
   'release-reports/', 'tests/browser/artifacts/',
 ]);
 
+/**
+ * Whether git's name for an ignored path is one of IGNORED_PLACES. A node_modules that is a symbolic link (an
+ * install shared between checkouts) is a file to git, named with no trailing slash: it is the same place (the
+ * fourth pass on 393ab921, N7). Only node_modules places are read so.
+ */
+const isAnIgnoredPlace = (place) => IGNORED_PLACES.includes(place) || (/(?:^|\/)node_modules$/.test(place) && IGNORED_PLACES.includes(`${place}/`));
+
 /** The environment git is run with: none of the caller's GIT_* variables, replace objects off, and what is asked. */
 const gitEnvironment = (extra = {}) => ({
   ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'))),
@@ -100,7 +107,7 @@ export const readCheckout = (dir) => {
     }
   }
   const ignored = git(['ls-files', '-o', '-i', '--exclude-standard', '--directory', '-z']);
-  const unexpectedIgnored = ignored === null ? null : ignored.split('\0').filter(Boolean).filter((place) => !IGNORED_PLACES.includes(place));
+  const unexpectedIgnored = ignored === null ? null : ignored.split('\0').filter(Boolean).filter((place) => !isAnIgnoredPlace(place));
   // Every untracked file, listed whatever the checkout's config tells git status to show (the fourth pass, N5).
   const others = git(['ls-files', '-o', '--exclude-standard', '-z']);
   const untracked = others === null ? null : others.split('\0').filter(Boolean);
