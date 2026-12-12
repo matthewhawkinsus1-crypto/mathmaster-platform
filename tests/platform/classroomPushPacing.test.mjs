@@ -236,7 +236,8 @@ test('no bulk sender signals grade documents directly any more', () => {
     ['retry all', bodyOf(index, 'exports.retryAllClassroomGradeSyncs = ')],
   ];
   for (const [name, body] of senders) {
-    assert.match(body, /enqueueClassroomPushes\(db, \{/, `${name} queues`);
+    // The two checkpoint schedulers' helpers queue with the state that says so (one transaction, audit item 11).
+    assert.match(body, /enqueueClassroomPushes(?:WithState)?\(db, (?:\{|entries,)/, `${name} queues`);
     assert.doesNotMatch(body, /classroomReleaseSignals/, `${name} does not signal directly`);
   }
 });

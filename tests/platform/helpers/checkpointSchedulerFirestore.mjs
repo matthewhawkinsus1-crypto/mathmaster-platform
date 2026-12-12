@@ -25,7 +25,9 @@ const project = (data, fields) => {
   return out;
 };
 
-export const checkpointSchedulerFirestore = (collections) => {
+// `crashOn(path)`: a commit (batch or transaction) that writes such a path fails, writing nothing: a run cut
+// off at that write.
+export const checkpointSchedulerFirestore = (collections, { crashOn = () => false } = {}) => {
   const reads = [];
   const updates = [];
   const sets = [];
@@ -96,16 +98,21 @@ export const checkpointSchedulerFirestore = (collections) => {
       });
     },
     // The state's write reads the stored state again inside its transaction (kept in `reads`).
+    // Its writes land together when the update returns, or not at all (a queue entry is kept in `queued`).
     async runTransaction(update) {
-      return update({
+      const pending = [];
+      const result = await update({
         async get(docRef) {
           const snapshot = await ref(docRef.path).get();
           reads.pop();
           reads.push({ kind: 'transaction-get', path: docRef.path, fields: null });
           return snapshot;
         },
-        set(docRef, data, options) { sets.push({ path: docRef.path, data, options }); },
+        set(docRef, data, options) { pending.push({ path: docRef.path, data, options }); },
       });
+      if (pending.some((write) => crashOn(write.path))) throw new Error('the run was cut off');
+      pending.forEach((write) => (write.path.startsWith('classroomPushQueue/') ? queued : sets).push(write));
+      return result;
     },
     batch() {
       const pending = [];
@@ -113,7 +120,11 @@ export const checkpointSchedulerFirestore = (collections) => {
       return {
         update(docRef, fieldPath, value) { pending.push({ path: docRef.path, field: String(fieldPath), value }); },
         set(docRef, data) { pendingSets.push({ path: docRef.path, data }); },
-        async commit() { updates.push(...pending); queued.push(...pendingSets); },
+        async commit() {
+          if ([...pending, ...pendingSets].some((write) => crashOn(write.path))) throw new Error('the run was cut off');
+          updates.push(...pending);
+          queued.push(...pendingSets);
+        },
       };
     },
   };

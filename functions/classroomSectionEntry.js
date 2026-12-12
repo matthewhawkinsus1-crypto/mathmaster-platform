@@ -391,9 +391,11 @@ async function queueGradeSignalForAssignmentAudience({
   beforeEnqueue = null,
   // The scheduled pass's district with scopeJobWalks on: the read names it, so the guard counts it.
   walkDistrict = null,
+  // The scheduler's { stateRef, stateFields(count) }: the assignment's state, written in the same transaction as its pushes.
+  withState = null,
 }) {
   const classIds = assignmentClassIds(assignment);
-  if (!classIds.length) {
+  if (!classIds.length && !withState) {
     if (beforeEnqueue) await beforeEnqueue(0);
     return 0;
   }
@@ -416,13 +418,16 @@ async function queueGradeSignalForAssignmentAudience({
   if (beforeEnqueue) await beforeEnqueue(studentIds.length);
   // Queued, not signalled: a whole class at once is more Classroom requests
   // than Google allows a teacher in a minute (lib/classroomPushQueue.js).
-  return classroomPushQueue.enqueueClassroomPushes(db, {
+  const entries = {
     assignmentId,
     studentIds,
     reason,
     source: reason,
     ...(run ? { runId: run.runId, scopeTeacherUid: run.teacherUid } : {}),
-  });
+  };
+  return withState
+    ? classroomPushQueue.enqueueClassroomPushesWithState(db, entries, { ...withState, logger })
+    : classroomPushQueue.enqueueClassroomPushes(db, entries);
 }
 
 const reconcileClassroomSectionGrades = onCall(withCallerDistrict("reconcileClassroomSectionGrades", async (request) => {
@@ -1516,20 +1521,20 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       }
 
       if (!reason) continue;
+      // The pushes and the state that says so, in one transaction (lib/classroomPushQueue.js).
       // eslint-disable-next-line no-await-in-loop
-      const queuedStudents = await queueGradeSignalForAssignmentAudience({
+      await queueGradeSignalForAssignmentAudience({
         db,
         assignmentId,
         assignment,
         reason,
         walkDistrict,
-      });
-      // eslint-disable-next-line no-await-in-loop
-      await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
-        assignmentId,
-        ...statePatch,
-        queuedStudents,
-        updatedAt: FieldValue.serverTimestamp(),
+        withState: { stateRef, stateFields: (queuedStudents) => ({
+          assignmentId,
+          ...statePatch,
+          queuedStudents,
+          updatedAt: FieldValue.serverTimestamp(),
+        }) },
       });
     } catch (error) {
       refused.push({ assignmentId, message: String(error?.message ?? error).slice(0, 200) });

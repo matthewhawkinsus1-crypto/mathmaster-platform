@@ -63,6 +63,29 @@ function quotaBackoffMs(quotaRetry) {
   return Math.min(60_000 * 2 ** Math.max(0, Number(quotaRetry) || 0), 30 * 60_000);
 }
 
+// The entries for one assignment's students (none when it names no assignment or reason).
+function entriesFor({ assignmentId, studentIds, reason, requestedAt = new Date().toISOString(), source = null, nowMs = Date.now(), runId = null, scopeTeacherUid = null }) {
+  const assignment = clean(assignmentId);
+  const why = clean(reason);
+  const run = runFields({ runId, scopeTeacherUid });
+  const students = [...new Set((studentIds || []).map(clean).filter(Boolean))];
+  if (!assignment || !why) return null;
+  return students.map((studentId) => ({
+    id: queueEntryId(assignment, studentId, why, run.scopeTeacherUid),
+    data: {
+      assignmentId: assignment,
+      studentId,
+      reason: why,
+      requestedAt,
+      source,
+      ...run,
+      quotaRetry: 0,
+      notBefore: Timestamp.fromMillis(nowMs),
+      queuedAt: FieldValue.serverTimestamp(),
+    },
+  }));
+}
+
 /**
  * Queues one push per student. A later request for the same assignment,
  * student and reason replaces the waiting one, so a class flagged twice is
@@ -78,31 +101,52 @@ async function enqueueClassroomPushes(db, {
   runId = null,
   scopeTeacherUid = null,
 }) {
-  const assignment = clean(assignmentId);
-  const why = clean(reason);
-  const run = runFields({ runId, scopeTeacherUid });
-  const students = [...new Set((studentIds || []).map(clean).filter(Boolean))];
-  if (!assignment || !why || !students.length) return 0;
+  const entries = entriesFor({ assignmentId, studentIds, reason, requestedAt, source, nowMs, runId, scopeTeacherUid });
+  if (!entries?.length) return 0;
   const stamp = await districtStampFor();
-  for (let start = 0; start < students.length; start += 400) {
+  for (let start = 0; start < entries.length; start += 400) {
     const batch = db.batch();
-    students.slice(start, start + 400).forEach((studentId) => {
-      batch.set(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), stamp(db.collection(CLASSROOM_PUSH_QUEUE).doc(queueEntryId(assignment, studentId, why, run.scopeTeacherUid)), {
-        assignmentId: assignment,
-        studentId,
-        reason: why,
-        requestedAt,
-        source,
-        ...run,
-        quotaRetry: 0,
-        notBefore: Timestamp.fromMillis(nowMs),
-        queuedAt: FieldValue.serverTimestamp(),
-      }));
+    entries.slice(start, start + 400).forEach(({ id, data }) => {
+      const ref = db.collection(CLASSROOM_PUSH_QUEUE).doc(id);
+      batch.set(ref, stamp(ref, data));
     });
     // eslint-disable-next-line no-await-in-loop
     await batch.commit();
   }
-  return students.length;
+  return entries.length;
+}
+
+// A transaction holds 500 writes: the class's entries and its state document.
+const MAX_ENTRIES_WITH_STATE = 499;
+
+/**
+ * A checkpoint scheduler's pushes for one assignment AND the state that says
+ * they were queued, in one transaction, so a run cut off between the two can
+ * no longer leave the pushes queued and the state unwritten (the next run then
+ * queued the class again). The stored state is read in the same transaction,
+ * for the stamp. `stateFields(count)` is the state's merge. A class of more
+ * than 499 students keeps the old order, entries then state, and says so.
+ * Answers how many students were queued.
+ */
+async function enqueueClassroomPushesWithState(db, args, { stateRef, stateFields, logger = console }) {
+  const entries = entriesFor(args) || [];
+  const stamp = await districtStampFor();
+  const writeState = (transaction, storedState, count) => transaction.set(stateRef, stamp(stateRef, stateFields(count), { stored: storedState }), { merge: true });
+  if (entries.length <= MAX_ENTRIES_WITH_STATE) {
+    await db.runTransaction(async (transaction) => {
+      const storedState = await transaction.get(stateRef);
+      entries.forEach(({ id, data }) => {
+        const ref = db.collection(CLASSROOM_PUSH_QUEUE).doc(id);
+        transaction.set(ref, stamp(ref, data));
+      });
+      writeState(transaction, storedState, entries.length);
+    });
+    return entries.length;
+  }
+  logger.warn("Classroom checkpoint: a class too large for one transaction is queued before its state is written", { assignmentId: args.assignmentId, students: entries.length });
+  const count = await enqueueClassroomPushes(db, args);
+  await db.runTransaction(async (transaction) => writeState(transaction, await transaction.get(stateRef), count));
+  return count;
 }
 
 /**
@@ -373,6 +417,8 @@ module.exports = {
   classroomRequestsPerStudent,
   drainClassroomPushQueue,
   enqueueClassroomPushes,
+  enqueueClassroomPushesWithState,
+  MAX_ENTRIES_WITH_STATE,
   planClassroomPushDrain,
   queueEntryId,
   quotaBackoffMs,

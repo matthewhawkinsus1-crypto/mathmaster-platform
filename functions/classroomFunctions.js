@@ -4012,10 +4012,10 @@ async function queueClassroomGradeSignalForAudience({
   reason,
   requestedAt,
   walkDistrict = null,
+  // { stateRef, stateFields(count) }: the assignment's state, written in the same transaction as its pushes.
+  withState,
 }) {
   const classIds = assignmentAudience(assignment).classIds;
-  if (!classIds.length) return 0;
-
   const studentIds = new Set();
   for (const classId of classIds) {
     // References only: a grade document is a student's whole year.
@@ -4025,14 +4025,14 @@ async function queueClassroomGradeSignalForAudience({
     snapshot.docs.forEach((gradeDoc) => studentIds.add(gradeDoc.id));
   }
 
-  // Queued, a minute's worth at a time (lib/classroomPushQueue.js).
-  return classroomPushQueue.enqueueClassroomPushes(db, {
+  // Queued, a minute's worth at a time (lib/classroomPushQueue.js), with the state that says so.
+  return classroomPushQueue.enqueueClassroomPushesWithState(db, {
     assignmentId,
     studentIds: [...studentIds],
     reason,
     requestedAt,
     source: reason,
-  });
+  }, { ...withState, logger });
 }
 
 // Classroom itself marks an unsubmitted item Missing at the due time and may
@@ -4172,15 +4172,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
           reason: "final-deadline",
           requestedAt,
           walkDistrict,
-        });
-        // eslint-disable-next-line no-await-in-loop
-        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
-          assignmentId,
-          reconcileVersion: RECONCILE_VERSION,
-          finalQueuedAt: requestedAt,
-          finalDueAt: lateDueAt.toISOString(),
-          finalQueuedStudents: count,
-          updatedAt: FieldValue.serverTimestamp(),
+          withState: { stateRef, stateFields: (queued) => ({
+            assignmentId,
+            reconcileVersion: RECONCILE_VERSION,
+            finalQueuedAt: requestedAt,
+            finalDueAt: lateDueAt.toISOString(),
+            finalQueuedStudents: queued,
+            updatedAt: FieldValue.serverTimestamp(),
+          }) },
         });
         finalAssignments += 1;
         queuedStudents += count;
@@ -4201,15 +4200,14 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
           reason: "due-checkpoint",
           requestedAt,
           walkDistrict,
-        });
-        // eslint-disable-next-line no-await-in-loop
-        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
-          assignmentId,
-          reconcileVersion: RECONCILE_VERSION,
-          dueQueuedAt: requestedAt,
-          dueAt: dueAt.toISOString(),
-          dueQueuedStudents: count,
-          updatedAt: FieldValue.serverTimestamp(),
+          withState: { stateRef, stateFields: (queued) => ({
+            assignmentId,
+            reconcileVersion: RECONCILE_VERSION,
+            dueQueuedAt: requestedAt,
+            dueAt: dueAt.toISOString(),
+            dueQueuedStudents: queued,
+            updatedAt: FieldValue.serverTimestamp(),
+          }) },
         });
         dueAssignments += 1;
         queuedStudents += count;
@@ -4231,14 +4229,13 @@ exports.queueClassroomGradeCheckpoints = onSchedule({
           reason: "initial-reconcile",
           requestedAt,
           walkDistrict,
-        });
-        // eslint-disable-next-line no-await-in-loop
-        await classroomCheckpointScan.writeCheckpointState(db, stateRef, {
-          assignmentId,
-          reconcileVersion: RECONCILE_VERSION,
-          reconciledAt: requestedAt,
-          reconciledStudents: count,
-          updatedAt: FieldValue.serverTimestamp(),
+          withState: { stateRef, stateFields: (queued) => ({
+            assignmentId,
+            reconcileVersion: RECONCILE_VERSION,
+            reconciledAt: requestedAt,
+            reconciledStudents: queued,
+            updatedAt: FieldValue.serverTimestamp(),
+          }) },
         });
         reconcileAssignments += 1;
         queuedStudents += count;

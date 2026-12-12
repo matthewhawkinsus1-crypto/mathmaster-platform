@@ -23,7 +23,6 @@
  */
 
 const { FieldPath } = require("firebase-admin/firestore");
-const { districtStampFor } = require("./districtStamp");
 
 const CHECKPOINT_LINK_PAGE_SIZE = 1000;
 // 20,000 links. A run that reaches it reads no further and logs an error.
@@ -83,19 +82,6 @@ function checkpointScanConcerns({ links, complete, warnAt = CHECKPOINT_LINK_WARN
 }
 
 /**
- * Writes an assignment's checkpoint state, merged, reading the stored state
- * again in the same transaction: the stamp judges what is stored now (a record
- * of another district is refused), not what the run read minutes before.
- */
-async function writeCheckpointState(db, stateRef, fields) {
-  const stamp = await districtStampFor();
-  await db.runTransaction(async (transaction) => {
-    const storedState = await transaction.get(stateRef);
-    transaction.set(stateRef, stamp(stateRef, fields, { stored: storedState }), { merge: true });
-  });
-}
-
-/**
  * One assignment's checkpoint, refused or failed, is logged and set aside: the
  * pass goes on with the others and fails at the end naming each (`refused`).
  */
@@ -109,7 +95,6 @@ function failIfAnyRefused(logger, name, refused) {
 
 module.exports = {
   failIfAnyRefused,
-  writeCheckpointState,
   CHECKPOINT_GET_ALL_BATCH,
   CHECKPOINT_LINK_MAX_PAGES,
   CHECKPOINT_LINK_PAGE_SIZE,

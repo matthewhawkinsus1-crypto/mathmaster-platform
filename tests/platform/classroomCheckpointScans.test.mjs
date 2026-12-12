@@ -623,3 +623,39 @@ for (const which of ['whole', 'section']) {
     assert.ok(db.reads.some((r) => r.kind === 'transaction-get' && r.path === `${stateCollection}/OURS`), 'the stored state is read in the transaction that writes it');
   });
 }
+
+/* --- a run cut off between its pushes and its state (the audit of 2026-12-12, item 11) ------------ */
+
+// The pushes and the state that says they were queued are written in one transaction: a run cut off at
+// the state's write leaves nothing queued, so the next run queues the class once. A class too large for
+// one transaction (over 499 students) keeps the old order, pushes then state.
+for (const which of ['whole', 'section']) {
+  const stateCollection = which === 'section' ? 'classroomSectionGradeCheckpointState' : 'classroomGradeCheckpointState';
+  const link = (assignmentId) => (which === 'section'
+    ? { status: 'published', publicationKind: 'section', sectionGradePassbackEnabled: true, courseworkId: `cw-${assignmentId}`, assignmentId }
+    : { status: 'published', gradePassbackEnabled: true, courseworkId: `cw-${assignmentId}`, assignmentId });
+  const world = (students) => ({
+    classroomLinks: { only: link('DUE') },
+    assignments: { DUE: { dueAt: iso(-1 * HOUR), lateDueAt: iso(2 * DAY), assignedClassIds: ['c1'], questions: QUESTIONS } },
+    [stateCollection]: { DUE: { reconcileVersion: 2 } },
+    grades: Object.fromEntries(Array.from({ length: students }, (_, n) => [`s${n}`, { classId: 'c1' }])),
+  });
+
+  test(`${which} scheduler: a run cut off at the state's write leaves no push queued`, async () => {
+    const db = checkpointSchedulerFirestore(world(2), { crashOn: (path) => path === `${stateCollection}/DUE` });
+    await assert.rejects(run(db, which), /DUE/);
+    assert.deepEqual(db.queued, [], 'the pushes and the state land together or not at all');
+    assert.deepEqual(db.sets, []);
+    // Not cut off: both land, in the same commit.
+    const whole = await run(checkpointSchedulerFirestore(world(2)), which);
+    assert.deepEqual(queuedBy(whole), ['DUE due-checkpoint s0', 'DUE due-checkpoint s1']);
+    assert.equal(whole.sets.find((write) => write.path === `${stateCollection}/DUE`).data.dueQueuedStudents ?? whole.sets[0].data.queuedStudents, 2);
+  });
+
+  test(`${which} scheduler: a class over 499 students is queued before its state, as before`, async () => {
+    const db = checkpointSchedulerFirestore(world(500), { crashOn: (path) => path === `${stateCollection}/DUE` });
+    await assert.rejects(run(db, which), /DUE/);
+    assert.equal(db.queued.length, 500, 'too large for one transaction: the old order');
+    assert.deepEqual(db.sets, []);
+  });
+}
