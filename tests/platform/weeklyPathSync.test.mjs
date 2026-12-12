@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { gradeWeeklyGoal } from '../../functions/shared/weeklyPathGrade.mjs';
 
 const require = createRequire(import.meta.url);
-const { syncWeeklyPathClassWeek } = require('../../functions/lib/weeklyPathSync.js');
+const { syncWeeklyPathClassWeek, nextPublishedByStudentId } = require('../../functions/lib/weeklyPathSync.js');
 
 const WEEK = '2026-08-31';
 const DUE = Date.parse('2026-09-04T23:59:00Z');
@@ -277,6 +277,58 @@ test('one student whose write fails does not cost the rest of the class their gr
   assert.equal(byId.S1.reason, 'classroom_rejected_the_grade_write');
   assert.equal(byId.S2.published, true);
   assert.equal(report.published, 1);
+});
+
+test('a grade that reached Classroom without its return is ours: the next run finishes the return, and does not call it the teacher\'s', async () => {
+  // First run: the grade is written, then Classroom refuses the return.
+  const first = harness();
+  first.deps.returnSubmission = async () => { throw new Error('Classroom did not answer'); };
+  const goal = goalFor();
+  const firstReport = await syncWeeklyPathClassWeek({ ...baseArgs({ goal }), ...first.deps });
+  const [failed] = firstReport.results;
+  assert.equal(failed.published, false);
+  assert.equal(failed.reason, 'classroom_took_the_grade_but_not_the_return');
+  assert.equal(failed.gradeWritten, true);
+  assert.equal(first.calls.patched.length, 1);
+
+  // What the caller keeps: our own write, marked as waiting for its return.
+  const kept = nextPublishedByStudentId({}, firstReport.results, 1765500000000);
+  assert.equal(kept.S1.returnPending, true);
+  assert.deepEqual([kept.S1.points, kept.S1.score, kept.S1.at], [failed.points, failed.score, 1765500000000]);
+
+  // Second run: Classroom shows our grade as a draft. It is returned, not written again, and not left as "the teacher's".
+  const second = harness({ submissions: { g1: { id: 'sub-g1', assignedGrade: null, draftGrade: failed.points } } });
+  const secondReport = await syncWeeklyPathClassWeek({ ...baseArgs({ goal }), publishedByStudentId: kept, ...second.deps });
+  const [resumed] = secondReport.results;
+  assert.equal(resumed.published, true);
+  assert.equal(resumed.points, failed.points);
+  assert.equal(second.calls.patched.length, 0, 'the grade is not written a second time');
+  assert.equal(second.calls.returned.length, 1, 'the return is finished');
+  const after = nextPublishedByStudentId(kept, secondReport.results, 1765500600000);
+  assert.equal(Object.hasOwn(after.S1, 'returnPending'), false, 'the record no longer waits for a return');
+
+  // A third run changes nothing.
+  const third = harness({ submissions: { g1: { id: 'sub-g1', assignedGrade: failed.points, draftGrade: failed.points } } });
+  const thirdReport = await syncWeeklyPathClassWeek({ ...baseArgs({ goal }), publishedByStudentId: after, ...third.deps });
+  assert.equal(thirdReport.results[0].reason, 'this_score_is_already_published');
+  assert.equal(third.calls.patched.length + third.calls.returned.length, 0);
+});
+
+test('a teacher who changes the grade while its return is still waiting is left alone', async () => {
+  const goal = goalFor();
+  const waiting = { S1: { points: 100, score: 100, at: 1765500000000, returnPending: true } };
+  const run = harness({ submissions: { g1: { id: 'sub-g1', assignedGrade: null, draftGrade: 60 } } });
+  const report = await syncWeeklyPathClassWeek({ ...baseArgs({ goal }), publishedByStudentId: waiting, ...run.deps });
+  assert.equal(report.results[0].reason, 'a_teacher_already_changed_this_grade_in_classroom');
+  assert.equal(run.calls.patched.length + run.calls.returned.length, 0);
+});
+
+test('a grade already in Classroom with nothing of ours recorded is still the teacher\'s', async () => {
+  const goal = goalFor();
+  const run = harness({ submissions: { g1: { id: 'sub-g1', assignedGrade: null, draftGrade: 35 } } });
+  const report = await syncWeeklyPathClassWeek({ ...baseArgs({ goal }), ...run.deps });
+  assert.equal(report.results[0].reason, 'a_teacher_already_graded_this_in_classroom');
+  assert.equal(run.calls.patched.length + run.calls.returned.length, 0);
 });
 
 test('a dry run reports what it would do and writes nothing', async () => {

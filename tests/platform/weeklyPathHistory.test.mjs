@@ -400,6 +400,21 @@ test('a closed week shows the grade Classroom was sent, not a recomputation that
   assert.equal(JSON.stringify(history).includes('"score":12'), false, 'another student\'s published grade never leaves the server');
 });
 
+test('a grade written to Classroom but not yet returned to the student is not shown as sent', async () => {
+  const goal = frozenGoal(LAST_WEEK);
+  const sessions = [completed(goal, 1, monday(LAST_WEEK) + DAY, { correct: 5, questions: 5 })];
+  const sentAt = goal.dueAt + 7 * 3600000;
+  const db = fakeDb({
+    goals: { [`S1__${LAST_WEEK}`]: goal },
+    sessions,
+    syncs: { [`class-a__${LAST_WEEK}`]: { publishedByStudentId: { S1: { points: 85, score: 85, at: sentAt, returnPending: true } } } },
+  });
+  const history = await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display });
+  const week = history.weeks.find((entry) => entry.weekKey === LAST_WEEK);
+  assert.notEqual(week.gradeSource, 'classroom');
+  assert.notEqual(week.publishedAt, sentAt);
+});
+
 test('a grade the teacher has since changed in Classroom says so, keeping what MathMaster sent (F6)', async () => {
   const goal = frozenGoal(LAST_WEEK);
   const sentAt = goal.dueAt + 7 * 3600000;

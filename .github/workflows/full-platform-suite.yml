@@ -453,5 +453,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # The ledger reads the server's code, whose packages live only in
+      # functions/. Without this it fails on a missing module, not on a hunk.
+      - run: npm --prefix functions ci
       - name: Every hunk has a box, and none is unexplained
         run: npm run ledger:switches

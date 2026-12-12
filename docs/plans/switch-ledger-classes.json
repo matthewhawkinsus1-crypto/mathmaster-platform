@@ -1,7 +1,7 @@
 {
  "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "fa5325fc",
+ "head": "a282dd5d7",
  "base": "15e6927c2",
  "files": {
   "functions/accountsFunctions.js": [
@@ -54,12 +54,6 @@
     "what": "the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3)"
    },
    {
-    "key": "f50f5ed301016f98",
-    "at": "+2713",
-    "box": "d",
-    "what": "permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub"
-   },
-   {
     "key": "b18150ce4d9b9236",
     "at": "+2765,5",
     "box": "d",
@@ -88,6 +82,18 @@
     "at": "+2846",
     "box": "d",
     "what": "the kept-record counts go in the deletion receipt returned to the admin"
+   },
+   {
+    "key": "2e9623d24604e28f",
+    "at": "+2527,39",
+    "box": "d",
+    "what": "decision 60: the rooms and player keys the class's Live Challenge tables know the student by are read (nothing changed), so they can be written on the roster row before the clean-up deletes what names them; studentDeletion suite, \"a deletion that failed part-way and is run again\""
+   },
+   {
+    "key": "a7781510a004efca",
+    "at": "+2752,8",
+    "box": "d",
+    "what": "decision 60: permanentlyDeleteStudent writes those rooms and keys on the roster row (deleted last) and a second run reads them back, so a deletion that failed part-way still anonymises the public rounds, host rounds and standings; it also keeps the footprint's rooms and keys for the scrub, as before; same suite case, red without it"
    }
   ],
   "functions/classroomFunctions.js": [
@@ -634,15 +640,15 @@
     "at": "+91,4",
     "box": "a",
     "what": "decision 59 (F6, wording awaits the owner's yes) and decision 58 (A, F5: a closed week graded as of its publish): the history loader passes teacherChangedAt and gradedAsOf through; the student sees the teacher-changed note and the as-of grade"
+   },
+   {
+    "key": "b81d1d5ed7e70bf4",
+    "at": "+86,2",
+    "box": "d",
+    "what": "decision 59, the lead's follow-up to F12 (found by the automated review on #778): a weekly grade written to Classroom but not yet returned is not shown to the student as sent; weeklyPathHistory.test.mjs (\"not yet returned\"); only where weekly Path to Classroom is on for a class"
    }
   ],
   "functions/lib/weeklyPathSync.js": [
-   {
-    "key": "75a95cb3ba242858",
-    "at": "+147,3",
-    "box": "d",
-    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
-   },
    {
     "key": "afb742be958ca89d",
     "at": "+160",
@@ -674,10 +680,34 @@
     "what": "decision 58 (A, F5: a closed week graded as of its publish): gradedAsOf read from the grade (plumbing)"
    },
    {
-    "key": "5bbd367ccad93c3b",
-    "at": "+187",
+    "key": "6f42f449a9a75296",
+    "at": "+37",
     "box": "d",
-    "what": "decision 58 (A, F5: a closed week graded as of its publish): results carry gradedAsOf (plumbing)"
+    "what": "decision 59, the lead's follow-up to F12 (found by the automated review on #778): a reason code for a grade written but not returned"
+   },
+   {
+    "key": "e61f8c4ba318924b",
+    "at": "+155,29",
+    "box": "d",
+    "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49). decision 59, the lead's follow-up to F12 (found by the automated review on #778): a grade of ours waiting for its return is returned on the next run and not written again; a teacher's change meanwhile is still left alone; weeklyPathSync.test.mjs, three cases, mutation-checked"
+   },
+   {
+    "key": "4ecc0bfec2436785",
+    "at": "+212,0",
+    "box": "d",
+    "what": "decision 59, the lead's follow-up to F12 (found by the automated review on #778): the grade write and the return are tried separately; a failed write is reported as before"
+   },
+   {
+    "key": "23bf0f70d00095d0",
+    "at": "+219,13",
+    "box": "d",
+    "what": "decision 58 (A, F5): results carry gradedAsOf (plumbing). decision 59, the lead's follow-up to F12 (found by the automated review on #778): a return that fails after the write is reported as written, so the caller records it as ours"
+   },
+   {
+    "key": "aa4db7fbff18ec4c",
+    "at": "+248,22",
+    "box": "d",
+    "what": "decision 59, the lead's follow-up to F12 (found by the automated review on #778): what is kept of each student's weekly grade after a run, in one place: returned grades, and written grades waiting for their return"
    }
   ],
   "functions/liveChallengeFunctions.js": [
@@ -748,12 +778,6 @@
     "at": "+1382",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
-   },
-   {
-    "key": "282748f544e4fa82",
-    "at": "+1793,8",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
    },
    {
     "key": "199f2df0ac41fc25",
@@ -840,12 +864,6 @@
     "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom: the Monday job and sync-now grade as of one moment"
    },
    {
-    "key": "490ef99d634ae6a1",
-    "at": "+1808,5",
-    "box": "d",
-    "what": "decision 58 (A, F5: a closed week graded as of its publish): the sync record keeps gradedAsOf (stored, not shown)"
-   },
-   {
     "key": "28db02f5b4d455a6",
     "at": "+2984,3",
     "box": "b",
@@ -856,6 +874,12 @@
     "at": "+3188,8",
     "box": "b",
     "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the session write, only with the switch on"
+   },
+   {
+    "key": "a072ea555f9338d7",
+    "at": "+1807,11",
+    "box": "a",
+    "what": "decision 59 (F6; the owner approved the wording on 2026-12-12): the student's weekly history says a grade sent to Classroom was later changed by the teacher there. decision 58 (A, F5): the sync record keeps gradedAsOf (stored, not shown). decision 59, the lead's follow-up to F12 (found by the automated review on #778): the sync record is built by one helper, and keeps a grade written but not returned as waiting for its return"
    }
   ],
   "functions/platformFunctions.js": [

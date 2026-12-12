@@ -386,6 +386,13 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 **63. Classroom push queue: two overlapping runs could push a grade twice or delete a queued retry** (the lead's fix, reported to the owner 2026-12-12)
 - Found by the audit lane and reproduced on `main`: the every-minute job read its queue before taking a 55-second lease that a run could outlast. Fixed as a plain fix, not behind a switch: the lease is taken first and outlasts a run, and an entry is deleted only if it is the version that run read. Also under this number: a class's checkpoint state is written together with its queue entries, and one refused record no longer stops a district's whole pass.
 
+**64. The owner's answers of 2026-12-12, 13:06 UTC** (relayed with the owner's Allow)
+- **A new pull request to `main` for the work after #777: yes, and merge it once its checks pass.** Opened as #778.
+- **The two lines a student sees in the My Path weekly history are approved as written:** "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." (decision 59, F6) and "N finished after this week was graded" (decision 58, A).
+- **Backups:** point-in-time recovery is on with 7-day retention (since 2026-12-11); scheduled backups are off. So a district can be told that backup copies of a deleted student's data are gone within 7 days.
+- **The extensions** (1.2.6, 0.8.4, 0.1.4) are republished by the owner once the `.com` removal is released; the owner adds `app.mathmasterlearning.org` to the sign-in service's allowed domains.
+- **Asked of the lead, answered in the lead's chat:** a one-line pick for the two My Path grading rules, the pilot joiner rule and new server functions; whether a student was ever permanently deleted; what student data the platform holds; a demo teacher sign-in with made-up classes by 2026-12-17.
+
 **Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
 
 ---
