@@ -94,6 +94,7 @@
     "check:first-load": "node scripts/check-first-load-budget.mjs",
     "budget:exact": "node scripts/first-load-exact.mjs",
     "ledger:switches": "node scripts/switch-ledger.mjs",
+    "demo:school": "node scripts/demo-school.mjs",
     "review:contrast": "node tests/browser/contrastReview.mjs"
   },
   "dependencies": {
