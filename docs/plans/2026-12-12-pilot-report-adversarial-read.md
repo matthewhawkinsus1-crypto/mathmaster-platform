@@ -120,3 +120,32 @@ Scratch files. These are uncommitted, and no product code was changed:
 - **Averages.** The pilot shares are pooled, not averages of class averages. The median per assignment is labelled as a median.
 - **The gatherer is not loaded by anything.** It holds today, per `tests/platform/pilotReport.test.mjs:228-238`. The `pilotReport` switch is not yet in `districtFeatures.mjs`. Findings 4 and 6 are therefore latent until the callable lands.
 - **collectionGroup.** None is used.
+
+---
+
+## Re-checked on the report lane's `cf0c347c5` (2026-12-12)
+
+The earlier cases were re-run against the new API (class versions keyed `class-1…`, `answersRecorded`, `recordCreatedWeek`, `joinerRule`, `printWeeklyAllOrNone`, week snapshots, `gatherPilotReport` needs `district`), and the lead's new attacks were tried. Made-up data only; the emulator run used private ports after this lane's gate had finished. Evidence: `docs/plans/2026-12-12-pilot-report-adversarial-read/recheck-cf0c347c5/` (`pure`, `store` and `gatherer` scratch tests as `.txt`; 21 pure and store cases pass, each a demonstration; the gatherer file ran 5 of 5 on the emulator). The top findings were re-run by this lane before they were sent.
+
+| # | Severity | Finding | Where | Smallest fix |
+|---|---|---|---|---|
+| R1 | HIGH | A hidden cell in a class of 10 or more comes back as the pilot figure minus the printed classes: the check looks at the uncovered group's size, never its count, and shares print to 3 decimals. Two classes of 12: class-1 hidden, class-2 `[0.5, 12, 7]`, pilot `[0.25, 24, 8]`, so class-1 had 0 of 12 active and exactly 1 hand change. | `functions/shared/pilotReport.mjs:453-461, 470-473, 113` | Run the count and share rules on the remainder's own numbers; print whole percents. |
+| R2 | HIGH | A teacher's own exact rows plus the pilot recover a hidden class, a class of one included (a 12, b 12, solo 1: the pilot prints because a + solo is 13; pilot − b − own = the solo child). | the same | A pilot cell prints only if removing any one further class still leaves a safe remainder, or hidden classes are left out of the pilot figures with a rounded count of students not included. |
+| R3 | HIGH (latent) | The district check trusts the record's own `district`, which any teacher can set when creating a grades row or an assignment; both are counted even with `claimRequired` on. | `functions/lib/pilotReportGatherer.js:115-116`; `firestore.rules` grades create | A client may set `district` only to its own claim, or it becomes server-only. |
+| R4 | HIGH (needs snapshots) | A class under 10 today still prints: "behind" counts leavers, while grading counts and completion sum over today's roster (10 → 1 prints that child's figures). | `pilotReport.mjs:355-357, 376-379, 397` | Today's roster size for those figures; each week's set for weekly ones. |
+| R5 | MEDIUM-HIGH | Two exports either side of a leave, delete or move: the difference in grading counts is that child's own counts, snapshots or not. | `pilotReport.mjs:376-379` | Freeze per-class grading counts in each week's snapshot, or round every printed count to 5. |
+| R6 | MEDIUM-HIGH | Class version minus teacher version gives a deleted child's week-by-week activity (`[0,1,1,0]`). | the same | As R7. |
+| R7 | MEDIUM-HIGH | `forgetStudent` removes the id but keeps the student under a number: the gap names it, numbers follow sorted ids, and every week keeps that number's membership and activity. The data map's `studentData: []` for the weeks is wrong. | `functions/lib/pilotSnapshotStore.js:79-80, 143-155` | Per-class counts in each week; on forget, remove the number from every week in one transaction; random numbers. |
+| R8 | MEDIUM | `forgetStudent` is a read-modify-write outside a transaction: on the emulator a concurrent week write lost a key, a number was reused and a past week credited to a student who was not there; a week built before a delete and written after it brings the id back. | `pilotSnapshotStore.js:148-153` | `runTransaction`; a week write drops ids that are deleted or marked. |
+| R9 | MEDIUM (latent) | Unstamped records count as the home district while `claimRequired` is off (as shipped): a legacy unstamped class of another district is accepted, with names. | `pilotReportGatherer.js:115` | Refuse while any read record is unstamped and more than one district exists. |
+| R10 | MEDIUM (latent) | A child in two classes: A + B − pilot is that child. | `pilotReport.mjs:376-379, 493-495` | Credit each student to one class. |
+| R11 | MEDIUM | `printWeeklyAllOrNone` adds no leak of its own but sharpens R1. | as R1 | R1's fix. |
+| R12 | MEDIUM | The gatherer passes no snapshots, so earlier 5, 7 and 9 are unchanged on the real path (archived assignments and disabled students counted; leavers rewritten into past weeks). | `pilotReportGatherer.js:153-157, 166-171, 220-227` | Drop archived, unpublished and disabled now; load the snapshots. |
+| R13 | LOW | Answers in skipped weeks still counted (6 against 3); `writePilotRecord` uses `set`. | `pilotReport.mjs:122-123, 196-197` | Count per kept week. |
+| R14 | LOW | `class-N` keys shift when a class is added between exports. | | |
+
+**The thirteen earlier findings:** fixed 2, 8, 10, 11 and 13; partly 1, 3, 4, 5, 7 and 12; still open 6 and 9.
+
+**What held:** create-only weeks under four concurrent writers (one wins, the others are refused, never mixed, five rounds); the id is gone from the store after forgetting; the small-cell rules inside one version; a stamped other district refused; week edges and time zones.
+
+**For the deletion (this lane):** when the store lands, a deleted student leaves the number gap in `keys/students` and their weekly membership and activity in `weeks/*`. `permanentlyDeleteStudent` has no pilot step, nothing calls `forgetStudent`, and nothing lists a student's pilots; with R8 open it is not safe to call. `tests/platform/studentDeletionCoverage.test.mjs` fails until the store is seeded in the deletion suite or listed.

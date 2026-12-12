@@ -1,0 +1,110 @@
+// SCRATCH (uncommitted): functions/lib/pilotSnapshotStore.js against an in-memory stand-in database (no emulator).
+// node --test tests/scratch-pilot-attack/store.scratch.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
+import { buildPilotReport, buildWeekSnapshot, pilotWeeks } from '../../functions/shared/pilotReport.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const store = createRequire(path.join(repoRoot, 'functions/index.js'))('./lib/pilotSnapshotStore.js');
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
+const D = 'tx-desoto'; const P = 'spring-2027';
+
+// A tiny stand-in: docs by path; runTransaction runs the function once with direct reads and buffered writes.
+function fakeDb({ beforeKeysGetOutsideTx = null } = {}) {
+  const docs = new Map();
+  const snap = (p) => { const v = docs.has(p) ? structuredClone(docs.get(p)) : undefined; return { exists: v !== undefined, data: () => structuredClone(v) }; };
+  const db = {
+    docs,
+    doc: (p) => ({
+      path: p,
+      async get() { if (beforeKeysGetOutsideTx && p.endsWith('/keys/students')) { const hook = beforeKeysGetOutsideTx; beforeKeysGetOutsideTx = null; const s = snap(p); await hook(); return s; } return snap(p); },
+      async set(data) { docs.set(p, structuredClone(data)); },
+    }),
+    async runTransaction(fn) {
+      const writes = [];
+      const tx = {
+        get: async (ref) => snap(ref.path),
+        create: (ref, data) => writes.push(['create', ref.path, data]),
+        set: (ref, data) => writes.push(['set', ref.path, data]),
+      };
+      const out = await fn(tx);
+      for (const [kind, p, data] of writes) { if (kind === 'create' && docs.has(p)) throw new Error('ALREADY_EXISTS'); docs.set(p, structuredClone(data)); }
+      return out;
+    },
+  };
+  return db;
+}
+const input = (ids, activeOf = () => WEEKS) => ({
+  classes: [{ classId: 'c', course: 'Algebra I', teachers: ['t@example.org'] }],
+  memberships: ids.map((studentId) => ({ studentId, classId: 'c' })),
+  students: Object.fromEntries(ids.map((id) => [id, { name: `Made Up ${id}`, firstAnswerWeek: '2026-12-07', activeWeeks: activeOf(id), grading: {} }])),
+});
+const ids12 = Array.from({ length: 12 }, (_, i) => `uid-${String.fromCharCode(97 + i)}${i}`); // uid-a0 .. uid-l11
+
+test('S1 forgetStudent: what stays in the store, and whether any figure changes', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const db = fakeDb();
+    const data = input(ids12, (id) => (id === 'uid-e4' ? [WEEKS[1], WEEKS[2]] : (ids12.indexOf(id) < 7 ? WEEKS : [])));
+    for (const week of WEEKS) await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week, ...data }), execute: true });
+    const read1 = await store.readWeekSnapshots({ db, district: D, pilotId: P, weeks: WEEKS });
+    const r1 = buildPilotReport({ pilot: { weeks: WEEKS }, ...data, weekSnapshots: read1 });
+    console.log('S1 keys before', JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/keys/students`)));
+    console.log('S1 forget', JSON.stringify(await store.forgetStudent({ db, district: D, pilotId: P, studentId: 'uid-e4', execute: true })));
+    const keysAfter = db.docs.get(`districts/${D}/pilots/${P}/keys/students`);
+    console.log('S1 keys after', JSON.stringify(keysAfter));
+    WEEKS.forEach((w) => console.log(`S1 stored week ${w}`, JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/weeks/${w}`).classes.c)));
+    const gap = Array.from({ length: keysAfter.next - 1 }, (_, i) => i + 1).filter((n) => !Object.values(keysAfter.keys).includes(n));
+    console.log('S1 the forgotten number is the gap in the map:', gap, '| the ids either side of it:', Object.entries(keysAfter.keys).filter(([, n]) => Math.abs(n - gap[0]) === 1).map(([id]) => id));
+    console.log('S1 the forgotten number, week by week (member, active):', WEEKS.map((w) => { const c = db.docs.get(`districts/${D}/pilots/${P}/weeks/${w}`).classes.c; return [c.members.includes(gap[0]), c.active.includes(gap[0])]; }));
+    const all = JSON.stringify([...db.docs.entries()]);
+    console.log('S1 "uid-e4" anywhere in the store after forget:', all.includes('uid-e4'));
+    // the student is also gone from the roster (deleted): same-day report before/after
+    const dataAfter = { ...data, memberships: data.memberships.filter((m) => m.studentId !== 'uid-e4'), students: Object.fromEntries(Object.entries(data.students).filter(([id]) => id !== 'uid-e4')) };
+    const read2 = await store.readWeekSnapshots({ db, district: D, pilotId: P, weeks: WEEKS });
+    const r2 = buildPilotReport({ pilot: { weeks: WEEKS }, ...dataAfter, weekSnapshots: read2 });
+    const strip = (r) => ({ c: r.class, p: r.pilot });
+    console.log('S1 class/pilot versions identical before and after deletion+forget:', JSON.stringify(strip(r1)) === JSON.stringify(strip(r2)));
+    console.log('S1 class version after', JSON.stringify(r2.class['class-1'].activeShareByWeek), r2.class['class-1'].enrolledByWeek, r2.class['class-1'].leftDuringPilot);
+  } finally { restore(); }
+});
+
+test('S2 forgetStudent races a week write (its read-modify-write is outside any transaction): a new student\'s number is lost and later REUSED', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const a = ['uid-m', 'uid-n', 'uid-p'];
+    let db;
+    // forget reads the map, then (before it writes) week 2 is written with a new student uid-q
+    db = fakeDb({ beforeKeysGetOutsideTx: async () => {
+      await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[1], ...input([...a, 'uid-q']) }), execute: true });
+    } });
+    await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(a) }), execute: true });
+    // arm the hook only now (the week-1 write's own get happened inside its transaction)
+    const forget = await store.forgetStudent({ db, district: D, pilotId: P, studentId: 'uid-m', execute: true });
+    console.log('S2 forget result', JSON.stringify(forget));
+    console.log('S2 keys after the race', JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/keys/students`)));
+    console.log('S2 stored week 2', JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/weeks/${WEEKS[1]}`).classes.c));
+    // week 3: a new student uid-o (sorts before uid-q) joins; uid-q is still there
+    await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[2], ...input(['uid-n', 'uid-o', 'uid-p', 'uid-q']) }), execute: true });
+    console.log('S2 keys after week 3', JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/keys/students`)));
+    const back = await store.readWeekSnapshots({ db, district: D, pilotId: P, weeks: WEEKS.slice(0, 3) });
+    console.log('S2 week 2 read back (uid-o was not in the class in week 2; uid-q was):', JSON.stringify(back[WEEKS[1]].classes.c.members));
+  } finally { restore(); }
+});
+
+test('S3 a week built from a roster read before the deletion and written after forget brings the id back', async () => {
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const db = fakeDb();
+    const a = ['uid-m', 'uid-n', 'uid-p'];
+    await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(a) }), execute: true });
+    const staleWeek2 = buildWeekSnapshot({ week: WEEKS[1], ...input(a) }); // built by the week-end job before the delete ran
+    await store.forgetStudent({ db, district: D, pilotId: P, studentId: 'uid-m', execute: true });
+    await store.writeWeekSnapshot({ db, district: D, pilotId: P, snapshot: staleWeek2, execute: true });
+    console.log('S3 keys after', JSON.stringify(db.docs.get(`districts/${D}/pilots/${P}/keys/students`)));
+  } finally { restore(); }
+});

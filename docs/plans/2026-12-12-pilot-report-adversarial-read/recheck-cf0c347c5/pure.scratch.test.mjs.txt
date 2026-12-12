@@ -1,0 +1,246 @@
+// SCRATCH (uncommitted): adversarial re-check of functions/shared/pilotReport.mjs at cf0c347c5.
+// node --test tests/scratch-pilot-attack/pure.scratch.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  COMPLETION_STATE, HIDDEN_COUNT, HIDDEN_SHARE, JOINER_RULES, buildPilotReport, buildWeekSnapshot, pilotWeeks, weekRange, weekKeyOf,
+} from '../../functions/shared/pilotReport.mjs';
+
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
+const G = (a = 10, s = 1, h = 0) => ({ answersRecorded: a, gradesSentToGradebook: s, gradesChangedByHand: h });
+const mk = (classId, n, { active = () => WEEKS, first = () => '2026-12-07', created = () => null, grading = () => G() } = {}) => {
+  const students = {}; const memberships = [];
+  for (let i = 0; i < n; i += 1) {
+    const id = `${classId}-s${String(i).padStart(2, '0')}`;
+    students[id] = { name: `Made Up ${id}`, firstAnswerWeek: first(i), recordCreatedWeek: created(i), activeWeeks: active(i), grading: grading(i) };
+    memberships.push({ studentId: id, classId });
+  }
+  return { entry: { classId, course: 'Algebra I', name: classId, teachers: [`${classId}@example.org`] }, students, memberships };
+};
+const merge = (...m) => ({ classes: m.map((x) => x.entry), students: Object.assign({}, ...m.map((x) => x.students)), memberships: m.flatMap((x) => x.memberships) });
+const num = (v) => typeof v === 'number';
+const counts = (shares, enrolled) => shares.map((s, i) => (num(s) && num(enrolled[i]) ? Math.round(s * enrolled[i]) : null));
+const show = (label, value) => console.log(label, JSON.stringify(value));
+// all weeks' snapshots from an input (what the store would hold if each week had been frozen then)
+const snapshotsOf = (input, weeks = WEEKS) => Object.fromEntries(weeks.map((week) => [week, buildWeekSnapshot({ week, ...input })]));
+
+// ============ 1. the earlier cases, adapted (class versions now keyed class-1, class-2 by sorted class id;
+// answersGradedAutomatically -> answersRecorded; students need recordCreatedWeek) ============
+
+test('E1 (old A1) class of ONE beside a class of 12', () => {
+  const made = merge(mk('big', 12), mk('solo', 1, { active: () => [WEEKS[0], WEEKS[2]], grading: () => G(37, 0, 2) }));
+  const completion = Object.fromEntries(Object.keys(made.students).map((id) => [id, { x: id.startsWith('big') ? COMPLETION_STATE.COMPLETE : COMPLETION_STATE.IN_PROGRESS }]));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['big', 'solo'] }], completion });
+  show('E1 big (class-1)', r.class['class-1']);
+  show('E1 solo (class-2)', r.class['class-2']);
+  show('E1 pilot', r.pilot);
+  assert.equal(r.pilot.answersRecorded, HIDDEN_COUNT);
+  assert.ok(r.pilot.enrolledByWeek.every((v) => v === HIDDEN_COUNT));
+});
+
+test('E2 (old A2) 1 of 12 active', () => {
+  const made = merge(mk('c', 12, { active: (i) => (i === 0 ? WEEKS : [WEEKS[1]]) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['c'] }], completion: { 'c-s03': { x: COMPLETION_STATE.COMPLETE } } });
+  show('E2 class', { s: r.class['class-1'].activeShareByWeek, e: r.class['class-1'].enrolledByWeek, c: r.class['class-1'].completionShare });
+  assert.ok(r.class['class-1'].activeShareByWeek.every((v) => v === HIDDEN_SHARE));
+});
+
+test('E3 (old A3) mover between two exports: without snapshots (what the gatherer does) vs with', () => {
+  const a = mk('a', 15, { active: (i) => (i === 0 ? [WEEKS[1]] : WEEKS), grading: (i) => (i === 0 ? G(37, 3, 1) : G(20, 2, 0)) });
+  const b = mk('b', 12, { active: (i) => (i < 6 ? WEEKS : []) });
+  const before = merge(a, b);
+  const moved = merge(a, b); moved.memberships = moved.memberships.map((m) => (m.studentId === 'a-s00' ? { ...m, classId: 'b' } : m));
+  const W = WEEKS.slice(0, 3);
+  const x = buildPilotReport({ pilot: { weeks: W }, ...before }).class['class-1'];
+  const y = buildPilotReport({ pilot: { weeks: W }, ...moved }).class['class-1'];
+  show('E3 no snapshots export1', [x.activeShareByWeek, x.enrolledByWeek, x.answersRecorded]);
+  show('E3 no snapshots export2', [y.activeShareByWeek, y.enrolledByWeek, y.answersRecorded]);
+  const snaps = snapshotsOf(before, W);
+  const xs = buildPilotReport({ pilot: { weeks: W }, ...before, weekSnapshots: snaps }).class['class-1'];
+  const ys = buildPilotReport({ pilot: { weeks: W }, ...moved, weekSnapshots: snaps }).class['class-1'];
+  show('E3 snapshots export1', [xs.activeShareByWeek, xs.enrolledByWeek, xs.answersRecorded, xs.gradesSentToGradebook, xs.leftDuringPilot]);
+  show('E3 snapshots export2', [ys.activeShareByWeek, ys.enrolledByWeek, ys.answersRecorded, ys.gradesSentToGradebook, ys.leftDuringPilot]);
+  console.log('E3 mover answersRecorded recovered from export1 - export2 (snapshots on):', xs.answersRecorded - ys.answersRecorded, 'gradesSent:', xs.gradesSentToGradebook - ys.gradesSentToGradebook);
+  assert.deepEqual(xs.activeShareByWeek, ys.activeShareByWeek);
+  assert.equal(xs.answersRecorded - ys.answersRecorded, 37);
+});
+
+test('E4 (old B1) joiner rule: firstAnswer default vs recordCreated', () => {
+  // 30 enrolled; 8 first answer in week 3; of the other 22, 5 never active.
+  const opts = { first: (i) => (i < 8 ? WEEKS[2] : (i < 13 ? null : '2026-12-07')), active: (i) => (i < 8 ? WEEKS.slice(2) : (i < 13 ? [] : WEEKS)) };
+  const made = merge(mk('c', 30, opts));
+  const def = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
+  const rc = buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: JOINER_RULES.RECORD_CREATED }, ...made }).class['class-1'];
+  show('E4 default (firstAnswer)', [def.enrolledByWeek, def.activeShareByWeek, def.weeksAtOrAboveTarget]);
+  show('E4 recordCreated', [rc.enrolledByWeek, rc.activeShareByWeek, rc.weeksAtOrAboveTarget]);
+});
+
+test('E5 (old B2) leaver removed, no snapshots vs snapshots', () => {
+  const made = merge(mk('c', 12, { active: (i) => (i < 2 ? [] : WEEKS) }));
+  const removed = { ...made, memberships: made.memberships.filter((m) => !['c-s00', 'c-s01'].includes(m.studentId)) };
+  const w = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
+  const wo = buildPilotReport({ pilot: { weeks: WEEKS }, ...removed }).class['class-1'];
+  const wos = buildPilotReport({ pilot: { weeks: WEEKS }, ...removed, weekSnapshots: snapshotsOf(made) }).class['class-1'];
+  show('E5 with', [w.activeShareByWeek, w.leftDuringPilot]);
+  show('E5 removed, no snapshots', [wo.activeShareByWeek, wo.leftDuringPilot, wo.enrolledByWeek]);
+  show('E5 removed, snapshots', [wos.activeShareByWeek, wos.leftDuringPilot, wos.enrolledByWeek]);
+});
+
+test('E10 (old B3) 399 of 499', () => {
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(mk('c', 499, { active: (i) => (i < 399 ? WEEKS : []) })) });
+  show('E10', [r.pilot.activeShareByWeek[0], r.pilot.weeksAtOrAboveTarget, r.class['class-1'].weeksAtOrAboveTarget]);
+  assert.equal(r.pilot.weeksAtOrAboveTarget, 0);
+});
+
+test('E11 (old one-liner) 10 weeks, class of 10, week 1 hidden', () => {
+  const W10 = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-03-15' });
+  const c = mk('c', 10, { first: (i) => (i === 0 ? W10[1] : '2026-12-07'), active: (i) => (i < 5 ? W10 : W10.slice(1)) });
+  const r = buildPilotReport({ pilot: { weeks: W10 }, ...merge(c) }).class['class-1'];
+  show('E11', [r.activeShareByWeek, r.weeksAtOrAboveTarget, r.weeksNotShown]);
+});
+
+test('E13 class ids not in class/pilot versions', () => {
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(mk('period-3-mr-smith', 12), mk('period-1-ms-jones', 12)) });
+  show('E13 class keys', Object.keys(r.class));
+  show('E13 teacher keys/classKey', Object.values(r.teacher).map((t) => [t.classId, t.classKey]));
+  assert.ok(!JSON.stringify({ c: r.class, p: r.pilot }).includes('smith'));
+});
+
+test('T1 week edges still hold', () => {
+  assert.equal(weekKeyOf(Date.parse('2027-03-14T08:30:00Z')), '2027-03-08');
+  assert.equal(weekKeyOf(Date.parse('2027-03-15T04:30:00Z')), '2027-03-08');
+  assert.equal(weekKeyOf(Date.parse('2027-01-18T05:30:00Z')), '2027-01-11');
+  for (const tz of ['America/Chicago', 'America/Denver', 'America/Phoenix', 'America/New_York', 'America/Los_Angeles', 'Pacific/Honolulu', 'America/Anchorage']) {
+    for (const w of pilotWeeks({ firstWeek: '2027-01-04', lastWeek: '2027-12-27' })) weekRange(w, { timeZone: tz });
+  }
+});
+
+// ============ 2. new attacks ============
+
+test('N1 (a) a hidden cell in a class of 12 comes back as pilot minus the printed class (no teacher version needed)', () => {
+  // week 1: class a has 0 of 12 active (hidden), class b 6 of 12 (printed). gradesChangedByHand: a has 1 (one child), b has 7.
+  const a = mk('a', 12, { active: () => WEEKS.slice(1), grading: (i) => G(10, 1, i === 0 ? 1 : 0) });
+  const b = mk('b', 12, { active: (i) => (i < 6 ? WEEKS : [WEEKS[1], WEEKS[2], WEEKS[3]].slice(0, 3)), grading: (i) => G(10, 1, i < 7 ? 1 : 0) });
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(a, b) });
+  const A = r.class['class-1']; const B = r.class['class-2']; const P = r.pilot;
+  show('N1 class-1 week1 share / enrolled / gradesChangedByHand', [A.activeShareByWeek[0], A.enrolledByWeek[0], A.gradesChangedByHand]);
+  show('N1 class-2', [B.activeShareByWeek[0], B.enrolledByWeek[0], B.gradesChangedByHand]);
+  show('N1 pilot', [P.activeShareByWeek[0], P.enrolledByWeek[0], P.gradesChangedByHand]);
+  const recoveredActive = Math.round(P.activeShareByWeek[0] * P.enrolledByWeek[0]) - Math.round(B.activeShareByWeek[0] * B.enrolledByWeek[0]);
+  const recoveredHand = P.gradesChangedByHand - B.gradesChangedByHand;
+  console.log('N1 recovered class-1 week-1 active =', recoveredActive, '| class-1 gradesChangedByHand =', recoveredHand);
+  assert.equal(recoveredActive, 0);
+  assert.equal(recoveredHand, 1);
+});
+
+test('N2 (a) teacher of class A (teacher version) + pilot + printed classes recovers a hidden class of ONE', () => {
+  // a: 12 students, 2 grades changed by hand in all (hidden in its class version, but its teacher has the exact rows).
+  // solo: 1 student, 4 grades changed by hand. b: 12 students, 10 changed (printed).
+  const a = mk('a', 12, { grading: (i) => G(10, 1, i < 2 ? 1 : 0) });
+  const solo = mk('solo', 1, { grading: () => G(37, 0, 4) });
+  const b = mk('b', 12, { grading: (i) => G(10, 1, i < 10 ? 1 : 0) });
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(a, b, solo) });
+  const keyOf = Object.fromEntries(Object.values(r.teacher).map((t) => [t.classId, t.classKey]));
+  const ownExact = r.teacher.a.students.reduce((s, row) => s + row.gradesChangedByHand, 0);
+  show('N2 class versions gradesChangedByHand', Object.fromEntries(['a', 'b', 'solo'].map((c) => [c, r.class[keyOf[c]].gradesChangedByHand])));
+  show('N2 pilot gradesChangedByHand / answersRecorded', [r.pilot.gradesChangedByHand, r.pilot.answersRecorded]);
+  const solosHand = r.pilot.gradesChangedByHand - r.class[keyOf.b].gradesChangedByHand - ownExact;
+  console.log('N2 teacher of a: pilot - class b - my own exact =', solosHand, '(the one child in the class of one)');
+  assert.equal(solosHand, 4);
+});
+
+test('N3 (a, latent) a student in two classes: A + B - pilot gives that one child', () => {
+  const a = mk('a', 12, { active: (i) => (i < 6 ? WEEKS : []), grading: () => G(20, 2, 0) });
+  const b = mk('b', 12, { active: (i) => (i < 6 ? WEEKS : []), grading: () => G(20, 2, 0) });
+  const made = merge(a, b);
+  made.students['a-s11'] = { ...made.students['a-s11'], activeWeeks: [WEEKS[0], WEEKS[2]], grading: G(53, 0, 3) };
+  made.memberships.push({ studentId: 'a-s11', classId: 'b' });
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  const A = r.class['class-1']; const B = r.class['class-2']; const P = r.pilot;
+  show('N3 A/B/P answersRecorded', [A.answersRecorded, B.answersRecorded, P.answersRecorded]);
+  show('N3 A/B/P enrolled week1', [A.enrolledByWeek[0], B.enrolledByWeek[0], P.enrolledByWeek[0]]);
+  const act = (v) => counts(v.activeShareByWeek, v.enrolledByWeek);
+  console.log('N3 child in both: answers', A.answersRecorded + B.answersRecorded - P.answersRecorded,
+    'handChanges', A.gradesChangedByHand === HIDDEN_COUNT ? 'hidden' : A.gradesChangedByHand + B.gradesChangedByHand - P.gradesChangedByHand,
+    'active by week', act(A).map((n, i) => (n === null || act(B)[i] === null || act(P)[i] === null ? null : n + act(B)[i] - act(P)[i])));
+  assert.equal(A.answersRecorded + B.answersRecorded - P.answersRecorded, 53);
+});
+
+test('N4 (b) same-week exports before/after a student LEAVES (or is deleted): the drop is that child; leftDuringPilot hidden but enrolledByWeek says 1', () => {
+  const c = mk('c', 15, { active: (i) => (i < 8 ? WEEKS : []), grading: (i) => (i === 0 ? G(41, 3, 2) : G(20, 2, 1)) });
+  const before = merge(c);
+  const after = { ...before, memberships: before.memberships.filter((m) => m.studentId !== 'c-s00') };
+  const after2 = { ...after, students: Object.fromEntries(Object.entries(before.students).filter(([id]) => id !== 'c-s00')) };
+  const snaps = snapshotsOf(before, WEEKS.slice(0, 3));
+  snaps[WEEKS[3]] = buildWeekSnapshot({ week: WEEKS[3], ...before });
+  // both exports made in week 5, over the same closed weeks 1-4; the child leaves (or is deleted) between them.
+  const x = buildPilotReport({ pilot: { weeks: WEEKS }, ...before, weekSnapshots: snaps }).class['class-1'];
+  const y = buildPilotReport({ pilot: { weeks: WEEKS }, ...after2, weekSnapshots: snaps }).class['class-1'];
+  show('N4 export 1', [x.enrolledByWeek, x.answersRecorded, x.gradesSentToGradebook, x.gradesChangedByHand, x.leftDuringPilot]);
+  show('N4 export 2 (same day, after leaving / deletion)', [y.enrolledByWeek, y.answersRecorded, y.gradesSentToGradebook, y.gradesChangedByHand, y.leftDuringPilot]);
+  console.log('N4 leaver: answersRecorded', x.answersRecorded - y.answersRecorded, 'gradesSent', x.gradesSentToGradebook - y.gradesSentToGradebook, '(the child\'s own counts)');
+});
+
+test('N5 (b/e) teacher version minus class version gives a LEFT or DELETED student\'s weekly activity (snapshot weeks)', () => {
+  const c = mk('c', 12, { active: (i) => (i === 0 ? [WEEKS[1], WEEKS[2]] : (i < 7 ? WEEKS : [])) });
+  const before = merge(c);
+  const snaps = snapshotsOf(before, WEEKS);
+  // the student is deleted; forgetStudent turned their id into forgotten-N in the stored weeks
+  Object.values(snaps).forEach((s) => Object.values(s.classes).forEach((e) => {
+    e.members = e.members.map((id) => (id === 'c-s00' ? 'forgotten-1' : id)); e.active = e.active.map((id) => (id === 'c-s00' ? 'forgotten-1' : id));
+  }));
+  const after = { classes: before.classes, students: Object.fromEntries(Object.entries(before.students).filter(([id]) => id !== 'c-s00')), memberships: before.memberships.filter((m) => m.studentId !== 'c-s00') };
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...after, weekSnapshots: snaps });
+  const cls = r.class['class-1'];
+  const teacherActive = WEEKS.map((w) => r.teacher.c.students.filter((row) => row.activeWeeks.includes(w)).length);
+  show('N5 class version', [cls.activeShareByWeek, cls.enrolledByWeek, cls.leftDuringPilot]);
+  show('N5 teacher version rows', r.teacher.c.students.length);
+  console.log('N5 deleted child active by week =', counts(cls.activeShareByWeek, cls.enrolledByWeek).map((n, i) => (n === null ? null : n - teacherActive[i])));
+});
+
+test('N6 (c) a class whose roster fell under 10 still prints counts over the students left (behind counts leavers)', () => {
+  // snapshot weeks 1-2: 10 students. 9 move away before week 3. Current roster: ONE child.
+  const c = mk('c', 10, { grading: (i) => (i === 0 ? G(57, 6, 5) : G(20, 2, 1)), active: (i) => (i < 5 ? WEEKS : [WEEKS[0], WEEKS[1]]) });
+  const before = merge(c);
+  const snaps = snapshotsOf(before, WEEKS.slice(0, 2));
+  const assignmentsX = Array.from({ length: 10 }, (_, k) => ({ assignmentId: `x${k}`, classIds: ['c'] }));
+  const now = { ...before, memberships: before.memberships.filter((m) => m.studentId === 'c-s00') };
+  const r = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 2) }, ...now, weekSnapshots: snaps, assignments: assignmentsX,
+    completion: { 'c-s00': Object.fromEntries(assignmentsX.map((a, k) => [a.assignmentId, k < 5 ? COMPLETION_STATE.COMPLETE : COMPLETION_STATE.IN_PROGRESS])) } });
+  const v = r.class['class-1'];
+  show('N6 class version', { enrolledByWeek: v.enrolledByWeek, leftDuringPilot: v.leftDuringPilot, answersRecorded: v.answersRecorded, gradesSentToGradebook: v.gradesSentToGradebook, gradesChangedByHand: v.gradesChangedByHand, completionShare: v.completionShare, assignmentsCounted: v.assignmentsCounted });
+  show('N6 teacher rows now', r.teacher.c.students.length);
+  assert.equal(v.answersRecorded, 57);
+});
+
+test('N7 (c) class of 12: a hidden 11-of-12 week plus the pilot share pins "exactly one child of class-1 was not active"', () => {
+  const a = mk('a', 12, { active: (i) => (i === 0 ? WEEKS.slice(1) : WEEKS) });
+  const b = mk('b', 12, { active: (i) => (i < 6 ? WEEKS : []) });
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(a, b) });
+  const A = r.class['class-1']; const B = r.class['class-2']; const P = r.pilot;
+  show('N7 class-1 / class-2 / pilot week 1', [A.activeShareByWeek[0], B.activeShareByWeek[0], P.activeShareByWeek[0], P.enrolledByWeek[0]]);
+  const rec = Math.round(P.activeShareByWeek[0] * P.enrolledByWeek[0]) - Math.round(B.activeShareByWeek[0] * B.enrolledByWeek[0]);
+  console.log('N7 class-1 week-1 active =', rec, 'of', A.enrolledByWeek[0]);
+});
+
+test('N8 (d) printWeeklyAllOrNone on: what it prints, and whether the pilot or the counts leak more', () => {
+  const a = mk('a', 12); // all active every week
+  const b = mk('b', 12, { active: (i) => (i < 2 ? [WEEKS[0]] : WEEKS) }); // 12,10,10,10
+  const c = mk('c', 12, { active: (i) => (i < 7 ? WEEKS : []) }); // 7/12
+  const off = buildPilotReport({ pilot: { weeks: WEEKS }, ...merge(a, b, c) });
+  const on = buildPilotReport({ pilot: { weeks: WEEKS, printWeeklyAllOrNone: true }, ...merge(a, b, c) });
+  for (const [name, r] of [['off', off], ['on', on]]) {
+    show(`N8 ${name} classes`, Object.fromEntries(Object.entries(r.class).map(([k, v]) => [k, [v.activeShareByWeek, v.weeksAtOrAboveTarget, v.weeksNotShown]])));
+    show(`N8 ${name} pilot`, [r.pilot.activeShareByWeek, r.pilot.enrolledByWeek, r.pilot.weeksAtOrAboveTarget, r.pilot.weeksNotShown]);
+  }
+  const P = on.pilot; const A = on.class['class-1']; const C = on.class['class-3'];
+  const bRec = counts(P.activeShareByWeek, P.enrolledByWeek).map((n, i) => (n === null ? null : n - counts(A.activeShareByWeek, A.enrolledByWeek)[i] - counts(C.activeShareByWeek, C.enrolledByWeek)[i]));
+  console.log('N8 on: class-2 (hidden 10 of 12) recovered by pilot - class-1 - class-3 =', bRec);
+});
+
+test('N9 (d) all-or-none with a joiner rule: "1" is printed for the joiner week by construction', () => {
+  // 12 students; 2 first answer in week 3, the rest never answer after week 1? -> show "all active" is reachable only by excluding non-starters
+  const c = mk('c', 12, { first: (i) => (i < 2 ? WEEKS[2] : '2026-12-07'), active: (i) => (i < 2 ? [WEEKS[2]] : WEEKS) });
+  const r = buildPilotReport({ pilot: { weeks: WEEKS, printWeeklyAllOrNone: true }, ...merge(c) }).class['class-1'];
+  show('N9', [r.enrolledByWeek, r.activeShareByWeek, r.weeksAtOrAboveTarget]);
+});
