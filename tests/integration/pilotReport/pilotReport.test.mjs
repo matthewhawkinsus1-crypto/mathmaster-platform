@@ -32,6 +32,9 @@ import { resolveDistrictProfile } from '../../../functions/shared/districtProfil
 import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
+/** A class's no-names version, found through the teacher's version (the class versions are keyed class-1, class-2, ...). */
+const classOf = (report, classId) => report.class[report.teacher[classId].classKey];
+
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator (npm run test:pilot-report:emulator).');
@@ -154,10 +157,10 @@ test('the report for a made-up district comes back with the numbers worked out b
 
   // The week in progress is not scored (audit finding 12): on the Wednesday of the last week, four weeks.
   const midWeek = await gatherPilotReport({ db, district: CURRENT, pilot: { ...PILOT, classIds: ['alg-a'] }, nowMs: inWeek(WEEKS[4], 2) });
-  assert.deepEqual(midWeek.report.class['alg-a'].weeks, WEEKS.slice(0, 4));
+  assert.deepEqual(classOf(midWeek.report, 'alg-a').weeks, WEEKS.slice(0, 4));
 
   // Class A: 12 enrolled every week, 7 active (5 not): 0.583 each week, no week at 80%.
-  const a = report.class['alg-a'];
+  const a = classOf(report, 'alg-a');
   assert.deepEqual(Object.keys(a), [...PILOT_CLASS_FIELDS]);
   assert.equal(a.course, 'Algebra I');
   assert.deepEqual(a.enrolledByWeek, [12, 12, 12, 12, 12]);
@@ -173,7 +176,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(a.gradesChangedByHand, 5);
 
   // Class B: 11 from week 1 (10 + the one who moved), 12 from week 3 (the joiner).
-  const b = report.class['alg-b'];
+  const b = classOf(report, 'alg-b');
   assert.deepEqual(b.enrolledByWeek, [11, 11, 12, 12, 12]);
   // Week 1: 5 + the mover, 6 of 11; week 3: the mover and the joiner, 2 of 12 (hidden: fewer than 5);
   // week 4: 5 + mover + joiner, 7 of 12; week 5: the mover only (hidden).
@@ -183,7 +186,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.ok(!report.teacher['alg-a'].students.some((row) => row.studentId === 'moved'), 'the mover is counted where their record says, not where they were');
 
   // The small group: no student number at all.
-  const tiny = report.class.tiny;
+  const tiny = classOf(report, 'tiny');
   // Weeks at target and weeks not shown count weeks, not students: none of its weeks is printed (finding 11).
   assert.equal(tiny.weeksAtOrAboveTarget, 0);
   assert.equal(tiny.weeksNotShown, 5);
@@ -278,6 +281,6 @@ test('a district\'s report reads only its district: another district\'s class is
   assert.deepEqual(Object.keys(input.students).sort(), Array.from({ length: 12 }, (_, i) => `n${i}`).sort(), 'only north\'s students');
   assert.deepEqual(input.assignments.map((entry) => entry.assignmentId), ['north-lesson'], 'only north\'s assignments');
   assert.equal(input.students.n0.grading.gradesSentToGradebook, 1, 'only north\'s Classroom posts');
-  assert.equal(report.class['north-1'].enrolledFirstWeek, 12);
+  assert.equal(classOf(report, 'north-1').enrolledFirstWeek, 12);
   await assert.rejects(gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-1'] }, nowMs: NOW }), (error) => error.code === 'invalid-argument', 'a report must say whose it is');
 });
