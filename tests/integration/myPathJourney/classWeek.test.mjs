@@ -117,10 +117,14 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
     'jr-meets': 3, 'jr-half': 1, 'jr-never-opened': 0, 'jr-opened-only': 0, 'jr-absent': 1, 'jr-joins-midweek': 1, 'jr-late': 3, 'jr-retry': 1, 'jr-accommodated': 3, 'jr-linked-later': 1,
   });
   // RIGHT (F1 and F2, fixed, decision 65): the teacher's table gets the class's goal for the week (3, as it opened:
-  // the row of a student who has not opened My Path), never the live 4; and who joined the class this week.
-  assert.equal(teacher.goalsByStudentId?.[S.never.id], undefined, 'no frozen goal: the student never opened it');
+  // the row of a student who has not opened My Path), never the live 4; and who joined the class this week. The
+  // server folds them into goalsByStudentId (weekGoalsAsGraded, the rule the publisher grades with) and still sends
+  // the two fields it folds from.
+  assert.deepEqual(teacher.goalsByStudentId?.[S.never.id], teacher.classWeekGoal, 'no frozen goal: the student never opened it, so the class\'s goal');
   assert.equal(teacher.classWeekGoal.goalSessions, 3);
   assert.deepEqual(teacher.joinedThisWeekByStudentId, { 'jr-joins-midweek': true });
+  assert.equal(teacher.goalsByStudentId?.[S.joiner.id]?.joinedThisWeek, true);
+  assert.deepEqual(Object.keys(teacher.goalsByStudentId).filter((id) => teacher.goalsByStudentId[id].joinedThisWeek), [S.joiner.id]);
 
   // RIGHT: every answer is evidence; mastery and this week's mastery snapshot exist for each student who answered.
   for (const s of ALL) {
@@ -177,6 +181,23 @@ test('the closed week, published: who gets which grade in Classroom, and why', a
   assert.equal(h.classroomGradeOf(work.id, S.never.googleUserId).assignedGrade, 0);
   assert.equal(h.classroomGradeOf(work.id, S.joiner.googleUserId), null);
   assert.equal(h.classroomGradeOf(work.id, S.absent.googleUserId), null);
+
+  // RIGHT (decision 65): the teacher's table for the closed week agrees with what was published, for the student who
+  // never opened My Path (graded on the class's goal, nothing done) and the one who joined this week (no grade).
+  const teacher = await h.asTeacher('getTeacherWeeklyPathCompletions', { classId: h.CLASS_ID, weekKey: closed });
+  const { weeklyPathGradebookRows } = await import('../../../src/platform/path/weeklyPathGradebook.js');
+  const rows = Object.fromEntries(weeklyPathGradebookRows({
+    students: ALL.map((s) => ({ id: s.id, displayName: s.id })),
+    goalsByStudentId: teacher.goalsByStudentId,
+    completionsByStudentId: teacher.byStudentId,
+    now: Date.now(),
+  }).map((row) => [row.studentId, row]));
+  const sent = Object.fromEntries(first.results.map((r) => [r.studentId, r]));
+  assert.equal(rows[S.never.id].goal, 3, 'the class\'s goal for the week');
+  assert.equal(rows[S.never.id].grade, sent[S.never.id].score);
+  assert.equal(rows[S.joiner.id].grade, null);
+  assert.equal(rows[S.joiner.id].joinedThisWeekNote, 'Joined this class this week: not graded until next week.');
+  assert.equal(sent[S.joiner.id].published, false);
 });
 
 test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async () => {

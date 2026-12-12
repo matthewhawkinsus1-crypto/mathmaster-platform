@@ -68,10 +68,10 @@ Two more students cover the weeks after:
   - A grade the teacher typed in Classroom first is kept (F12).
   - A 0 of ours written but not returned (returnPending) is ours: the next run finishes the return and writes nothing again.
 - A class where nobody opened My Path still gets its post, naming the class's goal.
-- The teacher's table shows a not-yet-opened student on the week's goal, never the live setting (`teacherWeekGoals`).
+- The teacher's table shows a not-yet-opened student on the week's goal, never the live setting. The server folds it in (`weekGoalsAsGraded` in `functions/shared/weeklyPathClassGoal.mjs`, the same rule the publisher grades with), so nothing is added to the browser's first load.
 - The student's history shows a closed week they never opened as graded only when Classroom was sent a grade for it. A week nothing was sent for is shown as before, never given a 0 after the fact.
 - Classroom grades change only where weekly Path to Classroom is on for a class.
-- Held by `weeklyPathSync.test.mjs`, `weeklyPathClassGoal.test.mjs`, `weeklyPathHistory.test.mjs` and `weeklyPathGradebook.test.mjs`, and by the suite (`classWeek`: published 0 against the class's 3; a re-run counts it already published). Mutation: dropping the class goal in the publisher turns the suite red.
+- Held by `weeklyPathSync.test.mjs`, `weeklyPathClassGoal.test.mjs`, `weeklyPathGradedGoal.test.mjs` (the publisher and the teacher's table agree; both deploy orders), `weeklyPathHistory.test.mjs` and `weeklyPathGradebook.test.mjs`, and by the suite (`classWeek`: published 0 against the class's 3; a re-run counts it already published). Mutation: dropping the class goal in the publisher turns the suite red.
 - *Before:*
 - *Measured:* never-opened → `no_weekly_goal_for_this_student`, nothing written. opened-only → 0 published.
 - In the teacher's table the never-opened student has no goal; in their history the grade is null.
