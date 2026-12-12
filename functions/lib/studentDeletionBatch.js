@@ -14,7 +14,9 @@
  * INPUTS
  *   db                 a firebase-admin Firestore instance.
  *   auth               a firebase-admin Auth instance (the tool's own opener gives it).
- *   actor              { uid, email }: recorded in each student's audit entry.
+ *   actor              { uid, email }: recorded in each student's audit entry as
+ *                      actorUid and actorEmail, as given (nothing checks them); a
+ *                      missing email is recorded as null.
  *   studentIds         the students, normalised as permanentlyDeleteStudent normalises
  *                      one; a repeated id counts once; the connection-test record is refused.
  *   deleteKeptRecords  true to delete the kept records too (contact logs, family
@@ -109,6 +111,7 @@ async function permanentlyDeleteStudents({
   if (!actor || !String(actor.uid || "").trim()) throw new Error("permanentlyDeleteStudents needs the actor ({ uid, email }) for the audit entries.");
   if (onStudentDone !== null && typeof onStudentDone !== "function") throw new Error("onStudentDone must be a function.");
   const students = studentsFrom(studentIds);
+  const auditActor = { uid: String(actor.uid).trim(), email: actor.email == null ? null : String(actor.email) };
   const run = runner();
   if (typeof run !== "function") throw new Error("The deletion has not been loaded.");
   const deleteKept = deleteKeptRecords === true;
@@ -119,7 +122,7 @@ async function permanentlyDeleteStudents({
     for (const student of students) {
       // One student at a time, so each one's counts are their own.
       // eslint-disable-next-line no-await-in-loop
-      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor, students: [student], deleteKept }));
+      const { result, writes } = await dryRunWrites.recordInsteadOfWriting(() => run({ db, auth, actor: auditActor, students: [student], deleteKept }));
       if (result.notFound.length) results.push({ studentId: student.studentId, status: "notFound" });
       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
       else {
@@ -134,7 +137,7 @@ async function permanentlyDeleteStudents({
     return { results, totals };
   }
 
-  const outcome = await run({ db, auth, actor, students, deleteKept, onStudentDone });
+  const outcome = await run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone });
   const done = new Map(outcome.results.map((result) => [result.studentId, result]));
   const failed = new Map(outcome.failed.map(({ studentId, error }) => [studentId, error]));
   const notFound = new Set(outcome.notFound);

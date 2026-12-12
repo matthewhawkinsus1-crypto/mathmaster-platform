@@ -765,3 +765,13 @@ test('the batch contract: bad input is refused before anything is read or writte
   await assert.rejects(permanentlyDeleteStudents({ db, actor: BATCH_ACTOR, studentIds: [STUDENT] }), /needs an Auth instance/);
   await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: ['test_connection'] }), /connection-test/);
 });
+
+test('the batch contract: the actor is recorded in each audit entry as given, a missing email as null', async () => {
+  await seedWorld();
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { results } = await permanentlyDeleteStudents({ db, auth, actor: { uid: 'operator-tool:purge-students' }, studentIds: [STUDENT] });
+  assert.equal(results[0].status, 'done');
+  const audit = (await db.collection('adminAuditLog').where('target', '==', `deleted-student:${results[0].receipt}`).get()).docs[0].data();
+  assert.equal(audit.actorUid, 'operator-tool:purge-students');
+  assert.equal(audit.actorEmail, null);
+});
