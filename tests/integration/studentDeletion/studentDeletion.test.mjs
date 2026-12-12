@@ -173,6 +173,7 @@ const db = admin.firestore();
 const auth = admin.auth();
 const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const { studentIdKey } = require(path.join(repo, 'functions/lib/auth.js'));
+const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
 
 /**
  * NOTHING COMPUTABLE FROM THE STUDENT'S ID IS KEPT (the lead's decision, 2026-12-12):
@@ -450,3 +451,27 @@ test('a deletion that failed after its audit entry is finished by running it aga
   const { left } = await deleteAndRead({}, { firstAttemptFails: FIRST_ATTEMPT_FAILURES.atTheIdentityRecords });
   assertLeft(left, { ...KEPT, ...LEFTOVERS });
 });
+
+/*
+ * A DELETION STOPPED AT EVERY STAGE, AND RUN AGAIN (the lead's decision of 2026-12-12).
+ * Generated from the deletion's own list of stages (functions/lib/studentDeletionStages.js),
+ * not listed here: each case fails the first run just before one stage (everything before
+ * it written, nothing after), runs the deletion again, and holds the result to every check
+ * a deletion that ran once is held to. The first case proves the list is the code's.
+ */
+test('a deletion passes through every stage of its list, in order, once', async () => {
+  const stop = deletionStages.recordStagesForTest();
+  let passed;
+  try {
+    await deleteAndRead({});
+  } finally {
+    passed = stop();
+  }
+  assert.deepEqual(passed, [...deletionStages.PERMANENT_DELETION_STAGES]);
+});
+for (const name of deletionStages.PERMANENT_DELETION_STAGES) {
+  test(`a deletion that stopped just before the stage "${name}" is finished by running it again`, async () => {
+    const { left } = await deleteAndRead({}, { firstAttemptFails: () => deletionStages.standInStageFailureForTest(name) });
+    assertLeft(left, { ...KEPT, ...LEFTOVERS });
+  });
+}

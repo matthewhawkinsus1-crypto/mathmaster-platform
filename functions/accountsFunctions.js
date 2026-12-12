@@ -21,6 +21,8 @@ const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
 const studentKeptRecords = () => require("./lib/studentKeptRecords");
 // The class's shared records the student is taken out of (group 2).
 const studentSharedRecordScrub = () => require("./lib/studentSharedRecordScrub");
+// The stages of a permanent deletion, for a run that stops part-way (and its tests).
+const studentDeletionStages = () => require("./lib/studentDeletionStages");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -2764,6 +2766,8 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // is random: nothing derived from the student's id is kept (a digest of the id
   // could be recomputed by anyone holding it).
   const receipt = String(rosterSnapshot.data()?.[PERMANENT_DELETION_RECEIPT] || "") || crypto.randomBytes(8).toString("hex");
+  const stage = studentDeletionStages().deletionStage;
+  stage("mark");
   if (rosterSnapshot.exists) {
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
     await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
@@ -2776,7 +2780,9 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // continue without any Class Points data being stranded behind a now-missing
   // student identity.
   const deleted = {};
+  stage("classPoints");
   await deleteStudentClassPointsFootprint(db, studentId, deleted);
+  stage("liveChallengeAchievements");
   const challengeRewards = await liveChallengeClassPoints();
   const challengeCleanup = await challengeRewards.cleanupStudentLiveChallengeAchievements(db, studentId);
   if (Number(challengeCleanup?.jobsUpdated) > 0) {
@@ -2787,16 +2793,19 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   }
   // What names their rooms is written down before it is deleted, and read back
   // on a second run (see liveChallengeScrubTargetsOf).
+  stage("liveChallengeTargets");
   const scrubTargets = mergedScrubTargets(
     rosterSnapshot.data()?.[LIVE_CHALLENGE_SCRUB_TARGETS],
     await liveChallengeScrubTargetsOf(db, studentId),
   );
   if (rosterSnapshot.exists) await rosterRef.update({ [LIVE_CHALLENGE_SCRUB_TARGETS]: scrubTargets });
+  stage("liveChallengeFootprint");
   const liveChallengeRooms = mergedScrubTargets(scrubTargets, await deleteStudentLiveChallengeFootprint(db, studentId, deleted));
 
   // Resolve every Firebase Auth identity attached to this MathMaster student.
   // A teacher/root identity is never deleted even if bad legacy data linked it
   // to a student record.
+  stage("signInAccounts");
   const authUids = new Set([`student:${studentKey}`]);
   const linkedEmails = new Set(
     [rosterSnapshot.data()?.linkedEmail, ...directorySnapshot.docs.map((entry) => entry.id)]
@@ -2848,11 +2857,13 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // (studentAssignmentOverrides.mjs); removing the entries before the private
   // records and the roster row means any absorber run either committed before
   // this (and what it wrote is deleted below) or no longer finds the student.
+  stage("assignments");
   await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted);
 
   // Their own work and what it produced, inside records that are not theirs alone
   // (the owner's deletion rule, group 1): read the district number from the roster
   // row and the test records before either is deleted below.
+  stage("ownWork");
   await studentOwnWorkErasure().eraseStudentOwnWork({
     db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", FieldPath, FieldValue, deleted,
   });
@@ -2860,16 +2871,19 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // Out of the class's shared records (group 2): anonymised where a number a
   // teacher saw counts them, removed elsewhere. Their names come from the roster
   // row, read before it is deleted below.
+  stage("sharedRecords");
   await studentSharedRecordScrub().scrubStudentFromSharedRecords({
     db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", roster: rosterSnapshot.data() || {},
     rooms: liveChallengeRooms, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest, receipt,
     FieldPath, FieldValue, deleted,
   });
 
+  stage("perStudentDocuments");
   for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
     // eslint-disable-next-line no-await-in-loop
     await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
   }
+  stage("perStudentQueries");
   for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {
     // eslint-disable-next-line no-await-in-loop
     await recursiveDeleteQuery(
@@ -2881,11 +2895,13 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   }
 
   // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
+  stage("keptRecords");
   let keptRecords = {};
   if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
   else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
 
   // One audit entry per deletion: a second run after the entry was written finds it by its receipt.
+  stage("audit");
   const audited = await db.collection(authLib.ADMIN_AUDIT_COLLECTION)
     .where("target", "==", `deleted-student:${receipt}`).where("action", "==", "student_permanently_deleted").limit(1).get();
   if (audited.empty) {
@@ -2900,6 +2916,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // 2026-12-12). Until then the gate at the top still finds the student, so a run that
   // stops anywhere before this point is finished by running it again. Parent deletion
   // is recursive: scratchpads and immutable evidence events disappear with the row.
+  stage("identityRecords");
   await Promise.all([
     recursiveDeleteDocument(db, db.collection(authLib.CREDENTIALS_COLLECTION).doc(studentKey), deleted, "studentCredentials"),
     recursiveDeleteDocument(db, db.collection(authLib.ALIAS_COLLECTION).doc(studentKey), deleted, "studentAliases"),
@@ -2917,6 +2934,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     deleted,
     "studentAliases",
   );
+  stage("rosterRow");
   await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");
 
   return {
