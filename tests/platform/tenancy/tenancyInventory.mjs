@@ -200,6 +200,7 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   testCycleRetestPlans: 'district',
   walkthroughSessions: 'district',
   weeklyPathClassroomConfig: 'district',
+  weeklyPathClassWeekGoals: 'district',
   weeklyPathClassroomSyncs: 'district',
   weeklyPathGoalSnapshots: 'district',
   // districtSettings (1)
@@ -331,7 +332,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
-    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass releaseTestCycleAnswers
+    recordSecureExamIntegrityEvent recordWeeklyPathClassWeekGoals redeemClassReward redeemPracticePass releaseTestCycleAnswers
     releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
     requestMyTeamsSend resetPreproductionTestData resetStudentPasscode resolveClassRewardRequest

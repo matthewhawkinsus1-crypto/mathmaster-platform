@@ -60,11 +60,12 @@ export const WRAPPED = Object.freeze([
   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'getLatePassClassSummary',
   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
-  // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs and the evidence trigger.
+  // functions/mathPathFunctions.js: twenty-seven callables, two scheduled jobs, the evidence trigger and the weekly
+  // goal trigger (decision 65).
   'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
-  'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
+  'rebuildPathCoverage', 'recordWeeklyPathClassWeekGoals', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
   'runWeeklyPathClassroomSyncNow', 'seedPathQuestionBank', 'setMyCcmrPlan', 'setStudentPathIntervention', 'setWeeklyPathClassroomSync',
   'startMyMathPathSession', 'submitModelingLab', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
@@ -189,7 +190,7 @@ test('every deployed function, its kind, and whether it runs under the request w
   });
   assert.deepEqual(byKind, {
     callable: { functions: 242, wrapped: 242 },
-    event: { functions: 12, wrapped: 8 },
+    event: { functions: 13, wrapped: 9 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },
   });

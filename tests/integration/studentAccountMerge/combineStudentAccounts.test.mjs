@@ -330,6 +330,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.deepEqual(snapshot.keepFieldsBefore.sisStudentId, { value: TYPO });
   assert.ok(snapshot.keepFieldsBefore.sisStudentIdVerifiedAt.value instanceof Timestamp, 'a Timestamp comes back a Timestamp');
   assert.deepEqual(snapshot.retireFieldsBefore.deactivatedAt, { absent: true });
+  assert.deepEqual(snapshot.retireFieldsBefore.classJoinedAt, { absent: true }, 'the retired account had no join time: the way back deletes the one setStudentClass stamps');
 
   // The number is the kept account's now: the retired record blocks nothing.
   const confirmed = await fns.setStudentSisId.run(rootRequest({ studentId: KEEP, sisStudentId: DISTRICT }));
@@ -344,7 +345,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.equal((await db.collection('studentAccountMerges').get()).size, 1);
 
   // THE WAY BACK, following UNDO_STEPS: the snapshot, then two existing callables.
-  assert.equal(merge.UNDO_STEPS.length, 6);
+  assert.equal(merge.UNDO_STEPS.length, 7);
   const fieldPath = (segments) => new (fromFunctions('firebase-admin/firestore').FieldPath)(...segments);
   const keepUndo = [];
   snapshot.keepRootBefore.forEach((entry) => keepUndo.push(fieldPath(entry.path), entry.absent ? FieldValue.delete() : entry.value));
@@ -358,6 +359,10 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   await gradeRef(RETIRE).update({ mergedInto: FieldValue.delete(), mergedAt: FieldValue.delete(), mergedBy: FieldValue.delete(), mergeId: FieldValue.delete() });
   await fns.setStudentAccountStatus.run(rootRequest({ studentId: RETIRE, active: true }));
   await fns.setStudentClass.run(rootRequest({ studentId: RETIRE, classId: snapshot.retireFieldsBefore.classId.value }));
+  // setStudentClass stamped classJoinedAt (decision 65, F2); the last step puts it back.
+  assert.ok((await gradeRef(RETIRE).get()).data().classJoinedAt, 'setStudentClass stamps the time it put the student back');
+  const joinedBefore = snapshot.retireFieldsBefore.classJoinedAt;
+  await gradeRef(RETIRE).update({ classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value });
 
   const restored = await everything();
   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });
