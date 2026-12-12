@@ -5,12 +5,17 @@
 // the notes in districtDataMapNotes.mjs (what each holds). This module only
 // puts them together; `dataMapProblems` says what is missing.
 
+import { createRequire } from 'node:module';
+
 import {
   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
 } from '../../tests/platform/tenancy/tenancyInventory.mjs';
 import {
   COLLECTION_DATA_NOTES, DEFAULT_DISTRICT_RETENTION, DEFAULT_PLATFORM_RETENTION, RETENTION_NOTES, STUDENT_DATA_KINDS,
 } from './districtDataMapNotes.mjs';
+
+// What a permanent student deletion keeps unless the district asks (the owner's deletion rule, group 3).
+const { KEPT_RECORD_COLLECTIONS } = createRequire(import.meta.url)('../../functions/lib/studentKeptRecords.js');
 
 export const DATA_MAP_FILE = 'docs/commercial/data-map.md';
 
@@ -125,6 +130,14 @@ export const renderDataMap = (options = {}) => {
     '- **A student\'s own device.** Unsent answers and drafts wait in the browser on the student\'s device until they are sent.',
     '- **Outside AI services.** When a teacher uses AI authoring, the teacher\'s prompt is sent to the AI provider. Student records are not.',
     '- **Database backups and server logs.** Kept by the hosting provider\'s settings.',
+    '',
+    '## When one student is deleted',
+    '',
+    'A district can ask MathMaster to delete one student. The rule is the owner\'s, of 2026-12-12; what is left behind is measured in `tests/integration/studentDeletion` (see docs/plans/2026-12-11-student-deletion-trace.md).',
+    '',
+    '- **Deleted:** the student\'s sign-in accounts, roster record, work, grades, mastery, Path, supports, Live Challenge and reward records, and what their work produced (Test Cycle records and plans, late-pass uses, queued grade pushes, weekly Path goals). Their entry inside records that are not theirs alone (pending Classroom checkpoints, sync records, Test Cycle operations and answer releases) is taken out.',
+    `- **Kept, unless the district asks:** ${KEPT_RECORD_COLLECTIONS.map((name) => `\`${name}\``).join(', ')} (with \`studentAccountMerges/parts\`). These are records about the student a district may be required to keep: contact with the family, messages sent to the family, conduct records, account merges, and the administrators' audit log. A deletion that keeps them says so, with a count for each, in its result and its audit entry. They are deleted when the district asks for them too (the audit entries stay, with the student taken out of them), and with all of the district's records when its contract ends (the district purge).`,
+    '- **Not reachable by MathMaster:** grades and rosters in Google Classroom, values entered in the district\'s gradebook (Frontline TEAMS) and messaging system (SchoolStatus), responses in the district\'s Google Form, database backups until they expire, log lines until they expire, and files a teacher downloaded. The district is told: "MathMaster has deleted this student\'s account and records. Copies held in your other systems (Google Classroom, your gradebook, your messaging system, your conduct form) are deleted there; MathMaster\'s backups and logs expire on their own schedule."',
     '',
   ].join('\n');
 };

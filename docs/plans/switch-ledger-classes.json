@@ -120,16 +120,40 @@
     "what": "each roster update hands its stored record to the stamp (writes nothing while stampNewWrites is off)"
    },
    {
-    "key": "1059a44633599533",
-    "at": "+16,2",
+    "key": "e00634ae8f887520",
+    "at": "+16,4",
     "box": "d",
-    "what": "lazy require of the own-work erasure (loaded only by a permanent deletion)"
+    "what": "lazy requires of the own-work erasure (group 1) and the kept records (group 3); loaded only by a permanent deletion"
    },
    {
     "key": "970d60cf42f14059",
     "at": "+2751,7",
     "box": "d",
     "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1)"
+   },
+   {
+    "key": "70f07661cb4a4d3d",
+    "at": "+2656,10",
+    "box": "d",
+    "what": "the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3)"
+   },
+   {
+    "key": "7d6c4f88c878598b",
+    "at": "+2807,5",
+    "box": "d",
+    "what": "deletes the kept records when asked, else counts them for the receipt (group 3)"
+   },
+   {
+    "key": "04c20be2fd18bc9a",
+    "at": "+2815",
+    "box": "d",
+    "what": "the kept-record counts go in the deletion audit entry"
+   },
+   {
+    "key": "04c20be2fd18bc9a#2",
+    "at": "+2823",
+    "box": "d",
+    "what": "the kept-record counts go in the deletion receipt returned to the admin"
    }
   ],
   "functions/authoringFunctions.js": [
@@ -4200,6 +4224,14 @@
     "at": "+1,184 (added)",
     "box": "d",
     "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger; outside ids deleted"
+   }
+  ],
+  "functions/lib/studentKeptRecords.js": [
+   {
+    "key": "40c2881139be7ebd",
+    "at": "+1,86",
+    "box": "d",
+    "what": "new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id"
    }
   ]
  }

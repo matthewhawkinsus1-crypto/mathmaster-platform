@@ -17,6 +17,8 @@ const authLib = require("./lib/auth");
 const { districtStampFor } = require("./lib/districtStamp");
 // Loaded only by a permanent deletion (the owner's deletion rule, group 1).
 const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
+// The records a district may have to keep, and the path that deletes them when it asks (group 3).
+const studentKeptRecords = () => require("./lib/studentKeptRecords");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -2679,6 +2681,16 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
       `Permanent deletion requires the exact confirmation ${adminPolicy.permanentDeleteConfirmation(studentId)}.`,
     );
   }
+  // Contact, message, conduct, merge and audit records are KEPT unless the district
+  // asks for them too (the owner's deletion rule, group 3): then with their own
+  // typed confirmation, checked before anything is written.
+  const deleteKept = request.data?.deleteKeptRecords === true;
+  if (deleteKept && String(request.data?.keptRecordsConfirmation || "").trim() !== studentKeptRecords().keptRecordsConfirmation(studentId)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
+    );
+  }
 
   const rosterRef = db.collection("grades").doc(studentId);
   const [rosterSnapshot, directorySnapshot, aliasSnapshot] = await Promise.all([
@@ -2820,9 +2832,15 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     );
   }
 
+  // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
+  let keptRecords = {};
+  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
+  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
+
   await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
     deletedAuthUsers,
     deletedRecords: deleted,
+    keptRecords,
   });
 
   return {
@@ -2830,6 +2848,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     studentId,
     deletedAuthUsers,
     deletedRecords: deleted,
+    keptRecords,
     receipt,
   };
 }));

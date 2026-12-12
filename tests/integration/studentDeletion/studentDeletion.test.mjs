@@ -49,25 +49,35 @@ const tracesIn = (text) => TRACES.filter((trace) => String(text).toLowerCase().i
  * (or district number) in a list or a queue.
  */
 export const LEFTOVERS = Object.freeze({
-  parentContactLogs: 'name',
-  familyMessages: 'name',
   teamsNoticeJobs: 'name',
   gradeTransferSnapshots: 'name',
-  studentAccountMerges: 'name',
-  adminAuditLog: 'name',
   'liveChallengeRooms/standings': 'name',
   'liveChallengeRooms/rounds': 'name',
   'liveChallengeRooms/hostRounds': 'name',
   'classes/classPointAnnouncements': 'name',
-  disciplineIncidents: 'record',
   'teamsSyncClasses/gradebook': 'record',
   'teamsSyncClasses/reportCard': 'record',
   'teamsSyncClasses/mirror': 'record',
-  'studentAccountMerges/parts': 'record',
   teamsSyncClasses: 'id',
   disciplineSettings: 'id',
   'districts/status': 'id',
 });
+/**
+ * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
+ * student a district may be required to keep. A deletion keeps them and says so
+ * (`keptRecords`, by collection); the district's request deletes them too (and takes
+ * the student out of the audit entries); the district purge takes them at contract end.
+ */
+export const KEPT = Object.freeze({
+  parentContactLogs: 'name',
+  familyMessages: 'name',
+  adminAuditLog: 'name',
+  studentAccountMerges: 'name',
+  disciplineIncidents: 'record',
+  'studentAccountMerges/parts': 'record',
+});
+/** What `keptRecords` counts: the top-level collections of KEPT (a merge's parts go with it). */
+const KEPT_COUNTED = Object.freeze(['adminAuditLog', 'disciplineIncidents', 'familyMessages', 'parentContactLogs', 'studentAccountMerges']);
 /** Shared documents that keep existing, with the student taken out of them: no trace may remain. */
 const SCRUBBED = Object.freeze([
   'assignments', 'assignmentOverrideArchives', 'liveChallengeMatchResults', 'liveChallengeReports', 'liveChallengePrivate/rounds', 'disciplineStatus',
@@ -121,7 +131,15 @@ const everything = async () => {
   return found;
 };
 
-test('a permanent deletion of a student who used everything: what is left, ranked', async () => {
+const clearEmulators = async () => {
+  const project = process.env.GCLOUD_PROJECT;
+  assert.equal((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${project}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${project}/accounts`, { method: 'DELETE' })).status, 200);
+};
+
+/** Seeds the student and the classmate, runs the real deletion with `request`, and checks what every deletion must hold. */
+const deleteAndRead = async (request) => {
+  await clearEmulators();
   const operation = operationPath(SEED);
   const withClassmate = (place, data) => {
     if (CLASSMATE_ENTRIES[place]) return CLASSMATE_ENTRIES[place](data);
@@ -137,7 +155,7 @@ test('a permanent deletion of a student who used everything: what is left, ranke
   assert.equal(Object.keys(SEED).filter((place) => Object.hasOwn(before, place)).length, Object.keys(SEED).length, 'every seeded document is there');
 
   logged.length = 0;
-  const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...request }));
   assert.equal(result.success, true);
   const after = await everything();
 
@@ -173,7 +191,7 @@ test('a permanent deletion of a student who used everything: what is left, ranke
     assert.deepEqual(after[place], strip(expected), `${place}: only the student's entry is gone; everything else is as it was`);
   }
 
-  // Every document left that still names the student, by collection: today's findings.
+  // Every document left that still names the student, by collection.
   const left = {};
   for (const [place, data] of Object.entries(after)) {
     const traces = tracesIn(place + JSON.stringify(data));
@@ -181,13 +199,48 @@ test('a permanent deletion of a student who used everything: what is left, ranke
     const collection = SEED[place]?.collection ?? `(not seeded) ${place}`;
     left[collection] = [...new Set([...(left[collection] ?? []), ...traces])];
   }
+  return { result, left, before, after };
+};
+
+/** The collections still naming the student are exactly `expected`, each ranked as it says. */
+const assertLeft = (left, expected) => {
   const found = Object.keys(left).sort();
-  const pinned = Object.keys(LEFTOVERS).sort();
+  const pinned = Object.keys(expected).sort();
   assert.deepEqual(found.filter((collection) => !pinned.includes(collection)), [], 'a NEW leftover: the deletion leaves a trace in a collection not on the list');
   assert.deepEqual(pinned.filter((collection) => !found.includes(collection)), [], 'a leftover is FIXED: take it off LEFTOVERS and off the deletion trace document');
-  // A leftover ranked 'name' still holds the student's name; one ranked lower does not.
-  for (const [collection, rank] of Object.entries(LEFTOVERS)) {
+  // One ranked 'name' still holds the student's name; one ranked lower does not.
+  for (const [collection, rank] of Object.entries(expected)) {
     const named = left[collection].some((trace) => ['Quillon', 'Vantress', 'quillon.vantress'].includes(trace));
     assert.equal(named, rank === 'name', `${collection}: ranked "${rank}", and it ${named ? 'does' : 'does not'} hold the name (${left[collection].join(', ')})`);
   }
+};
+
+test('a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept', async () => {
+  const { result, left } = await deleteAndRead({});
+  assertLeft(left, { ...KEPT, ...LEFTOVERS });
+  assert.deepEqual(Object.keys(result.keptRecords).sort(), KEPT_COUNTED, 'the result says what was kept, by collection');
+  Object.values(result.keptRecords).forEach((count) => assert.ok(count >= 1));
+});
+
+test('the district asks for the kept records too: they go, and the audit entries stay without the student', async () => {
+  // A wrong confirmation is refused before anything is written.
+  await clearEmulators();
+  for (const [documentPath, { data }] of Object.entries(SEED)) await db.doc(documentPath).set(data);
+  const seeded = await everything();
+  await assert.rejects(
+    fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, deleteKeptRecords: true, keptRecordsConfirmation: `DELETE ${STUDENT}` })),
+    /Deleting the kept records too requires the exact confirmation/,
+  );
+  assert.deepEqual(await everything(), seeded, 'a refused request writes nothing');
+
+  const { result, left, after } = await deleteAndRead({ deleteKeptRecords: true, keptRecordsConfirmation: `DELETE THE KEPT RECORDS OF ${STUDENT}` });
+  assertLeft(left, LEFTOVERS);
+  assert.deepEqual(result.keptRecords, {}, 'nothing kept');
+  const audits = Object.entries(SEED).filter(([, { collection }]) => collection === 'adminAuditLog').map(([place]) => place);
+  assert.ok(audits.length >= 1);
+  audits.forEach((place) => {
+    assert.ok(Object.hasOwn(after, place), 'the audit entry itself stays');
+    assert.equal(after[place].action, SEED[place].data.action, 'what was done stays');
+    assert.match(after[place].target, /^deleted-student:[0-9a-f]{16}$/, 'the student is replaced by the deletion receipt');
+  });
 });

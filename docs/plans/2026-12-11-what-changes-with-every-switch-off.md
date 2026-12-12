@@ -28,9 +28,9 @@ With every switch as shipped, does today's district get exactly what `main` give
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
 | (c) no behaviour change for today's district | 380 |
-| (d) a fix | 87 |
+| (d) a fix | 92 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 651 |
+| Total, `functions/` and `src/` | 656 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -167,7 +167,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  | 19 |  | 2 |  |
+| `functions/accountsFunctions.js` | M |  | 19 |  | 6 |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
 | `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
@@ -203,6 +203,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
 | `functions/lib/schoolStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
+| `functions/lib/studentKeptRecords.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
@@ -1178,7 +1179,12 @@ Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
 | --- | --- | --- | --- | --- |
 | functions/index.js | +55,10 | c | `tests/platform/functionsRegion.test.mjs`; `node scripts/functions-manifest.mjs --compare origin/main` identical (every endpoint resolves to us-central1 before and after) | `FUNCTIONS_REGION = "us-central1"` stated in `setGlobalOptions` (the lead's decision, `docs/plans/2026-12-11-functions-region-proposal.md`) |
 | src/firebaseApp.js | +31,0 | c | `tests/platform/siteClaimsNoTracking.test.mjs`; nothing imported `firebase/analytics` | the unused Analytics `measurementId` removed from the web config |
-| functions/accountsFunctions.js | +16,2 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | lazy require of the own-work erasure (loaded only by a permanent deletion) |
+| functions/accountsFunctions.js | +16,4 | d | decision 60 (the owner's deletion rule, groups 1 and 3); `tests/integration/studentDeletion` (8 + 6 mutations) | lazy requires of the own-work erasure (group 1) and the kept records (group 3); loaded only by a permanent deletion |
 | functions/accountsFunctions.js | +2751,7 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | permanentlyDeleteStudent erases the student's own work inside shared records (group 1) |
 | functions/lib/admin.js | +39,11 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | six more per-student collections deleted with the student (group 1) |
 | functions/lib/studentOwnWorkErasure.js | +1,184 (added) | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger; outside ids deleted |
+| functions/accountsFunctions.js | +2656,10 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3) |
+| functions/accountsFunctions.js | +2807,5 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | deletes the kept records when asked, else counts them for the receipt (group 3) |
+| functions/accountsFunctions.js | +2815 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept-record counts go in the deletion audit entry |
+| functions/accountsFunctions.js | +2823 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | the kept-record counts go in the deletion receipt returned to the admin |
+| functions/lib/studentKeptRecords.js | +1,86 | d | decision 60 (the owner's deletion rule, group 3); `tests/integration/studentDeletion` (6 mutations) | new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id |
