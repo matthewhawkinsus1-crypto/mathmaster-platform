@@ -34,6 +34,7 @@
 import { createRequire } from 'node:module';
 import { DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 import { balancedMove, cancelFactor, cancelTerm, chooseOperation, setMathField, settle, simplifySide, typeOperand } from '../stepAlgebraDriver.mjs';
+import { newSchoolContext } from './schoolClock.mjs';
 
 // The demo school's own students and assignments, read from the school this
 // page builds: demoSchool.js decides it is the demo school from the page's
@@ -63,7 +64,8 @@ const passed = [];
 // A page of its own, or (`context`) one that shares another page's school, as
 // a second tab of the owner's browser does.
 const open = async (query = '', { context = null, path = null } = {}) => {
-  const page = context ? await context.newPage() : await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  // Every page on the school clock (schoolClock.mjs): a school morning, as every harness journey runs.
+  const page = await (context || await newSchoolContext(browser, { viewport: { width: 1280, height: 720 } })).newPage();
   const errors = [];
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text().slice(0, 200)); });
   page.on('pageerror', (error) => errors.push(`page error: ${String(error).slice(0, 200)}`));
@@ -143,7 +145,7 @@ await step(session, 'Shot 1: the class on the balance lesson', async () => {
 });
 await session.page.close();
 
-const shared = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+const shared = await newSchoolContext(browser, { viewport: { width: 1280, height: 720 } });
 session = await open(asStudent(SHOT.fresh.id), { context: shared });
 await step(session, 'Shot 1: the student flags a one-side move, then solves 4x + 7 = 31', async () => {
   const { page } = session;
