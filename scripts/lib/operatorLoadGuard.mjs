@@ -97,6 +97,12 @@ export const READS_THE_FUNCTIONS_CODEBASE = Object.freeze([
   'scripts/codemods/split-functions-index.mjs', 'scripts/functions-manifest.mjs', 'scripts/lib/functionsInventory.mjs', 'scripts/release-firebase.mjs',
   'scripts/switch-ledger.mjs', 'scripts/verify-callable-access.mjs', 'scripts/verify-functions-discovery.mjs',
 ]);
+/**
+ * Entries that run the test files themselves, one plain `node <file>` each (scripts/lib/textPinnedRun.mjs), not
+ * through node --test: a test file one of them starts is exempt as under node --test. A test asserts every script
+ * that uses that runner is listed here.
+ */
+export const RUNS_TEST_FILES = Object.freeze(['scripts/audit-text-pinned-tests.mjs', 'scripts/check-text-pinned-tests.mjs']);
 /** The deployed codebases' entry files: loading any of them initialises the Admin SDK (each index.js calls initializeApp). */
 export const DEPLOYED_ENTRIES = Object.freeze([
   'functions/platformEntry.js', 'functions/entry.js', 'functions/index.js', 'functions-path-admin/index.js',
@@ -364,11 +370,13 @@ export const installOperatorLoadGuard = () => {
 };
 
 // Installed whenever this file is imported (every entry under scripts/ imports it first, and a guarded process passes
-// it on to every child), except in a test file run by node --test: tests load the SDK, against the emulators, by
+// it on to every child), except in a test file run by node --test (or by one of RUNS_TEST_FILES): tests load the SDK, against the emulators, by
 // design, and a script that runs the suite (npm run test:platform) is not an operator tool. Nothing else is exempt
 // (the fourth pass on 393ab921, N3): a file under tests/ run plainly, node -e, a file elsewhere, another script and a
 // package's program are all guarded.
-const runByNodeTest = /\.test\.mjs$/.test(entryOf()) && Boolean(process.env.NODE_TEST_CONTEXT);
+// A test file run by node --test, or started plainly by one of RUNS_TEST_FILES (its marker names it).
+const runByNodeTest = /^tests\/.*\.test\.mjs$/.test(entryOf())
+  && (Boolean(process.env.NODE_TEST_CONTEXT) || RUNS_TEST_FILES.includes(process.env[INHERITED] ?? ''));
 if (!runByNodeTest) installOperatorLoadGuard();
 else if (process.env[INHERITED] || String(process.env.NODE_OPTIONS ?? '').includes(GUARD_URL)) {
   // A test does not pass on a guard it did not install: what it starts is part of the test.
