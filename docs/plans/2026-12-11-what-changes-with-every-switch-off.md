@@ -1139,8 +1139,8 @@ At `28432ee1`. Each is a whole new file (a new file is one hunk, so any change t
 
 | File | head lines | Box | Evidence | What changed in this round |
 | --- | --- | --- | --- | --- |
-| functions/shared/districtTenancy.mjs | +1,399 (added) | b | `refuseInactiveDistrict` and `knownDistrictsFromRecords` off; `districtKnownFromRecords.test.mjs` | `refuseInactiveDistrict` moved in; profiles from district records consulted only when `knownDistrictsFromRecords` is on, otherwise the same error as before |
-| functions/lib/districtRequest.js | +1,384 (added) | b | same | the inactive-district refusal and the refresh of districts known from records, each only when its switch is on; the records reader is not loaded off |
+| functions/shared/districtTenancy.mjs | +1,446 (added) | b | `refuseInactiveDistrict`, `knownDistrictsFromRecords` and `scopeJobWalks` off (`jobWalksReadiness` loaded by nothing); `districtKnownFromRecords.test.mjs` | `refuseInactiveDistrict` moved in; profiles from district records consulted only when `knownDistrictsFromRecords` is on, otherwise the same error as before |
+| functions/lib/districtRequest.js | +1,392 (added) | b | same; an empty list of districts fails the run, and the default list is never empty | the inactive-district refusal and the refresh of districts known from records, each only when its switch is on; the records reader is not loaded off |
 | functions/lib/districtClaims.js | +1,38 (added) | b | `refuseInactiveDistrict` off | the inactive-district refusal at sign-in, only when on |
 | functions/lib/districtSignIn.js | +1,20 (added) | b | same | re-exports `refuseInactiveSignIn`, which returns at once while off |
 | functions/lib/districtRecords.js | +1,214 (added) | b | loaded only behind the two switches above; `districtRecords.test.mjs` | `DISTRICT_RECORD_SWITCHES` removed; `activeDistrictProfiles` added |

@@ -1054,10 +1054,10 @@
   ],
   "functions/lib/districtRequest.js": [
    {
-    "key": "58452b6f309fec06",
-    "at": "+1,384 (added)",
+    "key": "a8de784b9b922cc6",
+    "at": "+1,392 (added)",
     "box": "b",
-    "what": "the request wrapper; round 29: the inactive-district refusal and the refresh of districts known from records, each only when its DISTRICT_TENANCY switch is on (both off); districtKnownFromRecords.test.mjs"
+    "what": "the request wrapper; round 29: the inactive-district refusal and the refresh of districts known from records, each only when its DISTRICT_TENANCY switch is on (both off); districtKnownFromRecords.test.mjs; round 31: withEachDistrict fails a run with an empty list of districts (logged); the default list is the one current district, never empty"
    }
   ],
   "functions/lib/districtSignIn.js": [
@@ -2220,10 +2220,10 @@
   ],
   "functions/shared/districtTenancy.mjs": [
    {
-    "key": "1e683250d0e44a50",
-    "at": "+1,399 (added)",
+    "key": "b25d1e5b04bba268",
+    "at": "+1,446 (added)",
     "box": "b",
-    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored }; round 29: refuseInactiveDistrict moved in (off), profiles from district records used only when knownDistrictsFromRecords is on (off), else the same error as before"
+    "what": "tenancy switches, stamp, signInClaims, callerDistrictId/requestDistrict (off: the current district, the record untouched); spine 63a8a01b: stampDistrict takes { stored }; round 29: refuseInactiveDistrict moved in (off), profiles from district records used only when knownDistrictsFromRecords is on (off), else the same error as before; round 31: scopeJobWalks (off; nothing reads it) and jobWalksReadiness, a pure check loaded by nothing"
    }
   ],
   "functions/shared/familyOutreachDistrict.mjs": [
