@@ -1,7 +1,7 @@
 {
   "emulators": {
     "firestore": {
-      "port": 8198
+      "port": 8200
     },
     "ui": {
       "enabled": false
