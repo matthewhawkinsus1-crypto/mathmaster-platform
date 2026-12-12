@@ -332,7 +332,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
-    recordSecureExamIntegrityEvent redeemClassReward redeemPracticePass releaseTestCycleAnswers
+    recordSecureExamIntegrityEvent recordWeeklyPathClassWeekGoals redeemClassReward redeemPracticePass releaseTestCycleAnswers
     releaseTestCycleResults removeAssignmentClassroomPackage repairAssignmentQuestionWithAI
     repairClassroomAssignmentPublications reportLiveChallengeProgress reportStudentDeviceQueue
     requestMyTeamsSend resetPreproductionTestData resetStudentPasscode resolveClassRewardRequest
