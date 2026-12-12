@@ -29,7 +29,8 @@
  * reward reader that needs "hit N weeks in a row".
  */
 
-import { gradeWeeklyGoal, shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
+import { gradeWeeklyGoalAsOf, shiftWeekKey, weekKeyFor, weeklyGradeMoment } from './weeklyPathGrade.mjs';
+import { weeklyActiveSeconds } from './pathActiveTime.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from './weeklyPathCompletion.mjs';
 
 export const WEEKLY_PATH_HISTORY_WEEKS = 12;
@@ -82,6 +83,7 @@ export const summarizeWeeklyPathWeek = ({
   now = Date.now(),
   currentWeekKey = weekKeyFor(now),
   published = null,
+  weekStartsOn = 1,
 } = {}) => {
   const key = String(weekKey || '');
   const current = key === currentWeekKey;
@@ -97,6 +99,7 @@ export const summarizeWeeklyPathWeek = ({
       completed: 0,
       completedOnTime: 0,
       lateCompletions: 0,
+      finishedAfterGrading: 0,
       grade: null,
       score: null,
       gradeSource: null,
@@ -106,7 +109,9 @@ export const summarizeWeeklyPathWeek = ({
     };
   }
 
-  const graded = gradeWeeklyGoal({ goal, completions, now });
+  // As of the one moment the week is graded at (F5): its publish, else the Monday job's time, else now.
+  const moment = weeklyGradeMoment({ weekKey: key, weekStartsOn, publishedAt: published?.gradedAsOf ?? published?.at ?? null, now });
+  const graded = gradeWeeklyGoalAsOf({ goal, completions, moment, now });
   const dueAt = Number(goal.dueAt) || null;
   const publishedScore = published && Number.isFinite(Number(published.score)) ? Number(published.score) : null;
   // Sent, and since changed by the teacher in Classroom (the sync saw the edit):
@@ -128,6 +133,10 @@ export const summarizeWeeklyPathWeek = ({
     completed: graded.progress.completed,
     completedOnTime: graded.progress.completedOnTime,
     lateCompletions: graded.progress.lateCompletions,
+    // Sessions for this week finished after it was graded: in no number, named so the student knows (F5).
+    finishedAfterGrading: graded.afterGrading,
+    // Active seconds on the week's sessions, where recorded (F7; off as shipped, when it is absent).
+    ...(completions.some((entry) => Number.isFinite(Number(entry?.activeSeconds))) ? { activeSeconds: weeklyActiveSeconds(completions) } : {}),
     // The number Classroom was sent, when it was sent; otherwise, once the
     // week is closed, the MathMaster weekly grade.
     grade: publishedScore ?? (closed ? graded.grade : null),
@@ -196,7 +205,7 @@ export const buildWeeklyPathHistory = ({
     const completions = hasWeeklyGoal(goal)
       ? collectWeeklyPathSessions({ sessions, weekKey, displayTeks }).completions
       : [];
-    return summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null });
+    return summarizeWeeklyPathWeek({ weekKey, goal, completions, now, currentWeekKey, published: publishedByWeekKey?.[weekKey] || null, weekStartsOn });
   });
   return {
     currentWeekKey,

@@ -303,6 +303,8 @@ export const fetchTeacherWeeklyPathCompletions = async ({ classId, weekKey } = {
   return {
     byStudentId: result?.data?.byStudentId || {},
     goalsByStudentId: result?.data?.goalsByStudentId || {},
+    // The moment each student's week is graded at (F5): pass it to buildTeacherWeeklyView as `gradedAsOf`.
+    gradedAsOfByStudentId: result?.data?.gradedAsOfByStudentId || {},
     // True only if the server hit its page ceiling, meaning the counts below it
     // are incomplete. A screen showing a grade must be able to say so.
     truncated: result?.data?.truncated === true,

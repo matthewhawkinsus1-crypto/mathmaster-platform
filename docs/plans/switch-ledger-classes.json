@@ -4,6 +4,92 @@
  "head": "0f3b062e9",
  "base": "15e6927c2",
  "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "5f1c52ccbdd17db3",
+    "at": "+16,6",
+    "box": "d",
+    "what": "lazy requires of the own-work erasure (group 1), the kept records (group 3) and the shared-record scrub (group 2); loaded only by a permanent deletion"
+   },
+   {
+    "key": "a78a6c5dee4c219f",
+    "at": "+2548",
+    "box": "d",
+    "what": "the Live Challenge footprint notes the player key of the room the student leaves"
+   },
+   {
+    "key": "13ad3dc8bcaab1d9",
+    "at": "+2561",
+    "box": "d",
+    "what": "the player key read from the private roster row is kept for the group-2 scrub"
+   },
+   {
+    "key": "891cc038121f40ff",
+    "at": "+2564",
+    "box": "d",
+    "what": "the footprint transaction returns that player key"
+   },
+   {
+    "key": "e8cd590532cc8120",
+    "at": "+2597,5",
+    "box": "d",
+    "what": "the student's player keys gathered from their match results (the class's copies name them only by key)"
+   },
+   {
+    "key": "64be6a3d4627487d",
+    "at": "+2608",
+    "box": "d",
+    "what": "and from the private round rows, before those rows are scrubbed"
+   },
+   {
+    "key": "d4cf91c761d126a6",
+    "at": "+2635",
+    "box": "d",
+    "what": "the footprint returns the rooms and player keys it found"
+   },
+   {
+    "key": "70f07661cb4a4d3d",
+    "at": "+2667,10",
+    "box": "d",
+    "what": "the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3)"
+   },
+   {
+    "key": "f50f5ed301016f98",
+    "at": "+2713",
+    "box": "d",
+    "what": "permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub"
+   },
+   {
+    "key": "b18150ce4d9b9236",
+    "at": "+2765,5",
+    "box": "d",
+    "what": "the deletion receipt is random, made once per deletion, not a digest of the student id"
+   },
+   {
+    "key": "62495cfc6fdea4f6",
+    "at": "+2777,16",
+    "box": "d",
+    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1) and takes them out of the class's shared records (group 2)"
+   },
+   {
+    "key": "7d6c4f88c878598b",
+    "at": "+2830,5",
+    "box": "d",
+    "what": "deletes the kept records when asked, else counts them for the receipt (group 3)"
+   },
+   {
+    "key": "04c20be2fd18bc9a",
+    "at": "+2838",
+    "box": "d",
+    "what": "the kept-record counts go in the deletion audit entry"
+   },
+   {
+    "key": "04c20be2fd18bc9a#2",
+    "at": "+2846",
+    "box": "d",
+    "what": "the kept-record counts go in the deletion receipt returned to the admin"
+   }
+  ],
   "functions/classroomFunctions.js": [
    {
     "key": "2b1f52ae11b89d6e",
@@ -172,6 +258,22 @@
     "at": "+4124,2",
     "box": "b",
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/index.js": [
+   {
+    "key": "4e33bacbc0d4a0ef",
+    "at": "+55,10",
+    "box": "c",
+    "what": "FUNCTIONS_REGION = \"us-central1\" stated in setGlobalOptions: the region the CLI already gives every function (functionsRegion.test.mjs; manifest compare identical)"
+   }
+  ],
+  "functions/lib/admin.js": [
+   {
+    "key": "27709d5ffc4d5392",
+    "at": "+39,11",
+    "box": "d",
+    "what": "six more per-student collections deleted with the student (group 1)"
    }
   ],
   "functions/lib/classroomPushQueue.js": [
@@ -398,6 +500,12 @@
     "at": "+1,41 (added)",
     "box": "b",
     "what": "new helper: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
+   },
+   {
+    "key": "85c423f9169d9bac",
+    "at": "+1,35 (added)",
+    "box": "b",
+    "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
    }
   ],
   "functions/lib/liveSpotlight.js": [
@@ -408,12 +516,44 @@
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
+  "functions/lib/pathActiveTime.js": [
+   {
+    "key": "f0ca5fc1774125ee",
+    "at": "+1,29 (added)",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the switch itself"
+   }
+  ],
   "functions/lib/pathRouting.js": [
    {
     "key": "a496d74a13a6bbb0",
     "at": "+247,3",
     "box": "d",
     "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
+   }
+  ],
+  "functions/lib/studentKeptRecords.js": [
+   {
+    "key": "40c2881139be7ebd",
+    "at": "+1,86 (added)",
+    "box": "d",
+    "what": "new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id"
+   }
+  ],
+  "functions/lib/studentOwnWorkErasure.js": [
+   {
+    "key": "5bd7352cb982e9f7",
+    "at": "+1,178 (added)",
+    "box": "d",
+    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8)"
+   }
+  ],
+  "functions/lib/studentSharedRecordScrub.js": [
+   {
+    "key": "050c5cb4f4c7557c",
+    "at": "+1,302 (added)",
+    "box": "d",
+    "what": "new: anonymises the student in Live Challenge tables, grade-export snapshots, TEAMS notices and principal reports (counts kept); removes them from TEAMS sync class records and copies and family-messaging test lists"
    }
   ],
   "functions/lib/teamsSyncScheduledTargets.js": [
@@ -500,6 +640,12 @@
     "at": "+96",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "55c022db6f62633d",
+    "at": "+91,4",
+    "box": "a",
+    "what": "decision 59 (F6, wording awaits the owner's yes) and decision 58 (A, F5: a closed week graded as of its publish): the history loader passes teacherChangedAt and gradedAsOf through; the student sees the teacher-changed note and the as-of grade"
    }
   ],
   "functions/lib/weeklyPathSync.js": [
@@ -514,6 +660,36 @@
     "at": "+160",
     "box": "d",
     "what": "decision 59 (F12): a grade the teacher gave in Classroom before MathMaster's first write is the teacher's and is never overwritten (principle of decision 49)"
+   },
+   {
+    "key": "e1de841cb0a4c889",
+    "at": "+70,2",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): sync takes a gradeMoment dependency (plumbing)"
+   },
+   {
+    "key": "4d62f152b6e04e1a",
+    "at": "+128,4",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom on a hand re-run: graded as of the first publish, not the re-run"
+   },
+   {
+    "key": "c6c9e7f500632dbf",
+    "at": "+136",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom: the moment passed to the grader"
+   },
+   {
+    "key": "96dcce82ebd8e46e",
+    "at": "+139",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): gradedAsOf read from the grade (plumbing)"
+   },
+   {
+    "key": "5bbd367ccad93c3b",
+    "at": "+187",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): results carry gradedAsOf (plumbing)"
    }
   ],
   "functions/liveChallengeFunctions.js": [
@@ -656,6 +832,42 @@
     "at": "+1898,4",
     "box": "b",
     "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "3b2c93d956ccc28c",
+    "at": "+1571,15",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table gets each student's moment; the open week reads the same (the moment is never past now)"
+   },
+   {
+    "key": "3733602d906b0c8b",
+    "at": "+1768,2",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): imports and the class week start (plumbing)"
+   },
+   {
+    "key": "a61c7f450b00f11b",
+    "at": "+1787,3",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE in Classroom: the Monday job and sync-now grade as of one moment"
+   },
+   {
+    "key": "490ef99d634ae6a1",
+    "at": "+1808,5",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the sync record keeps gradedAsOf (stored, not shown)"
+   },
+   {
+    "key": "28db02f5b4d455a6",
+    "at": "+2984,3",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): submitPathResponse reads the switch; off, loads nothing"
+   },
+   {
+    "key": "eaa98d2c9e142aae",
+    "at": "+3188,8",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the session write, only with the switch on"
    }
   ],
   "functions/platformFunctions.js": [
@@ -696,6 +908,18 @@
     "at": "+116,40",
     "box": "b",
     "what": "JOB_WALKED_COLLECTIONS and jobWalksReadiness: pure, called by the readiness script only, nothing in functions/ calls it"
+   },
+   {
+    "key": "d33459ac381ab250",
+    "at": "+98,13",
+    "box": "b",
+    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "283a78875b1c97a8",
+    "at": "+113,34",
+    "box": "b",
+    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
    }
   ],
   "functions/shared/liveChallengeClassPoints.mjs": [
@@ -712,6 +936,14 @@
     "what": "district where only when walkDistrict is given (null off); same query off"
    }
   ],
+  "functions/shared/pathActiveTime.mjs": [
+   {
+    "key": "696abd1631ce5786",
+    "at": "+1,36 (added)",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): the bound; used only with the switch on, or where a session holds active seconds, which none does off"
+   }
+  ],
   "functions/shared/rosterContract.mjs": [
    {
     "key": "5e0195dffa54368b",
@@ -724,6 +956,54 @@
     "at": "+225",
     "box": "c",
     "what": "same: the message no longer quotes an id"
+   }
+  ],
+  "functions/shared/teamsNotices.mjs": [
+   {
+    "key": "e88e75f0110d4033",
+    "at": "+547,3",
+    "box": "c",
+    "what": "send again counts a deleted student's placeholder, and is refused when no one else is left"
+   },
+   {
+    "key": "0fb1367c095f2ab3",
+    "at": "+552",
+    "box": "c",
+    "what": "send again drops the placeholder from the job"
+   },
+   {
+    "key": "5893dcbfc9f43b3d",
+    "at": "+566",
+    "box": "c",
+    "what": "marked sent logs no Parent Contact for a placeholder"
+   }
+  ],
+  "functions/shared/weeklyPathCompletion.mjs": [
+   {
+    "key": "280261818532ea57",
+    "at": "+59,4",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): completion rows carry activeSeconds only where recorded"
+   },
+   {
+    "key": "0dee9cb06018587e",
+    "at": "+76,2",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): same"
+   },
+   {
+    "key": "130aa40a2a383020",
+    "at": "+97",
+    "box": "b",
+    "what": "PATH_ACTIVE_TIME_SWITCHES.record off: pathActiveTime.test.mjs (\"off as shipped\", \"only with the switch on\"), journey classWeek (off: no session holds active time): same"
+   }
+  ],
+  "functions/shared/weeklyPathGrade.mjs": [
+   {
+    "key": "4db6014d7411e6c4",
+    "at": "+321,61",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the moment rule (scheduledPublishAt, weeklyGradeMoment, gradeWeeklyGoalAsOf); weeklyPathGradeMoment.test.mjs"
    }
   ],
   "functions/shared/weeklyPathHistory.mjs": [
@@ -768,6 +1048,42 @@
     "at": "+189,2",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   },
+   {
+    "key": "9521ba7bda5a6ab2",
+    "at": "+32,2",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish) and F7: imports (plumbing)"
+   },
+   {
+    "key": "37ed3e387fccad32",
+    "at": "+86",
+    "box": "d",
+    "what": "decision 59 (F9): the week summary takes weekStartsOn (plumbing)"
+   },
+   {
+    "key": "6940ae593fe628e4",
+    "at": "+102",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): an empty week counts 0 finished after grading (plumbing)"
+   },
+   {
+    "key": "4f4bfa670d5c629c",
+    "at": "+112,3",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: a past week in the history is graded as of its publish"
+   },
+   {
+    "key": "0d3f445012c56ea3",
+    "at": "+136,4",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: \"N finished after this week was graded\"; the activeSeconds field is absent with PATH_ACTIVE_TIME_SWITCHES.record off"
+   },
+   {
+    "key": "7fc147d5892399f4",
+    "at": "+208",
+    "box": "d",
+    "what": "decision 59 (F9): the history passes the class week start (plumbing)"
    }
   ],
   "functions/testCycleFunctions.js": [
@@ -828,166 +1144,136 @@
     "what": "the older graphs' axis numbers move after every plotted line (decision 55, the phone fix)"
    }
   ],
+  "src/TexasStandardsDashboard.jsx": [
+   {
+    "key": "74c31bdd4dffb3d5",
+    "at": "+1",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "54608ced09254b89",
+    "at": "+20,5",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "21ce817b9a306f58",
+    "at": "+135,14",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "89d23a5f0ec3bf6a",
+    "at": "+190,3",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "efc4bb723533e936",
+    "at": "+196",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "aa0412a08254ed9d",
+    "at": "+232",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "f1fbd8ff844ce1c3",
+    "at": "+235",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "3d22c1630e9af136",
+    "at": "+251,7",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "3e850acab4158bcb",
+    "at": "+265,2",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "c86f4be4e8223ff7",
+    "at": "+278",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "ae5614f21bec2d9a",
+    "at": "+308,9",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "3bce64fde7486029",
+    "at": "+388,3",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "46de37f5361ccc7e",
+    "at": "+412,7",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "3cc6cefa972c036b",
+    "at": "+425,6",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   },
+   {
+    "key": "94886fb5b812286e",
+    "at": "+463,16",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check)"
+   }
+  ],
+  "src/components/student/MyMathPathProductionContainer.jsx": [
+   {
+    "key": "8c4695e6bed945ec",
+    "at": "+13",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   },
+   {
+    "key": "2167e4db082900c1",
+    "at": "+305",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   },
+   {
+    "key": "701f2ca63efba80a",
+    "at": "+314",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   },
+   {
+    "key": "8873ae32c8363da1",
+    "at": "+317",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   },
+   {
+    "key": "23130f2f341d966a",
+    "at": "+335",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   }
+  ],
   "src/firebaseApp.js": [
    {
     "key": "3fd815d86546b918",
     "at": "+31,0",
     "box": "c",
     "what": "the unused Analytics measurement id removed: nothing imported analytics or read the id (274a708b0)"
-   }
-  ],
-  "src/platform/mastery/progressPresentation.js": [
-   {
-    "key": "9466fce747216341",
-    "at": "+161,4",
-    "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
-   }
-  ],
-  "functions/accountsFunctions.js": [
-   {
-    "key": "5f1c52ccbdd17db3",
-    "at": "+16,6",
-    "box": "d",
-    "what": "lazy requires of the own-work erasure (group 1), the kept records (group 3) and the shared-record scrub (group 2); loaded only by a permanent deletion"
-   },
-   {
-    "key": "a78a6c5dee4c219f",
-    "at": "+2548",
-    "box": "d",
-    "what": "the Live Challenge footprint notes the player key of the room the student leaves"
-   },
-   {
-    "key": "13ad3dc8bcaab1d9",
-    "at": "+2561",
-    "box": "d",
-    "what": "the player key read from the private roster row is kept for the group-2 scrub"
-   },
-   {
-    "key": "891cc038121f40ff",
-    "at": "+2564",
-    "box": "d",
-    "what": "the footprint transaction returns that player key"
-   },
-   {
-    "key": "e8cd590532cc8120",
-    "at": "+2597,5",
-    "box": "d",
-    "what": "the student's player keys gathered from their match results (the class's copies name them only by key)"
-   },
-   {
-    "key": "64be6a3d4627487d",
-    "at": "+2608",
-    "box": "d",
-    "what": "and from the private round rows, before those rows are scrubbed"
-   },
-   {
-    "key": "d4cf91c761d126a6",
-    "at": "+2635",
-    "box": "d",
-    "what": "the footprint returns the rooms and player keys it found"
-   },
-   {
-    "key": "70f07661cb4a4d3d",
-    "at": "+2667,10",
-    "box": "d",
-    "what": "the kept records go too only when the district asks, with a typed confirmation; otherwise refused (group 3)"
-   },
-   {
-    "key": "f50f5ed301016f98",
-    "at": "+2713",
-    "box": "d",
-    "what": "permanentlyDeleteStudent keeps the footprint's rooms and keys for the scrub"
-   },
-   {
-    "key": "b18150ce4d9b9236",
-    "at": "+2765,5",
-    "box": "d",
-    "what": "the deletion receipt is random, made once per deletion, not a digest of the student id"
-   },
-   {
-    "key": "62495cfc6fdea4f6",
-    "at": "+2777,16",
-    "box": "d",
-    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1) and takes them out of the class's shared records (group 2)"
-   },
-   {
-    "key": "7d6c4f88c878598b",
-    "at": "+2830,5",
-    "box": "d",
-    "what": "deletes the kept records when asked, else counts them for the receipt (group 3)"
-   },
-   {
-    "key": "04c20be2fd18bc9a",
-    "at": "+2838",
-    "box": "d",
-    "what": "the kept-record counts go in the deletion audit entry"
-   },
-   {
-    "key": "04c20be2fd18bc9a#2",
-    "at": "+2846",
-    "box": "d",
-    "what": "the kept-record counts go in the deletion receipt returned to the admin"
-   }
-  ],
-  "functions/index.js": [
-   {
-    "key": "4e33bacbc0d4a0ef",
-    "at": "+55,10",
-    "box": "c",
-    "what": "FUNCTIONS_REGION = \"us-central1\" stated in setGlobalOptions: the region the CLI already gives every function (functionsRegion.test.mjs; manifest compare identical)"
-   }
-  ],
-  "functions/lib/admin.js": [
-   {
-    "key": "27709d5ffc4d5392",
-    "at": "+39,11",
-    "box": "d",
-    "what": "six more per-student collections deleted with the student (group 1)"
-   }
-  ],
-  "functions/lib/studentKeptRecords.js": [
-   {
-    "key": "40c2881139be7ebd",
-    "at": "+1,86 (added)",
-    "box": "d",
-    "what": "new: finds, counts and (when the district asks) deletes a student's kept records; audit entries become a receipt with no student id"
-   }
-  ],
-  "functions/lib/studentOwnWorkErasure.js": [
-   {
-    "key": "5bd7352cb982e9f7",
-    "at": "+1,178 (added)",
-    "box": "d",
-    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger (outside ids wait for their first writer, O8)"
-   }
-  ],
-  "functions/lib/studentSharedRecordScrub.js": [
-   {
-    "key": "050c5cb4f4c7557c",
-    "at": "+1,302 (added)",
-    "box": "d",
-    "what": "new: anonymises the student in Live Challenge tables, grade-export snapshots, TEAMS notices and principal reports (counts kept); removes them from TEAMS sync class records and copies and family-messaging test lists"
-   }
-  ],
-  "functions/shared/teamsNotices.mjs": [
-   {
-    "key": "e88e75f0110d4033",
-    "at": "+547,3",
-    "box": "c",
-    "what": "send again counts a deleted student's placeholder, and is refused when no one else is left"
-   },
-   {
-    "key": "0fb1367c095f2ab3",
-    "at": "+552",
-    "box": "c",
-    "what": "send again drops the placeholder from the job"
-   },
-   {
-    "key": "5893dcbfc9f43b3d",
-    "at": "+566",
-    "box": "c",
-    "what": "marked sent logs no Parent Contact for a placeholder"
    }
   ],
   "src/platform/gradeTransfer/gradeTransferHistory.js": [
@@ -1008,6 +1294,86 @@
     "at": "+285,2",
     "box": "c",
     "what": "download again: placeholder rows left out of rows and withheld"
+   }
+  ],
+  "src/platform/mastery/progressPresentation.js": [
+   {
+    "key": "9466fce747216341",
+    "at": "+161,4",
+    "box": "a",
+    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
+   },
+   {
+    "key": "c2ac66b0126039fe",
+    "at": "+140,3",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): VISIBLE to the student: the words \" · N finished after this week was graded\""
+   }
+  ],
+  "src/platform/mastery/serverMasteryRecord.js": [
+   {
+    "key": "998c9a7985476842",
+    "at": "+1,48 (added)",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check): labels and cells (new)"
+   }
+  ],
+  "src/platform/mastery/teacherServerMasteryReads.js": [
+   {
+    "key": "07908838fb713ad7",
+    "at": "+1,16 (added)",
+    "box": "a",
+    "what": "decision 58 (C, F4): the TEKS dashboard shows the server's combined record, labelled; exports append columns (serverMasteryRecord.test.mjs, teksMathMasterRecord browser check): the teacher's one query, read after the first load; rules unchanged (studentMasteryProfilesTeacherQueryRules.test.mjs)"
+   }
+  ],
+  "src/platform/path/pathStore.js": [
+   {
+    "key": "60a49779fc6ad9bf",
+    "at": "+306,2",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table receives gradedAsOfByStudentId; the open week reads the same"
+   }
+  ],
+  "src/platform/path/usePathActiveSeconds.js": [
+   {
+    "key": "38c573bdce321d91",
+    "at": "+1,43 (added)",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek): the browser clock (new)"
+   }
+  ],
+  "src/platform/path/weeklyPathGoal.js": [
+   {
+    "key": "4c2f5dcd113568ff",
+    "at": "+30",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): import (plumbing)"
+   },
+   {
+    "key": "65602d68926c03e9",
+    "at": "+451",
+    "box": "d",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher view takes an entry's gradedAsOf (plumbing)"
+   },
+   {
+    "key": "a62412a3a4b5eaa6",
+    "at": "+453,4",
+    "box": "a",
+    "what": "decision 58 (A, F5: a closed week graded as of its publish): the teacher's table grades as of the server's moment; the open week (the only one a teacher screen shows) reads the same"
+   }
+  ],
+  "src/services/pathSessionService.js": [
+   {
+    "key": "9176690dfb89ce88",
+    "at": "+237,3",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
+   },
+   {
+    "key": "a4c7d2eb712edb34",
+    "at": "+283",
+    "box": "c",
+    "what": "the browser counts and sends active seconds; with the switch off the server ignores them and stores nothing, and nothing is shown (pathActiveTime.test.mjs, journey classWeek)"
    }
   ]
  }

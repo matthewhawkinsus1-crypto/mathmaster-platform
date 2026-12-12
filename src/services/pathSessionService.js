@@ -234,6 +234,9 @@ export const submitStudentResponse = async ({
   supportsPresented = [],
   supportsUsed = [],
   submissionId = null,
+  // Active seconds the browser counted since the last answer (usePathActiveSeconds). A CLAIM: the server bounds it
+  // and keeps it only when its switch is on.
+  activeSeconds = null,
 }) => {
   assertRuntimeAvailable();
   const activeSubmissionId = submissionId || `sub_${generateRuntimeUUID()}`;
@@ -277,5 +280,6 @@ export const submitStudentResponse = async ({
     supportUsage,
     supportsPresented,
     supportsUsed,
+    ...(Number.isFinite(Number(activeSeconds)) && activeSeconds !== null ? { activeSeconds: Math.max(0, Math.floor(Number(activeSeconds))) } : {}),
   });
 };

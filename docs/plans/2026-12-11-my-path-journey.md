@@ -35,14 +35,29 @@ Two more students cover the weeks after:
 
 ## Findings, ranked by what a district judging a pilot on usage and growth would see
 
-**F4. My Path work never reaches the teacher's TEKS dashboard or its exports.**
-- *Measured* (`teacherView.test.mjs`): students answered Path questions, and the server holds the evidence and mastery 100 for the skill. The dashboard's own `buildClassMasteryProfiles`, run over the data the teacher's browser loads, gives evidence 0 for every student.
-- *Why:* `src/TexasStandardsDashboard.jsx:174` builds the matrix with `buildClassMasteryProfiles({ students, assignments })`. `collectStudentEvidence` (`src/masteryEngine.js:155-168`) reads only `gradesByAssignment` × assignments, and the TEKS CSV/JSON exports (`TexasStandardsDashboard.jsx:210-279`) use the same profiles. Path writes go elsewhere: `grades/{id}/evidenceEvents`, `studentMasteryProfiles` and `studentMasteryHistory` (`functions/mathPathFunctions.js:3137-3297, 3480-3561`). The browser may not read `pathSessions` or `pathSubmissions` at all (`firestore.rules:2645-2646`).
-- *Where a teacher does see Path:*
-  - one student at a time, in Students → the student → the Path tab (read-only `MyMathPathApp`: mastery, evidence history, weekly mastery snapshots);
-  - the Weekly Path tab and the gradebook's weekly Path panel (completions and a grade).
-  - Not in the TEKS dashboard, the class analytics, Grade Export, TEAMS sync or any CSV or PDF. Only the administrator's raw district export carries it.
-- *Smallest fix:* feed `studentMasteryProfiles` (already per TEKS expectation) into the dashboard as a second evidence source, labelled as Path. Or, at the least, add a Path column per TEKS from the same profiles.
+**F4. BUILT (the owner, 2026-12-11: "show My Path work on the TEKS dashboard and its exports"): My Path work never reached the teacher's TEKS dashboard or its exports.**
+- *What is shown:* the server's per-TEKS mastery (`studentMasteryProfiles`) as the **MathMaster record (My Path, released tests, graded assignment evidence)**, labelled exactly as what it is: the server's combined record (the lead, 2026-12-11). It is its own labelled source beside the assignment evidence. The assignment numbers are computed exactly as before and the record is never folded into them (`src/platform/mastery/serverMasteryRecord.js`, `src/TexasStandardsDashboard.jsx`):
+  - a note above the matrix: "MathMaster record (My Path, released tests, graded assignment evidence): the server's combined record. It can differ from the assignment column because it counts more kinds of work, and it is never combined with it.";
+  - in each cell, under the assignment number, its own line, "Record 78% · Developing";
+  - the record's standards in this course join the matrix's columns;
+  - a student with record and no assignment evidence reads "No assignment evidence · MathMaster record on 1 standard", not an empty row;
+  - the selected student's card lists the record under its own heading;
+  - the exports:
+    - the TEKS CSV gains three columns headed with the full label ("… estimate", "… status", "… items"), appended after every existing column and replacing none, so a teacher's saved spreadsheet formulas still point at the same columns; plus rows for standards only the record holds;
+    - the matrix CSV gains "<code> (MathMaster record (My Path, released tests, graded assignment evidence))" columns, after every existing column;
+    - the full JSON gains a `mathMasterRecord` section `{ label, sources, byStudentId }`.
+- *What the record holds:* every evidence event the server receives: My Path practice, **released Test Cycle answers** (`functions/testCycleFunctions.js:1395`) and graded assignment evidence (`functions/gradingFunctions.js:393, 942`). It keeps no per-answer source, so it is labelled as all three, never as "Path".
+  - Before, the dashboard had neither the Path nor the Test answers. Test grades live in `testCycleGrades`, not in `gradesByAssignment`.
+- *The read:* one query, `studentMasteryProfiles where authorizedTeacherEmails array-contains <teacher>` (`src/platform/mastery/teacherServerMasteryReads.js`). The rules allow it as they are (`firestore.rules:2507-2508`, `authorizedTeacher()` with `hasAny`), with no rules change; `tests/rules/studentMasteryProfilesTeacherQueryRules.test.mjs` proves the teacher's own query is allowed and other queries are refused.
+  - The read is made only by the TEKS dashboard, a lazy screen, so the first load is unchanged (teacher 802.6 KB, within the baseline).
+  - A read that fails leaves the assignment evidence alone and says so.
+- *Pictures*, made-up students, laptop 1366×900 and phone 390×844 (`tests/browser/teksMathMasterRecord.mjs`): `docs/plans/2026-12-11-my-path-journey-f4/before-laptop.png`, `before-phone.png`, `after-laptop.png`, `after-phone.png`.
+- *Held by:*
+  - `tests/platform/serverMasteryRecord.test.mjs`: the record, the labels, the export cells, and the dashboard's source and lazy load;
+  - the rules test;
+  - the suite: two Path-only students get a MathMaster record of 100 on A.5A through the teacher's query, while the assignment profiles stay at no evidence;
+  - the browser harness: the note, the record-only student and the record lines, with nothing scrolling sideways at either width.
+- Mutation: with the record builder emptied, the suite and the unit test turn red.
 
 **F1. A student who never opens My Path gets no Classroom grade; one who opens it and does nothing gets 0.**
 - *Measured:* never-opened → `no_weekly_goal_for_this_student`, nothing written. opened-only → 0 published.
@@ -53,10 +68,27 @@ Two more students cover the weeks after:
   - grade a rostered student with no frozen goal as the class's setting with 0 completions; or
   - keep the blank, but list such students in the sync report and on the teacher's table as "never opened".
 
-**F7. No active time is recorded for My Path.**
-- *Measured:* a Path session holds only `createdAt`, `updatedAt` and `completedAt`. No minutes, seconds or durations are stored, and no counter exists.
-- Assignment sessions do accumulate active seconds (`functions/lib/studentSessionSummary.js:119`). A pilot judged on usage has no Path time-on-task from the server.
-- *Smallest fix:* have `submitPathResponse` add bounded active time (the gap since the last answer, capped, as assignment sessions do) to the session and to a per-week total.
+**F7. BUILT, BEHIND A SWITCH OFF AS SHIPPED (the owner, 2026-12-11: "record active time for My Path"): no active time was recorded for My Path.**
+- *Counted as assignments count it.* The browser counts a second only while the tab is visible and there was input in the last two minutes (`src/platform/path/usePathActiveSeconds.js`, the rule in `functions/shared/pathActiveTime.mjs` `countsAsActiveSecond`, as `src/app/student/useActiveTimeClock.js` does). It sends the count with the next answer, and clears it only once the answer is accepted.
+- *Kept by `submitPathResponse`, not a new callable;* the functions manifest is unchanged. With the switch on (`functions/lib/pathActiveTime.js`, `PATH_ACTIVE_TIME_SWITCHES.record`, off as shipped; turning it on is a reviewed change in a release), each answer adds `boundedActiveSeconds` to the session's `activeSeconds` and sets `activeCountedAt`. Off, nothing new is written.
+- *Per week:* the sum over the week's sessions. It is carried on each weekly completion row (`activeSeconds`) and on the history's week (`activeSeconds`), only where recorded.
+- *What a browser could forge, and the bound:* it can claim seconds the student was not working (a tab left open and nudged). It cannot claim more than the wall clock allows: each answer adds at most the time since the session's last counted answer (or its start), and never more than fifteen minutes. A repeated submission adds nothing, through the answer's own idempotency. Time between sessions belongs to no session.
+- *As a district record:* it lives on `pathSessions`, which is already stamped, in the tenancy inventory, exported and purged per district, and on the student-deletion list (`functions/lib/admin.js:9`, by `studentId`). So it is no new collection. The data map names the fields (`scripts/lib/districtDataMapNotes.mjs`, `docs/commercial/data-map.md`).
+- *Held by:*
+  - `tests/platform/pathActiveTime.test.mjs`: the rule, the bound, the switch off and its stand-in, and the source of the write;
+  - the suite's forging browser (the lead, 2026-12-11):
+    - a claim of 10 hours on a session started an hour ago is held to 900;
+    - the same claim 40 seconds after the start is held to the real 40;
+    - a negative claim keeps 0;
+    - a repeated submission with a new claim adds nothing;
+    - a claim after the session completed is refused (no open question) and adds nothing;
+  - the suite:
+    - switch off: the session holds no active time;
+    - switch on: 30 claimed is kept;
+    - a forged 999999 on a session started two hours ago is held to 900;
+    - both appear in the student's and the teacher's weekly rows, and the week reads 930;
+    - a repeated submission adds nothing.
+- Mutation: with the bound removed, the suite and the unit test turn red.
 
 **F2. One class and one week can have two goals; nothing prorates a mid-week join.**
 - *Measured:* the teacher raised the goal from 3 to 4 on Wednesday. The students who had already opened My Path keep 3. The joiner, who opened it after the change, is frozen at 4.
@@ -64,16 +96,26 @@ Two more students cover the weeks after:
 - *Where:* the count is read at each student's own freeze (`functions/lib/weeklyPathFreezeInputs.js:46-62`), and an earlier snapshot is kept (`functions/mathPathFunctions.js:1339-1340`).
 - *Smallest fix:* take the week's count from the settings as they stood when the week opened, recorded per class and week at that week's first freeze. Or apply a change from the next week, as the due day already is (`functions/shared/weeklyPathGrade.mjs:494-497`).
 
-**F5. Late work finished after Monday's 07:00 publish leaves three different numbers for one student and week.**
-- *Measured:* the half student's open session was finished, badly, at 10:00 Monday. That is after the due time but inside the completion window.
-  - The teacher's gradebook panel (computed in the browser from the same completions) reads 42.67.
-  - Classroom holds the 23.34 of 50 (46.67) sent at 07:00.
-  - The student's history repeats 46.67 "Sent to Google Classroom" while also counting 1 late completion.
-- *Where:*
-  - late completions count toward quality (`functions/shared/weeklyPathGrade.mjs:338-349`);
-  - the publisher runs once, at 07:00 Monday (`functions/mathPathFunctions.js:1879`);
-  - the panel recomputes with the browser's `now` (`src/platform/path/weeklyPathGoal.js:449-453`).
-- *Smallest fix:* grade a closed week as of its publish time. Pass the publish time as `now` and count only completions up to it, in the panel and the history alike. Or show the panel's number as "changed since sent".
+**F5. FIXED (the owner, 2026-12-11: "grade a closed week as of when it was published"): late work finished after Monday's 07:00 publish left three different numbers for one student and week.**
+- *The moment, decided once on the server* (`functions/shared/weeklyPathGrade.mjs`: `scheduledPublishAt`, `weeklyGradeMoment`, `gradeWeeklyGoalAsOf`). For each student and week it is:
+  - the moment the publisher graded it at, recorded with the send as `gradedAsOf` on the sync record; else
+  - the Monday job's scheduled time for the week (07:00 Monday in Texas, its `0 7 * * 1` America/Chicago schedule; for a Sunday-start week, the first Monday after it ends);
+  - never later than now. Until that time comes the week is live, as before.
+- *Everywhere the same:*
+  - the publisher grades each student as of it (`functions/lib/weeklyPathSync.js`, `gradeMoment`);
+  - the student's history does too (`functions/shared/weeklyPathHistory.mjs`);
+  - `getTeacherWeeklyPathCompletions` returns `gradedAsOfByStudentId`, which `fetchTeacherWeeklyPathCompletions` passes on, and `buildTeacherWeeklyView` grades as of it.
+  - Note: the teacher's Weekly Path tab, gradebook panel and Needs Attention load only the current week (`src/app/teacher/weeklyPathProgress.js:54`), where the moment is still in the future and changes nothing. The 42.67 measured before was that code run on closed-week data; no teacher screen shows a closed week today. A future screen of past weeks gets the moment with the data.
+- *What a student who finishes late sees:*
+  - work finished after the due time but before the moment counts as late, as the policy says: toward quality, not completion;
+  - work finished after the moment is in no number. The week's row adds "· 1 finished after this week was graded" to "2 of 3 done by the deadline" (`src/platform/mastery/progressPresentation.js`).
+- *A teacher's hand re-run* grades every student already published as of that student's first publish moment. So it writes nothing new: "this score is already published", and with the lead's F3 fix not even a rewrite. A student published for the first time by a later hand run is graded as of the Monday job's time, or as of that run if it came sooner.
+  - *Recommendation:* keep it so; the first publish's moment wins. A number a family has seen changes only by the teacher's own hand in Classroom, which the publisher never overwrites (F12) and the history then reports (F6).
+- *Held by:*
+  - `tests/platform/weeklyPathGradeMoment.test.mjs`: the scheduled time, the moment rule, grading as of it, a re-run after late work, and the history and teacher's table agreeing;
+  - the updated pins in `weeklyPathClassroomSyncRuns`, `weeklyPathHistory` and `weeklyPathPublishedGradeParity`;
+  - the suite: the session finished at 10:00 Monday leaves the teacher's table, Classroom and the history all at 46.67, and the history names it.
+- Mutation: with the moment always "now", the suite and the unit tests turn red.
 
 **F6. FIXED (the lead, 2026-12-11): after a teacher changed a published grade in Classroom, the student's history still showed the old grade as "Sent to Google Classroom".**
 - When a sync run sees the teacher's change, it now records `teacherChangedAt` on MathMaster's record of that send. The score and points stay what was sent (`functions/mathPathFunctions.js`).

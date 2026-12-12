@@ -27,6 +27,7 @@ import {
   evaluateWeeklyGoalProgress,
   describeWeeklyGradeForStudent,
   gradeWeeklyGoal,
+  gradeWeeklyGoalAsOf,
   matchWeeklyGoalCompletions,
   normalizeGradingPolicy,
   publishedWeeklyGoal,
@@ -447,10 +448,12 @@ export const describeShortWeek = (goal = null, graded = null) => {
 };
 
 export const buildTeacherWeeklyView = (entries = [], { now = Date.now() } = {}) => (
-  list(entries).map(({ studentId, studentName, goal, completions = [] }) => {
+  list(entries).map(({ studentId, studentName, goal, completions = [], gradedAsOf = null }) => {
     // Graded as the Classroom publisher grades it: the frozen goal, without
-    // the teacher's live settings (publishedWeeklyGoal).
-    const grade = gradeWeeklyGoal({ goal: publishedWeeklyGoal(goal), completions, now });
+    // the teacher's live settings (publishedWeeklyGoal), and as of the moment
+    // the server says the week is graded at (getTeacherWeeklyPathCompletions'
+    // gradedAsOfByStudentId; F5), never later than this screen's own now.
+    const grade = gradeWeeklyGoalAsOf({ goal: publishedWeeklyGoal(goal), completions, moment: gradedAsOf, now });
     const profile = goal?.profile || null;
     return {
       studentId,

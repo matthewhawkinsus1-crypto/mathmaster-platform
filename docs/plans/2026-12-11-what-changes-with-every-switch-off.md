@@ -45,6 +45,28 @@ With every switch as shipped, does today's district get exactly what `main` give
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
 - **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
 - **(d)** the Classroom push drain's overlap fix (owner-decisions 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; 14 hunks in `functions/lib/classroomPushQueue.js`, proven by `tests/integration/classroomPushDrain`); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
+**What is not yet on `main`, against `main` at `15e6927c2`** (the spine at `35df0a2b`: round 31; with the rules-matrix lane at `6b725b3b0`). Nothing is unexplained.
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 36 |
+| (b) behind a switch that is off, or loaded by nothing | 36 |
+| (c) no behaviour change for today's district | 13 |
+| (d) a fix | 35 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 120 |
+
+31 files. What they are (sections "Round 31" and "The rules-matrix lane: decision 58" at the end have each one):
+- **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
+- **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
+- **(c)** `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
+- **Decision 58 (the rules-matrix lane, after round 31; 53 hunks):**
+  - (a) the TEKS dashboard's MathMaster record and its export columns (C, F4).
+  - (a) a closed My Path week graded as of its publish (A, F5). What a teacher or student sees: Classroom's grade on a hand re-run; a past week's grade in the student's history and the words "N finished after this week was graded". The teacher's table shows only the open week, which reads the same.
+  - (b) My Path active time on the server, behind `PATH_ACTIVE_TIME_SWITCHES.record` (off) (B, F7).
+  - (c) the browser's half of active time: it counts and sends seconds, which the server ignores with the switch off. Nothing is stored or shown.
+  - (d) A's plumbing (the moment passed through, recorded with the send).
+- **(d)** decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
 
 ## What #777 changed: its answer (on main since 2026-12-12)
 
@@ -136,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_TENANCY.refuseInactiveDistrict` | same (moved from `functions/lib/districtRecords.js` in round 29) | off | refuse a sign-in, and every request, for a district whose record is not active | `districtKnownFromRecords.test.mjs` ("as shipped the switch is off"), `districtRecords.test.mjs` ("the switch is in one place only") |
 | `DISTRICT_TENANCY.scopeJobWalks` | same | off | limit each scheduled job's pass to its own district's records (read by `functions/lib/jobWalkScope.js`: off, `jobWalkDistrict()` is null and every walk is today's); its readiness rule (`jobWalksReadiness`) says stamping with two or more active districts needs it, and it needs zero records without a district in every walked collection | `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off"), `jobWalkScope.test.mjs` |
 | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
+| `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
 | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
 | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
@@ -218,6 +241,7 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 | `functions/lib/districtRequest.js` | M |  |  | 2 |  |  |
 | `functions/lib/jobWalkScope.js` | A |  | 1 |  |  |  |
 | `functions/lib/liveSpotlight.js` | M |  | 1 |  |  |  |
+| `functions/lib/pathActiveTime.js` | A |  | 1 |  |  |  |
 | `functions/lib/pathRouting.js` | M |  |  |  | 1 |  |
 | `functions/lib/studentKeptRecords.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
@@ -230,16 +254,32 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 | `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
 | `functions/mathPathFunctions.js` | M | 1 | 4 |  | 9 |  |
 | `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
+| `functions/lib/weeklyPathSync.js` | M | 2 |  |  | 5 |  |
+| `functions/liveChallengeFunctions.js` | M |  | 5 |  |  |  |
+| `functions/mathPathFunctions.js` | M | 3 | 2 |  | 11 |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
+| `functions/shared/pathActiveTime.mjs` | A |  | 1 |  |  |  |
 | `functions/shared/rosterContract.mjs` | M |  |  | 2 |  |  |
 | `functions/shared/teamsNotices.mjs` | M |  |  | 3 |  |  |
 | `functions/shared/weeklyPathHistory.mjs` | M | 3 |  |  | 4 |  |
 | `functions/testCycleFunctions.js` | M |  | 6 |  |  |  |
+| `functions/shared/weeklyPathCompletion.mjs` | M |  | 3 |  |  |  |
+| `functions/shared/weeklyPathGrade.mjs` | M | 1 |  |  |  |  |
+| `functions/shared/weeklyPathHistory.mjs` | M | 5 |  |  | 8 |  |
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
+| `src/TexasStandardsDashboard.jsx` | M | 15 |  |  |  |  |
+| `src/components/student/MyMathPathProductionContainer.jsx` | M |  |  | 5 |  |  |
 | `src/firebaseApp.js` | M |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |
 | `src/platform/mastery/progressPresentation.js` | M | 1 |  |  |  |  |
+| `src/platform/mastery/progressPresentation.js` | M | 2 |  |  |  |  |
+| `src/platform/mastery/serverMasteryRecord.js` | A | 1 |  |  |  |  |
+| `src/platform/mastery/teacherServerMasteryReads.js` | A | 1 |  |  |  |  |
+| `src/platform/path/pathStore.js` | M | 1 |  |  |  |  |
+| `src/platform/path/usePathActiveSeconds.js` | A |  |  | 1 |  |  |
+| `src/platform/path/weeklyPathGoal.js` | M | 1 |  |  | 2 |  |
+| `src/services/pathSessionService.js` | M |  |  | 2 |  |  |
 
 ## What #777 changed, per file (on main since 2026-12-12)
 
@@ -1305,3 +1345,14 @@ The rostering lane's hunks beyond `main`: the stated functions region (the lead'
 | src/platform/gradeTransfer/gradeTransferHistory.js | +278,3 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: a placeholder row is not a line in the file |
 | src/platform/gradeTransfer/gradeTransferHistory.js | +282 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: nothing to download when every row is a placeholder |
 | src/platform/gradeTransfer/gradeTransferHistory.js | +285,2 | c | acts only on a deleted student's placeholder, which only a permanent deletion writes (group 2, decision 60); unit tests in `tests/platform/gradeTransferReexport.test.mjs` (mutations caught) | download again: placeholder rows left out of rows and withheld |
+### The rules-matrix lane: decision 58
+
+At `6b725b3b0` (the lane, with the spine `af5c7881a` merged). 53 new hunks; `npm run ledger:switches` lists each with its box and why. One recorded hunk (`functions/lib/weeklyPathHistory.js` +91,2, F6) was rewritten: the same lines now also pass `gradedAsOf`, and it keeps box a.
+
+| Files | Box | Evidence | What |
+| --- | --- | --- | --- |
+| `src/TexasStandardsDashboard.jsx` (15), `src/platform/mastery/serverMasteryRecord.js`, `src/platform/mastery/teacherServerMasteryReads.js` | a | decision 58 (C); `serverMasteryRecord.test.mjs`, `studentMasteryProfilesTeacherQueryRules.test.mjs`, the TEKS browser check | the server's combined record beside the assignment evidence, labelled "MathMaster record (My Path, released tests, graded assignment evidence)"; export columns appended, none replaced; read after the first load, rules unchanged |
+| `functions/lib/weeklyPathSync.js` (2), `functions/mathPathFunctions.js` (2), `functions/shared/weeklyPathGrade.mjs`, `functions/shared/weeklyPathHistory.mjs` (2), `functions/lib/weeklyPathHistory.js`, `src/platform/mastery/progressPresentation.js`, `src/platform/path/pathStore.js`, `src/platform/path/weeklyPathGoal.js` | a | decision 58 (A); `weeklyPathGradeMoment.test.mjs`, the journey's `weeksAndBoundaries` | a closed week graded as of its first publish, else 07:00 Chicago on the Monday after it. Seen by a student: the past week's grade and "N finished after this week was graded". Seen in Classroom: the grade a hand re-run sends. The teacher's table reads the same, since it shows the open week only |
+| the rest of A's hunks in the same files (11) | d | decision 58 (A) | plumbing: the moment passed through, `gradedAsOf` kept on the sync record, imports |
+| `functions/lib/pathActiveTime.js`, `functions/shared/pathActiveTime.mjs`, `functions/mathPathFunctions.js` (2), `functions/shared/weeklyPathCompletion.mjs` (3) | b | `PATH_ACTIVE_TIME_SWITCHES.record` off; `pathActiveTime.test.mjs`, the journey's `classWeek` (off: no session holds active time) | active time on a My Path session, bounded: at most 15 minutes an answer, never more than the real time since the last counted answer |
+| `src/platform/path/usePathActiveSeconds.js`, `src/components/student/MyMathPathProductionContainer.jsx` (5), `src/services/pathSessionService.js` (2) | c | the server ignores the field with the switch off; nothing is stored or shown | the browser counts active seconds on a Path session and sends them with each answer |
