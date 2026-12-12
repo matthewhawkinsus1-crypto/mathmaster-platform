@@ -3583,7 +3583,7 @@ exports.submitModelingLab = onCall(withCallerDistrict("submitModelingLab", async
  * class's goal writes nothing. Read by loadClassGoalForWeek
  * (lib/weeklyPathFreezeInputs.js), so a week is frozen, published and shown on
  * the goal it opened with. The shared settings carry no district, so it runs as
- * the current district (withRecordDistrict).
+ * the current district (the record-district request wrapper).
  */
 exports.recordWeeklyPathClassWeekGoals = onDocumentWritten(
   { document: "settings/weeklyPathGoals" },
