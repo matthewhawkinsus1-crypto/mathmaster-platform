@@ -40,13 +40,12 @@
  */
 import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
-import { resealTeacherTokens } from './lib/teacherTokenReseal.mjs';
+import { resealTeacherTokens, sealSwitchFromText } from './lib/teacherTokenReseal.mjs';
 
 const SEAL_RECEIPT_FILE = 'seal-receipt.json';
 const EMULATOR_SEAL_VARIABLE = 'SEAL_TEACHER_TOKENS_EMULATOR';
@@ -88,9 +87,15 @@ if (problems.length) {
   process.exit(2);
 }
 
-/** The switch, as this checkout's code has it; stood in as on only against the emulator with a demo- project. */
+/**
+ * The switch, as this checkout's code has it, READ FROM THE TEXT of functions/lib/classroom.js (as
+ * scripts/switch-ledger.mjs reads switches): loading classroom.js would load googleapis, a client that opens a
+ * project by itself, into an operator tool. Exactly one line `const SEAL_TEACHER_TOKENS = true;` or `= false;`, or
+ * the switch cannot be read and counts as off. Stood in as on only against the emulator with a demo- project.
+ */
 const sealSwitch = () => {
-  const { SEAL_TEACHER_TOKENS } = createRequire(new URL('../functions/index.js', import.meta.url))('./lib/classroom.js');
+  const SEAL_TEACHER_TOKENS = sealSwitchFromText(fs.readFileSync(new URL('../functions/lib/classroom.js', import.meta.url), 'utf8'));
+  if (SEAL_TEACHER_TOKENS === null) return { on: false, problem: 'The sealing switch cannot be read: functions/lib/classroom.js must have exactly one line "const SEAL_TEACHER_TOKENS = true;" or "= false;".' };
   const asked = process.env[EMULATOR_SEAL_VARIABLE];
   if (asked === undefined || asked === '') return { on: SEAL_TEACHER_TOKENS === true, problem: null };
   const decision = decideBackend({ project, services: ['firestore'] });

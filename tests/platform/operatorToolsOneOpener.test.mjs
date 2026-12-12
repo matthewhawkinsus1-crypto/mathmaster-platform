@@ -18,12 +18,13 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { THE_OPENER, codeFilesUnder, loaderNames, walkFrom } from './helpers/scriptLoadGraph.mjs';
+import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -144,10 +145,22 @@ test('no file under scripts/ can reach an initialised Admin SDK but through the 
   assert.deepEqual(unlisted, [], 'a new tool opens the SDK through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices)');
   // The lists may only shrink: a listed tool that no longer reaches the SDK itself leaves its list.
   assert.deepEqual([...Object.keys(OLDER_TOOLS_THAT_OPEN_THE_SDK), ...Object.keys(EMULATOR_ONLY_THROUGH_A_HARNESS)].filter((file) => !Object.hasOwn(reaching, file)), [], 'every listed tool still reaches it (else take it off its list)');
-  // An emulator-only tool reaches the SDK only through a harness under tests/integration/, or refuses without the emulator itself.
+});
+
+test('each emulator-only tool, run with no emulator, refuses and opens nothing: its exemption is proved by what it does', () => {
   for (const file of Object.keys(EMULATOR_ONLY_THROUGH_A_HARNESS)) {
-    const refusesItself = /process\.env\.FIRESTORE_EMULATOR_HOST/.test(executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8')));
-    assert.ok(refusesItself || reaching[file].every((why) => why.startsWith('tests/integration/')), `${file}: ${reaching[file].join('; ')}`);
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'emulator-only-'));
+    try {
+      const log = path.join(scratch, 'guard.jsonl');
+      // A bare shell's environment: no emulator host, no credentials, no project.
+      const run = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/platform/helpers/operatorToolGuard.mjs'), file],
+        { cwd: repoRoot, encoding: 'utf8', timeout: 60000, env: { PATH: process.env.PATH, HOME: scratch, CLOUDSDK_CONFIG: scratch, OPERATOR_TOOL_GUARD_LOG: log } });
+      const events = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+      assert.notEqual(run.status, 0, `${file} refuses without an emulator`);
+      assert.deepEqual(events.filter((event) => event.kind !== 'file'), [], `${file}: no Firebase app, credential, network or lookup`);
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
   }
 });
 
@@ -172,6 +185,13 @@ const madeUpRepository = (files) => {
     'functions/lib/startsTheApp.js': "require('../index.js');\nexports.y = 2;\n",
     [THE_OPENER]: "import { initializeApp } from 'firebase-admin/app';\nexport const openDatabase = () => initializeApp();\n",
     'scripts/functions-manifest.mjs': "import { createRequire } from 'node:module';\nexport const functionsManifest = (dir) => createRequire(import.meta.url)(dir);\n",
+    'package.json': JSON.stringify({ name: 'made-up', type: 'module', imports: { '#opens': './scripts/lib/opensItself.mjs' } }),
+    'scripts/lib/opensItself.mjs': "import admin from 'firebase-admin';\nexport default admin;\n",
+    'packages/opener/package.json': JSON.stringify({ name: 'opener', main: 'lib/main.mjs' }),
+    'packages/opener/lib/main.mjs': "export { default } from 'firebase-admin';\n",
+    'functions/lib/usesGoogleapis.js': "const { google } = require('googleapis');\nexports.google = google;\n",
+    'functions/node_modules/firebase-admin/package.json': JSON.stringify({ name: 'firebase-admin', main: 'index.js' }),
+    'functions/node_modules/firebase-admin/index.js': 'module.exports = {};\n',
     ...files,
   };
   for (const [file, text] of Object.entries(all)) {
@@ -179,6 +199,14 @@ const madeUpRepository = (files) => {
     fs.writeFileSync(path.join(root, file), text);
   }
   return root;
+};
+const walkMadeUpWith = (source) => {
+  const root = madeUpRepository({ 'scripts/made-up-tool.mjs': source });
+  try {
+    return walkFrom(root, 'scripts/made-up-tool.mjs', new Set(['scripts/functions-manifest.mjs']));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 };
 const walkMadeUp = (source) => {
   const root = madeUpRepository({ 'scripts/made-up-tool.mjs': source });
@@ -251,4 +279,53 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
     "math.import({ ln: Math.log }, { override: true });",
     "const p = functionsRequire.resolve('./lib/x.js');",
   ]) assert.equal(loadsByAComputedName(source), false, source);
+});
+
+test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER].map((list) => Object.keys(list).length), [25, 5, 23, 15]);
+});
+
+test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
+  const unresolved = scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).unresolved);
+  assert.deepEqual([...new Set(unresolved)], []);
+});
+
+const SDK_NAMED = /firebase-admin|@google-cloud\/|google-auth-library|googleapis(?!\\?\.com)/;
+test('every file under scripts/, of any kind, is one the walk reads or one that names no SDK; no link', () => {
+  const { files, links } = everyFileUnder(repoRoot, 'scripts');
+  assert.deepEqual(links, [], 'a symbolic link under scripts/ could lead the walk, or node, anywhere');
+  const kinds = new Set(files.map((file) => path.extname(file)));
+  assert.deepEqual([...kinds].filter((kind) => !['.mjs', '.cjs', '.js', '.json', '.sh', '.py'].includes(kind)), [], 'a file of a kind nobody checks (or with no extension)');
+  for (const file of files.filter((name) => /\.(?:sh|py)$/.test(name))) {
+    const lines = fs.readFileSync(path.join(repoRoot, file), 'utf8').split('\n').filter((line) => !/^\s*#/.test(line));
+    assert.deepEqual(lines.filter((line) => SDK_NAMED.test(line)), [], `${file} names no SDK package`);
+    // A script it runs with node is one that installs the runtime guard first.
+    for (const line of lines) {
+      for (const match of line.matchAll(/\bnode\s+(?:"?\$REPO_ROOT\/)?"?(scripts\/[\w./-]+\.m?js)/g)) {
+        const first = withoutComments(fs.readFileSync(path.join(repoRoot, match[1]), 'utf8')).match(/^import\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]/m)?.[1];
+        assert.equal(first && path.resolve(path.dirname(path.join(repoRoot, match[1])), first), path.join(repoRoot, 'scripts/lib/operatorLoadGuard.mjs'), `${file} runs ${match[1]}, which installs the guard first`);
+      }
+    }
+  }
+});
+
+test('the re-check of 1afd2ede: the walk reads as JavaScript does, resolves as Node does, and says what it could not resolve', () => {
+  // A "/*" inside a string hides nothing; a load written inside a message is not a load.
+  assert.match(withoutComments('const s = "/*"; require("firebase-admin"); "*/";'), /require\("firebase-admin"\)/);
+  assert.match(withoutComments('const re = /\\/\\*/g; require("x"); // gone'), /require\("x"\);\s*$/);
+  assert.doesNotMatch(withoutComments('a(); /* require("y") */ b(); // require("z")'), /require/);
+  for (const [source, expected] of [
+    ['const s = "/*";\nconst admin = require(\'firebase-admin\');\nconst t = "*/";', /firebase-admin/],
+    [`${FUNCTIONS_REQUIRE}const app = r(\`./node_modules/firebase-admin\`);`, /a path into firebase-admin|node_modules\/firebase-admin/],
+    ["import x from '#opens';", /firebase-admin/],
+    ["import '../packages/opener';", /firebase-admin/],
+    ["const { google } = require('googleapis');", /googleapis/],
+  ]) {
+    const { reachesTheSdk } = walkMadeUpWith(source);
+    assert.ok(reachesTheSdk.some((why) => expected.test(why)), `${source}\n-> ${JSON.stringify(reachesTheSdk)}`);
+  }
+  assert.deepEqual(walkMadeUpWith("throw new Error('load it with require(\"./<name>Functions\")');").unresolved, [], 'text in a message');
+  assert.deepEqual(walkMadeUpWith("import './no-such-file.mjs';").unresolved, ['scripts/made-up-tool.mjs: ./no-such-file.mjs']);
+  // Deployed code may use a Google client; a tool reaching it through deployed code reaches the client.
+  assert.ok(walkMadeUpWith(`${FUNCTIONS_REQUIRE}r('./lib/usesGoogleapis.js');`).reachesTheSdk.some((why) => /googleapis/.test(why)));
 });

@@ -81,7 +81,7 @@ export const EMULATOR_ONLY = Object.freeze([
  * not guarded. A child process they start, such as functions-manifest's `node -e`, counts as the entry that started it.
  */
 export const READS_THE_FUNCTIONS_CODEBASE = Object.freeze([
-  'scripts/codemods/split-functions-index.mjs', 'scripts/functions-manifest.mjs', 'scripts/release-firebase.mjs',
+  'scripts/codemods/split-functions-index.mjs', 'scripts/functions-manifest.mjs', 'scripts/lib/functionsInventory.mjs', 'scripts/release-firebase.mjs',
   'scripts/switch-ledger.mjs', 'scripts/verify-callable-access.mjs', 'scripts/verify-functions-discovery.mjs',
 ]);
 /** The deployed codebases' entry files: loading any of them initialises the Admin SDK (each index.js calls initializeApp). */
