@@ -22,7 +22,7 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 ## The answer
 
-**What is not yet on `main`, against `main` at `15e6927c2`** (this branch at `35df0a2b`: round 31). Nothing is unexplained.
+**What is not yet on `main`, against `main` at `15e6927c2`** (round 31 at `35df0a2b`, and the export-purge lane's scoped walks and Classroom push drain fix merged on it, `0f3b062e9`). Nothing is unexplained.
 
 | | Hunks |
 | --- | --- |
@@ -34,10 +34,17 @@ With every switch as shipped, does today's district get exactly what `main` give
 | Total, `functions/` and `src/` | 92 |
 
 27 files. What they are (sections "Round 31" and "The rostering lane, re-keyed against `main`" at the end have each one; the rostering lane's 25: the stated functions region, (c), and the per-student deletion rule of decision 60, (d), with its readers of a deleted student's placeholder, (c)):
+| (b) behind a switch that is off, or loaded by nothing | 78 |
+| (c) no behaviour change for today's district | 6 |
+| (d) a fix | 38 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 131 |
+
+27 files. What they are (section "Round 31" at the end has each one):
 - **(a)** the graph-numbers phone fix in the six older graph types (decision 55); a student's My Path weekly history says when the teacher changed a grade in Google Classroom (decision 59, F6: **its wording awaits the owner's yes**).
 - **(b)** `scopeJobWalks` (off) and each scheduled job's walk scoped under it; the conduct form of the request's district (`requestDistrictFromAccount` off); the district guard counting a read that leaves the district field out (installed by nothing).
-- **(c)** `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
-- **(d)** decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
+- **(c)** `prunePlatformHealth` runs once as the current district (the same pass as today's default list); `withEachDistrict` fails a job on an empty district list (never empty as shipped); the roster contract's messages no longer quote an id (no rostering connector today); the unused Analytics id removed.
+- **(d)** the Classroom push drain's overlap fix (owner-decisions 63, the lead's, reported to the owner: the lease first, 130 s, given back at the end of its minute; each delete only of the entry as read; 14 hunks in `functions/lib/classroomPushQueue.js`, proven by `tests/integration/classroomPushDrain`); decision 59: a class's weeks keyed by its own week start (F9, latent), a teacher's own earlier grade in Classroom kept (F12), the route log's question number (F11).
 
 ## What #777 changed: its answer (on main since 2026-12-12)
 
@@ -202,24 +209,33 @@ What is not yet on `main` (round 31), per file. `npm run ledger:switches -- --ta
 | `functions/index.js` | M |  |  | 1 |  |  |
 | `functions/lib/admin.js` | M |  |  |  | 1 |  |
 | `functions/lib/disciplineFormBatch.js` | M |  | 2 |  |  |  |
+| `functions/classroomSectionEntry.js` | M |  | 8 |  |  |  |
+| `functions/disciplineFunctions.js` | M |  | 2 |  |  |  |
+| `functions/gradingFunctions.js` | M |  | 8 |  |  |  |
+| `functions/lib/classroomPushQueue.js` | M |  | 3 |  | 14 |  |
+| `functions/lib/disciplineFormBatch.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtGuard.js` | M |  | 8 |  |  |  |
 | `functions/lib/districtRequest.js` | M |  |  | 2 |  |  |
 | `functions/lib/jobWalkScope.js` | A |  | 1 |  |  |  |
+| `functions/lib/liveSpotlight.js` | M |  | 1 |  |  |  |
 | `functions/lib/pathRouting.js` | M |  |  |  | 1 |  |
 | `functions/lib/studentKeptRecords.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
 | `functions/lib/studentSharedRecordScrub.js` | A |  |  |  | 1 |  |
+| `functions/lib/teamsSyncScheduledTargets.js` | M |  | 4 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | M |  |  |  | 3 |  |
 | `functions/lib/weeklyPathHistory.js` | M | 1 |  |  | 3 |  |
 | `functions/lib/weeklyPathSync.js` | M |  |  |  | 2 |  |
-| `functions/liveChallengeFunctions.js` | M |  | 5 |  |  |  |
-| `functions/mathPathFunctions.js` | M | 1 |  |  | 9 |  |
+| `functions/liveChallengeFunctions.js` | M |  | 9 |  |  |  |
+| `functions/mathPathFunctions.js` | M | 1 | 4 |  | 9 |  |
+| `functions/platformFunctions.js` | M |  | 3 | 1 |  |  |
 | `functions/shared/districtTenancy.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/liveChallengeClassPoints.mjs` | M |  | 2 |  |  |  |
 | `functions/shared/rosterContract.mjs` | M |  |  | 2 |  |  |
 | `functions/shared/teamsNotices.mjs` | M |  |  | 3 |  |  |
 | `functions/shared/weeklyPathHistory.mjs` | M | 3 |  |  | 4 |  |
+| `functions/testCycleFunctions.js` | M |  | 6 |  |  |  |
 | `src/GraphDisplay.jsx` | M | 3 |  |  |  |  |
 | `src/firebaseApp.js` | M |  |  | 1 |  |  |
 | `src/platform/gradeTransfer/gradeTransferHistory.js` | M |  |  | 3 |  |  |

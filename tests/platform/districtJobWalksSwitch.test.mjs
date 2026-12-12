@@ -5,7 +5,10 @@
 // today's walks, leases and cursors (the export lane scopes them under it, one
 // job per change). Its readiness rule is a pure answer for the readiness
 // report: stamping with two or more active districts needs the switch on, and
-// the switch needs zero records without a district in every walked collection.
+// the switch needs zero records without a district in every walked collection
+// and the request's district taken from the account (else every pass's writes
+// are stamped as the current district's, and the other districts' passes are
+// refused).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,15 +42,35 @@ test('stamping on with two or more active districts needs the walks scoped; with
     assert.equal(answer.ready, false);
     assert.deepEqual(answer.problems, [`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`]);
   }
-  assert.deepEqual(jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }), { ready: true, problems: [] });
+  assert.deepEqual(jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true }), activeDistricts: 2, unstamped: ALL_ZERO }), { ready: true, problems: [] });
 });
 
 test('the switch on needs every walked collection counted, each at zero records without a district', () => {
-  const scoped = on({ stampNewWrites: true, scopeJobWalks: true });
+  const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
   const missing = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, presence: undefined } });
   assert.deepEqual(missing, { ready: false, problems: ['scopeJobWalks is on, and these walked collections have no count of records without a district: presence.'] });
   const left = jobWalksReadiness({ switches: scoped, activeDistricts: 2, unstamped: { ...ALL_ZERO, examSessions: 3 } });
   assert.deepEqual(left, { ready: false, problems: ['scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: examSessions (3).'] });
   assert.equal(jobWalksReadiness({ switches: scoped, activeDistricts: 2 }).ready, false, 'no counts at all: not ready');
-  assert.equal(jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO }).ready, true);
+});
+
+test('the switch on needs the request\'s district from the account: the switch it needs is named', () => {
+  const REQUEST = 'scopeJobWalks is on, and requestDistrictFromAccount is off: every pass\'s writes would be stamped as the current district\'s, so every other district\'s pass is refused.';
+  for (const activeDistricts of [1, 2]) {
+    const answer = jobWalksReadiness({ switches: on({ stampNewWrites: true, scopeJobWalks: true }), activeDistricts, unstamped: ALL_ZERO });
+    assert.deepEqual(answer, { ready: false, problems: [REQUEST] });
+  }
+});
+
+test('the switch on needs stamping on: a record written with no district is one no scoped pass finds', () => {
+  const STAMP = 'scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.';
+  for (const activeDistricts of [1, 2]) {
+    const answer = jobWalksReadiness({ switches: on({ requestDistrictFromAccount: true, scopeJobWalks: true }), activeDistricts, unstamped: ALL_ZERO });
+    assert.deepEqual(answer, { ready: false, problems: [STAMP] });
+  }
+  const neither = jobWalksReadiness({ switches: on({ scopeJobWalks: true }), activeDistricts: 1, unstamped: ALL_ZERO });
+  assert.equal(neither.ready, false);
+  assert.equal(neither.problems.length, 2, 'each missing switch is named');
+  assert.ok(neither.problems.some((problem) => problem.includes('requestDistrictFromAccount is off')));
+  assert.ok(neither.problems.includes(STAMP));
 });

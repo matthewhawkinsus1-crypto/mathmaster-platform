@@ -1,8 +1,8 @@
 {
  "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
- "head": "35df0a2b",
- "base": "15e6927c",
+ "head": "0f3b062e9",
+ "base": "15e6927c2",
  "files": {
   "functions/classroomFunctions.js": [
    {
@@ -60,6 +60,224 @@
     "what": "requires jobWalkScope (null and the fields unchanged while scopeJobWalks is off)"
    }
   ],
+  "functions/classroomSectionEntry.js": [
+   {
+    "key": "7e6019b4bff60bbe",
+    "at": "+9",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "7bc0c2aa45c3254f",
+    "at": "+388,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "9a2bdd7efdc0b156",
+    "at": "+403",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "0e7b269c3151f7db",
+    "at": "+1418,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "9e046aa9eeb6346e",
+    "at": "+1421,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "34df556119e84944",
+    "at": "+1442",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "34827e6560f63437",
+    "at": "+1515",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "e0b03933c9d1fbf9",
+    "at": "+1542,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/disciplineFunctions.js": [
+   {
+    "key": "73914e893db9ce58",
+    "at": "+34",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "6f8c981411090fef",
+    "at": "+445",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/gradingFunctions.js": [
+   {
+    "key": "cd7a69be10363af2",
+    "at": "+10",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "264377fc7a0393ae",
+    "at": "+419,4",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "517fc96ea3c40666",
+    "at": "+441",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "27e603f5746ae99e",
+    "at": "+3964",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "9825512842c2563c",
+    "at": "+3974,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "6d1b5a60406d0a8c",
+    "at": "+3977",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "34ec9ed58e92020b",
+    "at": "+4119,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "0b3a9cb529f5df80",
+    "at": "+4124,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/lib/classroomPushQueue.js": [
+   {
+    "key": "e836189e6ea8be63",
+    "at": "+24",
+    "box": "d",
+    "what": "drain fix: the lease's holder token (randomUUID) (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "ada0b7f6b4d35db5",
+    "at": "+27,2",
+    "box": "b",
+    "what": "the lease's collection and id named apart for the per-district lease; the current district (and every run with scopeJobWalks off) keeps classroomPushQueueState/drain"
+   },
+   {
+    "key": "a46ef7b804bd374a",
+    "at": "+215,27",
+    "box": "d",
+    "what": "drain fix: the lease taken first, 130 s (past the 120 s timeout), held by a token, given back to the end of its minute when the run ends; plus the per-district lease id, which is 'drain' whenever scopeJobWalks is off (b); classroomPushDrain suite (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "39d65a6a0905e431",
+    "at": "+245",
+    "box": "d",
+    "what": "drain fix: lease 130 s with its holder (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "5fa7303a8f4bfd3c",
+    "at": "+248",
+    "box": "d",
+    "what": "drain fix: the lease answers who holds it (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "87784f4b16f19ef9",
+    "at": "+251,26",
+    "box": "d",
+    "what": "drain fix: returnDrainLease, and the run reads the queue only after it holds the lease; classroomPushDrain suite (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "27f204aed0ebc7e4",
+    "at": "+281,0",
+    "box": "d",
+    "what": "drain fix: the queue is no longer read before the lease (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "4eba6aa747d8c3e2",
+    "at": "+283",
+    "box": "d",
+    "what": "drain fix: each entry keeps the update time it was read at (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "b0c2f9e3a8294338",
+    "at": "+289",
+    "box": "b",
+    "what": "publications' select names district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "001eb98493b38292",
+    "at": "+296",
+    "box": "b",
+    "what": "grade getAll mask names district only when scoped; scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "782340e771b5ab42",
+    "at": "+300,8",
+    "box": "d",
+    "what": "drain fix: an entry's signal and delete together, the delete only if the entry is unchanged (lastUpdateTime) (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "f3907143960bc198",
+    "at": "+310",
+    "box": "d",
+    "what": "drain fix: entries a chunk at a time, for the one-at-a-time fallback (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "8c299a1cddc249e2",
+    "at": "+312,19",
+    "box": "d",
+    "what": "drain fix: a batch refused for its precondition goes one entry at a time; a changed entry is skipped (superseded) (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "294a5204cbe0dc9c",
+    "at": "+332",
+    "box": "d",
+    "what": "drain fix: the batch commit moved into the fallback's try (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "e7b1362fd58c94bc",
+    "at": "+336",
+    "box": "d",
+    "what": "drain fix: released counts out superseded entries (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "2aa5ba10a887bd9f",
+    "at": "+339",
+    "box": "d",
+    "what": "drain fix: the run reports superseded entries (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   },
+   {
+    "key": "ecea49fcd364c208",
+    "at": "+363",
+    "box": "d",
+    "what": "drain fix: DRAIN_LEASE_MS exported for the suite's timeout check (owner-decisions 63, the lead's: Classroom push queue overlap fix)"
+   }
+  ],
   "functions/lib/disciplineFormBatch.js": [
    {
     "key": "81261548518cbec8",
@@ -72,6 +290,42 @@
     "at": "+64,3",
     "box": "b",
     "what": "same: districtProfileOf(the current district) is the same profile"
+   },
+   {
+    "key": "59f0df62ecda748d",
+    "at": "+91",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "ad97cb864a000698",
+    "at": "+95,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "41cd0c1676e9c5a5",
+    "at": "+138,3",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "f97a2c5ac4d7e4d9",
+    "at": "+149,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "0c63dea9b929f850",
+    "at": "+156",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "05ecbc2a9a170d2e",
+    "at": "+165",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/lib/districtGuard.js": [
@@ -140,10 +394,18 @@
   ],
   "functions/lib/jobWalkScope.js": [
    {
-    "key": "85c423f9169d9bac",
-    "at": "+1,35 (added)",
+    "key": "5dfb9a76c37a6d76",
+    "at": "+1,41 (added)",
     "box": "b",
-    "what": "jobWalkScope: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
+    "what": "new helper: null and the fields unchanged while scopeJobWalks is off; jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/lib/liveSpotlight.js": [
+   {
+    "key": "c1d32027b3b53492",
+    "at": "+16,4",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/lib/pathRouting.js": [
@@ -152,6 +414,32 @@
     "at": "+247,3",
     "box": "d",
     "what": "decision 59 (F11): the Path route log names the question just answered (a log label only)"
+   }
+  ],
+  "functions/lib/teamsSyncScheduledTargets.js": [
+   {
+    "key": "4d4a0848ee4f1ed8",
+    "at": "+91,3",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "bafa4390fcc0aec4",
+    "at": "+137",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "f152b2870b4804eb",
+    "at": "+143,2",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "3e218768bc83ecd3",
+    "at": "+153",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/lib/weeklyPathClassroom.js": [
@@ -258,6 +546,30 @@
     "at": "+4945,4",
     "box": "b",
     "what": "recovery rooms: district where only when scoped; off the same query"
+   },
+   {
+    "key": "ff747fcd244d2e40",
+    "at": "+3239",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "a549c3e00bda8083",
+    "at": "+3250,3",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "ef7d02770ceddc45",
+    "at": "+3255",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "42fdb8185f738b78",
+    "at": "+3286",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/mathPathFunctions.js": [
@@ -320,20 +632,70 @@
     "at": "+1903",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before) (the job's week computed per class)"
+   },
+   {
+    "key": "7283585c5daa992d",
+    "at": "+15",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "1b062a6d1e814297",
+    "at": "+1862,3",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "e0c9e37f54e200af",
+    "at": "+1868",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "bdbc47a78bd72d76",
+    "at": "+1898,4",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   }
+  ],
+  "functions/platformFunctions.js": [
+   {
+    "key": "6018e2f16f08f73d",
+    "at": "+12",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "e82dedb5fd77cd99",
+    "at": "+64,3",
+    "box": "c",
+    "what": "prunePlatformHealth runs once as the current district (platformPassOnly): with one district the same pass as the default list; comment says why"
+   },
+   {
+    "key": "3dd80bde2a8bd4d5",
+    "at": "+152,3",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "15d0516a64f51196",
+    "at": "+189",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "functions/shared/districtTenancy.mjs": [
    {
-    "key": "d33459ac381ab250",
-    "at": "+98,13",
+    "key": "1a07d21b0d824adc",
+    "at": "+98,16",
     "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+    "what": "the scopeJobWalks switch, false; read only by jobWalkDistrict"
    },
    {
-    "key": "283a78875b1c97a8",
-    "at": "+113,34",
+    "key": "4651f5df4311c959",
+    "at": "+116,40",
     "box": "b",
-    "what": "scopeJobWalks (off) and its readiness rule; districtJobWalksSwitch.test.mjs"
+    "what": "JOB_WALKED_COLLECTIONS and jobWalksReadiness: pure, called by the readiness script only, nothing in functions/ calls it"
    }
   ],
   "functions/shared/liveChallengeClassPoints.mjs": [
@@ -406,6 +768,44 @@
     "at": "+189,2",
     "box": "d",
     "what": "decision 59 (F9): a class's weeks keyed by its own week start (latent: no screen sets a Sunday start; Monday as before)"
+   }
+  ],
+  "functions/testCycleFunctions.js": [
+   {
+    "key": "9551c50b042eab5c",
+    "at": "+12",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "39ea9e15b5342ddd",
+    "at": "+1224",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "ff8ec9a2e8a02456",
+    "at": "+1226,4",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "b868275d7f95aa45",
+    "at": "+1240,4",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "cadfc22f0d04ef6a",
+    "at": "+1248",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
+   },
+   {
+    "key": "ae18e2cb7e8d2aa9",
+    "at": "+1279",
+    "box": "b",
+    "what": "scoped walk under scopeJobWalks (the jobs design, decision 1); scopeJobWalks off: jobWalkDistrict() returns null, so every walk, selection and lease is today's; districtJobs suite's OFF_PATH pins and jobWalkScope.test.mjs"
    }
   ],
   "src/GraphDisplay.jsx": [

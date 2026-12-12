@@ -393,6 +393,63 @@ Continued by a successor session (2026-12-10).
     - **Mutations, each red:** job 1's filter removed; job 2's match walk unscoped; job 2's room walk unscoped. Both jobs' `shipped` and `twoDistricts` rows are unmoved.
     - **For the release ledger, indexes so far:** none.
 
+35. **Every scoped walk is built** (one job per commit, worst crossing first, on `scopeJobWalks`, off). With the switch off, every walk, lease and cursor is today's: the suite's `shipped` and `twoDistricts` rows did not move, except where noted below. With it on, every job's `scoped` row holds: no pass reads, writes or wrongly stamps the other district, and each pass does its own district's work. `NOT_YET_SCOPED` is now empty.
+
+    | # | Job | Scoped (switch on) | Index for the release ledger |
+    | --- | --- | --- | --- |
+    | 1 | `queueClassroomGradeCheckpoints` | link scan `["district", pass]`; links' fields, assignments' mask, audience read name `district` | none expected (equalities, document-id order): **confirm on a real project** |
+    | 2 | `retryLiveChallengeAchievementJobs` | match effects, achievement jobs, recovery rooms each `where district`; neither pass fails now | none (equalities, `in`) |
+    | 3 | `submitDisciplineFormsOnSchedule` | the scheduled run hands its district to the batch; sending and pending walks `where district`; students' mask names it; a teacher's Send now unchanged | none (equalities) |
+    | 4 | `publishWeeklyPathGrades` | enabled-classes walk `where district`; Classroom called for its own class only (2 calls a pass, was 4) | none (equalities) |
+    | 5 | `publishTeamsSyncTargetsOnSchedule` | linked-classes walk `where district`; roster read names it | none (single field) |
+    | 6 | `finalizeStudentResponseCheckpoints` | due and unhinted walks start from `where district` | **`studentResponseCheckpoints (district, status, candidateFinalizeAt)`** |
+    | 7 | `drainClassroomPushQueue` | due-push walk `where district`; **lease per district** (`classroomPushQueueState/drain-{district}`, the current district keeps `drain`); publications' read names it | **`classroomPushQueue (district, notBefore)`** |
+    | 8 | `finalizeAbandonedSecureExams` | due walk and old-session sweep `where district`; **sweep cursor per district** (`…Deadlines-{district}`, the current district keeps today's) | **`examSessions (district, autoFinalizeAt)`**; the sweep expected none: **confirm** |
+    | 9 | `closeOverdueLiveChallengeRounds` | due-game walk `where district`, selecting it | **`liveChallengePrivate (district, serverSweepDueAt)`** |
+    | 10 | `expireStaleStudentPresence` | `where district` | **`presence (district, updatedAt)`** |
+    | 11 | `deleteExpiredStudentSpotlightFrames` | `where district` | **`liveSpotlightFrames (district, expiresAt)`** |
+    | 12 | `expireAskTeacherQuestions` | `where district` | **`askTeacherQuestions (district, updatedAt)`** |
+    | 13 | `queueClassroomSectionGradeCheckpoints` | as 1; its audience's grade read names the district (measured since 2026-12-12: the suite's assignment is released an hour before the run) | as 1 |
+    | — | `prunePlatformHealth` | runs once, as the current district, whatever the districts (platform records) | — |
+
+    **All indexes are ascending and all are in `firestore.indexes.json`:** six new composites. They are harmless unused and deploy with a release. Three walks are expected to need none and must be confirmed on a real project before the switch goes on (1, 13, and 8's sweep).
+
+    **Changes to pinned rows, with the reason:**
+    - `closeOverdueLiveChallengeRounds`: the suite now stamps `liveChallengePrivate` as the platform's writers do (the fixture wrote no district). So the guard sees the shipped and two-district B pass read the other district's private record too: a truer measure, not a behaviour change.
+    - `prunePlatformHealth`: one pass, where it had two.
+
+    **Text pins that named the old query text** now name the exact scoped form, each still requiring the original:
+    - `classroomProgressGradePassback` (the link scan);
+    - `disciplineCallables` (the scheduled call);
+    - `secureExamAutoFinalize` (the scheduler's call);
+    - `liveChallengeServerSweep` (the sweep's selection).
+
+    **The helper** is `functions/lib/jobWalkScope.js`, with its own test, and named in `WRAPPING_MODULES`.
+
+    **Mutations, each red:** every job's filter removed (1 to 12); the drain lease shared; the exam cursor shared (red only once the suite pinned each district's own singletons: no old session in the world to cross on); prune per district.
+
+
+36. **The Classroom push drain's overlap, fixed (in production on `main` today; a plain fix, behind no switch).** The drain runs every minute with a 120-second timeout. As shipped, it read the queue before it took its 55-second lease, and it deleted each entry with no precondition. A new emulator suite, `tests/integration/classroomPushDrain` (`npm run test:classroom-push-drain:emulator`, port 8178, a workflow step), runs the real drain twice, holding one run's commit, with no clock fakes. On `origin/main` (15e6927c2) it showed two things, reported to the lead before the fix:
+    - a run starting a minute into a slow run released the same push again (two release signals, so two grade pushes to Google);
+    - a run that outlived its lease deleted the quota retry queued in the meantime (the grade never reached Classroom).
+
+    **The fix** (`functions/lib/classroomPushQueue.js`):
+    - The lease is taken before anything is read. It lasts 130 seconds, longer than the job's timeout (the suite reads the deployed timeout). It is held by a token.
+    - When a run ends, it gives its own lease back to the end of its minute: start + 55 seconds, only while it is still the holder. One minute's worth a minute holds as before.
+    - Each delete carries the entry's update time as read. If a batch is refused for that precondition, the entries go one at a time, each entry's release signal with its delete. An entry changed since it was read is skipped and counted as `superseded`.
+    - Cost: one more lease transaction a minute when the queue is empty.
+
+    **Mutations, each red:** the lease at 55 s; the lease not given back; given back without the holder check; given back with no pacing; the queue read before the lease; no precondition; the one-at-a-time fallback rethrowing; the job's timeout raised past the lease.
+
+37. **The audit of the scoped jobs (2026-12-12, at `ba5e0d031`), items 1, 2 and 4.**
+    - **Item 1, the section checkpoints.** The suite's world now releases the Classroom assignment an hour before the run, so `queueClassroomSectionGradeCheckpoints` has work. As shipped, B's pass creates A's section state and push entry; with stamping on, both are stamped B (pinned). Its link and assignment reads went unseen because they leave out the district.
+      - Each pinned row now has `unplaced`: the collections a pass read with the district left out of the selection (the guard's `notSelected`).
+      - The scoped check requires `unplaced` to be empty. That found three scoped reads naming no district, now fixed: the section audience's grade read, the drain's grade read, and the scheduled TEAMS publish's two roster reads (`writeTeamsSyncTargets` takes the pass's `walkDistrict`; the button's call is unchanged).
+      - `NOTHING_TO_CROSS` now names only `prunePlatformHealth`, with a test that, in every run, it reads no district's collection (the guard counts its reads as `notADistricts`) and writes only `platformHealthDaily`.
+      - **Mutations, each red:** the section filter removed; the section audience's district dropped; the drain's mask; the TEAMS select; the section job put back on `NOTHING_TO_CROSS`.
+    - **Item 2.** `jobWalkDistrict` refuses a pass whose `requestDistrict()` is not the pass's own district. That is the case with `requestDistrictFromAccount` off, where every write is stamped as the current district's. `jobWalksReadiness` names that switch.
+    - **Item 4.** `jobWalksReadiness` requires `stampNewWrites` with `scopeJobWalks` and names it. The switch's test asserted "ready" with it off; that assertion is now the other way round.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
@@ -438,6 +495,22 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 - `tests/platform/classRewardNoAcademicReach.test.mjs` (successor): one allowlist entry. The test scans `scripts/` for any file that names class rewards; the data map notes name the two reward collections (their keys and `readFrom` lines) and failed it from `94ba9624` on (shard 1/4: 1 failure). The entry admits exactly those four lines and nothing else; mutation-checked twice (a reader added to the notes file, and a changed `readFrom` line, each red).
 
 Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `src/` was touched. The tenancy inventory was not edited.
+
+## Deployed config this round changes
+
+`firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.
+
+| Collection | Fields | Job |
+| --- | --- | --- |
+| `studentResponseCheckpoints` | `district`, `status`, `candidateFinalizeAt` | `finalizeStudentResponseCheckpoints` |
+| `classroomPushQueue` | `district`, `notBefore` | `drainClassroomPushQueue` |
+| `examSessions` | `district`, `autoFinalizeAt` | `finalizeAbandonedSecureExams` |
+| `liveChallengePrivate` | `district`, `serverSweepDueAt` | `closeOverdueLiveChallengeRounds` |
+| `presence` | `district`, `updatedAt` | `expireStaleStudentPresence` |
+| `liveSpotlightFrames` | `district`, `expiresAt` | `deleteExpiredStudentSpotlightFrames` |
+| `askTeacherQuestions` | `district`, `updatedAt` | `expireAskTeacherQuestions` |
+
+Nothing else in deployed config changes. The Classroom push drain fix (owner-decisions 63) changes no index, schedule or timeout: the job keeps `every 1 minutes` and `timeoutSeconds: 120`, and its lease (130 s) is data.
 
 ## What is left
 
