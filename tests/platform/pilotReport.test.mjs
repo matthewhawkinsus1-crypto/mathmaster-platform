@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  COMPLETION_STATE, DEFAULT_JOINER_RULE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, JOINER_RULES, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
+  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
   buildPilotReport, buildWeekSnapshot, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
@@ -31,14 +31,14 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' }); // four weeks
 
 /** A made-up class of `size` students, each active in the weeks `activeFor(i)` gives. */
-const makeClass = (classId, size, { activeFor = () => WEEKS, firstAnswerWeek = () => '2026-12-07', course = 'Algebra I', teacher = `${classId}.teacher@example.org` } = {}) => {
+const makeClass = (classId, size, { activeFor = () => WEEKS, createdWeek = () => '2026-08-17', course = 'Algebra I', teacher = `${classId}.teacher@example.org` } = {}) => {
   const students = {};
   const memberships = [];
   for (let i = 0; i < size; i += 1) {
     const studentId = `${classId}-student-${i}`;
     students[studentId] = {
       name: `Made-Up Student ${classId} ${i}`,
-      firstAnswerWeek: firstAnswerWeek(i),
+      recordCreatedWeek: createdWeek(i),
       activeWeeks: activeFor(i),
       grading: { answersRecorded: 10, gradesSentToGradebook: 2, gradesChangedByHand: 1 },
     };
@@ -100,7 +100,7 @@ test('weekly active: an answer in the week; an enrolled student who never answer
   // 25 students: 15 active every week, 10 never answered anything (both sides 5 or more, so the shares print).
   const made = merge(makeClass('a', 25, {
     activeFor: (i) => (i < 15 ? WEEKS : []),
-    firstAnswerWeek: (i) => (i < 15 ? '2026-12-07' : null),
+    createdWeek: (i) => (i < 15 ? '2026-08-17' : null),
   }));
   const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
   assert.deepEqual(version.enrolledByWeek, [25, 25, 25, 25]);
@@ -114,11 +114,11 @@ test('weekly active: an answer in the week; an enrolled student who never answer
   assert.equal(later.weeksAtOrAboveTarget, 2);
 });
 
-test('joiners count from the week of their first answer; a student whose first answer was before the pilot counts from week 1; leavers are in no week', () => {
-  // 30 students, 20 active every week; one (a-student-0) first answers in week 3. The class version prints counts
+test('a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week', () => {
+  // 30 students, 20 active every week; one (a-student-0) whose account was made in week 3. The class version prints counts
   // rounded to 5 (decision D1), so the exact weeks are checked in the teacher's version.
   const made = merge(makeClass('a', 30, {
-    firstAnswerWeek: (i) => (i === 0 ? WEEKS[2] : '2026-12-07'),
+    createdWeek: (i) => (i === 0 ? WEEKS[2] : '2026-08-17'),
     activeFor: (i) => (i === 0 ? WEEKS.slice(2) : (i <= 20 ? WEEKS : [])),
   }));
   const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
@@ -134,38 +134,26 @@ test('joiners count from the week of their first answer; a student whose first a
   assert.ok(!left.teacher.a.students.some((row) => row.studentId === 'a-student-5'));
 });
 
-test('THE JOINER RULE, both ways, on a class where 40 of 50 answer in week 1 and 10 first answer in week 2 (enrolled from the start)', () => {
-  // 'firstAnswer' (decision 3, the default until the owner answers): the ten slow starters look like joiners and
-  // leave week 1's denominator, so week 1 reads 40 of 40: 100%.
-  // 'recordCreated' (the fix put to the owner): their records were made before the pilot, so they count from week 1
-  // and week 1 reads 40 of 50.
-  const made = merge(makeClass('a', 50, {
-    firstAnswerWeek: (i) => (i < 40 ? '2026-12-07' : WEEKS[1]),
-    activeFor: (i) => (i < 40 ? WEEKS : WEEKS.slice(1)),
-  }));
-  Object.values(made.students).forEach((student) => { student.recordCreatedWeek = '2026-08-17'; });
-  const firstAnswer = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
-  assert.equal(firstAnswer.joinerRule, DEFAULT_JOINER_RULE);
-  assert.equal(DEFAULT_JOINER_RULE, JOINER_RULES.FIRST_ANSWER);
-  assert.deepEqual(classOf(firstAnswer, 'a').enrolledByWeek, [40, 50, 50, 50]);
-  assert.equal(classOf(firstAnswer, 'a').activeShareByWeek[0], 100, '40 of 40');
-  const recordCreated = buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: JOINER_RULES.RECORD_CREATED }, ...made });
-  assert.equal(recordCreated.joinerRule, 'recordCreated');
-  assert.deepEqual(classOf(recordCreated, 'a').enrolledByWeek, [50, 50, 50, 50]);
-  assert.equal(classOf(recordCreated, 'a').activeShareByWeek[0], 80, '40 of 50');
+test('a student counts from their account-creation week (the owner\'s decision, 2026-12-12): a slow starter enrolled from the start is in week 1', () => {
+  // 50 students whose records were made before the pilot; 40 answer in week 1, 10 only from week 2. All 50 are in
+  // week 1's denominator, so week 1 reads 40 of 50, not the 40 of 40 a first-answer rule would give.
+  const made = merge(makeClass('a', 50, { activeFor: (i) => (i < 40 ? WEEKS : WEEKS.slice(1)) }));
+  const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  assert.deepEqual(classOf(report, 'a').enrolledByWeek, [50, 50, 50, 50]);
+  assert.equal(classOf(report, 'a').activeShareByWeek[0], 80, '40 of 50');
+  assert.ok(!('joinerRule' in report), 'one rule, no option');
 });
 
-test('the recordCreated rule still counts a real joiner from the week their record was made, and a record with no date from week 1', () => {
+test('a real joiner counts from the week their record was made, and a record with no date from week 1', () => {
   const made = merge(makeClass('a', 12));
   made.students['a-student-0'].recordCreatedWeek = WEEKS[2];
   made.students['a-student-0'].activeWeeks = WEEKS.slice(2);
   made.students['a-student-1'].recordCreatedWeek = null;
-  const report = buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: 'recordCreated' }, ...made });
+  const report = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
   assert.deepEqual(report.class['class-1'].enrolledByWeek, [10, 10, 10, 10], '11, 11, 12, 12 rounded to 5');
   const rowOf = (id) => report.teacher.a.students.find((row) => row.studentId === id);
   assert.equal(rowOf('a-student-0').countedFrom, WEEKS[2]);
   assert.equal(rowOf('a-student-1').countedFrom, WEEKS[0]);
-  assert.throws(() => buildPilotReport({ pilot: { weeks: WEEKS, joinerRule: 'whenever' }, ...made }), /Unknown joiner rule/);
 });
 
 test('completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment', () => {
@@ -241,7 +229,7 @@ test('a class of 4 shows no student number at all, and is left out of the pilot\
 });
 
 test('in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded', () => {
-  const made = merge(makeClass('a', 12, { firstAnswerWeek: (i) => (i < 4 ? '2026-12-07' : WEEKS[1]) }));
+  const made = merge(makeClass('a', 12, { createdWeek: (i) => (i < 4 ? '2026-08-17' : WEEKS[1]) }));
   Object.values(made.students).forEach((student) => { student.grading = { answersRecorded: 50, gradesSentToGradebook: 4, gradesChangedByHand: 0 }; });
   made.students['a-student-0'].grading.gradesSentToGradebook = 0;
   const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
@@ -303,7 +291,7 @@ const subtractionResiduals = ({ report, made, assignments = [] }) => {
   const classIds = made.classes.map((entry) => entry.classId);
   const membersOf = (classId) => made.memberships.filter((m) => m.classId === classId).map((m) => m.studentId);
   const startOf = (studentId) => {
-    const first = made.students[studentId]?.firstAnswerWeek;
+    const first = made.students[studentId]?.recordCreatedWeek;
     return first && first > weeks[0] ? first : weeks[0];
   };
   const enrolledIn = (studentId, week) => week >= startOf(studentId);
@@ -383,9 +371,9 @@ test('the week in progress is not scored: only weeks that have ended count (audi
 });
 
 test('one hidden week does not hide "weeks at target": it counts the printed weeks and says how many were not shown (audit finding 11)', () => {
-  // 30 students; 26 first answer in week 2, so week 1 has 4 enrolled (hidden); weeks 2 to 4: 25 of 30 active.
+  // 30 students; 26 accounts made in week 2, so week 1 has 4 enrolled (hidden); weeks 2 to 4: 25 of 30 active.
   const made = merge(makeClass('a', 30, {
-    firstAnswerWeek: (i) => (i < 4 ? '2026-12-07' : WEEKS[1]),
+    createdWeek: (i) => (i < 4 ? '2026-08-17' : WEEKS[1]),
     activeFor: (i) => (i < 25 ? WEEKS : []),
   }));
   const version = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];

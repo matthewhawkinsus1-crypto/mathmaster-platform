@@ -218,7 +218,7 @@ async function forgetStudent({ db, district, pilotId, studentId, execute = false
   });
 }
 
-const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone", "replaces", "reason"]);
+const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "timeZone", "replaces", "reason"]);
 
 /**
  * The class keys of a pilot's no-names versions (class-1, class-2, ...): the

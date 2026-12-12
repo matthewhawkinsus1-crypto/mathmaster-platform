@@ -12,7 +12,6 @@
  *
  *   grades/{student}                          completion (one read, with the roster)
  *   grades/{student}/evidenceEvents           one "any answer this week?" per week
- *                                             (limit 1), the first answer ever
  *                                             (limit 1), and a count of answers in
  *                                             the pilot (every answer the server recorded)
  *   grades/{student}/gradeOverrideAudits      a count of grades changed by hand
@@ -214,7 +213,7 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
       classIds: (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text).filter((id) => pilotClassIds.has(id)),
     }));
 
-  // Per student: weeks active, first answer, the grading counts, completion.
+  // Per student: weeks active, the account-creation week (from the roster record), the grading counts, completion.
   const studentIds = [...new Set(memberships.map((entry) => entry.studentId))].sort();
   const students = {};
   const completion = {};
@@ -228,8 +227,6 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
       const found = await meter.query(evidence.where("occurredAt", ">=", startMs).where("occurredAt", "<", endMs).select().limit(1));
       if (!found.empty) activeWeeks.push(week);
     }
-    const first = await meter.query(evidence.orderBy("occurredAt", "asc").select("occurredAt").limit(1));
-    const firstAt = first.empty ? null : millisOf(first.docs[0].get("occurredAt"));
     let answersRecorded = 0;
     let gradesChangedByHand = 0;
     for (const { startMs, endMs } of ranges) {
@@ -249,8 +246,8 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     const record = gradeRecords.get(studentId) || {};
     students[studentId] = {
       name: nameOf(record),
-      firstAnswerWeek: firstAt === null ? null : calc.weekKeyOf(firstAt, { timeZone }),
-      // createStudentAccount stamps createdAt; an older record has none (it then counts from week 1).
+      // A student counts from their account-creation week (the owner's decision, 2026-12-12). createStudentAccount
+      // stamps createdAt; an older record has none, and counts from week 1.
       recordCreatedWeek: millisOf(record.createdAt) === null ? null : calc.weekKeyOf(millisOf(record.createdAt), { timeZone }),
       activeWeeks,
       grading: { answersRecorded, gradesSentToGradebook, gradesChangedByHand },
@@ -262,7 +259,7 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   });
 
   const input = {
-    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule, ...(pilot.classKeys ? { classKeys: pilot.classKeys } : {}) },
+    pilot: { weeks, target: pilot.target, ...(pilot.classKeys ? { classKeys: pilot.classKeys } : {}) },
     classes,
     memberships,
     students,

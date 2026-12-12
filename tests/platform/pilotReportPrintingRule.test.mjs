@@ -41,7 +41,7 @@ const makeWorld = (random) => {
       const studentId = `${classId}-s${i}`;
       const joins = random() < 0.15 ? WEEKS[1 + Math.floor(random() * 3)] : '2026-12-07';
       students[studentId] = {
-        firstAnswerWeek: joins,
+        recordCreatedWeek: joins,
         activeWeeks: WEEKS.filter((week) => week >= joins && random() < 0.7),
         grading: { answersRecorded: Math.floor(random() * 40), gradesSentToGradebook: Math.floor(random() * 4), gradesChangedByHand: Math.floor(random() * 2) },
       };

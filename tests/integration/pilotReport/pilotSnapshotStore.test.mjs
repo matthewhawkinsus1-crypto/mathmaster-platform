@@ -44,7 +44,7 @@ const made = () => {
   const memberships = [];
   for (let i = 0; i < 30; i += 1) {
     const studentId = `made-up-${String(i).padStart(2, '0')}`;
-    students[studentId] = { name: `Made Up ${i}`, firstAnswerWeek: '2026-12-07', activeWeeks: i < 20 ? WEEKS : [], grading: {} };
+    students[studentId] = { name: `Made Up ${i}`, recordCreatedWeek: '2026-08-17', activeWeeks: i < 20 ? WEEKS : [], grading: {} };
     memberships.push({ studentId, classId: 'class-x' });
   }
   return { classes: [{ classId: 'class-x', course: 'Algebra I', teachers: ['t@example.org'] }], memberships, students };

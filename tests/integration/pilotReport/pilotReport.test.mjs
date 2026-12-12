@@ -127,7 +127,7 @@ test('the report for a made-up district comes back with the numbers worked out b
     writes.push(...student(`b${i}`, 'alg-b', { answersAt: i < 5 ? [BEFORE_PILOT, inWeek(WEEKS[0]), inWeek(WEEKS[1]), inWeek(WEEKS[3])] : [] }));
   }
   writes.push(...student('moved', 'alg-b', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))], trackers: { 'lesson-1': answered } }));
-  // A joiner in B: first answer ever in week 3.
+  // A joiner in B: account made in week 3 (below), first answer the same week.
   writes.push(...student('joiner', 'alg-b', { answersAt: [inWeek(WEEKS[2]), inWeek(WEEKS[3])] }));
   // The joiner's record was made in week 3 (createStudentAccount stamps createdAt); b0's long before the pilot.
   writes[writes.findIndex(([ref]) => ref.path === 'grades/joiner')][1].createdAt = Timestamp.fromMillis(inWeek(WEEKS[2], 0));
@@ -153,13 +153,10 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.deepEqual(input.classes.map((entry) => entry.classId), ['alg-a', 'alg-b', 'tiny']);
   assert.deepEqual(input.assignments.map((entry) => entry.assignmentId).sort(), ['lesson-1', 'lesson-2']);
   assert.ok(!input.students.outsider, 'a student of another class is not read');
-  assert.equal(input.students.joiner.firstAnswerWeek, WEEKS[2]);
-  assert.equal(input.students.a0.firstAnswerWeek, '2026-12-07');
-  assert.equal(input.students.a10.firstAnswerWeek, null);
   assert.equal(input.students.joiner.recordCreatedWeek, WEEKS[2], 'the week the record was made, from createdAt');
   assert.equal(input.students.b0.recordCreatedWeek, '2026-12-07');
   assert.equal(input.students.a0.recordCreatedWeek, null, 'a record with no date');
-  assert.equal(report.joinerRule, 'firstAnswer', 'the default until the owner answers');
+  assert.ok(!('firstAnswerWeek' in input.students.joiner), 'a student counts from their account-creation week: the first answer is not read');
 
   // The week in progress is not scored (audit finding 12): on the Wednesday of the last week, four weeks.
   const midWeek = await gatherPilotReport({ db, district: CURRENT, pilotId: 'only-a', nowMs: inWeek(WEEKS[4], 2) });
@@ -217,10 +214,10 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(report.teacher['alg-a'].students.find((row) => row.studentId === 'a0').name, 'Made Up a0');
 
   // The reads, as the database bills them: the pilot record; 3 classes; the id map and each week's stored record; the roster query's 28 records; the assignments query's 5
-  // records (the pilot's six, less the one for another class); then per student: one per week, the first answer,
+  // records (the pilot's six, less the one for another class); then per student: one per week,
   // two counts, and the Classroom posts (at least one).
   const syncsOf = { a0: 1, a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1 };
-  const perStudent = Object.keys(input.students).reduce((sum, id) => sum + WEEKS.length + 1 + 2 + (syncsOf[id] || 1), 0);
+  const perStudent = Object.keys(input.students).reduce((sum, id) => sum + WEEKS.length + 2 + (syncsOf[id] || 1), 0);
   assert.equal(reads, 1 + 3 + 1 + WEEKS.length + 28 + 5 + perStudent, 'the pilot record, the classes, the id map and one per stored week, then as before');
 });
 
@@ -247,11 +244,11 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   assert.equal(report.pilot.enrolledFirstWeek, 600);
   assert.equal(report.pilot.activeShareByWeek[0], 80);
   assert.equal(report.pilot.completionShare, 67, '400 of 600');
-  // the pilot record + 6 classes + the id map and 5 weeks + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
+  // the pilot record + 6 classes + the id map and 5 weeks + 600 roster records + 6 assignments, then per student: 5 weeks + 2 counts + 1 (no posts).
   const fixed = 1 + 6 + 1 + WEEKS.length + 600 + 6;
-  assert.equal(reads, fixed + 600 * (WEEKS.length + 4));
-  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 624.
-  assert.ok((reads - fixed) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
+  assert.equal(reads, fixed + 600 * (WEEKS.length + 3));
+  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 13 + 624 = 8,424.
+  assert.ok((reads - fixed) / 600 <= WEEKS.length + 3, 'per student: one read a week and three more');
 });
 
 test('a district\'s report reads only its district: another district\'s class is refused, and its records that turn up are left out (audit finding 4)', async () => {
