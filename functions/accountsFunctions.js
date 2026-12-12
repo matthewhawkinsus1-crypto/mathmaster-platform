@@ -15,6 +15,8 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
 const authLib = require("./lib/auth");
 const { districtStampFor } = require("./lib/districtStamp");
+// Loaded only by a permanent deletion (the owner's deletion rule, group 1).
+const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -2773,6 +2775,13 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // records and the roster row means any absorber run either committed before
   // this (and what it wrote is deleted below) or no longer finds the student.
   await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted);
+
+  // Their own work and what it produced, inside records that are not theirs alone
+  // (the owner's deletion rule, group 1): read the district number from the roster
+  // row and the test records before either is deleted below.
+  await studentOwnWorkErasure().eraseStudentOwnWork({
+    db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", FieldPath, FieldValue, deleted,
+  });
 
   // Parent deletion is recursive: scratchpads and immutable evidence events
   // disappear with the grade/roster document.

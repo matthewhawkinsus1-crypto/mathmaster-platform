@@ -60,30 +60,36 @@ export const LEFTOVERS = Object.freeze({
   'liveChallengeRooms/hostRounds': 'name',
   'classes/classPointAnnouncements': 'name',
   disciplineIncidents: 'record',
-  testCycleRecords: 'record',
-  testCycleCorrectionPlans: 'record',
-  testCycleRetestPlans: 'record',
   'teamsSyncClasses/gradebook': 'record',
   'teamsSyncClasses/reportCard': 'record',
   'teamsSyncClasses/mirror': 'record',
-  teamsSyncLedger: 'record',
   'studentAccountMerges/parts': 'record',
-  weeklyPathGoalSnapshots: 'record',
-  latePassUses: 'record',
-  testCycleOperations: 'id',
-  testCycleAnswerReleases: 'id',
   teamsSyncClasses: 'id',
-  teamsSyncTargets: 'id',
-  weeklyPathClassroomSyncs: 'id',
-  classroomPushQueue: 'id',
-  classroomGradeCheckpointState: 'id',
-  classroomSectionGradeCheckpointState: 'id',
   disciplineSettings: 'id',
   'districts/status': 'id',
-  outsideIds: 'id',
 });
 /** Shared documents that keep existing, with the student taken out of them: no trace may remain. */
-const SCRUBBED = Object.freeze(['assignments', 'assignmentOverrideArchives', 'liveChallengeMatchResults', 'liveChallengeReports', 'liveChallengePrivate/rounds', 'disciplineStatus']);
+const SCRUBBED = Object.freeze([
+  'assignments', 'assignmentOverrideArchives', 'liveChallengeMatchResults', 'liveChallengeReports', 'liveChallengePrivate/rounds', 'disciplineStatus',
+  // Group 1 of the owner's deletion rule (2026-12-12): the student's entry inside a record that is not theirs alone.
+  'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', 'weeklyPathClassroomSyncs', 'testCycleOperations',
+  'testCycleAnswerReleases', 'teamsSyncTargets', 'teamsSyncLedger',
+]);
+
+/**
+ * A CLASSMATE beside the student in every shared record group 1 scrubs: their entry must
+ * come through the deletion exactly as it was. Added to the seed's own documents.
+ */
+const CLASSMATE = 'zz-classmate-4410';
+const CLASSMATE_ENTRIES = Object.freeze({
+  'classroomGradeCheckpointState/zzp-assign-1': (data) => ({ ...data, pendingStudentDueAt: { ...data.pendingStudentDueAt, [CLASSMATE]: '2026-12-12T05:59:00.000Z' } }),
+  'classroomSectionGradeCheckpointState/zzp-assign-1': (data) => ({ ...data, pendingStudentFinalAt: { ...data.pendingStudentFinalAt, [CLASSMATE]: '2026-12-13T05:59:00.000Z' } }),
+  'weeklyPathClassroomSyncs/zzp-class-1__2026-12-07': (data) => ({ ...data, publishedByStudentId: { ...data.publishedByStudentId, [CLASSMATE]: { at: 1765400000000, points: 70, score: 0.7 } } }),
+  'testCycleAnswerReleases/zzp-assign-1': (data) => ({ ...data, test: { ...data.test, coveredKeys: [...data.test.coveredKeys, `${CLASSMATE}#1.0`] } }),
+  'teamsSyncLedger/zzp-class-1~SHA40': (data) => ({ ...data, entry: { ...data.entry, cells: { ...data.entry.cells, [CLASSMATE]: { pending: null, written: { value: 77 } } } } }),
+  'teamsSyncTargets/zzp-class-1~SHA40': (data) => ({ ...data, target: { ...data.target, rows: [...data.target.rows, { grade: 77, sisStudentId: '880044101', studentId: CLASSMATE }] } }),
+});
+const operationPath = (seed) => Object.keys(seed).find((place) => place.startsWith('testCycleOperations/'));
 
 const logged = [];
 for (const level of ['log', 'info', 'warn', 'error', 'debug']) {
@@ -116,7 +122,13 @@ const everything = async () => {
 };
 
 test('a permanent deletion of a student who used everything: what is left, ranked', async () => {
-  for (const [documentPath, { data }] of Object.entries(SEED)) await db.doc(documentPath).set(data);
+  const operation = operationPath(SEED);
+  const withClassmate = (place, data) => {
+    if (CLASSMATE_ENTRIES[place]) return CLASSMATE_ENTRIES[place](data);
+    if (place === operation) return { ...data, targetStudentIds: [...data.targetStudentIds, CLASSMATE], results: { ...data.results, [CLASSMATE]: { at: 1765400000000, outcome: 'applied' } } };
+    return data;
+  };
+  for (const [documentPath, { data }] of Object.entries(SEED)) await db.doc(documentPath).set(withClassmate(documentPath, data));
   const studentUid = `student:${STUDENT.toUpperCase()}`;
   await auth.createUser({ uid: studentUid });
   await auth.setCustomUserClaims(studentUid, { role: 'student', studentId: STUDENT });
@@ -146,6 +158,19 @@ test('a permanent deletion of a student who used everything: what is left, ranke
       assert.ok(Object.hasOwn(after, place), `${collection} is shared and stays`);
       assert.deepEqual(tracesIn(place + JSON.stringify(after[place])), [], `${collection}: the student is taken out of it`);
     }
+  }
+
+  // The classmate beside them in each record group 1 scrubs is untouched: entry for entry, field for field.
+  for (const place of [...Object.keys(CLASSMATE_ENTRIES), operation]) {
+    const kept = JSON.stringify(after[place]);
+    assert.ok(kept.includes(CLASSMATE), `${place}: the classmate's entry is still there`);
+    const expected = withClassmate(place, SEED[place].data);
+    const strip = (value) => JSON.parse(JSON.stringify(value, (key, item) => {
+      if (Array.isArray(item)) return item.filter((entry) => !String(JSON.stringify(entry)).includes(STUDENT));
+      if (item && typeof item === 'object') return Object.fromEntries(Object.entries(item).filter(([name]) => name !== STUDENT));
+      return item;
+    }));
+    assert.deepEqual(after[place], strip(expected), `${place}: only the student's entry is gone; everything else is as it was`);
   }
 
   // Every document left that still names the student, by collection: today's findings.

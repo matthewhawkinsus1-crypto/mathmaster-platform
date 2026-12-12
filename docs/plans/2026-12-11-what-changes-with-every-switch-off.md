@@ -28,9 +28,9 @@ With every switch as shipped, does today's district get exactly what `main` give
 | (a) owner-approved visible change | 70 |
 | (b) behind a switch that is off, or loaded by nothing | 114 |
 | (c) no behaviour change for today's district | 380 |
-| (d) a fix | 83 |
+| (d) a fix | 87 |
 | **(e) unexplained** | **0** |
-| Total, `functions/` and `src/` | 647 |
+| Total, `functions/` and `src/` | 651 |
 
 Plus the other files (section "Outside functions/ and src/"): the database rules, workflows, scripts and lock files, none unexplained.
 
@@ -167,7 +167,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 
 | File | Git | (a) | (b) | (c) | (d) | (e) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `functions/accountsFunctions.js` | M |  | 19 |  |  |  |
+| `functions/accountsFunctions.js` | M |  | 19 |  | 2 |  |
 | `functions/authoringFunctions.js` | M | 6 | 3 | 2 |  |  |
 | `functions/classroomFunctions.js` | M |  | 3 | 23 | 1 |  |
 | `functions/classroomSectionEntry.js` | M |  |  | 4 |  |  |
@@ -177,6 +177,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/functionsCommon.js` | M |  | 4 | 2 |  |  |
 | `functions/gradingFunctions.js` | M |  | 11 | 36 |  |  |
 | `functions/index.js` | M |  |  | 1 |  |  |
+| `functions/lib/admin.js` | M |  |  |  | 1 |  |
 | `functions/lib/assignmentKeyShadow.js` | M |  |  |  |  |  |
 | `functions/lib/auth.js` | M |  |  |  |  |  |
 | `functions/lib/classRewardStore.js` | M |  |  |  |  |  |
@@ -202,6 +203,7 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
 | `functions/lib/reviewMyWork.js` | M |  |  |  |  |  |
 | `functions/lib/schoolStore.js` | A |  | 1 |  |  |  |
 | `functions/lib/sharedSettings.js` | A |  | 1 |  |  |  |
+| `functions/lib/studentOwnWorkErasure.js` | A |  |  |  | 1 |  |
 | `functions/lib/teamsNoticeOutbox.js` | M |  | 4 | 2 |  |  |
 | `functions/lib/teamsSyncScheduledTargets.js` | M |  | 2 |  |  |  |
 | `functions/lib/weeklyPathClassroom.js` | M |  |  |  | 2 |  |
@@ -1176,4 +1178,7 @@ Counts: a 70, b 114, c 378, d 83, e 0 (645 hunks).
 | --- | --- | --- | --- | --- |
 | functions/index.js | +55,10 | c | `tests/platform/functionsRegion.test.mjs`; `node scripts/functions-manifest.mjs --compare origin/main` identical (every endpoint resolves to us-central1 before and after) | `FUNCTIONS_REGION = "us-central1"` stated in `setGlobalOptions` (the lead's decision, `docs/plans/2026-12-11-functions-region-proposal.md`) |
 | src/firebaseApp.js | +31,0 | c | `tests/platform/siteClaimsNoTracking.test.mjs`; nothing imported `firebase/analytics` | the unused Analytics `measurementId` removed from the web config |
-
+| functions/accountsFunctions.js | +16,2 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | lazy require of the own-work erasure (loaded only by a permanent deletion) |
+| functions/accountsFunctions.js | +2751,7 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | permanentlyDeleteStudent erases the student's own work inside shared records (group 1) |
+| functions/lib/admin.js | +39,11 | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | six more per-student collections deleted with the student (group 1) |
+| functions/lib/studentOwnWorkErasure.js | +1,184 (added) | d | decision 60 (the owner's deletion rule, group 1); `tests/integration/studentDeletion` (8 mutations) | the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger; outside ids deleted |

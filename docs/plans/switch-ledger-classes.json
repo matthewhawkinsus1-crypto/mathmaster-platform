@@ -118,6 +118,18 @@
     "at": "+1237",
     "box": "b",
     "what": "each roster update hands its stored record to the stamp (writes nothing while stampNewWrites is off)"
+   },
+   {
+    "key": "1059a44633599533",
+    "at": "+16,2",
+    "box": "d",
+    "what": "lazy require of the own-work erasure (loaded only by a permanent deletion)"
+   },
+   {
+    "key": "970d60cf42f14059",
+    "at": "+2751,7",
+    "box": "d",
+    "what": "permanentlyDeleteStudent erases the student's own work inside shared records (group 1)"
    }
   ],
   "functions/authoringFunctions.js": [
@@ -4172,6 +4184,22 @@
     "at": "+31,0",
     "box": "c",
     "what": "the unused Analytics measurementId removed from the web config (nothing loaded analytics; siteClaimsNoTracking.test.mjs)"
+   }
+  ],
+  "functions/lib/admin.js": [
+   {
+    "key": "27709d5ffc4d5392",
+    "at": "+39,11",
+    "box": "d",
+    "what": "six more per-student collections deleted with the student (group 1)"
+   }
+  ],
+  "functions/lib/studentOwnWorkErasure.js": [
+   {
+    "key": "89ecd27e9f3066f2",
+    "at": "+1,184 (added)",
+    "box": "d",
+    "what": "the own-work erasure (new): the student's entries out of checkpoints, syncs, operations, releases, TEAMS targets and ledger; outside ids deleted"
    }
   ]
  }
