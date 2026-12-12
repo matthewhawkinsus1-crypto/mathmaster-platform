@@ -20,6 +20,12 @@
  * functions: package.json `main`, every export with an endpoint. The deploy
  * provenance labels (mm-git-sha, mm-tree) come from a file written at deploy
  * time, which neither side has here, so they compare equal.
+ *
+ * The comparison is of what the CLI would deploy (asDeployed): a function
+ * that names no region is compared as the CLI's default region
+ * (FIREBASE_FUNCTIONS_DEFAULT_REGION, else us-central1), and the legacy
+ * trigger's `regions` is left out. So stating the region the CLI uses anyway
+ * is no change, and a function moved to another region is one.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -27,6 +33,8 @@ import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { DEFAULT_FUNCTIONS_REGION } from './lib/releasePlan.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -53,9 +61,15 @@ for (const name of Object.keys(exported).sort()) {
 process.stdout.write(JSON.stringify(out));
 `;
 
-/** { name: { endpoint, requiredAPIs, trigger } } for the codebase in `codebaseDir`. */
-export const functionsManifest = (codebaseDir) => {
-  const run = spawnSync(process.execPath, ['-e', DUMP, path.resolve(codebaseDir)], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+/**
+ * { name: { endpoint, requiredAPIs, trigger } } for the codebase in `codebaseDir`.
+ * `packagesFrom`: a node_modules to resolve its packages from when its own is
+ * not installed (the platform shards install only the root's and functions'),
+ * passed to the child as NODE_PATH; the codebase's own, when present, wins.
+ */
+export const functionsManifest = (codebaseDir, { packagesFrom = null } = {}) => {
+  const env = packagesFrom ? { ...process.env, NODE_PATH: [packagesFrom, process.env.NODE_PATH].filter(Boolean).join(path.delimiter) } : process.env;
+  const run = spawnSync(process.execPath, ['-e', DUMP, path.resolve(codebaseDir)], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env });
   if (run.status !== 0) throw new Error(`${codebaseDir} did not load:\n${run.stderr}`);
   return JSON.parse(run.stdout);
 };
@@ -69,13 +83,37 @@ const differingPaths = (left, right, at = '') => {
     .flatMap((key) => differingPaths(left[key], right[key], at ? `${at}.${key}` : key));
 };
 
-/** What differs between two manifests: { added, removed, changed: { name: [paths] } }. */
-export const compareManifests = (before, after) => {
+/**
+ * The region the Firebase CLI gives a function that names none: the deploying
+ * machine's FIREBASE_FUNCTIONS_DEFAULT_REGION, else us-central1
+ * (firebase-tools lib/api.js functionsDefaultRegion, used by
+ * lib/deploy/functions/build.js when an endpoint has no region).
+ */
+export const cliDefaultRegion = (environment = process.env) => environment.FIREBASE_FUNCTIONS_DEFAULT_REGION || DEFAULT_FUNCTIONS_REGION;
+
+/**
+ * One function as the CLI deploys it: an absent region is the CLI's default
+ * region, and the legacy trigger's `regions` (from `__trigger`, which this
+ * CLI does not read: it builds from `__endpoint`) is left out. So stating
+ * the region the CLI would use anyway compares equal, and moving a function
+ * to another region does not.
+ */
+export const asDeployed = (entry, { defaultRegion = cliDefaultRegion() } = {}) => {
+  if (!entry || typeof entry !== 'object') return entry;
+  const endpoint = entry.endpoint && typeof entry.endpoint === 'object'
+    ? { ...entry.endpoint, region: [].concat(entry.endpoint.region ?? defaultRegion) }
+    : entry.endpoint;
+  const trigger = entry.trigger && typeof entry.trigger === 'object' ? Object.fromEntries(Object.entries(entry.trigger).filter(([key]) => key !== 'regions')) : entry.trigger;
+  return { ...entry, endpoint, trigger };
+};
+
+/** What differs between two manifests, as the CLI would deploy them: { added, removed, changed: { name: [paths] } }. */
+export const compareManifests = (before, after, { defaultRegion = cliDefaultRegion() } = {}) => {
   const added = Object.keys(after).filter((name) => !(name in before)).sort();
   const removed = Object.keys(before).filter((name) => !(name in after)).sort();
   const changed = {};
   Object.keys(after).filter((name) => name in before).sort().forEach((name) => {
-    const paths = differingPaths(before[name], after[name]);
+    const paths = differingPaths(asDeployed(before[name], { defaultRegion }), asDeployed(after[name], { defaultRegion }));
     if (paths.length) changed[name] = paths;
   });
   return { added, removed, changed, same: !added.length && !removed.length && !Object.keys(changed).length };

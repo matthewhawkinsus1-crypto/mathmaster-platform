@@ -8,6 +8,7 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
 
@@ -388,6 +389,8 @@ async function queueGradeSignalForAssignmentAudience({
   // A reconcile run: its id and the caller, carried on every entry.
   run = null,
   beforeEnqueue = null,
+  // The scheduled pass's district with scopeJobWalks on: the read names it, so the guard counts it.
+  walkDistrict = null,
 }) {
   const classIds = assignmentClassIds(assignment);
   if (!classIds.length) {
@@ -401,7 +404,7 @@ async function queueGradeSignalForAssignmentAudience({
   const byPath = new Map();
   for (const classId of classIds) {
     // eslint-disable-next-line no-await-in-loop
-    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...projection).get();
+    const snapshot = await db.collection("grades").where("classId", "==", classId).select(...withDistrictField(projection, walkDistrict)).get();
     snapshot.docs.forEach((doc) => byPath.set(doc.ref.path, doc));
   }
   const gradeDocs = [...byPath.values()].filter((gradeDoc) => (
@@ -1417,9 +1420,11 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // (tests/platform/classroomCheckpointScans.test.mjs). Every one of them, a
   // page at a time: one unordered limit(1000) would have dropped classes'
   // checkpoints past 1,000 links (lib/classroomCheckpointScan.js).
+  // With scopeJobWalks on, this district's links only (the jobs design, decision 1); off, every link, as before.
+  const walkDistrict = await jobWalkDistrict();
   const scan = await classroomCheckpointScan.scanPublishedLinks(db, {
-    filters: [["status", "published"], ["publicationKind", "section"]],
-    fields: ["publicationKind", "courseworkId", "sectionGradePassbackEnabled", "assignmentId"],
+    filters: [["status", "published"], ["publicationKind", "section"], ...(walkDistrict ? [["district", walkDistrict]] : [])],
+    fields: ["publicationKind", "courseworkId", "sectionGradePassbackEnabled", "assignmentId", ...(walkDistrict ? ["district"] : [])],
   });
   const scanConcerns = classroomCheckpointScan.checkpointScanConcerns({ links: scan.docs.length, complete: scan.complete });
   if (!scan.complete) {
@@ -1439,7 +1444,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   const assignmentSnapshots = await classroomCheckpointScan.getAllInBatches(
     db,
     assignmentIds.map((assignmentId) => db.doc(`assignments/${assignmentId}`)),
-    { fieldMask: SECTION_CHECKPOINT_ASSIGNMENT_FIELDS }
+    { fieldMask: walkDistrict ? [...SECTION_CHECKPOINT_ASSIGNMENT_FIELDS, "district"] : SECTION_CHECKPOINT_ASSIGNMENT_FIELDS }
   );
   const existingAssignments = assignmentSnapshots.filter((snapshot) => snapshot.exists);
   // Each assignment's state document, read a hundred at a time rather than one
@@ -1513,6 +1518,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
       assignmentId,
       assignment,
       reason,
+      walkDistrict,
     });
     // eslint-disable-next-line no-await-in-loop
     await stateRef.set(stamp(stateRef, {
@@ -1539,7 +1545,8 @@ const drainClassroomPushQueue = onSchedule({
   timeoutSeconds: 120,
 }, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
   if (!(await districtFeatureEnabled("lmsSync"))) return;
-  const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore());
+  // With scopeJobWalks on, this district's pushes, under its own lease (the jobs design, decision 1).
+  const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.due) logger.info("Classroom push queue", result);
 }));
 

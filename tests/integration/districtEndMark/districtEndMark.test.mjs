@@ -24,7 +24,9 @@ import { fileURLToPath } from 'node:url';
 import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
-import { END_MARK_RECEIPT_FILE, END_MARK_RECEIPT_TEXT_FILE, WrittenButReceiptFailed, applyPlan } from '../../../scripts/lib/districtEndMark.mjs';
+import {
+  END_MARK_RECEIPT_FILE, END_MARK_RECEIPT_TEXT_FILE, OutcomeUnknown, WrittenButReceiptFailed, WrittenDespiteAnError, applyPlan,
+} from '../../../scripts/lib/districtEndMark.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -226,5 +228,60 @@ test('the receipt exists before the write: a failure after the commit says WRITT
   assert.deepEqual([notWritten.status, notWritten.failure], ['not-written', 'the connection was lost']);
   const refusedUndo = script(['--undo', '--receipt', path.join(failed, END_MARK_RECEIPT_FILE), '--project', PROJECT, '--district', LEAVING]);
   assert.equal(refusedUndo.status, 1);
-  assert.match(refusedUndo.stderr, /The receipt says its mark was NOT written: there is nothing to undo\./);
+  assert.match(refusedUndo.stderr, /The receipt says its mark was NOT written \(the record was read again to be sure\): there is nothing to undo\./);
+});
+
+test('an ambiguous commit is never recorded as not written: it commits and then answers DEADLINE_EXCEEDED; the record is read again (the audit\'s N5)', async () => {
+  assert.deepEqual(await everything(), start);
+  const fingerprint = fingerprintOf(script(markArgs()));
+  const mark = (dbToUse, outDir) => applyPlan({
+    db: dbToUse, action: 'end', project: PROJECT, district: LEAVING, endedAt: ENDED_ON, operator: 'Test Operator', outDir, confirmWrites: true, fingerprint,
+  });
+  const deadline = () => Object.assign(new Error('4 DEADLINE_EXCEEDED: Deadline exceeded'), { code: 4 });
+  const wrap = (overrides) => new Proxy(db, {
+    get(target, property) {
+      if (Object.hasOwn(overrides, property)) return overrides[property](target);
+      const value = target[property];
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  // Commits, then answers DEADLINE_EXCEEDED: "written", and the undo works from the receipt.
+  const out = newDir('ambiguous-written');
+  const commitsThenTimesOut = wrap({ runTransaction: (target) => async (work) => { await target.runTransaction(work); throw deadline(); } });
+  await assert.rejects(mark(commitsThenTimesOut, out), (error) => error instanceof WrittenDespiteAnError && /The record WAS written[\s\S]*DEADLINE_EXCEEDED/.test(error.message));
+  assert.equal((await db.doc(`districts/${LEAVING}`).get()).data().status, 'ended');
+  const receiptFile2 = path.join(out, END_MARK_RECEIPT_FILE);
+  assert.deepEqual([JSON.parse(fs.readFileSync(receiptFile2, 'utf8')).status], ['written']);
+  const undoArgs = (receiptPath, extra = []) => ['--undo', '--receipt', receiptPath, '--project', PROJECT, '--district', LEAVING, ...extra];
+  const undo = script(undoArgs(receiptFile2, writes(fingerprintOf(script(undoArgs(receiptFile2))), newDir('undo-ambiguous'))));
+  assert.equal(undo.status, 0, `${undo.stdout}\n${undo.stderr}`);
+  assert.deepEqual(await everything(), start);
+  // Does not commit, and answers DEADLINE_EXCEEDED: read again, "not-written".
+  const notCommitted = newDir('ambiguous-not-written');
+  await assert.rejects(mark(wrap({ runTransaction: () => async () => { throw deadline(); } }), notCommitted), /DEADLINE_EXCEEDED/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(notCommitted, END_MARK_RECEIPT_FILE), 'utf8')).status, 'not-written');
+  assert.deepEqual(await everything(), start);
+  // Commits, answers DEADLINE_EXCEEDED, and the record cannot be read again: "unknown", and the undo explains.
+  const unreadable = newDir('ambiguous-unknown');
+  let committed = false;
+  const blind = wrap({
+    runTransaction: (target) => async (work) => { await target.runTransaction(work); committed = true; throw deadline(); },
+    getAll: (target) => async (...refs) => { if (committed) throw new Error('14 UNAVAILABLE'); return target.getAll(...refs); },
+  });
+  await assert.rejects(mark(blind, unreadable), (error) => error instanceof OutcomeUnknown && /It is not known whether the record was written/.test(error.message));
+  const unknownReceipt = path.join(unreadable, END_MARK_RECEIPT_FILE);
+  assert.equal(JSON.parse(fs.readFileSync(unknownReceipt, 'utf8')).status, 'unknown');
+  assert.equal((await db.doc(`districts/${LEAVING}`).get()).data().status, 'ended', 'it had in fact been written');
+  // The record shows the change, so the undo from the "unknown" receipt works.
+  const undoUnknown = script(undoArgs(unknownReceipt, writes(fingerprintOf(script(undoArgs(unknownReceipt))), newDir('undo-unknown'))));
+  assert.equal(undoUnknown.status, 0, `${undoUnknown.stdout}\n${undoUnknown.stderr}`);
+  assert.deepEqual(await everything(), start);
+  // An "unknown" receipt whose mark did not land: the undo explains.
+  const fake = JSON.parse(fs.readFileSync(unknownReceipt, 'utf8'));
+  const fakeFile = path.join(newDir('fake-unknown'), 'receipt.json');
+  fs.mkdirSync(path.dirname(fakeFile), { recursive: true });
+  fs.writeFileSync(fakeFile, JSON.stringify(fake));
+  const explained = script(undoArgs(fakeFile));
+  assert.equal(explained.status, 1);
+  assert.match(explained.stderr, /it was not known whether the mark was written, and the record is not what the mark would have made it/);
 });

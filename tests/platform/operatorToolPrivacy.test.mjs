@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPOSITORY_ROOT, outsideRepositoryProblem } from '../../scripts/lib/districtDataCli.mjs';
+import { REPOSITORY_ROOT, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
@@ -97,4 +97,30 @@ test('the roster report never writes over an existing file, and --count-all chec
   assert.equal(countAll.status, 2, countAll.stdout + countAll.stderr);
   assert.match(countAll.stderr, /works only against the Firestore emulator with a demo- project/);
   assert.doesNotMatch(countAll.stdout + countAll.stderr, /^Backend: /m, 'nothing was opened');
+});
+
+
+test('an existing --out that others can write to is refused by every writing tool, before anything opens, and is not chmodded (the audit\'s R10)', () => {
+  for (const mode of [0o777, 0o775, 0o757, 0o720]) {
+    const shared = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-out-'));
+    fs.chmodSync(shared, mode);
+    for (const [tool, args] of Object.entries(WRITERS)) {
+      const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', shared], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+      assert.notEqual(run.status, 0, `${tool} ${mode.toString(8)}`);
+      assert.match(run.stderr, new RegExp(`can be written by others \\(mode ${mode.toString(8)}\\)[\\s\\S]*It is never chmodded here\\.`), `${tool}\n${run.stderr}`);
+      assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+      assert.deepEqual(fs.readdirSync(shared), [], `${tool} wrote nothing`);
+      assert.equal(fs.statSync(shared).mode & 0o777, mode, `${tool} left its mode alone`);
+    }
+    fs.rmSync(shared, { recursive: true, force: true });
+  }
+  // Only the owner can write: allowed past this check (0700, 0755, 0555).
+  for (const mode of [0o700, 0o755, 0o555]) {
+    const own = fs.mkdtempSync(path.join(os.tmpdir(), 'own-out-'));
+    fs.chmodSync(own, mode);
+    assert.equal(writableByOthersProblem(own), '', mode.toString(8));
+    fs.chmodSync(own, 0o700);
+    fs.rmSync(own, { recursive: true, force: true });
+  }
+  assert.equal(writableByOthersProblem(path.join(os.tmpdir(), 'does-not-exist-yet')), '', 'a new place is created private');
 });

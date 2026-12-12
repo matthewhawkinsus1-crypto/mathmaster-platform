@@ -3,7 +3,7 @@
 **Update, 11 December 2026: you said yes** ("I approve all of your recommendations", 12:28 UTC, to a question naming
 A with the edge, B, C and a further phone fix). A (with the edge), B and C are now made on the accessibility work branch,
 exactly as shown below. The phone fix for three question types (Multiple answers, the older Graphing question, Graph
-story) is built next and comes back with its own before-and-after page. **Graph and scenario match still needs a
+story) was built and measured next: [its before-and-after page](../owner-review-2026-12-11-phone-fix/index.md). **Graph and scenario match still needs a
 person to look** (see the end). The changes reach teachers and students only when that branch is released. The rest of
 this page is kept as it was when you decided.
 

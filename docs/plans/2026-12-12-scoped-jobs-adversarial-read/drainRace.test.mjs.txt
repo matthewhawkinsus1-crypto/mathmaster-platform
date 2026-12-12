@@ -1,0 +1,50 @@
+// SCRATCH (uncommitted): two overlapping drains of classroomPushQueue after the 55 s lease lapses.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const fr = createRequire(path.join(repoRoot, 'functions/index.js'));
+const PROJECT = process.env.GCLOUD_PROJECT;
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && /^demo-/.test(PROJECT), 'emulator, demo- project only');
+const { initializeApp } = fr('firebase-admin/app');
+const { getFirestore } = fr('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }, 'drain-race'));
+const queue = fr('./lib/classroomPushQueue.js');
+
+const gate = () => { let open; let reached; const opened = new Promise((r) => { open = r; }); const arrived = new Promise((r) => { reached = r; }); return { open, arrived, wait: async () => { reached(); await opened; } }; };
+const gated = (target, g) => new Proxy(target, {
+  get(t, key) {
+    if (key === 'batch') return () => { const b = t.batch(); const commit = b.commit.bind(b); b.commit = async () => { await g.wait(); return commit(); }; return b; };
+    const value = t[key];
+    return typeof value === 'function' ? value.bind(t) : value;
+  },
+});
+
+test('overlapping drains: the same entry is released twice, and the quota retry queued in between is deleted', async () => {
+  const T = Date.now();
+  await db.doc('grades/s1').set({ classId: 'c1' });
+  await db.doc('classroomLinks/L1').set({ assignmentId: 'as1', status: 'published', courseworkId: 'cw1', gradePassbackEnabled: true, teacherUid: 't1' });
+  await queue.enqueueClassroomPushes(db, { assignmentId: 'as1', studentIds: ['s1'], reason: 'due-checkpoint', nowMs: T - 60_000 });
+  const entryId = queue.queueEntryId('as1', 's1', 'due-checkpoint');
+
+  const g1 = gate(); const g2 = gate();
+  const run1 = queue.drainClassroomPushQueue(gated(db, g1), { nowMs: T });
+  await g1.arrived; // run 1 has read the entry, holds the lease, is about to commit
+  const run2 = queue.drainClassroomPushQueue(gated(db, g2), { nowMs: T + 56_000 }); // the next minute's run, lease lapsed
+  await g2.arrived; // run 2 read the same entry (not yet deleted) and took the lapsed lease
+  g1.open(); const r1 = await run1;
+  const signal1 = (await db.doc('grades/s1').get()).data().classroomReleaseSignals.as1;
+  // The grade trigger answers signal 1; Google refuses for the minute's limit; it queues the retry (same id).
+  const requeue = await queue.requeueClassroomPushAfterQuota(db, { assignmentId: 'as1', studentId: 's1', reason: 'due-checkpoint', quotaRetry: 0, nowMs: T + 57_000 });
+  const beforeRun2 = await db.collection('classroomPushQueue').doc(entryId).get();
+  g2.open(); const r2 = await run2;
+  const signal2 = (await db.doc('grades/s1').get()).data().classroomReleaseSignals.as1;
+  const after = await db.collection('classroomPushQueue').doc(entryId).get();
+  console.log(JSON.stringify({ run1: r1, run2: r2, signal1: signal1.requestedAt, signal2: signal2.requestedAt, requeue, retryQueuedBeforeRun2: beforeRun2.exists, retryQuotaBeforeRun2: beforeRun2.data()?.quotaRetry, retryExistsAfterRun2: after.exists }));
+  assert.equal(r1.released, 1); assert.equal(r2.released, 1, 'run 2 released the same entry again');
+  assert.notEqual(signal1.requestedAt, signal2.requestedAt, 'a second release signal: the grade triggers push again');
+  assert.equal(beforeRun2.exists, true); assert.equal(after.exists, false, 'the quota retry entry was deleted by the stale run: the push is dropped, not marked failed');
+});

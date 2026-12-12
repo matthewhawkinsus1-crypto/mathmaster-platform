@@ -1,0 +1,2290 @@
+{
+ "activePathLocks/pathlock_hc1ae3a3db6e58d8fc080": {
+  "collection": "activePathLocks",
+  "data": {
+   "assessmentFramework": null,
+   "sessionId": "h387deb5a9ca35d96f3f3",
+   "sessionKind": "practice",
+   "studentId": "zz-probe-7731",
+   "targetAlignmentKey": "A1.2A",
+   "updatedAt": 1765400000000,
+   "weekKey": null,
+   "weeklySlotKey": null
+  }
+ },
+ "adminAuditLog/hae00636bbd6a19565198": {
+  "collection": "adminAuditLog",
+  "data": {
+   "action": "student_name_set",
+   "actorEmail": "zzp.teacher@district.example.test",
+   "actorUid": "h5b21272bd78474626eea",
+   "createdAt": "hd23c9781be8a1f3781d2",
+   "details": {
+    "next": {
+     "displayName": "Quillon Vantress",
+     "firstName": "Quillon",
+     "lastName": "Vantress"
+    },
+    "previous": {
+     "displayName": null,
+     "firstName": null,
+     "lastName": null
+    }
+   },
+   "target": "zz-probe-7731"
+  }
+ },
+ "askTeacherQuestions/zz-probe-7731__zzp-assign-1__2": {
+  "collection": "askTeacherQuestions",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Probe Lesson",
+   "classId": "zzp-class-1",
+   "createdAt": "hd1776817e1bcc7bbbdda",
+   "questionIndex": 2,
+   "questionLabel": "Classwork · Question 3",
+   "schemaVersion": 1,
+   "status": "open",
+   "studentId": "zz-probe-7731",
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "text": "I don't get why the slope is negative",
+   "updatedAt": "hd1776817e1bcc7bbbdda"
+  }
+ },
+ "assignmentOverrideArchives/zzp-assign-1__h938d211235e8212690cc": {
+  "collection": "assignmentOverrideArchives",
+  "data": {
+   "archivedAt": "hdf4c81698282687c4b0a",
+   "assignmentId": "zzp-assign-1",
+   "content": {
+    "attemptGrantsByStudentId": {
+     "zz-probe-7731": 1
+    },
+    "excusedStudentIds": [
+     "zz-probe-7731"
+    ],
+    "recoveryAuditStudentEntries": null,
+    "reopenedStudentIds": null,
+    "studentOverrides": {
+     "zz-probe-7731": {
+      "excused": true,
+      "lateDueAt": "2026-12-12T05:59:00.000Z"
+     }
+    }
+   },
+   "digest": "h938d211235e8212690cc",
+   "migrationRunId": null,
+   "reason": "strip",
+   "schemaVersion": 1,
+   "studentIds": [
+    "zz-probe-7731"
+   ]
+  }
+ },
+ "assignments/zzp-assign-1": {
+  "collection": "assignments",
+  "data": {
+   "assignedClassIds": [
+    "zzp-class-1"
+   ],
+   "dol": {
+    "attemptGrantsByStudentId": {
+     "zz-probe-7731": 1
+    },
+    "recoveryAudit": [
+     {
+      "next": {
+       "extraAttemptsByStudent": {
+        "zz-probe-7731": 1
+       }
+      },
+      "scope": {
+       "studentIds": [
+        "zz-probe-7731"
+       ]
+      }
+     }
+    ]
+   },
+   "excusedStudentIds": [
+    "zz-probe-7731"
+   ],
+   "reopenedStudentIds": [
+    "zz-probe-7731"
+   ],
+   "studentOverrides": {
+    "zz-probe-7731": {
+     "excused": true,
+     "extension": {
+      "dateKey": "2026-12-11",
+      "grantedAt": "h834a183287d4347a09eb"
+     },
+     "lateDueAt": "2026-12-12T05:59:00.000Z"
+    }
+   },
+   "title": "Probe Lesson"
+  }
+ },
+ "authThrottle/student_ZZ-PROBE-7731": {
+  "collection": "authThrottle",
+  "data": {
+   "failures": 2,
+   "lockedUntil": 0,
+   "updatedAt": 1765400000000,
+   "windowStart": 1765400000000
+  }
+ },
+ "classPointAccounts/10:zz-probe-1:zzp-class-1": {
+  "collection": "classPointAccounts",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "balance": 5,
+   "classId": "zzp-class-1",
+   "lifetimeEarned": 5,
+   "lifetimeSpent": 0,
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "updatedAt": "hd69242f32500f480b151"
+  }
+ },
+ "classPointRewardRedemptions/he2e096914417c4ee2eae": {
+  "collection": "classPointRewardRedemptions",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Probe Lesson",
+   "classId": "zzp-class-1",
+   "cost": 10,
+   "grantId": null,
+   "markingPeriodId": "",
+   "paidWith": "classPoints",
+   "previousRedemptions": [],
+   "redeemedAt": "hd7a3e3ae1e692a17bff3",
+   "redemptionId": "h878b037ab09ed1446ed9",
+   "reversal": null,
+   "reversedAt": null,
+   "rewardCode": "practicePass",
+   "schemaVersion": 1,
+   "status": "redeemed",
+   "studentId": "zz-probe-7731",
+   "transactionId": "h217c13d50458de405160"
+  }
+ },
+ "classPointTransactions/ha75b0cea77196a91224b": {
+  "collection": "classPointTransactions",
+  "data": {
+   "amount": 5,
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "createdAt": "hbb84d9b6d40f2496c989",
+   "isReversal": false,
+   "issuedByEmail": "zzp.teacher@district.example.test",
+   "issuedByUid": "h05181b2972323d4b51d2",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "reasonCode": "participation",
+   "reasonLabel": "Participation",
+   "requestId": "hb38147d9d2e9b189a0b5",
+   "reversalOf": null,
+   "schemaVersion": 1,
+   "sourceType": "teacherAward",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "classRewardRequests/crr_h129435077268d8147ea8": {
+  "collection": "classRewardRequests",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "cost": 20,
+   "debitTransactionId": "crd_hea19ba3a5f2b175597d3",
+   "fingerprint": "{\"studentId\":\"zz-probe-7731\",\"classId\":\"zzp-class-1\",\"itemId\":\"homework-pass\"}",
+   "history": [
+    {
+     "actor": "student",
+     "at": "h6e931d5b6b5601bf764f",
+     "status": "pending"
+    }
+   ],
+   "itemId": "homework-pass",
+   "itemLabel": "Homework pass",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "requestDocId": "crr_hea19ba3a5f2b175597d3",
+   "requestId": "h57c9b6aaddc1472f6860",
+   "requestedAt": "h6e931d5b6b5601bf764f",
+   "schemaVersion": 1,
+   "status": "pending",
+   "studentId": "zz-probe-7731",
+   "studentLabel": "Quillon V.",
+   "weekKey": "2026-W50"
+  }
+ },
+ "classes/zzp-class-1/classPointAnnouncements/hecc892324bbef26cc4b9": {
+  "collection": "classes/classPointAnnouncements",
+  "data": {
+   "amount": 5,
+   "awardTransactionId": "ha75b0cea77196a91224b",
+   "classId": "zzp-class-1",
+   "createdAt": "h16483c6f64a0b3e08ced",
+   "expiresAt": "h16483c6f64a0b3e08ced",
+   "publicStudentLabel": "Quillon V.",
+   "reasonLabel": "Participation",
+   "schemaVersion": 1
+  }
+ },
+ "classroomGradeCheckpointState/zzp-assign-1": {
+  "collection": "classroomGradeCheckpointState",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "finalDueAt": "h62e90753ab466ac0059c",
+   "finalQueuedAt": "h62e90753ab466ac0059c",
+   "pendingStudentDueAt": {
+    "zz-probe-7731": "2026-12-12T05:59:00.000Z"
+   }
+  }
+ },
+ "classroomGradeSyncs/sync_h036875574d0c9782589a": {
+  "collection": "classroomGradeSyncs",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "courseId": "h6a6f5c478ae8cea1a8ce",
+   "courseworkId": "h5fd0652bd5739a601e92",
+   "googleUserId": "h2d200a14551867d71cf1",
+   "grade": 88,
+   "maxPoints": 100,
+   "publicationId": "pub_h38939b4abf881c6ab361",
+   "stage": "final",
+   "status": "synced",
+   "studentId": "zz-probe-7731",
+   "submissionId": "h547e02e4687ba3857eaf",
+   "syncId": "sync_h38939b4abf881c6ab361",
+   "updatedAt": "h0807aa47c337e4577282"
+  }
+ },
+ "classroomPushQueue/zzp-assign-1__zz-probe-7731__manual-retry": {
+  "collection": "classroomPushQueue",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "notBefore": "ha6772f8d4556be3ef78e",
+   "queuedAt": "h52c3db6fe7dde0b98301",
+   "quotaRetry": 0,
+   "reason": "manual-retry",
+   "requestedAt": "h749a156d55041d70f86c",
+   "source": "reposted-assignment",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "classroomRosterLinks/roster_h84d7623bc1f56f417229": {
+  "collection": "classroomRosterLinks",
+  "data": {
+   "classId": "zzp-class-1",
+   "courseId": "h52c2c04e1ca98e78ada7",
+   "email": "quillon.vantress@student.example.test",
+   "googleUserId": "heb9ffc59d250ebd5281d",
+   "name": "Quillon Vantress",
+   "rosterLinkId": "roster_h018c996590384ce790c6",
+   "studentId": "zz-probe-7731",
+   "teacherUid": "h84cdccd651b2164febf1",
+   "updatedAt": "ha3bb5ea3c9cc19c41c3e"
+  }
+ },
+ "classroomSectionGradeCheckpointState/zzp-assign-1": {
+  "collection": "classroomSectionGradeCheckpointState",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "pendingStudentFinalAt": {
+    "zz-probe-7731": "2026-12-13T05:59:00.000Z"
+   }
+  }
+ },
+ "disciplineIncidents/zzp-class-1_hceaf810b10f3ff5e60d3": {
+  "collection": "disciplineIncidents",
+  "data": {
+   "classId": "zzp-class-1",
+   "classLabel": "Algebra 1 - P3",
+   "classPeriod": "3",
+   "dateKey": "2026-12-11",
+   "detail": "",
+   "form": {
+    "state": "pending"
+   },
+   "occurredAt": "h2a8601d22b906440cae8",
+   "occurredAtMs": 1765400000000,
+   "recordedByEmail": "zzp.teacher@district.example.test",
+   "recordedByUid": "hcb54eccf6ca3a31b8480",
+   "source": "teacher",
+   "studentId": "zz-probe-7731",
+   "teacherOfRecord": "zzp.teacher@district.example.test",
+   "type": "tardy"
+  }
+ },
+ "disciplineSettings/zzp.teacher@district.example.test": {
+  "collection": "disciplineSettings",
+  "data": {
+   "principalEmail": "principal@school.example.test",
+   "principalName": "Pat Principal",
+   "principalReports": [
+    {
+     "sentAtMs": 1765400000000,
+     "studentIds": [
+      "zz-probe-7731"
+     ],
+     "students": [
+      {
+       "coveredThroughMs": 1765390000000,
+       "studentId": "zz-probe-7731"
+      }
+     ]
+    }
+   ],
+   "teacherName": "T. Teacher",
+   "updatedAt": "he6a210bace4bc0f18cc4"
+  }
+ },
+ "disciplineStatus/familyMessaging": {
+  "collection": "disciplineStatus",
+  "data": {
+   "mode": "test",
+   "testDistrictIds": [
+    "haf1a1a232b41c06a6357"
+   ],
+   "updatedAtMs": 1765400000000,
+   "updatedByEmail": "zzp.teacher@district.example.test"
+  }
+ },
+ "districts/tx-desoto/status/familyMessaging": {
+  "collection": "districts/status",
+  "data": {
+   "mode": "test",
+   "testDistrictIds": [
+    "zz-probe-7731"
+   ],
+   "updatedAtMs": 1765400000000,
+   "updatedByEmail": "zzp.teacher@district.example.test"
+  }
+ },
+ "examIntegrityEvents/integrity_h58e1a011b3e577ccfb2f": {
+  "collection": "examIntegrityEvents",
+  "data": {
+   "details": {},
+   "eventId": "h7c06d6d9348256d10f22",
+   "examSessionId": "h0360dfe0ec8cb94911c1",
+   "receivedAt": 1765400000000,
+   "studentId": "zz-probe-7731",
+   "type": "visibility_hidden"
+  }
+ },
+ "examSessions/ha1aa55e1016ded543d8b": {
+  "collection": "examSessions",
+  "data": {
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "courseTest": {
+    "assignmentId": "zzp-assign-1",
+    "cycleStage": "test",
+    "recordId": "h62a024550ac1e8faad23"
+   },
+   "createdAt": 1765400000000,
+   "createdBy": "he64d2cdcdb81b3def3c0",
+   "examSessionId": "ha1aa55e1016ded543d8b",
+   "examType": "courseTest",
+   "requiredQuestions": 20,
+   "responses": {},
+   "status": "not_started",
+   "studentId": "zz-probe-7731",
+   "summary": {
+    "completedQuestions": 0,
+    "correctQuestions": 0
+   },
+   "title": "Unit 3 Test",
+   "updatedAt": 1765400000000,
+   "usedQuestionIds": []
+  }
+ },
+ "examSessions/ha1aa55e1016ded543d8b/items/h7a28dec2e19c71e09a6b": {
+  "collection": "examSessions/items",
+  "data": {
+   "draftResponse": {
+    "value": "x=4"
+   },
+   "issuedAt": 1765400000000,
+   "item": {
+    "bankQuestionId": "ha2f5b061332802c8205c",
+    "encoded": "h1bbdf9b93d74af467cf7"
+   }
+  }
+ },
+ "examSubmissions/examsub_h1440f0e62a77c49ef912": {
+  "collection": "examSubmissions",
+  "data": {
+   "createdAt": 1765400000000,
+   "examSessionId": "haa31a8b43d8df8999bff",
+   "result": {
+    "correct": true
+   },
+   "studentId": "zz-probe-7731",
+   "submissionId": "h4ed528aae4cce05b14b9",
+   "submittedSlotId": "h5e4e0bc711e60688355d"
+  }
+ },
+ "familyMessages/hc9f6020eed9dc9abce8e_1": {
+  "collection": "familyMessages",
+  "data": {
+   "body": "Hello, Quillon Vantress was tardy today...",
+   "classId": "zzp-class-1",
+   "classLabel": "Algebra 1 - P3",
+   "classPeriod": "3",
+   "contactCategory": "ha75a2b2c8b7d0f0dd619",
+   "dateKey": "2026-12-11",
+   "history": [
+    {
+     "atMs": 1765400000000,
+     "by": "zzp.teacher@district.example.test",
+     "state": "queued"
+    }
+   ],
+   "incidentIds": [
+    "zzp-class-1_hb6099415ff20125fc7c3"
+   ],
+   "messageKey": "zzp-class-1|2026-12-11|zz-probe-7731",
+   "mode": "test",
+   "queuedAtMs": 1765400000000,
+   "queuedByEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sequence": 1,
+   "sisStudentId": "h6ce5d1b0901fb6e6608f",
+   "state": "queued",
+   "studentId": "zz-probe-7731",
+   "studentName": "Quillon Vantress",
+   "subject": "Note from Algebra 1",
+   "teacherOfRecord": "zzp.teacher@district.example.test"
+  }
+ },
+ "gradeTransferSnapshots/h157622fd7e470a819146": {
+  "collection": "gradeTransferSnapshots",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Probe Lesson",
+   "classId": "zzp-class-1",
+   "createdAt": "h877eed064c9a18f49906",
+   "exportKind": "initial",
+   "fileName": "teams.csv",
+   "rows": [
+    {
+     "grade": 88,
+     "gradeVersion": "h1838a1b20c486598bf8b",
+     "sisStudentId": "h74e3fc73052c3e9c05c7",
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "schemaVersion": 1,
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "teacherUid": "h5894c6d3f558cddba4ff",
+   "transferId": "h157622fd7e470a819146",
+   "withheld": [
+    {
+     "deadline": null,
+     "name": "Quillon Vantress",
+     "reason": "Not finalized",
+     "studentId": "zz-probe-7731"
+    }
+   ]
+  }
+ },
+ "grades/zz-probe-7731": {
+  "collection": "grades",
+  "data": {
+   "assignedTeacherEmail": "zzp.teacher@district.example.test",
+   "assignmentActivity": {},
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "classworkGradesByAssignment": {},
+   "createdAt": "h7d437eda61a207f50156",
+   "createdBy": "hfbff0c9b90d691853b98",
+   "displayName": "Quillon Vantress",
+   "dolGradesByAssignment": {},
+   "firstName": "Quillon",
+   "gradesByAssignment": {},
+   "lastName": "Vantress",
+   "linkedEmail": "quillon.vantress@student.example.test",
+   "profile": {},
+   "sisStudentId": "990077311",
+   "status": "active",
+   "supportUsageByAssignment": {}
+  }
+ },
+ "grades/zz-probe-7731/accommodationAdjustments/hbefb694c3ddf47eff01a": {
+  "collection": "grades/accommodationAdjustments",
+  "data": {
+   "action": "apply",
+   "actorEmail": "zzp.teacher@district.example.test",
+   "actorUid": "h0b1678efc3471c18efea",
+   "appliedGrade": 80,
+   "assignmentId": "zzp-assign-1",
+   "at": "hb641768ec52dc77767a5",
+   "createdAt": "h10bf6c933d4e6e9875e3",
+   "kind": "retroactive-grade-correction",
+   "originalCount": 10,
+   "policy": {
+    "percent": 50
+   },
+   "previousGrade": 60,
+   "proposedGrade": 80,
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "grades/zz-probe-7731/assignmentOverrideEvents/zzp-assign-1__r1": {
+  "collection": "grades/assignmentOverrideEvents",
+  "data": {
+   "actorEmail": "zzp.teacher@district.example.test",
+   "actorRole": "teacher",
+   "actorUid": "TEACHER_UID",
+   "after": {
+    "dolExtraAttempts": 0,
+    "excused": false,
+    "extension": null,
+    "lateDueAt": "2026-12-15T05:59:00.000Z",
+    "reopened": false
+   },
+   "assignmentId": "zzp-assign-1",
+   "at": "h4dadef7a29532befbeaa",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "before": {
+    "dolExtraAttempts": 0,
+    "excused": false,
+    "extension": null,
+    "lateDueAt": null,
+    "reopened": false
+   },
+   "classId": "zzp-class-1",
+   "kind": "extension",
+   "legacy": null,
+   "migrationRunId": null,
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "reason": null,
+   "revision": 1,
+   "schemaVersion": 1,
+   "source": "callable",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "grades/zz-probe-7731/attemptSignals/zzp-assign-1__2__hardFirstTry": {
+  "collection": "grades/attemptSignals",
+  "data": {
+   "activityRole": "practice",
+   "assignmentId": "zzp-assign-1",
+   "attemptNumber": 1,
+   "duringClass": true,
+   "kind": "hardFirstTry",
+   "questionIndex": 2,
+   "recordedAt": "h321f10be675ffe681b5a",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "supports": [
+    "extendedTime"
+   ]
+  }
+ },
+ "grades/zz-probe-7731/attendanceExtensionGrants/x58c2dad520fa": {
+  "collection": "grades/attendanceExtensionGrants",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "dateKey": "2026-12-17",
+   "grantedAt": "h970e66f7d5f589355ada",
+   "grantedAtMs": 1765400000000,
+   "grantedByEmail": "zzp.teacher@district.example.test",
+   "lateDueAt": "2026-12-18T05:59:00.000Z",
+   "meetingsGranted": 2,
+   "meetingsRequested": 2,
+   "previousCutoffMs": 1765000000000,
+   "resolved": true,
+   "schemaVersion": 1,
+   "shortenedAfterReview": false,
+   "source": "applyStudentAttendanceExtension",
+   "sourceAbsenceDates": [
+    "2026-12-08",
+    "2026-12-09"
+   ],
+   "studentId": "zz-probe-7731",
+   "undetermined": []
+  }
+ },
+ "grades/zz-probe-7731/ccmrProgress/ccmr-progress_h10b6258da574e6dddc42": {
+  "collection": "grades/ccmrProgress",
+  "data": {
+   "alignmentKey": "A.5A",
+   "directItemsAttempted": 3,
+   "directItemsCorrect": 2,
+   "framework": "TSIA2",
+   "lastChallengeTierSeen": 1,
+   "lastPracticedAt": "h3695491ed517d31d13f3",
+   "schemaVersion": 2,
+   "studentId": "zz-probe-7731",
+   "teksCode": "A.5A",
+   "tier1ItemsAttempted": 3,
+   "tier1ItemsCorrect": 2,
+   "updatedAt": "h3695491ed517d31d13f3"
+  }
+ },
+ "grades/zz-probe-7731/engagementMinutes/zzp-assign-1__20433": {
+  "collection": "grades/engagementMinutes",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "lastRecordedAt": "h915025ab658a2e30cdc7",
+   "minutes": [
+    29423520,
+    29423521
+   ],
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "utcDay": 20433
+  }
+ },
+ "grades/zz-probe-7731/evidenceEvents/ev_hb6a86070a8cb3bf27817": {
+  "collection": "grades/evidenceEvents",
+  "data": {
+   "alignmentKeys": [
+    "A.5A"
+   ],
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "eventKey": "ev_hb6a86070a8cb3bf27817",
+   "masteryEvidenceKeys": [
+    "A.5A"
+   ],
+   "occurredAt": "h3aaafa16260601c5f8a1",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "performance": {
+    "attemptNumber": 1,
+    "isCorrect": true,
+    "isMathematicallyIndependent": true,
+    "score": 1,
+    "status": "finalized"
+   },
+   "questionSnapshot": {
+    "questionId": "Q1",
+    "questionInstanceId": "qi_1"
+   },
+   "schemaVersion": 1,
+   "source": {
+    "activityRole": "practice",
+    "activitySessionId": "SESSION_ID",
+    "kind": "myMathPath"
+   },
+   "studentId": "zz-probe-7731",
+   "supportUsage": {
+    "isMathematicallyIndependent": true
+   }
+  }
+ },
+ "grades/zz-probe-7731/gradeOverrideAudits/x0a3479d754f6": {
+  "collection": "grades/gradeOverrideAudits",
+  "data": {
+   "actor": {
+    "email": "zzp.teacher@district.example.test",
+    "name": "Teacher Name",
+    "uid": "TEACHER_UID"
+   },
+   "assignmentId": "zzp-assign-1",
+   "at": "2026-12-10T15:00:00.000Z",
+   "automaticScore": 0,
+   "automaticStatus": "incorrect",
+   "fieldId": null,
+   "newScore": 1,
+   "note": "Correct answer, alternate form",
+   "overrideActiveAfter": true,
+   "previousScore": 0,
+   "questionId": "Q2",
+   "questionIndex": 2,
+   "reason": "teacher-review",
+   "type": "override"
+  }
+ },
+ "grades/zz-probe-7731/latePassSolutionUnlocks/zzp-assign-1": {
+  "collection": "grades/latePassSolutionUnlocks",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "count": 1,
+   "lastAt": "2026-12-10T15:00:00.000Z",
+   "lastByEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "unlocks": [
+    {
+     "at": "2026-12-10T15:00:00.000Z",
+     "byEmail": "zzp.teacher@district.example.test",
+     "byRootAdmin": false,
+     "solutionsFirstOpenedAtMs": 1765300000000
+    }
+   ],
+   "updatedAt": "h128f00a1d8b7993af96a"
+  }
+ },
+ "grades/zz-probe-7731/misconceptionEvidence/mev_hd7feb47ffe3abfa252c1": {
+  "collection": "grades/misconceptionEvidence",
+  "data": {
+   "eventKey": "mev_hd7feb47ffe3abfa252c1",
+   "occurredAt": 1765400000000,
+   "performance": {
+    "misconceptionCodes": [
+     "SIGN_ERROR"
+    ],
+    "misconceptionEvidence": {
+     "classifier": "c",
+     "classifierVersion": 1,
+     "findings": [
+      {
+       "code": "SIGN_ERROR",
+       "codeVersion": 1,
+       "parts": [
+        0
+       ]
+      }
+     ],
+     "registryVersion": 1,
+     "source": "server"
+    }
+   },
+   "questionSnapshot": {
+    "familyId": "FAM_1",
+    "familyVersion": 1,
+    "instanceFingerprint": "fp1",
+    "questionId": "Q1"
+   },
+   "schemaVersion": 1,
+   "source": {
+    "assignmentId": "zzp-assign-1",
+    "itemId": "ITEM_1",
+    "kind": "sectionRecovery",
+    "opportunity": 1,
+    "section": "practice",
+    "storageIndex": 0
+   },
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "grades/zz-probe-7731/responseDetail/zzp-assign-1": {
+  "collection": "grades/responseDetail",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "questions": {
+    "0": {
+     "attempts": [
+      {
+       "isCorrect": true,
+       "response": "x=4"
+      }
+     ],
+     "response": "x=4"
+    }
+   },
+   "studentId": "zz-probe-7731",
+   "updatedAt": "he68705bd2a25048e5853"
+  }
+ },
+ "grades/zz-probe-7731/responseInspectionEvidence/zzp-assign-1__q2": {
+  "collection": "grades/responseInspectionEvidence",
+  "data": {
+   "academicOccurredAt": "h77d82bfed8d6596b5256",
+   "assignmentId": "zzp-assign-1",
+   "evidence": {
+    "normalized": "x=4",
+    "schemaVersion": 1
+   },
+   "questionId": "Q2",
+   "questionIndex": 2,
+   "schemaVersion": 1,
+   "source": "deadline-auto-submit",
+   "submissionId": "SUB_1",
+   "totalAttempts": 1,
+   "variantIndex": 0,
+   "writtenAt": "h1bd9a3d47b85574d1fd6"
+  }
+ },
+ "grades/zz-probe-7731/reviewMyWorkOpens/zzp-assign-1": {
+  "collection": "grades/reviewMyWorkOpens",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "firstOpenedAtMs": 1765300000000
+  }
+ },
+ "grades/zz-probe-7731/scratchpads/zzp-assign-1__question_2": {
+  "collection": "grades/scratchpads",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "dataUrl": "data:image/webp;base64,...",
+   "metadata": {
+    "byteLength": 12000,
+    "height": 600,
+    "mimeType": "image/webp",
+    "width": 800
+   },
+   "pageCount": 1,
+   "pageIndex": 0,
+   "questionIndex": 2,
+   "updatedAt": "2026-12-10T15:00:00.000Z",
+   "variantIndex": 0
+  }
+ },
+ "grades/zz-probe-7731/sisGradebookSnapshots/x5bcf157f446d": {
+  "collection": "grades/sisGradebookSnapshots",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "categories": [
+    {
+     "name": "Quizzes",
+     "weight": 40
+    }
+   ],
+   "categoryAverages": [
+    {
+     "average": 90,
+     "name": "Quizzes"
+    }
+   ],
+   "classId": "zzp-class-1",
+   "confirmedMatches": {},
+   "fileName": "gradebook.pdf",
+   "importedAt": "h6cd5f0e53f24a3e710f1",
+   "importedByEmail": "zzp.teacher@district.example.test",
+   "items": [
+    {
+     "name": "Quiz 1",
+     "score": 90
+    }
+   ],
+   "layout": "hbc600092306f747ec0ff",
+   "matchedBy": "h730f62629bea790a0fed",
+   "officialAverage": 90,
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "grades/zz-probe-7731/supportEvidence/x4fca328d77bd": {
+  "collection": "grades/supportEvidence",
+  "data": {
+   "activityRole": "practice",
+   "actorEmail": "zzp.teacher@district.example.test",
+   "actorType": "teacher",
+   "assignmentId": "zzp-assign-1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "details": null,
+   "durationSeconds": null,
+   "eventType": "provided",
+   "note": "Read aloud the problem",
+   "occurredAt": "hcc6ca1087b3b17f320d8",
+   "profileRevisionId": "REV_1",
+   "providerRole": null,
+   "questionIndex": null,
+   "schemaVersion": 1,
+   "source": "teacherClick",
+   "studentId": "zz-probe-7731",
+   "supportId": "extendedTime",
+   "voidsEventId": null
+  }
+ },
+ "grades/zz-probe-7731/supportProfileRevisions/x9e82c5da797f": {
+  "collection": "grades/supportProfileRevisions",
+  "data": {
+   "accommodations": [
+    "extendedTime"
+   ],
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "createdAt": "h7077c1aca289fce46cb6",
+   "createdByEmail": "zzp.teacher@district.example.test",
+   "effectiveEnd": null,
+   "effectiveStart": "2026-12-01",
+   "inclusionStatus": true,
+   "legacySnapshot": false,
+   "modifications": [],
+   "revision": 1,
+   "schemaVersion": 1,
+   "serviceExpectations": [],
+   "sourceLabel": "IEP",
+   "sourceNote": "ARD 2026-11",
+   "status": "active",
+   "studentId": "zz-probe-7731",
+   "supersedesRevisionId": null,
+   "translationLanguage": null
+  }
+ },
+ "grades/zz-probe-7731/supportServiceLog/xfe1d75a5585d": {
+  "collection": "grades/supportServiceLog",
+  "data": {
+   "assignmentId": null,
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "classification": "service",
+   "createdAt": "hca54b0ca7985494394f0",
+   "createdByEmail": "zzp.teacher@district.example.test",
+   "dateKey": "2026-12-10",
+   "endMinute": 570,
+   "minutes": 30,
+   "note": "Small group",
+   "providerLabel": "Co-teacher",
+   "providerRole": "inclusionTeacher",
+   "schemaVersion": 1,
+   "serviceType": "inclusion",
+   "startMinute": 540,
+   "studentId": "zz-probe-7731",
+   "topic": "Linear equations",
+   "voidsEntryId": null
+  }
+ },
+ "growthRewardState/zz-probe-7731": {
+  "collection": "growthRewardState",
+  "data": {
+   "lastSyncAtMs": 1765400000000,
+   "masteryBaseline": {
+    "atMs": 1765000000000,
+    "skills": [
+     "A.5A"
+    ]
+   },
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765000000000
+  }
+ },
+ "helpAcknowledgements/zz-probe-7731": {
+  "collection": "helpAcknowledgements",
+  "data": {
+   "acknowledgedAt": "h2449c8bb18a4c9424d8a",
+   "assignmentId": "zzp-assign-1",
+   "helpRequestedAt": 1765400000000,
+   "status": "seen",
+   "studentId": "zz-probe-7731",
+   "teacherEmail": "zzp.teacher@district.example.test"
+  }
+ },
+ "latePassUses/lpu_h543afb8433f1d6e4a17a": {
+  "collection": "latePassUses",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Unit 3 Practice",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "creditBefore": {},
+   "cutoffBefore": null,
+   "grantId": "GRANT_ID",
+   "markingPeriodId": null,
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "previousUses": [],
+   "reopens": [
+    "practice"
+   ],
+   "reversal": null,
+   "schemaVersion": 1,
+   "status": "redeemed",
+   "studentId": "zz-probe-7731",
+   "updatedAt": "hd0480adf09fc1f1cbcfc",
+   "useId": "lpu_h543afb8433f1d6e4a17a",
+   "usedAt": "2026-12-10T15:00:00.000Z",
+   "windowEndsAt": "2026-12-12T05:59:00.000Z"
+  }
+ },
+ "liveChallengeAchievementJobs/zzp-room-1": {
+  "collection": "liveChallengeAchievementJobs",
+  "data": {
+   "awards": [
+    {
+     "achievementCode": "podium1",
+     "amount": 10,
+     "attempts": 0,
+     "badgeCode": null,
+     "classId": "zzp-class-1",
+     "expiresInDays": null,
+     "id": "lca_h1af3b87ff12fe39c8edf",
+     "identity": "zzp-room-1|zz-probe-7731|podium1",
+     "outcome": null,
+     "processed": false,
+     "reasonLabel": "1st place",
+     "rewardCode": "classPoints",
+     "rewardKind": "classPoints",
+     "rewardLabel": null,
+     "roomId": "zzp-room-1",
+     "ruleId": "podium1",
+     "ruleVersion": 1,
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "awardsCount": 1,
+   "classId": "zzp-class-1",
+   "createdAt": "h094e338222f17ecd51fc",
+   "roomId": "zzp-room-1",
+   "scheduledRoundCount": 5,
+   "status": "pending",
+   "studentIds": [
+    "zz-probe-7731"
+   ],
+   "updatedAt": "h094e338222f17ecd51fc"
+  }
+ },
+ "liveChallengeInvites/zz-probe-7731": {
+  "collection": "liveChallengeInvites",
+  "data": {
+   "alias": "Quillon Vantress",
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "className": "Algebra 1",
+   "classPeriod": "2",
+   "courseId": "algebra1",
+   "playerKey": "pk-zzprobe7731",
+   "roomId": "zzp-room-1",
+   "slot": 3,
+   "status": "invited",
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "timeMultiplier": 1,
+   "title": "Friday Challenge",
+   "updatedAt": "hf211911a7f2f4fe60e3d"
+  }
+ },
+ "liveChallengeMatchResults/zzp-room-1": {
+  "collection": "liveChallengeMatchResults",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "className": "Algebra 1",
+   "effectsPending": true,
+   "eligibleCount": 1,
+   "finalizedAt": "he42a40c6da0f7383dbc2",
+   "modeId": "standard",
+   "playedCount": 1,
+   "roomId": "zzp-room-1",
+   "schemaVersion": 1,
+   "standings": [
+    {
+     "alias": "Quillon Vantress",
+     "correctCount": 4,
+     "joined": true,
+     "playerKey": "pk-zzprobe7731",
+     "rank": 1,
+     "roundsAnswered": 5,
+     "score": 850,
+     "slot": 3,
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "status": "finished",
+   "studentIds": [
+    "zz-probe-7731"
+   ],
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "title": "Friday Challenge"
+  }
+ },
+ "liveChallengePrivate/zzp-room-1/players/zz-probe-7731": {
+  "collection": "liveChallengePrivate/players",
+  "data": {
+   "alias": "Quillon Vantress",
+   "answeredRound": 4,
+   "answeredRounds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "codeAlias": "Swift Falcon",
+   "correctCount": 4,
+   "joined": true,
+   "joinedAtRound": 0,
+   "missedRounds": [],
+   "playerKey": "pk-zzprobe7731",
+   "roundsAnswered": 5,
+   "score": 850,
+   "slot": 3,
+   "streak": 2,
+   "submissionReceipts": {
+    "4": {
+     "answer": "x=4",
+     "pointsAwarded": 200
+    }
+   },
+   "timeMultiplier": 1.5,
+   "updatedAt": "hcbdeeac6ff93cc45497d"
+  }
+ },
+ "liveChallengePrivate/zzp-room-1/rounds/0": {
+  "collection": "liveChallengePrivate/rounds",
+  "data": {
+   "closedAt": "h45fe3e1c5b54d229b9e9",
+   "completedCount": 1,
+   "fieldSize": 1,
+   "isSecondChance": false,
+   "modeId": "standard",
+   "participantCount": 1,
+   "roomId": "zzp-room-1",
+   "roundIndex": 0,
+   "roundVersion": 1,
+   "schemaVersion": 1,
+   "scoringStrategyId": "grandPrix",
+   "standings": [
+    {
+     "alias": "Quillon Vantress",
+     "finished": true,
+     "matchPointsAwarded": 10,
+     "metrics": {
+      "performance": 1
+     },
+     "participated": true,
+     "playerKey": "pk-zzprobe7731",
+     "position": 1,
+     "rank": 1,
+     "roundPoints": 200,
+     "studentId": "zz-probe-7731",
+     "tied": false
+    }
+   ]
+  }
+ },
+ "liveChallengeReports/zzp-room-1": {
+  "collection": "liveChallengeReports",
+  "data": {
+   "classId": "zzp-class-1",
+   "className": "Algebra 1",
+   "eligibleCount": 1,
+   "finishedAt": "h94618a54dece5256f32c",
+   "neverJoined": [],
+   "playedCount": 1,
+   "players": [
+    {
+     "accuracyPercent": 80,
+     "alias": "Quillon Vantress",
+     "answered": 5,
+     "bestStreak": 3,
+     "comebacks": 0,
+     "correct": 4,
+     "joined": true,
+     "participationPercent": 100,
+     "recoveries": 0,
+     "score": 850,
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "roomId": "zzp-room-1",
+   "status": "finished",
+   "studentIds": [
+    "zz-probe-7731"
+   ],
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "title": "Friday Challenge"
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/diagnostics/pk-zzprobe7731": {
+  "collection": "liveChallengeRooms/diagnostics",
+  "data": {
+   "connectionUpdatedAt": "h67d4bfc9de395e4ded37",
+   "quality": "good",
+   "sessions": {
+    "SESSION_1": {
+     "heardAtMs": 1765400000000
+    }
+   }
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/hostRounds/0": {
+  "collection": "liveChallengeRooms/hostRounds",
+  "data": {
+   "closedAt": "h1dfe8c8a41695a082501",
+   "participantCount": 1,
+   "roundIndex": 0,
+   "schemaVersion": 1,
+   "standings": [
+    {
+     "alias": "Quillon Vantress",
+     "finished": true,
+     "matchPointsAwarded": 10,
+     "participated": true,
+     "playerKey": "pk-zzprobe7731",
+     "position": 1,
+     "rank": 1,
+     "roundPoints": 200,
+     "tied": false
+    }
+   ]
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/playerSummaries/zz-probe-7731": {
+  "collection": "liveChallengeRooms/playerSummaries",
+  "data": {
+   "alias": "Quillon Vantress",
+   "final": {
+    "rank": 1,
+    "score": 850
+   },
+   "playerKey": "pk-zzprobe7731",
+   "roomId": "zzp-room-1",
+   "rounds": {
+    "0": {
+     "rank": 1,
+     "roundPoints": 200
+    }
+   },
+   "schemaVersion": 1,
+   "status": "finished",
+   "updatedAt": "h7eeaefcf9f705615b825"
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/players/pk-zzprobe7731": {
+  "collection": "liveChallengeRooms/players",
+  "data": {
+   "alias": "Quillon Vantress",
+   "answeredRound": 4,
+   "correctCount": 4,
+   "joined": true,
+   "playerKey": "pk-zzprobe7731",
+   "rawScore": 800,
+   "roundsAnswered": 5,
+   "score": 850,
+   "slot": 3,
+   "streak": 2,
+   "updatedAt": "h291a8e5aa2af1db01722"
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/rounds/0": {
+  "collection": "liveChallengeRooms/rounds",
+  "data": {
+   "closedAt": "hf878171f78be5d6c3017",
+   "participantCount": 1,
+   "roundIndex": 0,
+   "schemaVersion": 1,
+   "standings": [
+    {
+     "alias": "Quillon Vantress",
+     "matchPointsAwarded": 10,
+     "participated": true,
+     "playerKey": "pk-zzprobe7731",
+     "position": 1,
+     "rank": 1,
+     "roundPoints": 200,
+     "tied": false
+    }
+   ],
+   "tableLastRank": 1,
+   "visibility": "class"
+  }
+ },
+ "liveChallengeRooms/zzp-room-1/standings/current": {
+  "collection": "liveChallengeRooms/standings",
+  "data": {
+   "count": 1,
+   "digest": "h70c639f799a6a9951d52",
+   "kind": "round",
+   "publishedAtMs": 1765400000000,
+   "roomId": "zzp-room-1",
+   "source": "roundClose",
+   "top": [
+    {
+     "alias": "Quillon Vantress",
+     "playerKey": "pk-zzprobe7731",
+     "rank": 1,
+     "score": 850,
+     "tied": false
+    }
+   ]
+  }
+ },
+ "liveSpotlightFrames/x82dbf82f71ed": {
+  "collection": "liveSpotlightFrames",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Unit 3 Practice",
+   "expiresAt": "h1806601c54e4f9344e82",
+   "question": {
+    "prompt": "Solve 2x=8",
+    "type": "question"
+   },
+   "questionIndex": 2,
+   "requestId": "x82dbf82f71ed",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "studentLabel": "Quillon V.",
+   "updatedAt": "hf6908f84db1e30e9ffad",
+   "updatedAtMs": 1765400000000,
+   "work": {
+    "isComplete": true,
+    "parts": [],
+    "response": "x=4",
+    "toolState": null
+   }
+  }
+ },
+ "liveSpotlightRequests/x18f11ee9e006": {
+  "collection": "liveSpotlightRequests",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "expiresAt": "h61231370003350976b11",
+   "questionIndex": 2,
+   "requestId": "x18f11ee9e006",
+   "requestedAt": "he040c6e6a35d9f571508",
+   "schemaVersion": 1,
+   "status": "requested",
+   "studentId": "zz-probe-7731",
+   "studentLabel": "Quillon V.",
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "teacherLabel": "Your teacher",
+   "teacherUid": "TEACHER_UID"
+  }
+ },
+ "masteryEvidenceApplications/mastery_h941c1fed22cf6e21b1d2": {
+  "collection": "masteryEvidenceApplications",
+  "data": {
+   "appliedAt": 1765400000000,
+   "eventKey": "ev_h941c1fed22cf6e21b1d2",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "modelingLabSubmissions/labledger_hd5a0252ee1951586f551": {
+  "collection": "modelingLabSubmissions",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "attemptCount": 1,
+   "kind": "modelingLabAttemptLedger",
+   "labId": "LAB_ID",
+   "requests": {
+    "REQ_TOKEN": "SUB_1"
+   },
+   "studentId": "zz-probe-7731",
+   "updatedAt": "h0e24ea6d83bed1eb44ca"
+  }
+ },
+ "outsideIds/o1-h0030bdc5aece10b313ec": {
+  "collection": "outsideIds",
+  "data": {
+   "district": "tx-desoto",
+   "kind": "student",
+   "linkedAt": "hdb8d045533bafe8e8af4",
+   "linkedBy": "zzp.teacher@district.example.test",
+   "outsideId": "123456",
+   "record": {
+    "id": "zz-probe-7731",
+    "kind": "student"
+   },
+   "status": "active",
+   "system": "sis"
+  }
+ },
+ "parentContactLogs/xb7e957df221c": {
+  "collection": "parentContactLogs",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "category": "academic",
+   "classId": "zzp-class-1",
+   "classPeriod": "2",
+   "createdAt": "2026-12-10T15:00:00.000Z",
+   "createdAtServer": "h74679b9ef6f23467e89c",
+   "createdByEmail": "zzp.teacher@district.example.test",
+   "followUpDate": null,
+   "method": "phone",
+   "notes": "Called about missing work",
+   "occurredAt": "2026-12-10T15:00:00.000Z",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "outcome": "Parent will follow up",
+   "parentContactId": null,
+   "recordType": "contact",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "studentName": "Quillon Vantress"
+  }
+ },
+ "pathHistory/zz-probe-7731": {
+  "collection": "pathHistory",
+  "data": {
+   "events": [
+    {
+     "context": {
+      "remediationTarget": null,
+      "title": "Solve linear equations"
+     },
+     "decisionType": "recommended",
+     "event": "chosen",
+     "reasons": [
+      "ready"
+     ],
+     "selectedSkillId": "A.5A",
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "pathSessions/x1091854301f7": {
+  "collection": "pathSessions",
+  "data": {
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "courseId": "algebra1",
+   "createdAt": 1765400000000,
+   "currentSkillCode": "A.5A",
+   "route": [
+    {
+     "action": "start",
+     "at": "start",
+     "skillCode": "A.5A"
+    }
+   ],
+   "sessionId": "x1091854301f7",
+   "sessionKind": "practice",
+   "status": "active",
+   "studentId": "zz-probe-7731",
+   "summary": {
+    "completedQuestions": 0,
+    "correctQuestions": 0,
+    "independentSuccesses": 0
+   },
+   "target": {
+    "alignmentKey": "A.5A"
+   },
+   "updatedAt": 1765400000000,
+   "weekKey": "2026-12-07"
+  }
+ },
+ "pathSubmissions/x5be10533dc13": {
+  "collection": "pathSubmissions",
+  "data": {
+   "createdAt": 1765400100000,
+   "recapJson": "{...question, student answer, correct answer...}",
+   "result": {
+    "correct": true
+   },
+   "sessionId": "x73a67ae95f71",
+   "studentId": "zz-probe-7731",
+   "submissionId": "client-sub-1"
+  }
+ },
+ "presence/zz-probe-7731": {
+  "collection": "presence",
+  "data": {
+   "answeredCount": 2,
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Lesson 1",
+   "attemptSignalCount": 2,
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "correctCount": 1,
+   "currentTeksCode": "A.5A",
+   "focusLossCount": 0,
+   "name": "Quillon Vantress",
+   "pageVisible": true,
+   "questionCount": 10,
+   "questionIndex": 0,
+   "sessionActiveSeconds": 120,
+   "startedAt": 1765400000000,
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765400120000
+  }
+ },
+ "rewardGrants/tgr_HASH40": {
+  "collection": "rewardGrants",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "awardedAt": "2026-12-10T15:00:00.000Z",
+   "category": "pass",
+   "classId": "zzp-class-1",
+   "expiresAt": null,
+   "grantId": "tgr_HASH40",
+   "history": [
+    {
+     "actorEmail": "zzp.teacher@district.example.test",
+     "actorType": "teacher",
+     "at": "2026-12-10T15:00:00.000Z",
+     "reason": "awarded",
+     "status": "available"
+    }
+   ],
+   "label": "Practice Pass",
+   "note": "Helped a classmate",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "requestId": "req-1",
+   "rewardCode": "practicePass",
+   "schemaVersion": 1,
+   "source": {
+    "id": "zzp.teacher@district.example.test",
+    "identity": null,
+    "ruleId": null,
+    "type": "teacher"
+   },
+   "status": "available",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "studentAccountMerges/xa0991f38a13b": {
+  "collection": "studentAccountMerges",
+  "data": {
+   "afterCommit": null,
+   "assignments": [
+    {
+     "assignmentId": "zzp-assign-1",
+     "copied": true,
+     "title": "Lesson 1",
+     "winner": "retire"
+    }
+   ],
+   "createdBy": "ADMIN_EMAIL",
+   "createdByUid": "ADMIN_UID",
+   "districtId": "zz-probe-7731",
+   "format": 1,
+   "keepStudentId": "zz-probe-7731",
+   "nameCarried": {
+    "displayName": "Quillon Vantress",
+    "fieldsWritten": [
+     "firstName",
+     "lastName",
+     "displayName"
+    ],
+    "firstName": "Quillon",
+    "fromStudentId": "zz-probe-7731_OLD",
+    "lastName": "Vantress",
+    "source": "retire"
+   },
+   "partCount": 1,
+   "previousKeepSisStudentId": "zz-probe-7731",
+   "retireStudentId": "zz-probe-7731_OLD",
+   "status": "combined"
+  }
+ },
+ "studentAccountMerges/xa0991f38a13b/parts/0": {
+  "collection": "studentAccountMerges/parts",
+  "data": {
+   "index": 0,
+   "text": "{\"format\":1,\"keepId\":\"zz-probe-7731\",\"retireId\":\"zz-probe-7731_OLD\",\"districtId\":\"zz-probe-7731\",\"keepRootBefore\":[...],\"keepDocsBefore\":[...],\"keepFieldsBefore\":{\"sisStudentId\":\"zz-probe-7731\",\"firstName\":null},\"retireFieldsBefore\":{\"classId\":\"zzp-class-1\",\"assignedTeacherEmail\":\"zzp.teacher@district.example.test\"}}"
+  }
+ },
+ "studentAliases/ZZ-PROBE-7731": {
+  "collection": "studentAliases",
+  "data": {
+   "createdAt": "h43759b51f8655bf2261f",
+   "key": "ZZ-PROBE-7731",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "studentAssignmentOverrides/10:zz-probe-7731:zzp-assign-1": {
+  "collection": "studentAssignmentOverrides",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "dolAttemptGrant": null,
+   "dolExtraAttempts": 1,
+   "excused": false,
+   "extension": null,
+   "lateDueAt": null,
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "reopened": false,
+   "revision": 1,
+   "schemaVersion": 1,
+   "source": "server",
+   "studentId": "zz-probe-7731",
+   "updatedAt": "h710c92aa478566428f50",
+   "updatedBy": "teacher"
+  }
+ },
+ "studentCcmrPlans/zz-probe-7731": {
+  "collection": "studentCcmrPlans",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "createdAt": 1765400000000,
+   "goals": [
+    {
+     "framework": "tsia2"
+    }
+   ],
+   "lastChangeSource": "student",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "testDate": null,
+   "testFramework": null,
+   "updatedAt": 1765400000000
+  }
+ },
+ "studentCredentials/ZZ-PROBE-7731": {
+  "collection": "studentCredentials",
+  "data": {
+   "createdAt": "h74c1bf6a60828fd35cd0",
+   "hash": "h5e80002795e2f480ac56",
+   "resetRequired": false,
+   "salt": "h324751bdebf2a278b568",
+   "studentIdKey": "ZZ-PROBE-7731",
+   "updatedAt": "h74c1bf6a60828fd35cd0"
+  }
+ },
+ "studentDevicePersistenceReports/zz-probe-7731__DEVICE_ID": {
+  "collection": "studentDevicePersistenceReports",
+  "data": {
+   "classId": "zzp-class-1",
+   "deviceId": "xc5dcc017ae7b",
+   "firstReportedAt": "hd4faadba2287ab950c40",
+   "needsReview": 0,
+   "queued": 0,
+   "queuedByAssignment": {},
+   "queuedGradeBearing": 0,
+   "queuedGradeBearingByAssignment": {},
+   "reportGeneration": 3,
+   "reportedAt": "hd4faadba2287ab950c40",
+   "studentId": "zz-probe-7731",
+   "summarySchemaVersion": 1
+  }
+ },
+ "studentDirectory/quillon.vantress@student.example.test": {
+  "collection": "studentDirectory",
+  "data": {
+   "email": "quillon.vantress@student.example.test",
+   "linkedAt": "hfaf46297dd51c1fc21a0",
+   "studentId": "zz-probe-7731",
+   "uid": "g-zzprobe7731"
+  }
+ },
+ "studentMasteryHistory/zz-probe-7731": {
+  "collection": "studentMasteryHistory",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765400000000,
+   "weeks": {
+    "2026-12-07": {
+     "skills": {
+      "A.5A": {
+       "level": "developing"
+      }
+     },
+     "updatedAt": 1765400000000
+    }
+   }
+  }
+ },
+ "studentMasteryProfiles/zz-probe-7731": {
+  "collection": "studentMasteryProfiles",
+  "data": {
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "profiles": {
+    "A.5A": {
+     "questions": [],
+     "score": 0.8
+    }
+   },
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765400000000
+  }
+ },
+ "studentPathInterventionAudit/xe0f22cdac1e6": {
+  "collection": "studentPathInterventionAudit",
+  "data": {
+   "action": "recommend",
+   "classId": "zzp-class-1",
+   "createdAt": "hde25006485c65139ab3d",
+   "expiresAt": 1765572800000,
+   "skillId": "SKILL_ID",
+   "studentId": "zz-probe-7731",
+   "teacherEmail": "zzp.teacher@district.example.test",
+   "teacherUid": "TEACHER_UID",
+   "teksCode": "A.5A"
+  }
+ },
+ "studentPathInterventions/zz-probe-7731": {
+  "collection": "studentPathInterventions",
+  "data": {
+   "action": "recommend",
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "createdAt": 1765400000000,
+   "expiresAt": 1765572800000,
+   "skillId": "SKILL_ID",
+   "source": "teacher-live",
+   "studentId": "zz-probe-7731",
+   "teksCode": "A.5A",
+   "updatedAt": 1765400000000
+  }
+ },
+ "studentPersistenceResolutions/zz-probe-7731__zzp-assign-1": {
+  "collection": "studentPersistenceResolutions",
+  "data": {
+   "acknowledgedCanonicalAttempted": 2,
+   "acknowledgedWorked": 3,
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "reason": "Chromebook wiped",
+   "resolvedAt": "h8c30995733c6dd41110c",
+   "resolvedByEmail": "zzp.teacher@district.example.test",
+   "resolvedByUid": "TEACHER_UID",
+   "revokedAt": null,
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "studentResponseCheckpoints/zz-probe-7731__zzp-assign-1__0__Q1__0__zzp-assign-1%7Czz-probe-7731%7C0%7Cvariant%3A0": {
+  "collection": "studentResponseCheckpoints",
+  "data": {
+   "activityRole": "classwork",
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "documentId": "zz-probe-7731__zzp-assign-1__0__Q1__0__...",
+   "finalizationContext": {
+    "capturedAt": 1765400000000,
+    "classId": "zzp-class-1",
+    "classPeriod": "3"
+   },
+   "generationKey": "zzp-assign-1|zz-probe-7731|0|variant:0",
+   "isComplete": true,
+   "questionId": "Q1",
+   "questionIndex": 0,
+   "response": {
+    "value": "x=4"
+   },
+   "revision": 1,
+   "schemaVersion": 1,
+   "serverAcknowledgedAt": "hcab395e4ee8789740291",
+   "status": "active",
+   "studentId": "zz-probe-7731",
+   "variantIndex": 0
+  }
+ },
+ "studentRetentionSchedules/zz-probe-7731": {
+  "collection": "studentRetentionSchedules",
+  "data": {
+   "schedules": {
+    "A.5A": {
+     "dueAt": 1766000000000,
+     "status": "scheduled"
+    }
+   },
+   "updatedAt": 1765400000000
+  }
+ },
+ "studentSessionSummaries/SHA40": {
+  "collection": "studentSessionSummaries",
+  "data": {
+   "accuracy": 80,
+   "activeSeconds": 800,
+   "activityRole": "classwork",
+   "answered": 5,
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Lesson 1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "correct": 4,
+   "endedAt": 1765400900000,
+   "focusLossCount": 1,
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sessionKey": "zz-probe-7731|zzp-assign-1|1765400000000",
+   "startedAt": 1765400000000,
+   "studentId": "zz-probe-7731",
+   "studentName": "Quillon Vantress"
+  }
+ },
+ "studentSubmissionReceipts/zz-probe-7731__ACTION_ID": {
+  "collection": "studentSubmissionReceipts",
+  "data": {
+   "academicOccurredAt": "h7146fa30efd2df12088f",
+   "actionId": "xaab1e7e654f7",
+   "assignmentId": "zzp-assign-1",
+   "capturedAt": "h7146fa30efd2df12088f",
+   "disposition": "accepted",
+   "gradedBy": "server",
+   "issuedAt": "had241fd5e16dcdac3232",
+   "questionIndex": 0,
+   "reason": null,
+   "studentId": "zz-probe-7731",
+   "totalAttempts": 1
+  }
+ },
+ "studentSupportEvents/xdacd06929dd3": {
+  "collection": "studentSupportEvents",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "assignmentTitle": "Lesson 1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "classId": "zzp-class-1",
+   "classPeriod": "3",
+   "createdAt": "2026-12-10T15:00:00.000Z",
+   "createdAtServer": "h82a695510cd2ed72398e",
+   "createdByEmail": "zzp.teacher@district.example.test",
+   "dateKey": "2026-12-10",
+   "evidence": {},
+   "kind": "teacherNote",
+   "note": "Talked with Zed after class",
+   "originClassId": "zzp-class-1",
+   "originTeacherEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sessionKey": null,
+   "signalKey": "teacherNote:zz-probe-7731:...",
+   "source": "teacher",
+   "stage": "teacherConfirmed",
+   "studentId": "zz-probe-7731",
+   "studentName": "Quillon Vantress",
+   "summary": "Needed help with slope"
+  }
+ },
+ "studentWorkspaceDrafts/zz-probe-7731__zzp-assign-1": {
+  "collection": "studentWorkspaceDrafts",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "classId": "zzp-class-1",
+   "documentId": "zz-probe-7731__zzp-assign-1",
+   "entries": [
+    {
+     "key": "q0:answer",
+     "value": "x=4"
+    }
+   ],
+   "practice": null,
+   "practiceUpdatedAt": 0,
+   "resume": {
+    "questionIndex": 0
+   },
+   "schemaVersion": 1,
+   "secure": false,
+   "studentId": "zz-probe-7731",
+   "updatedAt": "ha170b099cfd46d5f110c"
+  }
+ },
+ "teamsNoticeJobs/JOBHASH32": {
+  "collection": "teamsNoticeJobs",
+  "data": {
+   "attachGrade": true,
+   "batchId": "BATCH_UUID",
+   "body": "Dear family...",
+   "classId": "zzp-class-1",
+   "classLabel": "Algebra 1 P3",
+   "classPeriod": "3",
+   "history": [
+    {
+     "atMs": 1765400000000,
+     "by": "zzp.teacher@district.example.test",
+     "state": "queued"
+    }
+   ],
+   "kind": "failure",
+   "mode": "live",
+   "queuedAtMs": 1765400000000,
+   "queuedByEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sectionRef": "SECTION_REF",
+   "state": "queued",
+   "students": [
+    {
+     "average": 62,
+     "name": "Quillon Vantress",
+     "readAt": "2026-12-10T15:00:00.000Z",
+     "sis": "zz-probe-7731",
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "subject": "Grade notice",
+   "teacherOfRecord": "zzp.teacher@district.example.test"
+  }
+ },
+ "teamsNoticeJobs/JOBSENT32": {
+  "collection": "teamsNoticeJobs",
+  "data": {
+   "attachGrade": true,
+   "batchId": "BATCH_UUID",
+   "body": "Dear family...",
+   "classId": "zzp-class-1",
+   "classLabel": "Algebra 1 P3",
+   "classPeriod": "3",
+   "history": [
+    {
+     "atMs": 1765400000000,
+     "by": "zzp.teacher@district.example.test",
+     "state": "queued"
+    },
+    {
+     "atMs": 1765400100000,
+     "by": "runner-1",
+     "state": "sent"
+    }
+   ],
+   "kind": "failure",
+   "mode": "live",
+   "queuedAtMs": 1765400000000,
+   "queuedByEmail": "zzp.teacher@district.example.test",
+   "schemaVersion": 1,
+   "sectionRef": "SECTION_REF",
+   "state": "sent",
+   "students": [
+    {
+     "average": 62,
+     "name": "Quillon Vantress",
+     "readAt": "2026-12-10T15:00:00.000Z",
+     "sis": "990077311",
+     "studentId": "zz-probe-7731"
+    }
+   ],
+   "subject": "Grade notice",
+   "teacherOfRecord": "zzp.teacher@district.example.test",
+   "sentAtMs": 1765400100000,
+   "unknownFromLease": false,
+   "reason": "Not sent to 1 student: Quillon Vantress (no parent email in TEAMS). Call that family.",
+   "confirmation": {
+    "selectedAtSend": [
+     "990077311"
+    ],
+    "sentTo": null,
+    "familyCount": 1,
+    "note": "",
+    "confirmedBy": "extension",
+    "reportedAtMs": 1765400100000
+   },
+   "recipients": [],
+   "unexpectedDistrictIds": [],
+   "notSentStudentIds": [
+    "zz-probe-7731"
+   ],
+   "skippedStudents": [
+    {
+     "studentId": "zz-probe-7731",
+     "name": "Quillon Vantress",
+     "why": "no parent email in TEAMS"
+    }
+   ]
+  }
+ },
+ "teamsSyncClasses/zzp-class-1": {
+  "collection": "teamsSyncClasses",
+  "data": {
+   "classId": "zzp-class-1",
+   "lastStep": {
+    "exceptions": [
+     {
+      "sisStudentId": "zz-probe-7731",
+      "studentId": "zz-probe-7731"
+     }
+    ],
+    "status": "done"
+   },
+   "makeupRaised": {
+    "zzp-class-1__zzp-assign-1": {
+     "zz-probe-7731": 85
+    }
+   },
+   "passRaised": {
+    "zzp-class-1__zzp-assign-1__practice": {
+     "zz-probe-7731": {
+      "at": "2026-12-10T15:00:00.000Z",
+      "b": 70,
+      "g": 100
+     }
+    }
+   },
+   "sections": [
+    {
+     "sectionRef": "SECTION_REF"
+    }
+   ],
+   "sendRequests": [
+    {
+     "at": "2026-12-10T15:00:00.000Z",
+     "studentId": "zz-probe-7731",
+     "targetKey": "zzp-class-1__zzp-assign-1",
+     "until": "2026-12-10T16:00:00.000Z"
+    }
+   ],
+   "targetCount": 4,
+   "teacherOfRecord": "zzp.teacher@district.example.test"
+  }
+ },
+ "teamsSyncClasses/zzp-class-1/gradebook/zzp-class-1~SHA40": {
+  "collection": "teamsSyncClasses/gradebook",
+  "data": {
+   "classId": "zzp-class-1",
+   "copy": "{\"version\":1,\"columns\":[\"COL1\"],\"students\":[{\"sis\":\"zz-probe-7731\",\"average\":88,\"grades\":{\"COL1\":90}}]}",
+   "preview": false,
+   "readAt": "2026-12-10T15:00:00.000Z",
+   "sectionRef": "SECTION_REF",
+   "tooLarge": false,
+   "updatedAt": "h86b1b0f642692e8bb832"
+  }
+ },
+ "teamsSyncClasses/zzp-class-1/mirror/zzp-class-1~SHA40": {
+  "collection": "teamsSyncClasses/mirror",
+  "data": {
+   "classId": "zzp-class-1",
+   "mirror": "{\"version\":1,\"lessons\":[{\"key\":\"zzp-class-1__zzp-assign-1\",\"cells\":[[\"zz-probe-7731\",\"zz-probe-7731\",\"verified\",\"90\",90,\"\"]]}]}",
+   "preview": false,
+   "readAt": "2026-12-10T15:00:00.000Z",
+   "sectionRef": "SECTION_REF",
+   "tooLarge": false
+  }
+ },
+ "teamsSyncClasses/zzp-class-1/reportCard/zzp-class-1~SHA40": {
+  "collection": "teamsSyncClasses/reportCard",
+  "data": {
+   "classId": "zzp-class-1",
+   "copy": "{\"version\":1,\"columns\":[\"MP1\"],\"students\":[{\"sis\":\"zz-probe-7731\",\"grades\":{\"MP1\":88}}]}",
+   "readAt": "2026-12-10T15:00:00.000Z",
+   "sectionRef": "SECTION_REF",
+   "updatedAt": "h521cb9a0fae1923c170e"
+  }
+ },
+ "teamsSyncLedger/zzp-class-1~SHA40": {
+  "collection": "teamsSyncLedger",
+  "data": {
+   "classId": "zzp-class-1",
+   "entry": {
+    "cells": {
+     "zz-probe-7731": {
+      "pending": null,
+      "written": {
+       "value": 90
+      }
+     }
+    },
+    "columnId": "COL1"
+   },
+   "key": "zzp-class-1__zzp-assign-1@SECTION_REF",
+   "updatedAt": "he6762b561cccaabf3737"
+  }
+ },
+ "teamsSyncTargets/zzp-class-1~SHA40": {
+  "collection": "teamsSyncTargets",
+  "data": {
+   "classId": "zzp-class-1",
+   "key": "zzp-class-1__zzp-assign-1",
+   "publishedAt": "h8d9889a4012a6d835c71",
+   "publishedBy": "TEACHER_UID",
+   "target": {
+    "category": "Daily",
+    "classId": "zzp-class-1",
+    "countedWeight": 1,
+    "dueDate": "2026-12-10",
+    "excused": [],
+    "key": "zzp-class-1__zzp-assign-1",
+    "name": "Lesson 1",
+    "rows": [
+     {
+      "grade": 90,
+      "sisStudentId": "zz-probe-7731",
+      "studentId": "zz-probe-7731"
+     }
+    ],
+    "unresolved": [],
+    "withheld": []
+   }
+  }
+ },
+ "testCycleAnswerReleases/zzp-assign-1": {
+  "collection": "testCycleAnswerReleases",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "test": {
+    "coveredKeys": [
+     "zz-probe-7731#1.0"
+    ],
+    "releasedAt": 1765400000000,
+    "releasedBy": "TEACHER_UID"
+   }
+  }
+ },
+ "testCycleCorrectionPlans/zzp-assign-1__zz-probe-7731": {
+  "collection": "testCycleCorrectionPlans",
+  "data": {
+   "activeQuestions": {},
+   "assignmentId": "zzp-assign-1",
+   "createdAt": 1765400000000,
+   "issuedCounts": {},
+   "plan": {
+    "targets": [
+     {
+      "correctionId": "c1",
+      "teks": "A.5A"
+     }
+    ]
+   },
+   "recordId": "zzp-assign-1__zz-probe-7731",
+   "reflections": {
+    "c1": {
+     "at": 1765400000000,
+     "choice": "careless",
+     "sentence": "I forgot to distribute",
+     "skipped": false
+    }
+   },
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765400000000
+  }
+ },
+ "testCycleOperations/zzp-assign-1__OPERATION_ID": {
+  "collection": "testCycleOperations",
+  "data": {
+   "action": "releaseTest",
+   "assignmentId": "zzp-assign-1",
+   "completedAt": 1765400000000,
+   "createdAt": 1765400000000,
+   "operationId": "xc8cbb57ffe9c",
+   "requestedBy": "zzp.teacher@district.example.test",
+   "requestedByUid": "TEACHER_UID",
+   "results": {
+    "zz-probe-7731": {
+     "at": 1765400000000,
+     "outcome": "applied"
+    }
+   },
+   "scope": {
+    "kind": "students"
+   },
+   "status": "completed",
+   "targetStudentIds": [
+    "zz-probe-7731"
+   ],
+   "updatedAt": 1765400000000
+  }
+ },
+ "testCycleRecords/zzp-assign-1__zz-probe-7731": {
+  "collection": "testCycleRecords",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "blueprintId": "BP1",
+   "blueprintVersion": 1,
+   "classId": "zzp-class-1",
+   "classroom": {
+    "postedGrade": null
+   },
+   "corrections": {
+    "complete": false,
+    "required": true,
+    "total": 3
+   },
+   "history": [],
+   "recordId": "zzp-assign-1__zz-probe-7731",
+   "recordedGrade": 72,
+   "retest": {
+    "attempt": 0
+   },
+   "review": {
+    "complete": false,
+    "required": true
+   },
+   "stage": "corrections",
+   "studentId": "zz-probe-7731",
+   "teacherControls": {},
+   "test": {
+    "attempt": 1,
+    "score": 72,
+    "status": "submitted"
+   },
+   "updatedAt": 1765400000000
+  }
+ },
+ "testCycleRetestPlans/zzp-assign-1__zz-probe-7731": {
+  "collection": "testCycleRetestPlans",
+  "data": {
+   "assignmentId": "zzp-assign-1",
+   "audit": {
+    "questionCount": 10,
+    "withoutOriginal": true
+   },
+   "blueprint": {
+    "targets": []
+   },
+   "createdAt": 1765400000000,
+   "plan": {
+    "totalQuestions": 10
+   },
+   "recordId": "zzp-assign-1__zz-probe-7731",
+   "studentId": "zz-probe-7731"
+  }
+ },
+ "weeklyPathClassroomSyncs/zzp-class-1__2026-12-07": {
+  "collection": "weeklyPathClassroomSyncs",
+  "data": {
+   "classId": "zzp-class-1",
+   "courseId": "GC_COURSE_ID",
+   "courseWorkId": "GC_WORK_ID",
+   "lastPublishedCount": 1,
+   "lastRunAt": "h80461544c88a39bf877f",
+   "lastSkippedCount": 0,
+   "publishedByStudentId": {
+    "zz-probe-7731": {
+     "at": 1765400000000,
+     "points": 80,
+     "score": 0.8
+    }
+   },
+   "weekKey": "2026-12-07"
+  }
+ },
+ "weeklyPathGoalSnapshots/zz-probe-7731__2026-12-07": {
+  "collection": "weeklyPathGoalSnapshots",
+  "data": {
+   "assignmentState": "assigned",
+   "ccmr": null,
+   "classId": "zzp-class-1",
+   "courseId": "algebra1",
+   "createdAt": 1765400000000,
+   "dueAt": 1765900000000,
+   "goalSessions": 3,
+   "requestedSessions": 4,
+   "schemaVersion": 1,
+   "sessions": [
+    {
+     "teks": "A.5A",
+     "weeklySlotKey": "s1"
+    }
+   ],
+   "shortWeekReason": "plannerShortfall",
+   "studentId": "zz-probe-7731",
+   "updatedAt": 1765400000000,
+   "weekKey": "2026-12-07"
+  }
+ }
+}

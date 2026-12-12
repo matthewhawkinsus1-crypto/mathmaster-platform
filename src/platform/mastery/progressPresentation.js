@@ -137,7 +137,9 @@ const weekProgress = (week) => {
   const dueDay = weeklyDueDayName({ dueAt: week.dueAt });
   if (!week.closed) return `${week.completed} of ${week.required} done so far${dueDay ? ` · due ${dueDay} night` : ''}`;
   const late = Number(week.lateCompletions) || 0;
-  return `${week.completedOnTime} of ${week.required} done by the deadline${late ? ` · ${late} finished late` : ''}`;
+  // Finished after the week was graded (F5): in no number, and said so.
+  const after = Number(week.finishedAfterGrading) || 0;
+  return `${week.completedOnTime} of ${week.required} done by the deadline${late ? ` · ${late} finished late` : ''}${after ? ` · ${after} finished after this week was graded` : ''}`;
 };
 
 /**
@@ -158,8 +160,10 @@ export const describeWeeklyHistoryForStudent = (history = null) => {
       progress: weekProgress(week),
       // The number Classroom was sent when it was sent; otherwise, once the week
       // is closed, the MathMaster weekly grade — and the row says which.
-      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom') ? `${week.score}` : null,
-      gradeNote: week.gradeSource === 'classroom'
+      grade: week.score !== null && week.score !== undefined && (week.closed || week.gradeSource === 'classroom' || week.gradeSource === 'classroomChangedByTeacher') ? `${week.score}` : null,
+      gradeNote: week.gradeSource === 'classroomChangedByTeacher'
+        ? 'Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.'
+        : week.gradeSource === 'classroom'
         ? 'Sent to Google Classroom'
         : week.gradeSource === 'mathmaster' ? 'Not sent to Google Classroom' : null,
       passing: week.passing ?? null,

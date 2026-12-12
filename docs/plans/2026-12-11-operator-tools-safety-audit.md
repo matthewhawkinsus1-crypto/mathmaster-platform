@@ -147,16 +147,20 @@ Each finding names the file and line and the smallest fix. **R** marks a finding
    - What goes wrong: Auth is read from one backend and Firestore from the other, and the report does not say which. A go-ahead that says "every line must say ready" can be green against the wrong data.
    - **Fix:** the same as finding 2, and print the backend.
 4. **The data purge deletes without a per-record precondition.** `districtPurge.mjs:313-320` (after the check at `:283-301`).
+   - **Status: closed on the connectors lane's `f0302fe6d`** (see "Status, re-checked on `f0302fe6d`" at the end).
    - What goes wrong: a record edited between the verification walk and its batch is deleted with its un-exported change.
    - **Fix:** `batch.delete(ref, { lastUpdateTime: <the exported updateTime> })`.
 5. **`--bucket` is not tied to `--project`.** `districtDataCli.mjs:69`, `districtAccountPurge.mjs:275, 377`.
+   - **Status: closed on `f0302fe6d`** (see "Status, re-checked on `f0302fe6d`" at the end).
    - What goes wrong: any bucket the credentials can reach is accepted, including another project's, or a real bucket under a `demo-` project with Storage not emulated.
    - **Fix:** require `<project>.appspot.com` or `<project>.firebasestorage.app`, unless the storage emulator is set.
 6. **The accounts purge has no list for anyone to review.** `districtAccountPurge.mjs:419-454`.
+   - **Status: closed on `f0302fe6d`, except that the plan file is not read back (R6 below)** (see "Status, re-checked on `f0302fe6d`" at the end).
    - What goes wrong: the operator approves counts from the dry run, and the run deletes a list nobody saw. The database is not compared with the export, as the data purge does.
    - Related: the export does not record whether it came from the emulator (`districtExport.mjs:434`).
    - **Fix:** `--execute` without `--plan <sha256>` writes the journal's plan and stops; with it, it deletes only when the hash matches. Add `emulator` to the export's manifest and refuse a mismatch.
 7. **A failure after a commit is reported wrongly or leaves no receipt.**
+   - **Status: closed on `f0302fe6d` for a crash, open for an ambiguous commit error (N5 below)** (see "Status, re-checked on `f0302fe6d`" at the end).
    - `copy-district-settings.mjs:96-97` and `districtSettingsCopy.mjs:227-229`: the report is written after the commit, without `wx`, and a failure prints "nothing was written".
    - `districtEndMark.mjs:188-194`: a district ended with no receipt cannot be undone with the tool.
    - **Fix:** catch post-commit errors separately ("WRITTEN; the report failed"), and write the receipt or report as pending before the transaction.
@@ -166,25 +170,30 @@ Each finding names the file and line and the smallest fix. **R** marks a finding
    - The writer only creates, so the damage is limited to a wrong new record. This is the approved runbook's step 12.
    - **Fix:** `readArguments` and `openDatabase`, plus `--confirm-project` and the `--profile` path's `--plan`.
 9. **`seal-teacher-tokens --execute` does not check the switch it depends on.** `seal-teacher-tokens.mjs:28-34`, `functions/lib/classroom.js:73, 87-91, 103-108`.
+   - **Status: closed on `f0302fe6d` for the committed switch, open for a checkout ahead of the deployment (R9 below)** (see "Status, re-checked on `f0302fe6d`" at the end).
    - What goes wrong: with `SEAL_TEACHER_TOKENS` false and no key provider, every sealed record fails to read ("no sealing key is available to this function"). Every teacher's Classroom connection, grade passback included, stops, and there is no undo.
    - It also has no `--confirm-project`, `--operator` or receipt.
    - **Fix:** import the switch and refuse `--execute` while it is false, before opening anything; add `--confirm-project` and a receipt.
 10. **Student ids and teacher emails in files that are world-readable, not git-ignored, and may be written inside the repository.**
+   - **Status: closed on `f0302fe6d`, except an existing world-writable `--out` (R10 below)** (see "Status, re-checked on `f0302fe6d`" at the end).
     - The stamped list and journal (`districtBackfill.mjs:314-324, 342, 374`).
     - Exports, journals and certificates (`districtExport.mjs:413-419, 457`; `districtPurge.mjs:305-307`; `districtAccountPurge.mjs:432-435, 498-499`).
     - The claims journal.
     - **Fix:** create with `0o700` and `0o600`; refuse an `--out` inside the repository; add an ignore entry for the documented directories.
 11. **Student ids and teacher emails on the terminal.**
+   - **Status: closed on `f0302fe6d` for twelve tools, open for two roster messages (R11 below)** (see "Status, re-checked on `f0302fe6d`" at the end).
     - `undo-district-backfill.mjs:81`.
     - `purge-district-accounts.mjs:90`; `districtAccountPurge.mjs:294-295, 332, 427`.
     - `districtPurge.mjs:291`.
     - `report-roster-file.mjs:96`, against its own header.
     - **Fix:** counts and reasons on the terminal, identifiers only in the `0600` journal. For the roster report, strip the identifier from the three messages at `rosterFile.mjs:227, 229, 232`.
 12. **Thinner second keys than their siblings have.**
+   - **Status: closed on `f0302fe6d`** (see "Status, re-checked on `f0302fe6d`" at the end).
     - No `--confirm-project` on `backfill-district --execute`, `backfill-district-claims --execute` or `mark-district-ended --execute` (the undo and the settings copy have one).
     - The fingerprints of the settings copy and of `--profile` do not include the project (`districtSettingsCopy.mjs:111`, `districtProfileFile.mjs:140-143`).
     - **Fix:** add `--confirm-project`; hash the project in.
 13. **Smaller.**
+   - **Status: closed on `f0302fe6d`** (see "Status, re-checked on `f0302fe6d`" at the end).
     - The undo takes the paths in its list as given (`districtBackfillUndo.mjs:95`). A deletion still needs the exact update time. **Fix:** require `<collection>/<id>`.
     - `report-roster-file --out` overwrites any path (`:182`). **Fix:** `wx`.
     - The Admin SDK is loaded from `path.resolve('functions/index.js')`, so it depends on the working directory (`districtDataCli.mjs:41, 62, 78`).
@@ -228,7 +237,7 @@ On 2026-12-11 the lead asked for the reproduced cases to be re-run against the c
 | 2. Claims pass, mixed state (R) | **Closed** | `backfill-district-claims --project mm-prod-x --district tx-desoto` with `FIRESTORE_EMULATOR_HOST` alone, which earlier looked up a credential: exit 2, nothing opened. The same for each other variable alone and each pair. |
 | 3. Readiness, mixed state (R) | **Closed** | `district-readiness --project mm-prod-x --district tx-desoto` with either Firestore or Auth emulated alone, which earlier looked up a credential: exit 2, nothing opened. Every run prints `Backend: the LIVE project …` or `Backend: the EMULATORS (…)` on stderr before it opens anything. |
 | 8. Record writer (R) | **Closed** | `--exectue`, `--execute=1` and `-execute` give exit 2 ("Unknown argument"). `--execute` refuses, before anything opens, when `--project`, `--confirm-project` or `--plan` is missing, when the confirmation differs, when `--project` is given twice, or when `--plan` swallows a flag. A wrong plan, the profile's plan for the built-in district (or the reverse), a plan made with a different `--alias`, and a profile file changed by one space after its dry run each give exit 1, with nothing opened. |
-| 4 to 7, 9 to 13 | Open | Not in these two commits. Finding 9 (`seal-teacher-tokens`) is also the connectors lane's: the tool came in its `3f59f0483`. |
+| 4 to 7, 9 to 13 | Re-checked below, on `f0302fe6d` | Not in these two commits. Finding 9 (`seal-teacher-tokens`) is also the connectors lane's: the tool came in its `3f59f0483`. |
 
 **Trying to defeat the new decision.** Each case below is refused (exit 2, nothing opened) or behaves as described:
 - Each variable set to an empty string counts as unset. An empty string with `demo-mm` and nothing else set is refused. An empty `FIRESTORE_EMULATOR_HOST` with `mm-prod-x` is the live project, as typed.
@@ -248,3 +257,81 @@ On 2026-12-11 the lead asked for the reproduced cases to be re-run against the c
 - **Out of scope, unchanged:** the older tools on main that open the Admin SDK themselves (`apply-upward-regrade`, `report-*` and others) still follow each emulator variable on their own. None was added or changed by this branch.
 
 The connectors lane's own tests pass on `ae806996e`: `districtDataCliEmulators`, `districtProfileFile`, `districtRecord` and `operatorToolDefaults`, 28 of 28.
+
+## Status, re-checked on the connectors lane's `f0302fe6d`
+
+On 2026-12-11 the lead asked for every remaining fix to be checked by trying to defeat it. The fixes are:
+- `742e0b0a4` (finding 4);
+- `132b24229` (findings 5 and 6);
+- `b02e6df1d` (finding 7);
+- `4f3f87113` (findings 10 and 11);
+- `c3b4c7c81` (findings 12 and 13, and N3);
+- `cc32b693f` (N2);
+- `a71a634ef` (N1);
+- `5460ae4fe` (N4, and the record writer's `--operator` and receipt);
+- `6b9645082` (finding 9).
+
+How it was run:
+- The branch was checked out in scratch worktrees and not merged into this lane.
+- Runs without an emulator went under the network-refusing guard.
+- Runs with data went against the Firestore, Auth and Storage emulators, on ports of their own (`demo-recheck`), with scratch test files that are not committed.
+- For finding 11, the eight emulator suites that run the tools were run again with a preload that keeps everything each tool prints. That covered 12 tools and 763 writes to stdout and stderr, across dry runs, executions and refusals. The output was then searched for the seeded student ids, `student:` uids and teacher emails.
+
+| Finding | Status | What shows it |
+|---|---|---|
+| 1 to 3, 8 | **Closed** (re-checked on `ae806996e`, above) | The record writer now also refuses `--execute` without `--operator` ("the receipt says by whom") and writes a receipt. |
+| 4. Purge precondition | **Closed** | (a) A record changed between the export and the purge: exit 1, "at least one has changed since it", the record kept, no student named. (b) Changed just before a later batch (the 4th of 76 commits): all 50 changed records kept, counted (`notDeletedChangedSinceExport` 50), listed in the 0600 file, and the outcome `purged-incomplete`. (c) A new record of the district created after the check: kept, `complete: false`, `remaining: grades 1`. (d) Only a child under a record changed: the child is kept, its unchanged parent is deleted, and the certificate says incomplete. |
+| 5. Bucket | **Closed** | On the live path, `--bucket mm-prod-y.appspot.com` with `--project mm-prod-x` gives exit 2 before anything opens. Against the emulators the bucket is not checked, as the fix proposed. |
+| 6. Accounts purge plan | **Closed**, with one gap (R6) | Another district's plan: refused ("is not the plan reviewed"). A planned account deleted after planning: refused. An unprovable account added after planning: correctly not in the plan, and not touched. |
+| 7. Post-commit failure | **Closed** for a crash; **open** for an ambiguous commit (N5) | Killed (SIGKILL) after the commit: the receipt says `pending`, the record is ended, and the undo dry run accepts that receipt. Killed before the commit: `pending`, the record unchanged, and the undo refuses ("no longer what the mark made it"). The same command again into the same `--out` is refused. |
+| 9. Seal switch | **Closed** for the committed switch; **open** (R9) | With `SEAL_TEACHER_TOKENS = false`: exit 1, "switched off in this checkout", nothing opened. |
+| 10. Private files | **Closed**, with one gap (R10) | Refused: a link to an existing directory inside the repository, a new directory under such a link, and a relative `--out` from the repository root. A dangling link into the repository: ENOENT, nothing created. Shell `umask 000`: directories 0700, files 0600. `.gitignore` entries added. |
+| 11. Identifiers on the terminal | **Closed** for 12 tools; **open** for the roster report (R11) | No seeded student id, `student:` uid or teacher email in anything printed by export, verify, both purges, backfill, undo, the claims pass, readiness, the end mark, the settings copy, the record writer or seal. |
+| 12. Second keys | **Closed** | `--confirm-project` on backfill, claims, end mark, settings copy, undo, seal and the record writer. The record plan for `demo-a` is `8adc265b…` and for `demo-b` `95b2b7a4…`. Export and the two purges have none; they were not in finding 12. |
+| 13. Smaller | **Closed** | `report-roster-file --out` over an existing file: exit 2, the file kept. The undo's paths and an export's collection names are checked segment by segment (`[A-Za-z0-9_-]`, no `..`). `--count-all` checks its environment first. A tool run from `/` loads the Admin SDK from the repository. |
+| N1 | **Closed** | `FIRESTORE_EMULATOR_HOST=http://localhost:8080`: exit 2, "must be host:port". A scheme on `STORAGE_EMULATOR_HOST` alone is accepted. |
+| N2 | **Open** (R2) | See below. |
+| N3 | **Closed** | See 12. |
+| N4 | **Closed** | `--district tx-other`: exit 2, a plain refusal, nothing opened. |
+
+**Still open, most likely to touch real student data first:**
+- **R9. The seal switch is the checkout's, not the deployment's.** With `SEAL_TEACHER_TOKENS` set to true in a checkout whose commit is not yet deployed, `seal-teacher-tokens --execute --project mm-prod-x …` passes the check and opens the live project (credential, app, network). The live functions could then not unseal, and every sealed teacher's Classroom connection, grade passback included, stops. `scripts/seal-teacher-tokens.mjs:83-92`. Smallest fix: require the deployment to vouch before `--execute`. Either compare the live hosting `mathmaster-build.json` commit (already read at `functions/accountsFunctions.js:1696`) with `HEAD`, or require a marker document that only the deployed functions write when sealing is live.
+- **R11. The roster report still prints a student's SIS id** when a row repeats an id (`functions/shared/rosterContract.mjs:206`: `Left out: the sourcedId "u-1001" is used by more than one record of users.`), and when an enrollment names a user who is not in the file (`:225`). Shown with the made-up school: one duplicated student row printed `u-1001` on the terminal. Smallest fix: drop the id from both messages; the file and row already say where.
+- **R6. The reviewed plan file is not read back.** `--plan <sha256>` is compared with a plan recomputed from the database, never with the file the operator read. With one account taken out of `account-purge-plan.json` and the printed sha256 typed, the run deleted that account too (exit 0). `scripts/lib/districtAccountPurge.mjs`, the `plan !== null` branch. Smallest fix: with `--plan`, read the file and require its canonical sha256 to equal `--plan` and the recomputed plan.
+- **N5 (new). An ambiguous commit is written down as "not written".** When the transaction commits but the call reports a failure (a lost response; simulated by a database whose `runTransaction` commits and then throws `DEADLINE_EXCEEDED`), the end mark's receipt says `not-written` while the record is `ended`. The undo then refuses: "The receipt says its mark was NOT written: there is nothing to undo." `scripts/lib/districtEndMark.mjs`, the `catch` around `runTransaction`; `scripts/lib/districtSettingsCopy.mjs` has the same `notWritten` in its `catch`. Smallest fix: in the `catch`, read the record again, and write `written` if it now equals the plan's `after` (`unknown` if it cannot be read), never `not-written` without that read.
+- **R10. An existing world-writable `--out` is used as it is.** An empty 0777 directory is accepted and stays 0777. Files inside it are 0600 and subdirectories 0700, but anyone on the machine can delete or replace them. Smallest fix: refuse an existing `--out` with group or other write permission, or `chmod 0700` it before writing.
+- **R2. The one-opener test misses four ways to open the SDK.** `tests/platform/operatorToolsOneOpener.test.mjs` matches `getApps(`, `initializeApp(` and `applicationDefault(` as text. A file under `scripts/` with any of these passed it:
+  - `getAuth(getApp('operator-tool-1'))`;
+  - `const { initializeApp: open } = …; open({ credential: adc() })`;
+  - `admin.app('operator-tool-1').auth()`;
+  - `cert('/key.json')`.
+
+  Smallest fix: test what is loaded, not what is called. No file but the opener and the listed older tools may load `firebase-admin`, `firebase-admin/app`, `/auth` or `/storage`, the load forms being those of `tests/platform/operatorToolDefaults.test.mjs`. `firebase-admin/firestore` stays allowed for `FieldValue`, `FieldPath` and `Timestamp` only.
+
+**Minor, noted:** in emulator mode the Admin SDK still asks the cloud metadata server for a Google credential (the guard saw `169.254.169.254` and `metadata.google.internal`). Nothing is sent to a project, but on a Google machine it fetches that machine's token. Fix if wanted: give `initializeApp` a stand-in credential in emulator mode (`scripts/lib/districtDataCli.mjs`, `openApp`).
+
+## Status, re-checked on the connectors lane's `c64d500b7`
+
+On 2026-12-11 the lead asked for the fixes of the open items to be defeated if they can be. The fixes are:
+- `23139f94` (R6);
+- `9e4f81cb` (N5);
+- `e9e7bb4e` (R9);
+- `bd83d817` (R11);
+- `3a113775` (R10);
+- `2a9f26f1` (R2);
+- `8bf8a791` (a stand-in credential in emulator mode);
+- `49b87b8e` (the discipline form takes the pass's district).
+
+The method was as before: a scratch worktree of `c64d500b7`, not merged; the real tools under the network guard; the live hosting build file stood in by a preload; the emulators on ports of their own; a fresh database for every case.
+
+| Item | Status | What shows it |
+|---|---|---|
+| **R9. Seal: the deployment vouches** | **Open**, two ways | (1) **An uncommitted switch.** `SEAL_TEACHER_TOKENS = true` edited in the checkout and not committed. The live build equals `HEAD`, which has it `false`, so the vouch passes and the tool opens the live project (credential, app, receipt). The vouch compares `HEAD`, not the working tree. (2) **Hosting vouches for the functions.** The vouch reads hosting's `mathmaster-build.json` (`scripts/lib/deploymentVouches.mjs`), which the hosting build writes (`scripts/build-firebase-hosting.mjs`). A release whose hosting reached `HEAD` while its functions did not, or a hosting-only deploy, vouches for functions that cannot unseal. The functions report their own commit and whether their tree was clean: `platformBuildInfo` (`functions/platformFunctions.js:33-35`, `gitSha`, `treeClean`), which `scripts/release-firebase.mjs` already asks. **Fix:** vouch from `platformBuildInfo`: its `gitSha` must equal `HEAD` and `treeClean` must be true. Refuse when `git status --porcelain` is not empty. Closed: a stale build, a 404, unreachable, malformed, a build naming no commit, a `gitSha` that is not a string; each refused, with nothing opened. |
+| **R11. Roster messages** | **Open**, narrower | The duplicated row and the enrollment of an unknown user now print no id. But a file with shifted columns, a common CSV mistake, prints the misplaced value: `Left out: its status "Grace" is not one of: active, tobedeleted.` (`functions/shared/rosterContract.mjs:132`) and `Role "Jemison" is not one the standard lists.` (`:158`). The same holds for `:146` and `:149`. **Fix:** do not echo a value that is not one of the allowed ones; name the field and the row. |
+| **R6. The reviewed plan file** | **Closed**, except one case | Each case on a fresh database. Removing an account, adding one, reordering the list, adding a field, removing its sha field, truncating it, another district's file with its sha, and an edited file re-signed with the new sha typed: each is refused with nothing deleted. Key order changed but the same content, or another run's file of the same list: runs, as it should. **Still open: a duplicated key.** A file whose first `"accounts"` (what a person reads) leaves STU-3 out, and whose second (what `JSON.parse` keeps) has it, ran and deleted STU-3. **Fix:** require the file's text to equal what the tool wrote (`JSON.stringify(parsed, null, 2)` plus a newline). |
+| **N5. An ambiguous commit** | **Closed** for both target cases; **two races open** (low) | The commit lands then errors: `written`, and the undo accepts it. The commit lands, errors, and the re-read fails too: `unknown`, and the undo accepts it while the record is ended. **Open:** (a) the commit lands, then someone sets the record back before the re-read: the receipt says `not-written` ("read again to be sure"), which is false. (b) The commit does not land, and someone else ends the district meanwhile: the receipt says `written`, and the undo is offered over another person's mark. **Fix:** `written` only when the re-read equals the plan's `after`, `not-written` only when it equals its `before`, `unknown` otherwise. The settings copy (`districtSettingsCopy.mjs`, the `landed` count) needs the same rule. |
+| **R10. A writable `--out`** | **Closed**, one residual (low) | Refused: an existing 0777 directory, a 0770 one, a link to a 0777 directory, a 0666 file. **Residual:** a new `--out` under a parent anyone can write to, without the sticky bit, is accepted. Others could rename it away and put their own in its place between two writes. **Fix:** refuse a parent with group or other write permission and no sticky bit. |
+| **R2. The one-opener test** | **Open** | The four forms of last time now fail it. Five more pass it, each in a new `scripts/` file: `await import('firebase-' + 'admin/app')`; `r(['firebase-admin', 'app'].join('/'))`; `const m = 'firebase-admin/auth'; r(m)`; and the Google libraries directly, `new Firestore({ projectId })` from `@google-cloud/firestore` and `new GoogleAuth()` from `google-auth-library` (and `googleapis`). These reach live data with the operator's own credentials without `firebase-admin` at all. **Fix:** (a) refuse a `require(`/`import(` in `scripts/` whose argument is not a string literal, except a short listed few (there are 47 today, most `path.join` to local files: list them); (b) treat `@google-cloud/*`, `google-auth-library` and `googleapis` as opening, like `firebase-admin`. |
+| Stand-in credential (`8bf8a791`) | **Closed** | In emulator mode the guard sees only `127.0.0.1`: no `169.254.169.254`, no `metadata.google.internal`. |
+| Discipline form district (`49b87b8e`) | **Closed** as shipped; one note | The form is the request's district's. With `requestDistrictFromAccount` on, a send outside any request context falls back to the current district's form (`functions/shared/districtTenancy.mjs:358-366`). It fails open rather than closed. **Fix if wanted:** refuse to post when the switch is on and there is no request context. |
+

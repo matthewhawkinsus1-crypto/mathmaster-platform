@@ -544,8 +544,12 @@ export const teacherTeamsNoticeAction = (stored, { action, nowMs, by, acknowledg
     if (!['failed', 'cancelled', 'unknown'].includes(job.state)) refuse(`An email that is ${job.state} cannot be sent again.`);
     const warning = teamsNoticeRequeueWarning(job, (classJobs || []).map((other) => effectiveTeamsNotice(other, nowMs)));
     if (warning && acknowledged !== true) refuse(`${warning} Confirm Send again to send it anyway.`);
+    // A student deleted since (studentSharedRecordScrub.js) is a placeholder: never sent to.
+    const deletedCount = (job.students || []).filter((student) => student?.deletedStudent === true).length;
+    if (deletedCount && deletedCount === (job.students || []).length) refuse('Every student in this email was deleted. There is no one to send it to.');
     return {
       update: {
+        ...(deletedCount ? { students: job.students.filter((student) => student?.deletedStudent !== true) } : {}),
         state: 'queued', attempt: null, reason: null, unknownFromLease: false, queuedAtMs: nowMs, queuedByEmail: by,
         history: entry('queued', warning ? 'teacher, after the repeat warning' : 'teacher'),
       },
@@ -559,7 +563,7 @@ export const teacherTeamsNoticeAction = (stored, { action, nowMs, by, acknowledg
     // Students the extension skipped before Send (not on TEAMS's roster, no
     // parent email) were never selected: no record for them.
     const skippedIds = new Set((job.skippedStudents || []).map((entry) => entry.studentId));
-    const reached = (job.students || []).filter((student) => !skippedIds.has(student.studentId));
+    const reached = (job.students || []).filter((student) => !skippedIds.has(student.studentId) && student?.deletedStudent !== true);
     return {
       update: {
         state: 'sent', reason: 'Marked as sent by the teacher', sentAtMs, unknownFromLease: false,

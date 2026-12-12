@@ -330,6 +330,8 @@ async function currentDistrictOnly() {
  * left out, the one current district. Reading the `districts` collection is a
  * later step, not built here.
  *
+ * An empty list is a logged error and a failed run: no job stops in silence.
+ *
  * With one district (today's only case) nothing is caught or logged: the
  * handler's own result and its own error object pass through unchanged. From
  * two districts up, a failure in one is logged with that district and does
@@ -344,6 +346,12 @@ function withEachDistrict(name, listDistricts, handler) {
     await loadTenancy();
     if (!Array.isArray(districts) || districts.some((id) => typeof id !== "string" || id === "")) {
       throw new Error(`${name}: the list of districts is not a list of district ids.`);
+    }
+    // No district to run for (a mis-set status, or a read that finds none) would otherwise stop every job in
+    // silence: a logged error and a failed run, which the platform's alerting sees (the jobs design, decision 5).
+    if (!districts.length) {
+      logger.error(`${name}: no district to run for; nothing was done.`, { name });
+      throw new Error(`${name}: no district to run for.`);
     }
     if (districts.length === 1) {
       return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));

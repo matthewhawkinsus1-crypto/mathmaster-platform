@@ -1,0 +1,107 @@
+// SCRATCH (uncommitted): adversarial demonstrations against functions/shared/pilotReport.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COMPLETION_STATE, HIDDEN_COUNT, HIDDEN_SHARE, buildPilotReport, pilotWeeks, weekRange, weekKeyOf } from '../../functions/shared/pilotReport.mjs';
+
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-02-01' });
+const mk = (classId, n, { active = () => WEEKS, first = () => '2026-12-07', grading = () => ({ answersGradedAutomatically: 10, gradesSentToGradebook: 1, gradesChangedByHand: 0 }) } = {}) => {
+  const students = {}; const memberships = [];
+  for (let i = 0; i < n; i += 1) {
+    const id = `${classId}-s${i}`;
+    students[id] = { name: `Made Up ${id}`, firstAnswerWeek: first(i), activeWeeks: active(i), grading: grading(i) };
+    memberships.push({ studentId: id, classId });
+  }
+  return { entry: { classId, course: 'Algebra I', name: classId, teachers: [`${classId}@example.org`] }, students, memberships };
+};
+const merge = (...m) => ({ classes: m.map((x) => x.entry), students: Object.assign({}, ...m.map((x) => x.students)), memberships: m.flatMap((x) => x.memberships) });
+const counts = (shares, enrolled) => shares.map((s, i) => Math.round(s * enrolled[i]));
+
+test('A1 class of ONE: pilot minus the visible class gives the hidden child, week by week', () => {
+  // big class: 12, solo class: 1 child active only in weeks 1 and 3, 37 auto-graded answers, 2 hand changes.
+  const made = merge(mk('big', 12), mk('solo', 1, { active: () => [WEEKS[0], WEEKS[2]], grading: () => ({ answersGradedAutomatically: 37, gradesSentToGradebook: 0, gradesChangedByHand: 2 }) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['big', 'solo'] }], completion: { 'solo-s0': { x: COMPLETION_STATE.IN_PROGRESS }, ...Object.fromEntries(Object.keys(made.students).filter((id) => id.startsWith('big')).map((id) => [id, { x: COMPLETION_STATE.COMPLETE }])) } });
+  console.log('solo class version', JSON.stringify(r.class.solo));
+  const pilotActive = counts(r.pilot.activeShareByWeek, r.pilot.enrolledByWeek);
+  const bigActive = counts(r.class.big.activeShareByWeek, r.class.big.enrolledByWeek);
+  const derived = pilotActive.map((n, i) => n - bigActive[i]);
+  const answers = r.pilot.answersGradedAutomatically - r.class.big.answersGradedAutomatically;
+  const completeDerived = Math.round(r.pilot.completionShare * (r.pilot.enrolledLastWeek)) - Math.round(r.class.big.completionShare * r.class.big.enrolledLastWeek);
+  console.log('recovered: enrolled', r.pilot.enrolledFirstWeek - r.class.big.enrolledFirstWeek, 'active by week', derived, 'answers', answers, 'completed x', completeDerived);
+  assert.deepEqual(derived, [1, 0, 1, 0]);
+  assert.equal(answers, 37);
+  assert.equal(completeDerived, 0);
+});
+
+test('A2 a share in a class of >=10 prints counts under 5 exactly (share x enrolled)', () => {
+  const made = merge(mk('c', 12, { active: (i) => (i === 0 ? WEEKS : [WEEKS[1]]) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made, assignments: [{ assignmentId: 'x', classIds: ['c'] }], completion: { 'c-s3': { x: COMPLETION_STATE.COMPLETE } } });
+  console.log('activeShareByWeek', r.class.c.activeShareByWeek, 'enrolled', r.class.c.enrolledByWeek, 'completionShare', r.class.c.completionShare);
+  console.log('=> active counts', counts(r.class.c.activeShareByWeek, r.class.c.enrolledByWeek), 'completed', Math.round(r.class.c.completionShare * 12));
+  assert.deepEqual(counts(r.class.c.activeShareByWeek, r.class.c.enrolledByWeek), [1, 12, 1, 1]);
+});
+
+test('A3 week over week: a student moved out of class A between two exports; A\'s history is rewritten, the difference is that child', () => {
+  const a = mk('a', 15, { active: (i) => (i === 0 ? [WEEKS[1]] : WEEKS) });
+  const b = mk('b', 12);
+  const before = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, ...merge(a, b) });
+  const moved = merge(a, b); moved.memberships = moved.memberships.map((m) => (m.studentId === 'a-s0' ? { ...m, classId: 'b' } : m));
+  const after = buildPilotReport({ pilot: { weeks: WEEKS.slice(0, 3) }, ...moved });
+  const x = counts(before.class.a.activeShareByWeek, before.class.a.enrolledByWeek);
+  const y = counts(after.class.a.activeShareByWeek, after.class.a.enrolledByWeek);
+  console.log('A week1-3 export 1', before.class.a.activeShareByWeek, before.class.a.enrolledByWeek, '| export 2', after.class.a.activeShareByWeek, after.class.a.enrolledByWeek);
+  console.log('moved child active by week =', x.map((n, i) => n - y[i]));
+  assert.deepEqual(x.map((n, i) => n - y[i]), [0, 1, 0]);
+});
+
+test('B1 joiner rule: 30 enrolled, 8 slow starters (first answer week 3): weeks 1-2 read 100%', () => {
+  const made = merge(mk('c', 30, { first: (i) => (i < 8 ? WEEKS[2] : '2026-12-07'), active: (i) => (i < 8 ? WEEKS.slice(2) : WEEKS) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  console.log('enrolledByWeek', r.class.c.enrolledByWeek, 'activeShareByWeek', r.class.c.activeShareByWeek, 'weeksAtOrAboveTarget', r.class.c.weeksAtOrAboveTarget, '(true weeks 1-2: 22/30 = 0.733, below 0.8)');
+  assert.deepEqual(r.class.c.activeShareByWeek, [1, 1, 1, 1]);
+  assert.equal(r.class.c.weeksAtOrAboveTarget, 4);
+});
+
+test('B1b a joiner is, by construction, active in their first counted week', () => {
+  // one student, first answer week 4 and nothing else: counted only in week 4, and active there.
+  const made = merge(mk('c', 10, { first: (i) => (i === 0 ? WEEKS[3] : '2026-12-07'), active: (i) => (i === 0 ? [WEEKS[3]] : []) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  console.log('teacher row', JSON.stringify(r.teacher.c.students[0]));
+  assert.equal(r.teacher.c.students[0].weeksActive, r.teacher.c.students[0].weeksEnrolled);
+});
+
+test('B2 leaver: a disengaged student removed in week 4 vanishes from weeks 1-3 retroactively', () => {
+  const made = merge(mk('c', 12, { active: (i) => (i < 2 ? [] : WEEKS) }));
+  const withThem = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class.c;
+  made.memberships = made.memberships.filter((m) => m.studentId !== 'c-s0' && m.studentId !== 'c-s1');
+  const without = buildPilotReport({ pilot: { weeks: WEEKS }, ...made }).class.c;
+  console.log('with', withThem.activeShareByWeek, withThem.weeksAtOrAboveTarget, '| after removal', without.activeShareByWeek, without.weeksAtOrAboveTarget);
+  assert.equal(without.weeksAtOrAboveTarget, 4);
+  assert.equal(withThem.weeksAtOrAboveTarget, 4);
+});
+
+test('B3 rounding: 399 of 499 (0.7996) is rounded to 0.8 and counted as at target', () => {
+  const made = merge(mk('c', 499, { active: (i) => (i < 399 ? WEEKS : []) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  console.log('true share', 399 / 499, 'printed', r.pilot.activeShareByWeek[0], 'weeksAtOrAboveTarget', r.pilot.weeksAtOrAboveTarget);
+  assert.equal(r.pilot.weeksAtOrAboveTarget, 4);
+});
+
+test('B4 a class of 10 with 9 enrolled in week 1 hides that week\'s share but still prints weeksAtOrAboveTarget? and the pilot rows', () => {
+  const made = merge(mk('c', 10, { first: (i) => (i === 0 ? WEEKS[1] : '2026-12-07'), active: (i) => (i === 0 ? WEEKS.slice(1) : WEEKS) }));
+  const r = buildPilotReport({ pilot: { weeks: WEEKS }, ...made });
+  console.log(JSON.stringify({ e: r.class.c.enrolledByWeek, s: r.class.c.activeShareByWeek, w: r.class.c.weeksAtOrAboveTarget }));
+});
+
+test('T1 week edges: 11:30 pm Central Sunday, DST 14 March 2027', () => {
+  const sunLate = Date.parse('2027-03-15T04:30:00Z'); // Sun 14 Mar 23:30 CDT
+  const sunLateWinter = Date.parse('2027-01-18T05:30:00Z'); // Sun 17 Jan 23:30 CST
+  console.log(weekKeyOf(sunLate), weekKeyOf(sunLateWinter), new Date(weekRange('2027-03-08').endMs).toISOString(), new Date(weekRange('2027-03-15').startMs).toISOString());
+  const dstNight = Date.parse('2027-03-14T08:30:00Z'); // 2:30/3:30 am local on DST day
+  assert.equal(weekKeyOf(dstNight), '2027-03-08');
+  assert.equal(weekKeyOf(sunLate), '2027-03-08');
+  assert.equal(weekKeyOf(sunLateWinter), '2027-01-11');
+  // every Monday of 2027 places in several zones
+  for (const tz of ['America/Chicago', 'America/Denver', 'America/Phoenix', 'America/New_York', 'America/Los_Angeles', 'Pacific/Honolulu', 'America/Anchorage']) {
+    for (const w of pilotWeeks({ firstWeek: '2027-01-04', lastWeek: '2027-12-27' })) weekRange(w, { timeZone: tz });
+  }
+});

@@ -344,7 +344,10 @@ test('the callable is student-only and passes nothing from the request into the 
   const callable = region(source, 'exports.getMyWeeklyPathHistory', 'exports.getMyWeeklyPathCompletions', 'weekly history callable');
   assert.match(callable, /const \{ studentId \} = requireStudent\(request\);/);
   assert.match(callable, /const \{ loadWeeklyPathHistory \} = require\("\.\/lib\/weeklyPathHistory"\);/);
-  assert.match(callable, /loadWeeklyPathHistory\(getFirestore\(\), \{\s*studentId,/);
+  // The class's week start is read from the student's own record (F9), never from the request.
+  assert.match(callable, /const studentRecord = await db\.collection\("grades"\)\.doc\(studentId\)\.get\(\);/);
+  assert.match(callable, /loadWeeklyPathHistory\(db, \{\s*studentId,/);
+  assert.match(callable, /weekStartsOn: await loadClassWeekStartsOn\(db, studentRecord\.data\(\)\?\.classId\)/);
   assert.match(callable, /goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS/);
   assert.doesNotMatch(callable, /request\.data/, 'no client-supplied student or week can widen what is read');
   assert.match(callable, /withPathCallableDiagnostics\("getMyWeeklyPathHistory"/);
@@ -352,7 +355,8 @@ test('the callable is student-only and passes nothing from the request into the 
 
 test('the shared builder grades with the publisher\'s functions, not its own rule', () => {
   const shared = executableSource(read('functions/shared/weeklyPathHistory.mjs'));
-  assert.match(shared, /import \{[^}]*\bgradeWeeklyGoal\b[^}]*\} from '\.\/weeklyPathGrade\.mjs';/);
+  // As of the one moment the publisher grades at (F5, docs/plans/2026-12-11-my-path-journey.md).
+  assert.match(shared, /import \{[^}]*\bgradeWeeklyGoalAsOf\b[^}]*\bweeklyGradeMoment\b[^}]*\} from '\.\/weeklyPathGrade\.mjs';/);
   assert.match(shared, /import \{ collectWeeklyPathSessions, weeklyCompletionWindow \} from '\.\/weeklyPathCompletion\.mjs';/);
   assert.doesNotMatch(shared, /status\s*===\s*'completed'/, 'what counts as finished is weeklyPathCompletion.mjs\'s call');
   const loader = executableSource(read('functions/lib/weeklyPathHistory.js'));
@@ -394,6 +398,47 @@ test('a closed week shows the grade Classroom was sent, not a recomputation that
   assert.equal(week.gradeSource, 'classroom');
   assert.equal(week.publishedAt, sentAt);
   assert.equal(JSON.stringify(history).includes('"score":12'), false, 'another student\'s published grade never leaves the server');
+});
+
+test('a grade written to Classroom but not yet returned to the student is not shown as sent', async () => {
+  const goal = frozenGoal(LAST_WEEK);
+  const sessions = [completed(goal, 1, monday(LAST_WEEK) + DAY, { correct: 5, questions: 5 })];
+  const sentAt = goal.dueAt + 7 * 3600000;
+  const db = fakeDb({
+    goals: { [`S1__${LAST_WEEK}`]: goal },
+    sessions,
+    syncs: { [`class-a__${LAST_WEEK}`]: { publishedByStudentId: { S1: { points: 85, score: 85, at: sentAt, returnPending: true } } } },
+  });
+  const history = await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display });
+  const week = history.weeks.find((entry) => entry.weekKey === LAST_WEEK);
+  assert.notEqual(week.gradeSource, 'classroom');
+  assert.notEqual(week.publishedAt, sentAt);
+});
+
+test('a grade the teacher has since changed in Classroom says so, keeping what MathMaster sent (F6)', async () => {
+  const goal = frozenGoal(LAST_WEEK);
+  const sentAt = goal.dueAt + 7 * 3600000;
+  const db = fakeDb({
+    goals: { [`S1__${LAST_WEEK}`]: goal },
+    sessions: [completed(goal, 1, monday(LAST_WEEK) + DAY)],
+    syncs: { [`class-a__${LAST_WEEK}`]: { publishedByStudentId: { S1: { points: 85, score: 85, at: sentAt, teacherChangedAt: sentAt + DAY } } } },
+  });
+  const week = (await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display })).weeks.find((entry) => entry.weekKey === LAST_WEEK);
+  assert.deepEqual([week.score, week.gradeSource, week.passing, week.publishedAt], [85, 'classroomChangedByTeacher', null, sentAt]);
+  // docs/plans/2026-12-11-my-path-journey.md, F6: it read 'classroom' as if the 85 still stood.
+});
+
+test('a Sunday-start class\'s history reads its weeks under their Sunday keys (F9)', async () => {
+  // Wednesday 7 October 2026: in a Sunday-start class the week is 4 October, the one before it 27 September.
+  const sundayGoal = { ...frozenGoal('2026-09-27'), dueAt: Date.parse('2026-10-04T04:59:59Z') };
+  const db = fakeDb({ goals: { 'S1__2026-09-27': sundayGoal }, sessions: [completed(sundayGoal, 1, Date.parse('2026-09-29T15:00:00Z'))] });
+  const sunday = await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display, weekStartsOn: 0 });
+  assert.equal(sunday.currentWeekKey, '2026-10-04');
+  const week = sunday.weeks.find((entry) => entry.weekKey === '2026-09-27');
+  assert.deepEqual([week.hasGoal, week.completed], [true, 1]);
+  // Read on the Monday default, as it was, the same class has no week with a goal at all.
+  const monday = await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW, displayTeks: display });
+  assert.equal(monday.weeks.some((entry) => entry.hasGoal), false);
 });
 
 test('a closed week Classroom was never sent shows the MathMaster grade, and says so', async () => {

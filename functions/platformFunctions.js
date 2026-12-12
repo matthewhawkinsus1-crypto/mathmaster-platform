@@ -11,6 +11,7 @@ const { onDocumentDeleted } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const liveSpotlight = require("./lib/liveSpotlight");
 const studentSessionSummary = require("./lib/studentSessionSummary");
 const { deployProvenance } = require("./lib/deployProvenance");
@@ -62,13 +63,15 @@ exports.managePlatformHealthReporting = onCall({ maxInstances: 2 }, withCallerDi
   });
 }));
 
-// Retention: daily counts are kept 30 days, rate-limit records 2.
+// Retention: daily counts are kept 30 days, rate-limit records 2. Its records are the platform's, no
+// district's: it runs once, as the current district, however many districts there are (the jobs design).
+const platformPassOnly = async () => [(await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id];
 exports.prunePlatformHealth = onSchedule({
   schedule: "41 3 * * *",
   timeZone: "America/Chicago",
   timeoutSeconds: 120,
   invoker: "private",
-}, withEachDistrict("prunePlatformHealth", undefined, async () => {
+}, withEachDistrict("prunePlatformHealth", platformPassOnly, async () => {
   const removed = await platformHealth().prune();
   console.log("Platform health retention sweep", removed);
 }));
@@ -149,7 +152,9 @@ exports.expireStaleStudentPresence = onSchedule({
 }, withEachDistrict("expireStaleStudentPresence", undefined, async () => {
   const db = getFirestore();
   const cutoff = Date.now() - PRESENCE_STALE_AFTER_MS;
-  const stale = await db.collection("presence")
+  // With scopeJobWalks on, this district's students only (the jobs design, decision 1).
+  const walkDistrict = await jobWalkDistrict();
+  const stale = await (walkDistrict ? db.collection("presence").where("district", "==", walkDistrict) : db.collection("presence"))
     .where("updatedAt", "<", cutoff)
     .limit(500)
     .get();
@@ -184,6 +189,6 @@ exports.deleteExpiredStudentSpotlightFrames = onSchedule({
   schedule: "every 5 minutes",
   invoker: "private",
 }, withEachDistrict("deleteExpiredStudentSpotlightFrames", undefined, async () => {
-  const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore());
+  const result = await liveSpotlight.deleteExpiredSpotlightFrames(getFirestore(), { walkDistrict: await jobWalkDistrict() });
   if (result.deleted) logger.info("Deleted expired Student Spotlight frames", result);
 }));
