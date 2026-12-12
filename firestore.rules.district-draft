@@ -102,8 +102,11 @@ service cloud.firestore {
     // A record that is not a district's (the shared settings documents, the
     // platform's question bank) carries no `district` at all once districts
     // are kept apart: a district's own copy lives under districts/{id}/.
+    // A read or a delete writes nothing, so passes.
     function noDistrictKey() {
-      return !districtEnforced() || !request.resource.data.keys().hasAny(['district']);
+      return !districtEnforced()
+        || request.method in ['get', 'list', 'delete']
+        || !request.resource.data.keys().hasAny(['district']);
     }
 
     // ... under a class (classes/{classId}): the class's.
@@ -2449,8 +2452,7 @@ service cloud.firestore {
 
     match /settings/{docId} {
       allow read: if signedIn();
-      allow create, update: if (rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey();
-      allow delete: if rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId));
+      allow create, update, delete: if (rootAdmin() || (teacher() && teacherManagedSettingsDoc(docId))) && noDistrictKey();
     }
 
     /*
@@ -2530,8 +2532,7 @@ service cloud.firestore {
     }
 
     match /pathQuestionBank/{questionId} {
-      allow read, delete: if teacher();
-      allow create, update: if teacher() && noDistrictKey();
+      allow read, create, update, delete: if teacher() && noDistrictKey();
     }
 
     // Which standards My Math Path can actually issue a question for. Read by
