@@ -42,6 +42,7 @@ import path from 'node:path';
 
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../functions/shared/sharedSettingsDocs.mjs';
 import { encodeFirestoreValue } from './districtExport.mjs';
+import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const SETTINGS_COPY_REPORT_FILE = 'settings-copy-report.json';
 export const SETTINGS_COPY_REPORT_TEXT_FILE = 'settings-copy-report.md';
@@ -250,7 +251,7 @@ export const copySettings = async ({
       outcome = 'unknown';
       unreadable = true;
     }
-    fs.writeFileSync(reportFile, `${JSON.stringify({ ...base, outcome, finishedAt: now().toISOString(), why: error.message }, null, 2)}\n`, { mode: 0o600 });
+    fs.writeFileSync(reportFile, `${JSON.stringify({ ...base, outcome, finishedAt: now().toISOString(), why: error.message, decidedBy: READ_AGAIN_NOTE }, null, 2)}\n`, { mode: 0o600 });
     if (outcome === 'written') {
       throw new WrittenButReportFailed(`The copy WAS written (${meant.length} document(s)): the commit answered "${error.message}", and reading the copies again shows them. The report says "written".`);
     }

@@ -34,6 +34,7 @@ import path from 'node:path';
 
 import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
 /** The commit answered an error, and the record, read again, shows the change: it was written. */
@@ -244,7 +245,8 @@ export const applyPlan = async ({
         unreadable = true;
       }
     }
-    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message }), null, 2)}\n`, { mode: 0o600 });
+    const readAgain = !(error instanceof DistrictEndMarkRefused) ? { decidedBy: READ_AGAIN_NOTE } : {};
+    fs.writeFileSync(receiptFile, `${JSON.stringify(receiptOf(status, { failure: error.message, ...readAgain }), null, 2)}\n`, { mode: 0o600 });
     if (status === 'written') {
       throw new WrittenDespiteAnError(`The record WAS written (status ${read.before.status} -> ${read.after.status}): the commit answered "${error.message}", and reading the record again shows the change. The receipt says "written", and the undo works from it.`);
     }

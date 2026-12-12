@@ -21,6 +21,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { READ_AGAIN_NOTE } from '../../../scripts/lib/readAgainNote.mjs';
+
 import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
@@ -252,6 +254,8 @@ test('an ambiguous commit is never recorded as not written: it commits and then 
   assert.equal((await db.doc(`districts/${LEAVING}`).get()).data().status, 'ended');
   const receiptFile2 = path.join(out, END_MARK_RECEIPT_FILE);
   assert.deepEqual([JSON.parse(fs.readFileSync(receiptFile2, 'utf8')).status], ['written']);
+  // Read again after the error: the receipt says what a comparison of values cannot tell (the re-attack of 6e60d81b).
+  assert.equal(JSON.parse(fs.readFileSync(receiptFile2, 'utf8')).decidedBy, READ_AGAIN_NOTE);
   const undoArgs = (receiptPath, extra = []) => ['--undo', '--receipt', receiptPath, '--project', PROJECT, '--district', LEAVING, ...extra];
   const undo = script(undoArgs(receiptFile2, writes(fingerprintOf(script(undoArgs(receiptFile2))), newDir('undo-ambiguous'))));
   assert.equal(undo.status, 0, `${undo.stdout}\n${undo.stderr}`);
@@ -269,6 +273,16 @@ test('an ambiguous commit is never recorded as not written: it commits and then 
   const othersWrite = wrap({ runTransaction: (target) => async () => { await target.doc(`districts/${LEAVING}`).update({ endedAt: '2026-01-02' }); throw deadline(); } });
   await assert.rejects(mark(othersWrite, changedMeanwhile), (error) => error instanceof OutcomeUnknown && /neither as it was nor as the mark makes it/.test(error.message));
   assert.equal(JSON.parse(fs.readFileSync(path.join(changedMeanwhile, END_MARK_RECEIPT_FILE), 'utf8')).status, 'unknown');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(changedMeanwhile, END_MARK_RECEIPT_FILE), 'utf8')).decidedBy, READ_AGAIN_NOTE);
+  await recordRef.set(asItWas);
+  assert.deepEqual(await everything(), start);
+  // A refusal inside the transaction (the record changed after the first read) is certain: "not-written", and
+  // nothing was read again to decide it, so the receipt carries no such note.
+  const refusedInside = newDir('refused-inside');
+  const changesFirst = wrap({ runTransaction: (target) => async (work) => { await target.doc(`districts/${LEAVING}`).update({ endedAt: '2026-01-03' }); return target.runTransaction(work); } });
+  await assert.rejects(mark(changesFirst, refusedInside), /The plan fingerprint is/);
+  const refusedReceipt = JSON.parse(fs.readFileSync(path.join(refusedInside, END_MARK_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([refusedReceipt.status, refusedReceipt.decidedBy], ['not-written', undefined]);
   await recordRef.set(asItWas);
   assert.deepEqual(await everything(), start);
   // Commits, answers DEADLINE_EXCEEDED, and the record cannot be read again: "unknown", and the undo explains.

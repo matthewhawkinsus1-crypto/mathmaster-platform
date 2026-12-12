@@ -34,6 +34,7 @@ import path from 'node:path';
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
+import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
 export const DISTRICT_SETTINGS_SUBCOLLECTION = 'settings';
@@ -153,7 +154,7 @@ export const writeDistrictRecordWithReceipt = async ({ outDir, fields = {}, now 
         unreadable = true;
       }
     }
-    save({ status, finishedAt: now().toISOString(), why: error.message });
+    save({ status, finishedAt: now().toISOString(), why: error.message, ...(error instanceof DistrictRecordRefused ? {} : { decidedBy: READ_AGAIN_NOTE }) });
     if (status === 'written') throw new RecordWrittenButReceiptFailed(`The record WAS written: the write answered "${error.message}", and reading it again shows both documents. The receipt says "written".`);
     if (status === 'unknown') throw new RecordWrittenButReceiptFailed(`It is NOT KNOWN whether the record was written: the write answered "${error.message}", and ${unreadable ? 'it could not be read again' : 'reading it again finds it neither written nor absent'}. The receipt says "unknown". Run the dry run before anything else.`);
     throw error;

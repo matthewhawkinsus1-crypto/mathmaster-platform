@@ -27,6 +27,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { READ_AGAIN_NOTE } from '../../../scripts/lib/readAgainNote.mjs';
+
 import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { DISTRICT_FROM_FILE_NOTE } from '../../../scripts/lib/districtProfileFile.mjs';
@@ -263,6 +265,8 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: landed, db: ambiguous(false), profile: profileOf('receipt-fourth-isd'), project: PROJECT, completeness, fields }),
     (error) => error instanceof RecordWrittenButReceiptFailed && /The record WAS written[\s\S]*DEADLINE_EXCEEDED/.test(error.message));
   assert.equal(read(landed).status, 'written');
+  // Read again after the error: the receipt says what a comparison of values cannot tell (the re-attack of 6e60d81b).
+  assert.equal(read(landed).decidedBy, READ_AGAIN_NOTE);
   committed = false;
   const blind = path.join(work, 'ambiguous-unknown');
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: blind, db: ambiguous(true), profile: profileOf('receipt-fifth-isd'), project: PROJECT, completeness, fields }),
@@ -300,6 +304,7 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   const notLanded = path.join(work, 'ambiguous-not-written');
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: notLanded, db: neverLanded, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }), /DEADLINE_EXCEEDED/);
   assert.equal(read(notLanded).status, 'not written');
+  assert.equal(read(notLanded).decidedBy, READ_AGAIN_NOTE);
   assert.equal((await db.doc('districts/receipt-sixth-isd').get()).exists, false);
   const meanwhile = path.join(work, 'ambiguous-changed-meanwhile');
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: meanwhile, db: othersWrite, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }),
@@ -311,6 +316,7 @@ test('a record write leaves a receipt: pending before the write, then its outcom
   await db.doc('districts/receipt-sixth-isd').set({ madeUp: 'differs from the profile' });
   await assert.rejects(writeDistrictRecordWithReceipt({ outDir: refusedOut, db, profile: profileOf('receipt-sixth-isd'), project: PROJECT, completeness, fields }), /A record is already there and differs/);
   assert.equal(read(refusedOut).status, 'not written');
+  assert.equal(read(refusedOut).decidedBy, undefined, 'a refusal is certain: nothing was read again');
   await db.doc('districts/receipt-sixth-isd').delete();
   fs.rmSync(work, { recursive: true, force: true });
 });

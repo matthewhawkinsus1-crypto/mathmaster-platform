@@ -31,6 +31,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { READ_AGAIN_NOTE } from '../../../scripts/lib/readAgainNote.mjs';
+
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { SETTINGS_COPY_REPORT_FILE, SETTINGS_COPY_REPORT_TEXT_FILE, WrittenButReportFailed, copySettings } from '../../../scripts/lib/districtSettingsCopy.mjs';
@@ -283,6 +285,8 @@ test('an ambiguous commit is never recorded as not written: the copies are read 
   await assert.rejects(copy(wrap({ runTransaction: (target) => async (work) => { const answer = await target.runTransaction(work); if (answer.done) throw deadline(); return answer; } }), out),
     (error) => error instanceof WrittenButReportFailed && /The copy WAS written \(10 document\(s\)\)[\s\S]*DEADLINE_EXCEEDED/.test(error.message));
   assert.equal(JSON.parse(fs.readFileSync(path.join(out, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'written');
+  // Read again after the error: the report says what a comparison of values cannot tell (the re-attack of 6e60d81b).
+  assert.equal(JSON.parse(fs.readFileSync(path.join(out, SETTINGS_COPY_REPORT_FILE), 'utf8')).decidedBy, READ_AGAIN_NOTE);
   const after = await everything();
   NAMES.forEach((name) => assert.deepEqual(after[copyPath(name)], before[sharedPath(name)], name));
   // Fresh copies again; not committed, DEADLINE_EXCEEDED: read again, "not written".
@@ -299,6 +303,7 @@ test('an ambiguous commit is never recorded as not written: the copies are read 
     district: DISTRICT, project: PROJECT, confirmProject: PROJECT, plan: again, operator: 'Test Operator', outDir: meanwhile,
   }), (error) => error instanceof WrittenButReportFailed && /neither all copied nor all as they were/.test(error.message));
   assert.equal(JSON.parse(fs.readFileSync(path.join(meanwhile, SETTINGS_COPY_REPORT_FILE), 'utf8')).outcome, 'unknown');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(meanwhile, SETTINGS_COPY_REPORT_FILE), 'utf8')).decidedBy, READ_AGAIN_NOTE);
   await db.doc(copyPath(NAMES[0])).delete();
   // Commits, and the copies cannot be read again: "unknown".
   const blindOut = newDirectory();
