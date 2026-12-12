@@ -1,0 +1,96 @@
+// SCRATCH (uncommitted): adversarial demonstrations against functions/lib/pilotReportGatherer.js. Emulator only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { initializeTestEnvironment, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
+import { pilotWeeks, weekRange } from '../../functions/shared/pilotReport.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PROJECT = process.env.GCLOUD_PROJECT;
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && /^demo-/.test(PROJECT || ''));
+const fr = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = fr('firebase-admin/app');
+const { getFirestore } = fr('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }));
+const { gatherPilotReport } = fr('./lib/pilotReportGatherer.js');
+
+const PILOT = { firstWeek: '2027-01-11', lastWeek: '2027-02-08' };
+const WEEKS = pilotWeeks(PILOT);
+const NOW = Date.parse('2027-02-14T18:00:00Z');
+const inWeek = (w) => weekRange(w).startMs + 2 * 86400000 + 15 * 3600000;
+const q = (id) => ({ questionId: id, type: 'numeric', prompt: 'Solve for x.', dok: 2, standard: 'A.5A' });
+const lesson = (id, classIds, dueAt, extra = {}) => ({ schemaVersion: 5, title: `Made-up ${id}`, assignedClassIds: classIds, dueAt, sections: [{ id: 's0', role: 'practice', title: 'P', questions: [q(`${id}-1`)] }], ...extra });
+const done = { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } };
+
+async function clear() {
+  const r = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(r.ok);
+}
+async function put(writes) { const b = db.batch(); writes.forEach(([ref, data]) => b.set(ref, data)); await b.commit(); }
+function kid(id, classId, district, { answers = WEEKS.map(inWeek), trackers = {}, extra = {} } = {}) {
+  const ref = db.collection('grades').doc(id);
+  return [[ref, { studentId: id, classId, district, firstName: 'Made', lastName: `Up ${id}`, gradesByAssignment: trackers, ...extra }],
+    ...answers.map((at, i) => [ref.collection('evidenceEvents').doc(`e${i}`), { studentId: id, occurredAt: at }])];
+}
+
+test('C1 no district filter: a north report given a south class id reads south children, names included', async () => {
+  await clear();
+  const w = [
+    [db.collection('classes').doc('north-alg'), { classId: 'north-alg', course: 'Algebra I', name: 'North A', teacherOfRecord: 't.north@example.org', district: 'north' }],
+    [db.collection('classes').doc('south-alg'), { classId: 'south-alg', course: 'Algebra I', name: 'South A', teacherOfRecord: 't.south@example.org', district: 'south' }],
+  ];
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`n${i}`, 'north-alg', 'north'));
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`s${i}`, 'south-alg', 'south'));
+  // a record stamped south but naming a north class (stale / mis-stamped): counted in north.
+  w.push(...kid('stray', 'north-alg', 'south', { answers: [] }));
+  w.push([db.collection('classroomGradeSyncs').doc('x_n0'), { studentId: 'n0', status: 'synced', syncedAt: inWeek(WEEKS[1]), district: 'south' }]);
+  await put(w);
+  const { report, input } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-alg', 'south-alg'] }, nowMs: NOW });
+  console.log('classes read', input.classes.map((c) => c.classId), '| south teacher rows', report.teacher['south-alg'].students.slice(0, 2).map((r) => r.name));
+  console.log('north roster includes the south-stamped record:', report.teacher['north-alg'].students.some((r) => r.studentId === 'stray'), 'north enrolled', report.class['north-alg'].enrolledByWeek);
+  assert.equal(report.teacher['south-alg'].students.length, 10);
+  assert.ok(report.teacher['north-alg'].students.some((r) => r.studentId === 'stray'));
+});
+
+test('C2/B5 browser writes any teacher may make (rules as checked in) move the report', async () => {
+  await clear();
+  const w = [[db.collection('classes').doc('north-alg'), { classId: 'north-alg', course: 'Algebra I', name: 'North A', teacherOfRecord: 't.north@example.org' }]];
+  for (let i = 0; i < 12; i += 1) w.push(...kid(`n${i}`, 'north-alg', undefined, { trackers: i < 3 ? { bad: done, good: done } : { good: done } }));
+  w.push([db.collection('assignments').doc('good'), lesson('good', ['north-alg'], new Date(inWeek(WEEKS[1])).toISOString())]);
+  w.push([db.collection('assignments').doc('bad'), lesson('bad', ['north-alg'], new Date(inWeek(WEEKS[2])).toISOString())]);
+  w.push([db.collection('assignments').doc('gone'), lesson('gone', ['north-alg'], new Date(inWeek(WEEKS[2])).toISOString(), { archived: true })]);
+  await put(w.map(([r, d]) => [r, JSON.parse(JSON.stringify(d))]));
+  const base = (await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-alg'] }, nowMs: NOW })).report.class['north-alg'];
+  console.log('baseline completionShare', base.completionShare, 'assignmentsCounted', base.assignmentsCounted, '(includes the ARCHIVED assignment "gone")');
+
+  const env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: '127.0.0.1', port: 18301, rules: readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8') } });
+  try {
+    const own = env.authenticatedContext('t-north', { role: 'teacher', email: 't.north@example.org' }).firestore();
+    const stranger = env.authenticatedContext('t-else', { role: 'teacher', email: 'someone.else@example.org', district: 'south' }).firestore();
+    // (i) the teacher of record pushes the poorly finished assignment past the report date
+    await assertSucceeds(updateDoc(doc(own, 'assignments/bad'), { dueAt: new Date(Date.parse('2027-06-01T00:00:00Z')).toISOString() }));
+    await assertSucceeds(updateDoc(doc(own, 'assignments/gone'), { dueAt: null }));
+    const after1 = (await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-alg'] }, nowMs: NOW })).report.class['north-alg'];
+    console.log('after the teacher moved two due dates: completionShare', after1.completionShare, 'assignmentsCounted', after1.assignmentsCounted);
+    // (ii) any other teacher, another district's claim, adds a roster row to the pilot class
+    await assertSucceeds(setDoc(doc(stranger, 'grades/phantom-1'), { classId: 'north-alg', status: 'active' }));
+    await assertSucceeds(setDoc(doc(stranger, 'assignments/injected'), JSON.parse(JSON.stringify(lesson('injected', ['north-alg'], new Date(inWeek(WEEKS[3])).toISOString())))));
+    const after2 = (await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['north-alg'] }, nowMs: NOW })).report;
+    console.log('after a stranger wrote a roster row and an assignment: enrolled', after2.class['north-alg'].enrolledByWeek, 'active', after2.class['north-alg'].activeShareByWeek, 'completionShare', after2.class['north-alg'].completionShare, 'assignmentsCounted', after2.class['north-alg'].assignmentsCounted);
+    assert.ok(after2.teacher['north-alg'].students.some((r) => r.studentId === 'phantom-1'));
+  } finally { await env.cleanup(); }
+});
+
+test('B6 a disabled account stays enrolled; the current, half-started week is scored', async () => {
+  await clear();
+  const w = [[db.collection('classes').doc('c'), { classId: 'c', course: 'Algebra I', name: 'C', teacherOfRecord: 't@example.org' }]];
+  for (let i = 0; i < 12; i += 1) w.push(...kid(`k${i}`, 'c', undefined, { answers: WEEKS.slice(0, 4).map(inWeek), extra: i === 0 ? { status: 'disabled', deactivatedAt: new Date(inWeek(WEEKS[0])).toISOString() } : {} }));
+  await put(w.map(([r, d]) => [r, JSON.parse(JSON.stringify(d))]));
+  const monday = weekRange(WEEKS[4]).startMs + 3600000; // 1 am Monday of the last week
+  const { report, input } = await gatherPilotReport({ db, pilot: { ...PILOT, classIds: ['c'] }, nowMs: monday });
+  console.log('disabled account counted:', input.memberships.some((m) => m.studentId === 'k0'), '| run at 1 am Monday, weeks', report.class.c.weeks.length, 'last-week share', report.class.c.activeShareByWeek.at(-1));
+});
