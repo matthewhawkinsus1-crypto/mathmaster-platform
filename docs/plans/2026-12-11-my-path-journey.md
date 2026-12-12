@@ -110,7 +110,7 @@ Two more students cover the weeks after:
 - *What a student who finishes late sees:*
   - work finished after the due time but before the moment counts as late, as the policy says: toward quality, not completion;
   - work finished after the moment is in no number. The week's row adds "· 1 finished after this week was graded" to "2 of 3 done by the deadline" (`src/platform/mastery/progressPresentation.js`).
-  - That wording goes to the owner with F6's sentence: **it awaits the owner's yes** (the lead, 2026-12-12).
+  - The owner approved this wording, with F6's sentence, on 2026-12-12.
 - *A teacher's hand re-run* grades every student already published as of that student's first publish moment. So it writes nothing new: "this score is already published", and with the lead's F3 fix not even a rewrite. A student published for the first time by a later hand run is graded as of the Monday job's time, or as of that run if it came sooner.
   - *Recommendation:* keep it so; the first publish's moment wins. A number a family has seen changes only by the teacher's own hand in Classroom, which the publisher never overwrites (F12) and the history then reports (F6).
 - *Held by:*

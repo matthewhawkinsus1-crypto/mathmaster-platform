@@ -633,7 +633,7 @@
     "key": "55c022db6f62633d",
     "at": "+91,4",
     "box": "a",
-    "what": "decision 59 (F6, wording awaits the owner's yes) and decision 58 (A, F5: a closed week graded as of its publish): the history loader passes teacherChangedAt and gradedAsOf through; the student sees the teacher-changed note and the as-of grade"
+    "what": "decision 59 (F6, wording approved by the owner on 2026-12-12) and decision 58 (A, F5: a closed week graded as of its publish): the history loader passes teacherChangedAt and gradedAsOf through; the student sees the teacher-changed note and the as-of grade"
    }
   ],
   "functions/lib/weeklyPathSync.js": [
@@ -753,7 +753,7 @@
     "key": "282748f544e4fa82",
     "at": "+1793,8",
     "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
+    "what": "decision 59 (F6), wording approved by the owner on 2026-12-12: the student's weekly history says a grade sent to Classroom was then changed by the teacher (the sync records teacherChangedAt)"
    },
    {
     "key": "199f2df0ac41fc25",
@@ -999,19 +999,19 @@
     "key": "318b8e18ad770d1d",
     "at": "+112,3",
     "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+    "what": "decision 59 (F6), wording approved by the owner on 2026-12-12: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "4a5f1f83b7c642a2",
     "at": "+135",
     "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
+    "what": "decision 59 (F6), wording approved by the owner on 2026-12-12: the student's weekly history says a grade sent to Classroom was then changed by the teacher"
    },
    {
     "key": "b36c7d17f1e56d16",
     "at": "+137,2",
     "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
+    "what": "decision 59 (F6), wording approved by the owner on 2026-12-12: the student's weekly history says a grade sent to Classroom was then changed by the teacher; no passing mark for the teacher's grade"
    },
    {
     "key": "925ebb45f8980fdd",
@@ -1277,7 +1277,7 @@
     "key": "9466fce747216341",
     "at": "+161,4",
     "box": "a",
-    "what": "decision 59 (F6), wording awaits the owner's yes: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
+    "what": "decision 59 (F6), wording approved by the owner on 2026-12-12: the student's weekly history says a grade sent to Classroom was then changed by the teacher: \"Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom.\""
    },
    {
     "key": "c2ac66b0126039fe",
