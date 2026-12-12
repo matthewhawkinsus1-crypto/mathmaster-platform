@@ -168,7 +168,7 @@ test('one extension, four sites, an alarm', () => {
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.permissions.sort(), ['alarms', 'scripting', 'storage']);
   assert.deepEqual(manifest.host_permissions, [
-    'https://mathmaster-aleks.web.app/*', 'https://mathmasterlearning.com/*', 'https://desoto.teams.hosting/*', 'https://secure.schoolstatus.com/*',
+    'https://mathmaster-aleks.web.app/*', 'https://desoto.teams.hosting/*', 'https://secure.schoolstatus.com/*',
   ]);
   assert.deepEqual(manifest.background, { service_worker: 'background.js', type: 'module' });
   // Attendance: the pages that hold the teacher's clicks while a roster is open, as TEAMS Sync has them.
