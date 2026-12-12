@@ -43,9 +43,34 @@ export function useAssignmentNavigatorToggle({
   useLayoutEffect(() => {
     const anchor = navigationToggleAnchorRef.current;
     navigationToggleAnchorRef.current = null;
+    // Folded (by "Focus view", or by any path that opens a question): the
+    // room given below is not needed. Taken back before anything is measured.
+    // (It is the question stage's own margin, so it also goes when the
+    // student leaves the assignment.)
+    const stage = assignmentQuestionStageRef.current;
+    if (stage && assignmentNavigationCollapsed) stage.style.marginBottom = '';
     if (!anchor?.element?.isConnected) return;
-    const moved = anchor.element.getBoundingClientRect().top - anchor.top;
+    const offBy = () => anchor.element.getBoundingClientRect().top - anchor.top;
+    const moved = offBy();
     if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
+    /*
+     * A PAGE ALREADY AT ITS END HAS NO ROOM TO SCROLL THAT FAR (2026-12-09).
+     * "Show progress" makes the navigator taller and pushes the work down by
+     * the same amount, but the page does not always get that much longer: the
+     * screen is at least one window tall, so whatever spare height it had
+     * under a short question soaks up part of the growth. A student at the
+     * end of the page then saw the work move by the rest: 2 px on a question
+     * that almost fills a Chromebook, the navigator's whole 63 px on one that
+     * does not. So when the work is still lower than it was, the page is
+     * given exactly that much room under it, and the scroll is finished.
+     * (Folding needs none: the page scrolls back up, and at the very top the
+     * work rises with the navigator, which is what "Focus view" is for.)
+     */
+    const short = offBy();
+    if (stage && !assignmentNavigationCollapsed && short >= 1) {
+      stage.style.marginBottom = `${Math.ceil(short)}px`;
+      window.scrollBy(0, short);
+    }
   }, [assignmentNavigationCollapsed]);
   return { toggleAssignmentNavigation };
 }
