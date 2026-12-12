@@ -56,7 +56,8 @@ import { resolveStudentWorkload, workloadItemsFromAssignment } from './reducedWo
 import { isTestCycleAssignment } from './testCyclePolicy.mjs';
 import { WEEK_TIME_ZONE, shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
 
-export const HIDDEN_COUNT = 'fewer than 5';
+/** A figure of a week or group that does not print (audit, fourth pass, F2): it is not shown, which says nothing of its size. */
+export const NOT_SHOWN = 'not shown';
 export const HIDDEN_SHARE = 'too few to show';
 /** A count OF students under 10 (the leavers, the students left out in small classes): decision D9. */
 export const FEWER_THAN_TEN = 'fewer than 10';
@@ -377,7 +378,7 @@ const share = (numerator, denominator) => {
 const versionFrom = (entries, { weeks, target }) => {
   const prints = entries.map((entry) => Boolean(entry && entry.enrolledCount >= SMALL_GROUP && entry.prints !== false));
   const printed = entries.filter((_, index) => prints[index]);
-  const enrolledByWeek = entries.map((entry, index) => (prints[index] ? roundToFive(entry.enrolledCount) : HIDDEN_COUNT));
+  const enrolledByWeek = entries.map((entry, index) => (prints[index] ? roundToFive(entry.enrolledCount) : NOT_SHOWN));
   const activeShareByWeek = entries.map((entry, index) => (prints[index] ? share(entry.activeCount, entry.enrolledCount) : HIDDEN_SHARE));
   const byAssignment = new Map();
   printed.forEach((entry) => (entry.assignmentsDue || []).forEach(({ assignmentId, assigned, complete }) => {
@@ -390,7 +391,7 @@ const versionFrom = (entries, { weeks, target }) => {
   const assignmentShares = [...byAssignment.values()].map((entry) => share(entry.complete, entry.assigned));
   const anyDue = entries.some((entry) => entry && (entry.assignmentsDue || []).length);
   const total = (field) => printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);
-  const summed = (field) => (printed.length ? roundToFive(total(field)) : HIDDEN_COUNT);
+  const summed = (field) => (printed.length ? roundToFive(total(field)) : NOT_SHOWN);
   return {
     weeks,
     weeksCounted: weeks.length,
@@ -398,7 +399,7 @@ const versionFrom = (entries, { weeks, target }) => {
     enrolledFirstWeek: enrolledByWeek[0],
     enrolledLastWeek: enrolledByWeek[enrolledByWeek.length - 1],
     enrolledByWeek,
-    leftDuringPilot: printed.length ? studentCount(total('left')) : HIDDEN_COUNT,
+    leftDuringPilot: printed.length ? studentCount(total('left')) : NOT_SHOWN,
     activeShareByWeek,
     // From the PRINTED shares, over the printed weeks only (decision D9): what is counted is what is printed.
     weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,

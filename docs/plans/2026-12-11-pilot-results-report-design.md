@@ -284,6 +284,7 @@ The audit attacked again. Rounding cannot beat differencing: a teacher knows the
 The printing rule held, and all 16 of the audit's mutations were caught. Three faults and two points remained; the lead decided:
 
 - **Pilot leavers (F1).** A pilot leaver is a student on no roster of the pilot. A student who moves to a class that does not print, or whose class stops printing, is not a leaver: they are among the students in small classes not included.
+- **A week that does not print says "not shown" (F2).** Not "fewer than 5", which was false (a class running 10, 9, 15, 15 printed 10 and then "fewer than 5" three times). The same word marks the sums and leavers of a class with no printed week.
 
 ## Decisions
 

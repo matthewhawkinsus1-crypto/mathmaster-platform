@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
-import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+import { NOT_SHOWN, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 /** A class's no-names version, found through the teacher's version (the class versions are keyed class-1, class-2, ...). */
@@ -221,7 +221,7 @@ test('the report for a made-up district comes back with the numbers worked out b
   assert.equal(tiny.weeksAtOrAboveTarget, 0);
   assert.equal(tiny.weeksNotShown, 5);
   for (const field of PILOT_CLASS_FIELDS.filter((name) => !['course', 'weeks', 'weeksCounted', 'target', 'assignmentsCounted', 'weeksAtOrAboveTarget', 'weeksNotShown'].includes(name))) {
-    [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
+    [tiny[field]].flat().forEach((value) => assert.ok(value === NOT_SHOWN || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
   }
   assert.equal(report.teacher.tiny.students.length, 4, 'the teacher still sees their four students');
 

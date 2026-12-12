@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, FEWER_THAN_TEN, HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
+  COMPLETION_STATE, DEFAULT_WEEKLY_TARGET, FEWER_THAN_TEN, NOT_SHOWN, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS,
   buildPilotReport, buildWeekSnapshot, buildWeekSnapshots, completedPilotWeeks, pilotWeeks, weekKeyOf, weekRange,
 } from '../../functions/shared/pilotReport.mjs';
 import { ROSTER_QUERY_CHUNK, rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
@@ -86,7 +86,7 @@ test('pilotWeeks: Monday to Monday, skipping the weeks with no school; weekRange
 test('the class and pilot versions carry exactly their fixed fields, and every text in them is a week, a course or a hidden word', () => {
   const made = merge(makeClass('a', 12), makeClass('b', 11, { course: 'Grade 8' }));
   const report = reportOf({ pilot: { weeks: WEEKS }, ...made, assignments: [], completion: {} });
-  const allowedText = new Set([...WEEKS, 'Algebra I', 'Grade 8', HIDDEN_COUNT, HIDDEN_SHARE, FEWER_THAN_TEN]);
+  const allowedText = new Set([...WEEKS, 'Algebra I', 'Grade 8', NOT_SHOWN, HIDDEN_SHARE, FEWER_THAN_TEN]);
   const textsIn = (value) => (Array.isArray(value) ? value.flatMap(textsIn)
     : value && typeof value === 'object' ? Object.values(value).flatMap(textsIn)
       : typeof value === 'string' ? [value] : []);
@@ -226,7 +226,7 @@ test('a class of 4 shows no student number at all, and is left out of the pilot\
   const studentNumbers = ['enrolledFirstWeek', 'enrolledLastWeek', 'enrolledByWeek', 'leftDuringPilot', 'activeShareByWeek',
     'completionShare', 'completionMedianByAssignment', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'];
   for (const field of studentNumbers) {
-    [tiny[field]].flat().forEach((value) => assert.ok(value === HIDDEN_COUNT || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
+    [tiny[field]].flat().forEach((value) => assert.ok(value === NOT_SHOWN || value === HIDDEN_SHARE, `${field} shows ${value} for a class of 4`));
   }
   assert.equal(classOf(report, 'a').enrolledFirstWeek, 10, '12 rounded to 5');
   // The pilot's 16 minus class a's 12 would give the class of 4 back (audit finding 1, R2): the pilot is class a only,
@@ -253,7 +253,7 @@ test('in a class of 10 or more, a week with fewer than 10 enrolled prints nothin
   made.students['a-student-0'].grading.gradesSentToGradebook = 0;
   const version = reportOf({ pilot: { weeks: WEEKS }, ...made }).class['class-1'];
   // Week 1: only the 4 with earlier answers are counted.
-  assert.equal(version.enrolledByWeek[0], HIDDEN_COUNT);
+  assert.equal(version.enrolledByWeek[0], NOT_SHOWN);
   assert.equal(version.activeShareByWeek[0], HIDDEN_SHARE);
   assert.equal(version.enrolledByWeek[1], 10, '12 rounded to 5');
   // Weeks 2 to 4: 12 of 12, printed from rounded counts as 100%.
@@ -314,7 +314,7 @@ const subtractionResiduals = ({ report, made, assignments = [] }) => {
     return first && first > weeks[0] ? first : weeks[0];
   };
   const enrolledIn = (studentId, week) => week >= startOf(studentId);
-  const printed = (value) => value !== HIDDEN_COUNT && value !== HIDDEN_SHARE && value !== null && value !== undefined;
+  const printed = (value) => value !== NOT_SHOWN && value !== HIDDEN_SHARE && value !== null && value !== undefined;
   // The pilot is the classes of 10 or more (decision D2): a smaller class is left out of its figures.
   const everyone = [...new Set(classIds.filter((classId) => membersOf(classId).length >= 10).flatMap(membersOf))];
   const residuals = [];
@@ -539,7 +539,7 @@ test('a class that drops under 10 stops printing from that week on; its past wee
   const all = buildWeekSnapshots(WEEKS, weekly);
   const early = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: two.snapshots });
   const late = buildPilotReport({ pilot: { weeks: WEEKS }, classes: made.classes, weekSnapshots: all.snapshots });
-  assert.deepEqual(late.class['class-1'].enrolledByWeek, [10, HIDDEN_COUNT, HIDDEN_COUNT, HIDDEN_COUNT], 'back to 12, but it stopped in week 2');
+  assert.deepEqual(late.class['class-1'].enrolledByWeek, [10, NOT_SHOWN, NOT_SHOWN, NOT_SHOWN], 'back to 12, but it stopped in week 2');
   assert.deepEqual(late.class['class-1'].enrolledByWeek.slice(0, 2), early.class['class-1'].enrolledByWeek);
   assert.deepEqual(late.pilot.enrolledByWeek.slice(0, 2), early.pilot.enrolledByWeek, 'the pilot\'s past weeks do not change');
   assert.deepEqual(late.pilot.enrolledByWeek, [30, 20, 20, 20], 'from week 2 the pilot is class b only');
@@ -601,4 +601,24 @@ test('a student who moves into a class that prints is no pilot leaver, and a sto
     memberships: week === WEEKS[0] ? memberships : memberships.filter((m) => m.studentId !== 'class-b-student-3'),
   }));
   assert.equal(gone[WEEKS[1]].pilot.left, 1);
+});
+
+test('a week that does not print says "not shown", never "fewer than 5": a class running 10, 9, 15, 15 (audit, fourth pass, F2)', async () => {
+  const { NOT_SHOWN } = await import('../../functions/shared/pilotReport.mjs');
+  assert.equal(NOT_SHOWN, 'not shown');
+  const made = makeClass('class-1', 15);
+  const sizes = [10, 9, 15, 15];
+  const { snapshots } = buildWeekSnapshots(WEEKS, (week) => ({
+    classes: [made.entry],
+    memberships: made.memberships.slice(0, sizes[WEEKS.indexOf(week)]),
+    students: Object.fromEntries(Object.keys(made.students).map((id) => [id, { activeWeeks: WEEKS, grading: {} }])),
+  }));
+  const report = buildPilotReport({ pilot: { weeks: WEEKS }, classes: [made.entry], weekSnapshots: snapshots });
+  assert.deepEqual(report.class['class-1'].enrolledByWeek, [10, NOT_SHOWN, NOT_SHOWN, NOT_SHOWN]);
+  assert.equal(report.class['class-1'].enrolledLastWeek, NOT_SHOWN);
+  // A class that never prints: its sums and its leavers are not shown either (they are not "fewer than 5").
+  const tiny = makeClass('class-1', 4);
+  const never = reportOf(merge(tiny));
+  ['enrolledFirstWeek', 'leftDuringPilot', 'answersRecorded', 'gradesSentToGradebook', 'gradesChangedByHand'].forEach((field) => assert.equal(never.class['class-1'][field], NOT_SHOWN, field));
+  assert.ok(!JSON.stringify(report).includes('fewer than 5') && !JSON.stringify(never).includes('fewer than 5'));
 });
