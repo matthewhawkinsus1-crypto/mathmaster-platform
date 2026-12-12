@@ -2,7 +2,7 @@
 // one function in each. Only this file and panel.js touch chrome.*; the rest
 // is plain modules that node tests import.
 
-export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*'];
+export const MATHMASTER_URLS = ['https://mathmaster-aleks.web.app/*', 'https://app.mathmasterlearning.org/*'];
 // The teacher's SchoolStatus, as they signed in to it on 2026-11-27.
 export const SCHOOLSTATUS_URLS = ['https://secure.schoolstatus.com/*'];
 
