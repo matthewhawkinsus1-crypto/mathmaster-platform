@@ -104,8 +104,10 @@ export const DISTRICT_TENANCY = Object.freeze({
    * collection a job walks (JOB_WALKED_COLLECTIONS: a scoped walk can never
    * find a record with no district); and stampNewWrites with two or more
    * active districts requires it, because an unscoped pass reaches another
-   * district's records and creates new ones for them in its own district
-   * (jobWalksReadiness answers both, for the readiness report).
+   * district's records and creates new ones for them in its own district. It
+   * needs requestDistrictFromAccount on: off, every pass's writes are stamped
+   * as the current district's (jobWalkDistrict refuses such a pass;
+   * jobWalksReadiness answers all of these, for the readiness report).
    */
   scopeJobWalks: false,
 });
@@ -136,6 +138,9 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
     problems.push(`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
   }
   if (switches.scopeJobWalks === true) {
+    if (switches.requestDistrictFromAccount !== true) {
+      problems.push("scopeJobWalks is on, and requestDistrictFromAccount is off: every pass's writes would be stamped as the current district's, so every other district's pass is refused.");
+    }
     const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !Number.isInteger(unstamped?.[name]));
     const left = JOB_WALKED_COLLECTIONS.filter((name) => Number.isInteger(unstamped?.[name]) && unstamped[name] > 0);
     if (notCounted.length) problems.push(`scopeJobWalks is on, and these walked collections have no count of records without a district: ${notCounted.join(', ')}.`);
