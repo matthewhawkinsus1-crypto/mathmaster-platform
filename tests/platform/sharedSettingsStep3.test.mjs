@@ -27,7 +27,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { sharedSettingsDocs, sharedSettingsPath, DISTRICT_SETTINGS_PLACES } from '../../functions/shared/sharedSettingsDocs.mjs';
-import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { functionsDeclarationAsWritten, withoutDistrictRequest } from './helpers/functionsBackendSource.mjs';
@@ -183,6 +183,8 @@ const PINNED = [
   'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
   // The class's week start, read the same way for the publisher and the history (F9, docs/plans/2026-12-11-my-path-journey.md).
   'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
+  // The class's goal for a week, one interface (loadClassGoalForWeek; F1 and F2, docs/plans/2026-12-11-my-path-journey.md).
+  'functions/lib/weeklyPathFreezeInputs.js get weeklyPathGoals',
   'functions/lib/weeklyPathServerPlan.js get classPacing',
   'functions/lib/weeklyPathServerPlan.js get skillOverrides',
   'functions/mathPathFunctions.js get courseProfiles',
@@ -207,6 +209,9 @@ const runReference = async (reference, db) => {
   return { answer: typeof answer === 'string' ? answer : { exists: answer.exists, data: answer.data() }, args };
 };
 
+// The made-up districts a record names: with the request's district from the record on, a trigger runs only
+// for a district the server knows (withRecordDistrict refuses any other).
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const inDistrict = (district, run) => withRecordDistrict('settingsStep3Test', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
 const signedInTo = (district, run) => withCallerDistrict('settingsStep3Test', run)({ auth: { uid: 'u', token: { [DISTRICT_FIELD]: district } } });
 
@@ -238,7 +243,7 @@ const withSwitches = async (switches, run) => {
 test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
   const found = serverReferences().map(label);
   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
-  assert.equal(found.length, 37);
+  assert.equal(found.length, 38);
   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
 });
 
@@ -477,7 +482,8 @@ test('loaded through its server loader, a store reads a district\'s own copy whe
       import { createRequire } from 'node:module';
       const require = createRequire(${JSON.stringify(path.join(root, loaderFile))});
       const loaded = await require(${JSON.stringify(path.join(root, loaderFile))}).${loader}();
-      const { standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
+      const { standInDistrictProfilesForTest, standInDistrictTenancyForTest, DISTRICT_FIELD } = await import(${JSON.stringify(path.join(root, 'functions/shared/districtTenancy.mjs'))});
+      standInDistrictProfilesForTest({ 'district-a': { name: 'District district-a', shortName: 'district-a', state: 'TX' } });
       const { withRecordDistrict } = require(${JSON.stringify(path.join(root, 'functions/lib/districtRequest.js'))});
       const { sharedSettingsDocs } = await import(${JSON.stringify(path.join(root, 'functions/shared/sharedSettingsDocs.mjs'))});
       standInDistrictTenancyForTest({ readDistrictSettings: true, dualWriteDistrictSettings: true, requestDistrictFromAccount: true });

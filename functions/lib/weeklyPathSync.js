@@ -35,6 +35,7 @@ const SKIP = Object.freeze({
   NO_GOAL: "no_weekly_goal_for_this_student",
   NO_SUBMISSION: "no_classroom_submission_for_this_student",
   RETURN_PENDING: "classroom_took_the_grade_but_not_the_return",
+  JOINED_THIS_WEEK: "student_joined_this_class_during_this_week",
 });
 
 /**
@@ -58,6 +59,11 @@ async function syncWeeklyPathClassWeek({
   publishedByStudentId = {},
   // The students their teacher marked absent on a day of this week.
   absentStudentIds = [],
+  // F1 (decision 65): the class's goal for this week (weeklyPathClassGoal.mjs classWeekGoal), or null when the
+  // class had none. A student with no frozen goal never opened My Path: graded on this, with nothing done.
+  classGoal = null,
+  // F2 (decision 65): the students who joined the class during this week, not graded for it.
+  joinedThisWeekIds = [],
   truncated = false,
   now = Date.now(),
   dryRun = false,
@@ -76,7 +82,8 @@ async function syncWeeklyPathClassWeek({
   // (requestedSessions). A student whose week came up short is graded against
   // their own smaller goalSessions; snapshots frozen before requestedSessions
   // existed carried the teacher's count in goalSessions.
-  const firstGoal = Object.values(goalsByStudentId)[0] || null;
+  // A class where nobody opened My Path that week names the class's goal for it (F1).
+  const firstGoal = Object.values(goalsByStudentId)[0] || classGoal || null;
   const work = weeklyPathCourseWork({
     classId, weekKey, weekLabel, launchUrl, maxPoints,
     goalSessions: firstGoal?.requestedSessions || firstGoal?.goalSessions || 0,
@@ -114,12 +121,20 @@ async function syncWeeklyPathClassWeek({
   }
 
   const absent = new Set((Array.isArray(absentStudentIds) ? absentStudentIds : []).map(clean));
+  const joinedThisWeek = new Set((Array.isArray(joinedThisWeekIds) ? joinedThisWeekIds : []).map(clean));
   const results = [];
   for (const student of students) {
     const studentId = clean(student?.studentId || student?.id);
     if (!studentId) continue;
     const googleUserId = clean(student?.googleUserId);
-    const goal = goalsByStudentId[studentId] || null;
+    // F2: joined the class during this week, so not graded for it (counts from the next week).
+    if (joinedThisWeek.has(studentId)) {
+      results.push({ studentId, published: false, reason: SKIP.JOINED_THIS_WEEK });
+      continue;
+    }
+    // F1: no frozen goal means the student never opened My Path that week: the class's goal, nothing done.
+    // Everything below is the same for them, a returnPending record of ours included.
+    const goal = goalsByStudentId[studentId] || classGoal || null;
 
     if (!goal) {
       results.push({ studentId, published: false, reason: SKIP.NO_GOAL });

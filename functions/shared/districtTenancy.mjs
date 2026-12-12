@@ -109,6 +109,14 @@ export const DISTRICT_TENANCY = Object.freeze({
    * pass finds them) and requestDistrictFromAccount on: off, every pass's
    * writes are stamped as the current district's (jobWalkDistrict refuses such a pass;
    * jobWalksReadiness answers all of these, for the readiness report).
+   * IT MUST NOT GO ON YET: four walked collections are created by the browser
+   * with no district (studentResponseCheckpoints, presence,
+   * askTeacherQuestions, liveSpotlightFrames). A scoped walk never finds a
+   * record with none, so every new one would be invisible to its job (no
+   * finalize, archive or expiry) until the creation stamps
+   * (functions/platformFunctions.js, stampCreated*; the owner's yes of
+   * 2026-12-12) are deployed, with requestDistrictFromAccount and
+   * stampNewWrites on, and readiness line 11 says no record is overdue.
    */
   scopeJobWalks: false,
 });
@@ -145,8 +153,10 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
     if (switches.stampNewWrites !== true) {
       problems.push('scopeJobWalks is on, and stampNewWrites is off: new records are written with no district, and no scoped pass would find them.');
     }
-    const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !Number.isInteger(unstamped?.[name]));
-    const left = JOB_WALKED_COLLECTIONS.filter((name) => Number.isInteger(unstamped?.[name]) && unstamped[name] > 0);
+    // A count is a whole number, zero or more: anything else (a negative, a fraction, text) counts nothing.
+    const counted = (name) => Number.isInteger(unstamped?.[name]) && unstamped[name] >= 0;
+    const notCounted = JOB_WALKED_COLLECTIONS.filter((name) => !counted(name));
+    const left = JOB_WALKED_COLLECTIONS.filter((name) => counted(name) && unstamped[name] > 0);
     if (notCounted.length) problems.push(`scopeJobWalks is on, and these walked collections have no count of records without a district: ${notCounted.join(', ')}.`);
     if (left.length) problems.push(`scopeJobWalks is on, and these walked collections still have records without a district, which no pass would find: ${left.map((name) => `${name} (${unstamped[name]})`).join(', ')}.`);
   }

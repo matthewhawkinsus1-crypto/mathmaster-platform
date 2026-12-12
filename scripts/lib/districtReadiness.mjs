@@ -24,6 +24,24 @@
  *                                  (knownDistrictsFromRecords, the rehearsal lane's piece 5). With that switch
  *                                  on, the active records' profiles are handed to the server's module first,
  *                                  as the request wrapper does (functions/lib/districtRequest.js)
+ *   9. the scheduled jobs          the switches' own rule (jobWalksReadiness, functions/shared/districtTenancy.mjs),
+ *                                  judged on this checkout's switches, how many districts' records are active
+ *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
+ *                                  (line 3): records without a district, per collection
+ *  10. records no pass walks       (scripts/lib/districtUnwalkedRecords.mjs): per walked collection, the records
+ *                                  stamped with a district no pass runs for (ended, suspended, unknown) or with
+ *                                  an active district's id in another letter case. Unknown and other-letter
+ *                                  records are NOT READY once stampNewWrites, scopeJobWalks or the rules' flag is
+ *                                  to go on (--expect ... =true) or is on in this checkout; otherwise, and for
+ *                                  ended and suspended districts always, NOTED: nothing is changed
+ *  11. records stamped in time     the standing count: records with no district, or an unknown one, created
+ *                                  longer ago than their job's period (JOB_WALK_PERIOD_MS). READY at none;
+ *                                  otherwise NOT READY once scopeJobWalks is to go on or is on, else NOTED
+ *  12. grades in no class          the student records (grades) in no class, asked of
+ *                                  functions/shared/rosterMembership.mjs: with requestDistrictFromAccount on, a
+ *                                  grade's district is decided by its class, so these will be refused by the
+ *                                  grade triggers (functions/lib/districtRequest.js). READY at none; otherwise
+ *                                  NOT READY once requestDistrictFromAccount is to go on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -43,11 +61,13 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, DISTRICT_TENANCY, callerDistrictId, districtTenancy, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
 
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
@@ -133,6 +153,10 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
   };
+  const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
+  const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+  const gradeClasses = await db.collection('grades').select('classId').get();
+  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -150,6 +174,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
+    unwalked,
+    gradesInNoClass,
   };
 };
 
@@ -251,6 +277,56 @@ export const readinessLines = (facts) => {
     ? line(8, 'known to the server', READINESS.READY, 'a sign-in labelled with this district is accepted by the server (this checkout\'s code)')
     : line(8, 'known to the server', READINESS.NOT_READY, `a sign-in labelled with this district is refused by the server (this checkout's code: ${facts.known?.reason ?? 'not known'}); `
       + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)'));
+
+  // 9. The scheduled jobs: the switches' own rule, on the active districts and the walked collections' counts.
+  const activeDistricts = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === 'active').length;
+  const countedNone = new Map((completeness.report.collections ?? []).map((entry) => [entry.collection, entry.none]));
+  const unstamped = Object.fromEntries(JOB_WALKED_COLLECTIONS.filter((name) => countedNone.has(name)).map((name) => [name, countedNone.get(name)]));
+  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped });
+  lines.push(jobs.ready
+    ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
+    : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));
+
+  // 10. Records no pass walks. Those of no known active district (unknown, or an id in other letters) are
+  // judged once stamping, scoped walks or the rules' flag is to go on (expected, or on in this checkout): no
+  // trigger or pass may act on them as a district. Ended and suspended districts' records are reported only.
+  const unwalked = unwalkedSummary(facts.unwalked);
+  const notKnown = (facts.unwalked.collections ?? []).flatMap((entry) => Object.values(entry.unwalked))
+    .filter(({ why }) => why === 'unknown' || why === 'letter case').reduce((sum, { records }) => sum + records, 0);
+  const goingOn = expect.stampNewWrites === true || expect.scopeJobWalks === true || expect.enforced === true
+    || facts.switches.tenancy?.stampNewWrites === true || facts.switches.tenancy?.scopeJobWalks === true;
+  if (notKnown && goingOn) {
+    lines.push(line(10, 'records no pass walks', READINESS.NOT_READY,
+      `${plural(notKnown, 'record')} carry a district that is no known active district (unknown or in other letters), which no trigger or pass may act on: ${unwalked.join('; ')}`));
+  } else {
+    lines.push(line(10, 'records no pass walks', READINESS.NOTED, unwalked.length
+      ? `${plural(facts.unwalked.unwalked, 'record')} carry a district no scheduled job's pass runs for (report only; nothing is changed): ${unwalked.join('; ')}`
+      : 'every record in the collections the scheduled jobs walk carries an active district, exactly, or none'));
+  }
+
+  // 11. The standing count: a record with no district, or an unknown one, older than its job's period was
+  // missed by its scoped pass. Judged once scoped walks are to go on (expected, or on in this checkout).
+  const overdue = (facts.unwalked.collections ?? []).filter((entry) => entry.overdue);
+  const overdueTotal = overdue.reduce((sum, entry) => sum + entry.overdue, 0);
+  if (!overdueTotal) {
+    lines.push(line(11, 'records stamped in time', READINESS.READY, 'no record in a walked collection has gone without a known district past its job\'s period'));
+  } else {
+    const scoping = expect.scopeJobWalks === true || facts.switches.tenancy?.scopeJobWalks === true;
+    lines.push(line(11, 'records stamped in time', scoping ? READINESS.NOT_READY : READINESS.NOTED,
+      `${plural(overdueTotal, 'record')} in walked collections ${overdueTotal === 1 ? 'has' : 'have'} no known district past ${overdueTotal === 1 ? 'its' : 'their'} job's period, so a scoped pass has missed them: ${overdue.map((entry) => `${entry.collection} (${entry.overdue})`).join(', ')}`));
+  }
+
+  // 12. Grades in no class. With requestDistrictFromAccount on, a grade's district is decided by its classes
+  // (functions/lib/districtRequest.js); a grade in none has no anchor, and the grade triggers refuse it.
+  const inNoClass = facts.gradesInNoClass?.inNoClass;
+  if (inNoClass === 0) {
+    lines.push(line(12, 'grades in no class', READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district'));
+  } else {
+    const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined
+      ? 'not counted'
+      : `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class: ${inNoClass === 1 ? 'it' : 'they'} will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade's district is decided by its class`));
+  }
   return lines;
 };
 

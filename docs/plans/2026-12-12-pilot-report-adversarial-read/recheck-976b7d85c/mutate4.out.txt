@@ -1,0 +1,34 @@
+caught (5)  M1 every share from unrounded counts
+      by: a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week | completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment | a student in two classes counts in each class and once in the pilot
+caught (4)  M2 small classes not left out of the pilot
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (2)  M3 completion counted from hidden weeks too (a week of 1-9 enters the completion share)
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (2)  M4 each assignment's share (the median) from unrounded counts
+      by: completion: complete over assigned, per class and once per student and assignment for the pilot; the median per assignment | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (4)  M5 every week judged by the latest week's enrolled count (a week of 1-9 prints)
+      by: two exports either side of a leave, a move or a deletion: every figure of a week in both is byte-identical (decision D7) | a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (7)  M6 a stored week prints its enrolled count exactly
+      by: a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week | a real joiner counts from the week their record was made, and a record with no date from week 1 | a student in two classes counts in each class and once in the pilot
+caught (5)  M7 weeksAtOrAboveTarget from the raw ratio of every stored week, hidden ones too
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded | weeks at target are counted from the PRINTED shares, over printed weeks only (decision D9)
+caught (1)  M8 grading counts summed over hidden weeks too
+      by: every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (2)  M9 control: grading counts not rounded
+      by: in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (3)  M10 control: the small-group threshold 10 -> 5
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11) | a small class is in no pilot figure: the pilot of a world equals the pilot of the same world without its classes that never print (D2)
+caught (3)  M11 the small-group threshold 10 -> 9 (a group of exactly 9 prints)
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11) | a small class is in no pilot figure: the pilot of a world equals the pilot of the same world without its classes that never print (D2)
+caught (2)  M12 a class that drops under 10 and comes back prints again (the stop rule gone)
+      by: a class that drops under 10 stops printing from that week on; its past weeks, and the pilot's, stay as they were (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (3)  M13 a count of students under 10 printed rounded ("fewer than 10" gone)
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+caught (1)  M14 the teacher's version counts a moved-in student from the pilot's first week
+      by: the teacher's version shows a student who moved in only from the week they joined this class, and says the earlier weeks are not shown (decision D10)
+caught (1)  M15 the rolling record restarts every student's "since" each week
+      by: the teacher's version shows a student who moved in only from the week they joined this class, and says the earlier weeks are not shown (decision D10)
+caught (3)  M16 studentsInSmallClassesNotIncluded printed exactly
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a count OF students under 10 prints as "fewer than 10": the leavers, and the students in small classes not included (decision D9) | every figure of every class and pilot version is what the decisions say, from the stored weeks: four seeds, 120 worlds each (D1, D2, D9, D11)
+NOT NOTICED  M17 the stored week's pilot "left" counts a stopped class's students as leavers only when they are on no roster (the fix direction, not a bug)
+restored byte for byte: true

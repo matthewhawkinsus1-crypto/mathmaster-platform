@@ -1,0 +1,73 @@
+// Fourth pass: one mutation at a time to functions/shared/pilotReport.mjs at 976b7d85c, run the report's platform
+// tests, restore byte for byte. Run from the pilot worktree: node <this> <worktree>
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const ROOT = process.argv[2];
+const FILE = path.join(ROOT, 'functions/shared/pilotReport.mjs');
+const ORIGINAL = readFileSync(FILE, 'utf8');
+const TESTS = ['tests/platform/pilotReport.test.mjs', 'tests/platform/pilotReportPrintingRule.test.mjs', 'tests/platform/pilotReportCompletionParity.test.mjs'];
+const M = [
+  ['M1 every share from unrounded counts',
+    'const below = roundToFive(denominator);\n  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;',
+    'const below = denominator;\n  return below > 0 ? Math.round((100 * numerator) / below) : HIDDEN_SHARE;'],
+  ['M2 small classes not left out of the pilot',
+    'const included = classIds.filter((classId) => classCounts[classId].prints);',
+    'const included = classIds;'],
+  ['M3 completion counted from hidden weeks too (a week of 1-9 enters the completion share)',
+    'printed.forEach((entry) => (entry.assignmentsDue || []).forEach(',
+    'entries.filter(Boolean).forEach((entry) => (entry.assignmentsDue || []).forEach('],
+  ['M4 each assignment\'s share (the median) from unrounded counts',
+    'const assignmentShares = [...byAssignment.values()].map((entry) => share(entry.complete, entry.assigned));',
+    'const assignmentShares = [...byAssignment.values()].map((entry) => Math.round((100 * entry.complete) / entry.assigned));'],
+  ['M5 every week judged by the latest week\'s enrolled count (a week of 1-9 prints)',
+    'const prints = entries.map((entry) => Boolean(entry && entry.enrolledCount >= SMALL_GROUP && entry.prints !== false));',
+    'const prints = entries.map((entry) => Boolean(entry && (entries[entries.length - 1]?.enrolledCount ?? 0) >= SMALL_GROUP && entry.prints !== false));'],
+  ['M6 a stored week prints its enrolled count exactly',
+    'const enrolledByWeek = entries.map((entry, index) => (prints[index] ? roundToFive(entry.enrolledCount) : HIDDEN_COUNT));',
+    'const enrolledByWeek = entries.map((entry, index) => (prints[index] ? entry.enrolledCount : HIDDEN_COUNT));'],
+  ['M7 weeksAtOrAboveTarget from the raw ratio of every stored week, hidden ones too',
+    "weeksAtOrAboveTarget: activeShareByWeek.filter((value, index) => prints[index] && typeof value === 'number' && value >= Math.round(100 * target)).length,",
+    'weeksAtOrAboveTarget: entries.filter((entry) => entry && entry.enrolledCount && entry.activeCount / entry.enrolledCount >= target).length,'],
+  ['M8 grading counts summed over hidden weeks too',
+    'const total = (field) => printed.reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);',
+    'const total = (field) => entries.filter(Boolean).reduce((sum, entry) => sum + (Number(entry[field]) || 0), 0);'],
+  ['M9 control: grading counts not rounded',
+    'const summed = (field) => (printed.length ? roundToFive(total(field)) : HIDDEN_COUNT);',
+    'const summed = (field) => (printed.length ? total(field) : HIDDEN_COUNT);'],
+  ['M10 control: the small-group threshold 10 -> 5', 'export const SMALL_GROUP = 10;', 'export const SMALL_GROUP = 5;'],
+  ['M11 the small-group threshold 10 -> 9 (a group of exactly 9 prints)', 'export const SMALL_GROUP = 10;', 'export const SMALL_GROUP = 9;'],
+  ['M12 a class that drops under 10 and comes back prints again (the stop rule gone)',
+    'return [classId, { ...counts, prints: !stopped.has(classId) && counts.enrolledCount >= SMALL_GROUP }];',
+    'return [classId, { ...counts, prints: counts.enrolledCount >= SMALL_GROUP }];'],
+  ['M13 a count of students under 10 printed rounded ("fewer than 10" gone)',
+    'const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToFive(count));',
+    'const studentCount = (count) => roundToFive(count);'],
+  ['M14 the teacher\'s version counts a moved-in student from the pilot\'s first week',
+    "      const week = text(teacher.since?.[classId]?.[studentId]);\n      return week || null;",
+    '      return firstWeek;'],
+  ['M15 the rolling record restarts every student\'s "since" each week',
+    'return [classId, Object.fromEntries([...membersOf.get(classId)].sort(byId).map((id) => [id, text(earlier[id]) || week]))];',
+    'return [classId, Object.fromEntries([...membersOf.get(classId)].sort(byId).map((id) => [id, week]))];'],
+  ['M16 studentsInSmallClassesNotIncluded printed exactly',
+    "if (field === 'studentsInSmallClassesNotIncluded') return [field, studentCount(Number(latest.studentsInSmallClassesNotIncluded) || 0)];",
+    "if (field === 'studentsInSmallClassesNotIncluded') return [field, Number(latest.studentsInSmallClassesNotIncluded) || 0];"],
+  ['M17 the stored week\'s pilot "left" counts a stopped class\'s students as leavers only when they are on no roster (the fix direction, not a bug)',
+    'left: [...before].filter((id) => !now.has(id)).length,',
+    'left: [...before].filter((id) => !now.has(id)).length + 0,'],
+];
+let restored = false;
+try {
+  for (const [name, from, to] of M) {
+    if (ORIGINAL.split(from).length !== 2) { console.log(`ANCHOR MISSING  ${name}`); continue; }
+    writeFileSync(FILE, ORIGINAL.replace(from, to));
+    const run = spawnSync(process.execPath, ['--test', ...TESTS], { cwd: ROOT, encoding: 'utf8' });
+    const fails = Number((run.stdout.match(/# fail (\d+)/) || [0, -1])[1]);
+    const which = [...run.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).slice(0, 3);
+    console.log(`${fails === 0 ? 'NOT NOTICED' : `caught (${fails})`}  ${name}${which.length ? `\n      by: ${which.join(' | ')}` : ''}`);
+  }
+} finally {
+  writeFileSync(FILE, ORIGINAL);
+  restored = readFileSync(FILE, 'utf8') === ORIGINAL;
+  console.log('restored byte for byte:', restored);
+}

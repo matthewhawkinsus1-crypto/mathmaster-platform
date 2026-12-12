@@ -26,7 +26,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, requestDistrict, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -56,7 +56,21 @@ const ask = () => {
 };
 const snapshot = (data) => ({ exists: true, data: () => data });
 /** A trigger's event on a record of `district`, running `handler` under withRecordDistrict. */
-const asTrigger = (district, handler) => withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
+// A trigger of a record naming a district runs, with the switch on, only for a district the server knows:
+// for the triggers (and only for them: the callable's caller names a district the server does not know),
+// the made-up districts are stood in.
+const KNOWN_FOR_TRIGGERS = Object.fromEntries([MINE, THEIRS].map((id) => [id, { name: id, shortName: id, state: 'TX' }]));
+let triggersRunning = 0;
+const asTrigger = async (district, handler) => {
+  if (triggersRunning === 0) standInDistrictProfilesForTest(KNOWN_FOR_TRIGGERS);
+  triggersRunning += 1;
+  try {
+    return await withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
+  } finally {
+    triggersRunning -= 1;
+    if (triggersRunning === 0) standInDistrictProfilesForTest(null);
+  }
+};
 const teacher = (email) => ({ uid: email, token: { role: 'teacher', email } });
 const later = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const loadTimeEmitter = new EventEmitter();

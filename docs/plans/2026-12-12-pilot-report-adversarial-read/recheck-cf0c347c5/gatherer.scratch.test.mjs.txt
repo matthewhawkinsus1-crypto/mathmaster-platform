@@ -1,0 +1,177 @@
+// SCRATCH (uncommitted): the gatherer and the snapshot store against the Firestore emulator (demo- project, private ports).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, setDoc, updateDoc } from 'firebase/firestore';
+import { buildPilotReport, buildWeekSnapshot, pilotWeeks, weekRange } from '../../functions/shared/pilotReport.mjs';
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PROJECT = process.env.GCLOUD_PROJECT;
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && /^demo-/.test(PROJECT || ''));
+const fr = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = fr('firebase-admin/app');
+const { getFirestore } = fr('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }));
+const { gatherPilotReport } = fr('./lib/pilotReportGatherer.js');
+const store = fr('./lib/pilotSnapshotStore.js');
+
+const HOME = 'tx-desoto'; // CURRENT_DISTRICT_ID
+const PILOT = { firstWeek: '2027-01-11', lastWeek: '2027-02-08' };
+const WEEKS = pilotWeeks(PILOT);
+const NOW = Date.parse('2027-02-16T18:00:00Z');
+const inWeek = (w) => weekRange(w).startMs + 2 * 86400000 + 15 * 3600000;
+const q = (id) => ({ questionId: id, type: 'numeric', prompt: 'Solve for x.', dok: 2, standard: 'A.5A' });
+const lesson = (id, classIds, dueAt, extra = {}) => ({ schemaVersion: 5, title: `Made-up ${id}`, assignedClassIds: classIds, dueAt, sections: [{ id: 's0', role: 'practice', title: 'P', questions: [q(`${id}-1`)] }], ...extra });
+const done = { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } };
+const clean = (d) => JSON.parse(JSON.stringify(d));
+
+async function clear() {
+  const r = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(r.ok);
+}
+async function put(writes) { for (let i = 0; i < writes.length; i += 400) { const b = db.batch(); writes.slice(i, i + 400).forEach(([ref, data]) => b.set(ref, clean(data))); await b.commit(); } }
+function kid(id, classId, district, { answers = WEEKS.map(inWeek), trackers = {}, extra = {} } = {}) {
+  const ref = db.collection('grades').doc(id);
+  const rec = { studentId: id, classId, firstName: 'Made', lastName: `Up ${id}`, gradesByAssignment: trackers, ...extra };
+  if (district) rec.district = district;
+  return [[ref, rec], ...answers.map((at, i) => [ref.collection('evidenceEvents').doc(`e${i}`), { studentId: id, occurredAt: at }])];
+}
+const cls = (id, district, extra = {}) => [db.collection('classes').doc(id), { classId: id, course: 'Algebra I', name: `Class ${id}`, teacherOfRecord: `t.${id}@example.org`, ...(district ? { district } : {}), ...extra }];
+const tryGather = async (args) => { try { return await gatherPilotReport(args); } catch (e) { return { error: `${e.code}: ${e.message}` }; } };
+
+test('E4/F1 district: stamped other district refused; UNSTAMPED other-district class and rows enter while claimRequired is off', async () => {
+  await clear();
+  const w = [cls('home-alg', HOME), cls('south-alg', 'south'), cls('south-legacy', null)];
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`h${i}`, 'home-alg', HOME));
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`s${i}`, 'south-alg', 'south'));
+  for (let i = 0; i < 10; i += 1) w.push(...kid(`L${i}`, 'south-legacy', null)); // a south class written before stamping
+  w.push(...kid('stray-stamped', 'home-alg', 'south', { answers: [] }));
+  w.push(...kid('stray-unstamped', 'home-alg', null, { answers: [] }));
+  w.push([db.collection('classroomGradeSyncs').doc('x_h0'), { studentId: 'h0', status: 'synced', syncedAt: inWeek(WEEKS[1]) }]);
+  await put(w);
+  const r1 = await tryGather({ db, district: HOME, pilot: { ...PILOT, classIds: ['home-alg', 'south-alg'] }, nowMs: NOW });
+  console.log('F1a stamped south class requested by home:', r1.error || 'ACCEPTED');
+  const r2 = await tryGather({ db, district: HOME, pilot: { ...PILOT, classIds: ['home-alg', 'south-legacy'] }, nowMs: NOW });
+  console.log('F1b unstamped (legacy south) class requested by home:', r2.error || `ACCEPTED, teacher rows ${JSON.stringify(r2.report.teacher['south-legacy'].students.slice(0, 2).map((s) => s.name))}`);
+  console.log('F1c home roster has stray-stamped:', r2.input && r2.input.memberships.some((m) => m.studentId === 'stray-stamped'), '| stray-unstamped:', r2.input && r2.input.memberships.some((m) => m.studentId === 'stray-unstamped'), '| unstamped sync counted for h0:', r2.input && r2.input.students.h0.grading.gradesSentToGradebook);
+  const r3 = await tryGather({ db, district: 'south', pilot: { ...PILOT, classIds: ['south-alg', 'south-legacy'] }, nowMs: NOW });
+  console.log('F1d the south report on its own unstamped class:', r3.error || 'ACCEPTED');
+  const r4 = await tryGather({ db, district: 'no-such-district', pilot: { ...PILOT, classIds: ['home-alg'] }, nowMs: NOW });
+  console.log('F1e a made-up district name:', r4.error || 'ACCEPTED');
+  const restore = standInDistrictTenancyForTest({ claimRequired: true });
+  try {
+    const r5 = await tryGather({ db, district: HOME, pilot: { ...PILOT, classIds: ['home-alg', 'south-legacy'] }, nowMs: NOW });
+    console.log('F2a claimRequired ON, unstamped class:', r5.error || 'ACCEPTED');
+    const r6 = await tryGather({ db, district: HOME, pilot: { ...PILOT, classIds: ['home-alg'] }, nowMs: NOW });
+    console.log('F2b claimRequired ON, home only: stray-unstamped in roster:', r6.input?.memberships.some((m) => m.studentId === 'stray-unstamped'), '| sync counted:', r6.input?.students.h0.grading.gradesSentToGradebook, r6.error || '');
+  } finally { restore(); }
+});
+
+test('E6/F3 browser writes (rules as checked in): a teacher with a south claim adds a row stamped with the HOME district', async () => {
+  await clear();
+  const w = [cls('home-alg', HOME)];
+  for (let i = 0; i < 12; i += 1) w.push(...kid(`n${i}`, 'home-alg', HOME, { trackers: i < 3 ? { bad: done, good: done } : { good: done } }));
+  w.push([db.collection('assignments').doc('good'), { ...lesson('good', ['home-alg'], new Date(inWeek(WEEKS[1])).toISOString()), district: HOME }]);
+  w.push([db.collection('assignments').doc('bad'), { ...lesson('bad', ['home-alg'], new Date(inWeek(WEEKS[2])).toISOString()), district: HOME }]);
+  w.push([db.collection('assignments').doc('gone'), { ...lesson('gone', ['home-alg'], new Date(inWeek(WEEKS[2])).toISOString(), { archived: true }), district: HOME }]);
+  await put(w);
+  const g = async () => (await gatherPilotReport({ db, district: HOME, pilot: { ...PILOT, classIds: ['home-alg'] }, nowMs: NOW }));
+  const base = (await g()).report.class['class-1'];
+  console.log('E6 baseline completionShare', base.completionShare, 'assignmentsCounted', base.assignmentsCounted, '(archived "gone" included => finding 9)');
+  const env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: '127.0.0.1', port: 18301, rules: readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8') } });
+  try {
+    const own = env.authenticatedContext('t-home', { role: 'teacher', email: 't.home-alg@example.org' }).firestore();
+    const stranger = env.authenticatedContext('t-else', { role: 'teacher', email: 'someone.else@example.org', district: 'south' }).firestore();
+    const attempt = async (label, p) => { try { await p; console.log(label, 'ALLOWED'); } catch (e) { console.log(label, 'DENIED', String(e.code || e.message).slice(0, 60)); } };
+    await attempt('E6 own teacher moves dueAt of "bad" past the report:', updateDoc(doc(own, 'assignments/bad'), { dueAt: '2027-06-01T00:00:00.000Z' }));
+    await attempt('E6 own teacher clears dueAt of "gone":', updateDoc(doc(own, 'assignments/gone'), { dueAt: null }));
+    const a1 = (await g()).report.class['class-1'];
+    console.log('E6 after: completionShare', a1.completionShare, 'assignmentsCounted', a1.assignmentsCounted);
+    await attempt('F3 south teacher creates grades row, unstamped, in a home pilot class:', setDoc(doc(stranger, 'grades/phantom-1'), { classId: 'home-alg', status: 'active' }));
+    await attempt('F3 south teacher creates grades row stamped district=tx-desoto:', setDoc(doc(stranger, 'grades/phantom-2'), { classId: 'home-alg', status: 'active', district: HOME }));
+    await attempt('F3 south teacher creates an assignment stamped tx-desoto for the home class:', setDoc(doc(stranger, 'assignments/injected'), clean({ ...lesson('injected', ['home-alg'], new Date(inWeek(WEEKS[3])).toISOString()), district: HOME })));
+    const a2 = await g();
+    console.log('F3 roster now has phantom-1/phantom-2:', a2.input.memberships.some((m) => m.studentId === 'phantom-1'), a2.input.memberships.some((m) => m.studentId === 'phantom-2'), '| enrolled', JSON.stringify(a2.report.class['class-1'].enrolledByWeek), 'assignmentsCounted', a2.report.class['class-1'].assignmentsCounted);
+    const restore = standInDistrictTenancyForTest({ claimRequired: true });
+    try {
+      const a3 = await g();
+      console.log('F3 claimRequired ON: phantom-1/phantom-2:', a3.input.memberships.some((m) => m.studentId === 'phantom-1'), a3.input.memberships.some((m) => m.studentId === 'phantom-2'), 'injected assignment counted:', a3.input.assignments.some((x) => x.assignmentId === 'injected'));
+    } finally { restore(); }
+  } finally { await env.cleanup(); }
+});
+
+test('E9/E12 disabled account; week in progress; answers in a skipped week', async () => {
+  await clear();
+  const skip = WEEKS[2];
+  const w = [cls('c', HOME)];
+  for (let i = 0; i < 12; i += 1) {
+    w.push(...kid(`k${i}`, 'c', HOME, { answers: [...WEEKS.slice(0, 4).map(inWeek), inWeek(skip) + 1000, inWeek(skip) + 2000], extra: i === 0 ? { status: 'disabled' } : {} }));
+  }
+  await put(w);
+  const monday = weekRange(WEEKS[4]).startMs + 3600000;
+  const r = await gatherPilotReport({ db, district: HOME, pilot: { ...PILOT, classIds: ['c'] }, nowMs: monday });
+  console.log('E9 disabled account counted:', r.input.memberships.some((m) => m.studentId === 'k0'));
+  console.log('E12a run 1 am Monday of week 5: weeks scored', r.report.class['class-1'].weeks.length);
+  const r2 = await gatherPilotReport({ db, district: HOME, pilot: { ...PILOT, skipWeeks: [skip], classIds: ['c'] }, nowMs: NOW });
+  console.log('E12b skipWeeks', skip, 'weeks', JSON.stringify(r2.report.class['class-1'].weeks), 'k1 answersRecorded', r2.input.students.k1.grading.answersRecorded, '(answers in kept weeks 1,2,4 = 3; the skipped week holds 3 more)');
+});
+
+test('G1 two concurrent builds of the same week (create-only)', async () => {
+  await clear();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const ids = (n, p) => Array.from({ length: n }, (_, i) => `${p}${String(i).padStart(2, '0')}`);
+    const input = (list) => ({ classes: [{ classId: 'c' }], memberships: list.map((studentId) => ({ studentId, classId: 'c' })), students: Object.fromEntries(list.map((id) => [id, { activeWeeks: [WEEKS[0]] }])) });
+    const A = buildWeekSnapshot({ week: WEEKS[0], ...input(ids(12, 'a')) });
+    const B = buildWeekSnapshot({ week: WEEKS[0], ...input([...ids(6, 'a'), ...ids(8, 'b')]) });
+    for (let round = 0; round < 5; round += 1) {
+      await clear();
+      const results = await Promise.allSettled([A, B, A, B].map((snapshot) => store.writeWeekSnapshot({ db, district: HOME, pilotId: 'p1', snapshot, execute: true })));
+      const ok = results.filter((x) => x.status === 'fulfilled').length;
+      const why = results.filter((x) => x.status === 'rejected').map((x) => x.reason.code || x.reason.message.slice(0, 40));
+      const week = (await db.doc(`districts/${HOME}/pilots/p1/weeks/${WEEKS[0]}`).get()).data();
+      const keys = (await db.doc(`districts/${HOME}/pilots/p1/keys/students`).get()).data();
+      const back = await store.readWeekSnapshots({ db, district: HOME, pilotId: 'p1', weeks: [WEEKS[0]] });
+      const members = back[WEEKS[0]].classes.c.members;
+      const matches = JSON.stringify(members) === JSON.stringify(A.classes.c.members) ? 'A' : JSON.stringify(members) === JSON.stringify(B.classes.c.members) ? 'B' : 'MIXED';
+      console.log(`G1 round ${round}: fulfilled ${ok}, refused ${JSON.stringify(why)}, stored members ${week.classes.c.members.length} = build ${matches}, keys in map ${Object.keys(keys.keys).length}, next ${keys.next}, unmapped numbers ${week.classes.c.members.filter((n) => !Object.values(keys.keys).includes(n)).length}`);
+    }
+    // two different weeks at once, each with new students: is the map consistent?
+    await clear();
+    const W1 = buildWeekSnapshot({ week: WEEKS[0], ...input(ids(10, 'a')) });
+    const W2 = buildWeekSnapshot({ week: WEEKS[1], ...input([...ids(10, 'a'), ...ids(5, 'z')]) });
+    const W3 = buildWeekSnapshot({ week: WEEKS[2], ...input([...ids(10, 'a'), ...ids(5, 'y')]) });
+    const rs = await Promise.allSettled([W1, W2, W3].map((snapshot) => store.writeWeekSnapshot({ db, district: HOME, pilotId: 'p2', snapshot, execute: true })));
+    const back = await store.readWeekSnapshots({ db, district: HOME, pilotId: 'p2', weeks: WEEKS.slice(0, 3) });
+    console.log('G1b three weeks at once:', rs.map((x) => x.status), 'round trip equal:', [W1, W2, W3].map((s) => JSON.stringify(back[s.week].classes.c.members) === JSON.stringify(s.classes.c.members)));
+  } finally { restore(); }
+});
+
+test('G2 forgetStudent racing a week write on the real database software', async () => {
+  await clear();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const input = (list) => ({ classes: [{ classId: 'c' }], memberships: list.map((studentId) => ({ studentId, classId: 'c' })), students: Object.fromEntries(list.map((id) => [id, { activeWeeks: [] }])) });
+    await store.writeWeekSnapshot({ db, district: HOME, pilotId: 'p3', snapshot: buildWeekSnapshot({ week: WEEKS[0], ...input(['uid-m', 'uid-n', 'uid-p']) }), execute: true });
+    // a db whose keys read (outside a transaction) lets a week write commit before returning
+    const keysPath = `districts/${HOME}/pilots/p3/keys/students`;
+    const racing = {
+      doc: (p) => {
+        const ref = db.doc(p);
+        if (p !== keysPath) return ref;
+        return { set: (d) => ref.set(d), get: async () => { const s = await ref.get(); await store.writeWeekSnapshot({ db, district: HOME, pilotId: 'p3', snapshot: buildWeekSnapshot({ week: WEEKS[1], ...input(['uid-m', 'uid-n', 'uid-p', 'uid-q']) }), execute: true }); return s; } };
+      },
+    };
+    await store.forgetStudent({ db: racing, district: HOME, pilotId: 'p3', studentId: 'uid-m', execute: true });
+    console.log('G2 keys after the race', JSON.stringify((await db.doc(keysPath).get()).data().keys), 'next', (await db.doc(keysPath).get()).data().next);
+    await store.writeWeekSnapshot({ db, district: HOME, pilotId: 'p3', snapshot: buildWeekSnapshot({ week: WEEKS[2], ...input(['uid-n', 'uid-o', 'uid-p', 'uid-q']) }), execute: true });
+    const back = await store.readWeekSnapshots({ db, district: HOME, pilotId: 'p3', weeks: WEEKS.slice(0, 3) });
+    console.log('G2 week 2 read back (truth: uid-m, uid-n, uid-p, uid-q):', JSON.stringify(back[WEEKS[1]].classes.c.members));
+  } finally { restore(); }
+});

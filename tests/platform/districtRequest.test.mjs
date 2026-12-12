@@ -21,11 +21,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
+// The made-up districts the jobs below run for: a pass runs only for a district the server knows.
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const { currentDistrictRequest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
@@ -185,6 +187,36 @@ test('withEachDistrict: an empty list of districts is a logged error and a faile
   assert.deepEqual(quiet, []);
 });
 
+test('withEachDistrict: a district listed twice runs once, in the order first listed', async () => {
+  const ran = [];
+  await withEachDistrict('nightly', () => ['district-b', 'district-a', 'district-b', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({});
+  assert.deepEqual(ran, ['district-b', 'district-a']);
+  // One district named twice is one district: its own value, no log line.
+  const value = { swept: 2 };
+  const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a', 'district-a'], async () => value)({}), value));
+  assert.deepEqual(quiet, []);
+});
+
+test('withEachDistrict: a district the server does not know gets no pass; the others run, and the job fails naming it', async () => {
+  const ran = [];
+  const logged = await loggedErrors(() => assert.rejects(
+    withEachDistrict('nightly', () => ['nowhere-district', 'district-a'], async () => { ran.push(currentDistrictRequest().district); })({}),
+    (error) => {
+      assert.match(error.message, /nightly failed for 1 of 2 district\(s\): nowhere-district\./);
+      assert.match(error.failures[0].error.message, /^nightly: nowhere-district is not a known district; its pass was not run/);
+      return true;
+    },
+  ));
+  assert.deepEqual(ran, ['district-a']);
+  assert.deepEqual(logged.map(([, details]) => details.district), ['nowhere-district']);
+  // Alone in the list: refused, logged, and the handler never runs.
+  let alone = 0;
+  const loggedAlone = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', () => ['nowhere-district'], async () => { alone += 1; })({}), /^Error: nightly: nowhere-district is not a known district/));
+  assert.equal(alone, 0);
+  assert.equal(loggedAlone.length, 1);
+  assert.equal(currentDistrictRequest(), null);
+});
+
 test('two requests at once are kept apart; a nested call keeps the outer request', async () => {
   const handler = async () => {
     const seen = [];
@@ -231,4 +263,81 @@ test('APPLIED ONLY WHERE NAMED: the modules that require the wrapper are the nam
   assert.deepEqual(found.sort(), [...WRAPPING_MODULES].sort(), 'wrapping more is the lead\'s order, one module per commit');
   // And it does not install the guard.
   assert.doesNotMatch(executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/districtRequest.js'), 'utf8')), /installDistrictGuard/);
+});
+
+test('withRecordDistrict, with the request\'s district from the account on: a record naming no known active district is refused, logged, and its trigger does not run', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+  let ran = 0;
+  const trigger = withRecordDistrict('onGrade', async () => { ran += 1; return currentDistrictRequest().district; });
+  // A presence record: decided by its own value (a grade or an assignment is decided by its anchor, below).
+  const event = (district) => ({ data: { before: snapshot(null), after: { ...snapshot({ [DISTRICT_FIELD]: district }), ref: { path: 'presence/s1' } } } });
+  // Off (as shipped): every value runs, as today.
+  assert.equal(await trigger(event('nowhere-district')), 'nowhere-district');
+  assert.equal(ran, 1);
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  try {
+    for (const district of ['nowhere-district', CURRENT.toUpperCase(), ` ${CURRENT}`]) {
+      // eslint-disable-next-line no-await-in-loop
+      const logged = await loggedErrors(async () => assert.equal(await trigger(event(district)), undefined));
+      assert.deepEqual(logged, [[`onGrade: the record names "${district}", which is not a known active district; the trigger did not run.`, { name: 'onGrade', district, path: 'presence/s1' }]]);
+    }
+    assert.equal(ran, 1, 'none of them ran');
+    // A known district, and none at all, still run.
+    assert.equal(await trigger(event('district-a')), 'district-a');
+    assert.equal(await trigger({ data: { before: snapshot(null), after: snapshot({}) } }), CURRENT);
+    assert.equal(ran, 3);
+  } finally {
+    restore();
+  }
+});
+
+test('withRecordDistrict, switch on: a grade or an assignment is decided by what the browser cannot write (its class, or its owner\'s staff record), kept a minute; a mismatch or a missing anchor is refused', async () => {
+  const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+  const { standInRecordAnchorReaderForTest } = require('../../functions/lib/districtRequest.js');
+  const anchors = { 'classes/c1': { [DISTRICT_FIELD]: 'district-a' }, 'classes/c-none': { name: 'no district yet' }, 'teacherDirectory/t@example.test': { [DISTRICT_FIELD]: 'district-a' } };
+  const asked = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return anchors[where] ?? null; });
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
+  const trigger = withRecordDistrict('onRecord', async () => currentDistrictRequest().district);
+  const event = (document, data) => ({ document, data: { before: snapshot(null), after: snapshot(data) } });
+  try {
+    // A grade: its class decides. Its own value must agree; none takes the class's.
+    assert.equal(await trigger(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-a' })), 'district-a');
+    assert.equal(await trigger(event('grades/s1', { classId: 'c1' })), 'district-a', 'no district of its own: its class\'s');
+    let logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-b' })), undefined));
+    assert.deepEqual(logged, [['onRecord: the record names "district-b", but what the browser cannot write (classes/c1) says "district-a"; the trigger did not run.', { name: 'onRecord', district: 'district-b', anchor: 'classes/c1', anchorDistrict: 'district-a', path: 'grades/s1' }]]);
+    // Missing anchors refuse: no class record, a class with no district, no class and no teacher.
+    for (const [data, anchor] of [[{ classId: 'c-gone' }, 'classes/c-gone'], [{ classId: 'c-none' }, 'classes/c-none'], [{}, null]]) {
+      // eslint-disable-next-line no-await-in-loop
+      logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s2', data)), undefined));
+      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [[`onRecord: nothing the browser cannot write gives this record's district (${anchor ?? 'no class'}); the trigger did not run.`, anchor]]);
+    }
+    // No class is no anchor, whoever its teacher of record: never that teacher's staff record (the
+    // single-class guard: a grade's classes are asked of rosterMembership, as a list).
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+    assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+    // An assignment with no owner: no anchor either.
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a0', {})), undefined));
+    assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no owner); the trigger did not run.", null]]);
+    // An assignment: its owner's staff record.
+    assert.equal(await trigger(event('assignments/a1', { ownerEmail: 't@example.test' })), 'district-a');
+    logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a1', { teacherEmail: 't@example.test', [DISTRICT_FIELD]: 'district-b' })), undefined));
+    assert.equal(logged.length, 1);
+    // Kept a minute: each anchor was read once.
+    assert.deepEqual(asked.sort(), ['classes/c-gone', 'classes/c-none', 'classes/c1', 'teacherDirectory/t@example.test']);
+    // Any other record is decided as before (its own value, known and active).
+    assert.equal(await trigger(event('presence/s1', { [DISTRICT_FIELD]: 'district-b' })), 'district-b');
+  } finally {
+    restore();
+    restoreReader();
+  }
+  // Off (as shipped): no anchor is read, and every record runs as today.
+  asked.length = 0;
+  const restoreOff = standInRecordAnchorReaderForTest(async (where) => { asked.push(where); return null; });
+  try {
+    assert.equal(await withRecordDistrict('onRecord', async () => currentDistrictRequest().district)(event('grades/s1', { classId: 'c1', [DISTRICT_FIELD]: 'district-b' })), 'district-b');
+    assert.deepEqual(asked, []);
+  } finally {
+    restoreOff();
+  }
 });

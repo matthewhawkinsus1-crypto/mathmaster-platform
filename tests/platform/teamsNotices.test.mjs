@@ -328,7 +328,7 @@ test('the screen\'s view has no district IDs or lease internals', () => {
 
 test('a student deleted since is a placeholder: never sent to again, and no contact is logged for them', () => {
   // The deletion (functions/lib/studentSharedRecordScrub.js) keeps the job's count with a placeholder.
-  const placeholder = { studentId: 'deleted-student-0123456789abcdef', name: 'A deleted student', sis: '', average: null, deletedStudent: true };
+  const placeholder = { studentId: 'deleted-student:0123456789abcdef', name: 'A deleted student', sis: '', average: null, deletedStudent: true };
   const withDeleted = job({ state: 'cancelled', students: [job().students[0], placeholder] });
   const again = teacherTeamsNoticeAction(withDeleted, { action: 'requeue', nowMs: T0, by: 't' });
   assert.deepEqual(again.update.students.map((student) => student.studentId), ['a'], 'send again goes to the others only');

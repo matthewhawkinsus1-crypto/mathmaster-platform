@@ -60,15 +60,19 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   assert.equal(weekKey, grade.weekKeyFor(Date.now()), 'RIGHT: the frozen week is the current week (Monday, America/Chicago)');
 
   // Wednesday: the teacher raises the goal from 3 to 4, then a student joins and opens My Path.
-  await h.writeAll([['settings/weeklyPathGoals', { byClass: { [h.CLASS_ID]: { sessions: 4, selectionMode: 'automatic', dueDayOfWeek: 0, weekStartsOn: 1 } } }]]);
-  await h.writeAll(h.classWorld([S.joiner]).filter(([p]) => p.startsWith('grades/')));
+  // The teacher saves it as the browser does, and the server's trigger keeps the week's opening goal (decision 65).
+  await h.teacherSetsWeeklyGoal({ sessions: 4, selectionMode: 'automatic', dueDayOfWeek: 0, weekStartsOn: 1 });
+  const opening = (await h.db.collection('weeklyPathClassWeekGoals').doc(`${h.CLASS_ID}__${weekKey}`).get()).data();
+  assert.equal(opening.before.sessions, 3, 'RIGHT: the goal the week opened with is kept');
+  // The joiner is placed in the class now, as the server places one (classJoinedAt).
+  await h.joinClassNow(h.classWorld([S.joiner]).filter(([p]) => p.startsWith('grades/')));
   goals[S.joiner.id] = (await h.freezeWeek(S.joiner.id)).goal;
   assert.equal((await h.freezeWeek(S.meets.id)).goal.goalSessions, 3, 'RIGHT: a week already frozen keeps its goal');
-  // FINDING F2: one class, one week, two goals. Those who opened My Path before the change keep 3; the joiner
-  // (and anyone opening it later) is frozen at 4, and nothing prorates a mid-week join.
+  // RIGHT (F2, fixed, decision 65): one class, one week, one goal. The change counts from the next week, so the
+  // joiner (and anyone opening My Path later this week) is frozen at the week's 3, not the new 4. It was 4.
   assert.deepEqual(Object.fromEntries(Object.entries(goals).map(([id, g]) => [id, g.goalSessions])), {
-    'jr-meets': 3, 'jr-half': 3, 'jr-opened-only': 3, 'jr-absent': 3, 'jr-late': 3, 'jr-retry': 3, 'jr-accommodated': 3, 'jr-linked-later': 3, 'jr-joins-midweek': 4,
-  }, 'FINDING F2 pinned');
+    'jr-meets': 3, 'jr-half': 3, 'jr-opened-only': 3, 'jr-absent': 3, 'jr-late': 3, 'jr-retry': 3, 'jr-accommodated': 3, 'jr-linked-later': 3, 'jr-joins-midweek': 3,
+  });
 
   const slot = (id, i) => ({ weekKey, weeklySlotKey: goals[id].sessions[i].weeklySlotKey });
   runs.meets = [];
@@ -112,8 +116,11 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
   assert.deepEqual(Object.fromEntries(ALL.map((s) => [s.id, (teacher.byStudentId?.[s.id] || []).length])), {
     'jr-meets': 3, 'jr-half': 1, 'jr-never-opened': 0, 'jr-opened-only': 0, 'jr-absent': 1, 'jr-joins-midweek': 1, 'jr-late': 3, 'jr-retry': 1, 'jr-accommodated': 3, 'jr-linked-later': 1,
   });
-  // FINDING F1 (part): the teacher's table has no goal for a student who never opened My Path.
-  assert.equal(teacher.goalsByStudentId?.[S.never.id], undefined, 'FINDING F1 pinned');
+  // RIGHT (F1 and F2, fixed, decision 65): the teacher's table gets the class's goal for the week (3, as it opened:
+  // the row of a student who has not opened My Path), never the live 4; and who joined the class this week.
+  assert.equal(teacher.goalsByStudentId?.[S.never.id], undefined, 'no frozen goal: the student never opened it');
+  assert.equal(teacher.classWeekGoal.goalSessions, 3);
+  assert.deepEqual(teacher.joinedThisWeekByStudentId, { 'jr-joins-midweek': true });
 
   // RIGHT: every answer is evidence; mastery and this week's mastery snapshot exist for each student who answered.
   for (const s of ALL) {
@@ -136,7 +143,7 @@ test('the live week: every student\'s goal, sessions and evidence, and what each
 
 test('the closed week, published: who gets which grade in Classroom, and why', async () => {
   // The whole week moves back one week: it is now the closed week the publisher sends.
-  assert.ok(await h.moveWeekBack(ids(ALL), 1) > 100);
+  assert.ok(await h.moveWeekBack(ids(ALL), 1, { classWeekGoals: true }) > 100);
   closed = grade.closedWeekKeyFor(Date.now());
   assert.equal(closed, grade.shiftWeekKey(weekKey, -1));
   // The late student's third session finished at 06:00 Monday in Texas, after Sunday's due time.
@@ -149,13 +156,14 @@ test('the closed week, published: who gets which grade in Classroom, and why', a
   assert.deepEqual(outcome, {
     'jr-meets': 'published 50 (100)',
     'jr-half': 'published 23.34 (46.67)',
-    // FINDING F1: never opened My Path, so no frozen goal: no grade at all, where opening it and doing nothing is 0.
-    'jr-never-opened': 'no_weekly_goal_for_this_student',
+    // RIGHT (F1, fixed, decision 65): never opened My Path, so graded on the class's goal for the week with nothing
+    // done: 0, as opening it and doing nothing is. It had no grade at all.
+    'jr-never-opened': 'published 0 (0)',
     'jr-opened-only': 'published 0 (0)',
     // RIGHT: marked absent and below 100, so left for the teacher.
     'jr-absent': 'student_was_marked_absent_this_week',
-    // FINDING F2: the same one session as jr-half, graded against 4.
-    'jr-joins-midweek': 'published 20 (40)',
+    // RIGHT (F2, fixed, decision 65): joined the class during the week, so not graded for it. It was graded against 4.
+    'jr-joins-midweek': 'student_joined_this_class_during_this_week',
     // RIGHT: the late session counts toward quality, not completion (2 of 3 on time).
     'jr-late': 'published 36.67 (73.33)',
     // RIGHT: one session done; quality counts the misses.
@@ -166,7 +174,8 @@ test('the closed week, published: who gets which grade in Classroom, and why', a
   });
   [work] = h.courseWorkFor(h.COURSE_ID);
   assert.equal(work.maxPoints, h.MAX_POINTS);
-  assert.equal(h.classroomGradeOf(work.id, S.never.googleUserId), null);
+  assert.equal(h.classroomGradeOf(work.id, S.never.googleUserId).assignedGrade, 0);
+  assert.equal(h.classroomGradeOf(work.id, S.joiner.googleUserId), null);
   assert.equal(h.classroomGradeOf(work.id, S.absent.googleUserId), null);
 });
 
@@ -178,7 +187,7 @@ test('a re-run, the Monday job, and a teacher\'s own edit in Classroom', async (
   // compared in points with what would be sent.
   assert.equal(writes.length, 0);
   assert.deepEqual(second.results.filter((r) => r.reason === 'this_score_is_already_published').map((r) => r.studentId).sort(),
-    ['jr-accommodated', 'jr-half', 'jr-joins-midweek', 'jr-late', 'jr-meets', 'jr-opened-only', 'jr-retry']);
+    ['jr-accommodated', 'jr-half', 'jr-late', 'jr-meets', 'jr-never-opened', 'jr-opened-only', 'jr-retry']);
 
   // RIGHT: the teacher changes the meets student's grade in Classroom; the Monday job leaves it alone.
   h.teacherTypesGrade(work.id, S.meets.googleUserId, 30);

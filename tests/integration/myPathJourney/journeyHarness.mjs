@@ -298,7 +298,32 @@ const moveBack = (value, weeks, { Timestamp, nowMs }) => {
  * Move a set of students' records `weeks` back (all of each moved collection's documents that name one of them,
  * and the evidence under grades/{id}/evidenceEvents). A document id holding a date key is re-keyed.
  */
-export const moveWeekBack = async (studentIds, weeks = 1) => {
+/**
+ * The teacher saves the class's weekly goal, as the browser does (settings/weeklyPathGoals), and the server's
+ * trigger runs on that write as Firestore would run it (the emulator runs no triggers): the week's opening goal
+ * is kept (recordWeeklyPathClassWeekGoals, decision 65).
+ */
+export const teacherSetsWeeklyGoal = async (config, { classId = CLASS_ID } = {}) => {
+  const ref = db.doc('settings/weeklyPathGoals');
+  const beforeSnapshot = await ref.get();
+  const before = beforeSnapshot.exists ? beforeSnapshot.data() : null;
+  const after = { ...(before || {}), byClass: { ...(before?.byClass || {}), [classId]: config } };
+  await ref.set(after);
+  const snapshot = (data) => ({ exists: data !== null, data: () => data });
+  await fns.recordWeeklyPathClassWeekGoals.run({ data: { before: snapshot(before), after: snapshot(after) }, params: {} });
+  return after;
+};
+
+/**
+ * A student placed in the class now, as createStudentAccount and setStudentClass place one: the roster row
+ * carries the server's time of the join (classJoinedAt, classModel.classJoinFields).
+ */
+export const joinClassNow = async (rows) => {
+  const { Timestamp } = requireFromFunctions('firebase-admin/firestore');
+  await writeAll(rows.map(([at, data]) => [at, at.startsWith('grades/') && at.split('/').length === 2 ? { ...data, classJoinedAt: Timestamp.now() } : data]));
+};
+
+export const moveWeekBack = async (studentIds, weeks = 1, { classWeekGoals = false } = {}) => {
   const { Timestamp } = requireFromFunctions('firebase-admin/firestore');
   const nowMs = Date.now();
   const ids = new Set(studentIds);
@@ -313,6 +338,16 @@ export const moveWeekBack = async (studentIds, weeks = 1) => {
     // eslint-disable-next-line no-await-in-loop
     (await db.collection('grades').doc(id).collection('evidenceEvents').get()).docs.forEach((doc) => docs.push(doc));
   }
+  // When each student joined their class (classJoinedAt, decision 65) moves with their week.
+  const rows = [];
+  for (const id of ids) {
+    // eslint-disable-next-line no-await-in-loop
+    const row = await db.collection('grades').doc(id).get();
+    if (row.exists && row.data()?.classJoinedAt) rows.push(row);
+  }
+  // The class's weekly goal as each week opened (weeklyPathClassWeekGoals) is the class's, not a student's:
+  // moved only when the whole class moves (classWeekGoals: true).
+  if (classWeekGoals) (await db.collection('weeklyPathClassWeekGoals').get()).docs.forEach((doc) => docs.push(doc));
   const batch = db.batch();
   for (const doc of docs) {
     const newId = doc.id.replace(/\d{4}-\d{2}-\d{2}/g, (key) => (inRangeKey(key, nowMs) ? shiftDateKey(key, weeks * 7) : key));
@@ -320,8 +355,9 @@ export const moveWeekBack = async (studentIds, weeks = 1) => {
     if (target !== doc.ref) batch.delete(doc.ref);
     batch.set(target, moveBack(doc.data(), weeks, { Timestamp, nowMs }));
   }
+  rows.forEach((row) => batch.update(row.ref, { classJoinedAt: moveBack({ at: row.data().classJoinedAt }, weeks, { Timestamp, nowMs }).at }));
   await batch.commit();
-  return docs.length;
+  return docs.length + rows.length;
 };
 const inRangeKey = (key, nowMs) => {
   const ms = Date.parse(`${key}T12:00:00Z`);

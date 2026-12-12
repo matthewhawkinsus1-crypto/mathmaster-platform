@@ -14,7 +14,7 @@ import { doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../../firebase.js';
 import { normalizeClassPacing } from './curriculumPacing.js';
-import { normalizeWeeklyGoalConfig } from './weeklyPathGoal.js';
+import { normalizeWeeklyGoalConfig, teacherWeekGoals } from './weeklyPathGoal.js';
 import { createStudentWeeklyPath } from './studentWeeklyPath.js';
 import { readSharedSetting, writeSharedSetting } from '../district/districtSettings.js';
 
@@ -302,7 +302,7 @@ export const fetchTeacherWeeklyPathCompletions = async ({ classId, weekKey } = {
   const result = await call({ classId, weekKey });
   return {
     byStudentId: result?.data?.byStudentId || {},
-    goalsByStudentId: result?.data?.goalsByStudentId || {},
+    goalsByStudentId: teacherWeekGoals(result?.data),
     // The moment each student's week is graded at (F5): pass it to buildTeacherWeeklyView as `gradedAsOf`.
     gradedAsOfByStudentId: result?.data?.gradedAsOfByStudentId || {},
     // True only if the server hit its page ceiling, meaning the counts below it

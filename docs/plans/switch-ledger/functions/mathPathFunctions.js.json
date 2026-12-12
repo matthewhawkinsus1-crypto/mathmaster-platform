@@ -1,0 +1,13 @@
+[
+{"key":"40e3daa02ba61d8c","at":"+1388,4","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the history is handed the student's class, join time and goal lookup"},
+{"key":"45a41a807feaf9a3","at":"+3558,23","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the trigger recordWeeklyPathClassWeekGoals (the one new function of decision 65): fires only on writes to settings/weeklyPathGoals; districtStampTriggers.test.mjs runs it"},
+{"key":"4a3ae3c0cd18435b","at":"+1677,7","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the roster carries each student's join time"},
+{"key":"58f5c3bd90a1f247","at":"+12","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the onDocumentWritten import for the trigger"},
+{"key":"707a2368d546c72f","at":"+1822,4","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: Google Classroom grades: the Monday job and sync-now hand the publisher the class's goal for the week and the joiners"},
+{"key":"b741539a0ae887a9","at":"+1380,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the class from the student's own roster row"},
+{"key":"b92b5327b05c3fa2","at":"+1735,20","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: who joined during the week; loadClassWeekGoal"},
+{"key":"bffabe138404373e","at":"+1516,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the active roster kept for the joiner flags"},
+{"key":"c5bb3aee79f19bd3","at":"+1673","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: import"},
+{"key":"c9451d10d711247d","at":"+1385","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the week start read for that class"},
+{"key":"e8b954c6186d6159","at":"+1591,8","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the teacher's table gets the class's goal for the week (a not-yet-opened student's row, never the live setting) and who joined this week"}
+]
