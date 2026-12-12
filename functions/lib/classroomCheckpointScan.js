@@ -81,7 +81,20 @@ function checkpointScanConcerns({ links, complete, warnAt = CHECKPOINT_LINK_WARN
   return links >= warnAt ? ["many-links"] : [];
 }
 
+/**
+ * One assignment's checkpoint, refused or failed, is logged and set aside: the
+ * pass goes on with the others and fails at the end naming each (`refused`).
+ */
+function failIfAnyRefused(logger, name, refused) {
+  if (!refused.length) return;
+  logger.error(`${name}: ${refused.length} assignment(s) were not checkpointed.`, { assignments: refused.map((entry) => entry.assignmentId) });
+  const failed = new Error(`${name}: not checkpointed: ${refused.map((entry) => `${entry.assignmentId} (${entry.message})`).join(", ")}.`);
+  failed.refused = refused;
+  throw failed;
+}
+
 module.exports = {
+  failIfAnyRefused,
   CHECKPOINT_GET_ALL_BATCH,
   CHECKPOINT_LINK_MAX_PAGES,
   CHECKPOINT_LINK_PAGE_SIZE,

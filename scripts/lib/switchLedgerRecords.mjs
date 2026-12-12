@@ -106,7 +106,12 @@ export const BLOCKS = Object.freeze(['answer', 'per-file']);
 /** The text each generated block holds, from the record alone. */
 export const generatedBlocks = (record) => {
   const { totals, perFile } = recordCounts(record);
+  const files = [...perFile.values()].filter((row) => LEDGER_BOXES.some((box) => row[box])).length;
   const answer = [
+    totals.total
+      ? `**${totals.total} hunk${totals.total === 1 ? '' : 's'} in ${files} file${files === 1 ? '' : 's'} under \`functions/\` and \`src/\` ${totals.total === 1 ? 'is' : 'are'} not yet on \`main\`, and ${totals.e ? `${totals.e} of them unexplained` : 'none is unexplained'}.**`
+      : '**Nothing under `functions/` or `src/` is beyond `main`.**',
+    '',
     '| | Hunks |',
     '| --- | --- |',
     ...LEDGER_BOXES.map((box) => (box === 'e' ? `| **(e) ${BOX_NAMES.e}** | **${totals.e}** |` : `| (${box}) ${BOX_NAMES[box]} | ${totals[box]} |`)),

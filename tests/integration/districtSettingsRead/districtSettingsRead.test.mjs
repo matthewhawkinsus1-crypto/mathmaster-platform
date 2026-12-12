@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -67,6 +67,8 @@ const refusingDb = (refusedPath) => ({
   },
 });
 
+// A trigger of a record naming a district runs, with the switch on, only for a district the server knows.
+standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b', 'district-c'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
 const asDistrict = (district, run) => withRecordDistrict('districtSettingsReadTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
