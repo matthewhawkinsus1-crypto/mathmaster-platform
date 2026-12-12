@@ -408,3 +408,39 @@ for (const [name, path, eventOf, others] of [
     assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), B, 'the stamp written meanwhile is kept');
   });
 }
+
+/*
+ * A GRADE THAT REALLY REACHES CLASSROOM (the lead's check of step 5): with A's post linked to its teacher and
+ * the student's Classroom account linked, the first firing of syncGradeToClassroom on an unstamped grade calls
+ * Classroom and stamps the grade; the stamp's own write fires it again, and it calls Classroom no more.
+ */
+const { rosterLinkDocumentId } = functionsRequire('./lib/publication.js');
+const seedPushable = async (nowMs) => {
+  await clearEmulator();
+  await seedWorld(nowMs);
+  const wholeLink = publicationDocumentId(ISO.classroomAssignment, ISO.course);
+  await db.doc(`classroomLinks/${wholeLink}`).set({
+    schemaVersion: 2, sectionKey: 'whole', publicationKind: 'assignment', teacherUid: ISO.teacherUid, maxPoints: 100, gradePassbackEnabled: true,
+  }, { merge: true });
+  await db.doc(`classroomRosterLinks/${rosterLinkDocumentId(ISO.course, ISO.student)}`).set({
+    courseId: ISO.course, studentId: ISO.student, googleUserId: 'google-iso-a-student', [DISTRICT_FIELD]: A,
+  });
+  // One question answered: there is something to post.
+  await db.doc(gradePath).update({ [`gradesByAssignment.${ISO.classroomAssignment}`]: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } });
+};
+
+test('syncGradeToClassroom: the first firing on an unstamped grade calls Classroom and stamps it; the stamp\'s re-firing calls Classroom no more', async () => {
+  const nowMs = Date.now();
+  await seedPushable(nowMs);
+  const event = await gradeEvent(undefined, nowMs);
+  network.length = 0;
+  await runWith(ON, TRIGGERS.syncGradeToClassroom.fn(), event);
+  const first = network.length;
+  assert.ok(first > 0, `the first firing calls Classroom (${network.join(', ')})`);
+  const stamped = await db.doc(gradePath).get();
+  assert.equal(stamped.get(DISTRICT_FIELD), A);
+  network.length = 0;
+  await runWith(ON, TRIGGERS.syncGradeToClassroom.fn(), { params: event.params, data: { before: heldSnapshot(gradePath, event.data.after.data()), after: stamped } });
+  assert.deepEqual(network, [], 'the stamp\'s own write calls Classroom no more');
+  assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
+});
