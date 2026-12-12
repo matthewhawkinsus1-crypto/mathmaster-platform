@@ -574,6 +574,36 @@ Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `sr
   - It is one transaction that writes only while the record still has no district, so a stamp written meanwhile is kept (proven).
   - The stamp's own write fires the record's triggers again, and they write nothing and call nothing (proven, in the same limited world as step 1).
 
+## For the owner: four new server functions, the creation stamp (awaiting his yes; not exported)
+
+Four walked collections are created by a student's browser with no `district`. Once scopeJobWalks is on, a job walking them by district would never see a new record. The stamp is built and tested as a library (`functions/lib/creationStamp.js`). It runs only from these four triggers, and they are not exported until the owner says yes. The functions manifest is unchanged.
+
+| Function (proposed name) | Fires on | Reads | Writes |
+| --- | --- | --- | --- |
+| `stampCreatedResponseCheckpoint` | a new `studentResponseCheckpoints/{id}` | the student's roster row `grades/{studentId}` and their class `classes/{classId}`, each kept a minute | the record's `district`, once (1 transaction) |
+| `stampCreatedPresence` | a new `presence/{studentId}` | the same two | the same |
+| `stampCreatedAskTeacherQuestion` | a new `askTeacherQuestions/{id}` | the same two | the same |
+| `stampCreatedSpotlightFrame` | a new `liveSpotlightFrames/{id}` | the same two | the same |
+
+- **While the switches are off** (requestDistrictFromAccount and stampNewWrites, both off as shipped): each function returns at once. It reads nothing and writes nothing, but each new record still invokes it.
+- **Invocations a day, for a district of 600 students.** My assumption, per student per school day:
+  - 40 answered questions, each one response checkpoint;
+  - 2 sessions, each one presence row;
+  - 0.2 Ask-my-teacher questions;
+  - 1 Spotlight frame, only in a live lesson.
+
+  | | A day |
+  | --- | --- |
+  | `stampCreatedResponseCheckpoint` | 24,000 |
+  | `stampCreatedPresence` | 1,200 |
+  | `stampCreatedAskTeacherQuestion` | 120 |
+  | `stampCreatedSpotlightFrame` | 600 |
+  | **Total** | **about 26,000 invocations** (about 0.5 million a school month) |
+
+  With the switches on, each invocation also costs at most 2 reads (most are kept: the same student within the minute) and 1 write.
+- **The alternative considered:** the browser stamps each record with its own claim's district, and the rules hold it to the claim. That needs no new functions. But a stale, cached app, or a sign-in token issued before the claim existed, writes records with no district, and those stay invisible to their jobs. It also waits on issueDistrictClaim and the rules switch.
+- **Later, not now:** Firestore's time-to-live on `liveSpotlightFrames.expiresAt` could replace that frame-expiry job altogether. That is a deployed-config decision.
+
 ## Deployed config this round changes
 
 `firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.
