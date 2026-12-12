@@ -103,3 +103,35 @@ test('the plan and the lookup agree: a mid-week change keeps the week on its ope
   assert.deepEqual(classGoalForWeek({ weekKey: '2026-11-30', current: after.byClass['class-a'], records }), { sessionCount: 3 });
   assert.deepEqual(classGoalForWeek({ weekKey: '2026-12-07', current: after.byClass['class-a'], records }), { sessionCount: 4 });
 });
+
+// F1: the goal a student who never opened My Path is graded on.
+const { classWeekGoal } = await import('../../functions/shared/weeklyPathClassGoal.mjs');
+const { gradeWeeklyGoal, weeklyDueAtFor } = await import('../../functions/shared/weeklyPathGrade.mjs');
+const { dueAtFor } = await import('../../src/platform/path/weeklyPathGoal.js');
+
+test('the class\'s goal for a week, as a frozen goal with no sessions: graded with nothing done, it is 0', () => {
+  const goal = classWeekGoal({ config: { sessions: 3, grading: { passingGrade: 70 } }, weekKey: '2026-11-30' });
+  assert.equal(goal.goalSessions, 3);
+  assert.equal(goal.fromClassGoal, true);
+  // Due at the end of Sunday 6 December in Chicago.
+  assert.equal(new Date(goal.dueAt).toISOString(), '2026-12-07T05:59:59.999Z');
+  const graded = gradeWeeklyGoal({ goal, completions: [], now: goal.dueAt + 1 });
+  assert.equal(graded.grade, 0);
+  assert.equal(graded.progress.required, 3);
+  // No class goal that week: no goal, so no grade, as before.
+  assert.equal(classWeekGoal({ config: null, weekKey: '2026-11-30' }), null);
+});
+
+test('a week\'s due time on the server is the instant the student\'s own screen freezes it with, across time changes', () => {
+  // Any instant in the week; every due day; Monday and Sunday weeks; across the 2027 spring change (14 March) and the 2026 autumn one (1 November).
+  for (const [weekKey, inWeek, weekStartsOn] of [
+    ['2026-11-30', Date.UTC(2026, 11, 2, 15), 1],
+    ['2027-03-08', Date.UTC(2027, 2, 10, 15), 1],
+    ['2026-10-26', Date.UTC(2026, 9, 28, 15), 1],
+    ['2026-11-29', Date.UTC(2026, 11, 2, 15), 0],
+  ]) {
+    for (let dueDayOfWeek = 0; dueDayOfWeek < 7; dueDayOfWeek += 1) {
+      assert.equal(weeklyDueAtFor(weekKey, { weekStartsOn, dueDayOfWeek }), dueAtFor(inWeek, { weekStartsOn, dueDayOfWeek }), `${weekKey} due ${dueDayOfWeek}`);
+    }
+  }
+});

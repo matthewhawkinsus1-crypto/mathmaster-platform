@@ -25,7 +25,8 @@
  * Firestore, no clock.
  */
 
-import { weekKeyFor } from './weeklyPathGrade.mjs';
+import { normalizeGradingPolicy, weekKeyFor, weeklyDueAtFor } from './weeklyPathGrade.mjs';
+import { weeklySessionsForClass } from './weeklyPathSlotAuthority.mjs';
 
 /** A week key is an ISO date (YYYY-MM-DD), so keys order as strings. */
 const isWeekKey = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -87,4 +88,29 @@ export const classWeekGoalRecordsFor = ({ before = null, after = null, now } = {
       const weekKey = weekKeyFor(now, weekStartsOnOf(was[classKey] ?? is[classKey]));
       return { id: classWeekGoalId(classKey, weekKey), classKey, weekKey, before: was[classKey] ?? null };
     });
+};
+
+/**
+ * THE GOAL A STUDENT WHO NEVER OPENED MY PATH IS GRADED ON (F1; the owner,
+ * 2026-12-12: "a student who never opened My Path counts as 0 sessions"). The
+ * class's goal for that week (classGoalForWeek), shaped as a frozen goal is,
+ * with no sessions: graded with no completions it is zero sessions done, the
+ * same number a student who opened it and did nothing gets. `config` null (the
+ * class had no goal that week): null, so no grade, as before.
+ */
+export const classWeekGoal = ({ config = null, weekKey, honors = false } = {}) => {
+  if (!config) return null;
+  if (!isWeekKey(weekKey)) throw new Error(`classWeekGoal: weekKey must be YYYY-MM-DD, got ${weekKey}`);
+  const count = weeklySessionsForClass({ config, honors });
+  return {
+    weekKey,
+    goalSessions: count,
+    requestedSessions: count,
+    weekStartsOn: weekStartsOnOf(config),
+    dueAt: weeklyDueAtFor(weekKey, { weekStartsOn: weekStartsOnOf(config), dueDayOfWeek: config?.dueDayOfWeek ?? 0 }),
+    sessions: [],
+    settings: { grading: normalizeGradingPolicy(config?.grading) },
+    // Not frozen by the student: the class's goal, for a student who never opened My Path.
+    fromClassGoal: true,
+  };
 };

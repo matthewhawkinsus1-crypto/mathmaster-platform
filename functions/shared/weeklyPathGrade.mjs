@@ -351,6 +351,21 @@ const wallTimeUtc = (year, monthIndex, day, hour, timeZone) => {
   return wall - zoneOffsetMs(first, timeZone);
 };
 
+/**
+ * When week `weekKey` is due: the end of its due day (0 = Sunday) where the
+ * class is, the instant src/platform/path/weeklyPathGoal.js dueAtFor gives a
+ * student who freezes the week (held equal by weeklyPathClassGoal.test.mjs).
+ * For a week nobody froze (F1): the class's goal for it is due when the class's was.
+ */
+export const weeklyDueAtFor = (weekKey, { weekStartsOn = 1, dueDayOfWeek = 0, timeZone = WEEK_TIME_ZONE } = {}) => {
+  const start = Date.parse(`${weekKey}T00:00:00Z`);
+  if (!Number.isFinite(start)) return null;
+  const offset = (((Math.round(Number(dueDayOfWeek)) || 0) - weekStartsOn) % 7 + 7) % 7;
+  const after = new Date(start + (offset + 1) * DAY);
+  // The next local midnight, less a millisecond: 23:59:59.999 on the due day.
+  return wallTimeUtc(after.getUTCFullYear(), after.getUTCMonth(), after.getUTCDate(), 0, timeZone) - 1;
+};
+
 /** When the Monday job publishes week `weekKey`: 07:00 on the first Monday of the weeks after it, in Texas. */
 export const scheduledPublishAt = (weekKey, weekStartsOn = 1, { timeZone = WEEK_TIME_ZONE } = {}) => {
   const next = Date.parse(`${shiftWeekKey(weekKey, 1, weekStartsOn)}T00:00:00Z`);
