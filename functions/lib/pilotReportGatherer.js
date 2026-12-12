@@ -18,7 +18,10 @@
  *   grades/{student}/gradeOverrideAudits      a count of grades changed by hand
  *   classroomGradeSyncs (studentId ==)        grades sent to Google Classroom
  *
- * plus each class once and the classes' assignments. `reads` is what the
+ * plus the pilot's record, each class once, the pilot's id map and each
+ * week's stored record (a stored week is read, never recomputed), and the
+ * classes' assignments, each with its due week. Only the weeks counted are
+ * read: a skipped week's answers, grades and assignments are left out. `reads` is what the
  * database bills: a document read is one, a query is the documents it returns
  * and at least one, a count is one per thousand counted and at least one.
  * tests/integration/pilotReport measures it for 600 students.
@@ -50,6 +53,8 @@
  * The queries are not filtered by `district` (records written before
  * stamping carry none), so what is billed is what a query returns.
  */
+
+const store = require("./pilotSnapshotStore.js");
 
 const PARALLEL_STUDENTS = 20;
 
@@ -136,8 +141,16 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   // Only weeks that have ended: the week in progress is not scored (audit finding 12).
   const weeks = calc.completedPilotWeeks(allWeeks, nowMs, { timeZone });
   if (!weeks.length) throw new PilotReportRefusal("failed-precondition", "No week of the pilot has ended yet.");
-  const windowStart = calc.weekRange(weeks[0], { timeZone }).startMs;
-  const windowEnd = calc.weekRange(weeks[weeks.length - 1], { timeZone }).endMs;
+  // The weeks counted, as runs of consecutive weeks: a skipped week (no school) between two is not counted, so its
+  // answers, grades and assignments are left out (audit R13).
+  const ranges = [];
+  weeks.forEach((week) => {
+    const range = calc.weekRange(week, { timeZone });
+    const last = ranges[ranges.length - 1];
+    if (last && last.endMs === range.startMs) last.endMs = range.endMs;
+    else ranges.push({ ...range });
+  });
+  const inCountedWeek = (ms) => ms !== null && ranges.some((range) => ms >= range.startMs && ms < range.endMs);
   const classIds = [...new Set((pilot.classIds || []).map(text).filter(Boolean))].sort();
   if (!classIds.length) throw new Error("A pilot needs at least one class.");
 
@@ -157,6 +170,16 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     });
   }
   const knownClassIds = classes.map((entry) => entry.classId);
+
+  // The weeks stored when they ended (design section 11): read from them, never recomputed (audit R12).
+  const keysSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/keys/students`));
+  const keyMap = keysSnapshot.exists ? keysSnapshot.data() : {};
+  const weekSnapshots = {};
+  for (const week of weeks) {
+    // eslint-disable-next-line no-await-in-loop
+    const stored = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/weeks/${week}`));
+    if (stored.exists) weekSnapshots[week] = store.weekFromStorage(stored.data(), keyMap);
+  }
 
   // The students, from the roster filter the membership module gives.
   const gradeRecords = new Map();
@@ -181,19 +204,17 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   }
   const assignments = [...assignmentRecords.values()]
     .filter((assignment) => calc.isCountedAssignment(assignment))
-    .filter((assignment) => {
-      const due = millisOf(assignment.dueAt ?? assignment.dueDate);
-      return due !== null && due >= windowStart && due < windowEnd;
-    })
+    .filter((assignment) => inCountedWeek(millisOf(assignment.dueAt ?? assignment.dueDate)))
     .map((assignment) => ({
       record: assignment,
       assignmentId: assignment.id,
+      // Its due week: a week stored when it ended says itself what was due then (pilotReport.mjs).
+      dueWeek: calc.weekKeyOf(millisOf(assignment.dueAt ?? assignment.dueDate), { timeZone }),
+      dueAt: new Date(millisOf(assignment.dueAt ?? assignment.dueDate)).toISOString(),
       classIds: (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text).filter((id) => pilotClassIds.has(id)),
     }));
 
   // Per student: weeks active, first answer, the grading counts, completion.
-  const startIso = new Date(windowStart).toISOString();
-  const endIso = new Date(windowEnd).toISOString();
   const studentIds = [...new Set(memberships.map((entry) => entry.studentId))].sort();
   const students = {};
   const completion = {};
@@ -209,14 +230,21 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
     }
     const first = await meter.query(evidence.orderBy("occurredAt", "asc").select("occurredAt").limit(1));
     const firstAt = first.empty ? null : millisOf(first.docs[0].get("occurredAt"));
-    const answersRecorded = await meter.count(evidence.where("occurredAt", ">=", windowStart).where("occurredAt", "<", windowEnd));
-    const gradesChangedByHand = await meter.count(gradeRef.collection("gradeOverrideAudits").where("at", ">=", startIso).where("at", "<", endIso));
+    let answersRecorded = 0;
+    let gradesChangedByHand = 0;
+    for (const { startMs, endMs } of ranges) {
+      // eslint-disable-next-line no-await-in-loop
+      answersRecorded += await meter.count(evidence.where("occurredAt", ">=", startMs).where("occurredAt", "<", endMs));
+      // eslint-disable-next-line no-await-in-loop
+      gradesChangedByHand += await meter.count(gradeRef.collection("gradeOverrideAudits")
+        .where("at", ">=", new Date(startMs).toISOString()).where("at", "<", new Date(endMs).toISOString()));
+    }
     const syncs = await meter.query(db.collection("classroomGradeSyncs").where("studentId", "==", studentId));
     const gradesSentToGradebook = syncs.docs.filter((doc) => {
       const data = doc.data() || {};
       if (foreign(data)) return false;
       const at = millisOf(data.syncedAt ?? data.updatedAt);
-      return data.status === "synced" && at !== null && at >= windowStart && at < windowEnd;
+      return data.status === "synced" && inCountedWeek(at);
     }).length;
     const record = gradeRecords.get(studentId) || {};
     students[studentId] = {
@@ -234,12 +262,13 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = 
   });
 
   const input = {
-    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule },
+    pilot: { weeks, target: pilot.target, joinerRule: pilot.joinerRule, ...(pilot.classKeys ? { classKeys: pilot.classKeys } : {}) },
     classes,
     memberships,
     students,
-    assignments: assignments.map(({ assignmentId, classIds: ids }) => ({ assignmentId, classIds: ids })),
+    assignments: assignments.map(({ assignmentId, classIds: ids, dueWeek, dueAt }) => ({ assignmentId, classIds: ids, dueWeek, dueAt })),
     completion,
+    weekSnapshots,
   };
   return { report: calc.buildPilotReport(input), input, reads: meter.reads };
 }

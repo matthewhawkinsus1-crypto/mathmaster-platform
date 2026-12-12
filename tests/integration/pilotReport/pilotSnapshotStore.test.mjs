@@ -198,3 +198,29 @@ test('a student whose record is gone, or marked for permanent deletion, is not w
     restore();
   }
 });
+
+test('a pilot\'s record is written once; a change is a new record naming the one it replaces, with a reason, and the class keys stay (audit R13, R14)', async () => {
+  await clearDatabase();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const first = { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-c', 'class-a'], target: 0.8, skipWeeks: [] };
+    const written = await store.writePilotRecord({ db, district: DISTRICT, pilotId: PILOT, record: first, execute: true });
+    assert.deepEqual(written.document.classKeys, { 'class-a': 'class-1', 'class-c': 'class-2' }, 'keyed in class id order');
+    // The same pilot again, with a lower target or a week skipped after the fact: refused, whoever asks.
+    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: PILOT, record: { ...first, target: 0.6 }, execute: true }), (error) => error.code === 'already-exists');
+    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: PILOT, record: { ...first, skipWeeks: [WEEKS[1]] }, execute: true }), (error) => error.code === 'already-exists');
+    assert.equal((await db.doc(store.pilotPath(DISTRICT, PILOT)).get()).data().target, 0.8);
+    // A change is a new record: it names the one it replaces and says why.
+    const changed = { ...first, classIds: ['class-c', 'class-a', 'class-b'], replaces: PILOT };
+    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: `${PILOT}-b`, record: changed, execute: true }), /reason/);
+    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: `${PILOT}-b`, record: { ...changed, replaces: 'no-such-pilot', reason: 'A class joined.' }, execute: true }), (error) => error.code === 'not-found');
+    const second = await store.writePilotRecord({ db, district: DISTRICT, pilotId: `${PILOT}-b`, record: { ...changed, reason: 'A class joined the pilot.' }, execute: true });
+    // The classes already in the pilot keep their keys; the new one takes the next (class-b would be class-2 by id order).
+    assert.deepEqual(second.document.classKeys, { 'class-a': 'class-1', 'class-c': 'class-2', 'class-b': 'class-3' });
+    assert.equal(second.document.replaces, PILOT);
+    // A caller cannot set the keys.
+    await assert.rejects(store.writePilotRecord({ db, district: DISTRICT, pilotId: `${PILOT}-c`, record: { ...first, classKeys: { 'class-a': 'class-9' } }, execute: true }), /no field classKeys/);
+  } finally {
+    restore();
+  }
+});

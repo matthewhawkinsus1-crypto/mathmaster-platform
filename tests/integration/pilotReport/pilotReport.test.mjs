@@ -29,7 +29,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { HIDDEN_COUNT, HIDDEN_SHARE, PILOT_CLASS_FIELDS, PILOT_WHOLE_FIELDS, buildWeekSnapshot, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 /** A class's no-names version, found through the teacher's version (the class versions are keyed class-1, class-2, ...). */
@@ -88,7 +89,7 @@ function student(studentId, classId, { answersAt = [], trackers = {}, firstName 
 }
 
 /** The pilot's record, as only the server writes it (functions/lib/pilotSnapshotStore.js writePilotRecord). */
-const writePilotRecord = (district, pilotId, classIds) => db.doc(`districts/${district}/pilots/${pilotId}`).set({ ...PILOT, classIds, district, pilotId });
+const writePilotRecord = (district, pilotId, classIds, extra = {}) => db.doc(`districts/${district}/pilots/${pilotId}`).set({ ...PILOT, classIds, district, pilotId, ...extra });
 
 test('the report for a made-up district comes back with the numbers worked out by hand, and its reads as counted', async () => {
   await clearDatabase();
@@ -215,12 +216,12 @@ test('the report for a made-up district comes back with the numbers worked out b
   }
   assert.equal(report.teacher['alg-a'].students.find((row) => row.studentId === 'a0').name, 'Made Up a0');
 
-  // The reads, as the database bills them: the pilot record; 3 classes; the roster query's 28 records; the assignments query's 5
+  // The reads, as the database bills them: the pilot record; 3 classes; the id map and each week's stored record; the roster query's 28 records; the assignments query's 5
   // records (the pilot's six, less the one for another class); then per student: one per week, the first answer,
   // two counts, and the Classroom posts (at least one).
   const syncsOf = { a0: 1, a1: 1, a2: 1, a3: 1, a4: 1, a5: 1, a6: 1, a7: 1 };
   const perStudent = Object.keys(input.students).reduce((sum, id) => sum + WEEKS.length + 1 + 2 + (syncsOf[id] || 1), 0);
-  assert.equal(reads, 1 + 3 + 28 + 5 + perStudent, 'the pilot record, then as before');
+  assert.equal(reads, 1 + 3 + 1 + WEEKS.length + 28 + 5 + perStudent, 'the pilot record, the classes, the id map and one per stored week, then as before');
 });
 
 test('600 made-up students in 6 classes: the report\'s reads, measured', async (t) => {
@@ -246,10 +247,11 @@ test('600 made-up students in 6 classes: the report\'s reads, measured', async (
   assert.equal(report.pilot.enrolledFirstWeek, 600);
   assert.equal(report.pilot.activeShareByWeek[0], 80);
   assert.equal(report.pilot.completionShare, 67, '400 of 600');
-  // 6 classes + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
-  assert.equal(reads, 1 + 6 + 600 + 6 + 600 * (WEEKS.length + 4));
-  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 613.
-  assert.ok((reads - 613) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
+  // the pilot record + 6 classes + the id map and 5 weeks + 600 roster records + 6 assignments, then per student: 5 weeks + first answer + 2 counts + 1 (no posts).
+  const fixed = 1 + 6 + 1 + WEEKS.length + 600 + 6;
+  assert.equal(reads, fixed + 600 * (WEEKS.length + 4));
+  // What the design page estimated: about 9,000 reads for 10 weeks. With 10 weeks this is 600 x 14 + 624.
+  assert.ok((reads - fixed) / 600 <= WEEKS.length + 4, 'per student: one read a week and four more');
 });
 
 test('a district\'s report reads only its district: another district\'s class is refused, and its records that turn up are left out (audit finding 4)', async () => {
@@ -322,4 +324,71 @@ test('the classes come only from the pilot\'s record, which only the server writ
   await assert.rejects(gatherPilotReport({ db, district: CURRENT, pilotId: 'no-such-pilot', nowMs: NOW }), (error) => error.code === 'not-found');
   await writePilotRecord('district-elsewhere', 'their-pilot', ['alg-a']);
   await assert.rejects(gatherPilotReport({ db, district: CURRENT, pilotId: 'their-pilot', nowMs: NOW }), (error) => error.code === 'not-found');
+});
+
+test('the real path reads the stored weeks and each assignment\'s due week; the pilot record\'s class keys are used (audit R12, R14)', async () => {
+  await clearDatabase();
+  const store = functionsRequire('./lib/pilotSnapshotStore.js');
+  const writes = [
+    [db.collection('classes').doc('alg-a'), { classId: 'alg-a', name: 'Made-up A', course: 'Algebra I', teacherOfRecord: 'one@example.org' }],
+    [db.collection('classes').doc('alg-b'), { classId: 'alg-b', name: 'Made-up B', course: 'Algebra I', teacherOfRecord: 'one@example.org' }],
+    [db.collection('assignments').doc('lesson-1'), lesson('lesson-1', ['alg-a'], new Date(inWeek(WEEKS[1])).toISOString())],
+    // Made after week 1 was stored, with a due date back in week 1: that week's stored list says what was due.
+    [db.collection('assignments').doc('backdated'), lesson('backdated', ['alg-a'], new Date(inWeek(WEEKS[0])).toISOString())],
+  ];
+  for (let i = 0; i < 13; i += 1) writes.push(...student(`a${i}`, 'alg-a', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`b${i}`, 'alg-b', { answersAt: WEEKS.map((week) => inWeek(week)) }));
+  await writeAll(writes);
+  // Weeks 1 and 2 were stored when they ended, with 13 in class A and lesson-1 due in week 2.
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    const classes = [{ classId: 'alg-a' }, { classId: 'alg-b' }];
+    const memberships = [...Array.from({ length: 13 }, (_, i) => ({ studentId: `a${i}`, classId: 'alg-a' })), ...Array.from({ length: 12 }, (_, i) => ({ studentId: `b${i}`, classId: 'alg-b' }))];
+    const students = Object.fromEntries(memberships.map(({ studentId }) => [studentId, { activeWeeks: WEEKS }]));
+    for (const [index, week] of WEEKS.slice(0, 2).entries()) {
+      const due = index === 1 ? [{ assignmentId: 'lesson-1', classIds: ['alg-a'], dueWeek: WEEKS[1], dueAt: new Date(inWeek(WEEKS[1])).toISOString() }] : [];
+      // eslint-disable-next-line no-await-in-loop
+      await store.writeWeekSnapshot({ db, district: CURRENT, pilotId: 'stored', snapshot: buildWeekSnapshot({ week, classes, memberships, students, assignments: due }), execute: true });
+    }
+  } finally {
+    restore();
+  }
+  // Since then a12 left class A (their record names no pilot class now).
+  await db.doc('grades/a12').set({ studentId: 'a12', classId: 'elsewhere' });
+  await writePilotRecord(CURRENT, 'stored', ['alg-a', 'alg-b'], { classKeys: { 'alg-b': 'class-1', 'alg-a': 'class-2' } });
+  const { report, input, reads } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'stored', nowMs: NOW });
+  assert.deepEqual(Object.keys(input.weekSnapshots).sort(), WEEKS.slice(0, 2));
+  const a = classOf(report, 'alg-a');
+  assert.equal(report.teacher['alg-a'].classKey, 'class-2', 'the record\'s key, not class id order');
+  assert.equal(a.weeksReconstructed, 3);
+  assert.deepEqual(a.enrolledByWeek, [15, 15, 10, 10, 10], '13 in the stored weeks, 12 since');
+  assert.equal(a.leftDuringPilot, 0, 'one leaver, rounded');
+  assert.equal(report.teacher['alg-a'].students.length, 12);
+  assert.ok(input.assignments.every((entry) => entry.dueWeek), 'each assignment carries its due week');
+  assert.equal(a.assignmentsCounted, 1, 'lesson-1 only: week 1\'s stored list does not name the backdated one');
+  // The reads: the pilot record, the id map and one per week, then as before.
+  assert.ok(reads > 2 + WEEKS.length);
+});
+
+test('a skipped week is not counted: its answers, grades changed by hand and assignments due are left out (audit R13)', async () => {
+  await clearDatabase();
+  const writes = [
+    [db.collection('classes').doc('alg-a'), { classId: 'alg-a', name: 'Made-up A', course: 'Algebra I', teacherOfRecord: 'one@example.org' }],
+    [db.collection('assignments').doc('in-break'), lesson('in-break', ['alg-a'], new Date(inWeek(WEEKS[2])).toISOString())],
+    [db.collection('assignments').doc('kept'), lesson('kept', ['alg-a'], new Date(inWeek(WEEKS[3])).toISOString())],
+  ];
+  for (let i = 0; i < 12; i += 1) {
+    writes.push(...student(`a${i}`, 'alg-a', { answersAt: [BEFORE_PILOT, ...WEEKS.map((week) => inWeek(week))] }));
+    writes.push([db.collection('grades').doc(`a${i}`).collection('gradeOverrideAudits').doc('in-break'), { at: new Date(inWeek(WEEKS[2])).toISOString() }]);
+    writes.push([db.collection('grades').doc(`a${i}`).collection('gradeOverrideAudits').doc('kept'), { at: new Date(inWeek(WEEKS[3])).toISOString() }]);
+    writes.push([db.collection('classroomGradeSyncs').doc(`brk_a${i}`), { studentId: `a${i}`, status: 'synced', syncedAt: Timestamp.fromMillis(inWeek(WEEKS[2])) }]);
+  }
+  await writeAll(writes);
+  await writePilotRecord(CURRENT, 'with-break', ['alg-a'], { skipWeeks: [WEEKS[2]] });
+  const { report, input } = await gatherPilotReport({ db, district: CURRENT, pilotId: 'with-break', nowMs: NOW });
+  assert.deepEqual(classOf(report, 'alg-a').weeks, [WEEKS[0], WEEKS[1], WEEKS[3], WEEKS[4]]);
+  assert.equal(input.students.a0.grading.answersRecorded, 4, 'one answer in each of the four weeks kept, none from the break');
+  assert.equal(input.students.a0.grading.gradesChangedByHand, 1);
+  assert.equal(input.students.a0.grading.gradesSentToGradebook, 0);
+  assert.deepEqual(input.assignments.map((entry) => entry.assignmentId), ['kept']);
 });

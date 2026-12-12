@@ -218,9 +218,28 @@ async function forgetStudent({ db, district, pilotId, studentId, execute = false
   });
 }
 
-const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone"]);
+const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "joinerRule", "timeZone", "replaces", "reason"]);
 
-/** Write a pilot's record: only these fields, validated by the calculation's own week rules. */
+/**
+ * The class keys of a pilot's no-names versions (class-1, class-2, ...): the
+ * replaced record's, for the classes still in the pilot; then the next
+ * numbers, in class id order, for the classes new to it (audit R14).
+ */
+function classKeysFor(classIds, previous = {}) {
+  const keys = {};
+  classIds.forEach((classId) => { if (previous[classId]) keys[classId] = previous[classId]; });
+  let next = Math.max(0, ...Object.values(previous).map((key) => Number(String(key).slice("class-".length)) || 0)) + 1;
+  classIds.filter((classId) => !keys[classId]).sort().forEach((classId) => { keys[classId] = `class-${next}`; next += 1; });
+  return Object.fromEntries(Object.entries(keys).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)));
+}
+
+/**
+ * Write a pilot's record: only these fields, validated by the calculation's
+ * own week rules. WRITTEN ONCE (audit R13): a second write of the same pilot
+ * is refused, so its weeks, skipped weeks and target cannot be changed after
+ * the fact. A change is a new record that names the one it `replaces` and
+ * gives a `reason`; its classes keep their class keys.
+ */
 async function writePilotRecord({ db, district, pilotId, record = {}, execute = false } = {}) {
   const path = pilotPath(district, pilotId);
   await requireSwitchOn(district);
@@ -230,14 +249,31 @@ async function writePilotRecord({ db, district, pilotId, record = {}, execute = 
   calc.pilotWeeks(record);
   const classIds = [...new Set((record.classIds || []).map(text).filter(Boolean))].sort();
   if (!classIds.length) throw new PilotStoreRefusal("invalid-argument", "A pilot needs at least one class.");
-  const document = { ...record, classIds, district, pilotId };
-  if (!execute) return { written: false, path, document };
-  await db.doc(`districts/${district}/pilots/${pilotId}`).set(document);
-  return { written: true, path, document };
+  const replaces = text(record.replaces);
+  if (replaces && !text(record.reason)) throw new PilotStoreRefusal("invalid-argument", "A record that replaces another says why (reason).");
+  if (!replaces && record.reason !== undefined) throw new PilotStoreRefusal("invalid-argument", "A reason goes with the record it replaces (replaces).");
+  if (replaces) pilotPath(district, replaces);
+  const ref = db.doc(`districts/${district}/pilots/${pilotId}`);
+  const plan = async (read) => {
+    const [existing, previous] = await Promise.all([
+      read(ref),
+      replaces ? read(db.doc(`districts/${district}/pilots/${replaces}`)) : null,
+    ]);
+    if (existing.exists) throw new PilotStoreRefusal("already-exists", `Pilot ${pilotId} is already written. A change is a new record that replaces it, with a reason.`);
+    if (replaces && !previous.exists) throw new PilotStoreRefusal("not-found", `There is no pilot ${replaces} to replace.`);
+    const classKeys = classKeysFor(classIds, replaces ? previous.data().classKeys || {} : {});
+    return { ...record, classIds, classKeys, district, pilotId };
+  };
+  if (!execute) return { written: false, path, document: await plan((target) => target.get()) };
+  return db.runTransaction(async (transaction) => {
+    const document = await plan((target) => transaction.get(target));
+    transaction.create(ref, document);
+    return { written: true, path, document };
+  });
 }
 
 module.exports = {
-  PILOT_RECORD_FIELDS, PilotStoreRefusal,
+  PILOT_RECORD_FIELDS, PilotStoreRefusal, classKeysFor,
   pilotPath, weekPath, keysPath, weekForStorage, weekFromStorage,
   writeWeekSnapshot, readWeekSnapshots, forgetStudent, writePilotRecord,
 };

@@ -430,7 +430,15 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
   const classVersions = {};
   // The no-names versions are keyed class-1, class-2, ... in the order of the pilot's class ids: a class id can be
   // made from a period's or a teacher's name (audit finding 13). Only the teacher's version holds the map.
-  const classKeyOf = new Map([...classById.keys()].sort().map((classId, index) => [classId, `class-${index + 1}`]));
+  // The keys are the pilot record's (pilot.classKeys, written once with the record and carried to a record that
+  // replaces it), so a class added later does not move the others (audit R14). Without them: class id order.
+  const classKeyOf = new Map(pilot.classKeys
+    ? [...classById.keys()].map((classId) => [classId, text(pilot.classKeys[classId])])
+    : [...classById.keys()].sort().map((classId, index) => [classId, `class-${index + 1}`]));
+  const keyValues = [...classKeyOf.values()];
+  if (keyValues.some((key) => !/^class-[1-9]\d*$/.test(key)) || new Set(keyValues).size !== keyValues.length) {
+    throw new Error('Every class of the pilot needs its own class key (class-1, class-2, ...).');
+  }
   const teacherVersions = {};
   classes.forEach((entry) => {
     const classId = text(entry.classId);
@@ -487,7 +495,9 @@ export const buildPilotReport = ({ pilot = {}, classes = [], memberships = [], s
     return [field, wholeNumbers[field]];
   }));
 
+  const keyNumber = (key) => Number(key.slice('class-'.length));
   const keyedClassVersions = Object.fromEntries([...classKeyOf.entries()]
+    .sort(([, left], [, right]) => keyNumber(left) - keyNumber(right))
     .filter(([classId]) => classVersions[classId])
     .map(([classId, key]) => [key, classVersions[classId]]));
   return { firstWeek, lastWeek, joinerRule, teacher: teacherVersions, class: keyedClassVersions, pilot: pilotVersion };

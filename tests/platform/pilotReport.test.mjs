@@ -469,3 +469,14 @@ test('a forgotten student leaves a week\'s lists but not its counts: the printed
   // The figures about today's roster (7 now) follow it: under 10, they print nothing.
   assert.equal(after.class['class-1'].answersRecorded, HIDDEN_COUNT);
 });
+
+test('the class keys are the pilot record\'s: a class added later does not move the others (audit R14)', () => {
+  const made = merge(makeClass('a', 12), makeClass('b', 12), makeClass('c', 12));
+  const report = buildPilotReport({ pilot: { weeks: WEEKS, classKeys: { a: 'class-1', c: 'class-2', b: 'class-3' } }, ...made });
+  assert.equal(report.teacher.a.classKey, 'class-1');
+  assert.equal(report.teacher.c.classKey, 'class-2');
+  assert.equal(report.teacher.b.classKey, 'class-3');
+  assert.deepEqual(Object.keys(report.class), ['class-1', 'class-2', 'class-3']);
+  assert.throws(() => buildPilotReport({ pilot: { weeks: WEEKS, classKeys: { a: 'class-1', c: 'class-1', b: 'class-2' } }, ...made }), /class key/);
+  assert.throws(() => buildPilotReport({ pilot: { weeks: WEEKS, classKeys: { a: 'class-1', c: 'class-2' } }, ...made }), /class key/);
+});

@@ -385,7 +385,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   'districts/pilots': {
-    holds: 'A pilot of the pilot results report: its first and last week, the weeks with no school, its classes, its target and joiner rule. Written by the server only (functions/lib/pilotSnapshotStore.js); none has been written.',
+    holds: 'A pilot of the pilot results report: its first and last week, the weeks with no school, its classes and their keys in the no-names versions (class-1, class-2, ...), its target and joiner rule; written once, and a change is a new record naming the one it replaces, with the reason typed by whoever made the change. Written by the server only (functions/lib/pilotSnapshotStore.js); none has been written.',
     keyedBy: 'a pilot id',
     studentData: [],
     other: 'Class ids.',
