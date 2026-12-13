@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
 import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+import { completedPilotWeeks, pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -278,6 +278,28 @@ test('storePilotWeeks stops at a week it could not store: no later week is store
       assert.deepEqual([second.alreadyStored, second.stored], [[WEEKS[0]], WEEKS.slice(1)]);
     } finally {
       store.writeWeekSnapshot = original;
+    }
+  }, { store: false });
+});
+
+test('storePilotWeeks stores only the weeks that have ended: not this week, not next (audit G13)', async () => {
+  await withPilot(async () => {
+    // A pilot running now: from three weeks before this week's Monday to next week's Monday.
+    const DAY = 24 * 3600 * 1000;
+    const today = new Date();
+    const monday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) - ((today.getUTCDay() + 6) % 7) * DAY;
+    const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+    const record = { firstWeek: iso(monday - 21 * DAY), lastWeek: iso(monday + 7 * DAY), classIds: ['class-a', 'class-b'] };
+    await call('createPilot', ROOT, { pilotId: 'running-pilot', record });
+    const ended = completedPilotWeeks(pilotWeeks(record), Date.now(), {});
+    assert.ok(ended.length >= 2 && !ended.includes(iso(monday)) && !ended.includes(iso(monday + 7 * DAY)), `ended: ${ended.join(', ')}`);
+    const stored = await call('storePilotWeeks', ROOT, { pilotId: 'running-pilot' });
+    assert.deepEqual(stored.stored, ended);
+    // A week not ended is not even tried (the gatherer would refuse it too, and stop the run there).
+    assert.deepEqual(stored.notStored, []);
+    for (const week of [iso(monday), iso(monday + 7 * DAY)]) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal((await db.doc(`districts/${DISTRICT}/pilots/running-pilot/weeks/${week}`).get()).exists, false, `${week} has not ended`);
     }
   }, { store: false });
 });
