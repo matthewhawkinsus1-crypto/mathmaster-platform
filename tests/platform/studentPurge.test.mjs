@@ -195,7 +195,8 @@ test('resume: a student that failed is left on the journal unfinished; the same 
   const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents, receipt.failures], ['incomplete', 2, 1, { unavailable: 1 }]);
   assert.ok(!/stu-/.test(JSON.stringify(receipt)), 'a failure\'s message (which may name a student) is not kept, only its code');
-  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /did not finish. Run the same command with --resume/);
+  // KG1 (the break rehearsal): the refusal says what the runbook says: again, WITH --resume, and only the unfinished go.
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /Run the same command again WITH --resume: it sends only the students not finished \(1 of 3\), never a finished one\./);
   const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
   assert.deepEqual(w.calls.at(-1).studentIds, ['stu-2'], 'only the student not finished');
   assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);

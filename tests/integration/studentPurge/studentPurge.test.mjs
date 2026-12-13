@@ -196,6 +196,8 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
   const result = run([...EXECUTE(sha), '--out', out]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  // KG2 (the break rehearsal): done, it says where each student's record is, and that the journal is gone.
+  assert.match(result.stdout, /The journal is removed\. Each student's record of this purge is its audit log entry "student_permanently_deleted" \(target "deleted-student:<receipt>"\): 2 entries\./);
   const after = await everything();
   for (const id of [FIRST, SECOND]) {
     assert.equal(Object.hasOwn(after.found, `grades/${id}`), false, `${id}'s roster row is gone`);
@@ -258,7 +260,7 @@ test('5. a run cut off after its first student is finished by --resume, and no f
   // Without --resume, refused; with it, finished.
   const refused = run([...EXECUTE(sha), '--out', out]);
   assert.equal(refused.status, 1);
-  assert.match(refused.stderr, /--resume to finish it/);
+  assert.match(refused.stderr, /Run the same command again WITH --resume: it sends only the students not finished \(1 of 2\), never a finished one\./);
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
   const receipt = receiptOf(out);
@@ -279,7 +281,7 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.deepEqual(tracesIn(failing.stdout + failing.stderr), [], 'no student in the output');
   assert.equal(failing.status, 1, failing.stdout + failing.stderr);
   assert.match(failing.stdout, /NOT COMPLETE: 1 of 2 student\(s\) finished; 1 failed\./);
-  assert.match(failing.stderr, /--resume to finish it/);
+  assert.match(failing.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./);
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');

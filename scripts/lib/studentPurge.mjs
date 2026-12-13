@@ -251,8 +251,12 @@ export const runStudentPurge = async ({
   const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
   let journal = null;
   if (fs.existsSync(journalFile)) {
-    if (!resume) throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command with --resume to finish it.`]);
     journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+    if (!resume) {
+      const unfinished = plannedIds.filter((id) => !Object.hasOwn(journal.finished ?? {}, id)).length;
+      // As the runbook says it (the break rehearsal's KG1): again, WITH --resume; only the unfinished are sent.
+      throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command again WITH --resume: it sends only the students not finished (${unfinished} of ${plannedIds.length}), never a finished one. Nothing was deleted.`]);
+    }
     if (journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was deleted.']);
   } else if (resume) {
     throw new StudentPurgeRefused(['--resume needs the journal of a purge that did not finish; there is none here.']);
@@ -328,5 +332,6 @@ export const runStudentPurge = async ({
     asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
-  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned };
+  const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
+  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound };
 };
