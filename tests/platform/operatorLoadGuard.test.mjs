@@ -343,8 +343,43 @@ test('the fourth pass on 393ab921, N3: a child process cannot shed the guard, ho
   }
 });
 
-test('the guard\'s five lists are pinned by number, so one grows only with this test (the fourth pass on 393ab921)', async () => {
+/**
+ * The guard's five lists, written out: a name changed, added or taken away is red here (the audit's fifth pass on
+ * 4ed57431c, G4 and G5: a count alone let one name be swapped for another).
+ */
+const PINNED_LISTS = Object.freeze({
+  OPENS_THE_SDK_ITSELF: [
+    'scripts/apply-upward-regrade.mjs', 'scripts/audit-systems-shapes.mjs', 'scripts/backfill-classroom-link-teachers.mjs',
+    'scripts/backfill-mastery-scoring.mjs', 'scripts/backfill-test-cycle-evidence.mjs', 'scripts/grant-late-passes.mjs',
+    'scripts/migrate-integrity-override-notes.mjs', 'scripts/pay-late-pass-bonus.mjs', 'scripts/probe-live-challenge-standings-fanout.mjs',
+    'scripts/recovery-v2-upgrade.mjs', 'scripts/remove-path-choice-misses-from-mastery.mjs', 'scripts/report-assignment-calculator-settings.mjs',
+    'scripts/report-assignment-key-exposure.mjs', 'scripts/report-classroom-regrade-candidates.mjs', 'scripts/report-grader-gaps-2-regrade.mjs',
+    'scripts/report-legacy-step-queue.mjs', 'scripts/report-live-path-bank-drift.mjs', 'scripts/report-ordered-pair-text-keys.mjs',
+    'scripts/report-path-choice-id-regrade.mjs', 'scripts/report-practice-pass-teams-changes.mjs', 'scripts/report-sat-factor-regrade.mjs',
+    'scripts/report-step-key-credit-changes.mjs', 'scripts/report-unfinished-and-long-answers.mjs', 'scripts/scrub-live-challenge-public-ranks.mjs',
+    'scripts/student-identity-repair.mjs',
+  ],
+  EMULATOR_ONLY: [
+    'scripts/certify-student-assignment-overrides-cost.mjs', 'scripts/certify-student-controls-client-cost.mjs',
+    'scripts/generate-callable-isolation.mjs', 'scripts/generate-district-isolation-matrix.mjs', 'scripts/measure-same-district-rows.mjs',
+    'scripts/profile-live-challenge-standings.mjs', 'scripts/rehearse-student-assignment-overrides-migration.mjs',
+    'scripts/rules-change-worklist.mjs',
+  ],
+  READS_THE_FUNCTIONS_CODEBASE: [
+    'scripts/codemods/split-functions-index.mjs', 'scripts/functions-manifest.mjs', 'scripts/lib/functionsInventory.mjs',
+    'scripts/release-firebase.mjs', 'scripts/switch-ledger.mjs', 'scripts/verify-callable-access.mjs', 'scripts/verify-functions-discovery.mjs',
+  ],
+  DEPLOYED_ENTRIES: [
+    'functions/platformEntry.js', 'functions/entry.js', 'functions/index.js', 'functions-path-admin/index.js',
+  ],
+  RUNS_TEST_FILES: [
+    'scripts/audit-text-pinned-tests.mjs', 'scripts/check-text-pinned-tests.mjs',
+  ],
+});
+
+test('the guard\'s five lists are pinned by content and by number, so one changes only with this test (the fourth and fifth passes)', async () => {
   const guard = await import('../../scripts/lib/operatorLoadGuard.mjs');
+  for (const [name, expected] of Object.entries(PINNED_LISTS)) assert.deepEqual([...guard[name]], expected, `${name} is exactly the reviewed list`);
   const lists = [guard.OPENS_THE_SDK_ITSELF, guard.EMULATOR_ONLY, guard.READS_THE_FUNCTIONS_CODEBASE, guard.DEPLOYED_ENTRIES, guard.RUNS_TEST_FILES ?? []];
   // EMULATOR_ONLY is 8, not the 6 it was at 393ab921: N1 found two more tools reaching the client SDK, both refusing
   // without an emulator host (tests/platform/operatorToolsOneOpener.test.mjs runs each one bare).
@@ -353,6 +388,45 @@ test('the guard\'s five lists are pinned by number, so one grows only with this 
     assert.ok(Object.isFrozen(list), 'frozen');
     assert.equal(new Set(list).size, list.length, 'no entry twice');
     for (const file of list) assert.ok(fs.existsSync(path.join(repoRoot, file)), `${file} exists`);
+  }
+});
+
+test('the fifth pass, follow-up 2: in a test process the guard stays on; a test may load the SDK, an operator script it pulls in may not', () => {
+  const root = world();
+  try {
+    // An operator script whose module loads the SDK when imported (as an older tool's would), and one that loads it
+    // only when asked through the opener.
+    fs.writeFileSync(path.join(root, 'scripts/opensWhenImported.mjs'), `${GUARD_IMPORT}import { createRequire } from 'node:module';\nexport const admin = createRequire(import.meta.url)('firebase-admin');\n`);
+    fs.writeFileSync(path.join(root, 'scripts/opensThroughTheOpener.mjs'), `${GUARD_IMPORT}export const open = async () => (await import('./lib/districtDataCli.mjs')).open();\n`);
+    const cases = {
+      'tests/pullsInAnOperatorScript.test.mjs': ["import { admin } from '../scripts/opensWhenImported.mjs';\nconsole.log('OPENED', admin.opened);\n", false],
+      'tests/loadsItsOwn.test.mjs': ["import '../scripts/opensThroughTheOpener.mjs';\nimport { createRequire } from 'node:module';\nconsole.log('OPENED', createRequire(import.meta.url)('firebase-admin').opened);\n", true],
+      'tests/throughTheOpener.test.mjs': ["import { open } from '../scripts/opensThroughTheOpener.mjs';\nawait open();\nconsole.log('OPENED', 'through the opener');\n", true],
+      'tests/helperPullsInAScript.test.mjs': ["import '../scripts/opensThroughTheOpener.mjs';\nconst { admin } = await import('../scripts/opensWhenImported.mjs');\nconsole.log('OPENED', admin.opened);\n", false],
+    };
+    // (a) the app's own code under src/ may load the Firebase client SDK in a test, and nothing else of Google's.
+    const srcLoads = { usesClientSdk: 'firebase/firestore', usesClientPackage: '@firebase/firestore', usesAdmin: 'firebase-admin', usesCli: 'firebase-tools', usesCloud: '@google-cloud/firestore', usesAuth: 'google-auth-library' };
+    for (const [name, what] of Object.entries(srcLoads)) {
+      fs.mkdirSync(path.join(root, 'src/app'), { recursive: true });
+      fs.writeFileSync(path.join(root, `src/app/${name}.mjs`), `import { createRequire } from 'node:module';\nexport const loaded = createRequire(import.meta.url)(${JSON.stringify(what)});\n`);
+      cases[`tests/src-${name}.test.mjs`] = [`import '../scripts/opensThroughTheOpener.mjs';\nconst { loaded } = await import('../src/app/${name}.mjs');\nconsole.log('OPENED', typeof loaded);\n`, name === 'usesClientSdk' || name === 'usesClientPackage', `src\\/app\\/${name}\\.mjs loads`];
+    }
+    // (b) a reader of the functions codebase may load a deployed entry in a test, as outside tests; another script may not.
+    fs.writeFileSync(path.join(root, 'scripts/lib/functionsInventory.mjs'), "import { createRequire } from 'node:module';\nexport const inventory = () => Object.keys(createRequire(import.meta.url)('../../functions/index.js'));\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/notAReader.mjs'), "import { createRequire } from 'node:module';\nexport const inventory = () => Object.keys(createRequire(import.meta.url)('../../functions/index.js'));\n");
+    cases['tests/reader.test.mjs'] = ["import '../scripts/opensThroughTheOpener.mjs';\nconst { inventory } = await import('../scripts/lib/functionsInventory.mjs');\nconsole.log('OPENED', inventory().join(','));\n", true];
+    cases['tests/notAReader.test.mjs'] = ["import '../scripts/opensThroughTheOpener.mjs';\nconst { inventory } = await import('../scripts/lib/notAReader.mjs');\nconsole.log('OPENED', inventory().join(','));\n", false, 'scripts\\/lib\\/notAReader\\.mjs loads functions\\/index\\.js'];
+    for (const [file, [source, allowed, refusedAs]] of Object.entries(cases)) {
+      fs.writeFileSync(path.join(root, file), source);
+      const run = spawnSync(process.execPath, ['--test', path.join(root, file)], { cwd: root, encoding: 'utf8', env: environment() });
+      if (allowed) assert.match(run.stdout, /OPENED/, `${file}\n${run.stdout}${run.stderr}`);
+      else {
+        assert.doesNotMatch(run.stdout, /OPENED/, `${file}\n${run.stdout}`);
+        assert.match(run.stdout + run.stderr, new RegExp(`REFUSED: ${refusedAs ?? 'scripts\\/opensWhenImported\\.mjs loads firebase-admin'}`), `${file}\n${run.stdout}${run.stderr}`);
+      }
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 

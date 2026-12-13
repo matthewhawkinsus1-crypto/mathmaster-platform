@@ -55,6 +55,8 @@ export const STUDENT_PURGE_PLAN_KIND = 'mathmaster-student-purge-plan';
 export const ROSTER_COLLECTION = 'grades';
 export const DISTRICT_RECORDS = 'districts';
 export const MANAGED_EXPORT_NOTE = 'Typed by the operator. This tool cannot check Google\'s managed export: that the export exists and restores was checked by hand (the restore test into a scratch project).';
+/** The owner's decision (2026-12-12): the managed export taken before the fresh-start purge is kept until this day. */
+export const MANAGED_EXPORT_KEPT_UNTIL = '2027-06-30';
 
 /** A refusal before anything was deleted. `reasons` is every reason found. */
 export class StudentPurgeRefused extends Error {
@@ -173,7 +175,7 @@ export const reviewedPlan = (outDir, plan) => {
 export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
-  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(),
+  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
@@ -187,14 +189,16 @@ export const runStudentPurge = async ({
   if (!execute) {
     // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
     if (!directoryIsNew(outDir)) throw new StudentPurgeRefused([`--out ${outDir} is not empty: give a new directory for the plan.`]);
-    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), students: current.students };
+    // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
+    // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
+    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students };
     const sha = planSha256(planned);
     fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
     const dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
     const totals = dryRun?.totals ?? {};
     writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals }, null, 2)}\n`);
-    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals };
+    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -208,6 +212,9 @@ export const runStudentPurge = async ({
     throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this run is for ${project}, ${district}. Nothing was deleted.`]);
   }
   if (canonical(reviewed.scope) !== canonical(scope)) throw new StudentPurgeRefused(['The plan was made for another scope (--class, --students-file). Run this with the plan\'s own. Nothing was deleted.']);
+  if ((reviewed.checkoutVouchedBy ?? null) !== (checkoutVouchedBy || null)) {
+    throw new StudentPurgeRefused([`--checkout-vouched-by is not as the plan was made (the plan: ${reviewed.checkoutVouchedBy ?? 'none'}). Make a new plan for the run to be carried out. Nothing was deleted.`]);
+  }
   if (Boolean(reviewed.deleteKeptRecords) !== Boolean(deleteKeptRecords)) {
     throw new StudentPurgeRefused(['--delete-kept-records is not as the plan was made. Make a new plan with the choice to be carried out. Nothing was deleted.']);
   }
@@ -240,7 +247,8 @@ export const runStudentPurge = async ({
 
   const base = {
     kind: 'mathmaster-student-purge-receipt', project, district, planSha256: plan, operator, deleteKeptRecords: Boolean(deleteKeptRecords),
-    managedExport: { asTyped: String(managedExport), note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
+    checkoutVouchedBy: checkoutVouchedBy || null,
+    managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
   };
   if (!journal) {
     journal = { planSha256: plan, startedAt: now().toISOString(), finished: {} };
@@ -261,6 +269,12 @@ export const runStudentPurge = async ({
   }
   // A student already gone (deleted some other way meanwhile) is recorded so a resume does not send it again.
   const results = Array.isArray(answer?.results) ? answer.results : [];
+  // A student the rule finished is finished, even if writing the journal for it failed (the rule keeps that error
+  // on the result, onStudentDoneError): recorded from the rule's own answer, and counted.
+  const journalNotWritten = results.filter((entry) => entry?.status === 'done' && entry.onStudentDoneError).length;
+  for (const result of results.filter((entry) => entry?.status === 'done' && !journal.finished[entry.studentId])) {
+    journal.finished[result.studentId] = { receipt: result.receipt ?? null, finishedAt: now().toISOString(), fromTheRulesAnswer: true };
+  }
   for (const result of results.filter((entry) => entry?.status === 'notFound')) {
     journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
   }
@@ -273,7 +287,7 @@ export const runStudentPurge = async ({
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
   replace(receiptFile, `${JSON.stringify({
     ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
-    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, totals: answer?.totals ?? {},
+    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten, totals: answer?.totals ?? {},
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
   return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals: answer?.totals ?? {} };

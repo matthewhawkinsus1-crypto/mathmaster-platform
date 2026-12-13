@@ -1,0 +1,19 @@
+1a week doc keys (top, pilot): [["schemaVersion","week","classes","pilot"],["enrolledCount","activeCount","joined","left","answersRecorded","gradesSentToGradebook","gradesChangedByHand","assignmentsDue","classesIncluded","studentsInSmallClassesNotIncluded"]]
+1b week docs mention any student id: false
+1c everIncluded subset of roster every week: [true,true,true,true]
+1d everIncluded holds a small-class-only student ever: false
+1e left by week (a00 to D w2, leaves w3; a01 leaves w2, rejoins A w4): [0,0,2,0]
+1f joined by week: [12,0,0,1]
+1g printed leftDuringPilot: "fewer than 10"
+2 left by week (a00 out w2, back w3, out w4; d00 likewise in small class): [0,1,0,1]
+3 left in w2: student left (kept) vs left and was deleted before w2 was counted: [1,0]
+3b moved to small class, forgotten, then off the roster: left by week / a00 anywhere after: [[0,0,0],false]
+4 old record without everIncluded: left, everIncluded written: [1,11]
+5a [small exact, stored, printed, enrolledLastWeek printed]: [[0,"fewer than 10","fewer than 10",25],[1,"fewer than 10","fewer than 10",20],[2,"fewer than 10","fewer than 10",20],[3,"fewer than 10","fewer than 10",20],[4,"fewer than 10","fewer than 10",20],[5,"fewer than 10","fewer than 10",20],[6,"fewer than 10","fewer than 10",15],[7,"fewer than 10","fewer than 10",15],[8,"fewer than 10","fewer than 10",15],[9,"fewer than 10","fewer than 10",15],[10,10,10,15],[11,10,10,10],[12,10,10,10],[13,15,15,10],[14,25,25,"not shown"],[15,25,25,"not shown"],[16,25,25,"not shown"],[17,25,25,"not shown"],[18,25,25,"not shown"],[19,25,25,"not shown"],[20,25,25,"not shown"],[21,25,25,"not shown"],[22,25,25,"not shown"]]
+5b printed numbers that are not multiples of 5 (counts of students): []
+5c pilot version: {"classesCount":2,"teachersCount":2,"weeks":["2027-01-11","2027-01-18"],"weeksCounted":2,"target":0.8,"enrolledFirstWeek":30,"enrolledLastWeek":30,"enrolledByWeek":[30,30],"leftDuringPilot":"fewer than 10","activeShareByWeek":[100,100],"weeksAtOrAboveTarget":2,"weeksNotShown":0,"assignmentsCounted":0,"completionShare":null,"completionMedianByAssignment":null,"answersRecorded":0,"gradesSentToGradebook":0,"gradesChangedByHand":0,"studentsInSmallClassesNotIncluded":"fewer than 10"}
+6a isPilotReportRole: {"teacher":true," teacher":false,"TEACHER":false,"toString":false,"String(obj)":false,"array":false,"undefined":false}
+6b teacher ownClassIds string "A": "refused: A teacher's classes are a list of class ids."
+6c teacher ownClassIds [" A "]: ["firstWeek","lastWeek","teacher","teacher:A"]
+6d teacher ownClassIds [{toString}]: ["firstWeek","lastWeek","teacher"]
+6e pilotOnly keys / pilot keys equal full pilot: [["firstWeek","lastWeek","pilot"],true]

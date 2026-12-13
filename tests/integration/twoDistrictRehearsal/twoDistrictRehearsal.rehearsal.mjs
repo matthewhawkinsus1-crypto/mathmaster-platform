@@ -1022,3 +1022,39 @@ test('5e. undo the record: delete it; the reader finds none; teachers and studen
   assert.match(backfillNow.stderr, new RegExp(`There is no record for the district "${A}"`));
   saw('5e undo record', { reader: 'no-record', teacherView: 'as today', backfill: 'refused: no record' });
 });
+
+/* ---- 6. the fresh start's purge ---------------------------------------------- */
+
+test('6. the fresh start\'s student purge (runbook step 4), on A after every undo: planned (nothing deleted), then carried out with the kept records; no roster row left; the teacher\'s class, assignment and directory entry as they were', async () => {
+  const before = await everything();
+  const roster = Object.keys(before).filter((place) => TOP_LEVEL(place) && place.startsWith('grades/'));
+  assert.ok(roster.length >= A_STUDENTS.length, `A's students are on the roster (${roster.length})`);
+  const out = newOut('purge');
+  const base = ['--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--assume-current-district', '--delete-kept-records', '--out', out];
+  const planned = tool('scripts/purge-students.mjs', base);
+  assert.equal(planned.status, 0, planned.stdout + planned.stderr);
+  assert.deepEqual(await everything(), before, 'the plan deletes nothing');
+  const sha = planned.stdout.match(/--plan ([0-9a-f]{64})/)[1];
+  const count = Number(planned.stdout.match(/(\d+) student\(s\) in/)[1]);
+  assert.equal(count, roster.length, 'every roster row is A\'s (B was ended and purged in 5a4)');
+  const done = tool('scripts/purge-students.mjs', [...base, '--execute', '--plan', sha, '--i-understand-this-deletes', '--operator', 'Rehearsal Operator',
+    '--operator-email', 'operator@example.test', '--managed-export', 'projects/demo/operations/rehearsal-export', '--kept-records-confirmation', `DELETE KEPT RECORDS OF ${count} STUDENTS`]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, new RegExp(`DONE: ${count} of ${count} student\\(s\\) finished; 0 failed\\.`));
+  const after = await everything();
+  assert.deepEqual(Object.keys(after).filter((place) => place.startsWith('grades/')), [], 'no roster row, and nothing under one, is left');
+  for (const place of [`classes/${A_CLASS}`, `teacherDirectory/${PEOPLE.teacherA}`]) assert.deepEqual(after[place], before[place], `${place} is as it was`);
+  // The assignment is the teacher's, as it was, less the purged students' own entries in it (an extension given in
+  // 4d's world): the rule takes a deleted student out of a shared record.
+  const purged = roster.map((place) => place.split('/')[1]);
+  const assignment = before[`assignments/${A_ASSIGNMENT}`];
+  assert.ok(Object.keys(assignment.studentOverrides ?? {}).some((id) => purged.includes(id)), 'the assignment held a purged student\'s entry');
+  assert.deepEqual(after[`assignments/${A_ASSIGNMENT}`], {
+    ...assignment, studentOverrides: Object.fromEntries(Object.entries(assignment.studentOverrides).filter(([id]) => !purged.includes(id))),
+  }, 'the assignment is as it was, less the purged students\' entries');
+  const teacher = await signInAgain('teacher-a-6', PEOPLE.teacherA);
+  assert.equal(teacher.refusal, null);
+  const classes = visibleClasses(await teacher.call('listClasses', {}));
+  assert.ok(classes.some((entry) => (entry.id ?? entry.classId) === A_CLASS), 'the teacher still has the class');
+  saw('6 purge', { planned: count, deleted: count, keptRecords: 'deleted (the owner\'s decision)', teacherContent: 'as it was (the assignment less the purged students\' entries)', teacherSignIn: 'served' });
+});

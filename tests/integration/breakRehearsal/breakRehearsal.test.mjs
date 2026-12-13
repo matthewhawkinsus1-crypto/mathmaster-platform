@@ -1,0 +1,1073 @@
+// THE FRESH-START BREAK PLAN, REHEARSED END TO END, IN THE EMULATORS ONLY
+// (docs/plans/2026-12-12-fresh-start-break-plan.md, steps C to G and the
+// January steps; what each step showed: the FINDINGS this prints at the end,
+// and docs/plans/2026-12-13-break-rehearsal-findings.md).
+//
+// Named .rehearsal.mjs, as the two-district rehearsal is: CI runs an
+// integration suite only through a workflow step, and adding one is the
+// owner's (tests/platform/integrationSuiteCoverage.test.mjs passes over this
+// name). Steps A and B (the managed export and its restore) are Google's
+// console and are not rehearsed here.
+//
+// Every step the owner will run over the break is run here once, in the
+// plan's order, through the REAL tool or function, each dry run before its
+// real run:
+//   C/D  the student purge, kept records too (the batch deletion inside the
+//        purge's operator library, scripts/lib/studentPurge.mjs), stopped
+//        part-way once and run again;
+//   F    the district's record, stamping and the four creation-stamp
+//        triggers, the backfill one collection at a time from the tool's
+//        printed plan, the readiness report;
+//   G    the sign-in claim and the request's district, a made-up class that
+//        signs in (PIN, and a Google account's stand-in), is assigned work,
+//        answers and is graded, a pass of the scheduled jobs, then the jobs
+//        per district;
+//   January: the two-district rules, the claim required, a second made-up
+//        district that sees nothing of the first.
+// After each step the plan's own "Check" line is asserted as written; where a
+// check cannot be made as written, the test pins what CAN be seen and the
+// finding is listed (FINDINGS, printed at the end). Where the plan names a way
+// back, it is run once and the state is shown to return.
+//
+// Switches are turned on ONLY inside this process, through their test hook
+// (standInDistrictTenancyForTest), and in the tools through their
+// emulator-only variables, which they refuse anywhere but the emulators with a
+// demo- project. Nothing shipped is changed. No clock is faked: "a day" is
+// records dated a day back.
+//
+//   npm run test:break-rehearsal:emulator
+//
+// Made-up people on reserved domains. Nothing here can reach a real project.
+
+import './breakRehearsalEnv.mjs';
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+
+import { signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
+import {
+  connectFirestoreEmulator, doc, getDoc, getFirestore, serverTimestamp, setDoc,
+} from 'firebase/firestore';
+
+import {
+  adminAuth, answerGoogle, browser, db, fns, googleCallsSince, refusalOf, repo, shutdown, signedIn,
+} from '../callableBoundaries/callableHost.mjs';
+import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
+import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import {
+  keptRecordsConfirmation, runStudentPurge, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+} from '../../../scripts/lib/studentPurge.mjs';
+import {
+  ALL_STUDENTS, fallWorld, SEED_TEACHER, TEACHER, TEACHER_CONTENT, TEACHER_UID, tracesIn,
+} from './breakRehearsalFall.mjs';
+
+const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
+const { permanentlyDeleteStudents } = requireFunctions('./lib/studentDeletionBatch.js');
+const { withEachDistrict } = requireFunctions('./lib/districtRequest.js');
+const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
+
+const PROJECT = process.env.GCLOUD_PROJECT;
+const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
+const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+assert.match(String(PROJECT), /^demo-/, 'a demo- project only');
+assert.ok(FIRESTORE && AUTH, 'the Firestore and Auth emulators only');
+
+/** The district production has today. */
+const A = CURRENT_DISTRICT_ID;
+
+/* ---- helpers ------------------------------------------------------------ */
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'break-rehearsal-'));
+let outCount = 0;
+const newOut = (name) => path.join(work, `${name}-${outCount += 1}`);
+
+/** A tool run as an operator types it. `env` adds the emulator-only switch variables. */
+const tool = (script, args, env = {}) => spawnSync(process.execPath, [script, ...args], {
+  cwd: repo, encoding: 'utf8', env: { ...process.env, ...env },
+});
+
+const data = async (docPath) => (await db.doc(docPath).get()).data() ?? null;
+const TOP_LEVEL = (docPath) => docPath.split('/').length === 2;
+
+/** Every document the project holds, as { path: data }. */
+const everything = async () => {
+  const found = {};
+  const walk = async (collection) => {
+    for (const ref of await collection.listDocuments()) {
+      const snapshot = await ref.get();
+      if (snapshot.exists) found[ref.path] = snapshot.data();
+      for (const sub of await ref.listCollections()) await walk(sub);
+    }
+  };
+  for (const collection of await db.listCollections()) await walk(collection);
+  return found;
+};
+/** The plan's "teacher content": top-level records of those collections. */
+const teacherContent = (all) => Object.fromEntries(Object.entries(all)
+  .filter(([docPath]) => TOP_LEVEL(docPath) && TEACHER_CONTENT.some((prefix) => docPath.startsWith(prefix))));
+/** What differs between two { path: data }, as { added, removed, changed }. */
+const differences = (before, after) => ({
+  added: Object.keys(after).filter((docPath) => !Object.hasOwn(before, docPath)).sort(),
+  removed: Object.keys(before).filter((docPath) => !Object.hasOwn(after, docPath)).sort(),
+  changed: Object.keys(after).filter((docPath) => Object.hasOwn(before, docPath) && JSON.stringify(after[docPath]) !== JSON.stringify(before[docPath])).sort(),
+});
+
+const PASSWORD = 'emulator-only-password';
+/** The Firestore client of a browser, on the emulator, under the rules loaded. */
+const firestoreOf = (client) => {
+  const firestore = getFirestore(client.app);
+  const [host, port] = FIRESTORE.split(':');
+  connectFirestoreEmulator(firestore, host, Number(port));
+  return firestore;
+};
+/**
+ * A call to the sign-in service that the Auth emulator's closed idle connection can fail (it closes them quickly):
+ * that transport failure, and only it, is tried again, up to three times.
+ */
+const throughSignInService = async (work) => {
+  for (let tries = 1; ; tries += 1) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      return await work();
+    } catch (error) {
+      if (error?.code !== 'auth/network-request-failed' || tries === 3) throw error;
+    }
+  }
+};
+/** A browser that signs in to an account that exists, and asks for its role as the app does. */
+const signInAgain = async (label, email) => {
+  const client = browser(label);
+  const credential = await throughSignInService(() => signInWithEmailAndPassword(client.auth, email, PASSWORD));
+  await client.call('resolveSignedInRole', {});
+  await throughSignInService(() => credential.user.getIdToken(true));
+  return { ...client, uid: credential.user.uid, user: credential.user, claims: (await throughSignInService(() => credential.user.getIdTokenResult())).claims };
+};
+
+/** The switches in force in this process, through the only door that exists for that: the test hook. */
+let restoreSwitches = () => {};
+const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest(set); };
+
+/**
+ * WHAT THE PLAN SAYS AND THE REHEARSAL FOUND OTHERWISE. Each finding: the plan's step, what it says, what
+ * happened. Printed at the end, and the reason this suite exists: the green run matters less.
+ */
+const findings = [];
+const finding = (gap, step, says, found) => { findings.push({ gap, step, says, found }); };
+const ledger = [];
+const saw = (step, observed) => { ledger.push({ step, observed }); };
+
+const S = {}; // what one step hands the next
+
+after(async () => {
+  restoreSwitches();
+  console.log(`\nBREAK REHEARSAL LEDGER\n${ledger.map((entry) => `- ${entry.step}: ${JSON.stringify(entry.observed)}`).join('\n')}`);
+  console.log(`\nFINDINGS (${findings.length})\n${findings.map((entry) => `${entry.gap} [${entry.step}] The plan: ${entry.says}\n   Found: ${entry.found}`).join('\n')}`);
+  fs.rmSync(work, { recursive: true, force: true });
+  await shutdown();
+});
+
+/* ---- the fall ------------------------------------------------------------ */
+
+test('the fall: one district\'s records as production holds them on 19 December, no district on any of them', async () => {
+  assert.equal((await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`http://${AUTH}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).status, 200);
+  const fall = fallWorld();
+  const entries = Object.entries(fall);
+  for (let start = 0; start < entries.length; start += 400) {
+    const batch = db.batch();
+    entries.slice(start, start + 400).forEach(([docPath, record]) => batch.set(db.doc(docPath), record));
+    // eslint-disable-next-line no-await-in-loop
+    await batch.commit();
+  }
+  // The rules that are deployed today, loaded as the rules suite loads them.
+  const rules = await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}:securityRules`, {
+    method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: fs.readFileSync(path.join(repo, 'firestore.rules'), 'utf8') }] } }),
+  });
+  assert.equal(rules.status, 200, await rules.text());
+  // The teacher's sign-in account, whose uid keys their saved preferences.
+  await adminAuth.createUser({ uid: TEACHER_UID, email: TEACHER, password: PASSWORD, emailVerified: true });
+  // Each student's sign-in accounts: a PIN account (uid student:<ID>), and a Google account where they have an address.
+  for (const student of ALL_STUDENTS) {
+    const uid = `student:${student.id.toUpperCase()}`;
+    // eslint-disable-next-line no-await-in-loop
+    await adminAuth.createUser({ uid });
+    // eslint-disable-next-line no-await-in-loop
+    await adminAuth.setCustomUserClaims(uid, { role: 'student', studentId: student.id });
+    if (student.email) {
+      // eslint-disable-next-line no-await-in-loop
+      await adminAuth.createUser({ uid: student.googleUid, email: student.email, displayName: `${student.first} ${student.last}` });
+    }
+  }
+  S.fall = await everything();
+  assert.equal(Object.keys(fall).filter((docPath) => Object.hasOwn(S.fall, docPath)).length, Object.keys(fall).length, 'every record of the fall is there');
+  S.teacherContentBefore = teacherContent(S.fall);
+  // The outside-ids lookup is written with its district from the start (its own design); nothing else carries one.
+  assert.deepEqual(Object.entries(S.fall).filter(([docPath, record]) => DISTRICT_FIELD in record && !docPath.startsWith('outsideIds/')).map(([docPath]) => docPath), [], 'no record carries a district');
+  const studentRecords = Object.keys(S.fall).filter((docPath) => tracesIn(S.fall[docPath]).length || tracesIn(docPath).length);
+  saw('the fall', {
+    records: Object.keys(S.fall).length, students: ALL_STUDENTS.length, recordsNamingAStudent: studentRecords.length,
+    teacherContent: Object.keys(S.teacherContentBefore).length, accounts: (await adminAuth.listUsers(1000)).users.length,
+  });
+});
+
+/* ---- C and D: the purge -------------------------------------------------- */
+
+/**
+ * The purge's operator library with the rule's own batch deletion, as the purge tool runs it. `runInDistrict` is
+ * built here from the request wrapper's helper for a job's pass (withEachDistrict, one district): the library asks
+ * for one and functions/lib/districtRequest.js exports none by that name.
+ */
+const ACTOR = Object.freeze({ uid: 'break-rehearsal-operator', email: ROOT_ADMIN_EMAIL });
+const sentToTheRule = [];
+const ruleAsCalled = async (options) => {
+  sentToTheRule.push({ dryRun: Boolean(options.dryRun), studentIds: [...options.studentIds] });
+  return permanentlyDeleteStudents(options);
+};
+const runInDistrict = (district, work) => withEachDistrict('studentPurge', () => [district], () => work())();
+const purge = (extra) => runStudentPurge({
+  db, auth: adminAuth, permanentlyDeleteStudents: ruleAsCalled, runInDistrict, actor: ACTOR, project: PROJECT, district: A,
+  assumeCurrent: true, deleteKeptRecords: true, tool: { name: 'break rehearsal' }, ...extra,
+});
+
+test('C 8 / D 12: the purge\'s dry run: how many students, and what would be deleted, anonymised and kept; nothing written', async () => {
+  S.purgeOut = newOut('purge');
+  const before = await everything();
+  const planned = await purge({ outDir: S.purgeOut });
+  assert.equal(planned.outcome, 'planned');
+  assert.deepEqual(planned.counts, { students: ALL_STUDENTS.length, classes: new Set(ALL_STUDENTS.map((student) => student.classId)).size });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0 });
+  assert.equal(planned.districtRecord, 'none', 'the purge comes before the district\'s record is written');
+  assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
+  assert.equal((await adminAuth.listUsers(1000)).users.length, 1 + ALL_STUDENTS.length + ALL_STUDENTS.filter((student) => student.email).length, 'and deleted no account');
+  for (const file of [STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_DRY_RUN_FILE]) {
+    assert.equal(fs.statSync(path.join(S.purgeOut, file)).mode & 0o777, 0o600, `${file} is the operator's alone`);
+  }
+  S.purgePlan = planned;
+  S.dryRunTotals = planned.dryRun;
+  saw('C/D dry run', { counts: planned.counts, totals: planned.dryRun });
+});
+
+test('D 14: the purge, kept records too, with the typed confirmation; stopped part-way, then run again: it finishes the rest and repeats nobody', async () => {
+  // Refused without the whole batch's confirmation, typed exactly; nothing deleted.
+  const before = await everything();
+  await assert.rejects(purge({ outDir: S.purgeOut, execute: true, plan: S.purgePlan.planSha256, operator: 'Rehearsal Operator', managedExport: 'projects/demo/operations/fall-export', keptRecordsTyped: 'DELETE KEPT RECORDS' }),
+    new RegExp(`needs --kept-records-confirmation "${keptRecordsConfirmation(ALL_STUDENTS.length)}"`));
+  assert.deepEqual(await everything(), before);
+
+  // The first run stops part-way: the sign-in service fails for one student (the batch goes on with the others).
+  const failing = ALL_STUDENTS[3];
+  const deleteUser = adminAuth.deleteUser.bind(adminAuth);
+  adminAuth.deleteUser = async (uid) => {
+    if (uid === `student:${failing.id.toUpperCase()}`) throw Object.assign(new Error('made to fail: the sign-in service did not answer'), { code: 'auth/internal-error' });
+    return deleteUser(uid);
+  };
+  const executeArgs = {
+    outDir: S.purgeOut, execute: true, plan: S.purgePlan.planSha256, operator: 'Rehearsal Operator', managedExport: 'projects/demo/operations/fall-export',
+    keptRecordsTyped: keptRecordsConfirmation(ALL_STUDENTS.length),
+  };
+  sentToTheRule.length = 0;
+  let first;
+  try {
+    first = await purge(executeArgs);
+  } finally {
+    adminAuth.deleteUser = deleteUser;
+  }
+  assert.equal(first.outcome, 'incomplete');
+  assert.equal(first.failedStudents, 1);
+  assert.equal(first.finishedStudents, ALL_STUDENTS.length - 1);
+  const journal = JSON.parse(fs.readFileSync(path.join(S.purgeOut, STUDENT_PURGE_JOURNAL_FILE), 'utf8'));
+  assert.deepEqual(Object.keys(journal.finished).sort(), ALL_STUDENTS.filter((student) => student !== failing).map((student) => student.id).sort());
+
+  // The plan's step 14: "run it again". As written, the same command is refused: it needs --resume.
+  await assert.rejects(purge(executeArgs), /did not finish\. Run the same command with --resume/, 'KNOWN GAP KG1: the plan says "run it again"; the same command is refused without --resume');
+  const second = await purge({ ...executeArgs, resume: true });
+  assert.equal(second.outcome, 'done');
+  assert.deepEqual(sentToTheRule.map((call) => call.studentIds), [ALL_STUDENTS.map((student) => student.id).sort(), [failing.id]], 'the second run sent only the student the first did not finish');
+  finding('KG1', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
+    'The same command is refused while a journal is there; it is run again WITH --resume (then it sends only the unfinished students). The step should say "with --resume".');
+  S.purgeReceipt = JSON.parse(fs.readFileSync(path.join(S.purgeOut, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.equal(S.purgeReceipt.status, 'done');
+  assert.equal(S.purgeReceipt.finishedStudents, ALL_STUDENTS.length);
+  saw('D purge', { firstRun: { outcome: first.outcome, finished: first.finishedStudents, failed: first.failedStudents }, secondRun: { outcome: second.outcome, sent: [failing.id].length }, receipt: S.purgeReceipt.status });
+});
+
+test('C 10 / D 15: the checks after the purge: no student record left; teacher content unchanged; receipts', async () => {
+  const all = await everything();
+  // No student record is left: no record, anywhere, names any student of the fall.
+  const left = Object.entries(all).filter(([docPath, record]) => tracesIn(record).length || tracesIn(docPath).length)
+    .map(([docPath, record]) => ({ docPath, names: [...new Set([...tracesIn(record), ...tracesIn(docPath)])] }));
+  S.leftAfterPurge = left;
+  assert.deepEqual((await adminAuth.listUsers(1000)).users.map((user) => user.uid), [TEACHER_UID], 'no student sign-in account is left; the teacher\'s is');
+
+  // Teacher content unchanged.
+  const teacherAfter = teacherContent(all);
+  S.teacherContentChanges = differences(S.teacherContentBefore, teacherAfter);
+
+  // One receipt per student: the journal is gone when the purge is done; the audit log has one entry per student.
+  assert.equal(fs.existsSync(path.join(S.purgeOut, STUDENT_PURGE_JOURNAL_FILE)), false, 'the journal is removed when the purge is done');
+  const deletions = Object.values(all).filter((record) => record.action === 'student_permanently_deleted');
+  assert.equal(deletions.length, ALL_STUDENTS.length, 'one audit entry per student');
+  assert.equal(new Set(deletions.map((record) => record.target)).size, ALL_STUDENTS.length, 'each with its own receipt');
+  finding('KG2', 'D 15', '"one receipt per student in the journal"',
+    `The purge removes its journal when it is done; its receipt file holds counts only. The one-per-student record is the audit log: ${deletions.length} entries "student_permanently_deleted", target "deleted-student:<receipt>". The check should name the audit log.`);
+
+  // What is left naming a student: only the outside-ids lookup, which the deletion rule learns with the change that
+  // first writes it (tests/integration/studentDeletion: LEFTOVERS); nothing in production writes it yet.
+  assert.deepEqual(left.map((entry) => entry.docPath), ['outsideIds/o1-h0030bdc5aece10b313ec'], 'KNOWN GAP KG3: only the outside-ids lookup is left naming a student');
+  finding('KG3', 'C 10 / D 15', '"no student record is left"',
+    'True of everything production holds today. Two conditions: (1) the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) Seen in a first run of this rehearsal: the scrub of a district\'s status copies (districts/{id}/status/*, testDistrictIds) lists only districts that HAVE a record document; a status copy under a district with no record document is missed. In the plan\'s order there is none yet (the record is step F, the settings copy is never run), so it does not bite this break; it would if the order changed.');
+
+  // Teacher content "unchanged": the two records that held a student's entry lose that entry, and nothing else.
+  assert.deepEqual(S.teacherContentChanges, { added: [], removed: [], changed: ['assignments/zzp-assign-1', 'disciplineSettings/zzp.teacher@district.example.test'] });
+  S.teacherContentChanges.changed.forEach((docPath) => assert.deepEqual(tracesIn(teacherAfter[docPath]), [], `${docPath} no longer names a student`));
+  finding('KG4', 'C 10 / D 15', '"classes, assignments, answer keys, question banks and settings are unchanged" / "teacher content unchanged"',
+    'Not literally: a teacher record that holds a student\'s entry is rewritten without it (here an assignment\'s per-student entries and a teacher\'s discipline settings, its principal reports). Classes, answer keys, the question bank and settings are unchanged. The check should read "unchanged, except each student\'s own entry taken out", or be made by comparing with the dry run\'s list of rewrites.');
+
+  // The receipt matches the dry run: the receipt's totals are the LAST run's only.
+  S.receiptTotals = S.purgeReceipt.totals;
+  assert.equal(S.receiptTotals.deleted.studentAliases, 1, 'KNOWN GAP KG5: after a resume, the receipt counts the students of the resumed run only');
+  assert.equal(S.dryRunTotals.wouldDelete.studentAliases, ALL_STUDENTS.length);
+  assert.equal('wouldRewrite' in S.dryRunTotals && !('rewritten' in S.receiptTotals) && !('wouldRewrite' in S.receiptTotals), true, 'the receipt has no rewrite counts');
+  finding('KG5', 'C 10', '"the tool\'s receipt matches the dry run"',
+    `Cannot be checked as written. (1) After a stop and --resume the receipt's totals are the resumed run's alone (here ${S.receiptTotals.deleted.studentAliases} student of ${ALL_STUDENTS.length}): the first run's counts are lost with its receipt. (2) The receipt has no rewrite or anonymise counts; the dry run does. (3) The names differ: the dry run's "grades" and "grades/<sub>" are the receipt's "gradesWithSubcollections"; its "parentContactLogs" the receipt's "kept.parentContactLogs". The tool should add up across a resume and use the dry run's names; until then the check is "finishedStudents equals the planned count".`);
+  saw('D checks', {
+    recordsNamingAStudent: left.map((entry) => entry.docPath), teacherContent: { added: S.teacherContentChanges.added.length, removed: S.teacherContentChanges.removed.length, changed: S.teacherContentChanges.changed },
+    auditEntries: deletions.length, dryRunTotals: S.dryRunTotals, receiptTotals: S.receiptTotals,
+  });
+});
+
+/** The readiness report, as an operator runs it (read only): { status, report }. */
+const readiness = (district = A, extra = []) => {
+  const run = tool('scripts/district-readiness.mjs', ['--district', district, '--project', PROJECT, '--json', ...extra]);
+  let report = null;
+  try { report = JSON.parse(run.stdout); } catch { report = null; }
+  return { status: run.status, report, stderr: run.stderr, stdout: run.stdout };
+};
+const lineSummary = (report) => (report?.lines ?? []).map((entry) => `${entry.number} ${entry.topic}: ${entry.status} (${String(entry.why).slice(0, 140)})`);
+
+/** The completeness count (the backfill tool, reading only): its report. */
+const countAll = () => {
+  const file = path.join(newOut('completeness'), 'completeness.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const run = tool('scripts/backfill-district.mjs', ['--count-all', '--project', PROJECT, '--district', A, '--out', file]);
+  return { ...run, file, report: JSON.parse(fs.readFileSync(file, 'utf8')) };
+};
+/** The collections whose records are a student's own (the purge's wouldDelete, top level). */
+const STUDENT_COLLECTIONS = () => Object.keys(S.dryRunTotals.wouldDelete).filter((name) => !name.includes('/') && !name.startsWith('class') && name !== 'liveChallengeAchievementJobs');
+
+test('D 15: "the readiness report shows no student records": what it shows, and where the count is', async () => {
+  const before = await everything();
+  const run = readiness();
+  assert.equal(run.status, 1, 'not ready: there is no district record yet (step F writes it)');
+  const lines = run.report.lines;
+  // One line is about student records: line 12, which counts only roster rows in no class. The student collections
+  // read "ready" because they are empty, as a backfilled one does.
+  S.line12 = lines.find((entry) => entry.topic === 'grades in no class');
+  assert.deepEqual(lines.filter((entry) => /student record/i.test(`${entry.topic} ${entry.why}`)).map((entry) => entry.topic), ['grades in no class'], 'KNOWN GAP KG6: no readiness line counts student records');
+  assert.equal(lines.find((entry) => entry.topic === 'backfill grades').status, 'ready');
+  // The count that does show it: the completeness count, collection by collection.
+  const count = countAll();
+  const byCollection = Object.fromEntries(count.report.collections.map((entry) => [entry.collection, entry]));
+  const counted = STUDENT_COLLECTIONS().filter((name) => byCollection[name]);
+  assert.ok(counted.length >= 15, counted.join(' '));
+  counted.forEach((name) => assert.equal(byCollection[name].records, 0, `${name} holds no record`));
+  finding('KG6', 'D 15', '"the readiness report shows no student records"',
+    `It has no such line. Line 12 ("grades in no class": ${S.line12.status}, "${S.line12.why}") counts only roster rows outside a class; an empty student collection reads "ready" exactly as a backfilled one does. Where the count is: \`node scripts/backfill-district.mjs --count-all --project P --district ${A} --out <file>\` (reading only), which counts every collection; the student collections (grades, studentDirectory, studentCredentials, presence, pathSessions, ... ${counted.length} of them) are 0. The check should name that count, or the readiness report should gain the line.`);
+  assert.deepEqual(await everything(), before, 'neither wrote anything');
+  saw('D 15 readiness', { status: run.status, notReady: lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic), studentCollectionsCounted: counted.length });
+});
+
+/* ---- F: stamping --------------------------------------------------------- */
+
+test('F 21: the district\'s record, dry run then for real; a second run is "unchanged"', async () => {
+  const dry = tool('scripts/write-district-record.mjs', ['--project', PROJECT]);
+  assert.equal(dry.status, 0, dry.stderr);
+  const printed = JSON.parse(dry.stdout.slice(0, dry.stdout.indexOf('\nPLAN FINGERPRINT')));
+  assert.deepEqual(printed.writes.map((write) => write.path), [`districts/${A}`, `districts/${A}/settings/policy`]);
+  assert.equal(await data(`districts/${A}`), null, 'the dry run wrote nothing');
+  const plan = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
+  const write = () => tool('scripts/write-district-record.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', plan, '--operator', 'Rehearsal Operator', '--out', newOut('record-receipt')]);
+  const run = write();
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal(JSON.parse(run.stdout.slice(0, run.stdout.indexOf('\n\nReceipt: '))).outcome, 'written');
+  assert.deepEqual(await data(`districts/${A}`), printed.writes[0].data, 'the record is the dry run\'s, exactly');
+  const again = write();
+  assert.equal(JSON.parse(again.stdout.slice(0, again.stdout.indexOf('\n\nReceipt: '))).outcome, 'unchanged');
+  saw('F 21 record', { dryRun: 'printed, wrote nothing', execute: 'written', secondRun: 'unchanged' });
+});
+
+/** A backfill run, as an operator types it, for one collection. */
+const backfill = (collection, { stamping = true, browserCarries = false } = {}) => {
+  const out = newOut(`backfill-${collection}`);
+  const run = tool('scripts/backfill-district.mjs', [
+    '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--collection', collection, '--operator', 'Rehearsal Operator',
+    '--out', out, '--i-understand-this-writes', '--batch-size', '50', '--pause-ms', '0', ...(browserCarries ? ['--browser-carries-district'] : []),
+  ], stamping ? { [EMULATOR_STAMPING_VARIABLE]: 'on' } : {});
+  const reportFile = path.join(out, BACKFILL_REPORT_FILE);
+  return { ...run, out, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
+};
+
+test('F 22: "release with stamping on, and the creation-stamp triggers": a new record carries the district; the four triggers do nothing yet', async () => {
+  switches({ stampNewWrites: true });
+  S.admin = await signedIn({ label: 'admin', email: ROOT_ADMIN_EMAIL });
+  const made = await S.admin.call('saveClass', { name: 'Intervention, period 6', period: '6', teacherOfRecord: TEACHER });
+  S.stampedClass = made.classId ?? made.class?.id ?? made.id;
+  assert.equal((await data(`classes/${S.stampedClass}`))?.[DISTRICT_FIELD], A, 'a new record carries the district');
+  // The four triggers, as the platform runs one on a created record: with stamping on and the request's district
+  // still off (the plan turns that on in G 26), each returns at once.
+  const outcomes = {};
+  for (const [name, params] of Object.entries({
+    stampCreatedPresence: { studentId: 'f22-nobody' }, stampCreatedResponseCheckpoint: { checkpointId: 'f22-nobody' },
+    stampCreatedAskTeacherQuestion: { questionId: 'f22-nobody' }, stampCreatedSpotlightFrame: { requestId: 'f22-nobody' },
+  })) {
+    // eslint-disable-next-line no-await-in-loop
+    outcomes[name] = await fns[name].run({ params });
+  }
+  assert.deepEqual(Object.values(outcomes), ['off', 'off', 'off', 'off'], 'KNOWN GAP KG7: the four creation-stamp triggers do nothing until the request\'s district is on');
+  finding('KG7', 'F 22', '"Release with stamping on, and the creation-stamp triggers."',
+    'The four triggers act only when the request\'s district (requestDistrictFromAccount, "one district per request") is on as well; the plan turns that on in G 26. Released in F they do nothing until G 26. Harmless in this order, because after the purge no student uses the platform before G 27; but the check of step 24 cannot see them work, and the plan should say they start in G.');
+  saw('F 22 stamping', { newRecord: A, triggers: outcomes });
+});
+
+test('F 23: the backfill, one collection at a time, from the tool\'s printed plan', async () => {
+  const printed = tool('scripts/backfill-district.mjs', []);
+  assert.equal(printed.status, 0, printed.stderr);
+  S.backfillPlan = [...printed.stdout.matchAll(/^ {2}(\w+) +batches of/gm)].map((match) => match[1]);
+  const browserWhole = [...printed.stdout.matchAll(/^ {2}(\w+) +batches of[^\n]*\n +Rewritten whole by the browser/gm)].map((match) => match[1]);
+  assert.ok(S.backfillPlan.length > 100 && browserWhole.includes('teacherPreferences'), browserWhole.join(' '));
+  const count = countAll();
+  const holding = new Set(count.report.collections.filter((entry) => entry.records > 0).map((entry) => entry.collection));
+  const results = {};
+  for (const collection of S.backfillPlan.filter((name) => holding.has(name))) {
+    const run = backfill(collection);
+    (S.backfillOut ??= {})[collection] = run.out;
+    results[collection] = run.status === 0 ? run.report.counters.stamped : `refused: ${run.stderr.split('\n').find((line) => line.trim()) ?? ''}`.slice(0, 200);
+  }
+  S.backfillResults = results;
+  // Every collection that holds records is stamped, in the plan's order, but one: the teacher's saved preferences.
+  assert.deepEqual(Object.entries(results).filter(([, outcome]) => typeof outcome !== 'number').map(([collection]) => collection), ['teacherPreferences']);
+  const refused = backfill('teacherPreferences');
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /rewritten whole by the browser|Rewritten whole by the browser|--browser-carries-district/);
+  // With the option the plan's own note says is only for when the browser carries the district: stamped, then lost
+  // at the teacher's next save from the browser (the rules accept the two named fields of the save, and no other).
+  const forced = backfill('teacherPreferences', { browserCarries: true });
+  assert.equal(forced.status, 0, forced.stderr);
+  assert.equal((await data(`teacherPreferences/${TEACHER_UID}`))[DISTRICT_FIELD], A);
+  S.teacher = await signInAgain('teacher', TEACHER);
+  await setDoc(doc(firestoreOf(S.teacher), 'teacherPreferences', TEACHER_UID), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() });
+  const saved = await data(`teacherPreferences/${TEACHER_UID}`);
+  assert.equal(saved.classroomTopicStyle, 'week');
+  assert.equal(saved[DISTRICT_FIELD], undefined, 'KNOWN GAP KG8: the teacher\'s save from the browser drops the district');
+  finding('KG8', 'F 23 / F 24', '"Backfill teacher content only, one collection at a time, from the tool\'s printed plan." then "every record carries the district"',
+    'Cannot both hold while any teacher has saved a preference. teacherPreferences (and eight other collections the browser rewrites whole) is refused by the backfill: its printed plan says "Only with --browser-carries-district, once the browser carries the district on its saves". The browser does not: saveTeacherTopicStyle (src/platform/classroom/teacherTopicStyle.js) saves teacherPreferences/{uid} whole with the style and the time only, although the deployed rules already accept the caller\'s own district beside them (districtKeyIsCallers). Forced with the option, the record is stamped and loses the district at the teacher\'s next save (shown, through the deployed rules). The readiness report\'s line 3 then stays NOT READY. Needs one of: the browser\'s whole-record saves carry the caller\'s district (a browser change; the rules allow it), or the readiness report notes these nine collections instead of judging them.');
+  saw('F 23 backfill', { planned: S.backfillPlan.length, holdingRecords: [...holding], results, teacherPreferences: 'refused; forced with --browser-carries-district: stamped, then lost at the teacher\'s next save' });
+});
+
+test('F 24: "the readiness report shows every record carries the district, and none is unknown": two lines are not ready; the plan has no step for one of them', async () => {
+  const notReady = (run) => run.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.number, entry.topic]);
+  const first = readiness();
+  assert.equal(first.status, 1);
+  assert.deepEqual(notReady(first), [[3, 'backfill teacherPreferences'], [4, 'settings copy']], `KNOWN GAPS KG8 and KG9\n${lineSummary(first.report).join('\n')}`);
+  // "None is unknown": line 10, which is judged only with a switch on (stamping is on here, in this process only).
+  assert.equal(first.report.lines.find((entry) => entry.number === 10).status, 'noted');
+  // Line 5 reads the switches of the checkout, not this process's: the report cannot see that stamping is on.
+  assert.match(first.report.lines.find((entry) => entry.number === 5).why, /stampNewWrites off/);
+
+  // The step the plan does not have: the district's copy of the shared settings (scripts/copy-district-settings.mjs).
+  const dry = tool('scripts/copy-district-settings.mjs', ['--project', PROJECT, '--district', A]);
+  assert.equal(dry.status, 0, dry.stderr);
+  const fingerprint = /Plan fingerprint: ([0-9a-f]{64})/.exec(dry.stdout)[1];
+  const copy = tool('scripts/copy-district-settings.mjs', ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--plan', fingerprint, '--operator', 'Rehearsal Operator', '--out', newOut('settings-copy')]);
+  assert.equal(copy.status, 0, `${copy.stdout}\n${copy.stderr}`);
+  const second = readiness();
+  assert.deepEqual(notReady(second), [[3, 'backfill teacherPreferences']], lineSummary(second.report).join('\n'));
+  finding('KG9', 'F 24', '"Check: the readiness report shows every record carries the district, and none is unknown."',
+    `Two lines are NOT READY after steps 21 to 23 as written: line 3 for teacherPreferences (finding F 23 / F 24) and line 4, "settings copy" (${first.report.lines.find((entry) => entry.number === 4).why}). Line 4 needs \`node scripts/copy-district-settings.mjs\` (dry run, then --execute with its fingerprint), which the plan never runs: a step is missing between 21 and 24. Run here, it clears line 4. Also: the report reads the switches of the checkout it runs from, not the release (line 5 says stamping off), so "none is unknown" (line 10) is only noted unless it is run with --expect stampNewWrites=true from the released code.`);
+  saw('F 24 readiness', { asWritten: notReady(first), afterTheSettingsCopy: notReady(second) });
+});
+
+test('F 25: the way back, once: stamping off, then the backfill\'s undo; the state returns; then forward again', async () => {
+  const classesBefore = Object.fromEntries(Object.entries(await everything()).filter(([docPath]) => docPath.startsWith('classes/') && TOP_LEVEL(docPath)));
+  const undo = (execute) => tool('scripts/undo-district-backfill.mjs', [
+    '--from', S.backfillOut.classes, '--project', PROJECT, '--district', A, '--collection', 'classes',
+    ...(execute ? ['--execute', '--confirm-project', PROJECT, '--operator', 'Rehearsal Operator', '--out', newOut('undo-classes'), '--i-understand-this-writes', '--pause-ms', '0'] : []),
+  ]);
+  // The undo refuses while stamping is on (the release's switch, here the tool's emulator variable).
+  const whileOn = tool('scripts/undo-district-backfill.mjs', ['--from', S.backfillOut.classes, '--project', PROJECT, '--district', A, '--collection', 'classes', '--execute', '--confirm-project', PROJECT,
+    '--operator', 'Rehearsal Operator', '--out', newOut('undo-refused'), '--i-understand-this-writes'], { [EMULATOR_STAMPING_VARIABLE]: 'on' });
+  assert.notEqual(whileOn.status, 0, whileOn.stdout);
+  switches({});
+  const dry = undo(false);
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.match(dry.stdout, /wouldRemove 3/);
+  const run = undo(true);
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  const undone = Object.fromEntries(Object.entries(await everything()).filter(([docPath]) => docPath.startsWith('classes/') && TOP_LEVEL(docPath)));
+  // The three classes of the fall are as they were before the backfill; the class the server made with stamping on keeps its district.
+  for (const docPath of Object.keys(classesBefore)) {
+    if (docPath === `classes/${S.stampedClass}`) assert.equal(undone[docPath][DISTRICT_FIELD], A, 'the class the server stamped keeps it');
+    else assert.deepEqual(undone[docPath], S.fall[docPath], `${docPath} is as the fall left it`);
+  }
+  // Forward again: stamping on, the backfill of classes again.
+  switches({ stampNewWrites: true });
+  const again = backfill('classes');
+  assert.equal(again.status, 0, again.stderr);
+  const redone = Object.fromEntries(Object.entries(await everything()).filter(([docPath]) => docPath.startsWith('classes/') && TOP_LEVEL(docPath)));
+  assert.deepEqual(redone, classesBefore, 'and forward again, as before the undo');
+  saw('F 25 way back', { undoWhileStampingOn: 'refused', undo: 'the backfill\'s 3 classes as the fall left them; the server-stamped class kept', forwardAgain: 'as before' });
+});
+
+/* ---- G: the first switches, with a made-up class ------------------------- */
+
+const G_SWITCHES = Object.freeze({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
+const MADE_UP = Object.freeze({
+  pin: [{ id: '74101', first: 'Ione', last: 'Practice' }, { id: '74102', first: 'Jory', last: 'Practice' }],
+  google: { id: '74103', first: 'Kestrel', last: 'Practice', email: 'kestrel.practice@student.fall-district.test' },
+  pin_: '5821',
+});
+const G_ASSIGNMENT = 'made-up-class-check';
+/** The scheduled jobs, every one, as the jobs suite lists them (tests/integration/districtJobs). */
+const sectionJobs = requireFunctions('./classroomSectionEntry.js').cloudFunctions;
+const JOB_NAMES = Object.freeze([
+  'finalizeStudentResponseCheckpoints', 'closeOverdueLiveChallengeRounds', 'drainClassroomPushQueue', 'queueClassroomGradeCheckpoints',
+  'queueClassroomSectionGradeCheckpoints', 'expireStaleStudentPresence', 'deleteExpiredStudentSpotlightFrames', 'finalizeAbandonedSecureExams',
+  'submitDisciplineFormsOnSchedule', 'retryLiveChallengeAchievementJobs', 'publishTeamsSyncTargetsOnSchedule', 'expireAskTeacherQuestions',
+  'prunePlatformHealth', 'publishWeeklyPathGrades',
+]);
+/** What the server logged, from here on: the lines of a refusal are what step 29 reads. */
+const serverLog = [];
+for (const level of ['log', 'info', 'warn', 'error']) {
+  const original = console[level].bind(console);
+  console[level] = (...args) => { serverLog.push(args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' ')); original(...args); };
+}
+// The functions' logger writes through its own saved copy of the console (firebase-functions/lib/logger/common.js):
+// what it writes is kept too, so a callable's unhandled error, which the browser sees only as "internal", can be read.
+const loggerConsole = requireFunctions(path.join(path.dirname(requireFunctions.resolve('firebase-functions/logger')), 'common.js')).UNPATCHED_CONSOLE;
+for (const level of ['log', 'info', 'warn', 'error']) {
+  const original = loggerConsole[level].bind(loggerConsole);
+  loggerConsole[level] = (...args) => { serverLog.push(args.map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join(' ')); original(...args); };
+}
+const REFUSAL = /refus|permission-denied|not assigned to a district|another district|not a known district|no district to run for/i;
+/** One pass of every scheduled job, as the scheduler runs them: { name: 'ran' | 'failed: ...' }. */
+const jobPass = async () => {
+  const outcome = {};
+  for (const name of JOB_NAMES) {
+    const job = fns[name] ?? sectionJobs[name];
+    // eslint-disable-next-line no-await-in-loop
+    outcome[name] = await job.run({ scheduleTime: new Date().toISOString() }).then(() => 'ran', (error) => `failed: ${String(error?.message ?? error).slice(0, 160)}`);
+  }
+  return outcome;
+};
+const literal = (index, accepted) => ({
+  questionId: `g-q${index}`, id: `g-q${index}`, type: 'literal', activityRole: 'classwork', prompt: `Practice question ${index}`, solveFor: 'x', acceptedAnswers: [accepted],
+});
+const literalResponse = (value) => ({ kind: 'scalar', type: 'literal', value, fields: [] });
+const envelope = ({ actionId, questionIndex, response }) => ({
+  schemaVersion: 1, actionId, kind: 'ordinarySubmission', assignmentId: G_ASSIGNMENT, questionIndex, questionId: `g-q${questionIndex}`, variantIndex: 0,
+  activityRole: 'classwork', capturedAt: Date.now(), previousTotalAttempts: 0, record: { totalAttempts: 1, attemptCount: 1, status: 'attempted' },
+  response, capturedSectionAccess: null, hasClassworkGrade: true, hasDolGrade: false,
+});
+
+test('G 26: release with the sign-in claim issued and one district per request on: the teacher\'s open session, then a new sign-in', async () => {
+  switches(G_SWITCHES);
+  const open = await refusalOf(S.teacher.call('listClasses', {}));
+  S.teacherG = await signInAgain('teacher-g', TEACHER);
+  assert.equal(open, null, 'a session opened before the release (no claim) is still served: its district is read from the account');
+  assert.equal(S.teacher.claims[DISTRICT_FIELD], undefined);
+  assert.equal(S.teacherG.claims[DISTRICT_FIELD], A, 'a new sign-in carries the district');
+  saw('G 26', { openSessionListClasses: 'served', openSessionClaim: null, newSignInClaim: A });
+});
+
+test('G 27: a made-up class: made, PIN and Google sign-in, assigned, answered, graded, a grade pushed to Classroom', async () => {
+  const seen = {};
+  const made = await S.admin.call('saveClass', { name: 'Practice class', period: '8', teacherOfRecord: TEACHER });
+  S.gClass = made.classId ?? made.class?.id ?? made.id;
+  seen.class = (await data(`classes/${S.gClass}`))?.[DISTRICT_FIELD] ?? null;
+  for (const student of [...MADE_UP.pin, MADE_UP.google]) {
+    // eslint-disable-next-line no-await-in-loop
+    seen[`create ${student.id}`] = (await refusalOf(S.admin.call('createStudentAccount', { studentId: student.id, firstName: student.first, lastName: student.last, classId: S.gClass }))) ?? (await data(`grades/${student.id}`))?.[DISTRICT_FIELD] ?? null;
+  }
+  const code = await S.teacherG.call('issueClassJoinCode', { classId: S.gClass });
+  S.joinCode = code.code ?? code.joinCode ?? code;
+  seen.joinCode = typeof S.joinCode === 'string' ? 'issued' : JSON.stringify(code);
+  // PIN: first sign-in with the class code, choosing the PIN; then signed in with the token the server minted.
+  S.pinStudents = [];
+  for (const student of MADE_UP.pin) {
+    const client = browser(`pin-${student.id}`);
+    // eslint-disable-next-line no-await-in-loop
+    const answer = await client.call('studentSignIn', { studentId: student.id, passcode: MADE_UP.pin_, classCode: S.joinCode }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+    if (answer.refused) { seen[`pin ${student.id}`] = answer.refused; continue; }
+    // eslint-disable-next-line no-await-in-loop
+    const credential = await signInWithCustomToken(client.auth, answer.token);
+    // eslint-disable-next-line no-await-in-loop
+    const claims = (await credential.user.getIdTokenResult()).claims;
+    seen[`pin ${student.id}`] = { role: claims.role, district: claims[DISTRICT_FIELD] ?? null };
+    S.pinStudents.push({ ...client, student, claims });
+  }
+  // Google (the stand-in: an email account the Auth emulator signs in): told to link, links with the class code.
+  const google = await signedIn({ label: 'google-student', email: MADE_UP.google.email });
+  seen.googleFirst = google.role;
+  seen.googleLink = (await refusalOf(google.call('linkGoogleAccount', { studentId: MADE_UP.google.id, classCode: S.joinCode }))) ?? 'linked';
+  S.googleStudent = await signInAgain('google-student-2', MADE_UP.google.email);
+  seen.googleAfterLink = { role: S.googleStudent.claims.role, studentId: S.googleStudent.claims.studentId, district: S.googleStudent.claims[DISTRICT_FIELD] ?? null };
+  assert.deepEqual(seen, {
+    class: A, 'create 74101': A, 'create 74102': A, 'create 74103': A, joinCode: 'issued',
+    'pin 74101': { role: 'student', district: A }, 'pin 74102': { role: 'student', district: A },
+    googleFirst: { role: null, needsLink: true, email: MADE_UP.google.email }, googleLink: 'linked', googleAfterLink: { role: 'student', studentId: MADE_UP.google.id, district: A },
+  });
+  saw('G 27 class and sign-ins', seen);
+});
+
+test('G 27: assign (the teacher\'s browser), answer (the students), grade (the teacher), push a grade to a test Classroom course', async () => {
+  const seen = {};
+  // The teacher creates the assignment from the browser, as the workspace publishes one, under the deployed rules.
+  const assignment = {
+    schemaVersion: 5, title: 'Practice check', assignment: { title: 'Practice check', courseId: 'algebra1' }, teacherEmail: TEACHER, assignedClassIds: [S.gClass],
+    status: 'published', activityRole: 'lesson', releaseAt: new Date(Date.now() - 86_400_000).toISOString(), dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+    sections: [{ id: 'g-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '4'), literal(1, '7')] }],
+    sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
+  };
+  seen.browserCreate = await setDoc(doc(firestoreOf(S.teacherG), 'assignments', G_ASSIGNMENT), assignment).then(() => 'written', (error) => `refused (${error.code})`);
+  seen.assignmentDistrict = (await data(`assignments/${G_ASSIGNMENT}`))?.[DISTRICT_FIELD] ?? null;
+  // The server's own trigger on every assignment write (absorbSharedStudentControls, under the record-district
+  // wrapper, which stamps from the owner's staff record), as Firestore runs it after the write.
+  const written = await db.doc(`assignments/${G_ASSIGNMENT}`).get();
+  seen.assignmentTrigger = await fns.absorbSharedStudentControls.run({ params: { assignmentId: G_ASSIGNMENT }, data: { before: { exists: false, data: () => undefined }, after: written } })
+    .then(() => 'ran', (error) => `failed: ${String(error.message).slice(0, 160)}`);
+  seen.assignmentDistrictAfterTrigger = (await data(`assignments/${G_ASSIGNMENT}`))?.[DISTRICT_FIELD] ?? null;
+  // The answer-key shadow, as Firestore runs it on the write.
+  const after = await db.doc(`assignments/${G_ASSIGNMENT}`).get();
+  seen.shadowKeys = await fns.shadowAssignmentKeys.run({ params: { assignmentId: G_ASSIGNMENT }, data: { before: { exists: false, data: () => undefined }, after } })
+    .then((result) => result ?? 'ran', (error) => `failed: ${String(error.message).slice(0, 200)}`);
+  seen.key = (await data(`assignmentKeys/${G_ASSIGNMENT}`)) ? 'written' : 'none';
+  seen.keyDistrict = (await data(`assignmentKeys/${G_ASSIGNMENT}`))?.[DISTRICT_FIELD] ?? null;
+  // The students answer, through the ingestion a Chromebook uses.
+  for (const [index, student] of S.pinStudents.entries()) {
+    // eslint-disable-next-line no-await-in-loop
+    seen[`answer ${student.student.id}`] = await student.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: `g-${student.student.id}-0`, questionIndex: 0, response: literalResponse(index === 0 ? '4' : '5') })] })
+      .then((result) => JSON.stringify(result.receipts).slice(0, 200), (error) => `refused (${error.code}: ${error.message})`);
+  }
+  seen.answerGoogle = await S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-google-0', questionIndex: 0, response: literalResponse('4') })] })
+    .then((result) => JSON.stringify(result.receipts).slice(0, 200), (error) => `refused (${error.code}: ${error.message})`);
+  const graded = await data(`grades/${MADE_UP.pin[0].id}`);
+  seen.gradedQ0 = graded?.gradesByAssignment?.[G_ASSIGNMENT]?.['0'] ?? null;
+  // The teacher grades: full credit on the second student's answer, through the Response Inspector's callable.
+  const beforeOverride = await data(`grades/${MADE_UP.pin[1].id}`);
+  seen.teacherOverride = await S.teacherG.call('overrideStudentResponseGrade', { studentId: MADE_UP.pin[1].id, assignmentId: G_ASSIGNMENT, questionIndex: 0, action: 'grantFullCredit', reason: 'Equivalent answer accepted by teacher' })
+    .then(() => 'granted', (error) => `refused (${error.code}: ${error.message})`);
+  // A test Classroom course: the teacher maps the class to it and publishes the assignment there (the real callables;
+  // Google is the recording stub, answering as a course would).
+  answerGoogle('listCourses', async () => [{ id: 'g-test-course', name: 'Test course', courseState: 'ACTIVE' }]);
+  answerGoogle('ensureTopic', async () => ({ topicId: 'g-topic', name: 'Practice' }));
+  answerGoogle('findCourseWorkByPublicationMarker', async () => null);
+  answerGoogle('createCourseWork', async () => ({ id: 'g-coursework', alternateLink: 'https://classroom.invalid/g-coursework' }));
+  seen.courseMapping = await S.teacherG.call('saveClassroomCourseMapping', { courseId: 'g-test-course', courseName: 'Test course', classId: S.gClass }).then(() => 'saved', (error) => `refused (${error.code}: ${error.message})`);
+  seen.publish = await S.teacherG.call('publishAssignmentToClassroom', { assignmentId: G_ASSIGNMENT, courseId: 'g-test-course' }).then(() => 'published', (error) => `refused (${error.code}: ${String(error.message).slice(0, 200)})`);
+  const links = await db.collection('classroomLinks').where('assignmentId', '==', G_ASSIGNMENT).get();
+  seen.classroomLinks = links.docs.map((entry) => ({ id: entry.id, district: entry.data()[DISTRICT_FIELD] ?? null }));
+  answerGoogle('findSubmissionForStudent', async (client, args) => ({ id: `submission-${args.googleUserId}`, state: 'CREATED' }));
+  answerGoogle('patchGrade', async () => ({ state: 'CREATED' }));
+  answerGoogle('returnSubmission', async () => ({ state: 'RETURNED' }));
+  const { rosterLinkDocumentId } = requireFunctions('./lib/publication.js');
+  // The student's Classroom roster link, as the server's roster sync writes it (with stamping on, carrying the district).
+  await db.doc(`classroomRosterLinks/${rosterLinkDocumentId('g-test-course', MADE_UP.pin[1].id)}`).set({ courseId: 'g-test-course', studentId: MADE_UP.pin[1].id, googleUserId: 'google-g-1', [DISTRICT_FIELD]: A });
+  const mark = googleCallsSince().length;
+  const afterOverride = await db.doc(`grades/${MADE_UP.pin[1].id}`).get();
+  seen.classroomSync = await fns.syncGradeToClassroom.run({ params: { studentId: MADE_UP.pin[1].id }, data: { before: { exists: true, data: () => beforeOverride }, after: afterOverride } })
+    .then(() => 'ran', (error) => `failed: ${String(error.message).slice(0, 200)}`);
+  seen.googleCalls = googleCallsSince(mark).map((entry) => entry.call);
+  assert.equal(seen.browserCreate, 'written');
+  assert.equal(seen.assignmentDistrict, null, 'KNOWN GAP KG10: the assignment the teacher made in the browser carries no district');
+  assert.deepEqual([seen.assignmentTrigger, seen.assignmentDistrictAfterTrigger], ['ran', A], 'the server\'s assignment trigger stamps it from its owner, a moment later');
+  assert.deepEqual([seen.key, seen.keyDistrict], ['written', A], 'its answer key, written by the server, does');
+  assert.equal(seen.gradedQ0.gradedBy, 'server');
+  assert.equal(seen.gradedQ0.status, 'correct');
+  assert.equal(seen.teacherOverride, 'granted');
+  assert.deepEqual([seen.courseMapping, seen.publish, seen.classroomLinks.map((entry) => entry.district)], ['saved', 'published', [A]]);
+  assert.deepEqual([seen.classroomSync, seen.googleCalls], ['ran', ['getClassroomClient', 'findSubmissionForStudent', 'patchGrade']], 'the grade reached the test course');
+  finding('KG10', 'G 27 (and F 24, G 29)', '"assign" with the switches of step G on, then "the readiness report is clean"',
+    'The browser adds no district to any write (nothing in src/ does). An assignment a teacher creates from the browser is written without one; the server\'s own trigger on every assignment write (absorbSharedStudentControls, under the record-district wrapper) stamps it from its owner\'s staff record a moment later (measured), and its answer key is written stamped. So assignments are clean while the rules are not enforced. The other collections the browser creates or saves whole have no such trigger (from the code: twelve more, among them parentContactLogs, studentSupportEvents, pathHistory, walkthroughSessions, assignment drafts and reviews, modelingLabDefinitions, liveSpotlightRequests, studentWorkspaceDrafts, helpAcknowledgements; measured here: teacherPreferences, KG8): each new one puts line 3 of the readiness report back to NOT READY. Under the enforced rules no trigger can help: the create itself is refused (KG12).');
+  saw('G 27 assign, answer, grade, push', seen);
+});
+
+test('G 27: the scheduled jobs run (one pass of each)', async () => {
+  const mark = serverLog.length;
+  S.jobsG27 = await jobPass();
+  S.refusalsG27 = serverLog.slice(mark).filter((line) => REFUSAL.test(line)).map((line) => line.slice(0, 240));
+  assert.deepEqual(Object.entries(S.jobsG27).filter(([, outcome]) => outcome !== 'ran'), []);
+  assert.deepEqual(S.refusalsG27, []);
+  saw('G 27 jobs', { jobs: 'all 14 ran', refusalsLogged: S.refusalsG27 });
+});
+
+test('F 24 again, in step G: a shared setting changed after the settings copy, with and without the server writing both copies', async () => {
+  const seen = {};
+  const line4 = () => readiness().report.lines.find((entry) => entry.number === 4);
+  seen.before = line4().status;
+  const change = (mode) => attempt(S.admin, 'setFamilyMessagingMode', { mode, testDistrictIds: [] }).then((answer) => (answer.refused ?? `set ${answer.mode}`));
+  seen.changeDualWriteOff = await change('off');
+  const off = line4();
+  seen.afterChangeDualWriteOff = `${off.status}: ${off.why}`;
+  switches({ ...G_SWITCHES, dualWriteDistrictSettings: true });
+  seen.changeDualWriteOn = await change('off');
+  const on = line4();
+  seen.afterChangeDualWriteOn = `${on.status}: ${on.why}`;
+  switches(G_SWITCHES);
+  S.settingsCopyStale = seen;
+  assert.equal(seen.before, 'ready');
+  assert.equal(seen.changeDualWriteOff, 'set off');
+  assert.match(seen.afterChangeDualWriteOff, /^not ready: differs from its source: familyMessaging/, 'KNOWN GAP KG16: without the server writing both copies, the district\'s copy goes stale at the next change');
+  assert.equal(seen.changeDualWriteOn, 'set off');
+  assert.match(seen.afterChangeDualWriteOn, /^ready/);
+  finding('KG16', 'F 24 (where the settings copy belongs)', 'the step the plan does not have (KG9): copy the shared settings to the district',
+    'Its place and its check. The copy refuses until the district\'s record is the only one and active, so it comes after step 21; its check is readiness line 4 READY ("every settings document the program copies is there and equal to its source"). But line 4 stays READY only while every change is written to both copies: measured here, one change of the family-messaging setting by the administrator with dualWriteDistrictSettings off made line 4 "differs from its source"; with it on, the next change made them equal again. So the order is the settings design\'s own (the plan document 2026-12-10-district-settings-per-district-design, steps 4 then 5): the server writes both copies (dualWriteDistrictSettings on, in the release of step 22), then the copy, then the check. That covers the two server-written status documents; the seven settings teachers save from the browser need the browser half of step 4, which needs the browser to carry its district (the same gap as KG10/KG12). Until then a teacher\'s save after the copy makes line 4 NOT READY again (from the design; the suite changed a server-written one).');
+  saw('F 24 again: settings after the copy', seen);
+});
+
+test('G 28: per-district jobs on, once the standing readiness count is zero', async () => {
+  const asIs = readiness(A, ['--expect', 'scopeJobWalks=true', '--expect', 'stampNewWrites=true', '--expect', 'requestDistrictFromAccount=true', '--expect', 'issueDistrictClaim=true']);
+  S.readinessG28 = asIs;
+  switches({ ...G_SWITCHES, scopeJobWalks: true });
+  const mark = serverLog.length;
+  S.jobsG28 = await jobPass();
+  S.refusalsG28 = serverLog.slice(mark).filter((line) => REFUSAL.test(line)).map((line) => line.slice(0, 240));
+  // "The standing readiness count": line 11, judged with scopeJobWalks expected on.
+  const line11 = asIs.report.lines.find((entry) => entry.number === 11);
+  assert.equal(line11.status, 'ready', line11.why);
+  // Line 10 ("records no pass walks") is only noted: it is judged when the checkout's own switches are on.
+  assert.deepEqual(asIs.report.lines.filter((entry) => entry.number === 10).map((entry) => entry.status), ['noted']);
+  assert.deepEqual(Object.entries(S.jobsG28).filter(([, outcome]) => outcome !== 'ran'), []);
+  assert.deepEqual(S.refusalsG28, []);
+  // What else the report says, run from a checkout whose code has the switches off (as this one): line 5 for each
+  // expected switch, and line 6, a staff account that has not signed in since G 26.
+  const notReady = asIs.report.lines.filter((entry) => entry.status === 'not ready');
+  assert.deepEqual([...new Set(notReady.map((entry) => entry.number))], [3, 5, 6], 'KNOWN GAP KG11: lines 5 (the checkout\'s switches) and 6 (staff without the label), and KG8/KG10 on line 3');
+  assert.deepEqual(notReady.filter((entry) => entry.number === 3).map((entry) => entry.topic), ['backfill teacherPreferences']);
+  finding('KG11', 'G 28', '"Release with per-district jobs on, once the standing readiness count has been at zero for a day."',
+    'Line 11 ("records stamped in time") is the standing count and reads READY here (judged only with --expect scopeJobWalks=true). Two things the step should say: (1) the readiness report judges the switches of the code it is run from; run from a checkout that is not the release, every --expect reads NOT READY on line 5 ("off in this checkout\'s code"), so it must be run from the released checkout; (2) line 6 counts staff accounts without the district\'s label (here one teacher who has not signed in since G 26). The plan has no step that gives existing accounts the label (scripts/backfill-district-claims.mjs, dry run then --execute); until they sign in again, they have none (see the January step "claim required").');
+  saw('G 28', {
+    line11: line11.status, notReady: notReady.map((entry) => `${entry.number} ${entry.topic}`), jobs: 'all 14 ran, scoped', refusalsLogged: S.refusalsG28,
+  });
+});
+
+test('G 29: "the readiness report is clean; nothing in the logs is refused that should not be"', async () => {
+  const run = readiness(A, ['--expect', 'scopeJobWalks=true']);
+  const notReady = run.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => `${entry.number} ${entry.topic}`);
+  assert.equal(run.status, 1, 'not clean');
+  assert.deepEqual(notReady, ['3 backfill teacherPreferences', '5 switch scopeJobWalks (this checkout)'], 'KNOWN GAPS KG8 and KG11');
+  assert.deepEqual(serverLog.filter((line) => REFUSAL.test(line)), [], 'nothing was refused in the whole of step G');
+  saw('G 29', { readiness: notReady, refusalsInTheLogs: 0 });
+});
+
+test('G 30: the way back, once: each switch off is a release; the class goes on working; new records carry no district again', async () => {
+  switches({});
+  const classes = await S.teacherG.call('listClasses', {});
+  assert.ok(classes.classes.some((entry) => (entry.id ?? entry.classId) === S.gClass), 'the teacher still sees the class');
+  const again = await browser('pin-again').call('studentSignIn', { studentId: MADE_UP.pin[0].id, passcode: MADE_UP.pin_ });
+  assert.ok(again.token, 'a PIN student still signs in');
+  const answer = await S.pinStudents[0].call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'g-74101-1', questionIndex: 1, response: literalResponse('7') })] });
+  assert.equal(answer.receipts[0].disposition, 'accepted');
+  const made = await S.admin.call('saveClass', { name: 'After the way back', period: '9', teacherOfRecord: TEACHER });
+  assert.equal((await data(`classes/${made.classId ?? made.class?.id ?? made.id}`))?.[DISTRICT_FIELD], undefined, 'a new record carries no district again');
+  const outcomes = await jobPass();
+  assert.deepEqual(Object.entries(outcomes).filter(([, outcome]) => outcome !== 'ran'), []);
+  // Forward again, for January.
+  switches({ ...G_SWITCHES, scopeJobWalks: true });
+  saw('G 30 way back', { teacher: 'served', pinSignIn: 'served', answer: 'accepted', newRecord: 'no district', jobs: 'all 14 ran', forwardAgain: true });
+});
+
+/* ---- January -------------------------------------------------------------- */
+
+const loadRules = async (file) => {
+  const response = await fetch(`http://${FIRESTORE}/emulator/v1/projects/${PROJECT}:securityRules`, {
+    method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: fs.readFileSync(path.join(repo, file), 'utf8') }] } }),
+  });
+  assert.equal(response.status, 200, await response.text());
+};
+const browserRead = (client, docPath) => getDoc(doc(firestoreOf(client), docPath)).then((snapshot) => (snapshot.exists() ? 'read' : 'read (none)'), (error) => `refused (${error.code})`);
+/** The server's trigger on an assignment write, as Firestore runs it after the write (it stamps from the owner). */
+const assignmentTrigger = async (id) => {
+  const written = await db.doc(`assignments/${id}`).get();
+  if (written.exists) await fns.absorbSharedStudentControls.run({ params: { assignmentId: id }, data: { before: { exists: false, data: () => undefined }, after: written } });
+};
+const browserCreateAssignment = (client, id) => setDoc(doc(firestoreOf(client), 'assignments', id), {
+  schemaVersion: 5, title: 'January practice', assignment: { title: 'January practice', courseId: 'algebra1' }, teacherEmail: TEACHER, assignedClassIds: [S.gClass],
+  status: 'published', activityRole: 'lesson', sections: [{ id: 'j-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '3')] }],
+}).then(async () => { await assignmentTrigger(id); return 'written'; }, (error) => `refused (${error.code})`);
+
+test('January, week of 12: the two-district security rules', async () => {
+  const seen = {};
+  await loadRules('firestore.rules.district-draft');
+  // Released, as the draft file is: its switch is a document, absent until someone writes it; everything as before.
+  seen.flagAbsent = {
+    teacherReadsClass: await browserRead(S.teacherG, `classes/${S.gClass}`),
+    teacherReadsBrowserAssignment: await browserRead(S.teacherG, `assignments/${G_ASSIGNMENT}`),
+    teacherCreatesAssignment: await browserCreateAssignment(S.teacherG, 'jan-before-flag'),
+  };
+  // The switch: platformFlags/districtTenancy { enforced: true }. No tool writes it; written here as an administrator would by hand.
+  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
+  seen.enforced = {
+    teacherReadsClass: await browserRead(S.teacherG, `classes/${S.gClass}`),
+    teacherReadsOwnBrowserAssignment: await browserRead(S.teacherG, `assignments/${G_ASSIGNMENT}`),
+    teacherReadsAssignmentBeforeFlag: await browserRead(S.teacherG, 'assignments/jan-before-flag'),
+    teacherCreatesAssignment: await browserCreateAssignment(S.teacherG, 'jan-after-flag'),
+    studentReadsOwnRoster: await browserRead(S.pinStudents[0], `grades/${MADE_UP.pin[0].id}`),
+    studentReadsAssignment: await browserRead(S.pinStudents[0], `assignments/${G_ASSIGNMENT}`),
+    teacherSavesPreference: await setDoc(doc(firestoreOf(S.teacherG), 'teacherPreferences', TEACHER_UID), { classroomTopicStyle: 'module', updatedAt: serverTimestamp() }).then(() => 'written', (error) => `refused (${error.code})`),
+    openSessionWithoutClaimReadsClass: await browserRead(S.teacher, `classes/${S.gClass}`),
+  };
+  S.janRules = seen;
+  assert.deepEqual(seen, {
+    flagAbsent: { teacherReadsClass: 'read', teacherReadsBrowserAssignment: 'read', teacherCreatesAssignment: 'written' },
+    enforced: {
+      teacherReadsClass: 'read',
+      teacherReadsOwnBrowserAssignment: 'read',
+      teacherReadsAssignmentBeforeFlag: 'read',
+      teacherCreatesAssignment: 'refused (permission-denied)',
+      studentReadsOwnRoster: 'read',
+      studentReadsAssignment: 'read',
+      teacherSavesPreference: 'refused (permission-denied)',
+      openSessionWithoutClaimReadsClass: 'refused (permission-denied)',
+    },
+  }, 'KNOWN GAP KG12: under the enforced rules the browser\'s records without a district are refused');
+  finding('KG12', 'January, week of 12', '"release the two-district security rules"',
+    'Two things. (1) Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, which no tool writes and the plan does not mention. (2) With it on, measured on the plan\'s own path: a teacher can no longer create an assignment from the browser, nor save a preference: both refused, because the browser sends no district and a create must carry the caller\'s (draft rules, recordInCallerDistrict and districtKeyIsCallers); a trigger cannot help, since the create never happens. Every collection the browser creates or saves whole is the same (KG10). Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. A session opened before G 26 (no claim) is refused even its class. Before this step: the browser\'s creates and whole saves carry the caller\'s district (the browser-carries-district design of 2026-12-10, not built yet), and every account carries the claim (scripts/backfill-district-claims.mjs), because the rules require it in effect from the 12th.');
+  saw('January 12 rules', seen);
+});
+
+test('January, week of 19: the sign-in claim required', async () => {
+  // The rules back to the deployed file and the flag off, so this step measures the claim alone.
+  await db.doc('platformFlags/districtTenancy').delete();
+  await loadRules('firestore.rules');
+  switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true });
+  const seen = {};
+  seen.openSessionWithoutClaim = (await refusalOf(S.teacher.call('listClasses', {}))) ?? 'served';
+  seen.teacherWithClaim = (await refusalOf(S.teacherG.call('listClasses', {}))) ?? 'served';
+  // The first teacher of the fall, who has not signed in since before the release: a new sign-in.
+  // Their account as the fall left it: the teacher role from their fall sign-ins, no district.
+  const returningUser = await adminAuth.createUser({ email: SEED_TEACHER, password: PASSWORD, emailVerified: true });
+  await adminAuth.setCustomUserClaims(returningUser.uid, { role: 'teacher' });
+  const returning = await signInAgain('returning-teacher', SEED_TEACHER).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+  seen.returningTeacherSignsIn = returning.refused ?? { role: returning.claims.role, district: returning.claims[DISTRICT_FIELD] ?? null };
+  const pin = await browser('pin-claim-required').call('studentSignIn', { studentId: MADE_UP.pin[1].id, passcode: MADE_UP.pin_ }).then(() => 'served', (error) => `refused (${error.code}: ${error.message})`);
+  seen.pinSignIn = pin;
+  seen.googleStudent = (await refusalOf(S.googleStudent.call('ingestStudentSubmissions', { submissions: [envelope({ actionId: 'j-google-1', questionIndex: 1, response: literalResponse('7') })] }))) ?? 'served';
+  // The platform's administrator signs in again (their account as step F left it).
+  S.adminAccountBefore19 = (await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims ?? null;
+  S.adminRecordBefore19 = (await data(`teacherDirectory/${ROOT_ADMIN_EMAIL}`))?.[DISTRICT_FIELD] ?? null;
+  const administrator = await signInAgain('admin-19', ROOT_ADMIN_EMAIL).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+  seen.administratorSignsInAgain = administrator.refused ?? { role: administrator.claims.role, district: administrator.claims[DISTRICT_FIELD] ?? null };
+  // A new teacher, added in January by the administrator, signs in for the first time (an account with no role yet).
+  await S.admin.call('setTeacherAccess', { email: 'new.teacher@fall-district.test', active: true });
+  const newTeacher = await signedIn({ label: 'new-teacher', email: 'new.teacher@fall-district.test' }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+  seen.newTeacherFirstSignIn = newTeacher.refused ?? { role: newTeacher.claims.role ?? null, district: newTeacher.claims[DISTRICT_FIELD] ?? null };
+  // A new student, added to the class, whose first Google sign-in links with the class code.
+  await S.admin.call('createStudentAccount', { studentId: '74104', firstName: 'Lio', lastName: 'Practice', classId: S.gClass });
+  const newStudent = await signedIn({ label: 'new-google-student', email: 'lio.practice@student.fall-district.test' }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+  seen.newGoogleStudentFirstSignIn = newStudent.refused ?? newStudent.role;
+  seen.newGoogleStudentLinks = newStudent.refused ? 'not reached' : ((await refusalOf(newStudent.call('linkGoogleAccount', { studentId: '74104', classCode: S.joinCode }))) ?? 'linked');
+  // A new PIN student's first sign-in: the class code and a chosen PIN.
+  await S.admin.call('createStudentAccount', { studentId: '74105', firstName: 'Mire', lastName: 'Practice', classId: S.gClass });
+  seen.newPinStudentFirstSignIn = await browser('new-pin-student').call('studentSignIn', { studentId: '74105', passcode: MADE_UP.pin_, classCode: S.joinCode })
+    .then((answer) => (answer.token ? 'served' : JSON.stringify(answer)), (error) => `refused (${error.code}: ${error.message})`);
+  S.claimRequired = seen;
+  assert.deepEqual(seen, {
+    openSessionWithoutClaim: 'served', teacherWithClaim: 'served', returningTeacherSignsIn: { role: 'teacher', district: A }, pinSignIn: 'served', googleStudent: 'served',
+    newTeacherFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
+    newGoogleStudentFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
+    newGoogleStudentLinks: 'not reached',
+    newPinStudentFirstSignIn: seen.newPinStudentFirstSignIn,
+    administratorSignsInAgain: 'functions/permission-denied: This account is not assigned to a district.',
+  }, 'KNOWN GAPS KG13 (the administrator) and KG14 (first sign-ins)');
+  assert.deepEqual([S.adminAccountBefore19, S.adminRecordBefore19], [{ role: 'teacher', admin: true, rootAdmin: true }, A], 'the administrator\'s account has its role, no district; its staff record carries the district');
+  // The step the plan does not have: the claims tool gives every existing account with a role its district's label.
+  const claimsTool = (execute) => {
+    const out = newOut('claims');
+    const run = tool('scripts/backfill-district-claims.mjs', execute
+      ? ['--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--operator', 'Rehearsal Operator', '--out', out, '--i-understand-this-writes', '--pause-ms', '0']
+      : ['--project', PROJECT, '--district', A], { [EMULATOR_CLAIMS_VARIABLE]: 'on' });
+    const reportFile = path.join(out, CLAIMS_REPORT_FILE);
+    return { ...run, report: fs.existsSync(reportFile) ? JSON.parse(fs.readFileSync(reportFile, 'utf8')) : null };
+  };
+  const dryClaims = claimsTool(false);
+  assert.equal(dryClaims.status, 0, dryClaims.stderr);
+  const claims = claimsTool(true);
+  assert.equal(claims.status, 0, `${claims.stdout}\n${claims.stderr}`);
+  S.claimsCounters = claims.report.counters;
+  // After the tool the administrator's account carries the district, and a fresh session's token does; the sign-in's
+  // own call (resolveSignedInRole, which the app makes after every sign-in) still refuses it. Other calls are served.
+  assert.equal((await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims[DISTRICT_FIELD], A);
+  S.admin = browser('admin-after-tool');
+  const adminCredential = await throughSignInService(() => signInWithEmailAndPassword(S.admin.auth, ROOT_ADMIN_EMAIL, PASSWORD));
+  S.admin.uid = adminCredential.user.uid;
+  assert.equal((await adminCredential.user.getIdTokenResult()).claims[DISTRICT_FIELD], A, 'the session carries the district');
+  assert.deepEqual(await refusalOf(S.admin.call('resolveSignedInRole', {})), { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' }, 'KNOWN GAP KG13: the administrator is refused at sign-in under claim required');
+  assert.equal(await refusalOf(S.admin.call('listClasses', {})), null);
+  const newTeacherAfter = await signInAgain('new-teacher-after-tool', 'new.teacher@fall-district.test').catch((error) => `${error.code}: ${error.message}`);
+  assert.equal(newTeacherAfter, 'functions/permission-denied: This account is not assigned to a district.', 'KNOWN GAP KG14: a first sign-in is refused under claim required, the claims tool notwithstanding');
+  finding('KG13', 'January, week of 19', '"make the sign-in claim required" (the administrator)',
+    `The platform's administrator is locked out from the 19th, whatever is run first. resolveSignedInRole, which the app calls after every sign-in, never reads the root administrator's staff record (functions/accountsFunctions.js: \`teacherDirectory = isRootAdmin ? null : ...\`), so with claimRequired on it has no record to take the district from and refuses: "This account is not assigned to a district." Measured before and after the claims tool, which does label the account (${JSON.stringify(S.claimsCounters)}): the session then carries the district and other calls are served, but the sign-in's own call still refuses. An ordinary teacher in the same state is served. A code fix is needed before claim required goes on. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
+  finding('KG14', 'January, week of 19', '"make the sign-in claim required" (first sign-ins)',
+    `Accounts that exist keep working, the administrator aside (the finding above): a returning teacher of the fall (teacher role, no district) is given the claim at sign-in; PIN and Google students already linked are served. But a FIRST sign-in is refused: a teacher the administrator added in January ("This account is not assigned to a district.", although their staff record carries the district) and a new student signing in with Google (refused before they can link with the class code). A new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. The claims tool cannot help: it labels only accounts that already have a role (shown: the new teacher is still refused after it). As built, claim required stops every new teacher and every new Google student from starting; the sign-in must issue the claim to a first sign-in whose record names the district before it goes on.`);
+  saw('January 19 claim required', { ...seen, claimsTool: S.claimsCounters });
+});
+
+/**
+ * A callable, as the browser calls it: its answer, or { refused }. An "internal" refusal hides the server's reason
+ * from the browser; the functions' log is read for it.
+ */
+const attempt = async (client, name, payload, retried = false) => {
+  const mark = serverLog.length;
+  // The browser's own token first, through the sign-in service's retry: a closed idle connection there is otherwise
+  // reported by the functions client as "internal" before any request is sent.
+  if (client.auth?.currentUser) await throughSignInService(() => client.auth.currentUser.getIdToken());
+  try {
+    return await client.call(name, payload);
+  } catch (error) {
+    if (error.code !== 'functions/internal') return { refused: `${error.code}: ${error.message}` };
+    const logged = serverLog.slice(mark).map((line) => { try { return JSON.parse(line); } catch { return null; } })
+      .find((entry) => entry?.message?.startsWith?.('Unhandled error'));
+    // The server logs every unhandled error. None logged: the request never ran (the browser's connection to this
+    // process's functions host was closed while idle), and it is sent once more. Logged: the server's reason.
+    if (!logged && !retried) return attempt(client, name, payload, true);
+    return { refused: `functions/internal (the server's reason, which the browser does not see: ${String(logged?.message ?? 'not logged').slice(0, 200)})` };
+  }
+};
+const B = 'rehearsal-district-b';
+const B_PEOPLE = Object.freeze({ teacher: 'teacher.b@district-b.test', class: 'b-class-1', student: '82001', googleStudent: { id: '82002', email: 'student.b@student.district-b.test' } });
+
+test('January, late: a second district: its record, a made-up roster, a teacher and a student sign in; it sees nothing of the first', async () => {
+  const seen = {};
+  // Its record, from a profile file (B is not in the program's own list), dry run then for real.
+  const profile = buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'District B', state: 'TX' });
+  const profileFile = path.join(newOut('profile-b'), 'profile.json');
+  fs.mkdirSync(path.dirname(profileFile), { recursive: true });
+  fs.writeFileSync(profileFile, JSON.stringify({ id: B, name: profile.name, shortName: profile.shortName, state: profile.state }, null, 2));
+  const dry = tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--project', PROJECT]);
+  assert.equal(dry.status, 0, dry.stderr);
+  seen.dryRunSaysInert = /INERT[\s\S]*knownDistrictsFromRecords/.test(dry.stdout);
+  const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
+  const writeB = (extra = []) => tool('scripts/write-district-record.mjs', ['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint,
+    '--operator', 'Rehearsal Operator', '--out', newOut('record-b-receipt'), ...extra]);
+  const count = countAll();
+  seen.completeAtLateJanuary = count.status === 0;
+  seen.withoutDistrict = count.report.collections.filter((entry) => entry.none > 0).map((entry) => `${entry.collection} ${entry.none}`);
+  const refused = writeB(['--completeness', count.file]);
+  seen.recordWithThatCount = refused.status === 0 ? 'written' : `refused: ${(refused.stderr.match(/Records without a district remain[^\n]*/) ?? [refused.stderr.split('\n').filter(Boolean).at(-1)])[0].slice(0, 160)}`;
+  // What an operator does next: each of those collections backfilled again, counted, and the record written.
+  for (const entry of count.report.collections.filter((item) => item.none > 0)) {
+    const run = backfill(entry.collection, { browserCarries: entry.collection === 'teacherPreferences' });
+    assert.equal(run.status, 0, `${entry.collection}\n${run.stderr}`);
+  }
+  const complete = countAll();
+  assert.equal(complete.status, 0, complete.stdout);
+  const written = writeB(['--completeness', complete.file]);
+  assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
+  seen.recordAfterBackfillingAgain = 'written';
+
+  // B's made-up roster. The administrator's own tools first, as an administrator adds a teacher and a class.
+  const access = await attempt(S.admin, 'setTeacherAccess', { email: B_PEOPLE.teacher, active: true });
+  const viaTools = await attempt(S.admin, 'saveClass', { name: 'District B Algebra', period: '1', teacherOfRecord: B_PEOPLE.teacher });
+  const toolClass = viaTools.classId ?? viaTools.class?.id ?? viaTools.id;
+  seen.rosterViaAdministratorTools = {
+    teacher: access.refused ?? (await data(`teacherDirectory/${B_PEOPLE.teacher}`))?.[DISTRICT_FIELD] ?? null,
+    class: viaTools.refused ?? (await data(`classes/${toolClass}`))?.[DISTRICT_FIELD] ?? null,
+  };
+  if (toolClass) await db.doc(`classes/${toolClass}`).delete();
+  // Written as a rostering connector would write it, carrying B (no tool writes a roster: report-roster-file.mjs only reads).
+  const batch = db.batch();
+  batch.set(db.doc(`teacherDirectory/${B_PEOPLE.teacher}`), { email: B_PEOPLE.teacher, active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  batch.set(db.doc(`classes/${B_PEOPLE.class}`), { name: 'District B Algebra', course: 'algebra1', courseLevel: 'standard', period: '1', status: 'active', teacherOfRecord: B_PEOPLE.teacher, [DISTRICT_FIELD]: B });
+  for (const id of [B_PEOPLE.student, B_PEOPLE.googleStudent.id]) {
+    batch.set(db.doc(`grades/${id}`), { firstName: 'Bea', lastName: `Example${id}`, displayName: `Bea Example${id}`, status: 'active', classId: B_PEOPLE.class, classPeriod: '1', assignedTeacherEmail: B_PEOPLE.teacher, [DISTRICT_FIELD]: B });
+  }
+  await batch.commit();
+  await adminAuth.createUser({ email: B_PEOPLE.teacher, password: PASSWORD, emailVerified: true });
+
+  // B's teacher signs in: as January left the switches (claim required), then with the server knowing B from its
+  // record, then with the claim not required as well.
+  const signIn = () => signInAgain(`teacher-b-${outCount += 1}`, B_PEOPLE.teacher).then((client) => ({ client, claims: { role: client.claims.role ?? null, district: client.claims[DISTRICT_FIELD] ?? null } }), (error) => ({ refused: `${error.code}: ${error.message}` }));
+  seen.bTeacherAsJanuaryLeftIt = (await signIn()).refused ?? 'served';
+  switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true, knownDistrictsFromRecords: true });
+  seen.bTeacherWithBKnown = (await signIn()).refused ?? 'served';
+  switches({ ...G_SWITCHES, scopeJobWalks: true, knownDistrictsFromRecords: true });
+  const bTeacher = await signIn();
+  seen.bTeacherWithBKnownClaimNotRequired = bTeacher.refused ?? bTeacher.claims;
+  // B's PIN student: a class code for B's class (by the administrator: B's teacher cannot sign in), then the first sign-in.
+  const issued = await attempt(S.admin, 'issueClassJoinCode', { classId: B_PEOPLE.class });
+  const code = issued.refused ? issued : (issued.code ?? issued.joinCode);
+  seen.bJoinCode = code?.refused ?? 'issued';
+  if (!code?.refused) {
+    const client = browser('pin-b');
+    const answer = await client.call('studentSignIn', { studentId: B_PEOPLE.student, passcode: MADE_UP.pin_, classCode: code }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
+    if (answer.refused) seen.bPinStudent = answer.refused;
+    else {
+      const credential = await signInWithCustomToken(client.auth, answer.token);
+      const claims = (await credential.user.getIdTokenResult()).claims;
+      seen.bPinStudent = { role: claims.role, district: claims[DISTRICT_FIELD] ?? null };
+      S.bPinStudent = client;
+    }
+  }
+  // What B can reach of A: the enforced two-district rules, and the callables.
+  await loadRules('firestore.rules.district-draft');
+  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
+  // B's teacher: a session the server cannot issue today (above), its claims set by hand as enforcement would see them.
+  const bTeacherSession = await signedIn({ label: 'teacher-b-claimed', email: 'teacher.b2@district-b.test', claims: { role: 'teacher', [DISTRICT_FIELD]: B } });
+  await db.doc('teacherDirectory/teacher.b2@district-b.test').set({ email: 'teacher.b2@district-b.test', active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  const fallAssignment = 'fall-assign-slope';
+  seen.isolation = {
+    bPinStudent: S.bPinStudent ? {
+      ownRosterRow: await browserRead(S.bPinStudent, `grades/${B_PEOPLE.student}`),
+      aRosterRow: await browserRead(S.bPinStudent, `grades/${MADE_UP.pin[0].id}`),
+      aClass: await browserRead(S.bPinStudent, `classes/${S.gClass}`),
+      aAssignment: await browserRead(S.bPinStudent, `assignments/${fallAssignment}`),
+    } : 'no session',
+    bTeacher: {
+      ownClass: await browserRead(bTeacherSession, `classes/${B_PEOPLE.class}`),
+      aClass: await browserRead(bTeacherSession, `classes/${S.gClass}`),
+      aRosterRow: await browserRead(bTeacherSession, `grades/${MADE_UP.pin[0].id}`),
+      aAssignment: await browserRead(bTeacherSession, `assignments/${fallAssignment}`),
+      aAnswerKey: await browserRead(bTeacherSession, `assignmentKeys/${fallAssignment}`),
+      listClasses: await attempt(bTeacherSession, 'listClasses', {}).then((answer) => (answer.refused ? answer.refused : (answer.classes ?? []).map((entry) => entry.id ?? entry.classId).sort())),
+    },
+    aTeacher: {
+      ownClass: await browserRead(S.teacherG, `classes/${S.gClass}`),
+      bClass: await browserRead(S.teacherG, `classes/${B_PEOPLE.class}`),
+    },
+  };
+  S.secondDistrict = seen;
+  // Its record: refused while any record has no district; the browser's records of steps G and January are such.
+  assert.equal(seen.dryRunSaysInert, true);
+  assert.equal(seen.completeAtLateJanuary, false);
+  assert.deepEqual(seen.withoutDistrict, ['adminAuditLog 1', 'classes 1', 'studentSubmissionReceipts 1', 'teacherPreferences 1'], 'KNOWN GAP KG15 (1): records without a district hold up the second district\'s record');
+  assert.match(seen.recordWithThatCount, /^refused: Records without a district remain/);
+  assert.equal(seen.recordAfterBackfillingAgain, 'written');
+  // Its roster: the administrator's tools put B's people in A.
+  assert.deepEqual(seen.rosterViaAdministratorTools, { teacher: A, class: A });
+  // Its teacher cannot sign in, whatever the switches; its PIN student can, carrying B.
+  assert.deepEqual([seen.bTeacherAsJanuaryLeftIt, seen.bTeacherWithBKnown, seen.bTeacherWithBKnownClaimNotRequired], [
+    'functions/permission-denied: This account is not assigned to a district.',
+    'functions/permission-denied: This account is not assigned to a district.',
+    'functions/permission-denied: That record belongs to another district.',
+  ], 'KNOWN GAP KG15: a second district\'s teacher cannot sign in');
+  assert.equal(seen.bJoinCode, 'issued');
+  assert.deepEqual(seen.bPinStudent, { role: 'student', district: B });
+  // What B reaches of A: nothing through the browser under the enforced rules; every class through listClasses.
+  assert.deepEqual(seen.isolation.bPinStudent, { ownRosterRow: 'read', aRosterRow: 'refused (permission-denied)', aClass: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)' });
+  assert.deepEqual(Object.fromEntries(Object.entries(seen.isolation.bTeacher).filter(([name]) => name !== 'listClasses')), {
+    ownClass: 'read', aClass: 'refused (permission-denied)', aRosterRow: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)', aAnswerKey: 'refused (permission-denied)',
+  });
+  assert.deepEqual(seen.isolation.aTeacher, { ownClass: 'read', bClass: 'refused (permission-denied)' });
+  const leaked = seen.isolation.bTeacher.listClasses.filter((id) => id !== B_PEOPLE.class);
+  assert.ok(leaked.includes(S.gClass) && leaked.includes('fall-alg1-p2'), `KNOWN GAP KG15: listClasses gives B's teacher A's classes (${leaked.length})`);
+  finding('KG15', 'January, late', '"write a second district\'s record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in."',
+    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here the teacher's saved preference (KG8) and three records made while step G 30's way back had the switches off. Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher cannot sign in with any switches of the plan: with claim required, "This account is not assigned to a district."; without it and with B known, "That record belongs to another district." (the sign-in is taken as district A). B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class); NOT true of the callables: listClasses gives B's teacher every class of A (${leaked.length} besides B's own; the two-district rehearsal's finding 4a, still open). A second district cannot safely sign in at the end of January as built.`);
+  saw('January late, second district', seen);
+});

@@ -8,13 +8,13 @@
 
 **Credentials.** On the operator's machine, signed in to Google with an account that can read and write the project: `gcloud auth application-default login`. Every tool prints `Backend: the LIVE project <id> ... with your own Google credentials.` before it opens anything. If it says anything else, stop.
 
-**The checkout.** Run every command from a clean checkout of the commit that is deployed. The seal tool checks this for itself; the others do not, so check it by hand: `git status --porcelain` prints nothing.
+**The checkout.** Run every command from a clean checkout of the commit that is deployed. The seal tool and the purge (step 4) check this for themselves before they write; the others do not, so check it by hand: `git status --porcelain` prints nothing.
 
 ---
 
 ## 1. The managed export (Google's, not a MathMaster tool)
 
-Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`. Write down the operation name it prints, and the `gs://` path: the purge (step 4) asks for one of them and records it in its receipt. **The purge tool cannot check Google's export.** It records what you typed and says so. Checking the export is step 2.
+Taken in the Google Cloud console, or `gcloud firestore export gs://<bucket>/<folder> --project <live-project-id>`. Write down the operation name it prints, and the `gs://` path: the purge (step 4) asks for one of them and records it in its receipt. **Keep this export until 30 June 2027** (the owner's decision of 2026-12-12). **The purge tool cannot check Google's export.** It records what you typed and says so. Checking the export is step 2.
 
 ## 2. The restore test into a scratch project
 
@@ -52,16 +52,44 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 ## 4. The purge of this semester's student records
 
-**THE TOOL IS BEING BUILT** (the connectors lane, around the audit lane's batch deletion; design note sent to the lead on 2026-12-12). The order it will follow:
+`scripts/purge-students.mjs`, around the rostering lane's batch deletion (`functions/lib/studentDeletionBatch.js`): what a student's records are, and what is deleted, scrubbed or kept, is that rule's. Proven only on the emulators so far (`npm run test:student-purge:emulator`, with the real batch).
 
-1. dry run on the scratch copy (counts only on screen, the named list in its `--out`);
-2. execute on the scratch copy;
-3. compare: every student gone, every teacher record byte-identical, sign-in accounts of the students gone;
-4. dry run on the live project;
-5. **the owner's explicit yes**;
-6. execute on the live project, with the managed export's operation name typed in.
+**The owner's decision (2026-12-12, 17:11 UTC):** the fresh-start purge ALSO deletes the records a deletion keeps by default: contact logs, family messages and discipline incidents (and the account merges, and the student's mention in the audit entries). So every command below carries `--delete-kept-records`, and every execution the batch confirmation, typed exactly: `--kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`, where `<n>` is the count the plan printed.
 
-The exact commands will be written here when the tool exists.
+**The managed export (step 1) is kept until 30 June 2027** (the owner's decision). Its operation name is typed into the execution, and the receipt records it, with that date.
+
+The roster rows of this semester carry no district yet, so `--assume-current-district` takes them as the named district's. Each step's `--out` is a new directory; the plan, the journal and the receipt are written there, and the plan names every student: keep it private.
+
+**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256.
+
+```
+node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+  --checkout-vouched-by <live-project-id> \
+  --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
+```
+
+`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, so it can never be given on the live run.
+
+Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the students are this semester's, and only those.
+
+**4b. The purge, on the scratch copy.** The same command, with:
+
+```
+  --execute --plan <sha256 from 4a> --i-understand-this-deletes \
+  --operator "<you>" --operator-email <your email> \
+  --managed-export "<the operation name from step 1>" \
+  --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"
+```
+
+(4a's `--checkout-vouched-by` stays in the command.) Expect `DONE: <n> of <n> student(s) finished; 0 failed.` If it stops, or says NOT COMPLETE, run the same command again with `--resume` added: it finishes from its journal and never sends a finished student again.
+
+**4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
+
+**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
+
+**4e. The owner's explicit yes,** given on 4d's counts.
+
+**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
 
 ## 5. Stamping, and a small backfill of teacher content only
 
@@ -90,4 +118,4 @@ Each run leaves the list of what it stamped. `scripts/undo-district-backfill.mjs
 ## What each tool still lacks to be run for real
 
 - **district-readiness, write-district-record, backfill-district:** each has been proven only on the emulators. Each needs one supervised dry run against the restored scratch copy (step 3), by the operator, with the output read before anything is executed.
-- **The purge:** the tool itself (being built).
+- **The purge:** proven only on the emulators, with the real batch. Needs the scratch rehearsal (4a to 4c) by the operator, with each output read before the next step.

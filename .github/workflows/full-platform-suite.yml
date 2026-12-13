@@ -236,6 +236,26 @@ jobs:
         timeout-minutes: 10
         run: npm run test:student-deletion:emulator
 
+      # The fresh start's student purge (scripts/purge-students.mjs) around the
+      # real batch deletion: the plan changes nothing; every refusal comes
+      # before a deletion; carried out, kept records are kept unless the owner's
+      # --delete-kept-records, and the teachers' content is untouched; a run cut
+      # off is finished by --resume (tests/integration/studentPurge).
+      - name: Certify the student purge against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:student-purge:emulator
+
+      # The fresh-start break plan run in its own order on the emulators, each
+      # step through the real tool or function, with its check and its way
+      # back; every gap found is pinned as a KNOWN GAP and turns red when it
+      # is closed (tests/integration/breakRehearsal,
+      # docs/plans/2026-12-13-break-rehearsal-findings.md).
+      - name: Rehearse the fresh-start break plan against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: npm run test:break-rehearsal:emulator
+
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other
       # (counted by the district guard), and a failure in one district not
