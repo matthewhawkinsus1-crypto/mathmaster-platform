@@ -341,7 +341,7 @@ test('a district administrator cannot create, naming someone else, where only th
     }
     // Every such collection is here: an owner-tied list with a root administrator's create branch.
     const withRootCreate = [...enforcedDraft.matchAll(/match \/([A-Za-z]+)\/\{[^}]+\} \{[\s\S]*?\n    \}/g)]
-      .filter(([body]) => /ownerTiedInCallerDistrict\(\)/.test(body) && /\n {6}allow create[^:]*: if \(rootAdmin\(\) \|\|/.test(body))
+      .filter(([body]) => /ownerTiedInCallerDistrict\(\)/.test(body) && /\n {6}allow create[^:]*: if \(*rootAdmin\(\) \|\|/.test(body))
       .map(([, name]) => name).sort();
     assert.deepEqual(withRootCreate, Object.keys(NAMING_SOMEONE_ELSE).sort());
   } finally {

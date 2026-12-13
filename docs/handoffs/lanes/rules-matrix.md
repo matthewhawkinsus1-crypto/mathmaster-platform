@@ -112,6 +112,8 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - 7 of the 43 must ask by district: rows 1-5, 7 and 8 (row 7's `in` form and row 8 with a composite deployed before their switch).
     - The enforced table moves 118 list cells on those 33, and one district A cell, named: a district administrator's roster-row create naming another teacher. The coverage test lists each with its reason, and the manifest marks them `checkedListByOwner`.
 
+25. **A browser writes no other district's `district`** (the audit lane's finding; the lead, 2026-12-13; `docs/plans/2026-12-13-browser-district-key.md`). It changes `firestore.rules`, today's rules, and carries the same change into the draft. `browserDistrictKeyAllowed()` is on the 18 create and update statements of the 11 browser-written collections that accepted any value. With no key a write is decided as before, even where it drops a stamp (safe in any order of the switches; the lead); an update keeping the stored district, as before; any other key must be the caller's own claim and agree with a stored one. The draft with its switch on keeps the strict form. Test: `tests/rules/browserDistrictKeyRules.test.mjs`. Today's table moves 27 B creates (named). It applies to main alone (the draft by the same mechanical change). Duplicate copying a stamped source's `district` goes to the switches lane (the lead).
+
 ## Needs the lead
 
 0. **Settled by the lead 2026-12-10**: items 1 and 2 below (six key-list rules; the third column, built).
