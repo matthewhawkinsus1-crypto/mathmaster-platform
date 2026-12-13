@@ -391,6 +391,45 @@ test('the guard\'s five lists are pinned by content and by number, so one change
   }
 });
 
+test('the fifth pass, follow-up 2: in a test process the guard stays on; a test may load the SDK, an operator script it pulls in may not', () => {
+  const root = world();
+  try {
+    // An operator script whose module loads the SDK when imported (as an older tool's would), and one that loads it
+    // only when asked through the opener.
+    fs.writeFileSync(path.join(root, 'scripts/opensWhenImported.mjs'), `${GUARD_IMPORT}import { createRequire } from 'node:module';\nexport const admin = createRequire(import.meta.url)('firebase-admin');\n`);
+    fs.writeFileSync(path.join(root, 'scripts/opensThroughTheOpener.mjs'), `${GUARD_IMPORT}export const open = async () => (await import('./lib/districtDataCli.mjs')).open();\n`);
+    const cases = {
+      'tests/pullsInAnOperatorScript.test.mjs': ["import { admin } from '../scripts/opensWhenImported.mjs';\nconsole.log('OPENED', admin.opened);\n", false],
+      'tests/loadsItsOwn.test.mjs': ["import '../scripts/opensThroughTheOpener.mjs';\nimport { createRequire } from 'node:module';\nconsole.log('OPENED', createRequire(import.meta.url)('firebase-admin').opened);\n", true],
+      'tests/throughTheOpener.test.mjs': ["import { open } from '../scripts/opensThroughTheOpener.mjs';\nawait open();\nconsole.log('OPENED', 'through the opener');\n", true],
+      'tests/helperPullsInAScript.test.mjs': ["import '../scripts/opensThroughTheOpener.mjs';\nconst { admin } = await import('../scripts/opensWhenImported.mjs');\nconsole.log('OPENED', admin.opened);\n", false],
+    };
+    // (a) the app's own code under src/ may load the Firebase client SDK in a test, and nothing else of Google's.
+    const srcLoads = { usesClientSdk: 'firebase/firestore', usesClientPackage: '@firebase/firestore', usesAdmin: 'firebase-admin', usesCli: 'firebase-tools', usesCloud: '@google-cloud/firestore', usesAuth: 'google-auth-library' };
+    for (const [name, what] of Object.entries(srcLoads)) {
+      fs.mkdirSync(path.join(root, 'src/app'), { recursive: true });
+      fs.writeFileSync(path.join(root, `src/app/${name}.mjs`), `import { createRequire } from 'node:module';\nexport const loaded = createRequire(import.meta.url)(${JSON.stringify(what)});\n`);
+      cases[`tests/src-${name}.test.mjs`] = [`import '../scripts/opensThroughTheOpener.mjs';\nconst { loaded } = await import('../src/app/${name}.mjs');\nconsole.log('OPENED', typeof loaded);\n`, name === 'usesClientSdk' || name === 'usesClientPackage', `src\\/app\\/${name}\\.mjs loads`];
+    }
+    // (b) a reader of the functions codebase may load a deployed entry in a test, as outside tests; another script may not.
+    fs.writeFileSync(path.join(root, 'scripts/lib/functionsInventory.mjs'), "import { createRequire } from 'node:module';\nexport const inventory = () => Object.keys(createRequire(import.meta.url)('../../functions/index.js'));\n");
+    fs.writeFileSync(path.join(root, 'scripts/lib/notAReader.mjs'), "import { createRequire } from 'node:module';\nexport const inventory = () => Object.keys(createRequire(import.meta.url)('../../functions/index.js'));\n");
+    cases['tests/reader.test.mjs'] = ["import '../scripts/opensThroughTheOpener.mjs';\nconst { inventory } = await import('../scripts/lib/functionsInventory.mjs');\nconsole.log('OPENED', inventory().join(','));\n", true];
+    cases['tests/notAReader.test.mjs'] = ["import '../scripts/opensThroughTheOpener.mjs';\nconst { inventory } = await import('../scripts/lib/notAReader.mjs');\nconsole.log('OPENED', inventory().join(','));\n", false, 'scripts\\/lib\\/notAReader\\.mjs loads functions\\/index\\.js'];
+    for (const [file, [source, allowed, refusedAs]] of Object.entries(cases)) {
+      fs.writeFileSync(path.join(root, file), source);
+      const run = spawnSync(process.execPath, ['--test', path.join(root, file)], { cwd: root, encoding: 'utf8', env: environment() });
+      if (allowed) assert.match(run.stdout, /OPENED/, `${file}\n${run.stdout}${run.stderr}`);
+      else {
+        assert.doesNotMatch(run.stdout, /OPENED/, `${file}\n${run.stdout}`);
+        assert.match(run.stdout + run.stderr, new RegExp(`REFUSED: ${refusedAs ?? 'scripts\\/opensWhenImported\\.mjs loads firebase-admin'}`), `${file}\n${run.stdout}${run.stderr}`);
+      }
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a test file a listed test runner starts plainly (the text-pinned check) is exempt as under node --test; started by anything else it is not', () => {
   const root = world();
   try {

@@ -8,7 +8,8 @@
 // an operator who deliberately evades it: that person can run their own code.
 //
 // Every entry under scripts/ imports this file FIRST (a test holds each to it).
-// Whenever it is imported (but in a *.test.mjs file run by node --test), and
+// Whenever it is imported (in a *.test.mjs file run by node --test, in test
+// mode: a file under tests/ may load the SDK, nothing else more), and
 // in every child a guarded process starts (child_process's starters are
 // wrapped, so the guard goes on in NODE_OPTIONS whatever env a child is
 // given), it reads the main script's static imports, then registers a
@@ -158,7 +159,7 @@ const requesterOf = (parentURL) => {
 };
 
 /** Why a load is refused, or '' when it is allowed. */
-export const refusalFor = ({ resolvedFile, requester, entry, environment = process.env, isTheProgram = false }) => {
+export const refusalFor = ({ resolvedFile, requester, entry, environment = process.env, isTheProgram = false, testMode = false }) => {
   const sdk = googleClientPackageInPath(resolvedFile);
   const loadsAnEntry = DEPLOYED_ENTRIES.includes(relativeToRoot(resolvedFile));
   if (!sdk && !loadsAnEntry) return '';
@@ -170,6 +171,14 @@ export const refusalFor = ({ resolvedFile, requester, entry, environment = proce
   const what = loadsAnEntry ? relativeToRoot(resolvedFile) : sdk;
   if (who === THE_OPENER) return '';
   if (who.split('/').includes('node_modules')) return '';
+  // In a test process (testMode), a test's own files may load the SDK: tests run it against the emulators by design.
+  // What a test pulls in from scripts/ is judged as in any guarded process (the audit's fifth pass, follow-up 2), but:
+  if (testMode && who.startsWith('tests/')) return '';
+  // ...the browser app's own code under src/ may load the Firebase CLIENT SDK (firebase, @firebase/*), and nothing else
+  // of Google's (the lead, fifth pass: (a));
+  if (testMode && who.startsWith('src/') && (what === 'firebase' || what.startsWith('@firebase/'))) return '';
+  // ...and a reader of the functions codebase may load the deployed entries, as it may outside tests ((b)).
+  if (testMode && loadsAnEntry && READS_THE_FUNCTIONS_CODEBASE.includes(who)) return '';
   if (DEPLOYED_ENTRIES.includes(who)) return '';
   if (!loadsAnEntry && /^functions(?:-path-admin)?\//.test(who)) {
     const subpath = resolvedFile.slice(resolvedFile.indexOf(`/node_modules/${what}`) + `/node_modules/${what}`.length);
@@ -275,7 +284,7 @@ const staticTarget = (specifier, file) => {
  * here, from the main script down through every module of this repository it imports, and judged as the hook
  * judges a load (the fourth pass on 393ab921, N2): the opener's own imports may reach the SDK, as its loads may.
  */
-export const staticGraphRefusal = (mainFile, entry, environment = process.env) => {
+export const staticGraphRefusal = (mainFile, entry, environment = process.env, testMode = false) => {
   const seen = new Set();
   const queue = [mainFile];
   while (queue.length) {
@@ -291,7 +300,7 @@ export const staticGraphRefusal = (mainFile, entry, environment = process.env) =
     for (const specifier of staticRequests(text)) {
       const target = staticTarget(specifier, file);
       if (!target) continue;
-      const problem = refusalFor({ resolvedFile: target, requester: { who: relativeToRoot(file), file }, entry, environment });
+      const problem = refusalFor({ resolvedFile: target, requester: { who: relativeToRoot(file), file }, entry, environment, testMode });
       if (problem) return problem;
       if (isAnEsModuleHere(target)) queue.push(target);
     }
@@ -338,14 +347,19 @@ const wrapChildProcess = (entry) => {
 };
 
 let installed = false;
-export const installOperatorLoadGuard = () => {
+/**
+ * `testMode`: in a test process (a *.test.mjs run by node --test, or by one of RUNS_TEST_FILES), the guard is on with
+ * one addition, that a file under tests/ may load the SDK, and it neither passes itself on to the test's children
+ * (they are part of the test) nor refuses workers.
+ */
+export const installOperatorLoadGuard = ({ testMode = false } = {}) => {
   if (installed) return;
   installed = true;
   const entry = entryOf();
   const evaluated = process.execArgv.some((flag) => /^(?:-e|--eval|-p|--print)(?:=|$)/.test(flag));
   const mainFile = process.argv[1] && !evaluated ? realFile(path.resolve(process.argv[1])) : '';
   if (mainFile && (mainFile.endsWith('.mjs') || isAnEsModuleHere(mainFile))) {
-    const problem = staticGraphRefusal(mainFile, entry);
+    const problem = staticGraphRefusal(mainFile, entry, process.env, testMode);
     if (problem) throw Object.assign(new Error(problem), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
   }
   registerHooks({
@@ -354,11 +368,12 @@ export const installOperatorLoadGuard = () => {
       const resolvedFile = fileOf(result.url);
       if (!resolvedFile) return result;
       const isTheProgram = Boolean(process.argv[1]) && resolvedFile === realFile(path.resolve(process.argv[1]));
-      const problem = refusalFor({ resolvedFile, requester: requesterOf(context.parentURL), entry, isTheProgram });
+      const problem = refusalFor({ resolvedFile, requester: requesterOf(context.parentURL), entry, isTheProgram, testMode });
       if (problem) throw Object.assign(new Error(problem), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
       return result;
     },
   });
+  if (testMode) return;
   // A child process starts guarded too, whatever env it is given; a worker thread would not, so none is started.
   wrapChildProcess(entry);
   workerThreads.Worker = class RefusedWorker {
@@ -369,16 +384,17 @@ export const installOperatorLoadGuard = () => {
   syncBuiltinESMExports();
 };
 
-// Installed whenever this file is imported (every entry under scripts/ imports it first, and a guarded process passes
-// it on to every child), except in a test file run by node --test (or by one of RUNS_TEST_FILES): tests load the SDK, against the emulators, by
-// design, and a script that runs the suite (npm run test:platform) is not an operator tool. Nothing else is exempt
-// (the fourth pass on 393ab921, N3): a file under tests/ run plainly, node -e, a file elsewhere, another script and a
-// package's program are all guarded.
-// A test file run by node --test, or started plainly by one of RUNS_TEST_FILES (its marker names it).
+// Installed whenever this file is imported: every entry under scripts/ imports it first, and a guarded process passes
+// it on to every child. In a test file run by node --test (or started plainly by one of RUNS_TEST_FILES, whose marker
+// names it), it is installed in test mode: tests load the SDK against the emulators by design, so a file under tests/
+// may, but an operator script a test pulls in is judged as anywhere else (the audit's fifth pass, follow-up 2), and
+// the test's own children are part of the test. Everything else (a file under tests/ run plainly, node -e, a file
+// elsewhere, another script, a package's program) is guarded in full (the fourth pass on 393ab921, N3).
 const runByNodeTest = /^tests\/.*\.test\.mjs$/.test(entryOf())
   && (Boolean(process.env.NODE_TEST_CONTEXT) || RUNS_TEST_FILES.includes(process.env[INHERITED] ?? ''));
 if (!runByNodeTest) installOperatorLoadGuard();
-else if (process.env[INHERITED] || String(process.env.NODE_OPTIONS ?? '').includes(GUARD_URL)) {
+else installOperatorLoadGuard({ testMode: true });
+if (runByNodeTest && (process.env[INHERITED] || String(process.env.NODE_OPTIONS ?? '').includes(GUARD_URL))) {
   // A test does not pass on a guard it did not install: what it starts is part of the test.
   process.env.NODE_OPTIONS = (process.env.NODE_OPTIONS ?? '').split(/\s+/).filter((option) => option !== `--import=${GUARD_URL}`).join(' ');
   delete process.env[INHERITED];
