@@ -218,6 +218,45 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
 
 **Reads per student.** With S students in one batch, Q a student's own queries (a few dozen, each answered from an index) and W the sum of the collections that can only be read whole (`teamsSyncTargets`, `teamsSyncLedger`, `gradeTransferSnapshots`, `teamsNoticeJobs`, `disciplineSettings`, `teamsSyncClasses` with its `gradebook`, `reportCard` and `mirror` copies, and `districts` with their `status` documents): one at a time, Q + W per student; in a batch, Q + W / S per student.
 
+### A real run counts as its dry run does (2026-12-13)
+
+**Asked for by** the lead, for the audit's P3: the purge's "the receipt equals the dry run" could not be literal. A dry run counted by collection (`wouldDelete`, `wouldRewrite`), and a real run by the deletion's own labels (`gradesWithSubcollections`, the `…Scrubbed` and `…Anonymised` counts).
+
+**What changed.**
+- **A real run is counted too.** `functions/lib/dryRunWrites.js` gains a count mode, `recordWhileWriting`, used only by a real deletion:
+  - every write is made as before, and recorded once it is made;
+  - a delete is recorded only when its document was there;
+  - a transaction is counted from its last attempt, once it has committed;
+  - the library's own work under a wrapped method (a document's write is a batch, a recursive delete is a bulk writer) runs outside the count.
+- **Both runs give one shape.** `permanentlyDeleteStudent` gives `byCollection: { deleted, rewritten }`, each document once, in a real run and a dry run alike. The old labels (`deletedRecords`) and `wouldDelete`/`wouldRewrite` are kept.
+- **The batch gives it as `totals.byCollection`,** each document once across the batch: a shared document rewritten for three students is one rewrite.
+  - It is not split per student, because the shared phase is one run for every student.
+  - A caller's own `onStudentDone` work is not counted.
+- **The cost:** a real run reads each document it deletes once more, and a recursive delete lists what it deletes first, as a dry run does.
+- **Nothing visible changes.** The admin screen does not read the answer's counts (`src/SignInAccess.jsx`).
+
+**Proven by** four suite cases: one student and a batch of three, each with kept records kept and deleted. In each:
+- the real run's `byCollection` equals its dry run's;
+- both equal what is gone, changed or new in the database afterwards, by collection.
+
+**Mutations** (`student-deletion-trace/counts-by-collection/mutate.out.txt`, run by `mutate.mjs.txt`). Ten were caught:
+- **all four new cases red:**
+  - the change taken out (red first);
+  - a delete counted whether or not its document was there;
+  - a recursive delete not counted;
+  - a transaction's writes not counted;
+  - a document's own write not counted;
+  - a write batch not counted at commit;
+- **the two batch cases red:**
+  - the batch's dry totals summed per student;
+  - the caller's `onStudentDone` counted;
+- **the dry-run case red:** a count taken for a dry run, so no sign-in account is deleted;
+- **the two single-student cases red:** the dry run's `byCollection` left out.
+
+**Two survive, with why:**
+- **The library's own work counted too.** It gives the same counts, because each document is counted once; only the reads double.
+- **A transaction counted from every attempt.** Only a retried transaction would show it, and the suite has none: the emulator gives one attempt without contention.
+
 ## Who can run it
 
 Only the single root administrator account (`requireRootAdmin`, `functions/accountsFunctions.js:2660`). The district cannot run it, and no teacher can.
