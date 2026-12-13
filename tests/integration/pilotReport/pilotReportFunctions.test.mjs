@@ -243,6 +243,14 @@ test('a district named in the request is ignored: the district is the token\'s (
     const other = { pilotId: `${PILOT}-other`, district: 'district-other', districtId: 'district-other' };
     await assert.rejects(call('getPilotReport', ROOT, other), refusedWith('not-found'));
     await assert.rejects(call('storePilotWeeks', ROOT, other), refusedWith('not-found'));
+    // The teacher path too (ownClassIdsOf). This district gets a pilot of the same id with class-b only, while
+    // district-other's lists class-a, TEACHER_A's class: their classes are looked up in this district's pilot,
+    // so TEACHER_A teaches none of it and gets "no such pilot", word for word.
+    await call('createPilot', ROOT, { pilotId: `${PILOT}-other`, record: { ...RECORD, classIds: ['class-b'] } });
+    await assert.rejects(call('getPilotReport', TEACHER_A, other), (error) => {
+      assert.deepEqual([error.code, error.message], ['not-found', `This district has no pilot ${PILOT}-other.`]);
+      return true;
+    });
     const created = await call('createPilot', ROOT, { pilotId: `${PILOT}-two`, record: RECORD, district: 'district-other', districtId: 'district-other' });
     assert.equal(created.path, `districts/${DISTRICT}/pilots/${PILOT}-two`);
     assert.equal((await db.doc(`districts/district-other/pilots/${PILOT}-two`).get()).exists, false);
