@@ -40,3 +40,7 @@ The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `an
 ## LC4: the roster a game invites (2026-12-13)
 
 - **b:** `loadChallengeRoster` in `liveChallengeFunctions.js` leaves out a roster row of another district that names the host's email. The filter is `inAnotherDistrictFor`, which leaves out nothing while `requestDistrictFromAccount` is off.
+
+## LC5: an invitation of another district (2026-12-13)
+
+- **b:** the launch in `liveChallengeFunctions.js` reads each roster student's invitation. It is refused, before anything is written, when one is stamped with another district. `districtRead.js` gains `active`, so that read happens only when the check can answer yes. With `requestDistrictFromAccount` off, nothing is read.

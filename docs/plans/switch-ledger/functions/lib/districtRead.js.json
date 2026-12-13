@@ -1,3 +1,3 @@
 [
-{"key":"3ec3bd90e7309b80","at":"+1,34 (added)","box":"b","what":"LC3: inAnotherDistrictFor, the reader's district check; answers never and asks nothing while requestDistrictFromAccount is off; inAnotherDistrict.test.mjs; here: `+\"use strict\";`"}
+{"key":"5251535130d350f5","at":"+1,36 (added)","box":"b","what":"LC3 and LC5: inAnotherDistrictFor, the reader's district check, and its active flag; never answers yes and asks nothing while requestDistrictFromAccount is off, and active is then false so a caller reads nothing only to check; inAnotherDistrict.test.mjs; here: `+\"use strict\";`"}
 ]
