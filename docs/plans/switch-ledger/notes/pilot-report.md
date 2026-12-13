@@ -36,3 +36,7 @@ The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `an
 ## Live Challenge in two districts, LC3 (2026-12-13)
 
 - **b:** `liveChallengeFunctions.js` and the new `functions/lib/districtRead.js`. Launching for a class, controlling a room, opening a dry run and the host's heartbeat now refuse a record stamped with another district. Before, the host check was by email only, and the administrator's email matches every room. The check (`inAnotherDistrictFor`) is asked only with `requestDistrictFromAccount` on. That switch is off, so nothing is asked and nothing changes. A record that names no district is never another district's.
+
+## LC4: the roster a game invites (2026-12-13)
+
+- **b:** `loadChallengeRoster` in `liveChallengeFunctions.js` leaves out a roster row of another district that names the host's email. The filter is `inAnotherDistrictFor`, which leaves out nothing while `requestDistrictFromAccount` is off.
