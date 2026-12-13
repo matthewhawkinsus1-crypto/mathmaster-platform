@@ -556,6 +556,40 @@ for (const deleteKept of [false, true]) {
 }
 
 /*
+ * THE STATUS COPIES, BY THE STUDENT'S OWN DISTRICT (the lead's request of 2026-12-13, after the audit's review of
+ * the collection-group scrub, K1 and K2). A district number is unique only within its district, so a status copy is
+ * scrubbed only in the student's own district (the roster row's, or the default one when the row carries none), read
+ * by its path, so a district with no record document is still found (the break rehearsal's KG3). Nothing else called "status" is touched, and the counts are the real scrubs.
+ */
+const DEFAULT_DISTRICT = DISTRICT_RECORD.split('/')[1];
+const OTHER_DISTRICT = 'zz-district-b';
+const DISTRICT_NUMBER = '990077311';
+for (const [label, rosterDistrict] of [['a row with no district: the default one', null], ['a row stamped for another district', OTHER_DISTRICT]]) {
+  test(`the status copies are scrubbed in the student's own district only (${label})`, async () => {
+    await seedWorld();
+    const own = rosterDistrict ?? DEFAULT_DISTRICT;
+    const elsewhere = rosterDistrict ? DEFAULT_DISTRICT : OTHER_DISTRICT;
+    if (rosterDistrict) await db.doc(`grades/${STUDENT}`).update({ district: rosterDistrict });
+    // KG3: neither district has a record document; their status copies are paths only.
+    await db.doc(DISTRICT_RECORD).delete();
+    const places = {
+      own: `districts/${own}/status/familyMessaging`,
+      elsewhere: `districts/${elsewhere}/status/familyMessaging`,
+      notADistrict: 'zzPilots/p1/status/current',
+    };
+    await db.doc(places.own).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, STUDENT, 'zz-keep-own'] });
+    await db.doc(places.elsewhere).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-elsewhere'] });
+    await db.doc(places.notADistrict).set({ testDistrictIds: [DISTRICT_NUMBER] });
+    const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+    const listOf = async (place) => (await db.doc(place).get()).data()?.testDistrictIds;
+    assert.deepEqual(await listOf(places.own), ['zz-keep-own'], "the student's own district's copy: their number and id taken out");
+    assert.deepEqual(await listOf(places.elsewhere), [DISTRICT_NUMBER, 'zz-keep-elsewhere'], "another district's copy keeps its own student's number");
+    assert.deepEqual(await listOf(places.notADistrict), [DISTRICT_NUMBER], 'nothing else called status is touched');
+    assert.equal(result.deletedRecords.districtStatusScrubbed, 1, 'one district copy scrubbed');
+  });
+}
+
+/*
  * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
  * Three worlds made from the seed by renaming every id in it (the student, their names,
  * the classes, rooms, assignments and documents), all in the one district and with one

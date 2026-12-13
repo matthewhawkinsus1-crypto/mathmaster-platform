@@ -27,7 +27,7 @@
  *   teamsSyncClasses/{class} passRaised / makeupRaised entries, send requests and
  *       last-step exceptions; and its gradebook, reportCard and mirror copies
  *       (TEAMS's page as the extension last read it), rewritten without their row.
- *   districts/{id}/status/*  testDistrictIds.
+ *   districts/{id}/status/*  testDistrictIds, in the student's own district only.
  *
  * The placeholder is `deleted-student:<receipt>`: the deletion's own receipt,
  * random and made once per deletion (kept on the roster row, so a second run
@@ -284,11 +284,10 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue 
   });
 }
 
-async function removeFromDistrictStatus({ db, students, FieldValue }) {
-  // Every status copy, read as one collection group: a district that has status copies but no record document of
-  // its own is a path, not a document, and listing districts/ would miss it (the break rehearsal's KG3). Only a
-  // district's status copy holds testDistrictIds.
-  const statuses = await db.collectionGroup("status").get();
+const DISTRICT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Takes the students' ids out of each status copy given that lists one of them; counts each copy scrubbed once per student. */
+async function scrubStatusCopies({ statuses, students, FieldValue, label }) {
   for (const status of statuses.docs) {
     const listed = status.data()?.testDistrictIds;
     if (!Array.isArray(listed)) continue;
@@ -296,7 +295,32 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
     if (!named.length) continue;
     // eslint-disable-next-line no-await-in-loop
     await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.ids])) });
-    named.forEach((student) => count(student.deleted, "districtStatusScrubbed"));
+    named.forEach((student) => count(student.deleted, label));
+  }
+}
+
+/**
+ * THE STATUS COPIES (testDistrictIds), IN EACH STUDENT'S OWN DISTRICT ONLY. A district number is unique only within
+ * its district: the same number in another district's list is another student (the audit's review of the
+ * collection-group scrub, K1, 2026-12-13). The student's district is the roster row's, or the default district when
+ * the row carries none (every row before the backfill); a deletion is never refused for it.
+ *   districts/{district}/status/*   read by its path, so a district with no record document is found too (KG3)
+ * Nothing else is read: no collection group, so no other subcollection called "status" (K2).
+ */
+async function removeFromDistrictStatus({ db, students, FieldValue }) {
+  const { resolveDistrictProfile } = await import("../shared/districtProfile.mjs");
+  const defaultDistrict = resolveDistrictProfile().id;
+  const byDistrict = new Map();
+  for (const student of students) {
+    const named = typeof student.rosterDistrict === "string" ? student.rosterDistrict.trim() : "";
+    const district = DISTRICT_ID.test(named) ? named : defaultDistrict;
+    byDistrict.set(district, [...(byDistrict.get(district) || []), student]);
+  }
+  for (const district of [...byDistrict.keys()].sort()) {
+    // eslint-disable-next-line no-await-in-loop
+    const statuses = await db.collection("districts").doc(district).collection("status").get();
+    // eslint-disable-next-line no-await-in-loop
+    await scrubStatusCopies({ statuses, students: byDistrict.get(district), FieldValue, label: "districtStatusScrubbed" });
   }
 }
 
@@ -328,6 +352,7 @@ async function scrubStudentsFromSharedRecords({ db, students, projectionDigest =
     return {
       id,
       ids: new Set([id, String(student.districtNumber || "").trim()].filter(Boolean)),
+      rosterDistrict: student.roster?.district ?? null,
       traces: studentTraces({ studentId: id, districtNumber: student.districtNumber, roster: student.roster || {} }),
       placeholderId: placeholderIdFor(student.receipt),
       rooms: student.rooms || { roomIds: [], playerKeys: [] },
