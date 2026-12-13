@@ -45,6 +45,11 @@
  *                                  grade's district is decided by its class, so these will be refused by the
  *                                  grade triggers (functions/lib/districtRequest.js). READY at none; otherwise
  *                                  NOT READY once requestDistrictFromAccount is to go on or is on, else NOTED
+ *  13. first links: classes and    from line 3's count: the classes and the class codes (classJoinCodes) without
+ *      class codes                 a district. Under claimRequired a student's first Google link is judged by
+ *                                  its class code's class (a period-only code: by the code itself), so one with
+ *                                  no district is refused. READY at none in either; otherwise NOT READY once
+ *                                  claimRequired is to go on or is on, else NOTED
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -340,6 +345,25 @@ export const readinessLines = (facts) => {
     lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined
       ? 'not counted'
       : `${plural(inNoClass, 'student record')} ${inNoClass === 1 ? 'is' : 'are'} in no class: ${inNoClass === 1 ? 'it' : 'they'} will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade's district is decided by its class`));
+  }
+
+  // 13. First links: classes and class codes. Under claimRequired a new account linking Google is judged by the
+  // class of the code it typed (a period-only code: the code itself; functions/classroomFunctions.js
+  // linkGoogleAccount), so a class or class code without a district refuses every first link through it.
+  const firstLinkCollections = ['classes', 'classJoinCodes'];
+  const noneIn = new Map((facts.completeness?.report?.collections ?? []).map((entry) => [entry.collection, entry.none]));
+  const uncounted = firstLinkCollections.filter((name) => !noneIn.has(name));
+  const without = firstLinkCollections.filter((name) => noneIn.get(name) > 0);
+  if (!uncounted.length && !without.length) {
+    lines.push(line(13, 'first links: classes and class codes', READINESS.READY, 'every class and class code (classes, classJoinCodes) carries a district, so a student\'s first Google link under claimRequired is judged by its class'));
+  } else {
+    const requiring = expect.claimRequired === true || facts.switches.tenancy?.claimRequired === true;
+    const parts = [
+      ...without.map((name) => `${name}: ${plural(noneIn.get(name), 'record')} without a district`),
+      ...uncounted.map((name) => `${name}: not counted`),
+    ];
+    lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
+      `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
   }
   return lines;
 };
