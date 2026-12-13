@@ -364,6 +364,34 @@ test('9. the break rehearsal\'s KG19 and KG18: a plan that lists its students, k
   assert.equal((await db.doc(`grades/${THIRD}`).get()).exists, false);
 });
 
+test('10. the audit\'s P1b: a run cut off after its first student, the second then moved out of the scope (another district; another class under --class): --resume refuses, and the moved student is not deleted', async () => {
+  for (const [label, scope, move] of [
+    ['district', [], { district: 'zz-another-district' }],
+    ['class', ['--class', CLASS], { classId: 'zzp-class-9' }],
+  ]) {
+    await seedWorld(); // eslint-disable-line no-await-in-loop
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out, scope);
+    const cutOff = (options) => permanentlyDeleteStudents({ ...options, studentIds: options.studentIds.slice(0, 1) }).then(() => { throw new Error('the operator\'s connection dropped'); });
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(runStudentPurge({
+      db, auth, permanentlyDeleteStudents: cutOff, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+      actor: { uid: 'operator-tool:purge-students', email: 'operator@example.test' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+      classId: scope.length ? CLASS : null, outDir: out, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export',
+    }), /connection dropped/);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished), [FIRST], label);
+    await db.doc(`grades/${SECOND}`).update(move); // eslint-disable-line no-await-in-loop
+    const before = await everything(); // eslint-disable-line no-await-in-loop
+    for (const resume of [['--resume'], []]) {
+      const refused = run([...EXECUTE(sha), ...scope, ...resume, '--out', out]);
+      assert.equal(refused.status, 1, `${label} ${resume}: ${refused.stdout}${refused.stderr}`);
+      assert.match(refused.stderr, /1 planned student\(s\) moved since the plan: their roster record is there, outside this plan's scope \(another district or class\)\. Make a new plan and review it\. Nothing was deleted\./, label);
+    }
+    assert.deepEqual(await everything(), before, `${label}: nothing deleted or changed`); // eslint-disable-line no-await-in-loop
+    assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, true, `${label}: the moved student is there`); // eslint-disable-line no-await-in-loop
+  }
+});
+
 /** The collection a path is counted under, as the rule's dry run names them (functions/lib/dryRunWrites.js collectionOf). */
 const { collectionOf } = functionsRequire('./lib/dryRunWrites.js');
 /** What a run did to the database, counted as the dry run counts what it would do: gone, and changed or created. */

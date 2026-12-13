@@ -207,7 +207,10 @@ export const runStudentPurge = async ({
   // A run reads the listed students still on the roster: those a stopped run finished are gone from it, and the journal,
   // read below, decides what that means (the break rehearsal's KG19). A plan reads them all, or refuses.
   const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: execute });
-  const deleteStudents = (ids, options) => runInDistrict(district, () => permanentlyDeleteStudents({ db, auth, actor, studentIds: ids, deleteKeptRecords: Boolean(deleteKeptRecords), ...options }));
+  // The plan's scope goes to the rule too, so the rule can refuse a student whose roster row is there but outside it
+  // (the audit's P1b, its second line; a rule without the check ignores it, and this tool's own check is the first).
+  const expectedScope = { district, noDistrictIsThisDistrict: Boolean(assumeCurrent), classId };
+  const deleteStudents = (ids, options) => runInDistrict(district, () => permanentlyDeleteStudents({ db, auth, actor, studentIds: ids, deleteKeptRecords: Boolean(deleteKeptRecords), expectedScope, ...options }));
 
   if (!execute) {
     // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
@@ -267,34 +270,42 @@ export const runStudentPurge = async ({
   const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
   const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
   let journal = null;
-  if (fs.existsSync(journalFile)) {
-    journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+  if (fs.existsSync(journalFile)) journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
+  if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was deleted.']);
+  const finished = new Set(Object.keys(journal?.finished ?? {}));
+  // Journal first, then the roster (KG19, P1b). The roster NOW must be the plan, less the students the journal calls
+  // finished: anyone added is refused, always. A planned student not finished and not in the plan's scope now is one of
+  // two, told apart by their roster row ALONE (grades/<id>, read directly, whatever its district or class):
+  //   no row at all     the rule finished them after the journal's last write (it deletes the row last: the audit's
+  //                     P1), or someone else deleted them. Refused on a first run (make a new plan); on --resume sent
+  //                     to the rule, which answers notFound, recorded as finished.
+  //   a row out of scope  moved since the plan (another district, another class): refused, always, nothing deleted
+  //                     (the audit's P1b: the rule deletes by id, so sending them would delete a student this plan
+  //                     no longer covers).
+  const nowIds = current.students.map((row) => row.studentId);
+  const expected = plannedIds.filter((id) => !finished.has(id));
+  const added = nowIds.filter((id) => !expected.includes(id)).length;
+  const outOfScope = expected.filter((id) => !nowIds.includes(id));
+  const rowThere = await Promise.all(outOfScope.map(async (id) => (await db.collection(ROSTER_COLLECTION).doc(id).get()).exists));
+  const moved = rowThere.filter(Boolean).length;
+  const gone = outOfScope.length - moved;
+  if (moved) {
+    throw new StudentPurgeRefused([`${moved} planned student(s) moved since the plan: their roster record is there, outside this plan's scope (another district or class). Make a new plan and review it. Nothing was deleted.`]);
+  }
+  if (journal) {
     if (!resume) {
-      const onRoster = new Set(current.students.map((row) => row.studentId));
-      const notInJournal = plannedIds.filter((id) => !Object.hasOwn(journal.finished ?? {}, id));
-      const unfinished = notInJournal.filter((id) => onRoster.has(id)).length;
-      // A student the journal does not name but whom the roster no longer has was finished by the rule after the journal's
-      // last write (the roster row is deleted last): counted apart, not as unfinished (the break rehearsal's KG18).
-      const goneMeanwhile = notInJournal.length - unfinished;
-      const goneNote = goneMeanwhile ? `; ${goneMeanwhile} more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished` : '';
+      const unfinished = expected.length - gone;
+      // A student the journal does not name whose roster row is gone was finished by the rule after the journal's last
+      // write: counted apart, not as unfinished (the break rehearsal's KG18).
+      const goneNote = gone ? `; ${gone} more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished` : '';
       // As the runbook says it (the break rehearsal's KG1): again, WITH --resume; only the unfinished are sent.
       throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command again WITH --resume: it sends only the students not finished (${unfinished} of ${plannedIds.length}${goneNote}), never a finished one. Nothing was deleted.`]);
     }
-    if (journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was deleted.']);
   } else if (resume) {
     throw new StudentPurgeRefused(['--resume needs the journal of a purge that did not finish; there is none here.']);
   } else if (fs.existsSync(receiptFile)) {
     throw new StudentPurgeRefused([`${outDir} already holds a receipt: this plan was carried out. Nothing was deleted.`]);
   }
-  const finished = new Set(Object.keys(journal?.finished ?? {}));
-  // The roster NOW must be the plan, less the students already finished: anyone added is refused, always. A planned
-  // student no longer on it is refused on a first run (gone some other way: make a new plan); on --resume it is sent to
-  // the rule all the same: a run killed after the rule finished a student (the roster row is deleted last) and before
-  // the journal said so leaves exactly that, and the rule answers notFound, recorded as finished (the audit's P1).
-  const nowIds = current.students.map((row) => row.studentId);
-  const expected = plannedIds.filter((id) => !finished.has(id));
-  const added = nowIds.filter((id) => !expected.includes(id)).length;
-  const gone = expected.filter((id) => !nowIds.includes(id)).length;
   if (added || (gone && !resume)) {
     throw new StudentPurgeRefused([`The roster is not the plan now (${added} student(s) not in the plan, ${gone} planned student(s) no longer on it). Make a new plan and review it. Nothing was deleted.`]);
   }
