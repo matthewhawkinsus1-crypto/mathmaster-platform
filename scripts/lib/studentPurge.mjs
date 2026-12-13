@@ -83,9 +83,10 @@ const nameOf = (data) => [data.firstName, data.lastName].filter(Boolean).join(' 
  * The students in scope, read from the roster: { students: [{ studentId, name, classId }] (by id), leftOut }.
  * A roster row of the named district is one whose `district` names it, or, while records carry no district yet,
  * one with none when `assumeCurrent` (the named district is the program's current one). `classId` narrows to one
- * class; `studentIds` to a list, every id of which must be on the roster (else refused).
+ * class; `studentIds` to a list, every id of which must be on the roster (else refused) unless `listMayBeShort`: a run
+ * of a reviewed plan reads the list's students still on the roster, and the journal says what became of the rest (KG19).
  */
-export const studentsInScope = async ({ db, district, assumeCurrent = false, classId = null, studentIds = null }) => {
+export const studentsInScope = async ({ db, district, assumeCurrent = false, classId = null, studentIds = null, listMayBeShort = false }) => {
   const snapshot = await db.collection(ROSTER_COLLECTION).get();
   const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0 };
   const rows = [];
@@ -104,7 +105,7 @@ export const studentsInScope = async ({ db, district, assumeCurrent = false, cla
     const wanted = new Set(studentIds);
     const found = new Set(rows.map((row) => row.studentId));
     const missing = [...wanted].filter((id) => !found.has(id));
-    if (missing.length) throw new StudentPurgeRefused([`${missing.length} student id(s) of the list are not on this district's roster. Nothing was planned or deleted. Correct the list (it is not printed here: it names students).`]);
+    if (missing.length && !listMayBeShort) throw new StudentPurgeRefused([`${missing.length} student id(s) of the list are not on this district's roster. Nothing was planned or deleted. Correct the list (it is not printed here: it names students).`]);
     students = rows.filter((row) => wanted.has(row.studentId));
   }
   students.sort((a, b) => (a.studentId < b.studentId ? -1 : a.studentId > b.studentId ? 1 : 0));
@@ -203,7 +204,9 @@ export const runStudentPurge = async ({
   if (!outDir) throw new StudentPurgeRefused(['--out <new-directory> is needed: the plan, and later the journal and the receipt, are written there.']);
   const districtRecord = await districtCheck({ db, district });
   const scope = { classId, studentIdsFromFile: studentIds !== null };
-  const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds });
+  // A run reads the listed students still on the roster: those a stopped run finished are gone from it, and the journal,
+  // read below, decides what that means (the break rehearsal's KG19). A plan reads them all, or refuses.
+  const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: execute });
   const deleteStudents = (ids, options) => runInDistrict(district, () => permanentlyDeleteStudents({ db, auth, actor, studentIds: ids, deleteKeptRecords: Boolean(deleteKeptRecords), ...options }));
 
   if (!execute) {
@@ -254,6 +257,9 @@ export const runStudentPurge = async ({
     throw new StudentPurgeRefused(['--delete-kept-records is not as the plan was made. Make a new plan with the choice to be carried out. Nothing was deleted.']);
   }
   const plannedIds = reviewed.students.map((row) => row.studentId);
+  if (studentIds !== null && canonical([...new Set(studentIds)].sort()) !== canonical([...plannedIds].sort())) {
+    throw new StudentPurgeRefused(['--students-file is not the list the plan was made from. Run this with the plan\'s own list. Nothing was deleted.']);
+  }
   if (deleteKeptRecords && keptRecordsTyped !== keptRecordsConfirmation(plannedIds.length)) {
     throw new StudentPurgeRefused([`Deleting the kept records too needs --kept-records-confirmation "${keptRecordsConfirmation(plannedIds.length)}", typed exactly. Nothing was deleted.`]);
   }
@@ -264,9 +270,15 @@ export const runStudentPurge = async ({
   if (fs.existsSync(journalFile)) {
     journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));
     if (!resume) {
-      const unfinished = plannedIds.filter((id) => !Object.hasOwn(journal.finished ?? {}, id)).length;
+      const onRoster = new Set(current.students.map((row) => row.studentId));
+      const notInJournal = plannedIds.filter((id) => !Object.hasOwn(journal.finished ?? {}, id));
+      const unfinished = notInJournal.filter((id) => onRoster.has(id)).length;
+      // A student the journal does not name but whom the roster no longer has was finished by the rule after the journal's
+      // last write (the roster row is deleted last): counted apart, not as unfinished (the break rehearsal's KG18).
+      const goneMeanwhile = notInJournal.length - unfinished;
+      const goneNote = goneMeanwhile ? `; ${goneMeanwhile} more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished` : '';
       // As the runbook says it (the break rehearsal's KG1): again, WITH --resume; only the unfinished are sent.
-      throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command again WITH --resume: it sends only the students not finished (${unfinished} of ${plannedIds.length}), never a finished one. Nothing was deleted.`]);
+      throw new StudentPurgeRefused([`${outDir} holds the journal of a purge that did not finish. Run the same command again WITH --resume: it sends only the students not finished (${unfinished} of ${plannedIds.length}${goneNote}), never a finished one. Nothing was deleted.`]);
     }
     if (journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was deleted.']);
   } else if (resume) {

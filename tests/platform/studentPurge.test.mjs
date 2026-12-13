@@ -284,6 +284,27 @@ test('the audit\'s P1: a planned student gone from the roster is refused on a fi
   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).notFound, 1, 'recorded as finished: notFound');
 });
 
+test('the break rehearsal\'s KG19 and KG18: a plan that lists its students resumes after progress; the refusal counts only the unfinished; another list is refused', async () => {
+  const w = world();
+  const outDir = newDir();
+  const list = ['stu-3', 'stu-1', 'stu-2'];
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir, studentIds: list }));
+  // Killed after the rule finished stu-1 and stu-2; the journal says stu-1 only.
+  w.docs.delete('stu-1');
+  w.docs.delete('stu-2');
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished: { 'stu-1': { receipt: 'r' } }, runs: [] }));
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { studentIds: list }))), /not finished \(1 of 3; 1 more no longer on the roster, which the rule will answer as already gone/);
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { studentIds: ['stu-3', 'stu-1'], resume: true }))), /--students-file is not the list the plan was made from/);
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { studentIds: [...list, 'stu-9'], resume: true }))), /--students-file is not the list the plan was made from/);
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0, 'nothing sent before the run');
+  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { studentIds: list, resume: true })));
+  assert.deepEqual(w.calls.at(-1).studentIds, ['stu-2', 'stu-3'], 'the finished one is not sent again; the gone one goes to the rule');
+  assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);
+  // A plan still refuses a list naming a student not on the roster.
+  w.docs.set('stu-3', { firstName: 'Cy', lastName: 'Made-Up', classId: 'geo-p2', district: DISTRICT });
+  await assert.rejects(runStudentPurge(base(w, { outDir: newDir(), studentIds: ['stu-3', 'stu-1'] })), /1 student id\(s\) of the list are not on this district's roster/);
+});
+
 test('the audit\'s P2: grades/test_connection is not a student: left out and counted, as every roster reader does', async () => {
   const w = world({ ...roster(), test_connection: { ok: true } });
   const planned = await runStudentPurge(base(w, { outDir: newDir(), assumeCurrent: true }));

@@ -58,10 +58,11 @@ const { withEachDistrict } = functionsRequire('./lib/districtRequest.js');
 const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/studentDeletion/studentDeletionSeed.json'), 'utf8'));
 const FIRST = 'zz-probe-7731';
 const SECOND = 'zz-second-5502';
+const THIRD = 'zz-third-8813';
 const CLASS = 'zzp-class-1';
 const TEACHER = 'zzp.teacher@district.example.test';
 /** Everything that names either student. None may be in any output, nor (after a purge with kept records deleted) in any kept record. */
-const TRACES = [FIRST, 'Quillon', 'Vantress', 'quillon.vantress', '990077311', 'g-zzprobe7731', SECOND, 'Ormsby', 'Kettleworth'];
+const TRACES = [FIRST, 'Quillon', 'Vantress', 'quillon.vantress', '990077311', 'g-zzprobe7731', SECOND, 'Ormsby', 'Kettleworth', THIRD, 'Tamsin', 'Wrexlow'];
 const tracesIn = (text) => TRACES.filter((trace) => String(text).toLowerCase().includes(trace.toLowerCase()));
 const KEPT_COLLECTIONS = ['parentContactLogs', 'familyMessages', 'disciplineIncidents'];
 /** The teachers' own content: no student deletion may change a byte of it. None of it is in the batch's seed. */
@@ -326,6 +327,41 @@ test('7. the audit\'s P1: killed after the rule finished a student but before th
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 2, 1], 'the gone student was sent to the rule, which said notFound, and is recorded as finished');
   assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, false);
+});
+
+test('9. the break rehearsal\'s KG19 and KG18: a plan that lists its students, killed after the rule finished the second one: the refusal counts only the unfinished, and --resume finishes the rest, sending nobody twice', async () => {
+  await seedWorld();
+  await db.doc(`grades/${THIRD}`).set({ classId: CLASS, classPeriod: '3', firstName: 'Tamsin', lastName: 'Wrexlow', assignedTeacherEmail: TEACHER, studentId: THIRD });
+  const dir = scratch();
+  const list = path.join(dir, 'students.txt');
+  fs.writeFileSync(list, `${[THIRD, FIRST, SECOND].join('\n')}\n`);
+  const out = path.join(dir, 'plan');
+  const { sha } = plan(out, ['--students-file', list]);
+  // Journal writes: 1 at the start, 2 for the first student, 3 for the second: the process dies there.
+  const killed = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/dieBeforeTheJournal.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--students-file', list, '--out', out], {
+    cwd: repoRoot, encoding: 'utf8', env: { ...process.env, STUDENT_PURGE_DIE_AT_JOURNAL_WRITE: '3' },
+  });
+  assert.equal(killed.status, 137, killed.stdout + killed.stderr);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished), [FIRST]);
+  assert.deepEqual(await Promise.all([FIRST, SECOND, THIRD].map(async (id) => (await db.doc(`grades/${id}`).get()).exists)), [false, false, true], 'the rule had finished the second student too');
+  // KG18: without --resume, refused, and the student the rule finished is not counted as unfinished.
+  const refused = run([...EXECUTE(sha), '--students-file', list, '--out', out]);
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /it sends only the students not finished \(1 of 3; 1 more no longer on the roster, which the rule will answer as already gone and the receipt will record as finished\), never a finished one\./);
+  // A list that is not the plan's is refused, not read as the plan.
+  const otherList = path.join(dir, 'other.txt');
+  fs.writeFileSync(otherList, `${THIRD}\n`);
+  const wrongList = run([...EXECUTE(sha), '--resume', '--students-file', otherList, '--out', out]);
+  assert.equal(wrongList.status, 1, wrongList.stdout + wrongList.stderr);
+  assert.match(wrongList.stderr, /--students-file is not the list the plan was made from\./);
+  // KG19: --resume reads the journal before it judges the roster, and finishes the rest.
+  const resumed = run([...EXECUTE(sha), '--resume', '--students-file', list, '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stdout, /DONE: 3 of 3 student\(s\) finished; 0 failed\./);
+  const receipt = receiptOf(out);
+  // notFound 1: only the second student came back gone; the first, finished in the journal, was not sent again.
+  assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 3, 1]);
+  assert.equal((await db.doc(`grades/${THIRD}`).get()).exists, false);
 });
 
 /** The collection a path is counted under, as the rule's dry run names them (functions/lib/dryRunWrites.js collectionOf). */
