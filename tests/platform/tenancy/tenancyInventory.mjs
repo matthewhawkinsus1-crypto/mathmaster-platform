@@ -209,6 +209,12 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   districts: 'districtRecord',
   'districts/settings': 'districtRecord',
   'districts/status': 'districtRecord',
+  // The pilot results report's records (functions/lib/pilotSnapshotStore.js, loaded by functions/pilotReportFunctions.js
+  // and the student deletion): a pilot, its ended weeks (counts, no student id) and the rolling record of who is in
+  // each class now (student ids). The district's, under its record.
+  'districts/pilots': 'districtRecord',
+  'districts/pilots/weeks': 'districtRecord',
+  'districts/pilots/members': 'districtRecord',
 
   // platform (14)
   adminControl: 'platform',
@@ -297,7 +303,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     checkPracticePassUse closeLiveChallengeRound closeOverdueLiveChallengeRounds combineStudentAccounts
     commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
-    createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
+    createAssignmentContentVersion createChallengeDryRun createLiveChallenge createPilot createSecureExamSession
     createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
@@ -307,7 +313,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
-    getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+    getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory getPilotReport
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
     getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation
@@ -351,7 +357,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
     stampCreatedAskTeacherQuestion stampCreatedPresence stampCreatedResponseCheckpoint
     stampCreatedSpotlightFrame startLiveChallenge
-    startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
+    startMyMathPathSession startSecureExamSession storeLessonNotesPdf storePilotWeeks submitDisciplineFormsNow
     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
     submitTestCycleCorrectionResponse swapChallengeDryRunRound sweepStudentResponseCheckpoints

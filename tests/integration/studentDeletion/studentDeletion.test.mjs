@@ -57,6 +57,9 @@ export const LEFTOVERS = Object.freeze({
   // name the collection (O4).
   outsideIds: 'id',
 });
+// The collection path of a document: 'districts/d/pilots/p/members/current' is
+// 'districts/pilots/members', the form LEFTOVERS and KEPT are keyed by.
+const collectionOf = (place) => place.split('/').filter((part, index) => index % 2 === 0).join('/');
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
  * student a district may be required to keep. A deletion keeps them and says so
@@ -717,7 +720,9 @@ test('the batch contract: one student\'s failure does not stop the others, and r
   assert.equal(again.results[1].receipt.length, 16);
   const audits = await db.collection('adminAuditLog').where('action', '==', 'student_permanently_deleted').get();
   assert.equal(audits.size, WORLDS, 'one audit entry per student, however many runs');
-  const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !/^(parentContactLogs|familyMessages|adminAuditLog|studentAccountMerges|disciplineIncidents|outsideIds)\//.test(place));
+  // A document's collection, without the document ids: districts/x/pilots/y/members/z → districts/pilots/members.
+  const allowed = new Set([...Object.keys(KEPT), ...Object.keys(LEFTOVERS)]);
+  const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !allowed.has(collectionOf(place)));
   assert.deepEqual(left.map(([place]) => place), [], 'nothing names any of them but the kept records and the pinned leftover');
 });
 
@@ -812,6 +817,80 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
   assert.equal(auditsAfter.length, 2 * WORLDS + WORLDS, 'each seeded entry stays, and one deletion entry per student is added');
   assert.deepEqual(auditsAfter.filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place), [], 'no audit entry names a student');
   // Anything else that still names one of them is only what LEFTOVERS pins.
-  const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place.split('/')[0]))].sort();
+  const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => (place.split('/')[0] in KEPT ? place.split('/')[0] : collectionOf(place))))].sort();
   assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
+});
+
+test('the deletion forgets the student in the pilots\' rolling records AFTER it writes its mark, alone and in a batch (pilot report design, section 16)', async () => {
+  const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+  const original = store.forgetStudent;
+  const runs = [
+    ['permanentlyDeleteStudent', () => fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }))],
+    ['the batch', () => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] })],
+  ];
+  for (const [name, run] of runs) {
+    await seedWorld();
+    const members = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+    assert.ok(JSON.stringify((await db.doc(members).get()).data()).includes(STUDENT), `${name}: the pilot's rolling record holds the student before`);
+    // Each time the deletion forgets the student, what its roster row says then.
+    const seen = [];
+    store.forgetStudent = async (args) => {
+      const row = await db.doc(`grades/${args.studentId}`).get();
+      seen.push({ district: args.district, marked: Boolean(row.data()?.permanentDeletionStartedAt) });
+      return original(args);
+    };
+    try {
+      await run();
+    } finally {
+      store.forgetStudent = original;
+    }
+    assert.ok(seen.some((entry) => entry.district === 'tx-desoto'), `${name}: forgetStudent ran for the student's district`);
+    assert.ok(seen.every((entry) => entry.marked), `${name}: forgetStudent ran only after the mark was written`);
+    assert.ok(!JSON.stringify((await db.doc(members).get()).data() || {}).includes(STUDENT), `${name}: the id is gone from the rolling record`);
+  }
+});
+
+test('the deletion forgets the student in EVERY district\'s pilots, whatever the roster row or the request says, alone and in a batch (audit Z4)', async () => {
+  // With requestDistrictFromAccount off (as shipped) the request's district is always the default one; a roster row
+  // may be unstamped, or name another district. The student's id may be in any district's pilot: every one forgets it.
+  const runs = [
+    ['permanentlyDeleteStudent', () => fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }))],
+    ['the batch', () => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] })],
+  ];
+  const seeded = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+  // An unstamped row, and a row stamped with a district that has no pilot of the student's.
+  const rows = [['unstamped', null], ['stamped with a third district', 'zz-third-district']];
+  for (const [name, run] of runs) {
+    for (const [label, rowDistrict] of rows) {
+      await seedWorld();
+      const members = (await db.doc(seeded).get()).data();
+      const elsewhere = ['zz-elsewhere-a/pilots/zzp-pilot-9', 'zz-elsewhere-b/pilots/zzp-pilot-1'].map((place) => `districts/${place}/members/current`);
+      for (const place of elsewhere) await db.doc(place).set(members);
+      if (rowDistrict) await db.doc(`grades/${STUDENT}`).update({ district: rowDistrict });
+      else assert.equal((await db.doc(`grades/${STUDENT}`).get()).data().district, undefined, 'the seeded row is unstamped');
+      await run();
+      for (const place of [seeded, ...elsewhere]) {
+        assert.ok(!JSON.stringify((await db.doc(place).get()).data() || {}).includes(STUDENT), `${name}, a row ${label}: the id is gone from ${place}`);
+      }
+    }
+  }
+});
+
+test('the deletion stops if forgetting the student in a pilot fails, and running it again finishes (audit D6)', async () => {
+  const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+  const original = store.forgetStudent;
+  const members = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+  await seedWorld();
+  const failure = new Error('made-up failure while forgetting a pilot member');
+  store.forgetStudent = async () => { throw failure; };
+  try {
+    await assert.rejects(fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` })), (error) => error === failure || String(error?.message).includes(failure.message));
+  } finally {
+    store.forgetStudent = original;
+  }
+  assert.ok((await db.doc(`grades/${STUDENT}`).get()).exists, 'the deletion stopped: the roster row is still there for a second run');
+  assert.ok(JSON.stringify((await db.doc(members).get()).data()).includes(STUDENT), 'the pilot still holds the id');
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  assert.ok(!(await db.doc(`grades/${STUDENT}`).get()).exists, 'the second run finished the deletion');
+  assert.ok(!JSON.stringify((await db.doc(members).get()).data() || {}).includes(STUDENT), 'and forgot the student in the pilot');
 });
