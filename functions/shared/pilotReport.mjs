@@ -260,7 +260,7 @@ const median = (values) => {
 // now (districts/{district}/pilots/{pilot}/members/current), replaced each week and used to count who joined and
 // who left; forgetting a student removes their id from that record and nothing else.
 
-export const WEEK_SNAPSHOT_SCHEMA = 3;
+export const WEEK_SNAPSHOT_SCHEMA = 4;
 
 /** A count OF students: under 10, "fewer than 10"; otherwise rounded to 5 (decision D9). */
 const studentCount = (count) => (count < SMALL_GROUP ? FEWER_THAN_TEN : roundToFive(count));

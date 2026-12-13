@@ -801,3 +801,11 @@ test('a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited
   for (const role of near) assert.throws(() => reportFor(report, { role, ownClassIds: ['class-a'] }), /may not/, JSON.stringify(String(role)));
   assert.throws(() => reportFor(report, { role: 'teacher', ownClassIds: 'class-a' }), /classes/, 'a teacher\'s classes are a list');
 });
+
+test('a stored week says which meaning it was counted under: version 4 since the fifth audit (audit, sixth pass)', () => {
+  // 3: the fourth audit's weeks. 4: leavers counted against everIncluded (F1) and the students in small classes
+  // not included stored as they print (F4). A week stored under 3 means something else; a reader can tell.
+  const made = makeClass('a', 12);
+  const { snapshot } = buildWeekSnapshot({ week: WEEKS[0], ...made });
+  assert.equal(snapshot.schemaVersion, 4);
+});
