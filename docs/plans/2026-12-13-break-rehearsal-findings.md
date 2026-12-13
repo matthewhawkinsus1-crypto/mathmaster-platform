@@ -1,0 +1,199 @@
+# The break plan, rehearsed: the findings
+
+**What this is.** Every step of [the fresh-start break plan](2026-12-12-fresh-start-break-plan.md) after the backup (C to G, then January) was run once, in order, in the emulators.
+- **The made-up fall:** one district: two teachers, three classes, seven students with work in every kind of student record, answer keys, settings and Classroom links.
+- **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.
+
+**The suite** is `tests/integration/breakRehearsal/breakRehearsal.rehearsal.mjs` (`npm run test:break-rehearsal:emulator`).
+- It prints these findings, as **KG1 to KG16**, at the end of every run, from what it measured.
+- Each gap is pinned as measured, with its number in the assertion's message, so the suite goes red when a gap is closed and the pin must be turned.
+- It was mutation-checked six ways, and each one turned it red:
+  - the purge ignoring its kept-records option;
+  - the resume repeating everyone;
+  - the creation-stamp triggers ignoring their switches;
+  - the administrator's record read at sign-in (the KG13 fix);
+  - the draft rules never enforcing;
+  - the undo removing nothing.
+
+**Not rehearsed.** Steps A and B (Google's managed export and its restore) are console steps. The plan document is unchanged.
+
+**In one line.** The break itself (C to G) works with small corrections. The January steps do not, as built: they need two code changes, a third one designed already but not built (the browser carrying its district), and five steps the plan does not have.
+
+## The three asked for in depth
+
+### KG10 / KG12: the browser's writes carry no district
+
+**Measured.** Nothing in `src/` adds `district` to any write.
+
+**Assignments, while the rules are not enforced (G 27):** a teacher's assignment created in the browser is written without a district. The server's own trigger on every assignment write stamps it a moment later from its owner's staff record, so it ends up stamped:
+- the trigger is `absorbSharedStudentControls`, `functions/accountsFunctions.js:1922`;
+- it runs under `withRecordDistrict` and stamps through `stampFromAnchor` (`functions/lib/districtRequest.js:388`).
+
+**With the two-district rules enforced (12 January), these are refused:**
+- **a browser create:** a teacher's new assignment, and their saved preference. The rule is `recordInCallerDistrict`, `firestore.rules.district-draft:71-78`, which needs the new record's `district` to equal the caller's claim. No trigger can help, because the record is never written.
+- **a session with no claim:** refused even its class.
+
+Already-stamped records read as before, to teachers and students.
+
+**Who is affected, in a real week from 12 January:**
+- every teacher who makes an assignment, writes a parent-contact log or a support note, or saves a preference;
+- every student whose browser saves a draft, a check-in, a help acknowledgement or a step of My Path.
+
+From the code, 17 top-level collections are created or saved whole by the browser:
+
+| Collection | Stamped by the server today? | Anchor a trigger could use |
+|---|---|---|
+| assignments | yes, by `absorbSharedStudentControls`, after the write | owner's staff record |
+| studentResponseCheckpoints, presence, askTeacherQuestions, liveSpotlightFrames | yes, the four creation-stamp triggers (`functions/platformFunctions.js:221-224`), **on create only** | student → class |
+| modelingLabDefinitions | no | its assignment's owner |
+| walkthroughSessions | no | teacher email or class |
+| studentWorkspaceDrafts, helpAcknowledgements, pathHistory, studentSupportEvents, parentContactLogs | no | student → class |
+| liveSpotlightRequests | no | class |
+| assignmentAuthoringDrafts, assignmentQuestionReviews | no | owner's staff record |
+| teacherPreferences, assignmentReviewScreenshots | no | **none in the record** (uid only) |
+
+**Records under a student's roster row** (responseDetail, scratchpads, attemptSignals and five more) need no district of their own. The draft takes their parent's district (`rosterInCallerDistrict`, `:83-88`) and allows a missing one (`newRecordDistrictIsCallers`, `:96-100`). Several of them list their keys exactly, so a helper **must not** add `district` there.
+
+**The shared settings documents must not carry one either** (`noDistrictKey`, `:2463`).
+
+**The options:**
+
+| | What | Cost | Verdict |
+|---|---|---|---|
+| (a) | More creation-stamp triggers, one per collection above. These are new functions, so they need the owner's yes for the named list. | A function each, plus a read of the anchor per write. Two collections have no anchor. | **Cannot work once the rules are enforced:** a create without a district is refused before any trigger runs. For whole-saved records the next save drops the stamp (rules off) or is refused for changing it (rules on, `districtUnchanged`). Useful only as a safety net. |
+| (b) | The browser adds `district` from its own token claim on those writes, behind a switch. The rules check that it equals the claim. | About 17 call sites in 16 files, plus one helper. The draft stores' rebuild (`functions/shared/workspaceDraftSchema.mjs:1116`, `recoveryAnswerDrafts.js:285`) must keep the field. The detector test needs updating. | **What the draft assumes**: its comment at `:128-131` and the enforcement design's points 2 and 6. Already designed and accepted: `docs/plans/2026-12-10-browser-carries-district-design.md` (§3: "Each must write `district: session.district`"). Not built. |
+| (c) | The rules accept a create without a district while a named flag is on, and a trigger or the next server touch stamps it later. | A rules branch per collection, plus triggers for the collections no server touches. | Weighed and rejected in the enforcement design (its lenient option C). Not in the draft. It also reopens the window the rules exist to close. |
+
+**First-load cost of (b): zero if placed right.**
+- **The claim is already on the session:** `src/auth/AuthProvider.jsx:53` puts `district: claims.district` on it.
+- **There is already an accessor nobody calls yet:** `callerDistrict(session)`, at `src/platform/district/districtSettings.js:57`.
+- **There is no shared write helper:** every site calls the Firestore SDK directly.
+- **Where the helper should live:** `src/platform/district/districtSettings.js`, which is already in both Homes' first load through `App.jsx:357`, or a holder in `src/firebase.js`, which every store imports.
+- **Where it must not live:** imported from `AuthProvider.jsx`, which would put it on the sign-in page.
+- **Writers already in the first load:** App, askTeacherStore, workspaceDraftStore, pathStore, studentOutbox, useStudentSpotlight, teacherPreviewNavigation. Teacher Home also loads LiveClassMonitor, teacherTopicStyle and studentSupportStore.
+- **Writers loaded on demand:** workspaceAssignmentActions, the three preflight stores, parentContactStore and recoveryAnswerDraftStore.
+- **How to confirm it:** `npm run build && node scripts/check-first-load-budget.mjs` before and after.
+
+**Recommendation:** (b), as designed, with the creation-stamp triggers kept as a correction and safety net. It must ship, with its switch on and every account carrying the claim, before the rules are enforced.
+
+### KG13 / KG14: sign-in once the claim is required
+
+**Measured (19 January).** Accounts that exist keep working, with one exception, the administrator.
+- **Who still gets in:** a returning teacher of the fall (teacher role, no district) is given the claim at sign-in. PIN and Google students already linked are served. A new PIN student's first sign-in is served too.
+- **KG13, the root administrator:** refused by `resolveSignedInRole` ("This account is not assigned to a district.") **even after the claims tool has given the account the district**. Their other calls are served, but the app calls `resolveSignedInRole` after every sign-in, so they cannot use the app.
+- **KG14, a first sign-in:** refused for a teacher the administrator added in January and for a new student signing in with Google.
+
+**Where it is thrown:**
+- **KG14:**
+  1. The request wrapper (`withCallerDistrict`, `functions/lib/districtRequest.js:108-151`) looks for the caller's record by the role claim (`accountRecordPathFor`, `functions/shared/districtTenancy.mjs:455-460`). A first sign-in has no role yet, so no record is read.
+  2. `accountDistrictId(null)` then throws under `claimRequired` (`:271-272`), and the wrapper marks the request "unknown district".
+  3. The handler's first stamp (`functions/accountsFunctions.js:343`, before the role is even decided) refuses it.
+
+  The teacher's staff record, which names the district, is never read. A new Google student never reaches `linkGoogleAccount` (`functions/classroomFunctions.js:290`), which reads the roster row and would issue the claim (`:394`). That call is refused the same way (`:344`).
+- **KG13:** `resolveSignedInRole` does not read the root administrator's staff record (`functions/accountsFunctions.js:347-349`). So `signInClaimsFor(nextClaims, null)` calls `accountDistrictId(null)`, which throws under `claimRequired`. The claim already on their token is never consulted (`signInClaims`, `districtTenancy.mjs:296-301`).
+- **The PIN path works because** `studentSignIn` is called with no sign-in: the wrapper decides nothing, and the handler settles the district from the roster row (`settleRequestDistrictFromRecord`, `districtRequest.js:220`) before stamping.
+
+**Why the claims tool skips accounts with no role** (`scripts/lib/districtClaimsBackfill.mjs:88`): it finds an account's record by its role (a teacher by email, a student by student id), and "a district is never given by guess". With no role there is no record to read. That is correct: a first sign-in has to be fixed at sign-in, not by the tool.
+- **A new teacher:** `setTeacherAccess` (`accountsFunctions.js:2063-2109`) creates no account. It sets claims only if the staff record already holds a uid. A new teacher's account is first created by their first Google sign-in.
+- **No blocking sign-in function** (`beforeUserCreated` / `beforeUserSignedIn`) exists anywhere.
+
+**Who is affected, in a real week from 19 January:**
+- the administrator, every time;
+- every teacher added after the 19th;
+- every new student who signs in with Google.
+
+**Fix points** (none made):
+
+| # | Where | What | Risk |
+|---|---|---|---|
+| 1 | `accountsFunctions.js:347-349` | Read the root administrator's staff record too (KG13). | Low |
+| 2 | `districtRequest.js:114-124` | For the two first-sign-in calls only (`resolveSignedInRole`, `linkGoogleAccount`), treat a sign-in with no claim as "no district yet", as `studentSignIn` is treated. | An allow-list in the one wrapper. Note that `settleRequestDistrict` will not override "unknown" (`functions/lib/districtGuard.js:115`), so this is needed for 3 and 4. |
+| 3 | `accountsFunctions.js:343` | Settle the district from the staff record (teacher) or `studentDirectory` → roster row (student) before the first stamp. | Low, local; needs 2 |
+| 4 | `classroomFunctions.js:344` | Settle from the roster row it reads (`:364`) before stamping, so the claim is issued at `:394`. | Low; needs 2 and 3 |
+| 5 | `setTeacherAccess` | Set claims ahead of time on an existing account. | Does not cover new accounts, so not a fix on its own |
+| 6 | A blocking sign-in function | Set role and district before the first token. | Highest: an Identity Platform upgrade (a project and billing change), latency on every sign-in, and a third claim writer beside the two the tests hold |
+
+**The design's assumption that missed it:** the callers'-district design (`docs/plans/2026-12-11-callers-district-design.md:405-409`) assumes the staff record decides a sign-in with no label. But the record is found through the role claim, which a first sign-in does not have.
+
+### KG9 / KG16: the settings copy, and KG8 teacherPreferences
+
+**Where the copy belongs.** `scripts/copy-district-settings.mjs` refuses until the district's record is the only one and active, so it goes after step 21.
+- **Its check:** readiness line 4 READY ("every settings document the program copies is there and equal to its source").
+- **But line 4 stays READY only while every change is written to both copies.** Measured: one change of the family-messaging setting with `dualWriteDistrictSettings` off made line 4 "differs from its source"; with it on, the next change made the copies equal again.
+
+So the order is the settings design's own (`docs/plans/2026-12-10-district-settings-per-district-design.md`, steps 4 then 5):
+1. The server writes both copies (`dualWriteDistrictSettings` on, in the release of step 22).
+2. Then the copy.
+3. Then the check.
+
+That covers the two documents only the server writes. The seven settings teachers save from the browser need the browser's half of step 4, and that needs the browser to carry its district (KG10/KG12). Until then, a teacher's save after the copy makes line 4 NOT READY again.
+
+**teacherPreferences (KG8).** The backfill refuses it: "Only with --browser-carries-district, once the browser carries the district on its saves" (`scripts/lib/districtBackfill.mjs:87-90, 133`).
+- Forced with the option, it is stamped, then loses the district at the teacher's next save from the browser (measured, through the deployed rules).
+- The browser's save (`src/platform/classroom/teacherTopicStyle.js:47`) writes the style and the time only. The deployed rules already accept the caller's district beside them.
+
+**Its check and order:** line 3 for teacherPreferences, READY only once (b) is live. Run its backfill with `--browser-carries-district` after the browser carries the district, never before.
+
+**Who is affected:** every teacher who has saved a topic style. Line 3 stays NOT READY, and the second district's record is refused (KG15).
+
+## Every finding
+
+| | Step | Measured | Who it affects | Fix and cost |
+|---|---|---|---|---|
+| KG1 | D 14 | "Run it again" is refused while the journal is there; the same command with `--resume` sends only the unfinished students (`scripts/lib/studentPurge.mjs:223`). | The operator, once | Wording: "with --resume" |
+| KG2 | D 15 | The purge deletes its journal when done; the receipt file holds counts. One audit entry per student (`student_permanently_deleted`). | The operator | Wording: check the audit log |
+| KG3 | C 10 / D 15 | Nothing names a student afterwards, except the outside-ids lookup, which the rule does not delete yet (no writer in production). Seen once: the scrub of `districts/{id}/status/*` lists only districts that have a record document (`functions/lib/studentSharedRecordScrub.js:288`). | Nobody in this order | Watch: if the outside-ids writer ships first, the purge must learn it. A collection-group read would close the status case. |
+| KG4 | C 10 / D 15 | "Teacher content unchanged" is not literal: an assignment's per-student entries and a teacher's discipline reports lose the student's entry. | The operator's check | Wording |
+| KG5 | C 10 | After a resume, the receipt counts the resumed run only (1 of 7 here). It has no rewrite counts, and its names differ from the dry run's. | The operator's check | The tool adds up across a resume (small). Until then, check "finished equals planned". |
+| KG6 | D 15 | The readiness report has no "student records" line. Use `backfill-district.mjs --count-all`: 45 student collections, all 0. | The operator's check | Wording, or a readiness line (small) |
+| KG7 | F 22 | The four triggers act only with "one district per request" on (`functions/lib/creationStamp.js:79`), so from G 26. | Nobody: no students between F and G | Wording |
+| KG8 | F 23/24 | teacherPreferences cannot be stamped and kept (above). | Teachers with a saved style; the second district | (b) |
+| KG9 | F 24 | Line 4 needs the settings copy, which the plan does not run. | The operator's check | A step |
+| KG10 | G 27 | The browser's creates carry no district. Assignments are stamped by the server's trigger; 12 other collections are not. | Line 3 of the readiness report, from the first save | (b) |
+| KG11 | G 28 | The report judges the switches of its own checkout (line 5), so it must run from the released one. Line 6 counts staff without the label. | The operator | Wording, plus the claims-tool step |
+| KG12 | 12 January | The rules' switch is a document nobody writes. Enforced, the browser's creates and whole saves are refused, and so is a session without the claim. | Every teacher and student | (b); the claims tool; a step to write the switch |
+| KG13 | 19 January | The administrator cannot sign in. | The administrator | Code: fix point 1 |
+| KG14 | 19 January | First sign-ins are refused (new teacher, new Google student). | Every new teacher and Google student | Code: fix points 2 to 4 |
+| KG15 | late January | Five things (below). | The second district | Several, below |
+| KG16 | F 24 | The copy goes stale at the next change without dual writes. | Line 4; settings readers once districts read their own copy | Order: dual-write on, then copy |
+
+**KG15, the second district, in the order met:**
+1. Its record is refused while any record lacks a district: a saved preference (KG8), and three records made during G 30's way back with the switches off.
+2. It is inert until `knownDistrictsFromRecords` is on, which the plan never names.
+3. No tool imports a roster (`scripts/report-roster-file.mjs` only reads). The administrator's own tools put the new district's teacher and class in the first district.
+4. Its teacher cannot sign in under any switches of the plan:
+   - with the claim required: "This account is not assigned to a district.";
+   - without it, and with the district known: "That record belongs to another district.", because the sign-in is taken as the first district's (`resolveSignedInRole`'s stamp, `accountsFunctions.js:343`, KG14's path).
+
+   Its PIN students sign in, carrying the new district.
+5. Through the browser, under the enforced rules, the two districts see nothing of each other. **`listClasses` gives the new district's teacher every class of the first** (6 here), the two-district rehearsal's finding 4a, still open.
+
+**Fixes for KG15:** the KG14 fix points; a roster import; `listClasses` scoped to the caller's district; and "knownDistrictsFromRecords on" as a step.
+
+## Steps the plan does not have
+
+| Where | The step |
+|---|---|
+| The release of step 22 | `dualWriteDistrictSettings` on (KG16) |
+| F, between 21 and 24 | `node scripts/copy-district-settings.mjs`: dry run, then `--execute` with its fingerprint (KG9) |
+| Before 12 January | (b) live, then `node scripts/backfill-district-claims.mjs`: dry run, then `--execute` (KG12, KG11) |
+| 12 January | Write `platformFlags/districtTenancy` `{ enforced: true }` (KG12) |
+| Late January | `knownDistrictsFromRecords` on; a roster import; a backfill and count again before the second record (KG15) |
+
+## What ran as the plan says
+
+- **The purge:**
+  - dry run, then a stop part-way and the resume;
+  - kept records deleted with the typed confirmation;
+  - no student record and no student account left.
+- **The district's record:** dry run, written, then a second run unchanged.
+- **Stamping, and the backfill:** from the printed plan, then its undo (the state returns) and forward again.
+- **The sign-in claim and one district per request.**
+- **A made-up class:**
+  - PIN sign-in, and a Google student linking with the class code;
+  - an assignment, answers graded by the server, and a teacher's full credit;
+  - the grade pushed to a test Classroom course.
+- **The scheduled jobs:** every one, then per district.
+- **Each switch off:** the class still working.
+
+Nothing was refused in the logs that should not have been.
