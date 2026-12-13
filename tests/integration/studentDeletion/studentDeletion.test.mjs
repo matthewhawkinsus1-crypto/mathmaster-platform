@@ -849,3 +849,29 @@ test('the deletion forgets the student in the pilots\' rolling records AFTER it 
     assert.ok(!JSON.stringify((await db.doc(members).get()).data() || {}).includes(STUDENT), `${name}: the id is gone from the rolling record`);
   }
 });
+
+test('the deletion forgets the student in EVERY district\'s pilots, whatever the roster row or the request says, alone and in a batch (audit Z4)', async () => {
+  // With requestDistrictFromAccount off (as shipped) the request's district is always the default one; a roster row
+  // may be unstamped, or name another district. The student's id may be in any district's pilot: every one forgets it.
+  const runs = [
+    ['permanentlyDeleteStudent', () => fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }))],
+    ['the batch', () => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] })],
+  ];
+  const seeded = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+  // An unstamped row, and a row stamped with a district that has no pilot of the student's.
+  const rows = [['unstamped', null], ['stamped with a third district', 'zz-third-district']];
+  for (const [name, run] of runs) {
+    for (const [label, rowDistrict] of rows) {
+      await seedWorld();
+      const members = (await db.doc(seeded).get()).data();
+      const elsewhere = ['zz-elsewhere-a/pilots/zzp-pilot-9', 'zz-elsewhere-b/pilots/zzp-pilot-1'].map((place) => `districts/${place}/members/current`);
+      for (const place of elsewhere) await db.doc(place).set(members);
+      if (rowDistrict) await db.doc(`grades/${STUDENT}`).update({ district: rowDistrict });
+      else assert.equal((await db.doc(`grades/${STUDENT}`).get()).data().district, undefined, 'the seeded row is unstamped');
+      await run();
+      for (const place of [seeded, ...elsewhere]) {
+        assert.ok(!JSON.stringify((await db.doc(place).get()).data() || {}).includes(STUDENT), `${name}, a row ${label}: the id is gone from ${place}`);
+      }
+    }
+  }
+});

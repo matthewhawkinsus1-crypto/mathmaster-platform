@@ -2737,23 +2737,22 @@ async function findStudentForDeletion(db, studentId) {
 
 /**
  * Remove the student's id from every pilot's rolling record (functions/lib/pilotSnapshotStore.js forgetStudent):
- * in the district their roster row names and the request's, which are the same but for a student moved between
- * districts. Only an id a district's record can hold is asked for.
+ * in EVERY district that has pilots (audit Z4). Not the request's district: with requestDistrictFromAccount off
+ * (as shipped) that is always the default district, and the root administrator's label can be another one. Not
+ * the roster row's alone: a row may be unstamped, or name a district other than the one whose pilot counted the
+ * student. One list call for the districts, then one for each district's pilots. Only an id a district's
+ * record can hold is asked for. A failure stops the deletion; running it again finishes (audit D6).
  */
-async function forgetStudentInPilots(db, studentId, rosterSnapshot) {
-  const { forgetStudent } = require("./lib/pilotSnapshotStore");
-  const tenancy = await import("./shared/districtTenancy.mjs");
-  const ofRow = String(rosterSnapshot?.data?.()?.district || "").trim();
-  let ofRequest = "";
-  try {
-    ofRequest = tenancy.requestDistrict(null);
-  } catch {
-    // A request whose district cannot be told: the row's district alone.
-  }
-  const districts = [...new Set([ofRow, ofRequest].filter((district) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)))].sort();
+async function forgetStudentInPilots(db, studentId) {
+  const store = require("./lib/pilotSnapshotStore");
+  // Every district that has records (a district with only pilots listed too), then each one's pilots (forgetStudent).
+  const districts = (await db.collection("districts").listDocuments())
+    .map((ref) => ref.id)
+    .filter((district) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district))
+    .sort();
   for (const district of districts) {
     // eslint-disable-next-line no-await-in-loop
-    await forgetStudent({ db, district, studentId, execute: true });
+    await store.forgetStudent({ db, district, studentId, execute: true });
   }
 }
 
@@ -2781,7 +2780,7 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
   // can land, and this removes it. Run before the mark, such a week would put it back for good. With or without the
   // district's pilotReport switch: a pilot stored while it was on still holds the id.
   stage("pilotMembers");
-  await forgetStudentInPilots(db, studentId, rosterSnapshot);
+  await forgetStudentInPilots(db, studentId);
 
   // Class Points must be erased while the student's ordinary identity records
   // still exist. If this cleanup fails midway, the roster/directory/alias
