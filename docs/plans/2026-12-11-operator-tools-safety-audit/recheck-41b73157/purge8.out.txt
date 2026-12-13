@@ -1,0 +1,80 @@
+# Q1 journal finished: 0 receipt failed
+# Q1 resume exit 1 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. REFUSED. Nothing was deleted. - The roster is not the plan now (0 student(s) not in the plan, 1 planned student(s) no longer on it). Make a new plan and r
+# Q1 resume again exit 1
+ok 1 - Q1 cut after the rule deleted a student but before the journal names it: does --resume finish?
+# Q2 plan exit 1 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. Stopped: The connection-test record is not a student account. If deleting had begun, run the same command again with --resume to finish it. 
+# Q2 files left in --out: [ 'student-purge-plan.json' ]
+# Q2 plan names test_connection: true
+ok 2 - Q2 the connection-test row in grades, whole district with --assume-current-district
+# Q3 dry totals: {"wouldDelete":{"grades":2,"classes/classPointAnnouncements":1,"classPointTransactions":1,"classPointAccounts":1,"classPointRewardRedemptions":1,"liveChallengeAchievementJobs":1,"liveChallengePrivate/players":1,"liveChallengeRooms/playerSummaries":1,"liveChallengeRooms/players":1,"liveChallengeRooms/diagnostics":1,"liveChallengeInvites":1,"rewardGrants":1,"studentMasteryProfiles":1,"studentMasteryHistory":1,"studentRetentionSchedules":1,"studentPathInterventions":1,"growthRewardState":1,"studentCcmrPlans":1,"helpAcknowledgements":1,"presence":1,"pathHistory":1,"classroomRosterLinks":1,"classroomGradeSyncs":1,"activePathLocks":1,"pathSessions":1,"pathSubmissions":1,"masteryEvidenceApplications":1,"modelingLabSubmissions":1,"examSessions":1,"examSessions/items":1,"examSubmissions":1,"examIntegrityEvents":1,"studentSupportEvents":1,"studentSessionSummaries":1,"studentAssignmentOverrides":1,"studentPathInterventionAudit":1,"liveSpotlightRequests":1,"liveSpotlightFrames":1,"classRewardRequests":1,"askTeacherQuestions":1,"studentResponseCheckpoints":1,"studentWorkspaceDrafts":1,"studentSubmissionReceipts":1,"studentDevicePersistenceReports":1,"studentPersistenceResolutions":1,"testCycleRecords":1,"testCycleCorrectionPlans":1,"testCycleRetestPlans":1,"weeklyPathGoalSnapshots":1,"latePassUses":1,"classroomPushQueue":1,"authThrottle":1,"studentCredentials":1,"studentAliases":1,"studentDirectory":1,"grades/accommodationAdjustments":1,"grades/assignmentOverrideEvents":1,"grades/attemptSignals":1,"grades/attendanceExtensionGrants":1,"grades/ccmrProgress":1,"grades/engagementMinutes":1,"grades/evidenceEvents":1,"grades/gradeOverrideAudits":1,"grades/latePassSolutionUnlocks":1,"grades/misconceptionEvidence":1,"grades/responseDetail":1,"grades/responseInspectionEvidence":1,"grades/reviewMyWorkOpens":1,"grades/scratchpads":1,"grades/sisGradebookSnapshots":1,"grades/supportEvidence":1,"grades/supportProfileRevisions":1,"grades/supportServiceLog":1},"wouldRewrite":{"liveChallengePrivate/rounds":1,"liveChallengeMatchResults":1,"liveChallengeReports":1,"assignments":1,"assignmentOverrideArchives":1,"classroomGradeCheckpointState":1,"classroomSectionGradeCheckpointState":1,"weeklyPathClassroomSyncs":1,"testCycleOperations":1,"testCycleAnswerReleases":1,"teamsSyncTargets":1,"teamsSyncLedger":1,"liveChallengeRooms/rounds":1,"liveChallengeRooms/hostRounds":1,"liveChallengeRooms/standings":1,"gradeTransferSnapshots":1,"teamsNoticeJobs":2,"disciplineSettings":1,"teamsSyncClasses":1,"teamsSyncClasses/gradebook":1,"teamsSyncClasses/reportCard":1,"teamsSyncClasses/mirror":1,"adminAuditLog":2},"kept":{"parentContactLogs":1,"familyMessages":1,"disciplineIncidents":1,"studentAccountMerges":1,"adminAuditLog":2}}
+# Q3 run totals: {"deleted":{"classPointAnnouncements":1,"classPointIdempotencyKeys":1,"classPointTransactions":1,"classPointAccounts":1,"classPointRewardRedemptions":1,"liveChallengeAchievementJobsDeleted":1,"liveChallengeRoomMemberships":1,"liveChallengeInvites":1,"rewardGrants":1,"liveChallengePlayerSummaries":1,"liveChallengePrivateRoundsScrubbed":1,"liveChallengeMatchResultsScrubbed":1,"liveChallengeReportsScrubbed":1,"assignmentStudentEntries":1,"assignmentOverrideArchiveEntries":1,"classroomGradeCheckpointStateEntries":1,"classroomSectionGradeCheckpointStateEntries":1,"weeklyPathClassroomSyncsEntries":1,"testCycleOperationsEntries":1,"testCycleAnswerReleasesEntries":1,"teamsSyncTargetsEntries":1,"teamsSyncLedgerEntries":1,"liveChallengeRoundsAnonymised":1,"liveChallengeHostRoundsAnonymised":1,"liveChallengeStandingsAnonymised":1,"gradeTransferSnapshotsAnonymised":1,"teamsNoticeJobsAnonymised":2,"principalReportsAnonymised":1,"teamsSyncClassesScrubbed":1,"teamsSyncGradebookScrubbed":1,"teamsSyncReportCardScrubbed":1,"teamsSyncMirrorScrubbed":1,"studentMasteryProfiles":1,"studentMasteryHistory":1,"studentRetentionSchedules":1,"studentPathInterventions":1,"growthRewardState":1,"studentCcmrPlans":1,"helpAcknowledgements":1,"presence":1,"pathHistory":1,"classroomRosterLinks":1,"classroomGradeSyncs":1,"activePathLocks":1,"pathSessions":1,"pathSubmissions":1,"masteryEvidenceApplications":1,"modelingLabSubmissions":1,"examSessions":1,"examSubmissions":1,"examIntegrityEvents":1,"studentSupportEvents":1,"studentSessionSummaries":1,"studentAssignmentOverrides":1,"studentPathInterventionAudit":1,"liveSpotlightRequests":1,"liveSpotlightFrames":1,"classRewardRequests":1,"askTeacherQuestions":1,"studentResponseCheckpoints":1,"studentWorkspaceDrafts":1,"studentSubmissionReceipts":1,"studentDevicePersistenceReports":1,"studentPersistenceResolutions":1,"testCycleRecords":1,"testCycleCorrectionPlans":1,"testCycleRetestPlans":1,"weeklyPathGoalSnapshots":1,"latePassUses":1,"classroomPushQueue":1,"studentCredentials":1,"authThrottle":1,"studentAliases":1,"studentDirectory":1,"gradesWithSubcollections":2},"kept":{"parentContactLogs":1,"familyMessages":1,"disciplineIncidents":1,"studentAccountMerges":1,"adminAuditLog":2}}
+# Q3 DIFFERS assignmentOverrideArchiveEntries dry 0 run 1
+# Q3 DIFFERS assignmentStudentEntries dry 0 run 1
+# Q3 DIFFERS classPointAnnouncements dry 0 run 1
+# Q3 DIFFERS classPointIdempotencyKeys dry 0 run 1
+# Q3 DIFFERS classes/classPointAnnouncements dry 1 run 0
+# Q3 DIFFERS classroomGradeCheckpointStateEntries dry 0 run 1
+# Q3 DIFFERS classroomSectionGradeCheckpointStateEntries dry 0 run 1
+# Q3 DIFFERS examSessions/items dry 1 run 0
+# Q3 DIFFERS gradeTransferSnapshotsAnonymised dry 0 run 1
+# Q3 DIFFERS grades dry 2 run 0
+# Q3 DIFFERS grades/accommodationAdjustments dry 1 run 0
+# Q3 DIFFERS grades/assignmentOverrideEvents dry 1 run 0
+# Q3 DIFFERS grades/attemptSignals dry 1 run 0
+# Q3 DIFFERS grades/attendanceExtensionGrants dry 1 run 0
+# Q3 DIFFERS grades/ccmrProgress dry 1 run 0
+# Q3 DIFFERS grades/engagementMinutes dry 1 run 0
+# Q3 DIFFERS grades/evidenceEvents dry 1 run 0
+# Q3 DIFFERS grades/gradeOverrideAudits dry 1 run 0
+# Q3 DIFFERS grades/latePassSolutionUnlocks dry 1 run 0
+# Q3 DIFFERS grades/misconceptionEvidence dry 1 run 0
+# Q3 DIFFERS grades/responseDetail dry 1 run 0
+# Q3 DIFFERS grades/responseInspectionEvidence dry 1 run 0
+# Q3 DIFFERS grades/reviewMyWorkOpens dry 1 run 0
+# Q3 DIFFERS grades/scratchpads dry 1 run 0
+# Q3 DIFFERS grades/sisGradebookSnapshots dry 1 run 0
+# Q3 DIFFERS grades/supportEvidence dry 1 run 0
+# Q3 DIFFERS grades/supportProfileRevisions dry 1 run 0
+# Q3 DIFFERS grades/supportServiceLog dry 1 run 0
+# Q3 DIFFERS gradesWithSubcollections dry 0 run 2
+# Q3 DIFFERS liveChallengeAchievementJobs dry 1 run 0
+# Q3 DIFFERS liveChallengeAchievementJobsDeleted dry 0 run 1
+# Q3 DIFFERS liveChallengeHostRoundsAnonymised dry 0 run 1
+# Q3 DIFFERS liveChallengeMatchResultsScrubbed dry 0 run 1
+# Q3 DIFFERS liveChallengePlayerSummaries dry 0 run 1
+# Q3 DIFFERS liveChallengePrivate/players dry 1 run 0
+# Q3 DIFFERS liveChallengePrivateRoundsScrubbed dry 0 run 1
+# Q3 DIFFERS liveChallengeReportsScrubbed dry 0 run 1
+# Q3 DIFFERS liveChallengeRoomMemberships dry 0 run 1
+# Q3 DIFFERS liveChallengeRooms/diagnostics dry 1 run 0
+# Q3 DIFFERS liveChallengeRooms/playerSummaries dry 1 run 0
+# Q3 DIFFERS liveChallengeRooms/players dry 1 run 0
+# Q3 DIFFERS liveChallengeRoundsAnonymised dry 0 run 1
+# Q3 DIFFERS liveChallengeStandingsAnonymised dry 0 run 1
+# Q3 DIFFERS principalReportsAnonymised dry 0 run 1
+# Q3 DIFFERS teamsNoticeJobsAnonymised dry 0 run 2
+# Q3 DIFFERS teamsSyncClassesScrubbed dry 0 run 1
+# Q3 DIFFERS teamsSyncGradebookScrubbed dry 0 run 1
+# Q3 DIFFERS teamsSyncLedgerEntries dry 0 run 1
+# Q3 DIFFERS teamsSyncMirrorScrubbed dry 0 run 1
+# Q3 DIFFERS teamsSyncReportCardScrubbed dry 0 run 1
+# Q3 DIFFERS teamsSyncTargetsEntries dry 0 run 1
+# Q3 DIFFERS testCycleAnswerReleasesEntries dry 0 run 1
+# Q3 DIFFERS testCycleOperationsEntries dry 0 run 1
+# Q3 DIFFERS weeklyPathClassroomSyncsEntries dry 0 run 1
+ok 3 - Q3 the dry run the plan prints against what the run does
+# Q4 moved class, district scope: exit 0 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. DONE: 2 of 2 student(s) finished; 0 failed. Receipt: <tmp>/plan/student-purge
+# Q4 renamed: exit 0 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. DONE: 2 of 2 student(s) finished; 0 failed. Receipt: <tmp>/plan/student-purge
+# Q4 moved to another district: exit 1 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-p
+# Q4 given this district by name (was unstamped): exit 0 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. DONE: 2 of 2 student(s) finished; 0 failed. Receipt: <tmp>/plan/student-purge
+# Q4 moved out of the planned class: exit 1 | Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-purge, not a real project. Backend: the EMULATORS (Firestore at 127.0.0.1:18702, Auth at 127.0.0.1:19702) for demo-student-p
+# Q5 "DEMO-STUDENT-PURGE": exit 2 | --checkout-vouched-by is not a project id. Nothing was read, written or deleted. See the top of scripts/purge-students.mjs for the forms of 
+# Q5 " demo-student-purge": exit 2 | --checkout-vouched-by is not a project id. Nothing was read, written or deleted. See the top of scripts/purge-students.mjs for the forms of 
+# Q5 "demo-student-purge ": exit 2 | --checkout-vouched-by is not a project id. Nothing was read, written or deleted. See the top of scripts/purge-students.mjs for the forms of 
+# Q5 "demo-student-purge-x": exit 2 | --checkout-vouched-by means nothing against the emulators: no deployment is asked there. Leave it out. Refused: nothing was opened. 
+# Q5 "123456789012": exit 2 | --checkout-vouched-by is not a project id. Nothing was read, written or deleted. See the top of scripts/purge-students.mjs for the forms of 
+# Q5 "other-project": exit 2 | --checkout-vouched-by means nothing against the emulators: no deployment is asked there. Leave it out. Refused: nothing was opened. 
+ok 4 - Q4 the roster between plan and run: a student moved class (district scope), moved district, renamed; a class scope
+ok 5 - Q5 --checkout-vouched-by spellings against the emulators and as the project
+# pass 5
+# fail 0
