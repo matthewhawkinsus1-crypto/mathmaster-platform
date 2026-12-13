@@ -295,6 +295,18 @@ test('forgetting a student reaches a pilot whose record is gone but whose rollin
   assert.ok(!after.includes('made-up-03') && after.includes('made-up-05'));
 });
 
+test('forgetting a student removes an id held only in everIncluded, on no class roster (audit, sixth pass, SE2)', async () => {
+  await clearDatabase();
+  const record = { week: WEEKS[1], included: ['class-x'], printed: ['class-x'], stopped: [], everIncluded: ['made-up-03', 'made-up-05'], classes: { 'class-x': { 'made-up-05': WEEKS[0] } }, district: DISTRICT, pilotId: PILOT };
+  await db.doc(store.membersPath(DISTRICT, PILOT)).set(record);
+  assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03' }), { forgotten: [], held: [PILOT] }, 'a dry run finds it');
+  assert.deepEqual(await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-03', execute: true }), { forgotten: [PILOT], held: [PILOT] });
+  const after = (await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data();
+  assert.deepEqual(after.everIncluded, ['made-up-05']);
+  assert.deepEqual(after.classes, record.classes, 'the rosters are untouched');
+  assert.ok(!JSON.stringify(after).includes('made-up-03'));
+});
+
 test('a new member whose roster row now names another district is left out at the write (audit, fifth pass, S8)', async () => {
   await clearDatabase();
   await seed();
