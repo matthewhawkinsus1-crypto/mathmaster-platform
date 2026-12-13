@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 79 hunks in 14 files: (b) 36, (c) 13, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 80 hunks in 14 files: (b) 37, (c) 13, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -23,7 +23,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
 - **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 36
+## (b) behind a switch that is off, or loaded by nothing: 37
+
+- **The audit's SI3: no staff record by an unverified email** (`functions/shared/districtTenancy.mjs` 1). `accountRecordPathFor` gives no `teacherDirectory` path for a sign-in whose `email_verified` is `false`, the rule `callerEmail` keeps, so such a sign-in is decided in no district and refused instead of being placed in the district of the teacher whose email it carries. It is asked only by the request wrapper with `requestDistrictFromAccount` on. Pinned by `signInUnderClaimRequired.test.mjs` ("SI3"), mutation-checked 2 ways.
 
 - **The audit's security pass on `e188dfdf5`, SI2: another district's student id is answered as one not on the roster** (`functions/classroomFunctions.js` 1 new, `functions/lib/districtRequest.js` 1 new, and the KG14 hunks they re-cut, which keep their box). With `requestDistrictFromAccount` on, a caller who already has a district and names a row of another district in `linkGoogleAccount` (one naming a district the platform does not know included) is refused with exactly the not-on-the-roster code and words, before the class code, and counted as a wrong guess; an id not on the roster is counted too, so the two cannot be told apart by the lock. `recordOfAnotherDistrict` answers it. Off, nothing more is read and an id not on the roster is not counted, as today. Pinned by `signInUnderClaimRequired.test.mjs` ("SI2"), mutation-checked 6 ways.
 

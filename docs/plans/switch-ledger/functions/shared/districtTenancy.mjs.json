@@ -1,4 +1,5 @@
 [
+{"key":"1213c45f5f10dcc4","at":"+462,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
 {"key":"15c6d0a089b03eb1","at":"+424,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
 {"key":"34c93ceff5d92d17","at":"+112,8","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
 {"key":"d87a6cc5836aaea2","at":"+435,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"},

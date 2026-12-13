@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
 import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -364,4 +364,18 @@ test('SI2: a student id of another district is answered exactly as an id not on 
     assert.equal(await guess(off, auth, firstStudentToken, { studentId: '999999', classCode: JOIN }), NOT_ON_ROSTER);
   }
   assert.equal(off.docsOf('authThrottle')?.get('googleLink_google-uid-bo') ?? null, null);
+});
+
+test('SI3: an email the sign-in has not verified finds no staff record, so it is placed in no district', async () => {
+  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER, email_verified: true } }), `teacherDirectory/${NEW_TEACHER}`);
+  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER } }), `teacherDirectory/${NEW_TEACHER}`, 'a token that does not say is read as callerEmail reads it');
+  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER, email_verified: false } }), null);
+  const db = january({ teacherDistrict: OTHER, studentDistrict: OTHER });
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    const list = (token) => runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-claimed', token }, data: {} } });
+    const claimed = { role: 'teacher', email: NEW_TEACHER };
+    assert.equal(await refusal(list({ ...claimed, email_verified: false })), NOT_ASSIGNED, 'B\'s teacher\'s email, unverified: refused, and none of B\'s classes listed');
+    const served = await list({ ...claimed, email_verified: true });
+    assert.deepEqual(served.classes.map((entry) => entry.classId), ['class-1'], 'the verified teacher is served their own district\'s classes');
+  });
 });

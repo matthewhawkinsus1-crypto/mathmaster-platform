@@ -459,7 +459,9 @@ export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
  */
 export const accountRecordPathFor = (auth = null) => {
   const token = auth?.token ?? {};
-  if (token.role === 'teacher' && isText(token.email)) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+  // An email the sign-in has not verified is one anyone can claim by signing up with it, so it finds no staff
+  // record (the rule of callerEmail, functions/functionsCommon.js; the audit's SI3).
+  if (token.role === 'teacher' && isText(token.email) && token.email_verified !== false) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
   if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
   return null;
 };
