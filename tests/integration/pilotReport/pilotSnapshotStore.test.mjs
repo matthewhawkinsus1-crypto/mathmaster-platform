@@ -31,6 +31,7 @@ assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`
 const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
 const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
 const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const firestoreClasses = functionsRequire('@google-cloud/firestore');
 const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
 const store = functionsRequire('./lib/pilotSnapshotStore.js');
 const { gatherPilotWeek } = functionsRequire('./lib/pilotReportGatherer.js');
@@ -240,6 +241,46 @@ test('the roster re-read is inside the write\'s transaction: a deletion that mar
     assert.equal(stored.classes['class-x'].enrolledCount, 30, 'nor counted');
   } finally {
     db.runTransaction = runTransaction;
+    restore();
+  }
+});
+
+test('a deletion DURING the write, once the transaction has read a new member\'s roster row, does not leave the id behind (audit, fifth pass, race5: DURING, a new member)', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  const transactionGet = firestoreClasses.Transaction.prototype.get;
+  const documentGet = firestoreClasses.DocumentReference.prototype.get;
+  let deletion = null;
+  // The deletion starts the moment the writer has read the new member's roster row, however it read it: it marks the
+  // row, then forgets the student. Read inside the transaction, the mark waits for the week's commit and forgetting
+  // follows it; read outside, the mark goes through at once and the week writes the forgotten id back.
+  const startDeletion = async (ref, snapshot) => {
+    if (!deletion && ref?.path === 'grades/made-up-joiner') {
+      deletion = (async () => {
+        await db.doc('grades/made-up-joiner').set({ permanentDeletionStartedAt: new Date() }, { merge: true });
+        await store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-joiner', execute: true });
+      })();
+      await new Promise((resolve) => { setTimeout(resolve, 1000); });
+    }
+    return snapshot;
+  };
+  try {
+    await countAndStore(WEEKS[0]);
+    await db.doc('grades/made-up-joiner').set({ studentId: 'made-up-joiner', classId: 'class-x', firstName: 'Made', lastName: 'Joiner' });
+    const { input } = await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], nowMs: NOW });
+    assert.ok(input.memberships.some((m) => m.studentId === 'made-up-joiner'), 'read before the deletion');
+    firestoreClasses.Transaction.prototype.get = async function racingGet(ref, ...rest) { return startDeletion(ref, await transactionGet.call(this, ref, ...rest)); };
+    firestoreClasses.DocumentReference.prototype.get = async function racingGet(...rest) { return startDeletion(this, await documentGet.apply(this, rest)); };
+    await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[1], input, execute: true });
+    firestoreClasses.Transaction.prototype.get = transactionGet;
+    firestoreClasses.DocumentReference.prototype.get = documentGet;
+    assert.ok(deletion, 'the deletion ran during the write');
+    await deletion;
+    assert.ok(!JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data()).includes('made-up-joiner'), 'the forgotten id is not left in the rolling record');
+  } finally {
+    firestoreClasses.Transaction.prototype.get = transactionGet;
+    firestoreClasses.DocumentReference.prototype.get = documentGet;
     restore();
   }
 });
