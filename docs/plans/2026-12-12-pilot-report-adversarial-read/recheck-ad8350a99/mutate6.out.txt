@@ -1,0 +1,34 @@
+NOT NOTICED  P0 control: no change
+NOT NOTICED  N12 (fifth pass) any role but "teacher" is an administrator
+caught (1)  N12b the role check trims (" teacher" accepted)
+      by: a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited name or a non-string is refused, never given a version (audit, fifth pass, N12)
+caught (1)  N12c the role check accepts inherited names ("toString")
+      by: a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited name or a non-string is refused, never given a version (audit, fifth pass, N12)
+caught (1)  N12d the role check is case-blind ("TEACHER")
+      by: a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited name or a non-string is refused, never given a version (audit, fifth pass, N12)
+caught (1)  E1 everIncluded not pruned to students on a roster
+      by: a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (1)  E2 everIncluded ignored: leavers against last week's included only (F1 undone)
+      by: a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (1)  E3 leavers counted against last week's included, everIncluded still kept
+      by: a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (1)  E4 everIncluded takes every student on a roster, small classes too
+      by: a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (2)  E5 everIncluded never adds this week's students
+      by: a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (3)  E6 stillIn is the included classes only (leaving to a small class is leaving)
+      by: a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a student who moves into a small class and then leaves the district is a pilot leaver: leavers count against everyone ever in the pilot (audit, fifth pass, F1)
+caught (2)  F4a the small-class count stored exact
+      by: a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a stored pilot week keeps the students in small classes as the count prints, never exact: a class of 4, a stopped class of 13 (audit, fifth pass, F4)
+NOT NOTICED  F4b the stored small-class count printed as stored, unrounded
+caught (3)  F4c the small-class count rounded to 5 under 10 as well
+      by: a student who moves into a class that prints is no pilot leaver, and a stopped class's students are not leavers either (audit, fourth pass, F1) | a stored pilot week keeps the students in small classes as the count prints, never exact: a class of 4, a stopped class of 13 (audit, fifth pass, F4)
+NOT NOTICED  F2a a share of no one says the old words
+caught (5)  F2b a hidden week's active share says the old words
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded
+caught (4)  F2c completion with nothing due in a hidden week prints null
+      by: a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2) | a class-week that does not print stores { prints: false } and nothing else: a class of 1's stored week does not differ with that student's activity (audit, fourth pass, F4)
+NOT NOTICED  F5a pilotOnly carries the class versions too
+caught (1)  F5b a teacher's classes taken as given, not as a list
+      by: a role is matched exactly: " teacher", "teacher ", "TEACHER", an inherited name or a non-string is refused, never given a version (audit, fifth pass, N12)
+restored byte for byte: true

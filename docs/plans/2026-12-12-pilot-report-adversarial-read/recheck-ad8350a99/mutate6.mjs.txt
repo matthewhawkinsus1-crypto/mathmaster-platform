@@ -1,0 +1,43 @@
+// Sixth pass: one mutation at a time to functions/shared/pilotReport.mjs at ad8350a99, run the report's platform
+// tests, restore byte for byte. node mutate6.mjs <worktree>
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+const ROOT = process.argv[2];
+const FILE = path.join(ROOT, 'functions/shared/pilotReport.mjs');
+const ORIGINAL = readFileSync(FILE, 'utf8');
+const TESTS = ['tests/platform/pilotReport.test.mjs', 'tests/platform/pilotReportPrintingRule.test.mjs', 'tests/platform/pilotReportCompletionParity.test.mjs'];
+const M = [
+  ['P0 control: no change', 'export const NOT_SHOWN', 'export const NOT_SHOWN'],
+  ['N12 (fifth pass) any role but "teacher" is an administrator', "if (role === 'districtAdministrator') return report;", "if (role !== 'teacher') return report;"],
+  ['N12b the role check trims (" teacher" accepted)', 'Object.hasOwn(PILOT_REPORT_AUDIENCES, role);', 'Object.hasOwn(PILOT_REPORT_AUDIENCES, role.trim());'],
+  ['N12c the role check accepts inherited names ("toString")', 'Object.hasOwn(PILOT_REPORT_AUDIENCES, role);', 'role in PILOT_REPORT_AUDIENCES;'],
+  ['N12d the role check is case-blind ("TEACHER")', 'Object.hasOwn(PILOT_REPORT_AUDIENCES, role);', 'Object.keys(PILOT_REPORT_AUDIENCES).some((name) => name.toLowerCase() === role.toLowerCase());'],
+  ['E1 everIncluded not pruned to students on a roster', 'everIncluded: sortedUnique([...everIn, ...inPilot]).filter((id) => onAnyRoster.has(id)),', 'everIncluded: sortedUnique([...everIn, ...inPilot]),'],
+  ['E2 everIncluded ignored: leavers against last week\'s included only (F1 undone)', '(previous.everIncluded || [...before])', '[...before]'],
+  ['E3 leavers counted against last week\'s included, everIncluded still kept', 'countsOf(inPilot, everIn, pilotDue, onAnyRoster)', 'countsOf(inPilot, before, pilotDue, onAnyRoster)'],
+  ['E4 everIncluded takes every student on a roster, small classes too', 'sortedUnique([...everIn, ...inPilot])', 'sortedUnique([...everIn, ...onAnyRoster])'],
+  ['E5 everIncluded never adds this week\'s students', 'sortedUnique([...everIn, ...inPilot])', 'sortedUnique([...everIn])'],
+  ['E6 stillIn is the included classes only (leaving to a small class is leaving)', 'countsOf(inPilot, everIn, pilotDue, onAnyRoster)', 'countsOf(inPilot, everIn, pilotDue, inPilotSet)'],
+  ['F4a the small-class count stored exact', 'studentsInSmallClassesNotIncluded: studentCount(leftOut.length)', 'studentsInSmallClassesNotIncluded: leftOut.length'],
+  ['F4b the stored small-class count printed as stored, unrounded', 'studentCount(Number(latest.studentsInSmallClassesNotIncluded) || 0)', '(Number(latest.studentsInSmallClassesNotIncluded) || 0)'],
+  ['F4c the small-class count rounded to 5 under 10 as well', 'studentsInSmallClassesNotIncluded: studentCount(leftOut.length)', 'studentsInSmallClassesNotIncluded: roundToFive(leftOut.length)'],
+  ['F2a a share of no one says the old words', "return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : NOT_SHOWN;", "return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : 'too few to show';"],
+  ['F2b a hidden week\'s active share says the old words', "(prints[index] ? share(entry.activeCount, entry.enrolledCount) : NOT_SHOWN)", "(prints[index] ? share(entry.activeCount, entry.enrolledCount) : 'too few to show')"],
+  ['F2c completion with nothing due in a hidden week prints null', 'completionShare: byAssignment.size ? share(totals.complete, totals.assigned) : prints.includes(false) ? NOT_SHOWN : null,', 'completionShare: byAssignment.size ? share(totals.complete, totals.assigned) : null,'],
+  ['F5a pilotOnly carries the class versions too', 'export const pilotOnly = (report) => ({ firstWeek: report.firstWeek, lastWeek: report.lastWeek, pilot: report.pilot });', 'export const pilotOnly = (report) => ({ firstWeek: report.firstWeek, lastWeek: report.lastWeek, pilot: report.pilot, class: report.class });'],
+  ['F5b a teacher\'s classes taken as given, not as a list', "  if (!Array.isArray(ownClassIds)) throw new Error('A teacher\\'s classes are a list of class ids.');\n  const own = new Set(ownClassIds.map(text));", '  const own = new Set([...ownClassIds].map(text));'],
+];
+try {
+  for (const [name, from, to] of M) {
+    if (ORIGINAL.split(from).length !== 2) { console.log(`ANCHOR MISSING  ${name}`); continue; }
+    writeFileSync(FILE, ORIGINAL.replace(from, to));
+    const out = spawnSync('node', ['--test', ...TESTS], { cwd: ROOT, encoding: 'utf8' }).stdout;
+    const fails = Number((out.match(/# fail (\d+)/) || [0, -1])[1]);
+    const which = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]).slice(0, 2);
+    console.log(`${fails === 0 ? 'NOT NOTICED' : fails < 0 ? 'RUN FAILED' : `caught (${fails})`}  ${name}${which.length ? `\n      by: ${which.join(' | ')}` : ''}`);
+  }
+} finally {
+  writeFileSync(FILE, ORIGINAL);
+  console.log('restored byte for byte:', readFileSync(FILE, 'utf8') === ORIGINAL);
+}
