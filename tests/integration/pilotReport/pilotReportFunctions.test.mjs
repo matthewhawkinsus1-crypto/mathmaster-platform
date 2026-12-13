@@ -212,3 +212,19 @@ test('a teacher of record is matched whatever the case and spaces of the class r
     assert.deepEqual(Object.keys(own.teacher), ['class-a']);
   });
 });
+
+test('an administrator\'s claims on a token that is not the root administrator\'s give a teacher\'s report, and no createPilot or storePilotWeeks (audit G8)', async () => {
+  await withPilot(async () => {
+    const own = (await call('getPilotReport', TEACHER_A, { pilotId: PILOT })).report;
+    const claims = [{ admin: true }, { admin: true, rootAdmin: true }];
+    for (const extra of claims) {
+      const auth = { ...TEACHER_A, token: { ...TEACHER_A.token, ...extra } };
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual((await call('getPilotReport', auth, { pilotId: PILOT })).report, own, JSON.stringify(extra));
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call('createPilot', auth, { pilotId: `${PILOT}-two`, record: RECORD }), refusedWith('permission-denied'), JSON.stringify(extra));
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call('storePilotWeeks', auth, { pilotId: PILOT }), refusedWith('permission-denied'), JSON.stringify(extra));
+    }
+  });
+});
