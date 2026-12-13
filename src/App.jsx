@@ -3504,10 +3504,14 @@ function App() {
 
   const endLiveTeaching = () => {
     if (liveTeachingSession?.sessionId) {
-      setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
+      const writeEnd = () => setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
         ...liveTeachingSession, active: false, updatedAt: Date.now(),
         ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
-      }).catch((error) => console.error('Could not end Walkthrough:', error));
+      });
+      // No later write repairs the end of a walkthrough, so with the browser
+      // carrying the district it waits for the token to be read.
+      (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(writeEnd) : writeEnd())
+        .catch((error) => console.error('Could not end Walkthrough:', error));
     }
     setLiveTeachingSession(endLiveTeachingSession());
   };
