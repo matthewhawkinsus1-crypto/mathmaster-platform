@@ -1,0 +1,13 @@
+VOUCH 200: none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH 403: none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH 500: none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH 503: none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH 404 (html page): none=true
+VOUCH 301 (manual redirect): none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH a redirect followed to a 404 page (fetch's default redirect: follow): none=true
+VOUCH DNS failure: none=false (Whether zz-scratch-copy has functions of its own could not be asked (unreachable), so anot)
+VOUCH connection refused: none=false (Whether zz-scratch-copy has functions of its own could not be asked (unreachable), so anot)
+VOUCH timeout: none=false (Whether zz-scratch-copy has functions of its own could not be asked (timed out), so anothe)
+VOUCH no response object: none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH status as a string "404": none=false (zz-scratch-copy has deployed functions of its own: it answers for itself (https://us-centr)
+VOUCH the request's redirect mode: unset (fetch follows redirects)

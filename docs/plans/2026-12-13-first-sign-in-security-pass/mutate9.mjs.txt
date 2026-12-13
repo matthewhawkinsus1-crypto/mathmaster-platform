@@ -1,0 +1,59 @@
+// Audit lane, ninth pass: mutations of KG13 (af19a97a3), KG14 (fe1224252), finding 4a (f8bfbda56) and KG16 (545c0a9cf),
+// each run against the lane's own platform tests (the audit's probe left out).
+import fs from 'node:fs';
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+
+const W = process.argv[2];
+const TESTS = ['signInUnderClaimRequired', 'listClassesInCallerDistrict', 'districtWrappedAccounts', 'districtWrappedClassroom', 'districtWrappedFunctions',
+  'districtRequest', 'districtRequestCoverage', 'districtRequestDistrict', 'districtRequestTextContracts', 'districtReadiness', 'callableIsolationCoverage',
+  'studentSignInDistrict', 'districtSignInClaims'].map((name) => `tests/platform/${name}.test.mjs`).join(' ');
+const AC = 'functions/accountsFunctions.js';
+const CL = 'functions/classroomFunctions.js';
+const DR = 'functions/lib/districtRequest.js';
+const DG = 'functions/lib/districtGuard.js';
+const DS = 'functions/lib/districtStamp.js';
+const DT = 'functions/shared/districtTenancy.mjs';
+const RD = 'functions/lib/districtReads.js';
+const FC = 'functions/functionsCommon.js';
+const RE = 'scripts/lib/districtReadiness.mjs';
+const M = [
+  ['K13a', AC, '    // says their district once the claim is required. An administrator is never given assignmentRepairer.\n    const teacherDirectory = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();', '    const teacherDirectory = isRootAdmin ? { data: () => undefined } : await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();', 'KG13: the administrator\'s record not read'],
+  ['K13b', AC, 'if (wanted.district !== undefined && token.district !== undefined && token.district !== null && token.district !== wanted.district) {', 'if (false) {', 'KG13: no refusal of a record naming another district'],
+  ['K14a', DR, 'const FIRST_SIGN_IN_CALLABLES = Object.freeze(["resolveSignedInRole", "linkGoogleAccount"]);', 'const FIRST_SIGN_IN_CALLABLES = Object.freeze(["resolveSignedInRole", "linkGoogleAccount", "listClasses"]);', 'KG14: a third callable awaits'],
+  ['K14b', DR, '  && (auth?.token?.[DISTRICT_FIELD] === undefined || auth?.token?.[DISTRICT_FIELD] === null)\n', '', 'KG14: a sign-in carrying a district awaits too'],
+  ['K14c', DR, '  && loaded.accountRecordPathFor(auth) === null;', ';', 'KG14: a sign-in with a role awaits too'],
+  ['K14d', DR, '  && loaded.districtTenancy().requestDistrictFromAccount === true\n', '', 'KG14: awaits with the switch off'],
+  ['K14e', DT, "  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');\n", '', 'KG14: an awaiting request has a district (requestDistrict does not refuse)'],
+  ['K14f', DS, '  if (tenancy.requestAwaitsDistrict()) {', '  if (false) {', 'KG14: the stamp decided early, not when used'],
+  ['K14g', DG, '  context.awaitingDistrict = false;\n', '', 'KG14: settling leaves the request awaiting'],
+  ['K14h', DR, '    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(settled)) {\n      throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);\n    }\n', '', 'KG14: an inactive district settled'],
+  ['K14i', DR, '  if (district !== current.district) throw new HttpsError("permission-denied", "That record belongs to another district.");', '', 'KG14: a record of another district accepted on a request that has one'],
+  ['K14j', CL, '    await settleFirstSignInFromRecord(rosterRow.exists ? rosterRow.data() : null);', '', 'KG14: linkGoogleAccount does not settle'],
+  ['K14k', AC, '    await settleFirstSignInFromRecord(staffRecord);', '', 'KG14: a teacher\'s first sign-in not settled'],
+  ['K14l', AC, '      await settleFirstSignInFromRecord(record);', '', 'KG14: a Google student\'s first sign-in not settled'],
+  ['K14m', DG, 'awaitingDistrict: awaitingDistrict === true && district === null && unknownDistrict !== true,', 'awaitingDistrict: false,', 'KG14: the guard never records awaiting'],
+  ['A1', AC, 'const classes = await loadClasses(db, await listingDistrictFor(request.auth));', 'const classes = await loadClasses(db);', '4a: listClasses unscoped'],
+  ['A2', FC, 'const snapshot = await (district ? classes.where("district", "==", district) : classes).get();', 'const snapshot = await classes.get();', '4a: loadClasses ignores the district'],
+  ['A3', RD, '  if (tenancy.districtTenancy().requestDistrictFromAccount !== true) return null;', '  return null;', '4a: listingDistrictFor always null'],
+  ['A4', RD, '    return tenancy.requestDistrict(auth);', '    try { return tenancy.requestDistrict(auth); } catch { return null; }', '4a: a request whose district cannot be told lists everything'],
+  ['R1', RE, '  if (!waiting.length && !differs.length && dualWrites) {', '  if (!waiting.length && !differs.length) {', 'KG16: line 4 ready without dual writes'],
+  ['R2', RE, "readingCopies ? READINESS.NOT_READY : READINESS.NOTED", 'READINESS.NOTED', 'KG16: never NOT READY while reading copies is due'],
+];
+const run = () => {
+  try { return { ok: true, out: execSync(`node --test ${TESTS}`, { cwd: W, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 900000, maxBuffer: 1 << 28 }) }; } catch (error) { return { ok: false, out: String(error.stdout || '') + String(error.stderr || '') }; }
+};
+const failsOf = (out) => [...new Set((out.match(/^not ok \d+ - .*$/gm) || []).map((line) => line.slice(0, 150)))];
+const only = process.argv.slice(3);
+for (const [id, file, find, replace, label] of [['X0', AC, '', '', 'control'], ...M].filter(([id]) => !only.length || only.includes(id))) {
+  const target = path.join(W, file);
+  const original = fs.readFileSync(target, 'utf8');
+  if (find && original.split(find).length !== 2) { console.log(`${id} SKIP: not there once`); continue; }
+  fs.writeFileSync(target, find ? original.replace(find, replace) : original);
+  try {
+    const { ok, out } = run();
+    const fails = failsOf(out);
+    const pass = (out.match(/^# pass (\d+)/m) || [])[1];
+    console.log(`${id} ${label}: ${ok && !fails.length ? `pass(${pass})` : `RED(${fails.length})`}${fails.length ? `\n     ${fails.slice(0, 3).join('\n     ')}` : ''}`);
+  } finally { fs.writeFileSync(target, original); }
+}

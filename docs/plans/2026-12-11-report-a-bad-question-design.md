@@ -1,7 +1,7 @@
 # A way for teachers to report a bad question
 
 **Date:** 2026-12-11
-**Status:** design only, for the owner to decide from. **Nothing here is built.** Nothing changes for the current district: every part sits behind a switch that is off.
+**Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): decisions 1, 5, 6, 7 and 9 as recommended; the rest are the lead's. **Nothing here is built.** Nothing changes for the current district: every part sits behind a switch that is off.
 **Asked for by:** the owner, 2026-12-11 ("yes start the report a bad question design too"), through the district platform lead.
 **Modelled on:** `2026-12-10-roles-and-staff-access-design.md` (the staff-and-agent entry design was not on any branch when this was written).
 **Reads with:** the roles design (who is a district admin, who is platform staff), the tenancy inventory (`tests/platform/tenancy/tenancyInventory.mjs`), the data map (`scripts/lib/districtDataMap.mjs`), the switches (`functions/shared/districtFeatures.mjs`).
@@ -229,14 +229,14 @@ About three weeks of work in all, slices 0 to 5. Slices 0 and 1 can be built bef
 
 | # | Decision | Recommendation | Whose |
 | --- | --- | --- | --- |
-| 1 | Is reporting product for every district, district-only, or paid? | Every district, no extra charge; switch per district, off by default | **The owner's alone** |
+| 1 | Is reporting product for every district, district-only, or paid? | Every district, no extra charge; switch per district, off by default | **Decided by the owner, 2026-12-11:** as recommended |
 | 2 | Where the button lives in version 1 | Response Inspector and gradebook results; the existing flag on a teacher's own question; not Live View | the lead |
 | 3 | Student work in a report: none, a pointer, or a copy | **A pointer**, kept only in the district | the lead (privacy) |
 | 4 | May the generator's numbers of a Path practice question cross to the platform with the summary? | Yes: they are the template's numbers, not about the student | the lead |
-| 5 | May a district's admin forward a teacher's words about a bank question to MathMaster, one report at a time? | Yes, after reading and editing them | the owner (what crosses from a district) |
-| 6 | Regrade for affected students: offered or automatic? | **Offered**, one student at a time through the grade override; a "credit all" button only later, still one person's press | the owner (grades) |
-| 7 | Can students report? | Not in version 1; "Ask my teacher" is their channel | **The owner's** |
+| 5 | May a district's admin forward a teacher's words about a bank question to MathMaster, one report at a time? | Yes, after reading and editing them | **Decided by the owner, 2026-12-11:** as recommended |
+| 6 | Regrade for affected students: offered or automatic? | **Offered**, one student at a time through the grade override; a "credit all" button only later, still one person's press | **Decided by the owner, 2026-12-11:** as recommended |
+| 7 | Can students report? | Not in version 1; "Ask my teacher" is their channel | **Decided by the owner, 2026-12-11:** as recommended |
 | 8 | Reports are a district's collection; the summary is the platform's | Yes | the lead |
-| 9 | Retention of a closed report | One school year after it closes, like "Ask my teacher" | the owner (a retention rule) |
+| 9 | Retention of a closed report | One school year after it closes, like "Ask my teacher" | **Decided by the owner, 2026-12-11:** as recommended |
 | 10 | The daily limit per teacher | 20 new reports a day | the lead |
 | 11 | The withdrawal's audit entry is written to a district's log (`adminAuditLog`) though it is a platform action | Leave as is for one district; record it on the platform's side when the roles split | the lead (noted, not changed here) |

@@ -1,0 +1,58 @@
+// Mutations for "a real run counts as its dry run" (task 1). Each one is applied to the
+// worktree, the targeted tests are run in private emulators, and the file is restored.
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const WT = '<scratch>/t1wt';
+const CONFIG = '<scratch>/t1/firebase.t1.json';
+const PATTERN = process.env.PATTERN || 'by collection|dry run writes nothing|the batch contract: a failure in the shared phase';
+const D = 'functions/lib/dryRunWrites.js';
+const B = 'functions/lib/studentDeletionBatch.js';
+const A = 'functions/accountsFunctions.js';
+
+const MUTATIONS = [
+  ['X0', 'control: no change', []],
+  ['R0', 'the change taken out: the real run counts nothing (red first)', [
+    [A, 'const { result, writes } = await dry.recordWhileWriting(run);\n    return { ...result, byCollection: dry.byCollection(writes) };', 'return run();'],
+    [B, 'totals.byCollection = dryRunWrites.byCollection(writes);\n  return { results, totals };', 'return { results, totals };'],
+  ]],
+  ['M1', 'a delete counted whether or not its document was there', [[D, 'entry.kind === "delete" ? entry.ref.get().then((snapshot) => snapshot.exists) : true', 'true']]],
+  ['M2', 'isDryRun true in a count too (a real run deletes no sign-in account)', [[D, 'storage.getStore()?.mode === "dry"', 'Boolean(storage.getStore())']]],
+  ['M3', 'a recursive delete not counted', [[D, '      under.forEach((path) => run.writes.push({ kind: "delete", path }));\n      return made;', '      return made;']]],
+  ['M4', "a transaction's writes not counted", [[D, '      countMade(run, attempt, there);\n      return value;', '      return value;']]],
+  ['M5', "a document's own write not counted", [[D, '        countMade(run, entries, there);\n        return made;\n      },\n    });\n    // A batch', '        return made;\n      },\n    });\n    // A batch']]],
+  ['M6', "the batch's dry totals summed per student, not each document once", [[B, 'totals.byCollection = dryRunWrites.byCollection(everyWrite);', 'totals.byCollection = { deleted: totals.wouldDelete, rewritten: totals.wouldRewrite };']]],
+  ['M7', "the caller's onStudentDone counted", [[B, 'const reportDone = onStudentDone && ((...args) => dryRunWrites.outsideTheRecord(() => onStudentDone(...args)));', 'const reportDone = onStudentDone;']]],
+  ['M8', "the library's own work under a wrapped method counted too", [[D, 'const uncounted = (original, self, args) => storage.exit(() => original.apply(self, args));', 'const uncounted = (original, self, args) => original.apply(self, args);']]],
+  ['M9', 'a write batch not counted at commit', [[D, '      const made = await uncounted(original, this, args);\n      countMade(run, entries, there);\n      return made;', '      const made = await uncounted(original, this, args);\n      return made;']]],
+  ['M10', 'a transaction counted from every attempt (no reset per attempt)', [[D, '        pending.set(transaction, []);\n', '']]],
+  ['M11', "the dry run's byCollection left out of the single deletion", [[A, '    byCollection: dry.byCollection(writes),\n    signInAccounts', '    signInAccounts']]],
+];
+
+const results = [];
+for (const [id, what, edits] of MUTATIONS) {
+  const saved = new Map();
+  for (const [file, from, to] of edits) {
+    const full = path.join(WT, file);
+    const text = saved.get(full) ?? fs.readFileSync(full, 'utf8');
+    if (!saved.has(full)) saved.set(full, text);
+    const current = fs.readFileSync(full, 'utf8');
+    if (!current.includes(from)) throw new Error(`${id}: not found in ${file}: ${from.slice(0, 60)}`);
+    fs.writeFileSync(full, current.replace(from, to));
+  }
+  let out = '';
+  try {
+    out = execSync(`timeout 1200 npx firebase emulators:exec --only firestore,auth --project demo-student-deletion --config ${CONFIG} "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 --test-name-pattern='${PATTERN}' tests/integration/studentDeletion/*.test.mjs"`, { cwd: WT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+  } catch (error) {
+    out = String(error.stdout || '') + String(error.stderr || '');
+  } finally {
+    for (const [full, text] of saved) fs.writeFileSync(full, text);
+  }
+  const pass = (out.match(/^# pass (\d+)/m) || [])[1];
+  const fail = (out.match(/^# fail (\d+)/m) || [])[1];
+  const failed = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
+  const line = `${id} ${what}: pass ${pass} fail ${fail}${failed.length ? `\n    red: ${failed.join('\n         ')}` : ''}`;
+  console.log(line);
+  results.push(line);
+}

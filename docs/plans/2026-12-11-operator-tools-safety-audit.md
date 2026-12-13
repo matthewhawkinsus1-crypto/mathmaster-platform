@@ -429,3 +429,21 @@ Also: the guard's own lists are pinned by no test. What held: the byte compare f
   - The three allowances are exactly these: a file under `tests/` may load the SDK; a file under `src/` may load `firebase` or `@firebase/*` only; a `READS_THE_FUNCTIONS_CODEBASE` file may load the entries.
   - An operator script a test spawns imports the guard itself and is guarded in full.
   - Nothing wider was found.
+
+## The student purge, re-attacked on `66516fbaf` (2026-12-13)
+
+**Verdict: not ready for a real purge.** P1's resume allowance deletes students who have left the plan's scope. P2 and P3 hold. P4 holds against every network failure, with two gaps. The lane's own suites are green: emulator 8 of 8, platform 20 of 20.
+
+**Evidence** is in `2026-12-11-operator-tools-safety-audit/recheck-66516fbaf/`:
+- `zzpurge10.test.mjs.txt` and `purge10.out.txt`: the purge probe;
+- `vouch10.mjs.txt` and `vouch10.out.txt`: the vouch probe.
+
+| | Finding | Measured | Fix |
+|---|---|---|---|
+| **P1′** (new) | **`--resume` deletes a student who moved out of the plan's scope.** On a resume every planned student no longer in scope is sent to the rule, and the rule deletes by id. | A run cut off after the first student, then the second student moved, then `--resume`. Moved to another district (district scope): exit 0, "DONE: 2 of 2", receipt done, notFound 0, the row deleted. Moved to another class (class scope): the same. | On a resume, send a planned student gone from scope only when their roster row no longer exists (P1's case: the rule deletes the row last). Refuse one whose row still exists outside the scope. A test for each probe; the lane's test 7 still passes. |
+| P1, kill points | **Hold.** | The deletion was failed at each of its 15 stages in turn, then `--resume` run in a fresh process: every resume exited 0, receipt done, no row left. "Between the journal and the next student" is the lane's test 5; "after the roster row, before the journal" is its test 7. | None |
+| **P4a** | **A redirect followed to a 404 reads as "no functions":** the request sets no redirect mode. | Stand-in fetch: refused for 403, 500, 503, 200, a 301 not followed, DNS failure, connection refused, a timeout, no response, and "404" as a string. Read as none: a 404 with an HTML body, and a redirect followed to a 404. | `redirect: "manual"`; accept only a 404 from the functions URL itself. |
+| **P4b** | **A 404 means "no `platformBuildInfo` in us-central1", not "no functions".** The live project passes whenever its build-info function is not served there (deployed without it, another region, renamed, deleted), and another project's build then vouches for a live purge. | By reading `targetHasNoFunctions` and `functionsBuildInfoRequest`. | Pin the live project ids (the production alias, or a list in the repository) and refuse `--checkout-vouched-by` for any of them, before any network. |
+| Nit | A 403 or a 5xx is reported as "has deployed functions of its own". Refusing is right; the words are not. | | "answered N, so it may have functions of its own" |
+| P2 | **Holds:** `test_connection` is skipped and counted under `leftOut.testConnection`. | The lane's test 1 | None |
+| P3 | **Holds as tested:** case 8 compares the database change by collection with the dry run's totals. | It holds because the second student shares no document with the first: the dry run's totals add up per student, so a shared document rewritten for two students counts twice there and once in the database. | For KG21: compare with the batch's `byCollection` (each document once, beside `totals`). |
