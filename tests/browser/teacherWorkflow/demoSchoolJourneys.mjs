@@ -16,7 +16,9 @@
 //      that student's steps
 //   2  the teacher's view of the featured student's steps (their slip, then
 //      the solution: Correct 100%), and a classmate's partial credit
-//   3  the TEKS on each question of the practice in the question editor, then
+//   3  the TEKS on each question of the practice in the question editor; the
+//      class's balance-lesson work by TEKS in TEKS & Mastery (Student Matrix,
+//      Item Analysis); then
 //      Library → Assign → Review → Create & Assign; a student in the STAAR
 //      review's STAAR-mode Practice
 //   4  the Algebra II student's 3×3 system with one elimination step done
@@ -214,6 +216,27 @@ await step(session, 'Shot 3: the practice\'s TEKS in the question editor', async
   const text = await bodyText(page);
   expect('Shot 3', (text.match(/TEKS A\.5A/g) || []).length >= 4, 'the four questions do not each show TEKS A.5A');
   expect('Shot 3', !text.includes('Metadata incomplete'), 'a question says its metadata is incomplete');
+});
+await session.page.close();
+// The class's graded work by TEKS (decision 69): TEKS & Mastery reads today's
+// lessons, so the balance lesson's work fills the Student Matrix and Item Analysis.
+session = await open();
+await step(session, 'Shot 3: the class\'s work by TEKS in TEKS & Mastery', async () => {
+  const { page } = session;
+  await classicRail(page, 'TEKS & Mastery');
+  const classes = page.getByLabel('Class', { exact: true });
+  const period1 = await classes.locator('option', { hasText: 'Algebra I — Period 1' }).first().getAttribute('value');
+  await classes.selectOption(period1);
+  await settle(page, 2000);
+  const records = Number((await bodyText(page)).match(/(\d+) Algebra I question records/)?.[1] || 0);
+  expect('Shot 3', records > 0, 'TEKS & Mastery reads 0 Algebra I question records for the class');
+  const matrix = (await page.getByRole('region', { name: 'Student mastery matrix' }).innerText()).replace(/\s+/g, ' ');
+  expect('Shot 3', matrix.includes('A.5A'), 'the Student Matrix has no A.5A column');
+  expect('Shot 3', new RegExp(`${SHOT.featured.roster.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} .{0,80}\\d+%`).test(matrix), `the Student Matrix shows no percentage for ${SHOT.featured.roster}`);
+  await page.getByRole('button', { name: 'Item Analysis', exact: true }).click();
+  await settle(page, 1500);
+  const items = (await bodyText(page)).match(/Two-Step Equations on the Balance Q1 · stepAlgebra A\.5A DOK 2 \S+ · B3 \S+ (\d+)/);
+  expect('Shot 3', Number(items?.[1] || 0) > 0, 'Item Analysis shows no responses to the balance lesson\'s Q1');
 });
 await session.page.close();
 session = await open();
