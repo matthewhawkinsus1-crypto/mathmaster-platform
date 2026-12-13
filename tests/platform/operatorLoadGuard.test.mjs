@@ -343,8 +343,43 @@ test('the fourth pass on 393ab921, N3: a child process cannot shed the guard, ho
   }
 });
 
-test('the guard\'s five lists are pinned by number, so one grows only with this test (the fourth pass on 393ab921)', async () => {
+/**
+ * The guard's five lists, written out: a name changed, added or taken away is red here (the audit's fifth pass on
+ * 4ed57431c, G4 and G5: a count alone let one name be swapped for another).
+ */
+const PINNED_LISTS = Object.freeze({
+  OPENS_THE_SDK_ITSELF: [
+    'scripts/apply-upward-regrade.mjs', 'scripts/audit-systems-shapes.mjs', 'scripts/backfill-classroom-link-teachers.mjs',
+    'scripts/backfill-mastery-scoring.mjs', 'scripts/backfill-test-cycle-evidence.mjs', 'scripts/grant-late-passes.mjs',
+    'scripts/migrate-integrity-override-notes.mjs', 'scripts/pay-late-pass-bonus.mjs', 'scripts/probe-live-challenge-standings-fanout.mjs',
+    'scripts/recovery-v2-upgrade.mjs', 'scripts/remove-path-choice-misses-from-mastery.mjs', 'scripts/report-assignment-calculator-settings.mjs',
+    'scripts/report-assignment-key-exposure.mjs', 'scripts/report-classroom-regrade-candidates.mjs', 'scripts/report-grader-gaps-2-regrade.mjs',
+    'scripts/report-legacy-step-queue.mjs', 'scripts/report-live-path-bank-drift.mjs', 'scripts/report-ordered-pair-text-keys.mjs',
+    'scripts/report-path-choice-id-regrade.mjs', 'scripts/report-practice-pass-teams-changes.mjs', 'scripts/report-sat-factor-regrade.mjs',
+    'scripts/report-step-key-credit-changes.mjs', 'scripts/report-unfinished-and-long-answers.mjs', 'scripts/scrub-live-challenge-public-ranks.mjs',
+    'scripts/student-identity-repair.mjs',
+  ],
+  EMULATOR_ONLY: [
+    'scripts/certify-student-assignment-overrides-cost.mjs', 'scripts/certify-student-controls-client-cost.mjs',
+    'scripts/generate-callable-isolation.mjs', 'scripts/generate-district-isolation-matrix.mjs', 'scripts/measure-same-district-rows.mjs',
+    'scripts/profile-live-challenge-standings.mjs', 'scripts/rehearse-student-assignment-overrides-migration.mjs',
+    'scripts/rules-change-worklist.mjs',
+  ],
+  READS_THE_FUNCTIONS_CODEBASE: [
+    'scripts/codemods/split-functions-index.mjs', 'scripts/functions-manifest.mjs', 'scripts/lib/functionsInventory.mjs',
+    'scripts/release-firebase.mjs', 'scripts/switch-ledger.mjs', 'scripts/verify-callable-access.mjs', 'scripts/verify-functions-discovery.mjs',
+  ],
+  DEPLOYED_ENTRIES: [
+    'functions/platformEntry.js', 'functions/entry.js', 'functions/index.js', 'functions-path-admin/index.js',
+  ],
+  RUNS_TEST_FILES: [
+    'scripts/audit-text-pinned-tests.mjs', 'scripts/check-text-pinned-tests.mjs',
+  ],
+});
+
+test('the guard\'s five lists are pinned by content and by number, so one changes only with this test (the fourth and fifth passes)', async () => {
   const guard = await import('../../scripts/lib/operatorLoadGuard.mjs');
+  for (const [name, expected] of Object.entries(PINNED_LISTS)) assert.deepEqual([...guard[name]], expected, `${name} is exactly the reviewed list`);
   const lists = [guard.OPENS_THE_SDK_ITSELF, guard.EMULATOR_ONLY, guard.READS_THE_FUNCTIONS_CODEBASE, guard.DEPLOYED_ENTRIES, guard.RUNS_TEST_FILES ?? []];
   // EMULATOR_ONLY is 8, not the 6 it was at 393ab921: N1 found two more tools reaching the client SDK, both refusing
   // without an emulator host (tests/platform/operatorToolsOneOpener.test.mjs runs each one bare).
