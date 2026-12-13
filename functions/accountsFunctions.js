@@ -9,7 +9,8 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -344,17 +345,25 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);
-    const teacherDirectory = isRootAdmin
-      ? null
-      : await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
-    const assignmentRepairer = teacherDirectory?.data()?.assignmentRepairer === true;
+    // The root administrator's staff record is read too (the break rehearsal's KG13): it is the record that
+    // says their district once the claim is required. An administrator is never given assignmentRepairer.
+    const teacherDirectory = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+    const assignmentRepairer = !isRootAdmin && teacherDirectory.data()?.assignmentRepairer === true;
     const nextClaims = isRootAdmin
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
     // The teacher's own staff record says whose they are. With the district
     // claim switched off (as shipped) `wanted` is nextClaims and names none.
-    const staffRecord = teacherDirectory?.data() ?? null;
+    const staffRecord = teacherDirectory.data() ?? null;
+    // A first sign-in (no district, no role yet: KG14) is in the district of this staff record, settled before
+    // the stamp is used; a record naming another district than the sign-in's is refused. Off: nothing.
+    await settleFirstSignInFromRecord(staffRecord);
     const wanted = await signInClaimsFor(nextClaims, staffRecord);
+    // A sign-in never moves an account between districts: a record naming another district than the one
+    // the sign-in already carries is refused before anything is written. Off as shipped: `wanted` names none.
+    if (wanted.district !== undefined && token.district !== undefined && token.district !== null && token.district !== wanted.district) {
+      throw new HttpsError("permission-denied", "That record belongs to another district.");
+    }
     if (
       token.role !== "teacher"
       || Boolean(token.admin) !== isRootAdmin
@@ -386,6 +395,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       // and creates nothing: the account goes back through linking, where
       // linkGoogleAccount accepts only an ID that is on the roster.
       if (!record.exists) return { role: null, needsLink: true, email };
+      // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
+      await settleFirstSignInFromRecord(record);
       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
       if (
         token.role !== "student"
@@ -1082,7 +1093,9 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
 exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const classes = await loadClasses(db);
+  // Finding 4a: with one district per request (requestDistrictFromAccount), only the request's district's
+  // classes; off, as shipped, every class, read as before.
+  const classes = await loadClasses(db, await listingDistrictFor(request.auth));
   return {
     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
       || String(a.name || "").localeCompare(String(b.name || ""))),
@@ -1517,7 +1530,9 @@ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadSco
   const stamp = await districtStampFor(request.auth);
   // Read and write in one transaction: two racing calls (one turning lists
   // off, one turning the by-id switch on) cannot end in "by-id on, lists off",
-  // because each re-checks the state it is about to leave behind.
+  // because each re-checks the state it is about to leave behind. The audit
+  // entries are written in the same transaction, so the flag never changes
+  // without its entry (the audit): if the entry cannot be written, nothing is.
   const outcome = await db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const stored = {
@@ -1543,28 +1558,23 @@ exports.setAssignmentReadScope = onCall(withCallerDistrict("setAssignmentReadSco
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: actor.uid,
     }, { stored: snapshot }), { merge: true });
+    const entries = [
+      ...(wantsList ? [[next.studentListScoped ? "assignment_read_scope_enforced" : "assignment_read_scope_relaxed", { studentListScoped: next.studentListScoped }]] : []),
+      ...(wantsGet ? [[next.studentGetScoped ? "assignment_get_scope_enforced" : "assignment_get_scope_relaxed", { studentGetScoped: next.studentGetScoped }]] : []),
+    ];
+    for (const [action, details] of entries) {
+      const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
+      transaction.set(auditRef, stamp(auditRef, {
+        actorUid: actor.uid,
+        actorEmail: actor.email,
+        action,
+        target: privacy.ASSIGNMENT_READ_SCOPE_FLAG,
+        details,
+        createdAt: FieldValue.serverTimestamp(),
+      }));
+    }
     return { ...next, changed: true };
   });
-  if (!outcome.changed) return outcome;
-  const next = outcome;
-  if (wantsList) {
-    await writeAdminAudit(
-      db,
-      actor,
-      next.studentListScoped ? "assignment_read_scope_enforced" : "assignment_read_scope_relaxed",
-      privacy.ASSIGNMENT_READ_SCOPE_FLAG,
-      { studentListScoped: next.studentListScoped },
-    );
-  }
-  if (wantsGet) {
-    await writeAdminAudit(
-      db,
-      actor,
-      next.studentGetScoped ? "assignment_get_scope_enforced" : "assignment_get_scope_relaxed",
-      privacy.ASSIGNMENT_READ_SCOPE_FLAG,
-      { studentGetScoped: next.studentGetScoped },
-    );
-  }
   return outcome;
 }));
 
@@ -2735,6 +2745,27 @@ async function findStudentForDeletion(db, studentId) {
 
 }
 
+/**
+ * Remove the student's id from every pilot's rolling record (functions/lib/pilotSnapshotStore.js forgetStudent):
+ * in EVERY district that has pilots (audit Z4). Not the request's district: with requestDistrictFromAccount off
+ * (as shipped) that is always the default district, and the root administrator's label can be another one. Not
+ * the roster row's alone: a row may be unstamped, or name a district other than the one whose pilot counted the
+ * student. One list call for the districts, then one for each district's pilots. Only an id a district's
+ * record can hold is asked for. A failure stops the deletion; running it again finishes (audit D6).
+ */
+async function forgetStudentInPilots(db, studentId) {
+  const store = require("./lib/pilotSnapshotStore");
+  // Every district that has records (a district with only pilots listed too), then each one's pilots (forgetStudent).
+  const districts = (await db.collection("districts").listDocuments())
+    .map((ref) => ref.id)
+    .filter((district) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district))
+    .sort();
+  for (const district of districts) {
+    // eslint-disable-next-line no-await-in-loop
+    await store.forgetStudent({ db, district, studentId, execute: true });
+  }
+}
+
 /** One student's steps before the shared records: everything they name, up to their assignments. */
 async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
   const { rosterRef, rosterSnapshot, directorySnapshot } = found;
@@ -2754,6 +2785,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
     await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
   }
+  // The pilot report's rolling records, AFTER the mark (pilot report design, section 16): a week counted once the
+  // mark is written leaves the student out; a week already reading them writes their id back before the mark's write
+  // can land, and this removes it. Run before the mark, such a week would put it back for good. With or without the
+  // district's pilotReport switch: a pilot stored while it was on still holds the id.
+  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId);
 
   // Class Points must be erased while the student's ordinary identity records
   // still exist. If this cleanup fails midway, the roster/directory/alias
@@ -3055,14 +3092,20 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
     if (notFound.length) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
     return results[0];
   };
-  if (!dryRun) return run();
   const dry = dryRunWrites();
+  // A real run gives, beside its own labels (deletedRecords), what its dry run gives:
+  // byCollection, each document once (the lead's request of 2026-12-13).
+  if (!dryRun) {
+    const { result, writes } = await dry.recordWhileWriting(run);
+    return { ...result, byCollection: dry.byCollection(writes) };
+  }
   const { result, writes } = await dry.recordInsteadOfWriting(run);
   return {
     success: true,
     dryRun: true,
     studentId,
     ...dry.countWrites(writes),
+    byCollection: dry.byCollection(writes),
     signInAccounts: result.deletedAuthUsers,
     keptRecords: result.keptRecords,
   };

@@ -368,3 +368,58 @@ Evidence is in `2026-12-12-pilot-report-adversarial-read/recheck-5699de45c/`: `p
   - G13: counting a week 7 days early, so a week still in progress is stored once and for good. The lane's pilot is all in the past. **Test:** a pilot whose last week has not ended.
   - D1: the row's district dropped. **Test:** Z4, stamped.
   - D6: a failing forget swallowed, so the deletion "succeeds" with the id kept. **Test:** Z2.
+
+## Eighth pass, the follow-up on `8ab044117` (2026-12-13)
+
+**Verdict: takeable onto the spine.** Every fix and test the lead listed holds: each is red under the mutation that breaks it, against the lane's own suites only (my probes left out). Left: one narrow test gap (G9, the teacher's path) and one timing difference in the lead's decision. Neither blocks.
+
+**Evidence** is in `2026-12-12-pilot-report-adversarial-read/recheck-8ab044117/`:
+- `mutate8.mjs.txt` and `mutate8.out.txt`: the mutations;
+- `mutate8.g9o.out.txt`: the seventh pass's G9, run again;
+- `zzprobe8.test.mjs.txt` and `probe8.out.txt`: the timing probe.
+
+**Mutations.** At control the pilot suite passes 32 and the deletion suite 36.
+
+| | Broken how | Caught by |
+|---|---|---|
+| F1 `d708425d2` | back to the default district only | Z4's test, red |
+| F1 | `districts` read with `get()`, not listed, so a district with pilots and no record document is missed | Z4's test, red |
+| D6 `5eeca4749` | a failing forget swallowed | D6's test, red |
+| G5 `7e52f4ed6` | teacher of record compared without trim and lower case | red |
+| G8 `893a4f2bd` | any administrator claim taken as the root's | red |
+| G9 `e87a23530` | the district taken from the request, for everyone (the seventh pass's G9) | red |
+| G9 | the district taken from the request **on the teacher's path only** (`ownClassIdsOf`) | **survives**: the test calls `getPilotReport` as the root administrator only. One more assertion, with a teacher naming `district-other`, closes it. |
+| G10 `fcdfe92ff` | `dryRun` ignored | red |
+| G11 `3052c723d` | no stop after a refused week | red |
+| G13 `82517dae5` | a week counted 7 days early | red |
+| Nit `204002be6` | the shape check removed; the 200 cap removed; blank strings let through | red, each |
+| Decision `089220bd6` | the stranger check removed; the stranger refused with other words | red, each |
+
+**The lead's decision, shape and timing** (`probe8.out.txt`, 15 rounds, medians):
+
+| Case | Code, keys, details, HTTP | Reads | Time |
+|---|---|---|---|
+| A missing pilot | the same throughout: not-found; `code, details, httpErrorCode`; null; 404 | 2 | 11 ms |
+| A teacher of no class of an existing pilot, with 1, 50 and 200 classes | the same | 3, 52, 202 | 16, 17, 35 ms |
+| An unverified email, either pilot | the same | 0 | under 1 ms |
+
+**What this means:**
+- **The words and the shape tell nothing.**
+- **The time does,** in the emulators at least: a teacher can tell whether a pilot id exists in their own district. They learn nothing of its weeks or its students.
+- **An unverified email** makes no reads either way.
+
+**Recommendation: accept.** To close it:
+- find the caller's classes by one query, `classes where teacherOfRecord == email`;
+- intersect them with the pilot's `classIds`. A missing pilot and an existing one then cost the same.
+
+That needs `teacherOfRecord` stored trimmed and in lower case, which G5 shows it is not always, so not now.
+
+**The cost of F1 in the purge:**
+- **Per deleted student:** one list of `districts`, one list of each district's pilots (D), and one transaction read of each pilot's `members/current` (P). A batch of N costs N × (1 + D + P).
+- **For January:** a handful of operations per student, negligible for a few thousand students.
+- **Once per batch is possible:**
+  - `forgetStudent` takes a list of ids;
+  - the call moves to the batch's shared phase, which runs after every student's mark, so "after the mark" still holds;
+  - each members record is then rewritten once.
+
+  That is 1 + D + P per batch, with one code path, since the single-student callable runs the same runner. Worth doing only if the batch is slow for other reasons.

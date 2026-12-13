@@ -1,0 +1,49 @@
+// Audit probe (piece 2, the KG3 status scrub at 5c00c1ecc), not for the repository's suite.
+// Q1: does the collection group touch a status copy of ANOTHER district that names another student with the same
+//     district number? Q2: does it reach a subcollection named "status" that is not a district's? Q3: reads.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-kg3';
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const firestoreLib = functionsRequire('firebase-admin/firestore');
+const db = firestoreLib.getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const { scrubStudentsFromSharedRecords } = functionsRequire('./lib/studentSharedRecordScrub.js');
+
+let queryReads = 0;
+const originalQueryGet = firestoreLib.Query.prototype.get;
+firestoreLib.Query.prototype.get = async function counted(...args) {
+  const snapshot = await originalQueryGet.apply(this, args);
+  queryReads += Math.max(1, snapshot.size);
+  return snapshot;
+};
+
+test('the status scrub, across districts', async () => {
+  await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  // District A (stamped) and B (no record document: a path only). Both test-list district number 1001; in B it is B's student.
+  await db.doc('districts/district-a').set({ name: 'A' });
+  await db.doc('districts/district-a/status/familyMessaging').set({ mode: 'test', testDistrictIds: ['1001', '2002'] });
+  await db.doc('districts/district-b/status/familyMessaging').set({ mode: 'test', testDistrictIds: ['1001', '3003'] });
+  // Another subcollection called status, not a district's, holding the same field and number.
+  await db.doc('pilots/p1/status/current').set({ testDistrictIds: ['1001'] });
+  for (let k = 0; k < 20; k += 1) await db.doc(`districts/district-c${k}/status/familyMessaging`).set({ mode: 'off', testDistrictIds: [] });
+  const deleted = {};
+  queryReads = 0;
+  await scrubStudentsFromSharedRecords({
+    db, FieldPath: firestoreLib.FieldPath, FieldValue: firestoreLib.FieldValue, projectionDigest: () => 'x',
+    students: [{ studentId: 'a-student-1', districtNumber: '1001', roster: { district: 'district-a', firstName: 'Zed', lastName: 'Aye' }, rooms: { roomIds: [], playerKeys: [] }, receipt: 'r1', deleted }],
+  });
+  const a = (await db.doc('districts/district-a/status/familyMessaging').get()).data().testDistrictIds;
+  const b = (await db.doc('districts/district-b/status/familyMessaging').get()).data().testDistrictIds;
+  const other = (await db.doc('pilots/p1/status/current').get()).data().testDistrictIds;
+  console.log(`PROBE KG3 A's list: ${JSON.stringify(a)} (the student's own district)`);
+  console.log(`PROBE KG3 B's list: ${JSON.stringify(b)} (B's own student 1001, not the deleted one)`);
+  console.log(`PROBE KG3 a non-district status doc: ${JSON.stringify(other)}`);
+  console.log(`PROBE KG3 counts: ${JSON.stringify(deleted)}; query reads in the whole scrub: ${queryReads}`);
+  assert.ok(true);
+});

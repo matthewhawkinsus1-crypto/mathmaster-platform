@@ -108,7 +108,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['other records'].status, lines['other records'].why], ['ready', 'no other district has a record']);
   assert.deepEqual([lines['backfill classes'].status, lines['backfill classes'].why], ['not ready', '1 record without a district (counted now)']);
   assert.equal(lines['settings copy'].status, 'not ready');
-  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}`);
+  // This checkout has dualWriteDistrictSettings off, as shipped: the line says the order too (KG16).
+  assert.equal(lines['settings copy'].why, `not copied: ${Object.keys(DISTRICT_SETTINGS_PLACES).join(', ')}; and dualWriteDistrictSettings is off: copy only once the server writes both copies`);
   assert.equal(lines['accounts: staff'].status, 'noted', 'lacking the label is noted without --expect issueDistrictClaim=true');
   assert.match(lines['accounts: staff'].why, /^some lack the label, not judged without --expect issueDistrictClaim=true: 0 carry the district's label; 1 belong to it by their record and do not;/);
   assert.deepEqual([lines['accounts: students'].status], ['ready']);

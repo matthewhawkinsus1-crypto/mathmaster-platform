@@ -143,6 +143,37 @@ The rules matrix test shows the same, by writing to every one of the 17 collecti
 
   This describes what the screens already do. It adds no wording a teacher sees.
 
+## Copies of a stored record: Duplicate (the lead, 2026-12-13)
+
+**The bug (the rules lane's finding).** Duplicate (`workspaceAssignmentActions.js`, `handleDuplicateAssignment`) built the copy from `...rest` of the stored source after `stripAssignmentInstanceState`, which keeps `district`. Once sources are stamped (break step F), every copy would carry the source's district. Under the coming rules a district that is not the caller's claim is refused, and today's sign-ins carry none, so Duplicate would have failed for every teacher.
+
+**The fix** drops `district` at the Duplicate site (`district: _district` in its destructure). A copy is a new record:
+- switch on: the copy carries the caller's own district (the last field, `db.callerDistrictField()`);
+- switch on with no claim, or switch off: it carries none, and the stamp and the backfill label it.
+
+Box (d): today no source is stamped, so every copy is written as before.
+
+**Why not in `stripAssignmentInstanceState`, as first proposed.** That function is shared with the server's content release (`functions/lib/assignmentContentVersion.js:38`, written through `districtStamp` at `functions/authoringFunctions.js`). With stamping on, the stamp refuses a record whose `district` names another district (`functions/shared/districtTenancy.mjs:385-388`). A release of district A's assignment by a district B caller is refused today by that check. Dropping `district` in the shared strip would silently remove that refusal. The browser's site is the one that needed the change.
+
+**Held by `tests/platform/duplicateAssignmentDistrict.test.mjs`.** It runs the real handler, loaded through Vite with Firebase replaced by a recorder (`helpers/recordingFirebase.mjs`) and the real authoring kit, on a real lesson stored with a district:
+- off: no district;
+- on: the caller's own, never the source's;
+- on with no claim: none.
+
+It was red before the fix (off, and on with no claim). Removing the caller's field turns the "on" test red.
+
+**Every other place the browser copies stored data into a create or whole save** (a scan of every `addDoc`, `setDoc` and `.set(` in `src/` whose record spreads another object):
+
+| Site | What it spreads | Verdict |
+| --- | --- | --- |
+| `App.jsx` walkthrough sync and end | `liveTeachingSession` (local; on resume, read from the same `walkthroughSessions/{sessionId}`) | Same record re-saved: keeps its district, as `districtUnchanged` requires |
+| `teacherPreviewNavigation.js:128` | `saved`, read from `walkthroughSessions/{sessionId}` and retired at that id | Same record: keep |
+| `workspaceDraftStore.js`, `recoveryAnswerDraftStore.js` | the merge of the stored draft and the patch, at the same id | Same record: keep |
+| `workspaceAssignmentActions.js:601` (`modelingLabDefinitions`) | `definition`, rebuilt field by field by `normalizeLabDefinition` | Cannot carry `district` |
+| `App.jsx` presence, `studentOutbox.js`, `useStudentSpotlight.js` | payloads the browser builds | Built here: no stored data |
+| `attemptSignalWriter.js`, `supportEvidenceStore.js`, `caseReviewStore.js` | records under a roster row (`grades/{id}/…`) | Not among the 17; never carry a district (`noDistrictKey`) |
+| **`workspaceAssignmentActions.js:1240` (Duplicate)** | **`rest` of the stored source** | **The one copy into a new record: fixed above** |
+
 ## The token listener and the listener guard (the lead, 2026-12-13)
 
 - **The listener** is `watchToken` (Firebase's `onIdTokenChanged`), opened once by `src/firebase.js` beside `db` and `auth`, only while the switch is on. It lives as long as the page, as they do, so nothing closes it.
