@@ -3082,14 +3082,20 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
     if (notFound.length) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
     return results[0];
   };
-  if (!dryRun) return run();
   const dry = dryRunWrites();
+  // A real run gives, beside its own labels (deletedRecords), what its dry run gives:
+  // byCollection, each document once (the lead's request of 2026-12-13).
+  if (!dryRun) {
+    const { result, writes } = await dry.recordWhileWriting(run);
+    return { ...result, byCollection: dry.byCollection(writes) };
+  }
   const { result, writes } = await dry.recordInsteadOfWriting(run);
   return {
     success: true,
     dryRun: true,
     studentId,
     ...dry.countWrites(writes),
+    byCollection: dry.byCollection(writes),
     signInAccounts: result.deletedAuthUsers,
     keptRecords: result.keptRecords,
   };

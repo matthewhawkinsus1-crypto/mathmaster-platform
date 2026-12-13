@@ -1,0 +1,11 @@
+X0 control: pass 9 fail 0
+S4 each district's copies scrubbed for every student: pass 8 fail 1
+    red: the batch contract: students of two districts, each scrubbed out of their own district's status copies only
+S5 the shared copies scrubbed for every student: pass 8 fail 1
+    red: the batch contract: students of two districts, each scrubbed out of their own district's status copies only
+S8 counted per copy read, not per scrub: pass 7 fail 2
+    red: the status copies are scrubbed in the student's own district only (a row with no district: the default one)
+         the status copies are scrubbed in the student's own district only (a row stamped for another district)
+B1 byCollection put back inside the batch's totals: pass 7 fail 2
+    red: the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)

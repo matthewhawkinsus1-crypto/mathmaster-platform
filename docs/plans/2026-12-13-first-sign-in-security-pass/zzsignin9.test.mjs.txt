@@ -1,0 +1,185 @@
+// SIGNING IN ONCE THE DISTRICT CLAIM IS REQUIRED (the break rehearsal's KG13
+// and KG14; docs/plans/2026-12-13-break-rehearsal-findings.md on the
+// rehearsal lane).
+//
+// With claimRequired on, a sign-in whose district cannot be decided from a
+// SERVER record is refused. What is held here:
+//
+//   KG13: the root administrator signs in. resolveSignedInRole reads their
+//   staff record like any teacher's, so the claims it would write carry the
+//   district that record names. With no staff record, or one that names
+//   another district than the claim they carry, they stay refused.
+//
+//   KG14: a first sign-in (a teacher the administrator added, a student
+//   signing in with Google: no role and no district on the token yet) is
+//   served. For exactly two callables, resolveSignedInRole and
+//   linkGoogleAccount, the request wrapper leaves such a sign-in "awaiting its
+//   district": it can stamp nothing until the handler settles it from a
+//   SERVER record (the staff record; the roster row the link names). An
+//   account with neither stays refused; a record of another district than the
+//   claim a caller carries stays refused; a third callable never awaits.
+//
+// Every switch is off as shipped; the first test holds that nothing here
+// changes then.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
+const require = createRequire(import.meta.url);
+const {
+  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, currentDistrictRequest, settleFirstSignInFromRecord,
+  standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict,
+} = require('../../functions/lib/districtRequest.js');
+const { districtStampFor } = require('../../functions/lib/districtStamp.js');
+
+const HERE = CURRENT_DISTRICT_ID;
+const OTHER = 'rehearsal-district-b';
+// Every switch the break plan has on by 19 January.
+const CLAIM_REQUIRED = { issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, stampNewWrites: true };
+
+// The request wrapper reads a caller's own record (a sign-in with no district) from `db`, as the server does.
+const withSwitches = async (switches, db, run) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { ...DISTRICT_PROFILE_DATA[HERE], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
+  const restoreReader = standInAccountRecordReaderForTest(async (place) => {
+    const [collection, id] = place.split('/');
+    const found = db().docsOf(collection)?.get(id);
+    return found ? structuredClone(found) : null;
+  });
+  try { return await run(); } finally { restoreReader(); restoreProfiles(); restore(); }
+};
+
+const ROOT_TOKEN = { email: ROOT_ADMIN_EMAIL, email_verified: true, role: 'teacher', admin: true, rootAdmin: true };
+const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
+const refusal = async (promise) => {
+  try { await promise; return null; } catch (error) { return `${error.code}: ${error.message}`; }
+};
+const NOT_ASSIGNED = 'permission-denied: This account is not assigned to a district.';
+const ANOTHER = 'permission-denied: That record belongs to another district.';
+
+const schoolWithAdmin = (adminRecord) => new FakeFirestore({
+  teacherDirectory: adminRecord ? { [ROOT_ADMIN_EMAIL]: { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', ...adminRecord } } : {},
+});
+
+// --- KG14: first sign-ins -------------------------------------------------------------------------------
+
+const NEW_TEACHER = 'new.teacher@school.example';
+const NEW_STUDENT = '555002';
+const NEW_STUDENT_EMAIL = 'new.student@students.example';
+const JOIN = 'ALG1P2';
+
+/** A school where the administrator added a teacher and a student in January, each carrying `district` (null: none). */
+const january = ({ teacherDistrict = HERE, studentDistrict = HERE, classDistrict = studentDistrict } = {}) => {
+  const mark = (value) => (value === null ? {} : { [DISTRICT_FIELD]: value });
+  return new FakeFirestore({
+    teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, ...mark(teacherDistrict) } },
+    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', ...mark(classDistrict) } },
+    classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...mark(classDistrict) } },
+    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', ...mark(studentDistrict) } },
+  });
+};
+const firstTeacherToken = { email: NEW_TEACHER, email_verified: true };
+const firstStudentToken = { email: NEW_STUDENT_EMAIL, email_verified: true };
+const link = (db, auth, token, studentId = NEW_STUDENT) => runServerCallable('linkGoogleAccount', {
+  db, auth, request: { auth: { uid: 'google-uid-bo', token }, data: { studentId, classCode: JOIN } },
+});
+const districtsWritten = (db) => db.writes.map((entry) => `${entry.collection}/${entry.id}`).sort()
+  .map((place) => [place, db.docsOf(place.split('/')[0]).get(place.split('/')[1])?.[DISTRICT_FIELD] ?? null]);
+
+
+// ===== AUDIT PROBE (ninth pass), not for the repository's suite =====
+const OFF = {};
+const linkWith = (db, auth, uid, token, studentId, classCode) => runServerCallable('linkGoogleAccount', {
+  db, auth, request: { auth: { uid, token }, data: { studentId, classCode } },
+});
+const twoDistricts = () => new FakeFirestore({
+  teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, [DISTRICT_FIELD]: HERE } },
+  classes: {
+    'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', [DISTRICT_FIELD]: HERE },
+    'class-b': { name: 'Geometry', period: 'Period 1', teacherOfRecord: 'b.teacher@b.example', status: 'active', [DISTRICT_FIELD]: OTHER },
+  },
+  classJoinCodes: {
+    [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, [DISTRICT_FIELD]: HERE },
+    BJOIN1: { classId: 'class-b', classPeriod: 'Period 1', active: true, [DISTRICT_FIELD]: OTHER },
+  },
+  grades: {
+    [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', [DISTRICT_FIELD]: HERE },
+    '777001': { firstName: 'Bea', lastName: 'Other', classId: 'class-b', classPeriod: 'Period 1', status: 'active', [DISTRICT_FIELD]: OTHER },
+  },
+});
+const throttleOf = (db, uid) => db.docsOf('authThrottle')?.get(`googleLink_${uid}`) ?? null;
+
+for (const [label, switches] of [['switches off', OFF], ['claim required', CLAIM_REQUIRED]]) {
+  test(`PROBE S1 (${label}): a new Google account guessing class codes: refusal and throttle`, async () => {
+    const db = twoDistricts();
+    const run = async () => {
+      const auth = fakeAdminAuth();
+      const seen = [];
+      for (let k = 0; k < 12; k += 1) seen.push(await refusal(linkWith(db, auth, 'uid-guesser', { email: 'guesser@gmail.example', email_verified: true }, NEW_STUDENT, `ZZZ${String(k).padStart(3, '0')}`)));
+      console.log(`PROBE S1 ${label}: refusals=${JSON.stringify([...new Set(seen)])} first=${seen[0]} last=${seen.at(-1)} throttle=${JSON.stringify(throttleOf(db, 'uid-guesser'))}`);
+    };
+    if (switches === OFF) await run(); else await withSwitches(switches, () => db, run);
+  });
+
+  test(`PROBE S2 (${label}): a caller already in district A probing student ids of district B`, async () => {
+    const db = twoDistricts();
+    const run = async () => {
+      const auth = fakeAdminAuth();
+      const token = { email: 'a.student@gmail.example', email_verified: true, role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: HERE };
+      const seen = [];
+      for (const id of ['777001', '999999', '777001', '777001', '777001', '777001', '777001', '777001', '777001', '777001', '777001']) seen.push(`${id} -> ${await refusal(linkWith(db, auth, 'uid-prober', token, id, JOIN))}`);
+      console.log(`PROBE S2 ${label}: ${JSON.stringify([...new Set(seen)])} throttle=${JSON.stringify(throttleOf(db, 'uid-prober'))}`);
+    };
+    if (switches === OFF) await run(); else await withSwitches(switches, () => db, run);
+  });
+
+  test(`PROBE S3 (${label}): a new Google account with district A's code and district B's student id`, async () => {
+    const db = twoDistricts();
+    const run = async () => {
+      const auth = fakeAdminAuth();
+      const before = db.writes.length;
+      const answer = await refusal(linkWith(db, auth, 'uid-mixer', { email: 'mixer@gmail.example', email_verified: true }, '777001', JOIN));
+      console.log(`PROBE S3 ${label}: ${answer} writes=${JSON.stringify(db.writes.slice(before).map((w) => `${w.collection}/${w.id}:${db.docsOf(w.collection).get(w.id)?.[DISTRICT_FIELD] ?? null}`))} claims=${JSON.stringify(auth.claims.get('uid-mixer') ?? null)}`);
+    };
+    if (switches === OFF) await run(); else await withSwitches(switches, () => db, run);
+  });
+
+  test(`PROBE S4 (${label}): email spellings against a staff record`, async () => {
+    const db = twoDistricts();
+    const run = async () => {
+      for (const [what, token] of [
+        ['case+space', { email: ` ${NEW_TEACHER.toUpperCase()} `, email_verified: true }],
+        ['plus', { email: NEW_TEACHER.replace('@', '+x@'), email_verified: true }],
+        ['unverified', { email: NEW_TEACHER, email_verified: false }],
+        ['no flag', { email: NEW_TEACHER }],
+      ]) {
+        const auth = fakeAdminAuth();
+        const before = db.writes.length;
+        let answer;
+        try { answer = JSON.stringify(await resolve(db, auth, `uid-${what}`, token)); } catch (error) { answer = `${error.code}: ${error.message}`; }
+        console.log(`PROBE S4 ${label} ${what}: ${answer} claims=${JSON.stringify(auth.claims.get(`uid-${what}`) ?? null)} writes=${db.writes.length - before}`);
+      }
+    };
+    if (switches === OFF) await run(); else await withSwitches(switches, () => db, run);
+  });
+}
+
+test('PROBE S5 (claim required): a teacher-role token with an UNVERIFIED email of another district\'s staff: which district is the request in', async () => {
+  const db = twoDistricts();
+  db.docsOf('teacherDirectory').set('b.teacher@b.example', { email: 'b.teacher@b.example', active: true, [DISTRICT_FIELD]: OTHER });
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    let seen = null;
+    const probe = withCallerDistrict('listClasses', async () => { seen = currentDistrictRequest(); return null; });
+    await probe({ auth: { uid: 'uid-x', token: { role: 'teacher', email: 'b.teacher@b.example', email_verified: false } }, data: {} });
+    console.log(`PROBE S5: request district=${JSON.stringify(seen)}`);
+    let answer;
+    try { answer = JSON.stringify(await runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-x', token: { role: 'teacher', email: 'b.teacher@b.example', email_verified: false } }, data: {} } })); } catch (error) { answer = `${error.code}: ${error.message}`; }
+    console.log(`PROBE S5 listClasses: ${answer.slice(0, 200)}`);
+  });
+});
