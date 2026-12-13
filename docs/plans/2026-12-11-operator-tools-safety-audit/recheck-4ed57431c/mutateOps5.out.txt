@@ -1,0 +1,28 @@
+NOT NOTICED  G0 control: no change
+caught (2)  G1 RUNS_TEST_FILES: any guarded parent exempts a test file
+      by: a child process is guarded through NODE_OPTIONS; a worker thread is refused | a test file a listed test runner starts plainly (the text-pinned check) is exempt as under node --test; started by anything else it is not
+caught (1)  G2 the exemption takes any *.test.mjs, not only under tests/
+      by: a test file a listed test runner starts plainly (the text-pinned check) is exempt as under node --test; started by anything else it is not
+caught (2)  G3 RUNS_TEST_FILES: a runner swapped for another script (the count unchanged)
+      by: a test file a listed test runner starts plainly (the text-pinned check) is exempt as under node --test; started by anything else it is not | every script that runs test files plainly (through scripts/lib/textPinnedRun.mjs) is one of RUNS_TEST_FILES
+NOT NOTICED  G4 OPENS_THE_SDK_ITSELF: an older tool swapped for a newer one (the count unchanged)
+NOT NOTICED  G5 READS_THE_FUNCTIONS_CODEBASE: an entry swapped for another (the count unchanged)
+caught (4)  G6 N1 undone: firebase-tools not guarded
+      by: every installed package that reaches Google's credentials or transport is one of the guarded client packages | the re-check of 1afd2ede: each way round the static scan loads the SDK without the guard, and is refused with it
+caught (4)  G7 N1: @grpc/* not guarded
+      by: every installed package that reaches Google's credentials or transport is one of the guarded client packages | the re-check of 1afd2ede: each way round the static scan loads the SDK without the guard, and is refused with it
+caught (2)  G8 N2 undone: the static graph not read
+      by: the fourth pass on 393ab921, N2: a static import is refused before anything evaluates, however deep in the entry's graph | N2 in this repository: no entry's static graph is refused, but an emulator-only one's without an emulator host
+caught (4)  G9 N3 undone: children not guarded
+      by: the re-check of 1afd2ede: each way round the static scan loads the SDK without the guard, and is refused with it | a child process is guarded through NODE_OPTIONS; a worker thread is refused
+caught (1)  G10 N4 undone: a re-export not read as a static load
+      by: the fourth pass on 393ab921, N2: a static import is refused before anything evaluates, however deep in the entry's graph
+caught (2)  G11 N5 undone: untracked files not refused
+      by: the fourth pass on 393ab921, N5: untracked files hidden from git status by the checkout's own config are refused | a checkout whose state cannot be read refuses
+caught (1)  G12 N6 undone: another user's --out allowed
+      by: the re-check of 1afd2ede: the REAL place is judged; a link, a "..", another user's directory, a link to nothing are refused
+caught (2)  G13 N7 undone: a linked node_modules refused
+      by: the fourth pass on 393ab921, N7: a node_modules that is a link is where node_modules is expected; anywhere else it is not | the places this repository ignores are the allowed ones: a checkout as built here has nothing else ignored
+caught (1)  G14 N7 overdone: any link named node_modules accepted
+      by: the fourth pass on 393ab921, N7: a node_modules that is a link is where node_modules is expected; anywhere else it is not
+restored byte for byte: true

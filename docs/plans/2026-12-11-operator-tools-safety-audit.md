@@ -363,3 +363,30 @@ Within the scope the connectors lane states (`2fc669786`): an accident, or a che
 | N7 | Fails closed | A checkout whose `node_modules` are symlinks is refused (`node_modules` without a slash is not on the allow-list). | Accept that form. |
 
 Also: the guard's own lists are pinned by no test. What held: the byte compare fails closed on a tracked symlink, CRLF, a submodule; `--out` is judged at its deepest real directory and the backfill writes new-then-rename; the guard's tests fail with its hook disabled.
+
+## Status, re-checked on the connectors lane's `4ed57431c` (fifth pass, 2026-12-12)
+
+**Verdict: N1 to N7 are closed against their cases, and each held against a new one; the RUNS_TEST_FILES exemption adds no way in beyond what `node --test` already gives; two lists can change without a test noticing.** Within the stated scope: an accident, or a checkout that is not what was reviewed; not a deliberate evader. Everything was run in a scratch checkout with made-up files: no credentials, nothing initialised, no Google call. Evidence is in `2026-12-11-operator-tools-safety-audit/recheck-4ed57431c/`.
+
+| # | Original case | New case | Status |
+|---|---|---|---|
+| N1 | `require('firebase-tools')` from an entry: refused | a firebase CLI child given a data command built at run time: started (the check reads text, and a CLI child runs as its own program) | **Closed**; the new case is outside scope (it takes a deliberate join) |
+| N2 | a static SDK import after the guard: refused before anything evaluates | a static import of a `.cjs` under functions/ that requires the SDK: refused by the hook | **Closed** |
+| N3 | a child with `NODE_OPTIONS` replaced: guarded | `env -u NODE_OPTIONS node -e …`: **the child loads the SDK** | **Closed** for Node's starters; low: a child started through `env` (or a shell) that drops `NODE_OPTIONS` sheds the guard. A script under scripts/ started that way still guards itself; only `node -e` or a file outside scripts/ does not. |
+| N4 | `export * from` before the guard: refused | a multi-line `export { … } from`: refused | **Closed** |
+| N5 | `status.showUntrackedFiles=no` and an untracked module: refused (`untracked` lists it) | hidden by `info/exclude`, or by a local `core.excludesFile`: refused (`unexpectedIgnored` lists it) | **Closed**. A file inside an allowed ignored place (a package planted in `functions/node_modules`) is not seen; installed packages were never vouched. |
+| N6 | an existing 0700 `--out` owned by another user: refused | a link to that directory: refused (the target's owner is judged) | **Closed** |
+| N7 | linked `node_modules` and `functions/node_modules`: accepted | a `node_modules` link under scripts/: refused | **Closed** |
+
+**RUNS_TEST_FILES, attacked through the real runner** (`node scripts/check-text-pinned-tests.mjs --only <file>`; `guard5.md`):
+- **A non-test file, or a `*.test.mjs` outside tests/:** refused. A link under tests/ to a script is judged by its real path, so it is refused too.
+- **A test file that imports an operator script:** **yes, the script loads the SDK.** But the same file under `node --test` does too, and run plainly it is refused. So the runner's exemption is exactly the `node --test` one, carried over. What stands between such a test and production is the opener's own project checks and the test's own emulator asserts, not the guard. **Recommendation (the lane's call):** in an exempt test process, keep the guard installed and allow only loads asked by files under tests/ (and node_modules). A script under scripts/ that a test imports is then still held to the one-opener rule.
+- **The runner's marker passes through a `node -e`:** a `node -e` the runner starts, which then starts a test file, is exempt. Neither runner starts one; low.
+- **Can a new runner be added unnoticed?** One that runs test files without `scripts/lib/textPinnedRun.mjs` gets no exemption, so its tests are guarded and fail closed. One that uses the library must be listed: the listing test compares both ways, and a swapped entry was caught (G3). Adding a third entry changes the pinned count.
+
+**Two lists can change without a test noticing (`mutateOps5.out.txt`, G4 and G5).** `OPENS_THE_SDK_ITSELF` and `READS_THE_FUNCTIONS_CODEBASE` are pinned by number only. A newer tool can replace an older one's name, the count unchanged, and nothing turns red. `OPENS_THE_SDK_ITSELF` is meant to be the fixed list of tools that were on main before the opener existed. A tool added there opens the SDK with no check at all. **Fix:** pin each list by its contents (a literal in the test), so any change to it is a change to the test.
+
+**Mutations, 15 (`mutateOps5.mjs.txt`).**
+- G0 is the control.
+- Caught, each by the named test: G1 (any guarded parent exempts a test file), G2 (any `*.test.mjs` exempt), G3, and the fix for each N undone or bent (G6 to G14).
+- Not noticed: G4 and G5 above.
