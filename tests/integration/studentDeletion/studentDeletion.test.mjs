@@ -59,7 +59,8 @@ export const LEFTOVERS = Object.freeze({
 });
 // The collection path of a document: 'districts/d/pilots/p/members/current' is
 // 'districts/pilots/members', the form LEFTOVERS and KEPT are keyed by.
-const collectionOf = (place) => place.split('/').filter((part, index) => index % 2 === 0).join('/');
+// One rule for it, the deletion's own (functions/lib/dryRunWrites.js).
+const { collectionOf } = require(path.join(repo, 'functions/lib/dryRunWrites.js'));
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
  * student a district may be required to keep. A deletion keeps them and says so
@@ -533,7 +534,6 @@ test('a dry run writes nothing and says what a deletion would do, collection by 
  * (deletedRecords) are kept beside it. Also held to the database itself: what is gone,
  * changed or new after the run, by collection.
  */
-const { collectionOf } = require(path.join(repo, 'functions/lib/dryRunWrites.js'));
 const measuredByCollection = (before, after) => {
   const out = { deleted: {}, rewritten: {} };
   const add = (target, place) => { const name = collectionOf(place); target[name] = (target[name] || 0) + 1; };
