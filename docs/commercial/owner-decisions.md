@@ -437,6 +437,13 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - What exists today (the lead, from the code): easy PINs are already refused by the server ("That PIN is too easy to guess. Pick a different one.", `functions/lib/auth.js`); a teacher can already see, on their own Sign-in Access screen, which of their students has a PIN and reset one (`listSignInAccess`: `hasPasscode`, `resetRequired`; corrected 20:36 UTC, the lead had first said no such view existed). What does not exist: a stored time of a student's sign-in, and a version fit to project (no student ids). The projected screen is a new, visible feature: designed first, its wording shown to the owner, built behind a switch.
 - The lead's first constraint on the design: a projected screen shows names and status only, never student ids together with the class code, because id + class code is exactly what sets a first PIN.
 
+**74. OPEN: modelling labs give full marks for model accuracy** (found 2026-12-13; nothing is built; the owner decides)
+- Since the change of 2026-08-29 that stopped a lab's answer being readable by students, a published modelling lab loses its scoring targets, and the grader treats "no target" as full marks. Measured with the real compile and the real grader: target 5, answer 0, model accuracy 100 as published and 0 as authored. Before that date the grading was right but the answer could be read by students; it has never been both private and graded.
+- By default model accuracy is half of a lab's score: a wrong model with complete writing scores 100 and "mastered" instead of 50 and not. Labs authored without a target are not affected. No lesson shipped in the repository contains a modelling lab; they come only from teachers' own files.
+- The targets of labs published since then were never stored, so nothing can regrade old work automatically.
+- The lead's recommendation: fix publishing so the target is kept privately on the server (no new server function), leave already-graded work as it is, never lower a recorded grade automatically, and decide on telling teachers once the console counts show the size. Design, counts to read and options: `docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`.
+- An earlier report that a duplicated lab assignment is refused for students was wrong and is withdrawn.
+
 **Pull request #778 was merged into `main`** on 2026-12-12, 14:53 UTC, with the owner's yes of 13:06 UTC (decision 64). The merge deployed nothing. No further pull request or merge is approved; each is asked for.
 
 **Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
