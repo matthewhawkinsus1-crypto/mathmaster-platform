@@ -9,5 +9,5 @@
 {"key":"bffabe138404373e","at":"+1516,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the active roster kept for the joiner flags"},
 {"key":"c5bb3aee79f19bd3","at":"+1673","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: import"},
 {"key":"c9451d10d711247d","at":"+1385","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the week start read for that class"},
-{"key":"e8b954c6186d6159","at":"+1591,8","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the teacher's table gets the class's goal for the week (a not-yet-opened student's row, never the live setting) and who joined this week"}
+{"key":"dfc058180525373a","at":"+1591,17","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the teacher's table gets each student's goal for the week as the publisher grades it, folded on the server (weekGoalsAsGraded: the class's goal for a not-yet-opened student, never the live setting; joiners marked), and the two fields it is folded from"}
 ]

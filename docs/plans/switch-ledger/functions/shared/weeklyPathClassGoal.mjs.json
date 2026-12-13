@@ -1,3 +1,3 @@
 [
-{"key":"ac0136b49a231a7d","at":"+1,138 (added)","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: pure helpers: classGoalForWeek, the trigger's plan, classWeekGoal, joinedDuringWeek; weeklyPathClassGoal.test.mjs"}
+{"key":"f4b99de8e488b368","at":"+1,171 (added)","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: pure helpers: classGoalForWeek, the trigger's plan, classWeekGoal, joinedDuringWeek, and weekGoalAsGraded / weekGoalsAsGraded (the one rule the publisher grades with and the teacher's table is sent); weeklyPathClassGoal.test.mjs, weeklyPathGradedGoal.test.mjs"}
 ]

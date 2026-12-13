@@ -246,7 +246,7 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/lib/weeklyPathClassWeekGoals.js` |  |  |  | 1 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | 1 |  |  | 2 |  |
 | `functions/lib/weeklyPathHistory.js` | 1 |  |  | 1 |  |
-| `functions/lib/weeklyPathSync.js` | 2 |  |  | 3 |  |
+| `functions/lib/weeklyPathSync.js` | 2 |  |  | 4 |  |
 | `functions/mathPathFunctions.js` | 2 |  |  | 9 |  |
 | `functions/platformFunctions.js` |  | 3 |  | 2 |  |
 | `functions/shared/classModel.mjs` |  |  |  | 1 |  |
@@ -258,15 +258,16 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/shared/weeklyPathHistory.mjs` | 4 |  |  | 3 |  |
 | `src/StepByStepAlgebraCore.jsx` |  |  | 4 |  |  |
 | `src/TexasStandardsDashboard.jsx` | 4 |  |  |  |  |
+| `src/components/student/MyMathPathApp.jsx` |  |  |  | 6 |  |
 | `src/components/student/MyMathPathProgress.jsx` | 1 |  |  |  |  |
-| `src/components/teacher/WeeklyPathControls.jsx` | 2 |  |  | 1 |  |
+| `src/components/teacher/WeeklyPathControls.jsx` | 3 |  |  | 2 |  |
 | `src/components/teacher/WeeklyPathGradePanel.jsx` | 1 |  |  |  |  |
 | `src/platform/algebra/committedWorkSteps.js` |  |  | 1 |  |  |
 | `src/platform/mastery/progressPresentation.js` | 4 |  |  |  |  |
 | `src/platform/mastery/teksDashboardAssignments.js` | 1 |  |  |  |  |
-| `src/platform/path/pathStore.js` | 1 |  |  | 1 |  |
-| `src/platform/path/weeklyPathGoal.js` | 3 |  |  | 1 |  |
-| `src/platform/path/weeklyPathGradebook.js` | 1 |  |  | 1 |  |
+| `src/platform/path/weeklyFreezeAttempts.js` |  |  |  | 1 |  |
+| `src/platform/path/weeklyPathGradebook.js` | 1 |  |  | 3 |  |
+| `src/platform/path/weeklyPathJoinedWeek.js` | 1 |  |  |  |  |
 <!-- /ledger:per-file -->
 
 ## What #778 changed, per file (on main since 2026-12-12)
