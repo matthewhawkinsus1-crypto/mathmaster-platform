@@ -39,7 +39,8 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
   'teacher.authoring.aiBuild': 'aiAssist',
   // "Repair with MathMaster AI" on a question, in Preflight and the editor.
   'teacher.authoring.aiRepair': 'aiAssist',
-  // The pilot results report's screen (not built yet: its callable is the owner's).
+  // The pilot results report's screen (not built yet). Its callables, createPilot, storePilotWeeks and
+  // getPilotReport, are wired and refused while this switch is off; the screen is the owner's call.
   'teacher.pilotReport': 'pilotReport',
 });
 
