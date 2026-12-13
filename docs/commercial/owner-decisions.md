@@ -422,6 +422,14 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 - A made-up school inside the platform, with made-up names (approved), reachable by a demo sign-in that can open no real class, teacher or student. Link ready by 2026-12-28. After separation the demo becomes its own district (decision 62).
 - Film what the product does today. The teacher's view of a flagged one-side move on the balance board is not built for the video.
 
+**71. No file of student PINs, ever** (decided 2026-12-13, 20:16 UTC, relayed with the owner's Allow; his answer to the roster import's question)
+- No list of every student's PIN may exist as a file, an email or a shared-drive item: it can be forwarded and never goes away. Teachers handle PINs for their own classes inside the app and reset them. A district administrator may reset any student's PIN in their district but gets no download.
+- How it fits today's code (the lead, from `functions/accountsFunctions.js` and `functions/lib/auth.js`): nobody can see a student's PIN at all. A student chooses their own at first sign-in with their class code; it is stored only as a salted hash; a teacher's reset makes the student choose a new one. So the roster import makes no PIN and writes no file (`docs/plans/2026-12-13-roster-import-design.md`, row 6). Not built: the district administrator's reset, which waits for that role to exist.
+
+**72. The demo district** (the owner, 2026-12-13, 19:54 UTC, relayed with his Allow)
+- The Cloud Shell demo school is for the promotional video. Separately, a demo district on the real platform: for testing, live demos and training; real teachers make training accounts there as teachers and as students; Live Challenge must work there; it counts as the first or second district; nothing built for the video should be built twice. How and when is the lead's call; no merge, release or production change is approved by it.
+- The lead's plan, sent to the owner: one seed for both; a seeder through the server's own creation functions (the roster import's first piece); opened to outside people only after the two-district rules are enforced and the district is required at sign-in (target: the week of 2026-01-26, the plan's slot for a second district). Design: `docs/plans/2026-12-13-demo-district-design.md` (being written). The owner's to decide when it is ready: who may have training accounts, the district's name, any new server function.
+
 **Pull request #778 was merged into `main`** on 2026-12-12, 14:53 UTC, with the owner's yes of 13:06 UTC (decision 64). The merge deployed nothing. No further pull request or merge is approved; each is asked for.
 
 **Pull request #777 was merged into `main`** on 2026-12-12 with the owner's yes ("Yes on 777", relayed with the owner's Allow at 00:57 UTC). The merge deployed nothing.
