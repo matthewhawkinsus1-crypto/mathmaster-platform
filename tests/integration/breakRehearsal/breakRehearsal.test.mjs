@@ -879,6 +879,11 @@ test('January, week of 19: the sign-in claim required', async () => {
   const newStudent = await signedIn({ label: 'new-google-student', email: 'lio.practice@student.fall-district.test' }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
   seen.newGoogleStudentFirstSignIn = newStudent.refused ?? newStudent.role;
   seen.newGoogleStudentLinks = newStudent.refused ? 'not reached' : ((await refusalOf(newStudent.call('linkGoogleAccount', { studentId: '74104', classCode: S.joinCode }))) ?? 'linked');
+  // Linked, its next sign-in carries the claims the link issued: "awaiting its district" settled to the roster row's.
+  if (seen.newGoogleStudentLinks === 'linked') {
+    const linkedStudent = await signInAgain('new-google-student-2', 'lio.practice@student.fall-district.test');
+    seen.newGoogleStudentAfterLink = { role: linkedStudent.claims.role ?? null, studentId: linkedStudent.claims.studentId ?? null, district: linkedStudent.claims[DISTRICT_FIELD] ?? null };
+  }
   // A new PIN student's first sign-in: the class code and a chosen PIN.
   await S.admin.call('createStudentAccount', { studentId: '74105', firstName: 'Mire', lastName: 'Practice', classId: S.gClass });
   seen.newPinStudentFirstSignIn = await browser('new-pin-student').call('studentSignIn', { studentId: '74105', passcode: MADE_UP.pin_, classCode: S.joinCode })
@@ -890,6 +895,7 @@ test('January, week of 19: the sign-in claim required', async () => {
     newTeacherFirstSignIn: { role: 'teacher', district: A },
     newGoogleStudentFirstSignIn: { role: null, needsLink: true, email: 'lio.practice@student.fall-district.test' },
     newGoogleStudentLinks: 'linked',
+    newGoogleStudentAfterLink: { role: 'student', studentId: '74104', district: A },
     newPinStudentFirstSignIn: seen.newPinStudentFirstSignIn,
     // KG13 closed: the administrator's staff record is read at sign-in.
     administratorSignsInAgain: { role: 'teacher', district: A },
@@ -923,7 +929,7 @@ test('January, week of 19: the sign-in claim required', async () => {
   finding('KG13', 'January, week of 19', '"make the sign-in claim required" (the administrator)',
     `Closed (export-purge lane, 2026-12-13): resolveSignedInRole reads the root administrator's staff record like any teacher's, so with claimRequired on the claims it writes carry the district that record names. Measured: the administrator signs in again (${JSON.stringify(seen.administratorSignsInAgain)}), and after the claims tool (${JSON.stringify(S.claimsCounters)}) the sign-in's own call is served. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
   finding('KG14', 'January, week of 19', '"make the sign-in claim required" (first sign-ins)',
-    `Closed (export-purge lane, 2026-12-13): with requestDistrictFromAccount on, resolveSignedInRole and linkGoogleAccount (only these two) leave a sign-in with no district and no role "awaiting its district", which stamps nothing until it is settled from the caller's own staff record or the roster row the link names. Measured: a teacher the administrator added in January (${JSON.stringify(seen.newTeacherFirstSignIn)}); a new Google student is asked to link and links with the class code (${seen.newGoogleStudentLinks}); a new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. Accounts that exist keep working as before.`);
+    `Closed (export-purge lane, 2026-12-13): with requestDistrictFromAccount on, resolveSignedInRole and linkGoogleAccount (only these two) leave a sign-in with no district and no role "awaiting its district", which stamps nothing until it is settled from the caller's own staff record or the roster row the link names. Measured: a teacher the administrator added in January (${JSON.stringify(seen.newTeacherFirstSignIn)}); a new Google student is asked to link, links with the class code (${seen.newGoogleStudentLinks}) and signs in again carrying ${JSON.stringify(seen.newGoogleStudentAfterLink)}; a new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. Accounts that exist keep working as before.`);
   saw('January 19 claim required', { ...seen, claimsTool: S.claimsCounters });
 });
 
@@ -951,7 +957,7 @@ const attempt = async (client, name, payload, retried = false) => {
 const B = 'rehearsal-district-b';
 const B_PEOPLE = Object.freeze({ teacher: 'teacher.b@district-b.test', class: 'b-class-1', student: '82001', googleStudent: { id: '82002', email: 'student.b@student.district-b.test' } });
 
-test('January, late: a second district: its record, a made-up roster, a teacher and a student sign in; it sees nothing of the first', async () => {
+test('January, late: a second district: its record, a made-up roster; its teacher and its PIN student sign in carrying B; what B reaches of A', async () => {
   const seen = {};
   // Its record, from a profile file (B is not in the program's own list), dry run then for real.
   const profile = buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'District B', state: 'TX' });
@@ -1004,11 +1010,12 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   const signIn = () => signInAgain(`teacher-b-${outCount += 1}`, B_PEOPLE.teacher).then((client) => ({ client, claims: { role: client.claims.role ?? null, district: client.claims[DISTRICT_FIELD] ?? null } }), (error) => ({ refused: `${error.code}: ${error.message}` }));
   seen.bTeacherAsJanuaryLeftIt = (await signIn()).refused ?? 'served';
   switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true, knownDistrictsFromRecords: true });
-  seen.bTeacherWithBKnown = (await signIn()).refused ?? 'served';
+  const bTeacherKnown = await signIn();
+  seen.bTeacherWithBKnown = bTeacherKnown.refused ?? bTeacherKnown.claims;
   switches({ ...G_SWITCHES, scopeJobWalks: true, knownDistrictsFromRecords: true });
   const bTeacher = await signIn();
   seen.bTeacherWithBKnownClaimNotRequired = bTeacher.refused ?? bTeacher.claims;
-  // B's PIN student: a class code for B's class (by the administrator: B's teacher cannot sign in), then the first sign-in.
+  // B's PIN student: a class code for B's class (issued by the administrator), then the first sign-in.
   const issued = await attempt(S.admin, 'issueClassJoinCode', { classId: B_PEOPLE.class });
   const code = issued.refused ? issued : (issued.code ?? issued.joinCode);
   seen.bJoinCode = code?.refused ?? 'issued';
@@ -1063,7 +1070,7 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   // claim required or not, carrying B; before that, refused. Its PIN student signs in, carrying B.
   assert.deepEqual([seen.bTeacherAsJanuaryLeftIt, seen.bTeacherWithBKnown, seen.bTeacherWithBKnownClaimNotRequired], [
     'functions/permission-denied: This account is not assigned to a district.',
-    'served',
+    { role: 'teacher', district: B },
     { role: 'teacher', district: B },
   ], 'KG15 (4) closed by KG14: a second district\'s teacher signs in once B is known');
   assert.equal(seen.bJoinCode, 'issued');
