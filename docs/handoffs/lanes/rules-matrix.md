@@ -105,6 +105,12 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - **F2:** a mid-week change counts from the next week, and a joiner isn't graded that week. The two owner-approved sentences are rendered in `docs/plans/2026-12-11-my-path-journey-f1f2/`.
     - Unit tests were red first. The journey suite's pins are turned round, and its mutations turn it red. The ledger boxes 52 hunks: a 23, d 29.
 
+23. **An unverified email is nobody's** (the lead, 2026-12-13; `docs/plans/2026-12-13-unverified-email-rules.md`). Both rules files read the caller's address only through `verifiedEmail()`, which refuses one whose `email_verified` is false, as the server's `callerEmail` does. `tests/rules/unverifiedEmailRules.test.mjs` measures it over the whole matrix. The live challenge report's text pins are replaced by behaviour in `serverOnlyCollectionsRules.test.mjs`, per the owner's rule that a pinned test is re-anchored, not re-pinned.
+
+24. **A list tied to its owner is not asked its district** (the lead, 2026-12-13; `docs/plans/2026-12-13-owner-tied-lists.md`). This is the draft only. On a list, the district is checked in the role-wide branches and in every owner branch whose owner field a browser can write naming someone else; 25 owner-tied statements pass a list by the owner tie (`ownerTiedInCallerDistrict()`); gets and writes keep the check everywhere.
+    - `tests/rules/districtListQueries.test.mjs` runs all 43 list queries the app sends to a district-checked collection, by every person, in six shapes. It covers the switches lane's 40, plus 3 in `waitingReads.js` that its detector found.
+    - The enforced table moves only list cells on those 25. The coverage test lists each with its reason, and the manifest marks them `checkedListByOwner`.
+
 ## Needs the lead
 
 0. **Settled by the lead 2026-12-10**: items 1 and 2 below (six key-list rules; the third column, built).

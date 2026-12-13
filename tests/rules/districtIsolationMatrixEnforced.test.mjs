@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
 
-import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
+import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
+import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
 import {
   OPERATIONS, OUTCOMES, PERSON_KINDS, buildIsolationMatrix, columnsFor, parseTable, tableDifferences,
 } from './helpers/districtIsolationMatrix.mjs';
@@ -26,7 +27,11 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //
 //   - every district B cell on a district's records is refused: the same
 //     sign-in carrying district B, and a different person of district B,
-//     the root administrator included (one district at a time);
+//     the root administrator included (one district at a time); except a
+//     list of an owner-tied collection, which is not asked its district (the
+//     lead, 2026-12-13; docs/plans/2026-12-13-owner-tied-lists.md): there a
+//     different person of district B lists nothing of A's, and the same
+//     sign-in lists only what its own district A cell lists;
 //   - no district A cell moves: district A's own people do exactly what they
 //     did;
 //   - the platform's own collections and the shared settings documents are
@@ -41,6 +46,7 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 const PROJECT = 'mathmaster-district-isolation-matrix-enforced';
 const HAND_PROJECT = 'mathmaster-district-enforced-hand-checks';
 const STAYS_OPEN = new Set(['platform', 'districtSettings']);
+const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
 
 let rulesText;
 let matrix;
@@ -71,9 +77,26 @@ test('with the switch on, the rules decide every case as the checked-in enforced
   assert.deepEqual(differences, [], `${differences.length} cells differ from tests/rules/districtIsolationMatrix.enforced.expected.json.`);
 });
 
+// A list of an owner-tied collection is not asked its district (the lead,
+// 2026-12-13: docs/plans/2026-12-13-owner-tied-lists.md): the owner tie keeps
+// it to the caller's own records. So on those collections, and on a list only:
+// a different person of district B is answered with nothing of district A's
+// (allowedWithoutTheRecord); and the same sign-in carrying district B's claim,
+// a token no account has (one account, one district), still lists its own
+// records, exactly where its own district A cell does. Every other district B
+// cell is refused.
 test('with the switch on, every district B cell on a district\'s records is refused: the same sign-in and a different person alike', () => {
-  const open = cellsOf(measured).filter(({ path, column, outcome }) => column !== 'districtA' && !STAYS_OPEN.has(today.scopes[path]) && outcome !== OUTCOMES.REFUSED);
-  assert.deepEqual(open.map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  const byOwner = new Set(draftManifest(rulesText, DISTRICT_PATHS)
+    .filter((line) => line.endsWith(': checkedListByOwner')).map((line) => line.split(' ')[0].split('/')[1]));
+  assert.ok(byOwner.size > 0, 'the owner-tied lists were read from the draft');
+  const ownA = new Map(cellsOf(measured).filter(({ column }) => column === 'districtA').map((cell) => [`${cell.path}|${cell.op}|${cell.kind}`, cell.outcome]));
+  const listedByOwner = ({ path, op, kind, column, outcome }) => op === 'list' && byOwner.has(path) && (
+    (column === 'districtBOther' && outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD)
+    || (column === 'districtB' && (outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD || ownA.get(`${path}|${op}|${kind}`) === OUTCOMES.ALLOWED)));
+  const open = cellsOf(measured).filter((cell) => cell.column !== 'districtA' && !STAYS_OPEN.has(today.scopes[cell.path]) && cell.outcome !== OUTCOMES.REFUSED);
+  assert.deepEqual(open.filter((cell) => !listedByOwner(cell)).map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  // A different person of district B lists nothing of A's anywhere.
+  assert.deepEqual(open.filter(({ column, outcome }) => column === 'districtBOther' && outcome === OUTCOMES.ALLOWED).map(({ path, op, kind }) => `${path} ${op} ${kind}`), []);
   // ... the root administrator included: one district at a time.
   const rootB = cellsOf(measured).filter(({ path, kind, column }) => kind === 'rootAdministrator' && column === 'districtB' && !STAYS_OPEN.has(today.scopes[path]));
   assert.ok(rootB.length > 0 && rootB.every(({ outcome }) => outcome === OUTCOMES.REFUSED));

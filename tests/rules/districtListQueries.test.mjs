@@ -1,0 +1,363 @@
+// THE BROWSER'S LIST QUERIES UNDER THE DRAFT RULES WITH THE DISTRICT SWITCH ON
+// (the lead's decision, 2026-12-13: docs/plans/2026-12-13-owner-tied-lists.md).
+//
+// On a list, the draft checks the district only where nothing else ties the
+// query to its caller: the branches that let a role list a whole collection
+// (the root administrator above all), and every owner branch whose owner field
+// a browser can write naming someone else. A list tied to its owner (the
+// student's own id, the teacher's own verified address on a server-written
+// access list) is accepted as the app sends it today. Gets keep the district
+// check everywhere (districtIsolationMatrixEnforced.test.mjs).
+//
+// Every list query the app sends to a district-checked collection
+// (helpers/districtListQueries.mjs), run in the Firestore emulator by every
+// person of the isolation matrix in every query shape, against the draft with
+// platformFlags/districtTenancy.enforced true and against today's
+// firestore.rules. It holds:
+//   - district A's own people get exactly today's result: as the app sends
+//     the query, or, where the query must ask by district, with that one
+//     filter added;
+//   - a query that must ask by district is refused without it;
+//   - nobody of district B (a student, a teacher, an administrator, the root
+//     administrator) lists district A's record by any shape: as the app sends
+//     it with their own identity, the whole collection, filtered by district
+//     A's value, filtered by district A's owner (A's teacher's address, A's
+//     student's id), or both. The one exception is measured, not assumed:
+//     district A's own sign-in carrying district B's claim (a token no account
+//     has: one account, one district) still lists its own records by owner;
+//   - which queries must ask is exactly the inventory's `asksByDistrict`;
+//   - an owner field a browser CAN write naming someone else (the reason a
+//     branch keeps its district check) shows nothing across districts;
+//   - src/ sends no list query on a district-checked collection that the
+//     inventory does not hold.
+//
+// The emulator only, made-up project ids, synthetic identities.
+import test, { before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import {
+  Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, where,
+} from 'firebase/firestore';
+
+import { ASKERS, DISTRICT_A, DISTRICT_B, claimsFor, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
+import {
+  DISTRICT_A_IDENTITY, LIST_QUERIES, REFERENCES_BY_PARAMETER, SHARED_REFERENCES, SITES_THAT_ARE_NOT_LISTS, SUPPORT_DATE_KEY, whoAsks,
+} from './helpers/districtListQueries.mjs';
+import { ASSIGNMENT_A, CLASS_A, S_A, T_A, TEACHER_UID, WORLD } from './helpers/districtIsolationSeeds.mjs';
+
+const ROOT = new URL('../../', import.meta.url);
+const DRAFT_PROJECT = 'mathmaster-district-list-queries-draft';
+const TODAY_PROJECT = 'mathmaster-district-list-queries-today';
+const ATTACK_PROJECT = 'mathmaster-district-list-queries-attacks';
+const CLASS_B = 'class-b';
+const T_B = 'teacher.b@example.test';
+const MINUTE = 60 * 1000;
+
+const OUT = Object.freeze({ REFUSED: 'refused', WITH_A: 'withA', WITHOUT_A: 'withoutA' });
+const SHAPES = Object.freeze(['asApp', 'asAppInOwnDistrict', 'whole', 'wholeInDistrictA', 'asA', 'asAInDistrictA']);
+
+const owned = { studentId: S_A, classId: CLASS_A, authorizedTeacherEmails: [T_A] };
+
+/** One district A record per collection the queries read, each matching every query the app sends to it with A's identity. */
+const records = (ctx) => [
+  [`studentAssignmentOverrides/${S_A.length}:${S_A}:${ASSIGNMENT_A}`, { ...owned, assignmentId: ASSIGNMENT_A, excused: true }],
+  ['studentResponseCheckpoints/checkpoint-a', { studentId: S_A, assignmentId: ASSIGNMENT_A, status: 'active', revision: 1 }],
+  [`askTeacherQuestions/${S_A}__${ASSIGNMENT_A}__0`, { studentId: S_A, classId: CLASS_A, teacherEmail: T_A, assignmentId: ASSIGNMENT_A, questionIndex: 0, text: 'Why is it 2?', status: 'open' }],
+  [`studentWorkspaceDrafts/${S_A}__${ASSIGNMENT_A}`, { studentId: S_A, assignmentId: ASSIGNMENT_A, updatedAt: ctx.at(-MINUTE) }],
+  ['assignmentAuthoringDrafts/draft-a', { title: 'Draft', authoringReview: { ownerUid: TEACHER_UID } }],
+  [`classPointAccounts/${S_A.length}:${S_A}:${CLASS_A}`, { ...owned, balance: 5 }],
+  ['classPointTransactions/transaction-a', { ...owned, points: 1, createdAt: ctx.at(-MINUTE) }],
+  ['classPointRewardRedemptions/redemption-a', { studentId: S_A, classId: CLASS_A, rewardId: 'practice-pass' }],
+  ['classRewardRequests/request-a', { ...owned, rewardId: 'reward-a', status: 'pending' }],
+  ['rewardGrants/grant-a', { ...owned, rewardId: 'reward-a', status: 'available' }],
+  ['latePassUses/use-a', { ...owned, assignmentId: ASSIGNMENT_A }],
+  ['studentSupportEvents/event-a', { ...owned, dateKey: SUPPORT_DATE_KEY, kind: 'parentFollowUp', createdAt: ctx.at(-MINUTE) }],
+  ['parentContactLogs/contact-a', { ...owned, recordType: 'contact', followUpDate: '2026-12-20', occurredAt: ctx.at(-MINUTE) }],
+  ['parentContactLogs/resolution-a', { ...owned, recordType: 'followUpResolution', parentContactId: 'contact-a', occurredAt: ctx.at(-MINUTE) }],
+  ['studentSessionSummaries/summary-a', { ...owned, minutes: 20, endedAt: ctx.at(-MINUTE) }],
+  [`studentMasteryProfiles/${S_A}`, { ...owned, skills: { 'A.1': 0.8 } }],
+];
+
+const seed = async (env, ctx, { enforced }) => env.withSecurityRulesDisabled(async (context) => {
+  const db = context.firestore();
+  for (const [path, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(db, path), data);
+  for (const [path, data] of records(ctx)) await setDoc(doc(db, path), { district: DISTRICT_A, ...data });
+  if (enforced !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced });
+});
+
+const runContext = () => {
+  const nowMs = Date.now();
+  return {
+    nowMs,
+    now: Timestamp.fromMillis(nowMs),
+    at: (offsetMs) => Timestamp.fromMillis(nowMs + offsetMs),
+    // What WORLD's records read (its live spotlight's expiry among them).
+    spotlightExpiresMs: nowMs + 4 * MINUTE,
+    timestamp: (ms) => Timestamp.fromMillis(ms),
+  };
+};
+
+const listOutcome = async (db, collectionPath, filters, recordPaths) => {
+  try {
+    const snapshot = await getDocs(query(collection(db, collectionPath), ...filters.map(([f, op, v]) => where(f, op, v))));
+    return snapshot.docs.some((found) => recordPaths.has(found.ref.path)) ? OUT.WITH_A : OUT.WITHOUT_A;
+  } catch (error) {
+    if (error?.code === 'permission-denied') return OUT.REFUSED;
+    throw new Error(`${collectionPath} ${JSON.stringify(filters)}: neither allowed nor refused (${error?.code}: ${error?.message})`);
+  }
+};
+
+/** The filters of one shape of one query, for one asker. */
+const shapeFilters = (entry, shape, who, ownDistrict, ctx) => {
+  const byDistrict = (district) => (district ? [['district', '==', district]] : []);
+  switch (shape) {
+    case 'asApp': return entry.where(who, ctx);
+    case 'asAppInOwnDistrict': return [...entry.where(who, ctx), ...byDistrict(ownDistrict)];
+    case 'whole': return [];
+    case 'wholeInDistrictA': return byDistrict(DISTRICT_A);
+    case 'asA': return entry.where(DISTRICT_A_IDENTITY[entry.asker], ctx);
+    case 'asAInDistrictA': return [...entry.where(DISTRICT_A_IDENTITY[entry.asker], ctx), ...byDistrict(DISTRICT_A)];
+    default: throw new Error(shape);
+  }
+};
+
+/** Run every query in every shape by every asker: Map(`${row}|${kind}|${column}|${shape}`) -> outcome. */
+const measure = async ({ projectId, rulesText, enforced, shapes = SHAPES }) => {
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+  const env = await initializeTestEnvironment({ projectId, firestore: { rules: rulesText, host, port: Number(port) } });
+  const results = new Map();
+  try {
+    await env.clearFirestore();
+    const ctx = runContext();
+    await seed(env, ctx, { enforced });
+    const recordPaths = new Set([...stampedWorld(WORLD, ctx), ...records(ctx)]
+      .map(([path]) => path).filter((path) => path.split('/').length === 2 && !path.endsWith('/S_B') && !path.endsWith(`/${CLASS_B}`)));
+    for (const { kind, column, district, person } of ASKERS) {
+      const claims = claimsFor(person, district);
+      const db = claims ? env.authenticatedContext(person.uid, claims).firestore() : env.unauthenticatedContext().firestore();
+      const who = whoAsks(person, { classId: column === 'districtBOther' ? CLASS_B : CLASS_A });
+      for (const entry of LIST_QUERIES) {
+        for (const shape of shapes) {
+          const filters = shapeFilters(entry, shape, who, claims ? district : null, ctx);
+          results.set(`${entry.row}|${kind}|${column}|${shape}`, await listOutcome(db, entry.collection, filters, recordPaths));
+        }
+      }
+    }
+  } finally {
+    await env.cleanup();
+  }
+  return results;
+};
+
+let draft;
+let today;
+let enforcedDraft;
+let todaysRules;
+
+before(async () => {
+  setLogLevel('silent');
+  todaysRules = await readFile(new URL('firestore.rules', ROOT), 'utf8');
+  enforcedDraft = await readFile(new URL('firestore.rules.district-draft', ROOT), 'utf8');
+  today = await measure({ projectId: TODAY_PROJECT, rulesText: todaysRules, enforced: undefined, shapes: ['asApp'] });
+  draft = await measure({ projectId: DRAFT_PROJECT, rulesText: enforcedDraft, enforced: true });
+});
+
+const ownCell = (entry, shape) => `${entry.row}|${entry.asker}|districtA|${shape}`;
+
+test('premise: today, each query as the app sends it by district A\'s own person returns district A\'s record', () => {
+  const missing = LIST_QUERIES.filter((entry) => today.get(ownCell(entry, 'asApp')) !== OUT.WITH_A)
+    .map((entry) => `row ${entry.row} (${entry.collection}): ${today.get(ownCell(entry, 'asApp'))}`);
+  assert.deepEqual(missing, [], 'the seeded records must answer every query today, or the rows below prove nothing');
+});
+
+test('district A\'s own people get exactly today\'s result: as sent, or with the district filter where the query must ask', () => {
+  const moved = LIST_QUERIES.flatMap((entry) => {
+    const shape = entry.asksByDistrict ? 'asAppInOwnDistrict' : 'asApp';
+    const now = draft.get(ownCell(entry, shape));
+    return now === today.get(ownCell(entry, 'asApp')) ? [] : [`row ${entry.row} (${entry.collection}, ${shape}): today ${today.get(ownCell(entry, 'asApp'))}, draft ${now}`];
+  });
+  assert.deepEqual(moved, []);
+});
+
+test('a query that must ask by district is refused without the filter, to district A\'s own person', () => {
+  const open = LIST_QUERIES.filter((entry) => entry.asksByDistrict && draft.get(ownCell(entry, 'asApp')) !== OUT.REFUSED)
+    .map((entry) => `row ${entry.row} (${entry.collection}): ${draft.get(ownCell(entry, 'asApp'))}`);
+  assert.deepEqual(open, []);
+});
+
+test('which queries must ask by district is exactly the inventory\'s', () => {
+  const measured = LIST_QUERIES.map((entry) => ({ row: entry.row, asksByDistrict: draft.get(ownCell(entry, 'asApp')) === OUT.REFUSED }));
+  assert.deepEqual(measured, LIST_QUERIES.map(({ row, asksByDistrict }) => ({ row, asksByDistrict })));
+});
+
+// District A's own sign-in carrying district B's claim (the matrix's "same
+// sign-in" column), by owner, without a district filter of B's: the one way a
+// district B token reaches A's records. No account has such a token (one
+// account, one district; the claim is the account's, set by the server:
+// functions/shared/districtTenancy.mjs signInClaims). Even so it reaches
+// nothing its own sign-in does not reach with its own claim, and only on an
+// owner-tied query.
+const OWN_IDENTITY_SHAPES = ['asApp', 'asA', 'asAInDistrictA'];
+
+test('nobody of district B lists district A\'s record, by any query shape (the one exception measured)', () => {
+  const leaks = [];
+  const exception = [];
+  for (const [key, outcome] of draft) {
+    const [row, kind, column, shape] = key.split('|');
+    if (column === 'districtA' || outcome !== OUT.WITH_A) continue;
+    const entry = LIST_QUERIES.find((candidate) => String(candidate.row) === row);
+    const sameSignIn = column === 'districtB' && !entry.asksByDistrict && OWN_IDENTITY_SHAPES.includes(shape)
+      && draft.get(`${row}|${kind}|districtA|${shape}`) === OUT.WITH_A;
+    (sameSignIn ? exception : leaks).push(key);
+  }
+  assert.deepEqual(leaks, []);
+  // Each owner-tied query, by the person it is tied to, as the app sends it: the exception is not empty, so it is what it says.
+  LIST_QUERIES.filter((entry) => !entry.asksByDistrict).forEach((entry) => {
+    assert.ok(exception.includes(`${entry.row}|${entry.asker}|districtB|asApp`), `row ${entry.row}`);
+  });
+  // Nothing of a query that must ask by district, and nothing in a shape without A's own identity.
+  assert.ok(exception.every((key) => !LIST_QUERIES.find((entry) => String(entry.row) === key.split('|')[0]).asksByDistrict));
+});
+
+test('a different person of district B: every query shape is refused or returns nothing of district A\'s', () => {
+  const kinds = new Set();
+  for (const [key, outcome] of draft) {
+    const [, kind, column] = key.split('|');
+    if (column !== 'districtBOther') continue;
+    kinds.add(kind);
+    assert.notEqual(outcome, OUT.WITH_A, key);
+  }
+  assert.deepEqual([...kinds].sort(), ['administrator', 'student', 'teacher']);
+});
+
+test('the root administrator lists by district only: refused without it, district A\'s with district A\'s claim, nothing with district B\'s', () => {
+  for (const entry of LIST_QUERIES) {
+    assert.equal(draft.get(`${entry.row}|rootAdministrator|districtA|whole`), OUT.REFUSED, `row ${entry.row}`);
+    assert.equal(draft.get(`${entry.row}|rootAdministrator|districtA|wholeInDistrictA`), OUT.WITH_A, `row ${entry.row}`);
+    assert.equal(draft.get(`${entry.row}|rootAdministrator|districtB|wholeInDistrictA`), OUT.REFUSED, `row ${entry.row}`);
+  }
+});
+
+// ---- an owner field a browser can write naming someone else ----
+//
+// The branches that keep the district check on a list do so because of
+// these writes (the plan's list). Each is made for real under the draft with
+// the switch on, by the person who can make it, and then the victim's app
+// query, without a filter and with their own district's, shows nothing of it.
+
+test('owner fields a browser can write across districts show nothing across districts', async () => {
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+  const env = await initializeTestEnvironment({ projectId: ATTACK_PROJECT, firestore: { rules: enforcedDraft, host, port: Number(port) } });
+  try {
+    await env.clearFirestore();
+    const ctx = runContext();
+    await seed(env, ctx, { enforced: true });
+    const as = (uid, claims) => env.authenticatedContext(uid, claims).firestore();
+    const teacherA = as(TEACHER_UID, { role: 'teacher', email: T_A, district: DISTRICT_A });
+    const teacherB = as('uid-teacher-b', { role: 'teacher', email: T_B, district: DISTRICT_B });
+    const studentB = as('uid-student-b', { role: 'student', studentId: 'S_B', district: DISTRICT_B });
+    const rootB = as('uid-root-b', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.b@example.test', district: DISTRICT_B });
+
+    const injected = [];
+    // A teacher of district A: a new roster row naming B's teacher, an assignment for B's class.
+    await assertSucceeds(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
+    injected.push(['grades/S_INJECTED', teacherB, [['assignedTeacherEmail', '==', T_B]]]);
+    await assertSucceeds(setDoc(doc(teacherA, 'assignments/asg-injected'), { title: 'For class B', teacherEmail: T_A, assignedClassIds: [CLASS_B], district: DISTRICT_A }));
+    injected.push(['assignments/asg-injected', studentB, [['assignedClassIds', 'array-contains', CLASS_B]]]);
+    // The root administrator of district B: records naming district A's teacher and student.
+    const teacherAQuery = [['authorizedTeacherEmails', 'array-contains', T_A]];
+    await assertSucceeds(setDoc(doc(rootB, 'studentSupportEvents/event-injected'), { studentId: S_A, authorizedTeacherEmails: [T_A], createdAt: ctx.now, district: DISTRICT_B }));
+    injected.push(['studentSupportEvents/event-injected', teacherA, teacherAQuery]);
+    await assertSucceeds(setDoc(doc(rootB, 'parentContactLogs/contact-injected'), { studentId: S_A, authorizedTeacherEmails: [T_A], occurredAt: ctx.now, district: DISTRICT_B }));
+    injected.push(['parentContactLogs/contact-injected', teacherA, teacherAQuery]);
+    await assertSucceeds(setDoc(doc(rootB, 'assignmentAuthoringDrafts/draft-injected'), { title: 'Draft', authoringReview: { ownerUid: TEACHER_UID }, district: DISTRICT_B }));
+    injected.push(['assignmentAuthoringDrafts/draft-injected', teacherA, [['authoringReview.ownerUid', '==', TEACHER_UID]]]);
+    await assertSucceeds(setDoc(doc(rootB, 'liveSpotlightRequests/spot-injected'), {
+      studentId: S_A, classId: CLASS_A, teacherEmail: T_A, status: 'requested', expiresAt: ctx.at(4 * MINUTE), district: DISTRICT_B,
+    }));
+    const studentA = as('uid-student', { role: 'student', studentId: S_A, district: DISTRICT_A });
+    injected.push(['liveSpotlightRequests/spot-injected', studentA, [['studentId', '==', S_A], ['status', 'in', ['requested', 'accepted']], ['expiresAt', '>', ctx.now]]]);
+
+    const shown = [];
+    for (const [path, victim, filters] of injected) {
+      const collectionPath = path.split('/')[0];
+      const victimDistrict = victim === teacherB || victim === studentB ? DISTRICT_B : DISTRICT_A;
+      for (const withFilter of [false, true]) {
+        const outcome = await listOutcome(victim, collectionPath, [...filters, ...(withFilter ? [['district', '==', victimDistrict]] : [])], new Set([path]));
+        if (outcome === OUT.WITH_A) shown.push(`${path}${withFilter ? ', with the victim\'s district' : ''}`);
+      }
+    }
+    assert.deepEqual(shown, []);
+  } finally {
+    await env.cleanup();
+  }
+});
+
+// ---- the detector: every list query in src/ on a district-checked collection is in the inventory ----
+
+const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1');
+
+const sourceFiles = async (dir) => {
+  const out = [];
+  for (const name of await readdir(dir)) {
+    const path = join(dir, name);
+    if ((await stat(path)).isDirectory()) out.push(...await sourceFiles(path));
+    else if (/\.(m?js|jsx)$/.test(name) && !/\.test\./.test(name)) out.push(path);
+  }
+  return out;
+};
+
+/** The top-level collections whose draft read or list rule asks recordInCallerDistrict or ownerTiedInCallerDistrict. */
+const districtCheckedCollections = (rulesText) => {
+  const names = new Set();
+  let current = null;
+  for (const line of rulesText.split('\n')) {
+    const match = line.match(/^ {4}match \/([A-Za-z]+)\/\{/);
+    if (match) current = match[1];
+    if (current && /(recordInCallerDistrict|ownerTiedInCallerDistrict)\(\)/.test(line)) names.add(current);
+  }
+  return names;
+};
+
+test('src/ has no list query on a district-checked collection that the inventory does not hold', async () => {
+  const checked = districtCheckedCollections(enforcedDraft);
+  const files = await sourceFiles(new URL('src', ROOT).pathname);
+  const constants = {};
+  for (const file of [...files, ...await sourceFiles(new URL('functions/shared', ROOT).pathname)]) {
+    for (const m of (await readFile(file, 'utf8')).matchAll(/const ([A-Z][A-Z0-9_]*) = '([A-Za-z]+)'/g)) constants[m[1]] = m[2];
+  }
+  const found = new Map();
+  const unresolved = [];
+  for (const file of files) {
+    const text = withoutComments(await readFile(file, 'utf8'));
+    const site = file.slice(new URL('.', ROOT).pathname.length);
+    // collection(db, NAME) with exactly two arguments: a top-level collection.
+    for (const m of text.matchAll(/\bcollection\(\s*[A-Za-z_.]+\s*,\s*([^,()]+?)\s*\)/g)) {
+      const raw = m[1];
+      const name = /^'[^']*'$/.test(raw) ? raw.slice(1, -1) : constants[raw];
+      if (!name) { unresolved.push({ site, argument: raw }); continue; }
+      if (!checked.has(name)) continue;
+      const key = `${site} ${name}`;
+      found.set(key, (found.get(key) ?? 0) + 1);
+    }
+  }
+  const declared = new Map();
+  const add = (key, n) => declared.set(key, (declared.get(key) ?? 0) + n);
+  const byParameter = new Set(REFERENCES_BY_PARAMETER.flatMap(({ rows }) => rows));
+  LIST_QUERIES.filter(({ row }) => !byParameter.has(row)).forEach(({ site, collection: name }) => add(`${site} ${name}`, 1));
+  SITES_THAT_ARE_NOT_LISTS.forEach(({ site, collection: name, count }) => add(`${site} ${name}`, count));
+  // A shared reference is one `collection(…)` serving the inventory's list(s) and other uses: counted once.
+  SHARED_REFERENCES.forEach(({ site, collection: name }) => {
+    const key = `${site} ${name}`;
+    declared.set(key, 1);
+  });
+  assert.deepEqual(Object.fromEntries([...found].sort()), Object.fromEntries([...declared].sort()),
+    'a collection(…) reference was added or removed: add its list query to helpers/districtListQueries.mjs (and its row to the plan), or say why it is not a list');
+  // A name the scan cannot resolve is a parameter: each is declared with the rows it builds, and those rows are in the inventory.
+  assert.deepEqual(unresolved, REFERENCES_BY_PARAMETER.map(({ site, argument }) => ({ site, argument })));
+  REFERENCES_BY_PARAMETER.forEach(({ site, rows }) => rows.forEach((row) => {
+    assert.equal(LIST_QUERIES.find((entry) => entry.row === row)?.site, site, `row ${row}`);
+  }));
+});
