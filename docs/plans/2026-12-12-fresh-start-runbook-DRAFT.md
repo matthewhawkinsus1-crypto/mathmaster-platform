@@ -68,7 +68,7 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
   --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
 ```
 
-`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, so it can never be given on the live run.
+`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged. And at 4b the scratch copy itself is asked first: if it has deployed functions of its own (if it answers at all), the run is refused, because a project answers for itself. So the flag works only for a copy with no functions, never for the live project or any other deployed one.
 
 Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the students are this semester's, and only those.
 

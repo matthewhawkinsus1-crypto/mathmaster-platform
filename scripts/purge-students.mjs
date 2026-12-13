@@ -44,7 +44,8 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
-import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
+import { readCheckout } from './lib/deploymentVouches.mjs';
+import { liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
 import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge } from './lib/studentPurge.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
@@ -61,13 +62,7 @@ const problems = [...args.problems];
 keepOutputPrivate();
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
-// Another project's deployment may vouch for the checkout only when the target is NOT that project (a restored copy,
-// which has no functions of its own): never for the project named, and never against the emulators, where nothing is asked.
-const vouchedBy = args.values['--checkout-vouched-by'];
-if (vouchedBy !== undefined) {
-  if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(vouchedBy)) problems.push('--checkout-vouched-by is not a project id.');
-  else if (vouchedBy === project) problems.push(`--checkout-vouched-by ${vouchedBy} is the project this run deletes from. It is only for a copy of another project (a restored scratch copy): a project answers for itself. Leave it out.`);
-}
+const vouchedBy = args.values['--checkout-vouched-by'] ?? null;
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out.');
 if (!args.values['--out']) problems.push('--out <new-directory> is needed: the plan, the journal and the receipt are written there.');
 if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
@@ -102,16 +97,20 @@ if (decision.problems.length) {
   decision.problems.forEach((problem) => console.error(problem));
   process.exit(2);
 }
-if (vouchedBy !== undefined && decision.backend === 'emulator') {
-  console.error('--checkout-vouched-by means nothing against the emulators: no deployment is asked there. Leave it out. Refused: nothing was opened.');
+// Which deployment vouches for this checkout, and what the plan records: decided from the flags and the backend alone
+// (scripts/lib/purgeVouch.mjs). Another project only for a target that is not it, and never on the emulators.
+const vouch = vouchPlan({ project, checkoutVouchedBy: vouchedBy, backend: decision.backend });
+if (vouch.problems.length) {
+  vouch.problems.forEach((problem) => console.error(problem));
+  console.error('Refused: nothing was opened.');
   process.exit(2);
 }
 
 try {
   if (execute && decision.backend === 'live') {
-    // The rule that runs is this checkout's: it must be exactly what the live functions were deployed from.
-    const vouchingProject = vouchedBy ?? project;
-    const vouched = await deploymentVouches({ project: vouchingProject, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
+    // The rule that runs is this checkout's: it must be exactly what the live functions were deployed from. With
+    // --checkout-vouched-by, the target must first have no functions of its own (scripts/lib/purgeVouch.mjs).
+    const vouched = await liveRunVouch({ vouch, project, checkout: readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
     if (!vouched.vouches) throw new StudentPurgeRefused([vouched.problem]);
   }
   console.log(decision.notice);
@@ -131,9 +130,9 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     managedExport: args.values['--managed-export'] ?? '', deleteKeptRecords: args.flags.has('--delete-kept-records'),
     keptRecordsTyped: args.values['--kept-records-confirmation'] ?? '', resume: args.flags.has('--resume'),
-    tool: toolVersion('scripts/purge-students.mjs'), checkoutVouchedBy: vouchedBy ?? null,
+    tool: toolVersion('scripts/purge-students.mjs'), checkoutVouchedBy: vouch.recordedInPlan,
   });
-  const vouchedLine = vouchedBy ? `\nCHECKOUT VOUCHED FOR BY ANOTHER PROJECT: ${vouchedBy}. The target, ${project}, is taken to be a copy with no functions of its own; the plan and the receipt record this.\n` : '';
+  const vouchedLine = vouchedBy ? `\nCHECKOUT VOUCHED FOR BY ANOTHER PROJECT: ${vouchedBy}. The target, ${project}, must have no functions of its own: the run checks that they do not answer. The plan and the receipt record this.\n` : '';
   if (result.outcome === 'planned') {
     if (vouchedLine) console.log(vouchedLine);
     console.log(`PLAN WRITTEN. Nothing was deleted.\n\n${result.counts.students} student(s) in ${result.counts.classes} class(es) of district "${args.values['--district']}".`);
