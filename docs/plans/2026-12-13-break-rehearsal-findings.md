@@ -19,6 +19,21 @@
 
 **In one line.** The break itself (C to G) works with small corrections. The January steps do not, as built: they need two code changes, a third one designed already but not built (the browser carrying its district), and five steps the plan does not have.
 
+## Turned since: the browser carries its district (lane district-switches, 2026-12-13)
+
+The browser carrying its district is now built, behind its switch `BROWSER_CARRIES_DISTRICT`, **off as shipped** (`src/platform/district/browserCarriesDistrict.js`; the 22 writes, 17 collections, are listed in `tests/platform/browserCarriesDistrict.test.mjs`). The suite turns it **on in its own process only**, and wires every browser it signs in exactly as `src/firebase.js` does. Three pins turned:
+
+- **KG10 closed.** The assignment a teacher creates from the browser is written with the caller's district (G 27).
+- **KG12 (2) closed.** With the draft rules enforced, the teacher's browser create and preference save are both written (January, week of 12). KG12 (1), the rules' switch being a document nobody writes, is still open, and so is the session with no claim.
+- **KG8 closed, with an order the plan must say.** A save carries the district only from a token that has the claim. At F 23 no token has it yet (G 26 issues it), so the forced backfill is still lost at the teacher's next save. In step G, with the claim, the backfill with `--browser-carries-district` stamps the record and the teacher's next save keeps it. After that, line 3 of the readiness report is READY at G 28 and G 29, and the second district's record (KG15) no longer waits on that preference.
+
+So the order is:
+1. Release the browser with the switch on.
+2. Put the claim on every token (G 26, then the claims tool).
+3. Only then backfill the nine collections the browser rewrites whole.
+
+The tables below are as first measured.
+
 ## The three asked for in depth
 
 ### KG10 / KG12: the browser's writes carry no district
@@ -140,11 +155,11 @@ That covers the two documents only the server writes. The seven settings teacher
 
 | | Step | Measured | Who it affects | Fix and cost |
 |---|---|---|---|---|
-| KG1 | D 14 | "Run it again" is refused while the journal is there; the same command with `--resume` sends only the unfinished students (`scripts/lib/studentPurge.mjs:223`). | The operator, once | Wording: "with --resume" |
-| KG2 | D 15 | The purge deletes its journal when done; the receipt file holds counts. One audit entry per student (`student_permanently_deleted`). | The operator | Wording: check the audit log |
-| KG3 | C 10 / D 15 | Nothing names a student afterwards, except the outside-ids lookup, which the rule does not delete yet (no writer in production). Seen once: the scrub of `districts/{id}/status/*` lists only districts that have a record document (`functions/lib/studentSharedRecordScrub.js:288`). | Nobody in this order | Watch: if the outside-ids writer ships first, the purge must learn it. A collection-group read would close the status case. |
+| KG1 | D 14 | "Run it again" is refused while the journal is there; the same command with `--resume` sends only the unfinished students (`scripts/lib/studentPurge.mjs:223`). | The operator, once | Wording: "with --resume". **Closed** (connectors lane, `19fc092cb`): the refusal and runbook step 4b say it. |
+| KG2 | D 15 | The purge deletes its journal when done; the receipt file holds counts. One audit entry per student (`student_permanently_deleted`). | The operator | Wording: check the audit log. **Closed** (connectors lane, `19fc092cb`): the tool says so when done, and so does runbook step 4b. |
+| KG3 | C 10 / D 15 | Nothing names a student afterwards, except the outside-ids lookup, which the rule does not delete yet (no writer in production). Seen once: the scrub of `districts/{id}/status/*` lists only districts that have a record document (`functions/lib/studentSharedRecordScrub.js:288`). | Nobody in this order | Watch: if the outside-ids writer ships first, the purge must learn it. The status case is **closed** (connectors lane: a collection-group read in `studentSharedRecordScrub.js`, for the audit lane's review). |
 | KG4 | C 10 / D 15 | "Teacher content unchanged" is not literal: an assignment's per-student entries and a teacher's discipline reports lose the student's entry. | The operator's check | Wording |
-| KG5 | C 10 | After a resume, the receipt counts the resumed run only (1 of 7 here). It has no rewrite counts, and its names differ from the dry run's. | The operator's check | The tool adds up across a resume (small). Until then, check "finished equals planned". |
+| KG5 | C 10 | After a resume, the receipt counts the resumed run only (1 of 7 here). It has no rewrite counts, and its names differ from the dry run's. | The operator's check | **Closed** (connectors lane, `db7ad96a9`): the receipt adds up every run, and its `asPlanned` equals the dry run's totals literally. |
 | KG6 | D 15 | The readiness report has no "student records" line. Use `backfill-district.mjs --count-all`: 45 student collections, all 0. | The operator's check | Wording, or a readiness line (small) |
 | KG7 | F 22 | The four triggers act only with "one district per request" on (`functions/lib/creationStamp.js:79`), so from G 26. | Nobody: no students between F and G | Wording |
 | KG8 | F 23/24 | teacherPreferences cannot be stamped and kept (above). | Teachers with a saved style; the second district | (b) |
