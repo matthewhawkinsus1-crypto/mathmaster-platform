@@ -303,3 +303,16 @@ test('storePilotWeeks stores only the weeks that have ended: not this week, not 
     }
   }, { store: false });
 });
+
+test('createPilot refuses classIds that are not a list of class ids, or more than 200 classes (the lead\'s nit)', async () => {
+  await withPilot(async () => {
+    const ids = (n) => Array.from({ length: n }, (_, i) => `class-${String(i).padStart(3, '0')}`);
+    for (const classIds of ['class-a', { a: 'class-a' }, [1], ['class-a', null], ['class-a', ''], ['   '], ids(201)]) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call('createPilot', ROOT, { pilotId: `${PILOT}-two`, record: { ...RECORD, classIds }, dryRun: true }), refusedWith('invalid-argument'), JSON.stringify(classIds).slice(0, 60));
+    }
+    // Two hundred is allowed: no real pilot comes near it.
+    const dry = await call('createPilot', ROOT, { pilotId: `${PILOT}-two`, record: { ...RECORD, classIds: ids(200) }, dryRun: true });
+    assert.equal(dry.document.classIds.length, 200);
+  }, { store: false });
+});

@@ -198,6 +198,9 @@ async function forgetInPilot({ db, district, pilotId, id, execute }) {
   });
 }
 
+// The most classes a pilot may name. A real pilot has a handful; this only stops a record so large that its
+// reads (every class, every week) would run past a callable's time. Two hundred is far above any pilot planned.
+const MAX_PILOT_CLASSES = 200;
 const PILOT_RECORD_FIELDS = Object.freeze(["firstWeek", "lastWeek", "skipWeeks", "classIds", "target", "timeZone", "replaces", "reason"]);
 
 /**
@@ -227,8 +230,13 @@ async function writePilotRecord({ db, district, pilotId, record = {}, execute = 
   const unknown = Object.keys(record).filter((field) => !PILOT_RECORD_FIELDS.includes(field));
   if (unknown.length) throw new PilotStoreRefusal("invalid-argument", `A pilot record has no field ${unknown.join(", ")}.`);
   calc.pilotWeeks(record);
-  const classIds = [...new Set((record.classIds || []).map(text).filter(Boolean))].sort();
+  const given = record.classIds === undefined ? [] : record.classIds;
+  if (!Array.isArray(given) || !given.every((classId) => typeof classId === "string" && classId.trim())) {
+    throw new PilotStoreRefusal("invalid-argument", "A pilot's classIds is a list of class ids.");
+  }
+  const classIds = [...new Set(given.map(text))].sort();
   if (!classIds.length) throw new PilotStoreRefusal("invalid-argument", "A pilot needs at least one class.");
+  if (classIds.length > MAX_PILOT_CLASSES) throw new PilotStoreRefusal("invalid-argument", `A pilot has at most ${MAX_PILOT_CLASSES} classes.`);
   const replaces = text(record.replaces);
   if (replaces && !text(record.reason)) throw new PilotStoreRefusal("invalid-argument", "A record that replaces another says why (reason).");
   if (!replaces && record.reason !== undefined) throw new PilotStoreRefusal("invalid-argument", "A reason goes with the record it replaces (replaces).");
@@ -253,7 +261,7 @@ async function writePilotRecord({ db, district, pilotId, record = {}, execute = 
 }
 
 module.exports = {
-  PILOT_RECORD_FIELDS, PilotStoreRefusal, classKeysFor,
+  MAX_PILOT_CLASSES, PILOT_RECORD_FIELDS, PilotStoreRefusal, classKeysFor,
   pilotPath, weekPath, membersPath,
   writeWeekSnapshot, readWeekSnapshots, forgetStudent, writePilotRecord,
 };
