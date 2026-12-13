@@ -239,3 +239,15 @@ test('a district named in the request is ignored: the district is the token\'s (
     assert.equal((await db.doc(`districts/district-other/pilots/${PILOT}-two`).get()).exists, false);
   }, { store: false });
 });
+
+test('storePilotWeeks with dryRun says what it would store and writes nothing (audit G10)', async () => {
+  await withPilot(async () => {
+    const before = await everything();
+    const dry = await call('storePilotWeeks', ROOT, { pilotId: PILOT, dryRun: true });
+    assert.equal(dry.written, false);
+    assert.deepEqual(dry.stored, WEEKS, 'the weeks it would store');
+    assert.deepEqual(await everything(), before, 'nothing written');
+    const real = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    assert.deepEqual([real.written, real.stored], [true, WEEKS], 'a real run after it stores every week');
+  }, { store: false });
+});
