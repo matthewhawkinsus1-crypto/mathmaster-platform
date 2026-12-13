@@ -251,3 +251,33 @@ test('storePilotWeeks with dryRun says what it would store and writes nothing (a
     assert.deepEqual([real.written, real.stored], [true, WEEKS], 'a real run after it stores every week');
   }, { store: false });
 });
+
+test('storePilotWeeks stops at a week it could not store: no later week is stored before it (audit G11)', async () => {
+  const store = functionsRequire('./lib/pilotSnapshotStore.js');
+  const original = store.writeWeekSnapshot;
+  await withPilot(async () => {
+    // The second week is refused once, as the store refuses one.
+    let refused = false;
+    store.writeWeekSnapshot = async (args) => {
+      if (args.week === WEEKS[1] && !refused) {
+        refused = true;
+        throw new store.PilotStoreRefusal('failed-precondition', 'A made-up refusal.');
+      }
+      return original(args);
+    };
+    try {
+      const first = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+      assert.deepEqual(first.stored, [WEEKS[0]]);
+      assert.deepEqual(first.notStored, [{ week: WEEKS[1], code: 'failed-precondition', reason: 'A made-up refusal.' }]);
+      for (const week of WEEKS.slice(1)) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal((await db.doc(`districts/${DISTRICT}/pilots/${PILOT}/weeks/${week}`).get()).exists, false, `${week} not stored`);
+      }
+      // Run again: the rest are stored, in order.
+      const second = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+      assert.deepEqual([second.alreadyStored, second.stored], [[WEEKS[0]], WEEKS.slice(1)]);
+    } finally {
+      store.writeWeekSnapshot = original;
+    }
+  }, { store: false });
+});
