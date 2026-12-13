@@ -160,12 +160,16 @@ Every Live Challenge callable is wrapped in `withCallerDistrict`. Live Challenge
 8. **The live rules have no district check on any `liveChallenge*` collection** (`firestore.rules:1663-1826`). Only the draft has one.
 9. **The sweep's on/off switch is one document for the whole platform** (`platformFlags/liveChallengeServerSweep`).
 
-**What closes them:**
-- jobs that list every active district from the records (with `knownDistrictsFromRecords`);
-- `scopeJobWalks` on, once its own condition is met;
-- district checks at launch, on the roster and on the recap query;
-- `stored` on the invite;
-- the enforced rules.
+**What has happened to each, since this was written (2026-12-13, the Live Challenge series on this lane):**
+- **1 to 3:** they are not Live Challenge's own. Both jobs already scope their walks (`jobWalkDistrict`), and the district-jobs suite measures both as scoped. What is missing is shared by all fourteen scheduled jobs: none passes a list of districts, so in production every job runs for the current district only. The fix is the default lister in `withEachDistrict`: every active district from the records when `knownDistrictsFromRecords` is on.
+- **4 (LC3), done:** launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district, with `requestDistrictFromAccount` on (`functions/lib/districtRead.js`). Teachers were already kept out by email. The administrator was not, because its email matches every room.
+- **5 (LC4), done:** the roster a game invites leaves out a row of another district.
+- **6 (LC5), done another way:** the launch reads each student's invitation and is refused, before anything is written, if one is another district's. A `stored` handed to the stamp would check nothing more, since the invitations are written in batches from that same read.
+- **7 (LC6), not a gap, so not built.** Personal bests count only earlier matches of the SAME class (`personalBestsFor`, `functions/shared/liveChallengePersonalBests.mjs`, the `classId` filter). A class belongs to one district. The history query asks by the student's own id, and a student belongs to one district. A history from another district would need a class id shared by two districts, or a student moved between districts. Neither can happen by design, and LC4 closes the one way a stray roster row could bring it about. A filter here could only be tested on data that cannot exist, so there is none. Do not reopen it unless one of those two becomes possible.
+- **8:** goes to the rules lane with the draft. The root administrator is one platform-wide account, so its reads of every district's rooms are by design.
+- **9, accepted as platform-wide (the lead, 2026-12-13):** the sweep stays one switch for the whole platform. If it were turned off, every district would see the same thing: a round whose host screen has gone quiet would stay open past its time until the teacher closes it, and a lobby nobody starts would stay open instead of being cancelled. Games a teacher drives from the console are not affected.
+
+The tests are `tests/integration/liveChallengeDistricts.test.mjs`, including a whole game in a second district beside the first district's open game.
 
 ## 6. Order on production
 
