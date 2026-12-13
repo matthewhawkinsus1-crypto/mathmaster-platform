@@ -64,3 +64,11 @@ is exactly main's width. The hunk is rewritten, so its old record (913349f751846
 pins the width (the table is equally wide with the note as without it, at both widths; at 390px the Student column
 does not widen), and putting the minimum width back, or no-wrap, fails it. The phone screenshot is new; the
 laptop one is unchanged.
+
+## The wait lines' year plumbing, undone (the lead, 2026-12-13)
+
+The nine hunks above (assignmentNavigator.js and lessonSections.js, box d) cost 27 bytes of
+studentHome's first load and 14 of teacherHome's. Every caller hands in the machine's clock, so
+the defaults reading the clock decide the year exactly as the instant would: the code is back to
+the spine's and the records are pruned (not on main: undone). The three suites expect the run's
+year instead (studentWhen NAV-19, studentHomeTimedCard P3, assignmentNavigator).

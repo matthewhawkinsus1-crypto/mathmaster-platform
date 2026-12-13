@@ -1,6 +1,0 @@
-[
-{"key":"2dd5a41a46aa1a49","at":"+284","box":"d","what":"the clock sweep (the lead, 2026-12-13): the wait-line formatters take the year from the caller's instant, not the machine's clock; in the app the instant is the clock, so no line changes; studentWhen.test.mjs (NAV-19, the year pair)"},
-{"key":"77d591986e6227c2","at":"+231","box":"d","what":"the clock sweep (the lead, 2026-12-13): the wait-line formatters take the year from the caller's instant, not the machine's clock; in the app the instant is the clock, so no line changes; studentWhen.test.mjs (NAV-19, the year pair)"},
-{"key":"e4c9ca0d3b245193","at":"+233,2","box":"d","what":"the clock sweep (the lead, 2026-12-13): the wait-line formatters take the year from the caller's instant, not the machine's clock; in the app the instant is the clock, so no line changes; studentWhen.test.mjs (NAV-19, the year pair)"},
-{"key":"e7b64ef81d5c979e","at":"+304,2","box":"d","what":"the clock sweep (the lead, 2026-12-13): the wait-line formatters take the year from the caller's instant, not the machine's clock; in the app the instant is the clock, so no line changes; studentWhen.test.mjs (NAV-19, the year pair)"}
-]
