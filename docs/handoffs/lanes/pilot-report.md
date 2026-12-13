@@ -49,3 +49,26 @@ One commit each, red test first, each mutation-checked:
 - **F4, rest.** The stored pilot week keeps the students in small classes as they print, never exact.
 - **F3, comment and order.** The comment is corrected, and the design states the rule: the deletion calls forgetStudent after it writes its mark. New store tests: race5b (catches S4, the re-read moved outside the transaction), S7 and S8.
 - **F5.** gatherPilotReport gives the whole pilot alone unless the server passes an audience. Roles match exactly (N12). A teacher's version is read only for classes named.
+
+## Sixth pass and the functions (2026-12-13)
+
+The sixth audit (on ad8350a99) was clean. Then, in the lead's order:
+
+- **A, six small commits:**
+  - race5 DURING, so a roster re-read outside the transaction goes red;
+  - SE2, an id held only in `everIncluded`;
+  - GA2, a teacher never gets a class the request names;
+  - the role read once, from the audience's own value;
+  - `WEEK_SNAPSHOT_SCHEMA` set to 4;
+  - the report's notes (a student deleted between weeks is not counted as having left).
+  - Each has its red test and its mutation.
+- **The spine merged** (f56e036c2). district-jobs is green: 13/13.
+- **B, one commit** (design, section 18): createPilot, storePilotWeeks and getPilotReport, and the deletion's stage `pilotMembers` after the mark.
+  - Mutations caught:
+    - the hook moved before the mark (the order test);
+    - the hook missing (every deletion test, both batch tests);
+    - no switch check (the emulator suite and three feature-gate tests);
+    - a teacher's classes from the request;
+    - the role from the request;
+    - createPilot without the root administrator.
+  - Manifest: the spine and exactly these three.
