@@ -875,3 +875,22 @@ test('the deletion forgets the student in EVERY district\'s pilots, whatever the
     }
   }
 });
+
+test('the deletion stops if forgetting the student in a pilot fails, and running it again finishes (audit D6)', async () => {
+  const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+  const original = store.forgetStudent;
+  const members = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+  await seedWorld();
+  const failure = new Error('made-up failure while forgetting a pilot member');
+  store.forgetStudent = async () => { throw failure; };
+  try {
+    await assert.rejects(fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` })), (error) => error === failure || String(error?.message).includes(failure.message));
+  } finally {
+    store.forgetStudent = original;
+  }
+  assert.ok((await db.doc(`grades/${STUDENT}`).get()).exists, 'the deletion stopped: the roster row is still there for a second run');
+  assert.ok(JSON.stringify((await db.doc(members).get()).data()).includes(STUDENT), 'the pilot still holds the id');
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  assert.ok(!(await db.doc(`grades/${STUDENT}`).get()).exists, 'the second run finished the deletion');
+  assert.ok(!JSON.stringify((await db.doc(members).get()).data() || {}).includes(STUDENT), 'and forgot the student in the pilot');
+});
