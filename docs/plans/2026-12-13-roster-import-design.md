@@ -16,12 +16,12 @@ Beside it, from a person and never guessed: **a course map**, one line per outsi
 
 | Order | What | From | How |
 | --- | --- | --- | --- |
-| 1 | Schools | `orgs` of type school | As school records (`schools as records`, slice 1). |
+| 1 | Schools | `orgs` of type school, **optional** | As school records (`schools as records`, slice 1). A file with none: one school record made from the district's name (the lead, 2026-12-13); never required. |
 | 2 | Teachers | users with role teacher, and a primary enrolment | A teacher directory entry, by email, with the district. |
 | 3 | Classes | classes with one primary teacher | Name, course and level through the map, period, teacher of record, school, district. |
 | 4 | Students | users with role student, each in exactly one class in scope | The roster row (`grades/{id}`): names, district number, class, district. The student directory and aliases are written as the platform's own creation path writes them. |
 | 5 | Outside ids | every `sourcedId` | Entries in the outside-ids lookup (slice 1's store), so a later feed matches by id. |
-| 6 | Sign-in | per student | **PIN students:** PINs made by the same code the administrator's screen uses, stored as it stores them. The plain PINs go only to a private file (0600) for the district's administrator to hand out. **Google students:** no account is made. The Google email is recorded, and the account links at the first sign-in (needs KG14's fix). |
+| 6 | Sign-in | per student | **PIN students:** PINs made by the same code the administrator's screen uses, stored as it stores them. The plain PINs go only to private files (0600): by default one, for the district's administrator; with `--pins-per-teacher`, one per teacher, each holding only that teacher's classes. Which one is used is the owner's call (staff access to student data); both are built, so either is cheap. **Google students:** no account is made. The Google email is recorded, and the account links at the first sign-in (needs KG14's fix). |
 
 Every write goes through the **server's own creation functions**, not documents written by hand. Today those functions take the district from the caller, and that is why the admin tools put district B's people in district A. So the first piece of work is theirs: each creation function takes the district **explicitly** and refuses a district it does not know. That is a change under `functions/`, its own commit, boxed in the switch ledger.
 
@@ -60,7 +60,8 @@ Nothing is dropped quietly: each refused or held record is a line in the plan.
 - An emulator suite with two districts: the import into B, the refusals (A's teacher, A's student number, a change file, an unmapped course), `--resume`, the undo, and A's records byte for byte after each.
 - A step in the two-district rehearsal: B onboarded by the import, B's PIN student and teacher signing in to B, and nothing of A visible.
 
-## For the lead
+## Decided (the lead, 2026-12-13)
 
-- Should the PIN file go to the district's administrator, or to each teacher for their own classes?
-- Schools: required in the file, or optional when the district has one?
+- Schools: optional in the file. A district with none in it gets one school record, made from the district's name.
+- The PIN file: the owner's call. Both forms are designed (above), the district administrator's single file by default. The lead recommends that one.
+- Not to be built until the lead says so.
