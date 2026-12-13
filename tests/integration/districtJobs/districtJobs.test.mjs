@@ -49,6 +49,7 @@ import { districtRecordFromProfile } from '../../../functions/shared/districtRec
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
 import { OFF_PATH } from './offPathShapes.mjs';
+import { CLOCK_DATE_FIELDS, datesAsDistances } from './clockDates.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
@@ -378,7 +379,7 @@ const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null
     restore();
     failIn = null;
   }
-  return { outcome, passes: passes.map((entry) => ({ ...entry })), listed: [...listed], network: [...network] };
+  return { nowMs, outcome, passes: passes.map((entry) => ({ ...entry })), listed: [...listed], network: [...network] };
 };
 
 const sum = (table, field) => Object.values(table || {}).reduce((total, entry) => total + (Number(entry?.[field]) || 0), 0);
@@ -585,9 +586,10 @@ const MEASURED = {
 // A read that leaves the district out of its selection is one the guard cannot place (notSelected): it
 // may be of either district. A scoped walk names the district in every selection (decision 6).
 // A run's passes as the off-path pin holds them: the queries each asked (sorted) and every record it changed.
+// A date the job works out from its clock is pinned as its distance from the run's day (clockDates.mjs).
 const offPathOf = (run) => run.passes.map((pass) => ({
   pass: pass.district === A ? 'A' : 'B',
-  queries: [...pass.queries].sort(),
+  queries: pass.queries.map((query) => datesAsDistances(query, run.nowMs)).sort(),
   writes: pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`).sort(),
 }));
 const unplacedReads = (pass) => Object.entries(pass.summary?.reads?.byCollection || {}).filter(([, entry]) => entry?.notSelected).map(([collection]) => collection).sort();
@@ -670,12 +672,21 @@ test('a job said to cross nothing reads no district\'s collection and writes onl
  */
 test('with scopeJobWalks off, each pass asks exactly the pinned queries and changes exactly the pinned records', () => {
   assert.deepEqual(Object.keys(OFF_PATH).sort(), Object.keys(JOBS).sort(), 'every job is pinned');
+  // The pins hold distances, never a calendar date, wherever the job works the date out from its clock.
+  for (const [name, passes] of Object.entries(OFF_PATH)) {
+    for (const query of passes.flatMap((pass) => pass.queries)) {
+      for (const { collection, field } of CLOCK_DATE_FIELDS) {
+        if (query.startsWith(`${collection} `)) assert.doesNotMatch(query, new RegExp(`where ${field} [A-Z_]+ "\\d{4}-`), `${name}: ${query}`);
+      }
+    }
+  }
   for (const [name, runs] of Object.entries(RESULTS)) {
     assert.deepEqual(offPathOf(runs.shipped), OFF_PATH[name], `${name}, as shipped: its queries and writes`);
     // No kind of query the job does not ask as shipped. (Which pass asks which, and how often, follows what is
     // left to do: with stamping on, B's pass is refused A's records, so A's pass still finds its own.)
     const shippedKinds = new Set(OFF_PATH[name].flatMap((pass) => pass.queries));
-    const newKinds = [...new Set(runs.twoDistricts.passes.flatMap((pass) => pass.queries))].filter((shape) => !shippedKinds.has(shape));
+    const newKinds = [...new Set(runs.twoDistricts.passes.flatMap((pass) => pass.queries.map((query) => datesAsDistances(query, runs.twoDistricts.nowMs))))]
+      .filter((shape) => !shippedKinds.has(shape));
     assert.deepEqual(newKinds, [], `${name}, with the request's district and stamping on: no query it does not ask as shipped`);
   }
 });
