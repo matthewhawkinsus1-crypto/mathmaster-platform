@@ -148,7 +148,10 @@ try {
       classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
     });
     console.log('VERIFY (read only: nothing was written or deleted).');
-    checked.lines.forEach((entry) => console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`));
+    checked.lines.forEach((entry) => {
+      console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
+      (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
+    });
     console.log(checked.pass ? '\nPASS: the plan\'s purge is complete.' : '\nFAIL: the plan\'s purge is not complete. See the lines above.');
     process.exit(checked.pass ? 0 : 1);
   }

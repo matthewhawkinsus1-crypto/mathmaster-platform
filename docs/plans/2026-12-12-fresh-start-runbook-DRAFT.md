@@ -101,7 +101,7 @@ Every line must say PASS; the last line says `PASS: the plan's purge is complete
 1. every planned student is finished in the journal, or has no roster record;
 2. the plan's scope holds no student now, and the rule's own dry run over the planned students would delete and rewrite nothing;
 3. no document names a planned student (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted);
-4. no collection the plan deletes nothing from has fewer documents than when the plan was made.
+4. no collection the plan deletes nothing from has fewer documents than when the plan was made. Under it, as information (never a FAIL): for each collection the plan only rewrites (an assignment's per-student entries, for example), that the entries naming the planned students were removed and the documents remain; and for each collection the plan never writes (from the rule's own dry run, not a list kept by hand), whether it is unchanged or changed since the plan, by a fingerprint taken at the plan (each document's id and last update time). Changed is normal while teachers work.
 
 A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
 

@@ -161,6 +161,29 @@ export const topLevelCounts = async (db) => {
   }
   return counts;
 };
+/** The top-level collection a byCollection name falls under (the deletion names a subcollection by its path). */
+const topOf = (name) => String(name).split('/')[0];
+/**
+ * From the rule's own dry run (its byCollection), which top-level collections this plan writes: `deletedFrom` (a
+ * document deleted there or below), `rewrittenOnly` (only rewritten: the documents stay, entries naming the students go).
+ * Every other collection the plan never writes. Not a list kept by hand: the deletion says it, for these students.
+ */
+export const collectionsThePlanWrites = (byCollection) => {
+  const touched = (group) => new Set(Object.entries(byCollection?.[group] ?? {}).filter(([, count]) => count).map(([name]) => topOf(name)));
+  const deletedFrom = touched('deleted');
+  const rewrittenOnly = new Set([...touched('rewritten')].filter((collection) => !deletedFrom.has(collection)));
+  return { deletedFrom, rewrittenOnly };
+};
+/**
+ * A cheap fingerprint of a collection's top-level documents: how many, and the sha256 of each id with its last update
+ * time (sorted). One read per document; it reads no field. Information only: teachers keep working.
+ */
+export const collectionFingerprint = async (db, collection) => {
+  const snapshot = await db.collection(collection).select().get();
+  const hash = createHash('sha256');
+  snapshot.docs.map((doc) => `${doc.id}@${doc.updateTime?.toMillis?.() ?? ''}`).sort().forEach((line) => hash.update(`${line}\n`));
+  return { count: snapshot.size, sha256: hash.digest('hex') };
+};
 /** byCollection's two groups, every count a whole number (the batch's shape, { deleted, rewritten } by collection). */
 const emptyByCollection = () => ({ deleted: {}, rewritten: {} });
 const nothingIn = (byCollection) => ['deleted', 'rewritten'].every((group) => Object.values(byCollection?.[group] ?? {}).every((count) => !count));
@@ -254,7 +277,15 @@ export const runStudentPurge = async ({
     // The batch's own byCollection (each document once, deleted and rewritten by collection): what --verify and the
     // receipt compare with. And every top-level collection's size now, for --verify's teachers' content line.
     const collectionsAtPlan = await topLevelCounts(db);
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan }, null, 2)}\n`);
+    // The collections the plan never writes (from the dry run's own byCollection), each fingerprinted, for --verify to
+    // say "unchanged" or "changed since the plan" (information, the lead's KG21 addition).
+    const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dryRun?.byCollection);
+    const fingerprintsAtPlan = {};
+    for (const collection of Object.keys(collectionsAtPlan).sort()) {
+      // eslint-disable-next-line no-await-in-loop
+      if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
+    }
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan }, null, 2)}\n`);
     return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
@@ -503,17 +534,37 @@ export const verifyStudentPurge = async ({
     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
   }
 
-  // 4. The teachers' content: no collection the plan deletes nothing from has lost a document.
+  // 4. The teachers' content: no collection the plan deletes nothing from has lost a document (a FAIL); then, as
+  // information, what became of the collections it rewrites, and whether those it never writes changed since the plan.
   const atPlan = dry?.collectionsAtPlan;
   if (!atPlan) {
     say(4, 'teachers\' content kept', false, 'the plan\'s dry-run file has no collection counts (made by an older tool): make a new plan to check this');
   } else {
     const nowCounts = await topLevelCounts(db);
-    const deletesFrom = new Set(Object.entries(dry.byCollection?.deleted ?? {}).filter(([, count]) => count).map(([collection]) => collection));
-    const shrank = Object.entries(atPlan).filter(([collection, count]) => !deletesFrom.has(collection) && (nowCounts[collection] ?? 0) < count);
+    const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dry.byCollection);
+    const shrank = Object.entries(atPlan).filter(([collection, count]) => !deletedFrom.has(collection) && (nowCounts[collection] ?? 0) < count);
+    const compared = Object.keys(atPlan).filter((collection) => !deletedFrom.has(collection)).length;
     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
-      ? `no collection the plan deletes nothing from has fewer documents than at the plan (${Object.keys(atPlan).length - [...deletesFrom].filter((collection) => Object.hasOwn(atPlan, collection)).length} collection(s) compared)`
+      ? `no collection the plan deletes nothing from has fewer documents than at the plan (${compared} collection(s) compared)`
       : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
+    const info = [];
+    for (const collection of [...rewrittenOnly].sort()) {
+      const rewrote = Object.entries(dry.byCollection?.rewritten ?? {}).filter(([name]) => topOf(name) === collection).reduce((sum, [, count]) => sum + count, 0);
+      info.push(`${collection}: entries naming planned students were removed from ${rewrote} document(s); the documents remain (${atPlan[collection] ?? 0} at the plan, ${nowCounts[collection] ?? 0} now)`);
+    }
+    const fingerprints = dry.fingerprintsAtPlan ?? {};
+    const unchanged = [];
+    const changed = [];
+    for (const [collection, then] of Object.entries(fingerprints).sort()) {
+      // eslint-disable-next-line no-await-in-loop
+      const current = await collectionFingerprint(db, collection);
+      (current.sha256 === then.sha256 ? unchanged : changed).push(collection);
+    }
+    if (Object.keys(fingerprints).length) {
+      info.push(`never written by the plan, unchanged since the plan: ${unchanged.length ? unchanged.join(', ') : 'none'}`);
+      info.push(`never written by the plan, changed since the plan (teachers keep working; not a failure): ${changed.length ? changed.join(', ') : 'none'}`);
+    }
+    lines.at(-1).info = info;
   }
   return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS) };
 };

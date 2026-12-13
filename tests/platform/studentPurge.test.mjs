@@ -14,7 +14,7 @@ import path from 'node:path';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
-  StudentPurgeRefused, VERIFY, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+  StudentPurgeRefused, VERIFY, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
 } from '../../scripts/lib/studentPurge.mjs';
 
 const DISTRICT = CURRENT_DISTRICT_ID;
@@ -29,9 +29,15 @@ const world = (rows = roster(), { record = null } = {}) => {
   const docs = new Map(Object.entries(rows));
   // The top-level collections and their sizes, as count queries give them (the plan records them; --verify compares).
   const extra = new Map(Object.entries({ classes: 4, assignments: 6 }));
+  // Each collection's documents, as a field-less read gives them: ids and last update times (a version bumps them).
+  const versions = new Map();
+  const documentsOf = (name) => (name === 'grades'
+    ? [...docs.keys()].map((id) => ({ id, updateTime: { toMillis: () => versions.get(`grades/${id}`) ?? 1 } }))
+    : Array.from({ length: extra.get(name) ?? 0 }, (_, index) => ({ id: `${name}-${index}`, updateTime: { toMillis: () => versions.get(`${name}/${name}-${index}`) ?? 1 } })));
   const db = {
     listCollections: async () => ['grades', ...extra.keys()].map((id) => ({ id, count: () => ({ get: async () => ({ data: () => ({ count: id === 'grades' ? docs.size : extra.get(id) }) }) }) })),
     collection: (name) => ({
+      select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
       get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data })) : [] }),
       doc: (id) => ({
         get: async () => (name === 'grades'
@@ -84,7 +90,7 @@ const world = (rows = roster(), { record = null } = {}) => {
       world.district = null;
     }
   };
-  return { db, docs, extra, calls, permanentlyDeleteStudents, runInDistrict };
+  return { db, docs, extra, versions, calls, permanentlyDeleteStudents, runInDistrict };
 };
 const newDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-')), 'out');
 const base = (w, extra = {}) => ({ db: w.db, auth: {}, permanentlyDeleteStudents: w.permanentlyDeleteStudents, runInDistrict: w.runInDistrict, actor: ACTOR, project: 'demo-x', district: DISTRICT, ...extra });
@@ -500,6 +506,22 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   assert.deepEqual(w.calls.at(-1).expectedScope, { district: DISTRICT, noDistrictIsThisDistrict: false, classId: null });
   assert.deepEqual(w.searches.at(-1), { traces: ['stu-1', 'stu-2', 'stu-3'], includeKept: false });
   assert.match(clean.lines[2].why, /the kept records are kept, as the plan says, and not searched/);
+  // Line 4's information (the lead's KG21 addition): the rewritten collections in words; the never-written fingerprinted.
+  assert.equal(clean.lines[3].why, 'no collection the plan deletes nothing from has fewer documents than at the plan (2 collection(s) compared)');
+  assert.deepEqual(clean.lines[3].info, [
+    'assignments: entries naming planned students were removed from 1 document(s); the documents remain (6 at the plan, 6 now)',
+    'never written by the plan, unchanged since the plan: classes',
+    'never written by the plan, changed since the plan (teachers keep working; not a failure): none',
+  ]);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).fingerprintsAtPlan), ['classes'], 'only the collections the plan never writes, from its own dry run');
+  w.versions.set('classes/classes-2', 2);
+  const edited = await verifyStudentPurge(verifyArgs(w, outDir, sha));
+  assert.equal(edited.lines[3].status, VERIFY.PASS, 'a teacher\'s edit is information, not a failure');
+  assert.deepEqual(edited.lines[3].info.slice(1), [
+    'never written by the plan, unchanged since the plan: none',
+    'never written by the plan, changed since the plan (teachers keep working; not a failure): classes',
+  ]);
+  w.versions.delete('classes/classes-2');
 
   // One student left (forced back): (1), (2) and (3) fail, with counts and no student.
   w.docs.set('stu-2', { firstName: 'Ben', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT });
@@ -615,4 +637,14 @@ test('KG21 and --verify, the edges: a run the rule rejects is no run; a student 
   };
   const refused = await runStudentPurge(base(o, executeArgs(outO, shaO)));
   assert.deepEqual([refused.outcome, refused.finishedStudents, refused.failedStudents, refused.failures], ['incomplete', 2, 1, { 'out of scope (district)': 1 }]);
+});
+
+test('the collections a plan writes come from the rule\'s own dry run: a subcollection counts for its top-level collection; a zero writes nothing', () => {
+  const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites({
+    deleted: { grades: 2, 'teamsSyncClasses/gradebook': 1, presence: 0 },
+    rewritten: { assignments: 3, 'teamsSyncClasses/mirror': 1, 'liveChallengeRooms/standings': 2 },
+  });
+  assert.deepEqual([...deletedFrom].sort(), ['grades', 'teamsSyncClasses']);
+  assert.deepEqual([...rewrittenOnly].sort(), ['assignments', 'liveChallengeRooms']);
+  assert.deepEqual([...collectionsThePlanWrites(null).deletedFrom], []);
 });
