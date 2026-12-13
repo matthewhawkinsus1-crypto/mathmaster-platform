@@ -44,7 +44,7 @@ export const readTeacherTopicStyle = async (db, uid) => {
 /** Save the teacher's choice (the only field, with the server's time). */
 export const saveTeacherTopicStyle = (db, uid, style) => {
   if (!isStyle(style)) throw new Error('unknown-topic-style');
-  return setDoc(teacherPreferencesRef(db, uid), { classroomTopicStyle: style, updatedAt: serverTimestamp() });
+  return setDoc(teacherPreferencesRef(db, uid), { classroomTopicStyle: style, updatedAt: serverTimestamp(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) });
 };
 
 /**

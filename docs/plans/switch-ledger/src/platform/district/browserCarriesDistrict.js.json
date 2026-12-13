@@ -1,0 +1,3 @@
+[
+{"key":"270efabdfacf1479","at":"+1,96 (added)","box":"b","what":"the switch, false, and its helpers, which run only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
+]
