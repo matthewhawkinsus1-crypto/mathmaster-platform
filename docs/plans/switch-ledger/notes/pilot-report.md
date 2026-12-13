@@ -19,3 +19,9 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 - **b:** `functions/pilotReportFunctions.js` (createPilot, storePilotWeeks, getPilotReport), its line in `functions/index.js`, the switch's list in `districtFeatureGate.mjs` and the two root-administrator names in `rolePolicy.mjs`. Each callable checks the `pilotReport` switch before it reads or writes anything, and the switch is off for every district. The gatherer and the store are loaded only through them (and the store's `forgetStudent` by the deletion, below).
 - **c:** the deletion's new stage `pilotMembers` (`accountsFunctions.js`, `studentDeletionStages.js`) and the dry run's collection name (`dryRunWrites.js`). The hook runs whatever the switch, so that a pilot stored while it was on is still forgotten. Today's district has no pilot record, so it finds none and changes nothing, and no collection two levels down is written.
 - **d (unchanged):** the deletion regrouping's own hunks in `accountsFunctions.js`, re-keyed because the hook's lines sit inside them. Same boxes and reasons as before.
+
+## The audit's pass on the wired functions (2026-12-13)
+
+- **c:** the deletion hook now forgets the student in every district's pilots (audit F1). Today's district has no pilot record, so it lists the districts, finds no pilot and changes nothing. The comment on the report's screen id in `districtLaterScreens.js`, comment only.
+- **b:** the callables (the refusal for a teacher of no pilot class) and the store (classIds a list of at most 200 classes). Both are refused while the pilotReport switch is off, as it is for every district.
+- **d (unchanged):** the deletion regrouping's hunks in `accountsFunctions.js`, re-keyed again because the hook's lines moved. Same boxes and reasons as before.
