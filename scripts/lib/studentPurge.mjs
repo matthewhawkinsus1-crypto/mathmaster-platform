@@ -55,6 +55,8 @@ export const STUDENT_PURGE_PLAN_KIND = 'mathmaster-student-purge-plan';
 export const ROSTER_COLLECTION = 'grades';
 export const DISTRICT_RECORDS = 'districts';
 export const MANAGED_EXPORT_NOTE = 'Typed by the operator. This tool cannot check Google\'s managed export: that the export exists and restores was checked by hand (the restore test into a scratch project).';
+/** The owner's decision (2026-12-12): the managed export taken before the fresh-start purge is kept until this day. */
+export const MANAGED_EXPORT_KEPT_UNTIL = '2027-06-30';
 
 /** A refusal before anything was deleted. `reasons` is every reason found. */
 export class StudentPurgeRefused extends Error {
@@ -240,7 +242,7 @@ export const runStudentPurge = async ({
 
   const base = {
     kind: 'mathmaster-student-purge-receipt', project, district, planSha256: plan, operator, deleteKeptRecords: Boolean(deleteKeptRecords),
-    managedExport: { asTyped: String(managedExport), note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
+    managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
   };
   if (!journal) {
     journal = { planSha256: plan, startedAt: now().toISOString(), finished: {} };
@@ -261,6 +263,12 @@ export const runStudentPurge = async ({
   }
   // A student already gone (deleted some other way meanwhile) is recorded so a resume does not send it again.
   const results = Array.isArray(answer?.results) ? answer.results : [];
+  // A student the rule finished is finished, even if writing the journal for it failed (the rule keeps that error
+  // on the result, onStudentDoneError): recorded from the rule's own answer, and counted.
+  const journalNotWritten = results.filter((entry) => entry?.status === 'done' && entry.onStudentDoneError).length;
+  for (const result of results.filter((entry) => entry?.status === 'done' && !journal.finished[entry.studentId])) {
+    journal.finished[result.studentId] = { receipt: result.receipt ?? null, finishedAt: now().toISOString(), fromTheRulesAnswer: true };
+  }
   for (const result of results.filter((entry) => entry?.status === 'notFound')) {
     journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
   }
@@ -273,7 +281,7 @@ export const runStudentPurge = async ({
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
   replace(receiptFile, `${JSON.stringify({
     ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
-    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, totals: answer?.totals ?? {},
+    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten, totals: answer?.totals ?? {},
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
   return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals: answer?.totals ?? {} };
