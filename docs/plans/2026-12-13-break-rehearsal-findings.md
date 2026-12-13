@@ -4,7 +4,7 @@
 - **The made-up fall:** one district: two teachers, three classes, seven students with work in every kind of student record, answer keys, settings and Classroom links.
 - **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.
 
-**The suite** is `tests/integration/breakRehearsal/breakRehearsal.rehearsal.mjs` (`npm run test:break-rehearsal:emulator`).
+**The suite** is `tests/integration/breakRehearsal/breakRehearsal.test.mjs` (`npm run test:break-rehearsal:emulator`).
 - It prints these findings, as **KG1 to KG16**, at the end of every run, from what it measured.
 - Each gap is pinned as measured, with its number in the assertion's message, so the suite goes red when a gap is closed and the pin must be turned.
 - It was mutation-checked six ways, and each one turned it red:
