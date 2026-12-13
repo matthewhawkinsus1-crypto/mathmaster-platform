@@ -286,12 +286,13 @@ test('D 14: the purge, kept records too, with the typed confirmation; stopped pa
   assert.deepEqual(Object.keys(journal.finished).sort(), ALL_STUDENTS.filter((student) => student !== failing).map((student) => student.id).sort());
 
   // The plan's step 14: "run it again". As written, the same command is refused: it needs --resume.
-  await assert.rejects(purge(executeArgs), /did not finish\. Run the same command with --resume/, 'KNOWN GAP KG1: the plan says "run it again"; the same command is refused without --resume');
+  // KG1, CLOSED (connectors lane, 19fc092cb): the refusal says what the runbook says, again WITH --resume, and how many.
+  await assert.rejects(purge(executeArgs), /did not finish\. Run the same command again WITH --resume: it sends only the students not finished \(1 of 7\), never a finished one\. Nothing was deleted\./, 'KG1 (closed): the refusal names --resume and the students left');
   const second = await purge({ ...executeArgs, resume: true });
   assert.equal(second.outcome, 'done');
   assert.deepEqual(sentToTheRule.map((call) => call.studentIds), [ALL_STUDENTS.map((student) => student.id).sort(), [failing.id]], 'the second run sent only the student the first did not finish');
   finding('KG1', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    'The same command is refused while a journal is there; it is run again WITH --resume (then it sends only the unfinished students). The step should say "with --resume".');
+    'CLOSED (connectors lane, 19fc092cb). The same command is refused while a journal is there, and the refusal now says it as the runbook does: "Run the same command again WITH --resume: it sends only the students not finished (k of n), never a finished one." The runbook draft\'s step 4b says the same.');
   S.purgeReceipt = JSON.parse(fs.readFileSync(path.join(S.purgeOut, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
   assert.equal(S.purgeReceipt.status, 'done');
   assert.equal(S.purgeReceipt.finishedStudents, ALL_STUDENTS.length);
@@ -316,13 +317,13 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
   assert.equal(deletions.length, ALL_STUDENTS.length, 'one audit entry per student');
   assert.equal(new Set(deletions.map((record) => record.target)).size, ALL_STUDENTS.length, 'each with its own receipt');
   finding('KG2', 'D 15', '"one receipt per student in the journal"',
-    `The purge removes its journal when it is done; its receipt file holds counts only. The one-per-student record is the audit log: ${deletions.length} entries "student_permanently_deleted", target "deleted-student:<receipt>". The check should name the audit log.`);
+    `CLOSED (connectors lane, 19fc092cb). The purge removes its journal when it is done; done, scripts/purge-students.mjs now says so and where each student's record is: the audit log, ${deletions.length} entries "student_permanently_deleted", target "deleted-student:<receipt>". The runbook draft's step 4b says the same.`);
 
   // What is left naming a student: only the outside-ids lookup, which the deletion rule learns with the change that
   // first writes it (tests/integration/studentDeletion: LEFTOVERS); nothing in production writes it yet.
   assert.deepEqual(left.map((entry) => entry.docPath), ['outsideIds/o1-h0030bdc5aece10b313ec'], 'KNOWN GAP KG3: only the outside-ids lookup is left naming a student');
   finding('KG3', 'C 10 / D 15', '"no student record is left"',
-    'True of everything production holds today. Two conditions: (1) the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) Seen in a first run of this rehearsal: the scrub of a district\'s status copies (districts/{id}/status/*, testDistrictIds) lists only districts that HAVE a record document; a status copy under a district with no record document is missed. In the plan\'s order there is none yet (the record is step F, the settings copy is never run), so it does not bite this break; it would if the order changed.');
+    'True of everything production holds today. Two conditions: (1) OPEN: the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) CLOSED (connectors lane, the commit after 19fc092cb): the scrub of a district\'s status copies now reads every status/ copy as one collection group, so a status copy under a district with no record document is scrubbed too (tests/integration/studentPurge, case 3).');
 
   // Teacher content "unchanged": the two records that held a student's entry lose that entry, and nothing else.
   assert.deepEqual(S.teacherContentChanges, { added: [], removed: [], changed: ['assignments/zzp-assign-1', 'disciplineSettings/zzp.teacher@district.example.test'] });
@@ -332,11 +333,13 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
 
   // The receipt matches the dry run: the receipt's totals are the LAST run's only.
   S.receiptTotals = S.purgeReceipt.totals;
-  assert.equal(S.receiptTotals.deleted.studentAliases, 1, 'KNOWN GAP KG5: after a resume, the receipt counts the students of the resumed run only');
+  // KG5, CLOSED (connectors lane, db7ad96a9): the receipt adds up both runs, and gives the dry run's counts in its names.
+  assert.equal(S.receiptTotals.deleted.studentAliases, ALL_STUDENTS.length, 'KG5 (closed): the receipt adds up the stopped run and its --resume');
   assert.equal(S.dryRunTotals.wouldDelete.studentAliases, ALL_STUDENTS.length);
-  assert.equal('wouldRewrite' in S.dryRunTotals && !('rewritten' in S.receiptTotals) && !('wouldRewrite' in S.receiptTotals), true, 'the receipt has no rewrite counts');
+  assert.equal(S.purgeReceipt.runs, 2, 'two runs, both counted');
+  assert.deepEqual(S.purgeReceipt.asPlanned, S.dryRunTotals, 'KG5 (closed): the receipt equals the dry run, literally, rewrite counts and names included');
   finding('KG5', 'C 10', '"the tool\'s receipt matches the dry run"',
-    `Cannot be checked as written. (1) After a stop and --resume the receipt's totals are the resumed run's alone (here ${S.receiptTotals.deleted.studentAliases} student of ${ALL_STUDENTS.length}): the first run's counts are lost with its receipt. (2) The receipt has no rewrite or anonymise counts; the dry run does. (3) The names differ: the dry run's "grades" and "grades/<sub>" are the receipt's "gradesWithSubcollections"; its "parentContactLogs" the receipt's "kept.parentContactLogs". The tool should add up across a resume and use the dry run's names; until then the check is "finishedStudents equals the planned count".`);
+    `CLOSED (connectors lane, db7ad96a9). The receipt's totals add up every run (here ${S.receiptTotals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.purgeReceipt.runs} runs), in the rule's own labels; and its asPlanned is the dry run's counts, in the dry run's names (rewrites included), for the students finished: here equal to the dry run's totals, literally. The runbook's check: asPlanned equals the dry run's totals, and finishedStudents the planned count.`);
   saw('D checks', {
     recordsNamingAStudent: left.map((entry) => entry.docPath), teacherContent: { added: S.teacherContentChanges.added.length, removed: S.teacherContentChanges.removed.length, changed: S.teacherContentChanges.changed },
     auditEntries: deletions.length, dryRunTotals: S.dryRunTotals, receiptTotals: S.receiptTotals,

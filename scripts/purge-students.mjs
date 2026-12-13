@@ -150,9 +150,13 @@ try {
   console.log(`${result.outcome === 'done' ? 'DONE' : 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);
+  if (result.outcome === 'done') {
+    // Where each student's record is, as the runbook says it (the break rehearsal's KG2).
+    console.log(`The journal is removed. Each student's record of this purge is its audit log entry "student_permanently_deleted" (target "deleted-student:<receipt>"): ${result.deletedByTheRule} entries.`);
+  }
   console.log(`Keep the managed export (${args.values['--managed-export']}) until ${MANAGED_EXPORT_KEPT_UNTIL}: the owner's decision of 2026-12-12.`);
   if (result.outcome !== 'done') {
-    console.error('Run the same command again with --resume to finish it.');
+    console.error('Run the same command again WITH --resume to finish it: it sends only the students not finished.');
     process.exit(1);
   }
 } catch (error) {

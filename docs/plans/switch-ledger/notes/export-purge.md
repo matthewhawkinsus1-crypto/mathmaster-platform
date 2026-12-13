@@ -1,8 +1,10 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 81 hunks in 14 files: (b) 36, (c) 13, (d) 32, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 82 hunks in 14 files: (b) 36, (c) 13, (d) 33, (e) 0.
 
-## (d) a fix: 32
+## (d) a fix: 33
+
+- **`functions/lib/studentSharedRecordScrub.js`: the merge of spine `03329278c`** (the connectors' rehearsal fixes, which change `removeFromDistrictStatus`) re-cut six of the purge's hunks into seven. Each keeps the box and reason of the hunk it replaces: the batch (group 2 for several students at once) and the break rehearsal's KG3 (every status copy read as one collection group).
 
 - **The audit's SI4: a Google link is settled, and its alias written, only from a proved row** (`functions/classroomFunctions.js` 2; one re-cuts the KG14/SI2 hunk, boxed (d) because it now carries the alias move). `linkGoogleAccount` checks the row's class code and that it knows no other Google account first; only then does it settle a first sign-in's district from the row (switch on only) and write `studentAliases/<id>`. Before, a new account with one district's class code and another's student id was settled into the second and left an alias and a counter stamped there before being refused. The alias move acts with the switches off too: a refused link no longer leaves an alias, which the comment above the roster lookup already asked for. Answers, claims and every successful link are unchanged. Pinned by `signInUnderClaimRequired.test.mjs` ("SI4", off and on), mutation-checked 3 ways.
 
