@@ -312,6 +312,31 @@ In each: the student's own copies lose their number and id, the other district's
 
 The re-run caught the three the first run missed (each district for every student, the shared copies for every student, a count per copy read) once the batch case and a second copy were added.
 
+### An expected scope for the batch, and a search for traces (2026-12-13)
+
+**Asked for by** the connectors lane, approved by the lead. Both are for the purge.
+
+- **`expectedScope`** (`1b71d93ba`). `permanentlyDeleteStudents({ ..., expectedScope: { district, noDistrictIsThisDistrict, classId } })` reads each roster row before anything is written.
+  - **Refused:** a student whose row now names another district, or none while `noDistrictIsThisDistrict` is false, or another class. They come back `{ status: "outOfScope", reason }`, with nothing written for them, in a dry run and a real one.
+  - **Not refused:** a student with no row, because the row is deleted last.
+  - **Absent:** nothing more is read.
+  - **It backs up** the purge's own resume check, the audit's P1′.
+- **`findStudentTraces`** (`b74521fa0`, `functions/lib/studentTraces.js`, loaded by nothing). It is this suite's own search, as a library for the purge's `--verify` step:
+  - it walks every document, subcollections and documents under a missing parent included;
+  - it leaves out the kept records unless asked;
+  - it refuses a trace shorter than 4 characters;
+  - it reads every document once and writes nothing.
+
+**Proven by** four suite cases:
+- the scope in a real run and a dry run: district, class and "no district" refusals, and a student with no row;
+- a malformed scope;
+- the search, against the suite's own search before and after a deletion that deletes the kept records too;
+- the search's refusals.
+
+**Mutations** (`scope-and-traces/`). All 11 are caught:
+- **the scope:** ignored; "no district" never refused; the class not checked; a refused student still sent; a student with no row refused; a malformed scope let through;
+- **the search:** the kept records reported though not asked; subcollections not walked; a missing parent missed; matched with case; short traces allowed.
+
 ## Who can run it
 
 Only the single root administrator account (`requireRootAdmin`, `functions/accountsFunctions.js:2660`). The district cannot run it, and no teacher can.
