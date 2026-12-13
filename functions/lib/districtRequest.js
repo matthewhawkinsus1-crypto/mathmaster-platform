@@ -289,6 +289,30 @@ async function settleFirstSignInFromRecord(record) {
 }
 
 /**
+ * WHETHER A RECORD IS ANOTHER DISTRICT'S than the one this request has decided (the audit's SI2), with
+ * requestDistrictFromAccount on: a record naming a district (one the platform does not know included) that
+ * is not the request's. A request awaiting its district, or with none, or a record naming none: false (a
+ * first sign-in is settled from the record once it is proved, settleFirstSignInFromRecord). Off: false, and
+ * nothing is read. linkGoogleAccount answers such a row as an id not on the roster, so a guess learns
+ * nothing about another district.
+ */
+async function recordOfAnotherDistrict(record) {
+  const loaded = await loadTenancy();
+  if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
+  const current = currentRequestIdentity();
+  // A request awaiting its district has none yet (district null), so it is never told "another".
+  if (!current || typeof current.district !== "string") return false;
+  const named = record?.[DISTRICT_FIELD];
+  if (named === undefined || named === null) return false;
+  try {
+    return loaded.accountDistrictId(record) !== current.district;
+  } catch (error) {
+    if (error instanceof loaded.DistrictTenancyError) return true;
+    throw error;
+  }
+}
+
+/**
  * A DISTRICT WHOSE RECORD SAYS IT IS NOT ACTIVE (gap 12), with
  * refuseInactiveDistrict on. The record's answer (functions/lib/districtRecords.js
  * districtAllowsSignIn, kept a minute per server instance) refuses only when
@@ -609,6 +633,7 @@ module.exports = {
   accountRecordsKeptForTest,
   INACTIVE_DISTRICT_REFUSAL,
   currentDistrictRequest,
+  recordOfAnotherDistrict,
   refuseInactiveSignIn,
   requestDistrictFromAccountOn,
   settleFirstSignInFromRecord,

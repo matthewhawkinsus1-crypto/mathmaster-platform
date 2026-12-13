@@ -54,6 +54,7 @@ const IDENTITY_WRAPPERS = Object.freeze({
   settleRequestDistrictFromRecord: async () => null,
   // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
   settleFirstSignInFromRecord: async () => null,
+  recordOfAnotherDistrict: async () => false,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */

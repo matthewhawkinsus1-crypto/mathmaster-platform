@@ -15,11 +15,14 @@
  *   settleFirstSignInFromRecord(record)       KG14: a first sign-in awaiting its district, decided from the
  *                                             caller's staff record or roster row; a record naming another
  *                                             district than the request's is refused
+ *   recordOfAnotherDistrict(record)           SI2: whether a record names another district than the request's
  *   refuseInactiveSignIn(claims, record)      gap 12, behind refuseInactiveDistrict (off): a sign-in to a
  *                                             district whose record says it is not active is refused
  */
 const {
-  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, refuseInactiveSignIn,
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
 } = require("./districtRequest");
 
-module.exports = { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, refuseInactiveSignIn };
+module.exports = {
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
+};

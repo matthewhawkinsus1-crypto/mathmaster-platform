@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 76 hunks in 14 files: (b) 34, (c) 12, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 79 hunks in 14 files: (b) 36, (c) 13, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -11,7 +11,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
   - Tests: `classroomCheckpointScans.test.mjs` and the district-jobs emulator suite.
 - **`functions/lib/classroomPushQueue.js` (5):** the same items on the queue side, with the same tests and `tests/integration/classroomPushDrain`.
 
-## (c) no behaviour change for today's district: 12
+## (c) no behaviour change for today's district: 13
+
+- **`functions/classroomFunctions.js` (1): the audit's SI2, `linkGoogleAccount`'s id-not-on-the-roster refusal.** Off, it is the same error with the same words; the message is held in a constant so the SI2 refusal below uses the very same one. The `districtSignIn.js` comment, re-cut, keeps its box (c).
 
 - **`functions/lib/districtStamp.js` (1): the audit's SI1, `districtStampFor` takes `{ guessCounter }`.** Only `recordFailedAttempt` (functions/lib/auth.js) passes it; it changes the stamp only while a request awaits its district, which no request does with `requestDistrictFromAccount` off. The re-cut KG14 hunk beside it keeps its box (b).
 
@@ -21,7 +23,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
 - **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 34
+## (b) behind a switch that is off, or loaded by nothing: 36
+
+- **The audit's security pass on `e188dfdf5`, SI2: another district's student id is answered as one not on the roster** (`functions/classroomFunctions.js` 1 new, `functions/lib/districtRequest.js` 1 new, and the KG14 hunks they re-cut, which keep their box). With `requestDistrictFromAccount` on, a caller who already has a district and names a row of another district in `linkGoogleAccount` (one naming a district the platform does not know included) is refused with exactly the not-on-the-roster code and words, before the class code, and counted as a wrong guess; an id not on the roster is counted too, so the two cannot be told apart by the lock. `recordOfAnotherDistrict` answers it. Off, nothing more is read and an id not on the roster is not counted, as today. Pinned by `signInUnderClaimRequired.test.mjs` ("SI2"), mutation-checked 6 ways.
 
 - **Finding 4a, `listClasses` in the caller's district** (the lead's item 3 of 2026-12-13): `functions/lib/districtReads.js` (1, new), `functions/functionsCommon.js` (1) and `functions/accountsFunctions.js` (1, plus its import, counted with KG14). With `requestDistrictFromAccount` on, `listClasses` lists only the request's district's classes, by a where on `district`; a sign-in naming an unknown district is refused before any class is read. Off, every class is read whole, as before. The other callers of `loadClasses` pass no district and are unchanged. Pinned by `listClassesInCallerDistrict.test.mjs`, mutation-checked 3 ways.
 

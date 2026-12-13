@@ -8,7 +8,9 @@ const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+const {
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+} = require("./lib/districtSignIn");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
@@ -334,19 +336,23 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // alias so a mistyped/made-up ID leaves no durable identity artifacts.
   const roster = await db.collection("grades").select().get();
   const rosterMatch = roster.docs.find((entry) => entry.id.trim().toUpperCase() === key);
+  const notOnRoster = "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.";
+  // With requestDistrictFromAccount on, an id not on the roster is counted as a wrong guess, and a row of
+  // another district than the caller's is answered exactly the same way (the audit's SI2), so a guess
+  // learns nothing of another district's ids. Off: not counted, as before, and nothing more is read.
+  const fromAccount = await requestDistrictFromAccountOn();
   if (!rosterMatch) {
-    throw new HttpsError(
-      "failed-precondition",
-      "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
-    );
+    if (fromAccount) throw await refuseAndCount("failed-precondition", notOnRoster);
+    throw new HttpsError("failed-precondition", notOnRoster);
   }
   const studentId = rosterMatch.id;
   // A first sign-in (a new Google student: no district, no role yet, KG14) is in the district of the roster
-  // row it names, settled from that row before anything is stamped, so the claim is issued below; a row
-  // naming another district than the sign-in carries is refused. Off: nothing, and nothing more is read.
-  if (await requestDistrictFromAccountOn()) {
+  // row it names, settled from that row before anything is stamped, so the claim is issued below.
+  if (fromAccount) {
     const rosterRow = await db.collection("grades").doc(studentId).get();
-    await settleFirstSignInFromRecord(rosterRow.exists ? rosterRow.data() : null);
+    const row = rosterRow.exists ? rosterRow.data() : null;
+    if (await recordOfAnotherDistrict(row)) throw await refuseAndCount("failed-precondition", notOnRoster);
+    await settleFirstSignInFromRecord(row);
   }
   const stamp = await districtStampFor(request.auth);
   await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(

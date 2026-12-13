@@ -216,7 +216,8 @@ test('KG14: a record of another district than the claim the caller carries stays
   const db = january({ studentDistrict: OTHER });
   await withSwitches(CLAIM_REQUIRED, () => db, async () => {
     const auth = fakeAdminAuth();
-    assert.equal(await refusal(link(db, auth, { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), ANOTHER);
+    // Answered as an id not on the roster (the audit's SI2): the row's district is not told.
+    assert.match(await refusal(link(db, auth, { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), /^failed-precondition: That student ID is not on the MathMaster roster yet/);
     assert.equal(auth.claims.size, 0);
     assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
   });
@@ -328,4 +329,39 @@ test('SI1: a first sign-in guessing class codes is locked out after eight wrong 
     assert.match(await guess(decided, fakeAdminAuth(), { ...firstStudentToken, [DISTRICT_FIELD]: HERE }), /^permission-denied: That class code is not valid/);
     assert.equal(decided.docsOf('authThrottle').get('googleLink_google-uid-bo')[DISTRICT_FIELD], HERE);
   });
+});
+
+test('SI2: a student id of another district is answered exactly as an id not on the roster, and counted', async () => {
+  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
+  const decidedToken = { ...firstStudentToken, [DISTRICT_FIELD]: HERE };
+  const db = january({ studentDistrict: OTHER, classDistrict: HERE });
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    const auth = fakeAdminAuth();
+    const answers = [];
+    // Four ids of another district and four not on the roster at all, the right class code each time.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      answers.push(await guess(db, auth, decidedToken, { classCode: JOIN }));
+      // eslint-disable-next-line no-await-in-loop
+      answers.push(await guess(db, auth, decidedToken, { studentId: `99990${attempt}`, classCode: JOIN }));
+    }
+    assert.deepEqual(answers, Array(8).fill(NOT_ON_ROSTER), 'the same code and words for both');
+    assert.match(await guess(db, auth, decidedToken, { classCode: JOIN }), LOCKED, 'every one was counted: the ninth try is locked out');
+    assert.equal(auth.claims.size, 0);
+    assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], 'nothing but the counter is written');
+  });
+  // A row naming a district the platform does not know is not the caller's either.
+  const unknown = january({ studentDistrict: 'no-such-district', classDistrict: HERE });
+  await withSwitches(CLAIM_REQUIRED, () => unknown, async () => {
+    assert.equal(await guess(unknown, fakeAdminAuth(), decidedToken, { classCode: JOIN }), NOT_ON_ROSTER);
+    assert.equal(unknown.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
+  });
+  // Off, as shipped: an id not on the roster is answered as today and not counted.
+  const off = january();
+  const auth = fakeAdminAuth();
+  for (let attempt = 0; attempt < 9; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await guess(off, auth, firstStudentToken, { studentId: '999999', classCode: JOIN }), NOT_ON_ROSTER);
+  }
+  assert.equal(off.docsOf('authThrottle')?.get('googleLink_google-uid-bo') ?? null, null);
 });
