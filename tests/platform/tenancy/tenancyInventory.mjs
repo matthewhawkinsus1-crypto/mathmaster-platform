@@ -71,6 +71,9 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   assignmentReviewScreenshots: 'district',
   assignmentVersionEvents: 'district',
   assignments: 'district',
+  // A district's, though keyed by what was typed (student_<ID>) or by the signed-in account (googleLink_<uid>),
+  // never by district, and holding no district data: a guess counter. A first sign-in awaiting its district
+  // counts its guesses unstamped (functions/lib/districtStamp.js, districtStampFor's guessCounter; the audit's SI1).
   authThrottle: 'district',
   classJoinCodes: 'district',
   classPointAccounts: 'district',

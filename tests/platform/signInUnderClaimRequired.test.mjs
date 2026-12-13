@@ -291,3 +291,41 @@ test('KG14: exactly two callables may await their district; no other, and none w
   // The third callable, under claim required, is refused as before: the sign-in has no district.
   assert.equal(await withSwitches(CLAIM_REQUIRED, () => january(), () => inRequest('listClasses', signedInFirst, async () => currentDistrictRequest().unknownDistrict)), true);
 });
+
+// --- The audit's security pass on the first sign-ins (SI1–SI4, K13b) ------------------------------------
+
+const WRONG_JOIN = 'ZZZ999';
+const guess = (db, auth, token, { studentId = NEW_STUDENT, classCode = WRONG_JOIN } = {}) => refusal(runServerCallable('linkGoogleAccount', {
+  db, auth, request: { auth: { uid: 'google-uid-bo', token }, data: { studentId, classCode } },
+}));
+const LOCKED = /^resource-exhausted: Too many incorrect PINs\. Try again in \d+ minutes?, or ask your teacher to reset it\.$/;
+
+test('SI1: a first sign-in guessing class codes is locked out after eight wrong codes, under the switch as with it off', async () => {
+  const answers = async (switches) => {
+    const db = january({ studentDistrict: OTHER });
+    return withSwitches(switches, () => db, async () => {
+      const auth = fakeAdminAuth();
+      const seen = [];
+      // eslint-disable-next-line no-await-in-loop
+      for (let attempt = 0; attempt < 9; attempt += 1) seen.push(await guess(db, auth, firstStudentToken));
+      // Locked: even the right code is refused now.
+      seen.push(await guess(db, auth, firstStudentToken, { classCode: JOIN }));
+      assert.equal(auth.claims.size, 0);
+      return { seen, throttle: db.docsOf('authThrottle').get('googleLink_google-uid-bo') ?? null };
+    });
+  };
+  const off = await answers({});
+  const on = await answers(CLAIM_REQUIRED);
+  assert.deepEqual(off.seen.slice(0, 8), Array(8).fill('permission-denied: That class code is not valid. Ask your teacher for the current one.'));
+  assert.match(off.seen[8], LOCKED);
+  assert.match(off.seen[9], LOCKED);
+  assert.deepEqual(on.seen, off.seen, 'the same answers, the lock included, under the switch');
+  assert.notEqual(on.throttle, null, 'the guesses were counted');
+  assert.equal(Object.hasOwn(on.throttle, DISTRICT_FIELD), false, 'the counter is the account\'s own: nothing says its district yet, and none is written');
+  // A caller whose district is decided counts its guesses in that district, as every write it makes.
+  const decided = january();
+  await withSwitches(CLAIM_REQUIRED, () => decided, async () => {
+    assert.match(await guess(decided, fakeAdminAuth(), { ...firstStudentToken, [DISTRICT_FIELD]: HERE }), /^permission-denied: That class code is not valid/);
+    assert.equal(decided.docsOf('authThrottle').get('googleLink_google-uid-bo')[DISTRICT_FIELD], HERE);
+  });
+});

@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 75 hunks in 14 files: (b) 34, (c) 11, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 76 hunks in 14 files: (b) 34, (c) 12, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -11,7 +11,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
   - Tests: `classroomCheckpointScans.test.mjs` and the district-jobs emulator suite.
 - **`functions/lib/classroomPushQueue.js` (5):** the same items on the queue side, with the same tests and `tests/integration/classroomPushDrain`.
 
-## (c) no behaviour change for today's district: 11
+## (c) no behaviour change for today's district: 12
+
+- **`functions/lib/districtStamp.js` (1): the audit's SI1, `districtStampFor` takes `{ guessCounter }`.** Only `recordFailedAttempt` (functions/lib/auth.js) passes it; it changes the stamp only while a request awaits its district, which no request does with `requestDistrictFromAccount` off. The re-cut KG14 hunk beside it keeps its box (b).
 
 - **`functions/lib/districtSignIn.js` (1) and `functions/lib/districtGuard.js` (2): KG14, comments only.**
 - **`functions/accountsFunctions.js` (1): KG13, the root administrator's staff record is read at sign-in** (the break rehearsal's finding, the lead's item 1 of 2026-12-13). `resolveSignedInRole` reads it like any teacher's, so the claims it would write carry the district the record names once the claim is required. Off, the claims and the answer are what they were (an administrator is never given `assignmentRepairer`), and the one difference is that read. Pinned by `signInUnderClaimRequired.test.mjs`.
@@ -28,6 +30,7 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
   - An awaiting request acts in no district. `requestDistrict` refuses it, and a stamp taken early (`districtStampFor`) refuses when used. `currentRequestIdentity` carries `awaitingDistrict: true` only then.
   - The handler settles it from a server record it reads (`settleFirstSignInFromRecord`): the teacher's staff record, or the roster row the Google link names. `linkGoogleAccount` reads that row before its first stamp, so the claim is issued. A district whose record says it is not active is refused there.
   - A request that already has a district is refused a record of another.
+  - The `districtStamp.js` hunk, re-cut by the audit's SI1, also writes a guess counter (`authThrottle`) unstamped while the request awaits, so a first sign-in's wrong class codes are counted and locked out as today. Pinned by `signInUnderClaimRequired.test.mjs` ("SI1"), mutation-checked 3 ways.
   - Off: nothing awaits, nothing more is read, and the wrapped-functions proof is unchanged.
   - One `districtTenancy.mjs` hunk is shared: git now cuts `requestIsRunning` (another lane's box b) together with the new `requestAwaitsDistrict`.
   - Pinned by `signInUnderClaimRequired.test.mjs` (12 tests), mutation-checked 11 ways.
