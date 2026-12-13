@@ -194,6 +194,16 @@ It was red before the fix (off, and on with no claim). Removing the caller's fie
   3. then the backfill of the nine collections the browser rewrites whole.
 - **Where this is recorded:** `docs/plans/2026-12-13-break-rehearsal-findings.md`, "Turned since".
 
+## The role-wide lists ask by district (the lead, 2026-12-13)
+
+- **The switch.** `QUERIES_ASK_BY_DISTRICT`, the second switch in `browserCarriesDistrict.js`, is off as shipped. Its hunks are box (b), as the writes switch's are.
+- **The sites.** Seven list queries carry it, each in one form: rows 1-5, 7 and 8 of `docs/plans/2026-12-13-district-queries-plan.md` ("Built" says where each is and how each is held).
+- **Off.** Every query is today's, and exact first load is unchanged.
+- **On.** Each asks `where('district', '==', the token's claim)`, and only when the token carries one.
+- **Not here:**
+  - the two composite indexes (rows 7 and 8), which are the lead's call;
+  - row 8's fail-safe screens, which are the owner's wording.
+
 ## Later
 
 The design's section 2 queries are not built in this lane:

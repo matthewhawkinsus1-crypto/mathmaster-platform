@@ -400,7 +400,13 @@ test('src/ has no list query on a district-checked collection that the inventory
   const declared = new Map();
   const add = (key, n) => declared.set(key, (declared.get(key) ?? 0) + n);
   const byParameter = new Set(REFERENCES_BY_PARAMETER.flatMap(({ rows }) => rows));
-  LIST_QUERIES.filter(({ row }) => !byParameter.has(row)).forEach(({ site, collection: name }) => add(`${site} ${name}`, 1));
+  // A query that must ask by district is built twice at its site, as today and
+  // asking by district, behind QUERIES_ASK_BY_DISTRICT
+  // (`ON ? query(collection(db, NAME), ..., ...db.callerDistrictWhere()) : today's`):
+  // two references, one list. tests/platform/queriesAskByDistrict.test.mjs
+  // holds that each such site is that one form and nothing else.
+  LIST_QUERIES.filter(({ row }) => !byParameter.has(row))
+    .forEach(({ site, collection: name, asksByDistrict }) => add(`${site} ${name}`, asksByDistrict ? 2 : 1));
   SITES_THAT_ARE_NOT_LISTS.forEach(({ site, collection: name, count }) => add(`${site} ${name}`, count));
   // A shared reference is one `collection(…)` serving the inventory's list(s) and other uses: counted once.
   SHARED_REFERENCES.forEach(({ site, collection: name }) => {

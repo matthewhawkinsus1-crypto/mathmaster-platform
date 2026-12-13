@@ -149,7 +149,7 @@ test('sign-in\'s reads and the listeners that follow them ride one target', () =
     assert.ok(holdAt !== -1 && readAt !== -1 && holdAt < readAt, `${holdCall} comes before ${read}`);
   };
   // Each hold is taken before its read.
-  holdsBefore("holdSignInTarget(collection(db, 'assignments'));", 'await fetchAssignments();');
+  holdsBefore("holdSignInTarget((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));", 'await fetchAssignments();');
   holdsBefore("holdSignInTarget(doc(db, 'grades', studentId));", "await getDoc(doc(db, 'grades', studentId));");
   holdsBefore('holdSignInTarget(studentClassAssignmentsQuery(db, studentData.classId));', 'await fetchStudentAssignments({');
   // A sign-in superseded while it read the roster row takes no hold after its cleanup.
@@ -164,7 +164,7 @@ test('sign-in\'s reads and the listeners that follow them ride one target', () =
   // Since the App split the lesson listener is useAssignmentListeners' and the
   // grade listener useStudentGradeDocument's. Each hook's effects run where
   // App calls it, so the order is the order of the two calls and the release.
-  effectAround(executableSource(appHookSource('useAssignmentListeners')), /const unsubscribe = onSnapshot\(\s*collection\(db, 'assignments'\),/, 'the lesson listener');
+  effectAround(executableSource(appHookSource('useAssignmentListeners')), /const unsubscribe = onSnapshot\(\s*\(globalThis\.__QUERIES_ASK_BY_DISTRICT__ \? query\(collection\(db, 'assignments'\), \.\.\.db\.callerDistrictWhere\(\)\) : collection\(db, 'assignments'\)\),/, 'the lesson listener');
   // (Since #561 the listener is kept as stopGrades, beside the stored detail's.)
   effectAround(executableSource(appHookSource('useStudentGradeDocument')), /(?:return|const stopGrades =) onSnapshot\(\s*doc\(db, 'grades', user\.id\),/, 'the student\'s grade listener');
   const lessons = { start: APP.indexOf('useAssignmentListeners({') };

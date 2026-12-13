@@ -6,7 +6,7 @@
 // so this module, and the Firestore SDK with it, loads with App
 // (firebaseApp.js says why).
 import { onIdTokenChanged } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, where } from 'firebase/firestore';
 import { app, auth, functions } from './firebaseApp.js';
 import { carryCallerDistrict } from './platform/district/browserCarriesDistrict.js';
 
@@ -24,5 +24,7 @@ export { app, auth, functions };
 // vite.config.js): the helper rides on `db`, which every one of the 22 writes
 // already holds, so no store imports anything new; and the signed-in user's
 // `district` claim is read from their own token as it changes (sign-in,
-// refresh, sign-out). Off, as shipped, the build drops all of it.
-if (globalThis.__BROWSER_CARRIES_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged);
+// refresh, sign-out). Off, as shipped, the build drops all of it. The role-wide
+// lists ask by the same claim (QUERIES_ASK_BY_DISTRICT, the same module), so
+// either switch wires the helpers.
+if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);

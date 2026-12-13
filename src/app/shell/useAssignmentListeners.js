@@ -10,7 +10,7 @@
  * effects (scripts/app-hook-ledger.mjs).
  */
 import { useEffect } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '../../firebase';
 import {
   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
@@ -63,7 +63,8 @@ export function useAssignmentListeners({
     }
 
     const unsubscribe = onSnapshot(
-      collection(db, 'assignments'),
+      // The same query as fetchAssignments and the held sign-in listener (App.jsx).
+      (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')),
       (snapshot) => {
         const liveAssignments = snapshot.docs.map((assignmentDoc) => ({
           id: assignmentDoc.id,
