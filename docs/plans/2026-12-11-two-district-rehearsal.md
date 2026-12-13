@@ -46,6 +46,7 @@
 | 5c | Undo stamping: switch off (the runbook: release the previous build) | Test switch | A new class carries no district; earlier stamps stay. | Pass |
 | 5d | Undo the backfill, after stamping is off (its runbook's order) | `scripts/undo-district-backfill.mjs`, dry run then `--execute`, from the classes run of step 2c | The class the backfill stamped lost the field and nothing else; the class the server stamped when it was made kept it; nothing else in the database moved. | Pass (gap 10 closed) |
 | 5e | Undo A's record: delete it | By hand | The reader finds none; the teacher signs in and sees the same classes as on day one; the backfill refuses ("no record"). | Pass |
+| 6 | The fresh start's student purge, on A after every undo (runbook step 4; `scripts/purge-students.mjs`) | The real tool, with the real batch deletion | The plan deletes nothing. Carried out with `--delete-kept-records` and the batch confirmation (the owner's decision of 2026-12-12), all 4 roster rows are gone with what is under them. The class and the teacher's directory entry are as they were, and so is the assignment, less the purged students' own entries (an extension), which the rule takes out of a shared record. The teacher signs in and still has the class. | Pass |
 
 ## What keeps B out of A, as measured with both present
 
