@@ -81,6 +81,7 @@
 | 30 | `disciplineSettings` | `principalReports[].studentIds[]` and `students[]` | id | Scrub. |
 | 31 | `districts/{id}/status/familyMessaging` | `testDistrictIds[]` (the district number, in test mode) | id | Scrub the district number. |
 | 32 | `outsideIds` | `record.id` = the student, `outsideId` = the district's number | id | Delete where `record.id` is the student. Nothing writes this yet (`functions/lib/outsideIdStore.js:188` is loaded by nothing and switched off). Fix it before it ships. |
+| 33 | `districts/{id}/pilots/{pilot}/members/current` | `classes.{classId}.{studentId}` (the week the student has been in the class since) and `everIncluded` | id | **Done:** the deletion's stage `pilotMembers`, right after the mark, removes the id from every pilot's rolling record of the student's district (`forgetStudent`, `functions/lib/pilotSnapshotStore.js`), alone and in the batch. After the mark, never before (pilot report design, section 16); `tests/integration/studentDeletion` fails if it is missing or moved before the mark. The pilot weeks and the pilot record hold no student (D8). |
 
 **One shape of fix covers most of them.** Rows 1, 2, 11 to 14, 20, 21 and 27 have a `studentId` field: each is one line in `STUDENT_QUERY_COLLECTIONS`.
 
@@ -212,11 +213,130 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
 | D1 | **The identity records go last** (the roster row the very last), after the per-student collections, the kept records and the audit entry, so the gate still finds the student and a stopped deletion is finished by running it again. Presence is now deleted while the roster row stands, so the presence archive also refuses a row marked for deletion. | The suite's case that fails a first run at the per-student collections (red on the old order); `tests/platform/deletedStudentResidue.test.mjs` (red without the archive guard). |
 | D2 | The lead's fix (`515a4b949`): the Live Challenge rooms and player keys are written on the roster row first and read back. | The lead's suite case. |
 | D3, D4 | **One receipt per deletion,** made once and kept on the roster row with the mark: a second run reads it back, the shared-record placeholders use it, and the audit entry is written once (a second run finds it by its receipt). | The case that fails a first run after its audit entry (red before); every run is checked for one receipt. |
-| (c) | **Every stage, generated.** The deletion names its fifteen stages (`functions/lib/studentDeletionStages.js`); the suite fails a first run just before each in turn, runs it again and holds it to every check a single run is held to, and proves a run passes through exactly those stages in order. | 15 generated cases; mutations caught: no receipt read-back (6 red), no Live Challenge targets read-back (5), the roster row deleted early (4), two stages out of order (1). |
+| (c) | **Every stage, generated.** The deletion names its sixteen stages (`pilotMembers`, right after the mark, since 2026-12-13) (`functions/lib/studentDeletionStages.js`); the suite fails a first run just before each in turn, runs it again and holds it to every check a single run is held to, and proves a run passes through exactly those stages in order. | 16 generated cases; mutations caught: no receipt read-back (6 red), no Live Challenge targets read-back (5), the roster row deleted early (4), two stages out of order (1). |
 | Dry run | `dryRun: true` on the same callable (root only): every finder runs, every database write is recorded instead of made (`functions/lib/dryRunWrites.js`), no sign-in account is deleted, and the answer is what would be deleted and rewritten, by collection, and what would be kept. | The database and the accounts are unchanged, and a real deletion then does exactly what the dry run said; mutations caught: writes let through, accounts deleted, recursive deletes not counted. |
 | Batch | `permanentlyDeleteStudents` (`functions/lib/studentDeletionBatch.js`), the callable's own runner for a set of students: the collections that can only be read whole are read once. Nothing calls it yet; the operator tool that runs it for a fresh start comes after, with the owner's yes at the time. | Three students made from the seed (one teacher, one district) deleted one at a time and then as a batch: the same database, the same result for each, their own receipts; each whole collection read three times against once. Mutations caught: scans per student, only the first student counted, one receipt for all. |
 
 **Reads per student.** With S students in one batch, Q a student's own queries (a few dozen, each answered from an index) and W the sum of the collections that can only be read whole (`teamsSyncTargets`, `teamsSyncLedger`, `gradeTransferSnapshots`, `teamsNoticeJobs`, `disciplineSettings`, `teamsSyncClasses` with its `gradebook`, `reportCard` and `mirror` copies, and `districts` with their `status` documents): one at a time, Q + W per student; in a batch, Q + W / S per student.
+
+### A real run counts as its dry run does (2026-12-13)
+
+**Asked for by** the lead, for the audit's P3: the purge's "the receipt equals the dry run" could not be literal. A dry run counted by collection (`wouldDelete`, `wouldRewrite`), and a real run by the deletion's own labels (`gradesWithSubcollections`, the `…Scrubbed` and `…Anonymised` counts).
+
+**What changed.**
+- **A real run is counted too.** `functions/lib/dryRunWrites.js` gains a count mode, `recordWhileWriting`, used only by a real deletion:
+  - every write is made as before, and recorded once it is made;
+  - a delete is recorded only when its document was there;
+  - a transaction is counted from its last attempt, once it has committed;
+  - the library's own work under a wrapped method (a document's write is a batch, a recursive delete is a bulk writer) runs outside the count.
+- **Both runs give one shape.** `permanentlyDeleteStudent` gives `byCollection: { deleted, rewritten }`, each document once, in a real run and a dry run alike. The old labels (`deletedRecords`) and `wouldDelete`/`wouldRewrite` are kept.
+- **The batch gives it as `byCollection`, beside `totals`** (whose shape the purge adds up group by group, so it is left as it was), each document once across the batch: a shared document rewritten for three students is one rewrite.
+  - It is not split per student, because the shared phase is one run for every student.
+  - A caller's own `onStudentDone` work is not counted.
+- **The cost:** a real run reads each document it deletes once more, and a recursive delete lists what it deletes first, as a dry run does.
+- **Nothing visible changes.** The admin screen does not read the answer's counts (`src/SignInAccess.jsx`).
+
+**Proven by** four suite cases: one student and a batch of three, each with kept records kept and deleted. In each:
+- the real run's `byCollection` equals its dry run's;
+- both equal what is gone, changed or new in the database afterwards, by collection.
+
+**Mutations** (`student-deletion-trace/counts-by-collection/mutate.out.txt`, run by `mutate.mjs.txt`). Ten were caught:
+- **all four new cases red:**
+  - the change taken out (red first);
+  - a delete counted whether or not its document was there;
+  - a recursive delete not counted;
+  - a transaction's writes not counted;
+  - a document's own write not counted;
+  - a write batch not counted at commit;
+- **the two batch cases red:**
+  - the batch's dry totals summed per student;
+  - the caller's `onStudentDone` counted;
+- **the dry-run case red:** a count taken for a dry run, so no sign-in account is deleted;
+- **the two single-student cases red:** the dry run's `byCollection` left out.
+
+**Two survive, with why:**
+- **The library's own work counted too.** It gives the same counts, because each document is counted once; only the reads double.
+- **A transaction counted from every attempt.** Only a retried transaction would show it, and the suite has none: the emulator gives one attempt without contention.
+
+### The status scrub as a collection group: a review (2026-12-13)
+
+**What was reviewed.** The connectors lane's `1466a313d` (at `5c00c1ecc`). `removeFromDistrictStatus` now reads `collectionGroup("status")` instead of listing `districts/`, which closes the break rehearsal's KG3 case: a district with status copies but no record document.
+
+**Verdict: not as it is.** It closes KG3, but it widens a cross-district fault. The probe is `status-scrub-5c00c1ecc/zzkg3.test.mjs.txt`, its output `kg3probe.out.txt`.
+
+| | Finding | Measured |
+|---|---|---|
+| K1 | **A status copy that does not name the student is changed.** The scrub matches `{ studentId, districtNumber }`. `testDistrictIds` holds district student numbers, which are unique only within a district. The old code did the same to every district with a record document; the collection group extends it to every district. | District A's student 1001 deleted: A's list `["1001","2002"]` became `["2002"]`, as it should. District B's list `["1001","3003"]` became `["3003"]`, but that 1001 is B's own student. B's family-messaging test list changed silently (it fails closed). |
+| K2 | **"status" matches more than a district's copies.** Nothing writes another `status` subcollection today (code, both rules files and the plans, searched), so this is latent. The count overstates. | `pilots/p1/status/current` was scrubbed too; `districtStatusScrubbed` counted 3 for one real scrub. |
+
+**Index.** None is needed: an unfiltered collection-group read orders by the document name. A later filter on the group (`array-contains-any` on `testDistrictIds`) would need a collection-group field index, which the emulator would not flag.
+
+**Reads.** Every status copy of every district, about three per district, once per batch. Trivial, and fewer than before.
+
+**Recommended instead:**
+- **Read each student's own district's copies directly:** `districts/{district}/status`, where the district is the roster row's, or the default one when the row is unstamped.
+- **What that buys:**
+  - a direct path read lists nothing, so it still finds a district with no record document (KG3);
+  - it never reads another district's copies;
+  - it needs no index;
+  - it costs three reads per distinct district in the batch.
+- **Tests:**
+  - A's student deleted, and B's list keeps its own 1001;
+  - a status document outside `districts/` untouched;
+  - the KG3 case still scrubbed.
+
+### The status copies by the student's own district: the fix (2026-12-13)
+
+**Asked for by** the lead, after the review above. The fix is three commits: `2bc4e07c9`, `4ef222fce` and `e3a447f44`.
+
+**What changed.**
+- **The district copies, read by path.** `districts/{district}/status` is read for each student's own district: the roster row's, or the default district when the row carries none. It replaces the collection group of `5c00c1ecc`.
+  - Another district's list is never read, and its own student's number stays.
+  - A district with no record document is still found (KG3).
+  - Nothing else called "status" is read.
+- **The shared `disciplineStatus/*` copies.** Nothing scrubbed them before; the seed's copy named no student, so the suite did not see it. They are singletons with no district, read for the default district while `readDistrictSettings` is off. So they are scrubbed for the default district's students only, counted as `disciplineStatusScrubbed`. With today's one district, every student is the default district's.
+- **The batch answer.** `byCollection` now sits beside the batch's `totals`, not inside them. The purge adds `totals` up group by group, and the new key had broken its receipt check: the purge suite's case 6 and the break rehearsal's KG5 check, both red once the spine's purge was merged.
+
+**Proven by** three suite cases, each red first:
+- a row with no district;
+- a row stamped for another district;
+- a batch of one student from each district.
+
+In each: the student's own copies lose their number and id, the other district's list keeps its own, the shared copies change only for the default district, a status document outside `districts/` is untouched, and the counts are the real scrubs. The whole deletion suite, the purge suite (6) and the break rehearsal (21, its KG3 pin included) pass.
+
+**Mutations** (`status-by-district/`, the first run and the re-run after the batch case was added). All ten are caught:
+- **the old reads:** back to the collection group; back to listing `districts/`;
+- **the wrong students:** every student taken as the default district's; each district's copies scrubbed for every student; the shared copies scrubbed for every student;
+- **missing work:** the shared copies not scrubbed (the first commit alone); the student's id left in;
+- **the wrong counts:** a count per copy read;
+- **the batch answer:** `byCollection` put back inside `totals`.
+
+The re-run caught the three the first run missed (each district for every student, the shared copies for every student, a count per copy read) once the batch case and a second copy were added.
+
+### An expected scope for the batch, and a search for traces (2026-12-13)
+
+**Asked for by** the connectors lane, approved by the lead. Both are for the purge.
+
+- **`expectedScope`** (`1b71d93ba`). `permanentlyDeleteStudents({ ..., expectedScope: { district, noDistrictIsThisDistrict, classId } })` reads each roster row before anything is written.
+  - **Refused:** a student whose row now names another district, or none while `noDistrictIsThisDistrict` is false, or another class. They come back `{ status: "outOfScope", reason }`, with nothing written for them, in a dry run and a real one.
+  - **Not refused:** a student with no row, because the row is deleted last.
+  - **Absent:** nothing more is read.
+  - **It backs up** the purge's own resume check, the audit's P1′.
+- **`findStudentTraces`** (`b74521fa0`, `functions/lib/studentTraces.js`, loaded by nothing). It is this suite's own search, as a library for the purge's `--verify` step:
+  - it walks every document, subcollections and documents under a missing parent included;
+  - it leaves out the kept records unless asked;
+  - it refuses a trace shorter than 4 characters;
+  - it reads every document once and writes nothing.
+
+**Proven by** four suite cases:
+- the scope in a real run and a dry run: district, class and "no district" refusals, and a student with no row;
+- a malformed scope;
+- the search, against the suite's own search before and after a deletion that deletes the kept records too;
+- the search's refusals.
+
+**Mutations** (`scope-and-traces/`). All 11 are caught:
+- **the scope:** ignored; "no district" never refused; the class not checked; a refused student still sent; a student with no row refused; a malformed scope let through;
+- **the search:** the kept records reported though not asked; subcollections not walked; a missing parent missed; matched with case; short traces allowed.
 
 ## Who can run it
 

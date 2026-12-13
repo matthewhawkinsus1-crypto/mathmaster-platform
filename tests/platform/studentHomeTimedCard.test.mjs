@@ -13,6 +13,11 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 const NOW = new Date(2026, 9, 16, 14, 40).getTime(); // local 2:40 PM
 const CLOSES = new Date(2026, 9, 16, 14, 45).getTime();
 const lesson = { id: 'a1', title: 'Systems of Equations — Lesson 3', dueAt: '2026-10-17T23:59:00', lateDueAt: '2026-10-20T23:59:00' };
+// The navigator's and Home's default date words print the year when it is not the
+// machine's: every caller hands in the machine's clock, so the defaults read it
+// themselves (no instant is threaded through them). A fixed 2026 day therefore
+// reads with ", 2026" when the run is in another year, and exactly so.
+const IN_2026 = new Date().getFullYear() === 2026 ? '' : ', 2026';
 const fixedTime = (date) => `${date.getHours() % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${date.getHours() < 12 ? 'AM' : 'PM'}`;
 
 test('NAV-12: the DOL card names its lesson and closes when the DOL window does', () => {
@@ -57,7 +62,7 @@ test('P3: a wait line names the class day as a student reads it, never the raw d
   const { describeSectionWait, SECTION_STATE } = await import('../../src/platform/student/lessonSections.js');
   const line = describeSectionWait({ role: 'dol', label: 'DOL', state: SECTION_STATE.OPENS_LATER, opensOn: '2026-10-21' }, { nowValue: NOW });
   assert.doesNotMatch(line, /2026-10-21/);
-  assert.match(line, /^DOL opens in class on \w{3}, Oct 21$/);
+  assert.equal(line, `DOL opens in class on Wed, Oct 21${IN_2026}`);
   assert.equal(describeSectionWait({ label: 'DOL', state: SECTION_STATE.OPENS_LATER, opensOn: '2026-10-21' }, { formatDateKey: () => 'Wednesday' }), 'DOL opens in class on Wednesday');
 });
 

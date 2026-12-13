@@ -49,3 +49,26 @@ F1 and F2 had first put the teacher's fold (`teacherWeekGoals`), the joined rows
 - When `resolveWeeklyPathGoalSnapshot` failed, every render that rebuilt the proposed week called it again: 22 calls in 6 seconds against 1 when it answers. The freeze now goes through `weeklyFreezeAttempts.js`: one try per student and week, shared by every render, and after a failure not tried again for a minute.
   - Tests: `weeklyFreezeAttempts.test.mjs` (mutation-checked), and the browser runner `tests/browser/myPathFreezeFailure.mjs`, which is red on the old effect.
 - What a student could notice: nothing when the freeze answers. When it fails, the page shows the same unfrozen week as before, and the console logs the failure once instead of on every render. After a brief outage, the week freezes, and its swaps appear, at the first render a minute after the failure rather than at the next render.
+
+## The clock sweep: student wait lines take the year from the instant they are given (the lead, 2026-12-13)
+
+- `src/platform/student/assignmentNavigator.js` and `src/platform/student/lessonSections.js`, nine hunks, all **d**. `describeSectionAccess` and `describeSectionWait` already took `nowValue`, but their default formatters asked the machine's clock whether to print the year. Every caller in the app passes the real clock (or none), so no student reads a different line; only a caller that passes another instant (the tests) sees the change. Found by the clock sweep: NAV-19, P3 and the navigator's class-day test went red on 2027-01-01. Pinned by the year pair in `tests/platform/studentWhen.test.mjs`, which fails on any day if a default reads the clock again.
+
+## The joined note wraps in the Student cell (the lead, 2026-12-13)
+
+On a 390px phone the teacher's "Joined this class this week" note had its own minimum width (min(16em, 60vw)).
+That widened the Student column from 73px to 204px and the This week table from 540px to 671px, which pushed
+Complete out of view. The lead asked for the minimum width to go: the note now wraps inside the cell and the table
+is exactly main's width. The hunk is rewritten, so its old record (913349f7518467d7) is pruned and the new one
+(43c53e329beacddc) keeps box a, SEEN: same sentence, same place, narrower. tests/browser/weeklyJoinedThisWeek.mjs
+pins the width (the table is equally wide with the note as without it, at both widths; at 390px the Student column
+does not widen), and putting the minimum width back, or no-wrap, fails it. The phone screenshot is new; the
+laptop one is unchanged.
+
+## The wait lines' year plumbing, undone (the lead, 2026-12-13)
+
+The nine hunks above (assignmentNavigator.js and lessonSections.js, box d) cost 27 bytes of
+studentHome's first load and 14 of teacherHome's. Every caller hands in the machine's clock, so
+the defaults reading the clock decide the year exactly as the instant would: the code is back to
+the spine's and the records are pruned (not on main: undone). The three suites expect the run's
+year instead (studentWhen NAV-19, studentHomeTimedCard P3, assignmentNavigator).

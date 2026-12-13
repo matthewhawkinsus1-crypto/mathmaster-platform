@@ -1,0 +1,36 @@
+# PROBE S1 switches off: refusals=["permission-denied: That class code is not valid. Ask your teacher for the current one.","resource-exhausted: Too many incorrect PINs. Try again in 10 minutes, or ask your teacher to reset it."] first=permission-denied: That class code is not valid. Ask your teacher for the current one. last=resource-exhausted: Too many incorrect PINs. Try again in 10 minutes, or ask your teacher to reset it. throttle={"failures":0,"windowStart":1797153556430,"lockedUntil":1797154156494,"updatedAt":1797153556494}
+# PROBE S2 switches off: ["777001 -> permission-denied: That class code does not match the class assigned to this student ID.","999999 -> failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.","777001 -> resource-exhausted: Too many incorrect PINs. Try again in 10 minutes, or ask your teacher to reset it."] throttle={"failures":0,"windowStart":1797153556529,"lockedUntil":1797154156579,"updatedAt":1797153556579}
+# PROBE S3 switches off: permission-denied: That class code does not match the class assigned to this student ID. writes=["studentAliases/777001:null","authThrottle/googleLink_uid-mixer:null"] claims=null
+# PROBE S4 switches off case+space: {"role":"teacher","email":"<email>","accessLevel":"teacher","rootAdmin":false,"assignmentRepairer":false} claims={"role":"teacher","assignmentRepairer":false} writes=1
+# PROBE S4 switches off plus: {"role":null,"needsLink":true,"email":"<email>"} claims=null writes=0
+# PROBE S4 switches off unverified: {"role":null,"needsLink":true,"email":null} claims=null writes=0
+# PROBE S4 switches off no flag: {"role":"teacher","email":"<email>","accessLevel":"teacher","rootAdmin":false,"assignmentRepairer":false} claims={"role":"teacher","assignmentRepairer":false} writes=1
+# PROBE S1 claim required: refusals=["permission-denied: This account is not assigned to a district."] first=permission-denied: This account is not assigned to a district. last=permission-denied: This account is not assigned to a district. throttle=null
+# PROBE S2 claim required: ["777001 -> permission-denied: That record belongs to another district.","999999 -> failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google."] throttle=null
+# PROBE S3 claim required: permission-denied: That class code does not match the class assigned to this student ID. writes=["studentAliases/777001:rehearsal-district-b","authThrottle/googleLink_uid-mixer:rehearsal-district-b"] claims=null
+# PROBE S4 claim required case+space: {"role":"teacher","email":"<email>","accessLevel":"teacher","rootAdmin":false,"assignmentRepairer":false} claims={"role":"teacher","assignmentRepairer":false,"district":"tx-desoto"} writes=1
+# PROBE S4 claim required plus: {"role":null,"needsLink":true,"email":"<email>"} claims=null writes=0
+# PROBE S4 claim required unverified: {"role":null,"needsLink":true,"email":null} claims=null writes=0
+# PROBE S4 claim required no flag: {"role":"teacher","email":"<email>","accessLevel":"teacher","rootAdmin":false,"assignmentRepairer":false} claims={"role":"teacher","assignmentRepairer":false,"district":"tx-desoto"} writes=1
+# PROBE S5: request district={"district":"rehearsal-district-b","name":"listClasses","unknownDistrict":false}
+# PROBE S5 listClasses: {"classes":[{"classId":"class-b","name":"Geometry","period":"Period 1","teacherOfRecord":"<email>","status":"active","district":"rehearsal-district-b"}]}
+# Subtest: PROBE S1 (switches off): a new Google account guessing class codes: refusal and throttle
+ok 1 - PROBE S1 (switches off): a new Google account guessing class codes: refusal and throttle
+# Subtest: PROBE S2 (switches off): a caller already in district A probing student ids of district B
+ok 2 - PROBE S2 (switches off): a caller already in district A probing student ids of district B
+# Subtest: PROBE S3 (switches off): a new Google account with district A's code and district B's student id
+ok 3 - PROBE S3 (switches off): a new Google account with district A's code and district B's student id
+# Subtest: PROBE S4 (switches off): email spellings against a staff record
+ok 4 - PROBE S4 (switches off): email spellings against a staff record
+# Subtest: PROBE S1 (claim required): a new Google account guessing class codes: refusal and throttle
+ok 5 - PROBE S1 (claim required): a new Google account guessing class codes: refusal and throttle
+# Subtest: PROBE S2 (claim required): a caller already in district A probing student ids of district B
+ok 6 - PROBE S2 (claim required): a caller already in district A probing student ids of district B
+# Subtest: PROBE S3 (claim required): a new Google account with district A's code and district B's student id
+ok 7 - PROBE S3 (claim required): a new Google account with district A's code and district B's student id
+# Subtest: PROBE S4 (claim required): email spellings against a staff record
+ok 8 - PROBE S4 (claim required): email spellings against a staff record
+# Subtest: PROBE S5 (claim required): a teacher-role token with an UNVERIFIED email of another district's staff: which district is the request in
+ok 9 - PROBE S5 (claim required): a teacher-role token with an UNVERIFIED email of another district's staff: which district is the request in
+# pass 9
+# fail 0

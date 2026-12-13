@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
-  ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
+  ADMIN_ONLY_OPERATIONS, PILOT_REPORT_ADMIN_OPERATIONS, requiresRootAdmin, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
   isStudent, isTeacher, ownsStudentRecord,
 } from '../../functions/shared/rolePolicy.mjs';
 import { parseAst } from 'vite';
@@ -56,7 +56,7 @@ const CLASSES = [
 // --- Nobody but the administrator performs an administrative operation ----------
 
 test('every admin operation refuses a teacher, a student and a stranger', () => {
-  ADMIN_ONLY_OPERATIONS.forEach((operation) => {
+  [...ADMIN_ONLY_OPERATIONS, ...PILOT_REPORT_ADMIN_OPERATIONS].forEach((operation) => {
     assert.equal(authorizeAdminOperation(admin, { operation, ...options }).allowed, true, `${operation} must allow the root admin`);
 
     [['teacher', teacher], ['student', student], ['anonymous', anonymous]].forEach(([label, caller]) => {
@@ -197,8 +197,8 @@ test('every root-admin callable in the server is declared administrative', async
   const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(declarationOf(name))));
   guarded.forEach((name) => {
     assert.ok(
-      ADMIN_ONLY_OPERATIONS.includes(name),
-      `${name} is root-admin guarded in functions/ but missing from ADMIN_ONLY_OPERATIONS`,
+      requiresRootAdmin(name),
+      `${name} is root-admin guarded in functions/ but missing from ADMIN_ONLY_OPERATIONS (or PILOT_REPORT_ADMIN_OPERATIONS)`,
     );
   });
 
@@ -217,9 +217,12 @@ test('every root-admin callable in the server is declared administrative', async
   // The pin, by name: the administrative list is exactly the guarded callables
   // of the two codebases, so a callable that disappears from either scan, or
   // loses its gate, fails here as surely as one added without being listed.
-  assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
-  // 32 in functions/ and 4 in functions-path-admin (2026-12-12).
-  assert.equal(guarded.length, 32, `root-admin callables in functions/: ${guarded.join(', ')}`);
+  // The pilot report's two are in a list of their own (PILOT_REPORT_ADMIN_OPERATIONS, kept out of the browser's
+  // bundle); the pin covers both lists, and no name may be in both.
+  assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS, ...PILOT_REPORT_ADMIN_OPERATIONS].sort());
+  assert.deepEqual(PILOT_REPORT_ADMIN_OPERATIONS.filter((name) => ADMIN_ONLY_OPERATIONS.includes(name)), []);
+  // 34 in functions/ and 4 in functions-path-admin (2026-12-13: createPilot and storePilotWeeks).
+  assert.equal(guarded.length, 34, `root-admin callables in functions/: ${guarded.join(', ')}`);
   assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
 });
 

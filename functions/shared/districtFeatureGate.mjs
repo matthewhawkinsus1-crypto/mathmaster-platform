@@ -49,6 +49,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // Attendance is read by the gradebook connector's own step (teamsSyncStep):
   // it has no function of its own.
   attendanceMirror: Object.freeze([]),
+  // The pilot results report's three callables (functions/pilotReportFunctions.js).
+  pilotReport: Object.freeze(['createPilot', 'getPilotReport', 'storePilotWeeks']),
   failureNotices: Object.freeze([
     'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault',
     'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
@@ -132,6 +134,13 @@ export const districtFeatureEnabled = (feature, auth = null) => {
   const districtId = requestDistrict(auth);
   return featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
 };
+
+/**
+ * Whether a feature is on for a district named by its id, for a tool or library that has no request to read it
+ * from (the pilot report's snapshot store). The same switches and the same test stand-in as districtFeatureEnabled;
+ * a district the platform does not have throws.
+ */
+export const districtFeatureOnFor = (feature, districtId) => featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
 
 /** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
 export const assertDistrictFeatureOn = (feature, auth = null) => {

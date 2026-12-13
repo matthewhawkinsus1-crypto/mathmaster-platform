@@ -1,3 +1,3 @@
 [
-{"key":"7ddd1762b8219991","at":"+1,126 (added)","box":"d","what":"new: a dry run, every database write recorded instead of made, only while a dry run is running"}
+{"key":"bdb112ff35f392a2","at":"+1,241 (added)","box":"d","what":"new: a dry run, every database write recorded instead of made, only while a dry run is running; and a count, for a real deletion only; a collection two levels down is named by its whole path (districts/pilots/members; today's district has none, so no name changes)"}
 ]

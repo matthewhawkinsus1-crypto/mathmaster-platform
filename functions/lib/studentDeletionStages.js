@@ -15,6 +15,9 @@
 
 const PERMANENT_DELETION_STAGES = Object.freeze([
   "mark",
+  // After the mark, never before (pilot report design, section 16): a week written between the two would put
+  // the student's id back in the pilot's rolling record for good.
+  "pilotMembers",
   "classPoints",
   "liveChallengeAchievements",
   "liveChallengeTargets",

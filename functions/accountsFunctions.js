@@ -2745,6 +2745,27 @@ async function findStudentForDeletion(db, studentId) {
 
 }
 
+/**
+ * Remove the student's id from every pilot's rolling record (functions/lib/pilotSnapshotStore.js forgetStudent):
+ * in EVERY district that has pilots (audit Z4). Not the request's district: with requestDistrictFromAccount off
+ * (as shipped) that is always the default district, and the root administrator's label can be another one. Not
+ * the roster row's alone: a row may be unstamped, or name a district other than the one whose pilot counted the
+ * student. One list call for the districts, then one for each district's pilots. Only an id a district's
+ * record can hold is asked for. A failure stops the deletion; running it again finishes (audit D6).
+ */
+async function forgetStudentInPilots(db, studentId) {
+  const store = require("./lib/pilotSnapshotStore");
+  // Every district that has records (a district with only pilots listed too), then each one's pilots (forgetStudent).
+  const districts = (await db.collection("districts").listDocuments())
+    .map((ref) => ref.id)
+    .filter((district) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district))
+    .sort();
+  for (const district of districts) {
+    // eslint-disable-next-line no-await-in-loop
+    await store.forgetStudent({ db, district, studentId, execute: true });
+  }
+}
+
 /** One student's steps before the shared records: everything they name, up to their assignments. */
 async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
   const { rosterRef, rosterSnapshot, directorySnapshot } = found;
@@ -2764,6 +2785,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
     await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
   }
+  // The pilot report's rolling records, AFTER the mark (pilot report design, section 16): a week counted once the
+  // mark is written leaves the student out; a week already reading them writes their id back before the mark's write
+  // can land, and this removes it. Run before the mark, such a week would put it back for good. With or without the
+  // district's pilotReport switch: a pilot stored while it was on still holds the id.
+  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId);
 
   // Class Points must be erased while the student's ordinary identity records
   // still exist. If this cleanup fails midway, the roster/directory/alias
@@ -3065,14 +3092,20 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
     if (notFound.length) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
     return results[0];
   };
-  if (!dryRun) return run();
   const dry = dryRunWrites();
+  // A real run gives, beside its own labels (deletedRecords), what its dry run gives:
+  // byCollection, each document once (the lead's request of 2026-12-13).
+  if (!dryRun) {
+    const { result, writes } = await dry.recordWhileWriting(run);
+    return { ...result, byCollection: dry.byCollection(writes) };
+  }
   const { result, writes } = await dry.recordInsteadOfWriting(run);
   return {
     success: true,
     dryRun: true,
     studentId,
     ...dry.countWrites(writes),
+    byCollection: dry.byCollection(writes),
     signInAccounts: result.deletedAuthUsers,
     keptRecords: result.keptRecords,
   };

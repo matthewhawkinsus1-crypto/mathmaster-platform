@@ -164,8 +164,15 @@ test('a deployed function that reads like a district feature is behind a switch,
 });
 
 test('with the district\'s own switches, every callable behind one gets past it and reaches the database', async () => {
-  for (const { name } of callables) {
-    const result = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+  for (const { feature, name } of callables) {
+    // A switch off as shipped (pilotReport, for every district): refused at once, before the database.
+    if (currentDistrictFeatures()[feature] !== true) {
+      const shipped = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+      assert.equal(shipped.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, `${name} is refused while ${feature} is off as shipped`);
+      assert.equal(shipped.touches, 0, `${name} read or wrote with ${feature} off as shipped`);
+    }
+    // With its switch on (as the district's own are), it gets past.
+    const result = await withSwitches({ ...currentDistrictFeatures(), [feature]: true }, () => outcome(() => backend[name].run({ auth: authFor(name), data: DATA })));
     // (One reports what it finds instead of failing: the connection check lists a refusing database among its problems.)
     if (REPORTS_INSTEAD_OF_FAILING.has(name)) {
       assert.equal(result.error, null, name);
@@ -267,7 +274,7 @@ test('every callable behind a switch asks for its caller\'s district: a stranger
     // The same with the switch off: who you are comes before what your district has.
     const strangerOff = await withSwitches(allOnExcept(featureOfFunction(name)), () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
     assert.equal(strangerOff.error?.message, NOT_ASSIGNED, name);
-    const claimed = await outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA }));
+    const claimed = await withSwitches({ ...currentDistrictFeatures(), [featureOfFunction(name)]: true }, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), CURRENT), data: DATA })));
     assert.notEqual(claimed.error?.message, NOT_ASSIGNED, name);
     assert.notEqual(claimed.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
     assert.ok(claimed.touches > 0 || ['invalid-argument', 'permission-denied'].includes(claimed.error?.code), `${name} went on to its own work (${claimed.error?.message})`);
