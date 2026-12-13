@@ -39,7 +39,7 @@ The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `an
 
 ## LC4: the roster a game invites (2026-12-13)
 
-- **b:** `loadChallengeRoster` in `liveChallengeFunctions.js` leaves out a roster row of another district that names the host's email. The filter is `inAnotherDistrictFor`, which leaves out nothing while `requestDistrictFromAccount` is off.
+- **b:** `createLiveChallenge` in `liveChallengeFunctions.js` leaves out a roster row of another district that names the host's email. It filters the rows `loadChallengeRoster` returns, so that function and its pinned call are as on the spine. The filter is `inAnotherDistrictFor`, which leaves out nothing while `requestDistrictFromAccount` is off.
 
 ## LC5: an invitation of another district (2026-12-13)
 
