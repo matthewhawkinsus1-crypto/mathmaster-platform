@@ -1,6 +1,6 @@
 # The record backfill: each record's district from its anchors (design, for the lead)
 
-Status: **proposed, not built.** This is the named gap in the switches lane's notes (`docs/plans/switch-ledger/notes/district-switches.md`, "A named gap, for the record backfill"). Tool: `scripts/backfill-district.mjs` with `scripts/lib/districtBackfill.mjs`.
+Status: **accepted by the lead 2026-12-13 (§2 screenshots, §2 assignments, §6 decided as recorded there); not built.** This is the named gap in the switches lane's notes (`docs/plans/switch-ledger/notes/district-switches.md`, "A named gap, for the record backfill"). Tool: `scripts/backfill-district.mjs` with `scripts/lib/districtBackfill.mjs`.
 
 **What it changes:**
 - Today a run stamps every unstamped record of a collection with the one district typed for it (`--district`).
@@ -30,7 +30,7 @@ The anchor fields are the ones the writers set (survey of `src/` and `functions/
 | Collection | Anchors (field → kind) | Notes |
 |---|---|---|
 | grades | `classId` → class | The roster row itself. `classId: null` (unassigned) → missing. |
-| assignments | `assignedClassIds[]` → class (all must agree) | Library (`[]`) → missing. |
+| assignments | `assignedClassIds[]` → class (all must agree) | Empty `assignedClassIds` (a library assignment, or a server release) → left, counted as `missingAnchor` (`noClasses`), and named in the list. Classes of two districts → left, counted as `anchorsDisagree`, and named with both districts. Neither is ever stamped. |
 | studentResponseCheckpoints, studentWorkspaceDrafts | `studentId` → student; `classId`? → class; `assignmentId` → assignment | A recovery draft's `assignmentId` ends `-recovery`: strip it. |
 | presence | doc id = `studentId` → student; `classId`? → class | |
 | askTeacherQuestions | `studentId` → student; `teacherEmail` → staff; `classId`? → class | A follow-up can change `teacherEmail` and `classId`: the record as it is now is what is checked. |
@@ -44,7 +44,7 @@ The anchor fields are the ones the writers set (survey of `src/` and `functions/
 | assignmentAuthoringDrafts | `ownerEmail` → staff; `ownerUid` → account | |
 | assignmentQuestionReviews | `ownerEmail` → staff; `ownerUid` → account; `assignmentId` → assignment | |
 | teacherPreferences | doc id = uid → account | The lead's chain. |
-| assignmentReviewScreenshots | `ownerUid` → account; `assignmentId` → assignment | A screenshot taken before publishing names an id with no assignment. **Decision for you:** (a) count it as missing and leave it, which is what you asked, or (b) treat a non-existent assignment as absent, so the owner alone decides. It is counted separately either way (`assignmentNotFound`). |
+| assignmentReviewScreenshots | `ownerUid` → account; `assignmentId` → assignment | A screenshot taken before publishing names an id with no assignment. **Decided (the lead, 2026-12-13):** it is stamped from its owner alone (uid → staff record → district) and counted separately as `ownerOnly`, in the dry run and the report. If the owner anchor is missing too, it is left and counted as `missingAnchor`. An assignment that does exist must agree with the owner. |
 
 **Every other collection** in `backfillPlan()` (about 100, written by the server, which stamps on write) has no row yet. Under `--district-from-anchors` such a collection is **refused**, never guessed. Rows are added one collection at a time, each with its test.
 
@@ -65,7 +65,8 @@ Each record gets one outcome. Every outcome except `stamped` writes nothing. Cou
 | `stamped` | Every anchor present gives the same district D, D has a sound record (`districtRecordReasons`), and the record has no `district`. | yes, D, with today's update-time condition |
 | `alreadyStamped` | The record's `district` = D. | no |
 | `recordDisagrees` | The record's `district` ≠ D. Never overwritten; the path is listed. | no |
-| `missingAnchor` (with a reason: `noField`, `notFound`, `noDistrict`, `noAccount`, `assignmentNotFound`) | No anchor field is present; or an anchor document is absent or names no district. | no |
+| `missingAnchor` (with a reason: `noField`, `noClasses`, `notFound`, `noDistrict`, `noAccount`) | No anchor field is present; or an anchor document is absent or names no district. | no |
+| `ownerOnly` | Screenshots only: the assignment does not exist yet, and the owner's anchor gives D. Counted as well as stamped. | yes, D |
 | `anchorsDisagree` | Two anchors give different districts. The path and the two districts are listed. | no |
 | `unknownDistrict` | The anchors agree on a district with no sound record. | no |
 
@@ -93,13 +94,13 @@ The written run then refuses unless `--expect-districts <a,b>` is typed and ever
   - it refuses while stamping is on, as today.
 - A typed-mode list has no `district` on its lines and is undone exactly as today.
 
-## 6. With one district today, and one more decision
+## 6. With one district today, and the typed run with two
 
 - **With one district:** `--district <id>` is valid and unchanged. `--district-from-anchors` also works: every anchor gives that one district. Its `--count` is a cheap check that the anchors are sound before a second district arrives.
-- **Decision for you: a typed run once a second district has a record.** Gap 16 lets a typed `--district` run go on past another sound district's records. In a database shared by two districts, it would stamp every *unstamped* record with the typed district, which may be wrong.
-  - **Proposed:** a typed run refuses while another district has a record, and names `--district-from-anchors`.
-  - This is the claims tool's rule, and nothing in today's one-district database is affected.
-  - **What it costs:** gap 16's two-district emulator cases would move to the anchors mode. That would be stated in the commit, case by case; no test would be loosened.
+- **A typed run once a second district has a record. Decided (the lead, 2026-12-13): it refuses** and names `--district-from-anchors`. Today, gap 16 lets a typed `--district` run go on past another sound district's records; in a shared database it would stamp every *unstamped* record with the typed district, which may be wrong.
+  - It is the claims tool's rule. With one district a typed run works exactly as today.
+  - Both are tested: a typed run with one district behaves as today; with a second district's record, it is refused with that message and nothing is written.
+  - Gap 16's two-district emulator cases move to the anchors mode. The commit says so case by case, and no test is loosened.
 
 ## 7. How it would be built and proved
 
