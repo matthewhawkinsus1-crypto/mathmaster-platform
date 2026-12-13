@@ -44,3 +44,8 @@ The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `an
 ## LC5: an invitation of another district (2026-12-13)
 
 - **b:** the launch in `liveChallengeFunctions.js` reads each roster student's invitation. It is refused, before anything is written, when one is stamped with another district. `districtRead.js` gains `active`, so that read happens only when the check can answer yes. With `requestDistrictFromAccount` off, nothing is read.
+
+## LC1/LC2: the scheduled jobs' district list (2026-12-13)
+
+- **b:** `currentDistrictOnly` in `functions/lib/districtRequest.js` is the list a scheduled job gets when it names none. With `knownDistrictsFromRecords` on, it is every district whose record is active and valid. That switch is off, so the list is the current district, as before. `jobWalksReadiness` names that switch when two or more districts are active; only the readiness script calls it.
+- **d:** a district list that cannot be read is now logged before the run fails. Before, it failed without a log line. As shipped the list is the current district, which never fails to read.
