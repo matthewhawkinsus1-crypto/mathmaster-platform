@@ -262,6 +262,28 @@ test('KG5 (the break rehearsal): after a stop and --resume the receipt adds up e
   assert.equal(JSON.parse(fs.readFileSync(path.join(other, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).asPlanned, null);
 });
 
+test('the audit\'s P1: a planned student gone from the roster is refused on a first run, sent to the rule on --resume; one added is refused on both', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  w.docs.delete('stu-2');
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /1 planned student\(s\) no longer on it/, 'a first run: gone some other way, make a new plan');
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0);
+  // A run killed after the rule finished stu-2 and before the journal said so: the journal exists, stu-2 is gone.
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished: {}, runs: [] }));
+  w.docs.set('stu-late', { firstName: 'Late', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT });
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true }))), /1 student\(s\) not in the plan, 1 planned student\(s\) no longer on it/, 'added: refused, on --resume too');
+  w.docs.delete('stu-late');
+  // A student the journal calls finished whose roster row is there again (restored by someone): refused.
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished: { 'stu-1': { receipt: 'r' } }, runs: [] }));
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true }))), /1 student\(s\) not in the plan/, 'a finished student back on the roster is refused');
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished: {}, runs: [] }));
+  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.deepEqual(w.calls.at(-1).studentIds, ['stu-1', 'stu-2', 'stu-3'], 'the gone student is sent to the rule');
+  assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).notFound, 1, 'recorded as finished: notFound');
+});
+
 test('a student already gone comes back notFound: counted, recorded, and not sent again', async () => {
   const w = world();
   const outDir = newDir();

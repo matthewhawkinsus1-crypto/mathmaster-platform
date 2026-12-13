@@ -264,12 +264,15 @@ export const runStudentPurge = async ({
     throw new StudentPurgeRefused([`${outDir} already holds a receipt: this plan was carried out. Nothing was deleted.`]);
   }
   const finished = new Set(Object.keys(journal?.finished ?? {}));
-  // The roster NOW must be the plan, less the students already finished: anyone added, or gone otherwise, is refused.
+  // The roster NOW must be the plan, less the students already finished: anyone added is refused, always. A planned
+  // student no longer on it is refused on a first run (gone some other way: make a new plan); on --resume it is sent to
+  // the rule all the same: a run killed after the rule finished a student (the roster row is deleted last) and before
+  // the journal said so leaves exactly that, and the rule answers notFound, recorded as finished (the audit's P1).
   const nowIds = current.students.map((row) => row.studentId);
   const expected = plannedIds.filter((id) => !finished.has(id));
-  if (canonical(nowIds) !== canonical(expected)) {
-    const added = nowIds.filter((id) => !plannedIds.includes(id)).length;
-    const gone = expected.filter((id) => !nowIds.includes(id)).length;
+  const added = nowIds.filter((id) => !expected.includes(id)).length;
+  const gone = expected.filter((id) => !nowIds.includes(id)).length;
+  if (added || (gone && !resume)) {
     throw new StudentPurgeRefused([`The roster is not the plan now (${added} student(s) not in the plan, ${gone} planned student(s) no longer on it). Make a new plan and review it. Nothing was deleted.`]);
   }
 

@@ -20,6 +20,8 @@
 //      to the rule again.
 //   6. ONE STUDENT FAILS (the database made to refuse their identity records): NOT COMPLETE, exit 1, the other
 //      done; --resume finishes the one that failed.
+//   7. KILLED between the rule finishing a student and the journal saying so (the audit's P1): --resume sends that
+//      student again, the rule answers notFound, and the purge finishes.
 //
 //   npm run test:student-purge:emulator
 //
@@ -305,4 +307,21 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
+});
+
+test('7. the audit\'s P1: killed after the rule finished a student but before the journal said so: --resume finishes, the gone student recorded as finished', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const killed = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/dieBeforeTheJournal.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--out', out], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(killed.status, 137, killed.stdout + killed.stderr);
+  const journal = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE), 'utf8'));
+  assert.deepEqual(Object.keys(journal.finished), [], 'the journal never said the first student was finished');
+  assert.equal((await db.doc(`grades/${FIRST}`).get()).exists, false, 'but the rule had deleted the first student');
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  const receipt = receiptOf(out);
+  assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 2, 1], 'the gone student was sent to the rule, which said notFound, and is recorded as finished');
+  assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, false);
 });
