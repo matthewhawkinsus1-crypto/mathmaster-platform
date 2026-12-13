@@ -218,7 +218,8 @@ test('a report that names students is not readable by students', () => {
   // The rule block, not the first brace — which belongs to the {roomId} wildcard.
   const scope = rules.slice(start, rules.indexOf('\n    }', start));
   assert.match(scope, /allow read: if rootAdmin\(\)/);
-  assert.match(scope, /resource\.data\.teacherEmail == request\.auth\.token\.email/);
+  // The teacher's own address, verified (verifiedEmail(): tests/rules/unverifiedEmailRules.test.mjs).
+  assert.match(scope, /resource\.data\.teacherEmail == verifiedEmail\(\)/);
   assert.doesNotMatch(scope, /studentId/);
   assert.match(scope, /allow create, update, delete: if false/);
 });
@@ -316,5 +317,5 @@ test('a report not written yet reads as nothing to a teacher, and to nobody else
   const scope = rules.slice(start, rules.indexOf('\n    }', start));
   // The missing report is allowed only inside teacher(): a student or someone
   // signed out is refused it as before (tests/rules/serverOnlyCollectionsRules.test.mjs).
-  assert.match(scope, /allow read: if rootAdmin\(\)\s*\|\| \(teacher\(\) && \(resource == null \|\| resource\.data\.teacherEmail == request\.auth\.token\.email\)\);/);
+  assert.match(scope, /allow read: if rootAdmin\(\)\s*\|\| \(teacher\(\) && \(resource == null \|\| resource\.data\.teacherEmail == verifiedEmail\(\)\)\);/);
 });
