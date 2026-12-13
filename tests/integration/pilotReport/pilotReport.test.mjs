@@ -501,3 +501,29 @@ test('the safe report is the default: nothing by class or by name unless the ser
     await assert.rejects(ask({ audience: { role, ownClassIds: ['solo'] } }), (error) => error.code === 'permission-denied', JSON.stringify(role));
   }
 });
+
+test('a teacher never gets a class the request names: only their own classes are read and returned (audit, sixth pass, GA2)', async () => {
+  await clearDatabase();
+  const writes = [
+    [db.collection('classes').doc('mine'), { classId: 'mine', name: 'Made-up Mine', course: 'Algebra I', teacherOfRecord: 'teacher.mine@example.org', status: 'active' }],
+    [db.collection('classes').doc('theirs'), { classId: 'theirs', name: 'Made-up Theirs', course: 'Algebra I', teacherOfRecord: 'teacher.theirs@example.org', status: 'active' }],
+  ];
+  for (let i = 0; i < 12; i += 1) {
+    writes.push(...student(`m${i}`, 'mine', { answersAt: [inWeek(WEEKS[0])], firstName: 'Mine', lastName: `Test ${i}` }));
+    writes.push(...student(`t${i}`, 'theirs', { answersAt: [inWeek(WEEKS[0])], firstName: 'Theirs', lastName: `Test ${i}` }));
+  }
+  await writeAll(writes);
+  await writePilotRecord(CURRENT, 'two-pilot', ['mine', 'theirs']);
+  await storeWeeks(CURRENT, 'two-pilot', WEEKS.slice(0, 2));
+  const ask = (teacherClassIds) => gatherPilotReport({ db, district: CURRENT, pilotId: 'two-pilot', nowMs: NOW, audience: { role: 'teacher', ownClassIds: ['mine'] }, teacherClassIds });
+
+  const own = await ask([]);
+  assert.deepEqual(Object.keys(own.report.teacher), ['mine']);
+  for (const named of [['theirs'], ['mine', 'theirs']]) {
+    // eslint-disable-next-line no-await-in-loop
+    const asked = await ask(named);
+    assert.deepEqual(asked.report, own.report, `named ${named.join(', ')}: the same report`);
+    assert.equal(asked.reads, own.reads, `named ${named.join(', ')}: nothing more read`);
+    assert.ok(!JSON.stringify(asked).includes('Theirs') && !JSON.stringify(asked).includes('theirs'), 'no other class, no other name');
+  }
+});
