@@ -1,3 +1,4 @@
 [
-{"key":"3cc431e2cc1420c7","at":"+1,125 (added)","box":"c","what":"the deletion's dry run names a collection two levels down by its whole path (districts/pilots/members); today's district has none, so no name changes"}
+{"key":"3cc431e2cc1420c7","at":"+1,125 (added)","box":"c","what":"the deletion's dry run names a collection two levels down by its whole path (districts/pilots/members); today's district has none, so no name changes"},
+{"key":"d537d790f473a659","at":"+1,242 (added)","box":"d","what":"new: a dry run, every database write recorded instead of made, only while a dry run is running; and a count, for a real deletion only: every write made as before and recorded once made"}
 ]

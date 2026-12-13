@@ -1,0 +1,26 @@
+X0 control: pass 5 fail 0
+E1 the expected scope ignored: pass 3 fail 2
+    red: the batch contract: a student outside the expected scope is refused, nothing written for them (real run)
+         the batch contract: a student outside the expected scope is refused, nothing written for them (dry run)
+E2 a row with no district never refused: pass 4 fail 1
+    red: the batch contract: a student outside the expected scope is refused, nothing written for them (real run)
+E3 the class not checked: pass 3 fail 2
+    red: the batch contract: a student outside the expected scope is refused, nothing written for them (real run)
+         the batch contract: a student outside the expected scope is refused, nothing written for them (dry run)
+E4 a refused student still sent to the deletion: pass 4 fail 1
+    red: the batch contract: a student outside the expected scope is refused, nothing written for them (real run)
+E5 a student with no row refused: pass 3 fail 2
+    red: the batch contract: a student outside the expected scope is refused, nothing written for them (real run)
+         the batch contract: a student outside the expected scope is refused, nothing written for them (dry run)
+E6 a malformed scope let through: pass 4 fail 1
+    red: the batch contract: an expected scope that cannot be used is refused before anything is read or written
+T1 the kept records reported though not asked: pass 4 fail 1
+    red: findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked
+T2 subcollections not walked: pass 4 fail 1
+    red: findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked
+T3 documents read by a query (a missing parent missed): pass 4 fail 1
+    red: findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked
+T4 matched with case: pass 4 fail 1
+    red: findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked
+T5 short traces allowed: pass 4 fail 1
+    red: findStudentTraces refuses what cannot be searched safely

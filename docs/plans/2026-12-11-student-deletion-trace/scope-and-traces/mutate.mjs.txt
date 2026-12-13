@@ -1,0 +1,45 @@
+// Mutations of the status scrub by the student's own district (2bc4e07c9, 4ef222fce), against the deletion suite's
+// status cases and the cases that hold the whole deletion (no leftover, counts by collection).
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+const WT = '<scratch>/t1wt';
+const CONFIG = '<scratch>/t1/firebase.t1.json';
+const PATTERN = "expected scope|findStudentTraces";
+const F = 'functions/lib/studentSharedRecordScrub.js';
+const M = [
+  ['X0', 'control', []],
+  ['E1', 'the expected scope ignored', [['functions/lib/studentDeletionBatch.js', '  if (scope) {\n    const rows', '  if (false) {\n    const rows']]],
+  ['E2', 'a row with no district never refused', [['functions/lib/studentDeletionBatch.js', '  } else if (!scope.noDistrictIsThisDistrict) {\n    return "no district";\n  }', '  }']]],
+  ['E3', 'the class not checked', [['functions/lib/studentDeletionBatch.js', '  if (scope.classId !== null && row.classId !== scope.classId) return "class";\n', '']]],
+  ['E4', 'a refused student still sent to the deletion', [['functions/lib/studentDeletionBatch.js', '  const students = given.filter(({ studentId }) => !outOfScope.has(studentId));', '  const students = given;']]],
+  ['E5', 'a student with no row refused', [['functions/lib/studentDeletionBatch.js', '  if (!row) return null;', '  if (!row) return "district";']]],
+  ['E6', 'a malformed scope let through', [['functions/lib/studentDeletionBatch.js', '  if (typeof noDistrictIsThisDistrict !== "boolean") refuse();\n', '']]],
+  ['T1', 'the kept records reported though not asked', [['functions/lib/studentTraces.js', '    if (!includeKept && KEPT_COLLECTIONS.includes(top.id)) continue;\n', '']]],
+  ['T2', 'subcollections not walked', [['functions/lib/studentTraces.js', '      for (const sub of await ref.listCollections()) await walk(sub);\n', '']]],
+  ['T3', 'documents read by a query (a missing parent missed)', [['functions/lib/studentTraces.js', '    for (const ref of await collection.listDocuments()) {', '    for (const ref of (await collection.get()).docs.map((entry) => entry.ref)) {']]],
+  ['T4', 'matched with case', [['functions/lib/studentTraces.js', 'const names = (text) => lookFor.some((trace) => text.toLowerCase().includes(trace));', 'const names = (text) => traces.some((trace) => text.includes(String(trace)));']]],
+  ['T5', 'short traces allowed', [['functions/lib/studentTraces.js', '  if (checked.some((trace) => trace.length < MIN_TRACE_LENGTH)) {', '  if (false) {']]],
+];
+const only = process.argv.slice(2);
+for (const [id, what, edits] of M.filter(([id]) => !only.length || only.includes(id))) {
+  const saved = new Map();
+  try {
+    for (const [file, from, to] of edits) {
+      const full = path.join(WT, file);
+      const text = fs.readFileSync(full, 'utf8');
+      if (!saved.has(full)) saved.set(full, text);
+      if (text.split(from).length !== 2) throw new Error(`${id}: not there once: ${from.slice(0, 60)}`);
+      fs.writeFileSync(full, text.replace(from, to));
+    }
+    let out = '';
+    try {
+      out = execSync(`timeout 1500 npx firebase emulators:exec --only firestore,auth --project demo-student-deletion --config ${CONFIG} "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 --test-name-pattern='${PATTERN}' tests/integration/studentDeletion/*.test.mjs"`, { cwd: WT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+    } catch (error) { out = String(error.stdout || '') + String(error.stderr || ''); }
+    const pass = (out.match(/^# pass (\d+)/m) || [])[1];
+    const fail = (out.match(/^# fail (\d+)/m) || [])[1];
+    const red = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1].slice(0, 120));
+    console.log(`${id} ${what}: pass ${pass} fail ${fail}${red.length ? `\n    red: ${red.join('\n         ')}` : ''}`);
+  } catch (error) { console.log(`${id} SKIP ${error.message}`); }
+  finally { for (const [full, text] of saved) fs.writeFileSync(full, text); }
+}

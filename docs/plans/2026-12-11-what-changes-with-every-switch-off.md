@@ -247,7 +247,8 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/lib/studentDeletionBatch.js` |  |  |  | 1 |  |
 | `functions/lib/studentDeletionStages.js` |  |  | 1 |  |  |
 | `functions/lib/studentOwnWorkErasure.js` |  |  |  | 18 |  |
-| `functions/lib/studentSharedRecordScrub.js` |  |  |  | 22 |  |
+| `functions/lib/studentSharedRecordScrub.js` |  |  |  | 23 |  |
+| `functions/lib/studentTraces.js` |  | 1 |  |  |  |
 | `functions/lib/weeklyPathClassWeekGoals.js` |  |  |  | 1 |  |
 | `functions/lib/weeklyPathFreezeInputs.js` | 1 |  |  | 2 |  |
 | `functions/lib/weeklyPathHistory.js` | 1 |  |  | 1 |  |

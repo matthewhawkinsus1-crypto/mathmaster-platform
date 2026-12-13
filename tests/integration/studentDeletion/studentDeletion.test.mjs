@@ -527,6 +527,120 @@ test('a dry run writes nothing and says what a deletion would do, collection by 
 });
 
 /*
+ * A REAL RUN COUNTS AS ITS DRY RUN COUNTS (the lead's request of 2026-12-13, the audit's
+ * P3): by collection, each document once, deleted or rewritten (or written). So the
+ * purge's "the receipt equals the dry run" is literal. The deletion's own labels
+ * (deletedRecords) are kept beside it. Also held to the database itself: what is gone,
+ * changed or new after the run, by collection.
+ */
+const { collectionOf } = require(path.join(repo, 'functions/lib/dryRunWrites.js'));
+const measuredByCollection = (before, after) => {
+  const out = { deleted: {}, rewritten: {} };
+  const add = (target, place) => { const name = collectionOf(place); target[name] = (target[name] || 0) + 1; };
+  for (const place of Object.keys(before)) {
+    if (!Object.hasOwn(after, place)) add(out.deleted, place);
+    else if (JSON.stringify(after[place]) !== JSON.stringify(before[place])) add(out.rewritten, place);
+  }
+  for (const place of Object.keys(after)) if (!Object.hasOwn(before, place)) add(out.rewritten, place);
+  return out;
+};
+const KEPT_TOO = Object.freeze({ deleteKeptRecords: true, keptRecordsConfirmation: `DELETE THE KEPT RECORDS OF ${STUDENT}` });
+for (const deleteKept of [false, true]) {
+  test(`a real deletion reports, by collection, exactly what its dry run said (kept records ${deleteKept ? 'deleted too' : 'kept'})`, async () => {
+    const { before } = await seedWorld();
+    const kept = deleteKept ? KEPT_TOO : {};
+    const dry = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, dryRun: true, ...kept }));
+    assert.deepEqual(dry.byCollection, { deleted: dry.wouldDelete, rewritten: dry.wouldRewrite }, 'the dry run says it in both shapes');
+    const real = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...kept }));
+    assert.deepEqual(real.byCollection, dry.byCollection, 'the real run, by collection, is the dry run');
+    assert.deepEqual(real.byCollection, measuredByCollection(before, await everything()), 'and it is what happened to the database');
+    assert.equal(real.deletedRecords.gradesWithSubcollections > 0, true, "the deletion's own labels are kept");
+  });
+}
+
+/*
+ * THE STATUS COPIES, BY THE STUDENT'S OWN DISTRICT (the lead's request of 2026-12-13, after the audit's review of
+ * the collection-group scrub, K1 and K2). A district number is unique only within its district, so a status copy is
+ * scrubbed only in the student's own district (the roster row's, or the default one when the row carries none), read
+ * by its path, so a district with no record document is still found (the break rehearsal's KG3). The top-level
+ * disciplineStatus/* copies are the default district's (shared settings, singletons): scrubbed only for its students.
+ * Nothing else called "status" is touched, and the counts are the real scrubs.
+ */
+const DEFAULT_DISTRICT = DISTRICT_RECORD.split('/')[1];
+const OTHER_DISTRICT = 'zz-district-b';
+const DISTRICT_NUMBER = '990077311';
+for (const [label, rosterDistrict] of [['a row with no district: the default one', null], ['a row stamped for another district', OTHER_DISTRICT]]) {
+  test(`the status copies are scrubbed in the student's own district only (${label})`, async () => {
+    await seedWorld();
+    const own = rosterDistrict ?? DEFAULT_DISTRICT;
+    const elsewhere = rosterDistrict ? DEFAULT_DISTRICT : OTHER_DISTRICT;
+    if (rosterDistrict) await db.doc(`grades/${STUDENT}`).update({ district: rosterDistrict });
+    // KG3: neither district has a record document; their status copies are paths only.
+    await db.doc(DISTRICT_RECORD).delete();
+    const places = {
+      own: `districts/${own}/status/familyMessaging`,
+      elsewhere: `districts/${elsewhere}/status/familyMessaging`,
+      legacy: 'disciplineStatus/familyMessaging',
+      notADistrict: 'zzPilots/p1/status/current',
+    };
+    await db.doc(places.own).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, STUDENT, 'zz-keep-own'] });
+    await db.doc(places.elsewhere).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-elsewhere'] });
+    await db.doc(places.legacy).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-legacy'] });
+    await db.doc(places.notADistrict).set({ testDistrictIds: [DISTRICT_NUMBER] });
+    // A second copy of the student's own district that names nobody deleted: read, not scrubbed, not counted.
+    await db.doc(`districts/${own}/status/teamsNotices`).set({ testDistrictIds: ['zz-keep-notices'] });
+    const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+    const listOf = async (place) => (await db.doc(place).get()).data()?.testDistrictIds;
+    assert.deepEqual(await listOf(places.own), ['zz-keep-own'], "the student's own district's copy: their number and id taken out");
+    assert.deepEqual(await listOf(places.elsewhere), [DISTRICT_NUMBER, 'zz-keep-elsewhere'], "another district's copy keeps its own student's number");
+    assert.deepEqual(await listOf(places.legacy), own === DEFAULT_DISTRICT ? ['zz-keep-legacy'] : [DISTRICT_NUMBER, 'zz-keep-legacy'], "the shared copy is the default district's");
+    assert.deepEqual(await listOf(places.notADistrict), [DISTRICT_NUMBER], 'nothing else called status is touched');
+    assert.deepEqual(await listOf(`districts/${own}/status/teamsNotices`), ['zz-keep-notices']);
+    assert.equal(result.deletedRecords.districtStatusScrubbed, 1, 'one district copy scrubbed');
+    assert.equal(result.deletedRecords.disciplineStatusScrubbed, own === DEFAULT_DISTRICT ? 1 : undefined, 'the shared copy, counted only when scrubbed');
+  });
+}
+
+/*
+ * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
+ * it finds what this suite's own search finds, before and after a deletion, documents under a missing parent included.
+ */
+const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+const SEARCHED = [STUDENT, '990077311', GOOGLE_UID, GOOGLE_EMAIL, 'pk-zzprobe7731'];
+/** This suite's own answer: every stored document naming the student, the kept records left out unless asked. */
+const suiteSearch = (stored, includeKept) => Object.keys(stored)
+  .filter((place) => (includeKept || !Object.keys(KEPT).includes(place.split('/')[0])) && SEARCHED.some((trace) => `${place} ${JSON.stringify(stored[place])}`.toLowerCase().includes(trace.toLowerCase())))
+  .sort();
+test('findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked', async () => {
+  await seedWorld();
+  await db.doc(`zzNoParent/missing/notes/${STUDENT}`).set({ note: 'a document under a parent that does not exist' });
+  const before = await everything();
+  for (const includeKept of [false, true]) {
+    const found = await findStudentTraces({ db, traces: SEARCHED, includeKept });
+    assert.deepEqual(found.places, suiteSearch(before, includeKept), `before, includeKept ${includeKept}`);
+    if (includeKept) assert.equal(found.read >= Object.keys(before).length, true, 'every stored document read');
+    assert.equal(Object.values(found.byCollection).reduce((sum, count) => sum + count, 0), found.places.length);
+  }
+  assert.ok((await findStudentTraces({ db, traces: SEARCHED })).places.includes(`zzNoParent/missing/notes/${STUDENT}`), 'under a missing parent');
+  assert.equal(Object.keys((await findStudentTraces({ db, traces: SEARCHED })).byCollection).some((name) => Object.keys(KEPT).includes(name)), false, 'no kept record unless asked');
+  // After a deletion that deletes the kept records too: only the pinned leftover (and the note this test wrote).
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...KEPT_TOO }));
+  const after = await findStudentTraces({ db, traces: SEARCHED, includeKept: true });
+  assert.deepEqual(after.places, suiteSearch(await everything(), true));
+  assert.deepEqual(Object.keys(after.byCollection).sort(), [...Object.keys(LEFTOVERS), 'zzNoParent/notes'].sort());
+  // Only the collections asked for.
+  assert.deepEqual((await findStudentTraces({ db, traces: SEARCHED, collections: ['zzNoParent'] })).places, [`zzNoParent/missing/notes/${STUDENT}`]);
+});
+
+test('findStudentTraces refuses what cannot be searched safely', async () => {
+  for (const traces of [undefined, [], ['ab'], [STUDENT, ' xy ']]) {
+    await assert.rejects(findStudentTraces({ db, traces }), /trace/, JSON.stringify(traces));
+  }
+  await assert.rejects(findStudentTraces({ db, traces: [STUDENT], collections: ['a/b'] }), /collections/);
+  await assert.rejects(findStudentTraces({ traces: [STUDENT] }), /Firestore/);
+});
+
+/*
  * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
  * Three worlds made from the seed by renaming every id in it (the student, their names,
  * the classes, rooms, assignments and documents), all in the one district and with one
@@ -763,6 +877,93 @@ test('the batch contract: a dry run writes nothing and counts each student and t
   };
   assert.deepEqual(totals, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept') });
   assert.ok(results.every((result) => result.counts.wouldDelete.grades === 1), "each student's own roster row");
+});
+
+for (const deleteKeptRecords of [false, true]) {
+  test(`the batch contract: a real run reports, by collection, the documents its dry run said (kept records ${deleteKeptRecords ? 'deleted too' : 'kept'})`, async () => {
+    const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+    await seedWorlds();
+    const before = await everything();
+    const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+    const dry = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords, dryRun: true });
+    // The caller's own work when a student is done (the purge keeps its journal) is not the deletion's.
+    const onStudentDone = (studentId) => db.doc(`zzCallersOwnNotes/${studentId}`).set({ done: true });
+    const real = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords, onStudentDone });
+    assert.deepEqual(real.results.map((result) => result.status), students.map(() => 'done'));
+    assert.deepEqual(real.results.filter((result) => result.onStudentDoneError), [], "the caller's own work went through");
+    assert.deepEqual(real.byCollection, dry.byCollection, 'the real run, by collection, is the dry run: each document once');
+    const after = Object.fromEntries(Object.entries(await everything()).filter(([place]) => !place.startsWith('zzCallersOwnNotes/')));
+    assert.deepEqual(real.byCollection, measuredByCollection(before, after), 'and it is what happened to the database');
+    assert.equal(real.totals.deleted.gradesWithSubcollections, WORLDS, "the deletion's own labels are kept");
+    assert.deepEqual(Object.keys(dry.totals).sort(), ['kept', 'wouldDelete', 'wouldRewrite'], 'totals keep their shape (the purge adds them up group by group)');
+    assert.deepEqual(Object.keys(real.totals).sort(), ['deleted', 'kept'], 'a real run\'s totals keep their shape too');
+  });
+}
+
+test('the batch contract: students of two districts, each scrubbed out of their own district\'s status copies only', async () => {
+  // World 0's student has no district (the default one); world 1's is stamped for another district. Every list names both
+  // district numbers: in each district, the other's number is that district's own student, and stays.
+  const [first, second] = [worldStudent(0), worldStudent(1)];
+  const [firstNumber, secondNumber] = ['990077311', '990077312'];
+  await seedWorlds();
+  await db.doc(`grades/${second}`).update({ district: OTHER_DISTRICT });
+  const lists = {
+    [`districts/${DEFAULT_DISTRICT}/status/familyMessaging`]: [firstNumber],
+    [`districts/${OTHER_DISTRICT}/status/familyMessaging`]: [secondNumber],
+    'disciplineStatus/familyMessaging': [firstNumber],
+  };
+  for (const place of Object.keys(lists)) await db.doc(place).set({ mode: 'test', testDistrictIds: [firstNumber, secondNumber, 'zz-keep'] });
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { results } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [first, second] });
+  assert.deepEqual(results.map((result) => result.status), ['done', 'done']);
+  for (const [place, takenOut] of Object.entries(lists)) {
+    const expected = [firstNumber, secondNumber, 'zz-keep'].filter((value) => !takenOut.includes(value));
+    assert.deepEqual((await db.doc(place).get()).data().testDistrictIds, expected, place);
+  }
+  assert.deepEqual(results.map((result) => [result.counts.districtStatusScrubbed, result.counts.disciplineStatusScrubbed]), [[1, 1], [1, undefined]], 'each counts its own scrubs');
+});
+
+/*
+ * THE EXPECTED SCOPE (the connectors lane's P1b, approved by the lead, 2026-12-13): a caller that planned a set of
+ * students in one district (and one class) passes it, and a student whose roster row says otherwise now is refused,
+ * with nothing written for them; a student with no row goes through as before (the row is deleted last).
+ */
+/** Where a student is named, and how many times in each document: a shared document may change for another student. */
+const namesOf = (stored, id) => Object.fromEntries(Object.entries(stored)
+  .map(([place, data]) => [place, (place + JSON.stringify(data)).split(id).length - 1])
+  .filter(([, times]) => times > 0));
+for (const dryRun of [false, true]) {
+  test(`the batch contract: a student outside the expected scope is refused, nothing written for them (${dryRun ? 'dry run' : 'real run'})`, async () => {
+    const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+    await seedWorlds();
+    await db.doc(`grades/${students[1]}`).update({ district: OTHER_DISTRICT });
+    await db.doc(`grades/${students[2]}`).update({ classId: 'zz-another-class' });
+    const before = await everything();
+    const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+    const run = (expectedScope) => permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [...students, 'zz-nobody-0000'], dryRun, expectedScope });
+    // In the default district, unstamped rows taken as its own, class 1 of world 0.
+    const { results } = await run({ district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: true, classId: 'zzp-class-1' });
+    assert.deepEqual(results.map((result) => [result.studentId, result.status, result.reason ?? null]), [
+      [students[0], dryRun ? 'planned' : 'done', null],
+      [students[1], 'outOfScope', 'district'],
+      [students[2], 'outOfScope', 'class'],
+      ['zz-nobody-0000', 'notFound', null],
+    ]);
+    const after = await everything();
+    for (const id of [students[1], students[2]]) assert.deepEqual(namesOf(after, id), namesOf(before, id), `nothing written for ${id}`);
+    if (!dryRun) {
+      // Unstamped rows are refused when the caller does not take them as this district's.
+      const again = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [students[2]], expectedScope: { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: false, classId: null } });
+      assert.deepEqual(again.results.map((result) => [result.status, result.reason]), [['outOfScope', 'no district']]);
+    }
+  });
+}
+
+test('the batch contract: an expected scope that cannot be used is refused before anything is read or written', async () => {
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  for (const expectedScope of [{}, { district: '' }, { district: 'Not An Id' }, { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: 'yes' }, { district: DEFAULT_DISTRICT, classId: 7 }, 'tx-desoto']) {
+    await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], expectedScope }), /expectedScope/, JSON.stringify(expectedScope));
+  }
 });
 
 test('the batch contract: bad input is refused before anything is read or written', async () => {

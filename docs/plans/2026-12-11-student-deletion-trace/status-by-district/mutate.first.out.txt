@@ -1,0 +1,20 @@
+X0 control: pass 5 fail 0
+S1 back to the collection group (5c00c1ecc): pass 3 fail 2
+    red: the status copies are scrubbed in the student's own district only (a row with no district: the default one)
+         the status copies are scrubbed in the student's own district only (a row stamped for another district)
+S2 back to listing districts/ (before 5c00c1ecc): pass 3 fail 2
+    red: the status copies are scrubbed in the student's own district only (a row with no district: the default one)
+         the status copies are scrubbed in the student's own district only (a row stamped for another district)
+S3 every student in the default district (the row's district ignored): pass 4 fail 1
+    red: the status copies are scrubbed in the student's own district only (a row stamped for another district)
+S4 each district's copies scrubbed for every student: pass 5 fail 0
+S5 the shared copies scrubbed for every student: pass 5 fail 0
+S6 the shared copies not scrubbed (the first commit alone): pass 4 fail 1
+    red: the status copies are scrubbed in the student's own district only (a row with no district: the default one)
+S7 the student id left in (district number only): pass 0 fail 5
+    red: a permanent deletion of a student who used everything: what is left, ranked, and what is kept and said to be kept
+         a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the status copies are scrubbed in the student's own district only (a row with no district: the default one)
+         the status copies are scrubbed in the student's own district only (a row stamped for another district)
+S8 counted per copy read, not per scrub: pass 5 fail 0
