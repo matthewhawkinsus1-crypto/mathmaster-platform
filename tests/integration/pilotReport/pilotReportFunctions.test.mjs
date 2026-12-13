@@ -189,3 +189,26 @@ test('getPilotReport: a teacher gets only the classes the class records say they
     restore();
   }
 });
+
+/** A fresh database with the pilot written (and its ended weeks stored, unless `store` is false), the switch on. */
+async function withPilot(run, { store = true } = {}) {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    if (store) await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    await run();
+  } finally {
+    restore();
+  }
+}
+
+test('a teacher of record is matched whatever the case and spaces of the class record\'s email (audit G5)', async () => {
+  await withPilot(async () => {
+    const own = (await call('getPilotReport', TEACHER_A, { pilotId: PILOT })).report;
+    await db.doc('classes/class-a').update({ teacherOfRecord: `  ${TEACHER_A.token.email.toUpperCase()}  ` });
+    assert.deepEqual((await call('getPilotReport', TEACHER_A, { pilotId: PILOT })).report, own);
+    assert.deepEqual(Object.keys(own.teacher), ['class-a']);
+  });
+});
