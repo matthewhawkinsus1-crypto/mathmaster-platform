@@ -81,7 +81,13 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
   --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"
 ```
 
-(4a's `--checkout-vouched-by` stays in the command.) Expect `DONE: <n> of <n> student(s) finished; 0 failed.` If it stops, or says NOT COMPLETE, run the same command again with `--resume` added: it finishes from its journal and never sends a finished student again.
+(4a's `--checkout-vouched-by` stays in the command.) Expect `DONE: <n> of <n> student(s) finished; 0 failed.`
+
+**If it stops part-way, or says NOT COMPLETE:** run the same command again WITH `--resume` added. Without it the tool refuses ("Run the same command again WITH --resume"), because its journal is there. With it, it sends only the students not finished, and never a finished one.
+
+**When it is done,** it removes its journal. The record of each student's deletion is that student's audit log entry, action `student_permanently_deleted`, target `deleted-student:<receipt>`, one per student. The tool prints how many.
+
+**The receipt matches the plan:** in `<new-dir-scratch>/student-purge-receipt.json`, `asPlanned` must equal `totals` in `<new-dir-scratch>/student-purge-dry-run.json`, literally (it is the dry run's count, in its names, for the students finished, added up over every run, a `--resume` included). `finishedStudents` must equal the planned count. `totals` there is the rule's own count, in its own labels, over every run.
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
