@@ -211,18 +211,11 @@ test('every answer is counted, not only the misses', () => {
   assert.equal(built.rounds[0].accuracyPercent, 67, '8 of 24 missed is told apart from 8 of 10');
 });
 
-test('a report that names students is not readable by students', () => {
-  const rules = readFileSync('firestore.rules', 'utf8');
-  const start = rules.indexOf('match /liveChallengeReports/{roomId}');
-  assert.ok(start > 0, 'the reports collection needs a rule of its own');
-  // The rule block, not the first brace — which belongs to the {roomId} wildcard.
-  const scope = rules.slice(start, rules.indexOf('\n    }', start));
-  assert.match(scope, /allow read: if rootAdmin\(\)/);
-  // The teacher's own address, verified (verifiedEmail(): tests/rules/unverifiedEmailRules.test.mjs).
-  assert.match(scope, /resource\.data\.teacherEmail == verifiedEmail\(\)/);
-  assert.doesNotMatch(scope, /studentId/);
-  assert.match(scope, /allow create, update, delete: if false/);
-});
+// Who reads and writes a report (the teacher who ran the game by their verified address and the
+// root administrator read it; another teacher, the same address unverified, a student and someone
+// signed out are refused; nobody writes it from a browser; a report not written yet reads as
+// nothing to a teacher only) is asserted against the real rules in the emulator:
+// tests/rules/serverOnlyCollectionsRules.test.mjs. It was pinned here to the rule's text.
 
 test('mastery evidence is deliberately not written by the report', () => {
   // Whether a timed, gamified round counts as evidence of what a student knows
@@ -309,13 +302,4 @@ test('the console follows a finished room\'s report from its own effect, and no 
   assert.match(watch, /return onSnapshot\(\s*doc\(db, 'liveChallengeReports', id\),\s*\(snapshot\) => next\(snapshot\.exists\(\) \? snapshot\.data\(\) : null\),\s*fail,\s*\);/, 'the report\'s own document, nothing while it is not written');
   assert.match(watch, /return \(\) => \{\s*cancelled = true;\s*stop\?\.\(\);\s*\};/, 'closed whether the room is left before or after the module loads');
   assert.doesNotMatch(service, /readChallengeReport/);
-});
-
-test('a report not written yet reads as nothing to a teacher, and to nobody else', () => {
-  const rules = readFileSync('firestore.rules', 'utf8');
-  const start = rules.indexOf('match /liveChallengeReports/{roomId}');
-  const scope = rules.slice(start, rules.indexOf('\n    }', start));
-  // The missing report is allowed only inside teacher(): a student or someone
-  // signed out is refused it as before (tests/rules/serverOnlyCollectionsRules.test.mjs).
-  assert.match(scope, /allow read: if rootAdmin\(\)\s*\|\| \(teacher\(\) && \(resource == null \|\| resource\.data\.teacherEmail == verifiedEmail\(\)\)\);/);
 });
