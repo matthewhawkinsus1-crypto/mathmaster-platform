@@ -98,6 +98,13 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - (d) The standing test `tests/rules/districtKeyOnEveryWrite.test.mjs` (project `mathmaster-district-key-on-every-write`) is generated from the matrix's own path list. For every district A person and every create, update and set-over the draft allows with the switch on, it tries the same write naming district B, and on a district's own records naming no district or dropping it. Each must be refused. Mutation: removing (a), (b) or (c) on its own turns it red. `test:rules`: 326 passed.
     - From the code: no browser creates a top-level `grades` row. A student's sign-in refuses a missing row (`src/App.jsx`, "Ask your teacher to add you to the roster"), and the browser only updates an existing row. Every row is created by the server through the Admin SDK, stamped: `createStudentAccount` and the roster import in `accountsFunctions.js`, plus merges onto existing rows in `classroomFunctions.js` and `liveChallengeFunctions.js`. So refusing a student's own create with the switch on is intended.
 
+22. **My Path F1 and F2, decision 65** (the owner, 2026-12-12: "a student who never opened My Path counts as 0 sessions; goal changes and new joiners count from the next week"). The details are in the journey doc (F1 and F2) and in `docs/plans/switch-ledger/notes/rules-matrix.md`.
+    - **The one new function:** `recordWeeklyPathClassWeekGoals`, a trigger on settings/weeklyPathGoals. It keeps each class's goal as each week opened. The manifest differs from main by exactly that addition, and the gate requires it.
+    - **`classJoinedAt`:** stamped on the roster row by createStudentAccount and setStudentClass. The firestore.rules change keeps it server-only, in the draft as well.
+    - **F1:** a never-opened student is graded 0 on the class's goal for the week.
+    - **F2:** a mid-week change counts from the next week, and a joiner isn't graded that week. The two owner-approved sentences are rendered in `docs/plans/2026-12-11-my-path-journey-f1f2/`.
+    - Unit tests were red first. The journey suite's pins are turned round, and its mutations turn it red. The ledger boxes 52 hunks: a 23, d 29.
+
 ## Needs the lead
 
 0. **Settled by the lead 2026-12-10**: items 1 and 2 below (six key-list rules; the third column, built).

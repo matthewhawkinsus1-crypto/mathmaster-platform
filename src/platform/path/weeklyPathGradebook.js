@@ -88,6 +88,8 @@ export const weeklyPathGradebookRows = ({
       // teacher sees "not started" rather than a student who has vanished.
       || { goalSessions: 0, profile: learningProfilesByStudentId[student.id] || null },
     completions: completionsByStudentId[student.id] || [],
+    // F2 (decision 65): joined the class this week, so not graded for it.
+    joinedThisWeek: goalsByStudentId[student.id]?.joinedThisWeek === true,
   })),
   { now },
 );
@@ -166,6 +168,8 @@ export const prepareClassroomSync = ({
       // A student with no goal has nothing to publish. Sending them a zero
       // would be inventing a grade for work never assigned.
       .filter((row) => Number(row.goal) > 0)
+      // A student who joined the class this week is not graded for it (F2): nothing is sent.
+      .filter((row) => !row.joinedThisWeekNote)
       .map((row) => ({
         studentId: row.studentId,
         score: finiteNumber(row.grade),

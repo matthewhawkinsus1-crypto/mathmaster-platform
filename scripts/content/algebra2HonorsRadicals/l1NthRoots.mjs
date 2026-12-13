@@ -15,6 +15,7 @@
  * so the first Classwork item (an nth root undoes an nth power) is the next
  * step, not a new idea.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, expression, guidedNotes, number, review, simplest, sortBoard, teks } from '../lib/lessonKit.mjs';
 
 // `\${{a}}` writes a math span that opens on a placeholder ($ then {{a}}): in a

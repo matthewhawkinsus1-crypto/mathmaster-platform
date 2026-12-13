@@ -11,6 +11,7 @@
  * `honors: true` marks an example only an Honors question opens; the regular
  * file leaves it out.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { example } from './shared.mjs';
 
 const REGULAR = [

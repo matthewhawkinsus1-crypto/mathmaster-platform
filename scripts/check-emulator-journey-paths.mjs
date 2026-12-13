@@ -21,6 +21,7 @@
 // Slow (Vite transforms some 800 modules per graph), so it is not part of
 // test:platform. tests/platform/pass3BrowserDriversInCi.test.mjs pins the
 // workflow's shape; this checks its reach.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -3,6 +3,7 @@
  * A2.3B), operations on polynomials (A2.7B), dividing polynomials with the
  * Remainder and Factor Theorems (A2.7C, A2.7D), and factoring (A2.7E).
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { example, item, unit, builtOn } from './packetKit.mjs';
 import { expression, number, sortBoard } from '../lib/lessonKit.mjs';
 

@@ -3,6 +3,7 @@
  * horizontal and vertical lines; solving linear equations; linear
  * inequalities in one variable.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { WINDOW, item, teks, unit } from './shared.mjs';
 
 /* ------------------------------------------------------------------ Unit 4 */

@@ -6,6 +6,7 @@
  *
  * See scripts/lib/gateServer.mjs for what "warm" means and which gates exist.
  */
+import './lib/operatorLoadGuard.mjs';
 import { GATES, startGateServer } from './lib/gateServer.mjs';
 
 const [name, ...flags] = process.argv.slice(2);

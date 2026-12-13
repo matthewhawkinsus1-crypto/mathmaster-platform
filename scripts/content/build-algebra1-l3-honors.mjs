@@ -42,6 +42,7 @@
  * tests/platform/algebra1L3HonorsFile.test.mjs fails if the committed Honors
  * file is not exactly what this script builds.
  */
+import '../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

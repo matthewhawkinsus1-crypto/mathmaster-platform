@@ -37,6 +37,7 @@
  *
  * Writing the record changes nothing a district sees: nothing reads it yet.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import { DistrictProfileError, resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';

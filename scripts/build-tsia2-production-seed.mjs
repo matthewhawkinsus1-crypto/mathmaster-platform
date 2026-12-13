@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {

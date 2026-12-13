@@ -21,6 +21,7 @@
  *       # fields listed, unless --overwrite. Never alters or deletes a source.
  *       # Run again: every document "already equal", nothing written.
  */
+import './lib/operatorLoadGuard.mjs';
 import path from 'node:path';
 
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';

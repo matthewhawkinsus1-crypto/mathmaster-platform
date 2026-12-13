@@ -4,6 +4,7 @@
 // like ASVAB items.
 //
 //   node scripts/audit-asvab-fidelity.mjs [drafts/asvab.json] [--samples 24] [--verdicts]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { samplePathInstances } from '../functions/shared/pathQuestionGeneration.mjs';
 import {

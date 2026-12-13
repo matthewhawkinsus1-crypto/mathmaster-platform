@@ -19,6 +19,7 @@
 // Run at predeploy of the default codebase (firebase.json), or by hand:
 //   node scripts/sync-functions-teams-sync.mjs
 
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

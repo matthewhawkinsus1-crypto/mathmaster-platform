@@ -15,6 +15,7 @@
  *   node scripts/lib/functionsInventory.mjs [codebaseDir] [--json]
  */
 
+import './operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

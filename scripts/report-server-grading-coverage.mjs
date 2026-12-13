@@ -16,6 +16,7 @@
  *   node scripts/report-server-grading-coverage.mjs           # check (exit 1 if stale)
  *   node scripts/report-server-grading-coverage.mjs --write   # regenerate the tables
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

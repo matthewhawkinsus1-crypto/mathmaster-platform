@@ -36,6 +36,11 @@ async function loadWeeklyPathHistory(db, {
   syncCollection = DEFAULT_SYNC_COLLECTION,
   // The day the student's class's week starts (0 = Sunday): its weeks are keyed by it.
   weekStartsOn = 1,
+  // The student's class (from their own roster row), and when they joined it (classJoinedAt, as ms, or null).
+  classId = null,
+  classJoinedAtMs = null,
+  // weekKey => the class's goal config for that week, as it opened (loadClassGoalForWeek), or null.
+  classGoalForWeek = null,
 } = {}) {
   const id = String(studentId || "").trim();
   if (!id) throw new Error("loadWeeklyPathHistory needs the signed-in student's id.");
@@ -96,7 +101,37 @@ async function loadWeeklyPathHistory(db, {
     };
   });
 
-  return history.buildWeeklyPathHistory({ weekKeys, goalsByWeekKey, sessions, now, displayTeks, truncated, publishedByWeekKey, weekStartsOn });
+  // F1 (decision 65): a closed week the student never opened, that Classroom was sent a grade for on the class's
+  // goal. Only such weeks: a week nothing was sent for is shown as before, never given a 0 here.
+  const classKey = String(classId || "").trim();
+  if (classKey && typeof classGoalForWeek === "function") {
+    const currentWeekKey = weekKeys[0];
+    const unopened = weekKeys.filter((weekKey) => weekKey !== currentWeekKey && !goalsByWeekKey[weekKey]);
+    const sent = await Promise.all(unopened.map((weekKey) => db.collection(syncCollection).doc(`${classKey}__${weekKey}`).get()));
+    const { classWeekGoal } = await import("../shared/weeklyPathClassGoal.mjs");
+    for (const [index, snapshot] of sent.entries()) {
+      const entry = snapshot.exists ? snapshot.data()?.publishedByStudentId?.[id] : null;
+      if (!entry || entry.returnPending || !Number.isFinite(Number(entry.score))) continue;
+      const weekKey = unopened[index];
+      // eslint-disable-next-line no-await-in-loop
+      const goal = classWeekGoal({ config: await classGoalForWeek(weekKey), weekKey });
+      if (!goal) continue;
+      goalsByWeekKey[weekKey] = { ...goal, classId: classKey };
+      publishedByWeekKey[weekKey] = {
+        score: Number(entry.score),
+        points: Number.isFinite(Number(entry.points)) ? Number(entry.points) : null,
+        at: Number(entry.at) || null,
+        ...(Number.isFinite(Number(entry.teacherChangedAt)) ? { teacherChangedAt: Number(entry.teacherChangedAt) } : {}),
+        ...(Number.isFinite(Number(entry.gradedAsOf)) ? { gradedAsOf: Number(entry.gradedAsOf) } : {}),
+      };
+    }
+  }
+
+  // F2 (decision 65): the weeks the student joined their class in.
+  const { joinedDuringWeek } = await import("../shared/weeklyPathClassGoal.mjs");
+  const joinedWeekKeys = weekKeys.filter((weekKey) => joinedDuringWeek({ classJoinedAtMs, weekKey }));
+
+  return history.buildWeeklyPathHistory({ weekKeys, goalsByWeekKey, sessions, now, displayTeks, truncated, publishedByWeekKey, weekStartsOn, joinedWeekKeys });
 }
 
 module.exports = { loadWeeklyPathHistory, DEFAULT_GOAL_COLLECTION, DEFAULT_SYNC_COLLECTION, FALLBACK_SESSION_LIMIT };

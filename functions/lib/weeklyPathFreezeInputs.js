@@ -60,6 +60,36 @@ async function loadClassWeekStartsOn(db, classId) {
   return weekStartsOnFromConfig((period && byClass[period]) || null);
 }
 
+/**
+ * THE CLASS'S GOAL FOR A WEEK, as it stood when the week opened (F1, F2;
+ * decision 65): one interface, so the week's goal is decided in one place.
+ * The class's current config (by class id, then period, as the freeze reads
+ * it), and the records the trigger recordWeeklyPathClassWeekGoals kept of each
+ * week's first change (weeklyPathClassWeekGoals, by the same key), read
+ * through classGoalForWeek. A class whose goal never changed has no records:
+ * every week reads its current config.
+ */
+async function loadClassGoalForWeek(db, { classId = null, period = null, weekKey } = {}) {
+  const settingsSnapshot = await getSharedSetting(db, WEEKLY_GOAL_SETTINGS_DOC);
+  const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
+  return classGoalForWeekFrom(db, byClass, { classId, period, weekKey });
+}
+
+/** The same, from settings already read (the freeze reads them once). */
+async function classGoalForWeekFrom(db, byClass, { classId = null, period = null, weekKey } = {}) {
+  const { CLASS_WEEK_GOALS_COLLECTION, classGoalForWeek } = await import("../shared/weeklyPathClassGoal.mjs");
+  const id = String(classId || "").trim();
+  const byPeriod = String(period || "").trim();
+  const keys = [id, byPeriod].filter(Boolean);
+  if (!keys.length) return null;
+  const recorded = await db.collection(CLASS_WEEK_GOALS_COLLECTION).where("classKey", "in", keys).get();
+  const recordsFor = (key) => recorded.docs.map((entry) => entry.data()).filter((record) => record.classKey === key);
+  // The class's own key when it has a config or a record, else its period's.
+  const key = keys.find((candidate) => byClass[candidate] || recordsFor(candidate).length) || null;
+  if (!key) return null;
+  return classGoalForWeek({ weekKey, current: byClass[key] || null, records: recordsFor(key) });
+}
+
 async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, classRecord = null, goal = null, now = Date.now(), plannerOptions = {} } = {}) {
   const [slotAuthority, retentionCheck] = await Promise.all([
     import("../shared/weeklyPathSlotAuthority.mjs"),
@@ -71,9 +101,12 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
     db.collection("studentRetentionSchedules").doc(studentId).get(),
   ]);
   const byClass = settingsSnapshot.exists ? (settingsSnapshot.data()?.byClass || {}) : {};
-  const config = (classRecord?.classId && byClass[classRecord.classId])
-    || (classRecord?.period && byClass[classRecord.period])
-    || null;
+  // The class's goal for the week being frozen, as it stood when the week opened (F2; decision 65): a change
+  // the teacher made mid-week counts from the next week, so everyone in the class has the week's one goal.
+  // The week is the proposal's, which freezeWeeklyPathGoalProposal holds to the current week.
+  const config = /^\d{4}-\d{2}-\d{2}$/.test(String(goal?.weekKey || ""))
+    ? await classGoalForWeekFrom(db, byClass, { classId: classRecord?.classId, period: classRecord?.period, weekKey: goal.weekKey })
+    : ((classRecord?.classId && byClass[classRecord.classId]) || (classRecord?.period && byClass[classRecord.period]) || null);
   // Honors as the student's own screen reads it (the student's profile, as
   // My Math Path does), so an honest proposal is never short of the count.
   const courseLevel = studentData?.profile?.courseLevel ?? classRecord?.courseLevel ?? "";
@@ -124,4 +157,4 @@ async function loadWeeklyFreezeInputs({ db, studentId, studentData = null, class
   };
 }
 
-module.exports = { loadClassWeekStartsOn, loadWeeklyFreezeInputs, weekStartsOnFromConfig, WEEKLY_GOAL_SETTINGS_DOC };
+module.exports = { loadClassGoalForWeek, loadClassWeekStartsOn, loadWeeklyFreezeInputs, weekStartsOnFromConfig, WEEKLY_GOAL_SETTINGS_DOC };

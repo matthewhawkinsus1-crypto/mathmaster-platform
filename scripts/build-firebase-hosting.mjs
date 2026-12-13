@@ -1,3 +1,4 @@
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

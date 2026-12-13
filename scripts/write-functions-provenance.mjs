@@ -27,6 +27,7 @@
  * ~160 functions into the per-minute mutation quota on a simple re-run.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';

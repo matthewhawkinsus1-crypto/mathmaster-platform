@@ -1,0 +1,4 @@
+[
+{"key":"1a41a9b738cbc95f","at":"+744,7","box":"d","what":"decision 65 (F2): the account merge's snapshot also keeps the retired account's classJoinedAt, so its way back can set it again after setStudentClass stamps it; studentAccountMerge.test.mjs, combineStudentAccounts.test.mjs"},
+{"key":"5ba800101e5913c3","at":"+781","box":"d","what":"decision 65 (F2): the merge's last undo step sets the retired account's classJoinedAt back, or deletes it; text stored with each merge record for the console; combineStudentAccounts.test.mjs follows it"}
+]

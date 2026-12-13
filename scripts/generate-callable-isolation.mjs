@@ -14,6 +14,7 @@
  * without both emulator hosts and a demo- project id, and refuses every
  * outside call.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

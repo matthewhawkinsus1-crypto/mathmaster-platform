@@ -347,7 +347,10 @@ test('the callable is student-only and passes nothing from the request into the 
   // The class's week start is read from the student's own record (F9), never from the request.
   assert.match(callable, /const studentRecord = await db\.collection\("grades"\)\.doc\(studentId\)\.get\(\);/);
   assert.match(callable, /loadWeeklyPathHistory\(db, \{\s*studentId,/);
-  assert.match(callable, /weekStartsOn: await loadClassWeekStartsOn\(db, studentRecord\.data\(\)\?\.classId\)/);
+  // The class, its week start (F9) and when the student joined it (F2, decision 65), all from that record.
+  assert.match(callable, /const classId = String\(studentRecord\.data\(\)\?\.classId \|\| ""\)\.trim\(\) \|\| null;/);
+  assert.match(callable, /weekStartsOn: await loadClassWeekStartsOn\(db, classId\)/);
+  assert.match(callable, /classJoinedAtMs: epochMsOf\(studentRecord\.data\(\)\?\.classJoinedAt\)/);
   assert.match(callable, /goalCollection: WEEKLY_PATH_GOAL_SNAPSHOTS/);
   assert.doesNotMatch(callable, /request\.data/, 'no client-supplied student or week can widen what is read');
   assert.match(callable, /withPathCallableDiagnostics\("getMyWeeklyPathHistory"/);
@@ -450,4 +453,42 @@ test('a closed week Classroom was never sent shows the MathMaster grade, and say
   assert.equal(typeof week.score, 'number');
   const open = history.weeks.find((entry) => entry.weekKey === THIS_WEEK);
   assert.equal(open.gradeSource, null, 'an open week has no grade yet');
+});
+
+// F1 and F2 in the student's history (decision 65; the owner, 2026-12-12).
+test('F2: a week the student joined their class in is not graded, is neither a hit nor a miss, and does not end a streak', () => {
+  const lastWeek = frozenGoal(LAST_WEEK);
+  const twoAgo = frozenGoal(TWO_AGO);
+  const history = buildWeeklyPathHistory({
+    goalsByWeekKey: { [LAST_WEEK]: lastWeek, [TWO_AGO]: twoAgo },
+    sessions: [completed(twoAgo, 1, monday(TWO_AGO) + DAY), completed(twoAgo, 2, monday(TWO_AGO) + DAY)],
+    now: NOW,
+    joinedWeekKeys: [LAST_WEEK],
+  });
+  const joined = history.weeks.find((week) => week.weekKey === LAST_WEEK);
+  assert.deepEqual([joined.joinedThisWeek, joined.hit, joined.grade, joined.score, joined.gradeSource, joined.passing], [true, false, null, null, null, null]);
+  assert.equal(history.weeksCounted, 1, 'two weeks ago only');
+  assert.equal(history.streak.weeks, 1, 'the joined week neither adds to nor ends the streak');
+  assert.equal(history.weeks.find((week) => week.weekKey === TWO_AGO).joinedThisWeek, undefined);
+});
+
+test('F1: a closed week the student never opened, sent to Classroom on the class\'s goal, shows what was sent', async () => {
+  const db = fakeDb({ syncs: { [`class-a__${LAST_WEEK}`]: { publishedByStudentId: { S1: { score: 0, points: 0, at: monday(THIS_WEEK) + 13 * 3600000 } } } } });
+  const asked = [];
+  const history = await loadWeeklyPathHistory(db, {
+    studentId: 'S1', now: NOW, displayTeks: display, classId: 'class-a',
+    classGoalForWeek: async (weekKey) => { asked.push(weekKey); return { sessions: 3 }; },
+  });
+  const week = history.weeks.find((entry) => entry.weekKey === LAST_WEEK);
+  assert.deepEqual([week.hasGoal, week.required, week.completed, week.score, week.gradeSource], [true, 3, 0, 0, 'classroom']);
+  // Only the weeks Classroom was sent something for: never a 0 on a week nothing was sent for.
+  assert.deepEqual(asked, [LAST_WEEK]);
+  const unsent = history.weeks.find((entry) => entry.weekKey === TWO_AGO);
+  assert.equal(unsent.hasGoal, false);
+});
+
+test('F1: without the class, the history reads exactly what it read before', async () => {
+  const db = fakeDb();
+  await loadWeeklyPathHistory(db, { studentId: 'S1', now: NOW });
+  assert.deepEqual(db.reads.docs, recentWeeklyPathWeekKeys(NOW).map((weekKey) => `weeklyPathGoalSnapshots/S1__${weekKey}`));
 });

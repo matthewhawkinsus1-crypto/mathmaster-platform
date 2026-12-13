@@ -5,6 +5,7 @@
 // against — the generator alone does not show which side a distractor lands on.
 //
 //   node scripts/digital-sat-family-view.mjs <draftFile> [--draws 300] [--all]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

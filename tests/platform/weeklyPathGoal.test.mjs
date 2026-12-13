@@ -413,3 +413,15 @@ test('intervention mode reaches the plan as a cap, not as a label', () => {
   assert.equal(intervention.interventionMode, true);
   assert.equal(normal.sessions, intervention.sessions, 'it is not a different amount of work');
 });
+
+// F2 (decision 65; the owner, 2026-12-12): the teacher's row for a student who joined the class this week.
+test('the teacher\'s row for a student who joined the class this week: no grade, and the owner\'s sentence', () => {
+  const goal = buildWeeklyGoal({ plan: planOf(session('A.1'), session('A.2'), session('A.3')), now: MONDAY });
+  const [row] = buildTeacherWeeklyView([{ studentId: 's-new', goal, completions: completions(1), joinedThisWeek: true }], { now: MONDAY + DAY });
+  assert.equal(row.grade, null);
+  assert.equal(row.passing, null);
+  assert.equal(row.joinedThisWeekNote, 'Joined this class this week: not graded until next week.');
+  const [other] = buildTeacherWeeklyView([{ studentId: 's-old', goal, completions: completions(1) }], { now: MONDAY + DAY });
+  assert.equal(other.joinedThisWeekNote, null);
+  assert.equal(typeof other.grade, 'number');
+});

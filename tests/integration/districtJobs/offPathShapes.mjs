@@ -392,6 +392,9 @@ export const OFF_PATH = Object.freeze({
       ],
     },
   ],
+  // Decision 65 (F1): each pass also reads each class's goal for the week it publishes, as it stood when the
+  // week opened (the class record, the shared weekly goal settings, weeklyPathClassWeekGoals by class id and
+  // period); re-pinned on purpose. No write changed.
   publishWeeklyPathGrades: [
     {
       pass: "B",
@@ -402,6 +405,10 @@ export const OFF_PATH = Object.freeze({
         "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",
+        "getAll classes x1",
+        "getAll classes x1",
+        "getAll settings x1",
+        "getAll settings x1",
         "getAll settings x1",
         "getAll settings x1",
         "getAll settings x1",
@@ -430,6 +437,8 @@ export const OFF_PATH = Object.freeze({
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-05\"",
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-06\"",
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-06\"",
+        "weeklyPathClassWeekGoals where classKey IN [2]",
+        "weeklyPathClassWeekGoals where classKey IN [2]",
         "weeklyPathClassroomConfig where enabled EQUAL true",
       ],
       writes: [],
@@ -443,6 +452,10 @@ export const OFF_PATH = Object.freeze({
         "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",
+        "getAll classes x1",
+        "getAll classes x1",
+        "getAll settings x1",
+        "getAll settings x1",
         "getAll settings x1",
         "getAll settings x1",
         "getAll settings x1",
@@ -471,6 +484,8 @@ export const OFF_PATH = Object.freeze({
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-05\"",
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-06\"",
         "studentSupportEvents where classId EQUAL \"{p}-class\" where dateKey EQUAL \"2026-12-06\"",
+        "weeklyPathClassWeekGoals where classKey IN [2]",
+        "weeklyPathClassWeekGoals where classKey IN [2]",
         "weeklyPathClassroomConfig where enabled EQUAL true",
       ],
       writes: [],

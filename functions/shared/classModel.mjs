@@ -201,6 +201,26 @@ export const membershipFieldsFor = (classRecord) => (classRecord ? {
 });
 
 /**
+ * WHEN A STUDENT JOINED THEIR CLASS (F2; the owner, 2026-12-12: "new joiners
+ * count from the next week"). The server stamps `classJoinedAt` on
+ * the roster row (the server's own time, a Firestore timestamp) when it puts the student into a class they were not already
+ * in: a new account placed in a class, or a move to another class. Nothing
+ * else changes it: a class's own restamp (saveClass), a merge's kept account,
+ * and the period-to-class migration (the same students, the same period) keep
+ * whatever is there. A row without it counts as joined before any week, so
+ * every student already on a roster is graded as before. No browser writes it.
+ */
+export const CLASS_JOINED_AT_FIELD = 'classJoinedAt';
+export const classJoinFields = ({ previousClassId = null, nextClassId = null, at } = {}) => {
+  const next = String(nextClassId || '').trim();
+  const previous = String(previousClassId || '').trim();
+  if (!next || next === previous) return {};
+  // `at`: the server's own time of the write (FieldValue.serverTimestamp()), as the row's other times are.
+  if (at === undefined || at === null) throw new Error('classJoinFields: at is required');
+  return { [CLASS_JOINED_AT_FIELD]: at };
+};
+
+/**
  * Plan the period-to-class migration, and say exactly what it found.
  *
  * Pure, so the plan can be inspected and the counts asserted before anything is
