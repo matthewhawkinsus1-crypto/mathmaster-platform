@@ -172,7 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `DISTRICT_FEATURES.disciplineTracker` | same | on | same | `districtFeatureGate.test.mjs`, `disciplineTracker.test.mjs` |
 | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
 | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
-| `DISTRICT_FEATURES.pilotReport` | same | off | the pilot results report and its test-cycle options (`docs/plans/2026-12-11-pilot-results-report-design.md`, decided by the owner 2026-12-11): its three callables, `createPilot`, `storePilotWeeks` and `getPilotReport`, refuse before anything is read or written | `districtProfile.test.mjs` ("a newer one ships off"), `districtLaterScreens.test.mjs`, `districtConnectors.test.mjs`, `districtFeatureGate.test.mjs`, `tests/integration/pilotReport/pilotReportFunctions.test.mjs` |
+| `DISTRICT_FEATURES.pilotReport` | same | off | the pilot results report (`docs/plans/2026-12-11-pilot-results-report-design.md`, decided by the owner 2026-12-11): its three callables, `createPilot`, `storePilotWeeks` and `getPilotReport`, refuse before anything is read or written | `districtProfile.test.mjs` ("a newer one ships off"), `districtLaterScreens.test.mjs`, `districtConnectors.test.mjs`, `districtFeatureGate.test.mjs`, `tests/integration/pilotReport/pilotReportFunctions.test.mjs` |
 
 ## Outside functions/ and src/
 

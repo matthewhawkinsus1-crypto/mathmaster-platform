@@ -5,7 +5,6 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 ## Box b: behind the `pilotReport` switch, off changes nothing
 
 - `functions/shared/pilotReport.mjs`, `functions/lib/pilotReportGatherer.js`, `functions/lib/pilotSnapshotStore.js`: new files that nothing loads. No callable, trigger or job requires them (`tests/platform/pilotReport.test.mjs`, "nothing under functions/ loads the gatherer or the snapshot store"), and the functions manifest is identical to main. Every write in the store refuses while the district's switch is off (`tests/integration/pilotReport/pilotSnapshotStore.test.mjs`, "switch off").
-- `functions/shared/testCyclePolicy.mjs`, `functions/shared/testCycleStages.mjs`, `functions/testCycleFunctions.js`, `functions/lib/testCycleAnswersHold.js`, `functions/classroomFunctions.js`, `src/platform/gradeTransfer/gradeTransferProjection.js`: the two test cycle options of decision 17 (`gradebook: "none"`, the teacher's answers hold). Each option is in a policy only when set, and `updateTestCyclePolicy` refuses to set them while `pilotReport` is off (`requireDistrictFeature`). With them unset every path is as before: `tests/platform/testCycleGradebookNone.test.mjs`, `tests/integration/testCycleAnswersHoldTeacher.test.mjs`.
 
 ## Box c: no behaviour change
 
@@ -29,3 +28,7 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 ## The first load back to the spine's bytes (2026-12-13)
 
 - **c:** `rolePolicy.mjs`. The pilot report's two root-only callables move to `PILOT_REPORT_ADMIN_OPERATIONS`, a list of their own marked pure, and `ADMIN_ONLY_OPERATIONS` is marked pure too. `requiresRootAdmin` reads both, so the same callables need the root administrator as before. Only the server and the tests read either list. The browser never did, but downloaded both on the student's and the teacher's first load. Now it downloads neither (`tests/platform/pilotReportNotInBrowser.test.mjs`).
+
+## The test-cycle options on hold (2026-12-13)
+
+The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `answersHold: "teacher"`, `followUp: "none"` and `effectiveTeacherControls`, slices 4a and 4b, design decision 17) are a separate feature, not part of the report's three functions. They come back later as their own change, designed with one source of truth for the browser and the server and shown to the owner as a named feature. `testCyclePolicy.mjs`, `testCycleStages.mjs`, `testCycleFunctions.js`, `testCycleAnswersHold.js`, `classroomFunctions.js`, `gradeTransferProjection.js` and `vite.config.js` are back to the spine's bytes, and the two option tests are removed. The code as it was is in commits 37eb37f26 and 266240a8e.

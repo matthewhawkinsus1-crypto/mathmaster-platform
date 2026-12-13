@@ -50,7 +50,6 @@ const {
   privateOverrideFrom,
   requireStudent,
   requireTeacher,
-  requireDistrictFeature,
   resolveBlueprintFamilies,
   resolveCheckpointClassPeriod,
   resolveSecureTestBlueprint,
@@ -1709,29 +1708,6 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
 }
 
 /**
- * A test cycle whose policy keeps it out of the gradebook (`gradebook: "none"`,
- * the pilot report's start and end checks: testCyclePolicy.mjs
- * testCycleKeepsOutOfGradebook) still writes its projection: the student's list,
- * "What changed" and Review access read its stage, states and
- * `individuallyAssigned`. Only the grades are left out of it (every reader
- * recomputes from originalTestGrade and rawRetestGrade, Classroom posts
- * recordedGrade), and it says why. The record itself keeps every grade: the
- * student's own test card reads it through getStudentTestCycle.
- */
-function withoutGradebookGrade(projection, policy, shared) {
-  if (!shared.policy.testCycleKeepsOutOfGradebook(policy)) return projection;
-  return {
-    ...projection,
-    recordedGrade: null,
-    originalTestGrade: null,
-    rawRetestGrade: null,
-    retestCappedContribution: null,
-    gradeReplacement: null,
-    gradebook: "none",
-  };
-}
-
-/**
  * Write the record and its grade projection inside one transaction.
  *
  * The projection on `grades/{studentId}.testCycleGrades[assignmentId]` is what
@@ -1752,7 +1728,7 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared, 
   transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document));
   if (gradeSnapshot?.exists) {
     const previous = gradeSnapshot.data()?.testCycleGrades?.[normalized.assignmentId] || null;
-    const projection = withoutGradebookGrade(testCycleGradeProjection(document, gradeState, resolvedStage, previous), policy, shared);
+    const projection = testCycleGradeProjection(document, gradeState, resolvedStage, previous);
     if (!testCycleProjectionUnchanged(projection, previous)) {
       transaction.update(gradeSnapshot.ref, new FieldPath("testCycleGrades", normalized.assignmentId), projection);
     }
@@ -4558,30 +4534,6 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
       changes.correctionsRequiredForRetest = value;
     }
   }
-  // Where the grade goes (the pilot report's start and end checks): "none" keeps it out of the gradebook,
-  // "normal" puts it back. Only while the district's pilotReport switch is on, and only before any result
-  // has been released: a released grade may already be in Classroom or a grade file.
-  // The same for the check's other two options (testCyclePolicy.mjs): answers only on the teacher's release
-  // ("teacher" / "automatic"), and no Corrections or Retest ("none" / "normal").
-  const pilotOptions = [
-    ["gradebook", ["none", "normal"], "none", shared.policy.testCycleKeepsOutOfGradebook(policy), "Choose whether this test's grade goes to the gradebook.",
-      "Results of this test have already been released, so its grade may already be in the gradebook. Nothing was changed."],
-    ["answersHold", ["teacher", "automatic"], "teacher", shared.policy.testCycleAnswersWaitForTeacher(policy), "Choose when this test's answers open.",
-      "Results of this test have already been released. Nothing was changed."],
-    ["followUp", ["none", "normal"], "none", shared.policy.testCycleHasNoFollowUp(policy), "Choose whether this test has Corrections and a Retest.",
-      "Results of this test have already been released. Nothing was changed."],
-  ];
-  for (const [field, allowed, setValue, isSet, invalid, afterRelease] of pilotOptions) {
-    if (requested[field] === undefined) continue;
-    const value = String(requested[field] || "").trim();
-    if (!allowed.includes(value)) throw new HttpsError("invalid-argument", invalid);
-    if (value === (isSet ? setValue : allowed[1])) continue;
-    // eslint-disable-next-line no-await-in-loop
-    await requireDistrictFeature("pilotReport", request.auth);
-    const released = records.docs.some((doc) => doc.data()?.test?.state === "released" || doc.data()?.retest?.state === "released");
-    if (released) refuse(field, afterRelease);
-    changes[field] = value;
-  }
   if (!Object.keys(changes).length) {
     return { success: true, assignmentId, changed: false, policy: shared.grade.describeTestCycleGradePolicy(policy) };
   }
@@ -4589,15 +4541,9 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
   // Written from the STORED policy so fields this screen does not edit (retest
   // shares, strategies, question count) survive exactly as authored.
   const stored = assignment.assessmentPolicy && typeof assignment.assessmentPolicy === "object" ? assignment.assessmentPolicy : { mode: "testCycle" };
-  // Each check option is stored only when set; turning one back removes it, so the policy is as it was.
-  const { gradebook: storedGradebook, answersHold: storedAnswersHold, followUp: storedFollowUp, ...storedWithoutOptions } = stored;
-  const optionAfter = (field, stored, setValue) => (changes[field] !== undefined ? changes[field] : stored) === setValue;
   const nextPolicy = {
-    ...storedWithoutOptions,
+    ...stored,
     mode: "testCycle",
-    ...(optionAfter("gradebook", storedGradebook, "none") ? { gradebook: "none" } : {}),
-    ...(optionAfter("answersHold", storedAnswersHold, "teacher") ? { answersHold: "teacher" } : {}),
-    ...(optionAfter("followUp", storedFollowUp, "none") ? { followUp: "none" } : {}),
     ...(changes.passingScore !== undefined ? { passingScore: changes.passingScore } : {}),
     review: { ...(stored.review || {}), ...(changes.reviewRequired !== undefined ? { required: changes.reviewRequired } : {}) },
     corrections: {

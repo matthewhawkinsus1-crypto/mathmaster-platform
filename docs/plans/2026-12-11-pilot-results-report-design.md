@@ -338,6 +338,16 @@ Takeable, nothing changed for today's district; one fault and eight test gaps, e
 - **The audit's follow-up (2026-12-13).** G9 now covers the teacher path too: a pilot of the same id in this district, without the teacher's class, makes a teacher's class lookup in the request's district give a report where the real code says no such pilot.
 - **Accepted by the lead, not fixed now: the refusal's timing.** For a teacher of no class of the pilot, the "no such pilot" refusal has the same code and words as for a pilot that does not exist, but not the same time. A missing pilot costs one read. An existing one costs that read plus one read of each of its classes. So a teacher could tell, by timing, that a pilot id exists in their own district, and nothing more: not its classes, weeks or figures. Closing it means finding the teacher's classes by teacher of record first, which needs `teacherOfRecord` stored trimmed and lower-case; today it is not always.
 
+## 20. The test-cycle options on hold (2026-12-13, the lead's order)
+
+Slices 4a and 4b (section 3's options, decision 17) were built on this lane: `gradebook: "none"`, an answers hold of `"teacher"`, and a third option, `followUp: "none"`, with `effectiveTeacherControls` in the shared stage machine. That third option was not what this page says: section 3 has the check's preset set the existing corrections and retest fields, with no new field and no new stage logic.
+
+None of the three is read by `createPilot`, `storePilotWeeks`, `getPilotReport` or the deletion hook. The report leaves test cycles out of completion (`isCountedAssignment`), and growth from the start and end checks is not built. So they are a separate feature, "a pilot's test-cycle settings", and the lead takes them off this lane:
+
+- `testCyclePolicy.mjs`, `testCycleStages.mjs`, `testCycleFunctions.js`, `testCycleAnswersHold.js`, `classroomFunctions.js`, `gradeTransferProjection.js` and `vite.config.js` are back to the spine's bytes. The two option tests are removed. The code as it was is in commits 37eb37f26 and 266240a8e.
+- They come back as their own change: designed with one source of truth for the browser and the server, with their own ledger boxes, and shown to the owner as a named feature before they are built.
+- A browser-only build constant that folded them out of the first load was tried and reverted (6b3fa209e, reverted by 74f1f5a29): it made the shared stage machine behave differently in the browser than on the server.
+
 ## Decisions
 
 | # | Decision | Recommendation | Whose, and the outcome |

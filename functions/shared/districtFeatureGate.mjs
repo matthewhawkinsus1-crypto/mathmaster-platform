@@ -50,8 +50,6 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // it has no function of its own.
   attendanceMirror: Object.freeze([]),
   // The pilot results report's three callables (functions/pilotReportFunctions.js).
-  // Its test-cycle options are checked inside updateTestCyclePolicy, which is not
-  // the switch's own function.
   pilotReport: Object.freeze(['createPilot', 'getPilotReport', 'storePilotWeeks']),
   failureNotices: Object.freeze([
     'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault',
