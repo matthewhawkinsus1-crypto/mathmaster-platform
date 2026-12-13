@@ -107,6 +107,8 @@ before(async () => {
           other: await create({ ...record, district: DISTRICT_B }, 'create, another district'),
           empty: await create({ ...record, district: '' }, 'create, an empty district'),
           noClaimWithKey: await create({ ...record, district: DISTRICT_A }, 'create, a district from a sign-in with none', noClaim),
+          noClaimEmpty: await create({ ...record, district: '' }, 'create, an empty district from a sign-in with none', noClaim),
+          explicitNull: await create({ ...record, district: null }, 'create, a district key holding null'),
         });
       }
       // An update of the record as the matrix changes it, and a save over it, where today's browser may.
@@ -150,9 +152,12 @@ test('with no key, every write today\'s browser makes is decided exactly as befo
   assert.deepEqual(updates.filter(({ stampedKeeps, stampedKeepsNoClaim, path }) => GUARDED_UPDATES.includes(path) && (stampedKeeps !== OUTCOMES.ALLOWED || stampedKeepsNoClaim !== OUTCOMES.ALLOWED)).map(({ path, kind }) => `${path} (${kind})`), []);
 });
 
-test('a create: no key as today, the caller\'s own claim accepted; another district, "" and a key without a claim refused', () => {
+test('a create: no key as today, the caller\'s own claim accepted; another district, "", null and a key without a claim refused', () => {
+  // A key holding null is a key: it is not the absent key that today's writes have (so is decided as a written district).
+  // "" from a sign-in with no claim is refused, though "" equals that sign-in's empty claim.
   assert.deepEqual(wrongRows(creates.filter(({ path }) => GUARDED_CREATES.includes(path)), {
     noKey: OUTCOMES.ALLOWED, own: OUTCOMES.ALLOWED, other: OUTCOMES.REFUSED, empty: OUTCOMES.REFUSED, noClaimWithKey: OUTCOMES.REFUSED,
+    noClaimEmpty: OUTCOMES.REFUSED, explicitNull: OUTCOMES.REFUSED,
   }), []);
 });
 

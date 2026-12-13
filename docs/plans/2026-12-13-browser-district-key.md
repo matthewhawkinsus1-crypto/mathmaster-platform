@@ -24,6 +24,11 @@ So a record written with another district's value could be walked, exported or p
 
 The other 6 already accepted the field only as the caller's own (`districtKeyIsCallers`).
 
+**The order of shipping, with Duplicate assignment** (the audit, 2026-12-13). Duplicate assignment copies the source's `district` (see *Found on the way*). The fix to Duplicate is the switches lane's 910c5fd01. It is on the spine (a56dda9f4) and not on main.
+- **While no assignment is stamped (today):** a duplicate carries no `district`, and the new rule decides it as before. So the rule alone breaks nothing.
+- **Once an assignment is stamped:** without the Duplicate fix, a teacher duplicating it from a sign-in with no claim is refused.
+- **So the order is:** ship both together, or ship the rule first and Duplicate's fix before any assignment is stamped (before the backfill or the server's stamping). The rule must not reach production ahead of the Duplicate fix once any assignment is stamped.
+
 ## What it is
 
 - **Rules:** one helper, `browserDistrictKeyAllowed()`. It is added to the 18 create and update statements of the 11 collections:
@@ -32,7 +37,7 @@ The other 6 already accepted the field only as the caller's own (`districtKeyIsC
   - `pathHistory`, `studentResponseCheckpoints`, `studentWorkspaceDrafts`;
   - the creates of `studentSupportEvents` and `liveSpotlightRequests`.
 - **Test:** `tests/rules/browserDistrictKeyRules.test.mjs`. It covers all 17 collections and every district A person who writes there today.
-  - Creates: with no key, with their own claim, with another district, with `""`, and with a key from a sign-in with no claim.
+  - Creates: with no key, with their own claim, with another district, with `""`, with `null`, with a key from a sign-in with no claim, and with `""` from a sign-in with no claim.
   - Updates: of a stamped record (kept, kept by a sign-in with no claim, the same value, changed, removed, and written as the caller's own claim where that differs from the stamp), and of an unstamped one (own, other, `""`).
   - The order of the switches: a stamped checkpoint, workspace draft, walkthrough session or question review, whole-saved with no key by a sign-in with no claim, is accepted on today's rules. On the draft with its switch on, the same save is refused, and accepted when it carries its district (the control).
   - With no key, every write is decided as today, on all 17.
@@ -43,8 +48,10 @@ The other 6 already accepted the field only as the caller's own (`districtKeyIsC
 - **Mutation checks**, each turned red, then restored:
   - a helper that passes everything;
   - a written district that need not agree with the stored one;
-  - a rule that refuses a whole save dropping the stamp: the order test turns red.
-- **Applies to main alone:** `firestore.rules` and the tests apply cleanly with a three-way merge. Main's draft is older, so the same mechanical change is made to it. On main, the three tables match, and the rules tests that take the emulator's address pass (64/64). The 28 suites that fix port 8181 are run in the gate.
+  - a rule that refuses a whole save dropping the stamp: the order test turns red;
+  - (from the audit) the no-claim check removed, so a sign-in with no claim may write `""`: the `""`-with-no-claim create turns red;
+  - (from the audit) the key-absent check replaced by `written == null`: the `null` create turns red.
+- **Applies to main alone:** `firestore.rules` and the tests apply cleanly with a three-way merge. Main's draft is older, so the same mechanical change is made to it. On main, the three tables match, and main's whole `npm run test:rules` passes in the emulator: `tests/firestore-rules.test.mjs` and every suite in `tests/rules`, including the 28 that fix port 8181.
 
 ## Found on the way (the lead's decisions, 2026-12-13)
 
