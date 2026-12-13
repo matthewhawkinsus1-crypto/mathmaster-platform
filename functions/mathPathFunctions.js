@@ -1606,7 +1606,16 @@ exports.getTeacherWeeklyPathCompletions = onCall(withCallerDistrict("getTeacherW
     .filter((studentDoc) => classGoalLib.joinedDuringWeek({ classJoinedAtMs: classGoalLib.epochMsOf(studentDoc.data()?.classJoinedAt), weekKey }))
     .map((studentDoc) => [studentDoc.id, true]));
   const classWeekGoal = (await loadClassWeekGoal(db, { classId, weekKey })).goal;
-  return { classId, weekKey, byStudentId, goalsByStudentId, gradedAsOfByStudentId, joinedThisWeekByStudentId, classWeekGoal, truncated };
+  // goalsByStudentId is each student's goal as the publisher grades it (weeklyPathClassGoal.mjs weekGoalsAsGraded,
+  // the one rule): the frozen goal, else the class's goal for the week, and joinedThisWeek on a joiner. The two
+  // fields it is folded from are still sent as they are.
+  const gradedGoalsByStudentId = classGoalLib.weekGoalsAsGraded({
+    studentIds: [...studentIds],
+    goalsByStudentId,
+    classGoal: classWeekGoal,
+    joinedThisWeekIds: Object.keys(joinedThisWeekByStudentId),
+  });
+  return { classId, weekKey, byStudentId, goalsByStudentId: gradedGoalsByStudentId, gradedAsOfByStudentId, joinedThisWeekByStudentId, classWeekGoal, truncated };
 }));
 
 // --- Weekly Path in Google Classroom ---------------------------------------

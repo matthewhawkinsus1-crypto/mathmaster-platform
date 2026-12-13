@@ -196,24 +196,8 @@ test('completion and performance are carried apart into the payload', () => {
   assert.equal(grade.score, 66);
 });
 
-// F1 and F2 on the teacher's screens (decision 65; the owner, 2026-12-12).
-const { teacherWeekGoals } = await import('../../src/platform/path/weeklyPathGoal.js');
-
-test('the teacher\'s goals for the week: frozen goals as sent; the class\'s goal for a student who has not opened My Path; joiners marked', () => {
-  const classWeekGoal = { goalSessions: 3, sessions: [], fromClassGoal: true };
-  const goals = teacherWeekGoals({
-    byStudentId: { s1: [], s2: [], s3: [] },
-    goalsByStudentId: { s1: goalFor(4) },
-    classWeekGoal,
-    joinedThisWeekByStudentId: { s3: true },
-  });
-  assert.deepEqual(goals.s1, goalFor(4));
-  assert.deepEqual(goals.s2, classWeekGoal, 'the week\'s goal, not the live setting');
-  assert.deepEqual(goals.s3, { ...classWeekGoal, joinedThisWeek: true });
-  // An older server, without either: exactly the frozen goals.
-  assert.deepEqual(teacherWeekGoals({ byStudentId: { s1: [], s2: [] }, goalsByStudentId: { s1: goalFor(4) } }), { s1: goalFor(4) });
-});
-
+// F1 and F2 on the teacher's screens (decision 65; the owner, 2026-12-12). The goals the rows are built from are
+// folded on the server (weeklyPathClassGoal.mjs weekGoalsAsGraded): tests/platform/weeklyPathGradedGoal.test.mjs.
 test('a student who joined this week: a gradebook row with no grade, and nothing prepared for Classroom', () => {
   const rows = weeklyPathGradebookRows({
     students: [{ id: 's1', displayName: 'A' }, { id: 's2', displayName: 'B' }],

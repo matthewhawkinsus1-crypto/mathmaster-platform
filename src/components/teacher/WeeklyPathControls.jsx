@@ -1,11 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import {
   CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
-  buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
+  buildTeacherWeeklyView as buildWeeklyRows, normalizeWeeklyGoalConfig,
 } from '../../platform/path/weeklyPathGoal.js';
 import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
 import StudentNameLink from '../common/StudentNameLink.jsx';
 import { formatStudentName } from '../../platform/studentName.js';
+
+// F2 (decision 65): a student who joined the class this week is not graded for
+// it; the row shows the owner's sentence, approved 2026-12-12. The same rows as
+// weeklyPathJoinedWeek.js builds for the gradebook (weeklyPathGoal.test.mjs
+// checks the two agree). Written here rather than imported: a module both lazy
+// screens imported would become a chunk of its own, and its name would join the
+// first load's preload lists, and nothing is added to the first load.
+const JOINED_THIS_WEEK_TEACHER_NOTE = 'Joined this class this week: not graded until next week.';
+const buildTeacherWeeklyView = (entries, options) => buildWeeklyRows(entries, options).map((row, index) => (
+  entries[index]?.joinedThisWeek === true
+    ? { ...row, grade: null, passing: null, joinedThisWeekNote: JOINED_THIS_WEEK_TEACHER_NOTE }
+    : { ...row, joinedThisWeekNote: null }
+));
 
 // The teacher's weekly Path controls, and the class table beside them.
 //
