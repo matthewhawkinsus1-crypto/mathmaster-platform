@@ -584,12 +584,15 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
     await db.doc(places.elsewhere).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-elsewhere'] });
     await db.doc(places.legacy).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-legacy'] });
     await db.doc(places.notADistrict).set({ testDistrictIds: [DISTRICT_NUMBER] });
+    // A second copy of the student's own district that names nobody deleted: read, not scrubbed, not counted.
+    await db.doc(`districts/${own}/status/teamsNotices`).set({ testDistrictIds: ['zz-keep-notices'] });
     const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
     const listOf = async (place) => (await db.doc(place).get()).data()?.testDistrictIds;
     assert.deepEqual(await listOf(places.own), ['zz-keep-own'], "the student's own district's copy: their number and id taken out");
     assert.deepEqual(await listOf(places.elsewhere), [DISTRICT_NUMBER, 'zz-keep-elsewhere'], "another district's copy keeps its own student's number");
     assert.deepEqual(await listOf(places.legacy), own === DEFAULT_DISTRICT ? ['zz-keep-legacy'] : [DISTRICT_NUMBER, 'zz-keep-legacy'], "the shared copy is the default district's");
     assert.deepEqual(await listOf(places.notADistrict), [DISTRICT_NUMBER], 'nothing else called status is touched');
+    assert.deepEqual(await listOf(`districts/${own}/status/teamsNotices`), ['zz-keep-notices']);
     assert.equal(result.deletedRecords.districtStatusScrubbed, 1, 'one district copy scrubbed');
     assert.equal(result.deletedRecords.disciplineStatusScrubbed, own === DEFAULT_DISTRICT ? 1 : undefined, 'the shared copy, counted only when scrubbed');
   });
@@ -828,7 +831,7 @@ test('the batch contract: a dry run writes nothing and counts each student and t
     results.forEach((result) => Object.entries(key === 'kept' ? result.keptRecords : result.counts[key]).forEach(([name, value]) => { out[name] = (out[name] || 0) + value; }));
     return out;
   };
-  assert.deepEqual({ ...totals, byCollection: undefined }, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept'), byCollection: undefined });
+  assert.deepEqual(totals, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept') });
   assert.ok(results.every((result) => result.counts.wouldDelete.grades === 1), "each student's own roster row");
 });
 
@@ -844,13 +847,37 @@ for (const deleteKeptRecords of [false, true]) {
     const real = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords, onStudentDone });
     assert.deepEqual(real.results.map((result) => result.status), students.map(() => 'done'));
     assert.deepEqual(real.results.filter((result) => result.onStudentDoneError), [], "the caller's own work went through");
-    assert.deepEqual(real.totals.byCollection, dry.totals.byCollection, 'the real run, by collection, is the dry run: each document once');
+    assert.deepEqual(real.byCollection, dry.byCollection, 'the real run, by collection, is the dry run: each document once');
     const after = Object.fromEntries(Object.entries(await everything()).filter(([place]) => !place.startsWith('zzCallersOwnNotes/')));
-    assert.deepEqual(real.totals.byCollection, measuredByCollection(before, after), 'and it is what happened to the database');
+    assert.deepEqual(real.byCollection, measuredByCollection(before, after), 'and it is what happened to the database');
     assert.equal(real.totals.deleted.gradesWithSubcollections, WORLDS, "the deletion's own labels are kept");
-    assert.deepEqual(Object.keys(dry.totals).sort(), ['byCollection', 'kept', 'wouldDelete', 'wouldRewrite'], 'the dry run keeps its sums per student');
+    assert.deepEqual(Object.keys(dry.totals).sort(), ['kept', 'wouldDelete', 'wouldRewrite'], 'totals keep their shape (the purge adds them up group by group)');
+    assert.deepEqual(Object.keys(real.totals).sort(), ['deleted', 'kept'], 'a real run\'s totals keep their shape too');
   });
 }
+
+test('the batch contract: students of two districts, each scrubbed out of their own district\'s status copies only', async () => {
+  // World 0's student has no district (the default one); world 1's is stamped for another district. Every list names both
+  // district numbers: in each district, the other's number is that district's own student, and stays.
+  const [first, second] = [worldStudent(0), worldStudent(1)];
+  const [firstNumber, secondNumber] = ['990077311', '990077312'];
+  await seedWorlds();
+  await db.doc(`grades/${second}`).update({ district: OTHER_DISTRICT });
+  const lists = {
+    [`districts/${DEFAULT_DISTRICT}/status/familyMessaging`]: [firstNumber],
+    [`districts/${OTHER_DISTRICT}/status/familyMessaging`]: [secondNumber],
+    'disciplineStatus/familyMessaging': [firstNumber],
+  };
+  for (const place of Object.keys(lists)) await db.doc(place).set({ mode: 'test', testDistrictIds: [firstNumber, secondNumber, 'zz-keep'] });
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  const { results } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [first, second] });
+  assert.deepEqual(results.map((result) => result.status), ['done', 'done']);
+  for (const [place, takenOut] of Object.entries(lists)) {
+    const expected = [firstNumber, secondNumber, 'zz-keep'].filter((value) => !takenOut.includes(value));
+    assert.deepEqual((await db.doc(place).get()).data().testDistrictIds, expected, place);
+  }
+  assert.deepEqual(results.map((result) => [result.counts.districtStatusScrubbed, result.counts.disciplineStatusScrubbed]), [[1, 1], [1, undefined]], 'each counts its own scrubs');
+});
 
 test('the batch contract: bad input is refused before anything is read or written', async () => {
   const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));

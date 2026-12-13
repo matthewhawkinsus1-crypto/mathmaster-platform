@@ -229,7 +229,7 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
   - a transaction is counted from its last attempt, once it has committed;
   - the library's own work under a wrapped method (a document's write is a batch, a recursive delete is a bulk writer) runs outside the count.
 - **Both runs give one shape.** `permanentlyDeleteStudent` gives `byCollection: { deleted, rewritten }`, each document once, in a real run and a dry run alike. The old labels (`deletedRecords`) and `wouldDelete`/`wouldRewrite` are kept.
-- **The batch gives it as `totals.byCollection`,** each document once across the batch: a shared document rewritten for three students is one rewrite.
+- **The batch gives it as `byCollection`, beside `totals`** (whose shape the purge adds up group by group, so it is left as it was), each document once across the batch: a shared document rewritten for three students is one rewrite.
   - It is not split per student, because the shared phase is one run for every student.
   - A caller's own `onStudentDone` work is not counted.
 - **The cost:** a real run reads each document it deletes once more, and a recursive delete lists what it deletes first, as a dry run does.

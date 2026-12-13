@@ -34,7 +34,7 @@
  *   (nothing is stamped while stamping is off); run it inside the request wrapper's
  *   helper for the district named in the plan.
  *
- * WHAT IT GIVES: { results, totals }, one result per student, in the order given:
+ * WHAT IT GIVES: { results, totals, byCollection }, one result per student, in the order given:
  *   { studentId, status: "done", receipt, counts, keptRecords, deletedAuthUsers }
  *       counts: what was deleted or rewritten, by the deletion's own labels (as
  *       permanentlyDeleteStudent answers in `deletedRecords`).
@@ -45,7 +45,7 @@
  *   totals: the sums over the students (done: deleted by label and kept; dry run:
  *   wouldDelete, wouldRewrite and kept, by collection). A shared document rewritten for
  *   two students is counted for each.
- *   totals.byCollection, in a dry run and a real one alike: { deleted, rewritten }, by
+ * byCollection, beside totals, in a dry run and a real one alike: { deleted, rewritten }, by
  *   collection, EACH DOCUMENT ONCE (a shared document rewritten for two students is one
  *   rewrite; deleted for one and rewritten for another, one delete). A real run's equals
  *   its dry run's on the same database, so a receipt can be checked against the plan as
@@ -143,8 +143,7 @@ async function permanentlyDeleteStudents({
         addInto(totals.kept, done.keptRecords);
       }
     }
-    totals.byCollection = dryRunWrites.byCollection(everyWrite);
-    return { results, totals };
+    return { results, totals, byCollection: dryRunWrites.byCollection(everyWrite) };
   }
 
   // The caller's own work when a student is done is not the deletion's: it is not counted.
@@ -173,8 +172,7 @@ async function permanentlyDeleteStudents({
     if (notFound.has(studentId)) return { studentId, status: "notFound" };
     return { studentId, status: "failed", error: { message: "Not run.", code: null } };
   });
-  totals.byCollection = dryRunWrites.byCollection(writes);
-  return { results, totals };
+  return { results, totals, byCollection: dryRunWrites.byCollection(writes) };
 }
 
 module.exports = { permanentlyDeleteStudents };
