@@ -1,7 +1,8 @@
 [
 {"key":"37b7c81d315fa46c","at":"+62,5","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the publisher's two new inputs"},
 {"key":"7e147ae4d401afbb","at":"+38","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the joiner's skip reason"},
+{"key":"a82ae7d389e31f0e","at":"+132,8","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: Google Classroom grades, where weekly Path to Classroom is on for a class: a never-opened student is sent 0 on the class's goal; a joiner is sent nothing that week (graded with weekGoalAsGraded, the rule the teacher's table is sent)"},
+{"key":"ae48931959a1c617","at":"+123,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the publisher loads the one goal rule (weeklyPathClassGoal.mjs weekGoalAsGraded)"},
 {"key":"f67ed1e73d2c52ba","at":"+85,2","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: Google Classroom: a class where nobody opened My Path still gets its weekly post, naming the class's goal"},
-{"key":"f7df68123b49a981","at":"+124","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the joiners as a set"},
-{"key":"f8f19301d1ecb9cb","at":"+130,8","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: Google Classroom grades, where weekly Path to Classroom is on for a class: a never-opened student is sent 0 on the class's goal; a joiner is sent nothing that week"}
+{"key":"f7df68123b49a981","at":"+124","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the joiners as a set"}
 ]

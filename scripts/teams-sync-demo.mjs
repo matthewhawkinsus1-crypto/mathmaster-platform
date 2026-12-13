@@ -5,6 +5,7 @@
 //
 //   node scripts/teams-sync-demo.mjs
 
+import './lib/operatorLoadGuard.mjs';
 import { PROVISIONAL_MODE, runTeamsSync } from '../src/platform/gradeTransfer/teamsSync.js';
 import { createTeamsTestGradebook } from '../tests/platform/helpers/teamsTestGradebook.mjs';
 

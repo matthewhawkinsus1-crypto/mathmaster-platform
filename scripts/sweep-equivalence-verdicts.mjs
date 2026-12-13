@@ -70,6 +70,7 @@
  *
  * Read-only: it writes only the --out file.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

@@ -136,3 +136,36 @@ export const epochMsOf = (value) => {
   const ms = Number(value);
   return Number.isFinite(ms) ? ms : null;
 };
+
+/*
+ * THE GOAL A STUDENT'S WEEK IS GRADED ON (decision 65, F1 and F2), the one rule
+ * for it. The Classroom publisher grades with weekGoalAsGraded
+ * (functions/lib/weeklyPathSync.js), and the teacher's weekly table is sent
+ * weekGoalsAsGraded (getTeacherWeeklyPathCompletions' goalsByStudentId), so the
+ * two cannot disagree.
+ *
+ * F1: the frozen goal; with none, the student never opened My Path that week
+ * and is graded on the class's goal for the week as it opened (classWeekGoal),
+ * nothing done.
+ */
+export const weekGoalAsGraded = ({ frozen = null, classGoal = null } = {}) => frozen || classGoal || null;
+
+/**
+ * Every student's goal for the week as graded, for the teacher's table: the
+ * frozen goals as they are, weekGoalAsGraded for each student on the roster,
+ * and F2's `joinedThisWeek: true` on a student who joined the class during the
+ * week (the publisher skips them, not graded for it). Folding a result again
+ * gives the same goals.
+ */
+export const weekGoalsAsGraded = ({ studentIds = [], goalsByStudentId = {}, classGoal = null, joinedThisWeekIds = [] } = {}) => {
+  const clean = (value) => String(value ?? '').trim();
+  const joined = new Set((Array.isArray(joinedThisWeekIds) ? joinedThisWeekIds : []).map(clean));
+  const goals = { ...goalsByStudentId };
+  for (const studentId of (Array.isArray(studentIds) ? studentIds : []).map(clean)) {
+    if (!studentId) continue;
+    const goal = weekGoalAsGraded({ frozen: goals[studentId], classGoal });
+    if (joined.has(studentId)) goals[studentId] = { ...goal, joinedThisWeek: true };
+    else if (goal) goals[studentId] = goal;
+  }
+  return goals;
+};

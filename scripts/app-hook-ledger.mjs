@@ -11,6 +11,7 @@
  * effect now runs in a different order and --allow-moved was not given.
  * scripts/lib/appHookLedger.mjs explains what is compared and why.
  */
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -36,6 +36,7 @@
  * owner's go-ahead, and a profile that names `roster-file` for that district.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -22,6 +22,7 @@
  * The colour code (shared.mjs): a, the start, in blue; b, the ratio, in
  * purple; a value plugged in, in amber; the result in green.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, choice, expression, number, sortBoard } from '../lib/lessonKit.mjs';
 import { VARIANT_POLICY, amber, blue, clone, cut, example, exitItem, green, item, purple, slip, teks, tex, withOwnHint } from './shared.mjs';
 

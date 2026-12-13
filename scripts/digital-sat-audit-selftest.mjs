@@ -12,6 +12,7 @@
 // against it, so it exercises the shipped code path rather than a copy.
 //
 //   node scripts/digital-sat-audit-selftest.mjs [--source drafts/digitalSAT.v2.1.json]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';

@@ -23,7 +23,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { isSealed, open, seal } from '../../functions/shared/tokenSealing.mjs';
-import { resealTeacherTokens, tokenFormOf } from '../../scripts/lib/teacherTokenReseal.mjs';
+import { resealTeacherTokens, sealSwitchFromText, tokenFormOf } from '../../scripts/lib/teacherTokenReseal.mjs';
 import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -193,4 +193,18 @@ test('--execute is refused while SEAL_TEACHER_TOKENS is off, before anything is 
   const header = fs.readFileSync(path.join(root, 'scripts/seal-teacher-tokens.mjs'), 'utf8').split('*/')[0];
   assert.match(header, /EVERY SEALED TEACHER'S\s+\*?\s*GOOGLE CLASSROOM CONNECTION STOPS/, 'the header says what happens');
   fs.rmSync(work, { recursive: true, force: true });
+});
+
+test('the tool reads the switch from classroom.js as text, never loading it; the text says what the module says', () => {
+  const classroomText = fs.readFileSync(new URL('../../functions/lib/classroom.js', import.meta.url), 'utf8');
+  const { SEAL_TEACHER_TOKENS } = createRequire(import.meta.url)('../../functions/lib/classroom.js');
+  assert.equal(sealSwitchFromText(classroomText), SEAL_TEACHER_TOKENS, 'the text and the module agree');
+  assert.equal(sealSwitchFromText('const SEAL_TEACHER_TOKENS = true;\n'), true);
+  assert.equal(sealSwitchFromText('const SEAL_TEACHER_TOKENS = false;\n'), false);
+  for (const text of ['', 'const SEAL_TEACHER_TOKENS = 1;\n', 'const SEAL_TEACHER_TOKENS = true;\nconst SEAL_TEACHER_TOKENS = false;\n',
+    '  const SEAL_TEACHER_TOKENS = true;\n', 'const SEAL_TEACHER_TOKENS = true; // on\n', 'const SEAL_TEACHER_TOKENSX = true;\n']) {
+    assert.equal(sealSwitchFromText(text), null, JSON.stringify(text));
+  }
+  const tool = fs.readFileSync(new URL('../../scripts/seal-teacher-tokens.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(tool, /require\([^)]*classroom/, 'the tool never loads classroom.js');
 });

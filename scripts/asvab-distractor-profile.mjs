@@ -6,6 +6,7 @@
 // or 0% never crosses the key, so it cannot move the key's rank. A healthy
 // family has one near 0 (the undershoot), one near 100 (the overshoot) and one
 // somewhere in the middle (the situational quantity that straddles).
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { samplePathInstances } from '../functions/shared/pathQuestionGeneration.mjs';
 // The canonical label reader, not a copy of it. A copy in this file already

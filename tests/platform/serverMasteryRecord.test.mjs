@@ -54,8 +54,10 @@ test('the dashboard loads the record itself, with the rules\' own query, and sho
   assert.match(dashboard, /'Recommended Band', \.\.\.codes, \.\.\.recordCodes\.map/);
   assert.match(dashboard, /recordCodes\.map\(\(code\) => `\$\{code\} \(\$\{SERVER_RECORD_LABEL\}\)`\)/);
   assert.match(dashboard, /mathMasterRecord: \{\s*label: SERVER_RECORD_LABEL,\s*sources: SERVER_RECORD_SOURCES,/);
-  // The assignment evidence is computed exactly as before: the record never enters buildClassMasteryProfiles.
-  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students, assignments \}\), \[students, assignments\]\);/);
+  // The assignment evidence is computed from the assignments alone: the record never enters buildClassMasteryProfiles.
+  // (Decision 69: the screen's own copy of them, with a v5 lesson's questions read from its sections.)
+  assert.match(dashboard, /const profiles = useMemo\(\(\) => buildClassMasteryProfiles\(\{ students, assignments: masteryAssignments \}\), \[students, masteryAssignments\]\);/);
+  assert.match(dashboard, /const masteryAssignments = useMemo\(\(\) => teksDashboardAssignments\(assignments\), \[assignments\]\);/);
   // The dashboard is a lazy screen, so the read is not on the first load.
   assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const TexasStandardsDashboard = lazy\(\(\) => import\('\.\.\/TexasStandardsDashboard\.jsx'\)\);/);
 });

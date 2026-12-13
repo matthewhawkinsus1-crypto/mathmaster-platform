@@ -26,6 +26,7 @@
  * Two lanes that both ran --write conflict only in the generated blocks: take
  * either side and run --write again (AGENTS.md, "The switch ledger").
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';

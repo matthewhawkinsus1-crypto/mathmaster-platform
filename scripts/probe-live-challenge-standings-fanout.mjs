@@ -53,6 +53,7 @@
 //     --config tests/browser/emulator/firebase.json \
 //     "node scripts/probe-live-challenge-standings-fanout.mjs --emulator --students 8 --rounds 2"
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';

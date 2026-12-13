@@ -20,6 +20,7 @@
 // error that overshoots, one that undershoots, one real quantity from the
 // problem that crosses.
 
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import { MK, asvabItem, assertStandardVariety, contextParam, money, plain } from './lib/asvabAuthoring.mjs';
 

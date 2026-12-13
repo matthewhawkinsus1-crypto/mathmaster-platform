@@ -2,6 +2,7 @@
 // Reports families whose generator constraints are tight enough that some seeds
 // fail to produce an instance. A family that fails on any seed leaves a student
 // staring at a missing question, so the yield has to be 100%.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { samplePathInstances } from '../functions/shared/pathQuestionGeneration.mjs';
 

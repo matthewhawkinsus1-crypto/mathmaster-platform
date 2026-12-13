@@ -210,3 +210,49 @@ M8 and M14/M15 each rest on one test; a second check for each would be cheap.
 **The pilot lane's edit to this lane's deletion files is what I would have made.** The rolling members record is pinned in `LEFTOVERS` as `'id'` until `forgetStudent` is wired into the deletion, and the seeded record has ids and join weeks only. `districts/pilots` and `districts/pilots/weeks` were added to the no-student list, but the `weeks` line holds only once F4 is done. The edit merges cleanly with this lane's `798e18983` (a second audit entry in the same seed). The branch conflicts with the spine in two switch-ledger files, which is theirs to merge.
 
 **Held:** `firestore.rules` has no match for pilots, so every pilot path is server-only (the lane's rules test checks this). Weeks are create-only and stored in order. The pilot record is written once. Class keys carry over to a replacing record.
+
+## Fifth pass, on the report lane's `dc1d221c5`
+
+**Verdict: F1, F3, F4 and F5 hold as built; F2 is half done; four small gaps.** None blocks the three approved functions. The F3 guarantee depends on one thing the deletion does not do yet (G1). Evidence is in `recheck-dc1d221c5/`. All of it uses made-up data, either pure or on a private Firestore emulator.
+
+**F3 holds from every side tried** (`race5*.test.mjs.txt`, `race5*.out.txt`). The cases:
+- The mark and `forgetStudent` start while the weekly transaction reads the member's roster row, the rolling record, or the week document.
+- The student is a new member, or one counted the week before.
+- The mark lands strictly after the transaction has read the row.
+- The mark lands after the week is written.
+- The student is in two pilots, one replaced, and stale input is written to the replaced one after the forget.
+
+In every case the forgotten id is absent from every rolling record at the end. A storm of 120 students writing their rows during the first week's write (120 rows read inside the transaction) completed in one attempt on the emulator. The emulator locks the way production's server transactions do, but this says nothing of production's lock timeouts.
+
+**G1 (to pin when wiring; not a fault today).** The code comment says "a mark written after this read makes the transaction retry". On the emulator it does not. The mark's write waits for the week's transaction to commit, so the week counts the student and writes their id back. Only the deletion's `forgetStudent`, run after the mark, takes it out again. Nothing calls `forgetStudent` yet. **Recommendation:** the change that wires it into the deletion gets a test that the deletion calls `forgetStudent` after its mark; correct the comment.
+
+**F1 is fixed for its case:** one student moving from a class of 10 into a class of 20 now stores pilot `left: 0` (was 9). **New, LOW (undercount):** a student who moves from a printing class into a small class and then leaves the district is never a pilot leaver. They were not counted as leaving when they moved, and when they left they were no longer in an included class. In `probe5.out.txt` the stored pilot `left` is `[0, 0, 0]`. The mirror case, a class reaching 10 counting all its students as pilot `joined`, is stored but not printed. **Recommendation:** the lane's call. Either carry "ever in the pilot" in the rolling record (ids are already there) and count leavers against it, or say in the report that a leaver from a small class is not counted.
+
+**F2 is half done, LOW (false label).** `enrolledByWeek` now says "not shown" (`[10, "not shown", "not shown", "not shown"]` for a class of 10, 9, 15, 15). But the same weeks' `activeShareByWeek` still says "too few to show" while the class has 15. So do `completionShare` and the median, for a class with nothing ever due and one week not shown, where "too few" is not what is meant: the stored week no longer says what was due. In a printed week every share has 10 or more behind it, so "too few to show" only ever marks a week that is not shown. **Fix:** "not shown" there too. Three tests pin the current wording (N13). Also stale: `functions/shared/pilotReport.mjs` line 23 and the design's line 74 still say "fewer than 5".
+
+**F4 holds:** a class-week that does not print stores `{ prints: false }` only, including a class that prints, stops and comes back (12, 8, 12). **What is still stored, LOW (the owner's point, unchanged in kind).** The stored pilot week keeps `studentsInSmallClassesNotIncluded` exactly (`[1, 9, 13]` in the probe). With one small class, that is the class's exact enrolled count each week, kept after a deletion. It is a count of students, not of anything they did, and it prints only through "fewer than 10" or rounded. **Recommendation:** store it as printed (`studentCount`), since the report only ever prints the latest week's value that way.
+
+**F5 holds as a function; nothing calls it.** `reportFor` refused or narrowed every odd role tried: case, spaces, an array, `__proto__`, `constructor`, missing. A teacher keeps only their own classes, without class keys. It trusts the `ownClassIds` it is given: a teacher listed with B gets B. That is by design, but it means the guarantee lives in a caller that does not exist yet. `gatherPilotReport` returns the whole report, with every class's by-name teacher version unless told otherwise. No server role is called `districtAdministrator` (the name appears only in `reportFor`). **Recommendation:** the callable takes the role from the verified token and `ownClassIds` from the class records' teachers, never from the request. `teacherClassIds` defaults to none. A test holds the callable's teacher answer equal to `reportFor` with server-derived classes. A string `ownClassIds` throws a `TypeError` rather than a refusal (nit).
+
+**`dc1d221c5` did not weaken the batch deletion test; it made it stricter** (`mutateDeletion5.out.txt`, run with the batch test alone). A seeded document naming a student, added in each of these places, turns the batch test red:
+- a new top-level collection (B1);
+- a new subcollection under a kept record (B2: `parentContactLogs/…/attachments`). The old hand list's `^parentContactLogs\/` let this through.
+- a new collection beside the pinned pilot members (B3).
+
+The control passes. One gap carried over from before: in the batch test the allowed set is one-sided. When `forgetStudent` is wired, the single-student test turns red ("a leftover is FIXED"); the batch test does not.
+
+**The ledger.** The "pilotReport switch row restored by hand" is in the hand-written switch table (line 168), outside both generated blocks (`ledger:answer`, `ledger:per-file`). `npm run ledger:switches` passes on `dc1d221c5`, and `--write` there changes nothing. No generated block was hand-edited.
+
+**Mutations: 30 to the report, 10 to the store** (`mutate5.out.txt`, `mutateStore5.out.txt`).
+- The fourth pass's sixteen, re-anchored: 15 caught.
+- M3 (completion counted from hidden weeks) is now an equivalent mutant: since F4, a hidden week holds nothing to count.
+- New report mutations N1–N14 undo or bend each fix: all caught except N12, "any role but teacher is an administrator". With N12, a role of `" teacher"` (a stray space) passes the role check, which trims, and then gets the whole report. Untested. **Fix:** compare the trimmed role in both places, and test a role with a space.
+- Store mutations:
+  - S1–S4 and S6 caught.
+  - S4 (the rows re-read outside the transaction) is caught only by this pass's race probes, not by the lane's tests. **Recommendation:** add the strictly-after case (`race5b`) to the lane's suite.
+  - S5 and S9 are equivalent for the guarantee.
+  - Two claims with no test, NOT NOTICED:
+    - S7: `forgetStudent` skips a pilot whose pilot document is gone but whose members record is not (the reason for `listDocuments`);
+    - S8: a roster row of another district is accepted.
+
+  One test each.

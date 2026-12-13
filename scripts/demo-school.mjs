@@ -19,6 +19,7 @@
  * needs; anywhere else, on 127.0.0.1 only. PORT=<n> and HOST=<address>
  * change either.
  */
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';

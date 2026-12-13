@@ -453,6 +453,18 @@ test('--execute without --plan writes the list for review and deletes nothing; w
     const { planSha256: _old, ...rest } = list;
     list.planSha256 = sha256(canonicalJson(rest));
   }), /was edited, reordered or cut/);
+  // The re-check of c64d500b: a SECOND "accounts" key written first, without one student. A person reads the
+  // first; JSON.parse keeps the second, the full list whose sha256 is --plan. Refused, nothing deleted.
+  await reviewedCase((planFile) => {
+    const text = fs.readFileSync(planFile, 'utf8');
+    const { accounts } = JSON.parse(text);
+    const shown = JSON.stringify(accounts.filter((uid) => uid !== 'student:STU-1'));
+    fs.writeFileSync(planFile, text.replace('{\n', `{\n  "accounts": ${shown},\n`));
+    assert.deepEqual(JSON.parse(fs.readFileSync(planFile, 'utf8')).accounts, accounts, 'the parse still sees the full list');
+  }, /is not exactly as it was written \(a key written twice/);
+  // Any other change to the text, even one that parses to the same list, is refused the same way.
+  await reviewedCase((planFile) => fs.writeFileSync(planFile, fs.readFileSync(planFile, 'utf8').replace(/\n$/, '\n\n')), /is not exactly as it was written/);
+  await reviewedCase((planFile) => fs.writeFileSync(planFile, JSON.stringify(JSON.parse(fs.readFileSync(planFile, 'utf8')))), /is not exactly as it was written/);
   // The plan's own directory, with the plan's sha256: deleted, exactly the list.
   const done = await once(services, exportDir, { outDir, plan: planned.planSha256 });
   assert.equal(done.outcome, 'deleted');

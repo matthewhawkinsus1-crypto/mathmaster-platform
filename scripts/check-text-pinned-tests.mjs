@@ -28,6 +28,7 @@
  * as written; a vendor/ folder, a copy made at deploy, is skipped), --jobs is
  * the number of processors. Exit 2 on a usage error.
  */
+import './lib/operatorLoadGuard.mjs';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
