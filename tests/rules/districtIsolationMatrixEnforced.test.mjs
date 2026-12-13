@@ -33,7 +33,8 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //     different person of district B lists nothing of A's, and the same
 //     sign-in lists only what its own district A cell lists;
 //   - no district A cell moves: district A's own people do exactly what they
-//     did;
+//     did, except the cells named in DISTRICT_A_MOVES, each with its decision
+//     (a district administrator's roster-row create naming another teacher);
 //   - the platform's own collections and the shared settings documents are
 //     as they were.
 //
@@ -94,7 +95,7 @@ test('with the switch on, the rules decide every case as the checked-in enforced
 const LISTED_BY_OWNER = Object.freeze([
   'assignmentAuthoringDrafts', 'assignmentQuestionReviews', 'assignmentReviewScreenshots', 'askTeacherQuestions',
   'classPointAccounts', 'classPointRewardRedemptions', 'classPointTransactions', 'classRewardRequests',
-  'gradeTransferSnapshots', 'latePassUses', 'liveChallengeClassMemory', 'liveChallengeInvites', 'liveChallengeReports',
+  'gradeTransferSnapshots', 'grades', 'latePassUses', 'liveChallengeClassMemory', 'liveChallengeInvites', 'liveChallengeReports',
   'liveChallengeRooms', 'liveChallengeTeacherActive', 'liveSpotlightRequests', 'parentContactLogs', 'rewardGrants',
   'studentAssignmentOverrides', 'studentCcmrPlans', 'studentDevicePersistenceReports', 'studentMasteryHistory',
   'studentMasteryProfiles', 'studentPathInterventions', 'studentPersistenceResolutions', 'studentResponseCheckpoints',
@@ -132,13 +133,20 @@ test('with the switch on, every district B cell on a district\'s records is refu
   assert.ok(cellsOf(measured).some(({ kind, column, outcome }) => kind === 'rootAdministrator' && column === 'districtA' && outcome === OUTCOMES.ALLOWED));
 });
 
+// The district A cells the switch is MEANT to move, each with the decision behind it. Nothing else may.
+const DISTRICT_A_MOVES = Object.freeze({
+  // The lead, 2026-12-13 (docs/plans/2026-12-13-owner-tied-lists.md): a district administrator's browser create of a
+  // roster row names only themselves or no one (rosterCreateNamesOnlyItsCreator). The matrix's row names teacher.a.
+  'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
+});
+
 test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
   const byKey = new Map(cellsOf(today).map((cell) => [`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`, cell.outcome]));
   const moved = cellsOf(measured)
     .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))
     .filter((cell) => byKey.get(`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`) !== cell.outcome)
     .map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${byKey.get(`${path}|${op}|${kind}|${column}`)} -> ${outcome}`);
-  assert.deepEqual(moved, []);
+  assert.deepEqual(moved, Object.keys(DISTRICT_A_MOVES));
 });
 
 // ---- by hand ----

@@ -8,10 +8,9 @@
 //   - `asksByDistrict: true`: the query must add `where('district', '==',
 //     <the caller's claim>)` or the rules refuse it. A branch that lets a role
 //     list a whole collection (the root administrator, any teacher, any signed
-//     in user), and every owner branch whose owner field a district's browser
-//     can write naming someone else: the roster's assignedTeacherEmail, an
-//     assignment's assignedClassIds, the teacher's Ask-my-teacher list that
-//     copies the roster's (docs/plans/2026-12-13-owner-tied-lists.md);
+//     in user), and the one owner branch whose owner field a district's
+//     browser can write naming someone else: an assignment's assignedClassIds
+//     (a student's class list, row 8) (docs/plans/2026-12-13-owner-tied-lists.md);
 //   - `asksByDistrict: false`: the owner tie alone keeps the query inside the
 //     caller's own records, and the rules accept it as the app sends it today.
 //
@@ -55,15 +54,15 @@ export const LIST_QUERIES = Object.freeze([
   q({ row: 3, site: 'src/app/shell/useAssignmentListeners.js', what: 'the live assignments listener', collection: 'assignments', asker: 'teacher', asksByDistrict: true, where: () => [] }),
   q({ row: 4, site: 'src/App.jsx', what: 'fetchClasses', collection: 'classes', asker: 'teacher', asksByDistrict: true, where: () => [] }),
   q({ row: 5, site: 'src/App.jsx', what: 'the roster, root administrator', collection: 'grades', asker: 'rootAdministrator', asksByDistrict: true, where: () => [] }),
-  q({ row: 6, site: 'src/App.jsx', what: 'the roster, teacher', collection: 'grades', asker: 'teacher', asksByDistrict: true, where: (who) => [['assignedTeacherEmail', '==', who.email]] }),
+  q({ row: 6, site: 'src/App.jsx', what: 'the roster, teacher', collection: 'grades', asker: 'teacher', asksByDistrict: false, where: (who) => [['assignedTeacherEmail', '==', who.email]] }),
   q({ row: 7, site: 'src/platform/teacher/teacherClassControls.js', what: 'students\' controls, root administrator', collection: 'studentAssignmentOverrides', asker: 'rootAdministrator', asksByDistrict: true, where: (who) => [['classId', '==', who.classId]] }),
 
   // ---- owner-tied ----
   q({ row: 8, site: 'src/platform/assignments/studentAssignmentScope.js', what: 'a student\'s class assignments', collection: 'assignments', asker: 'student', asksByDistrict: true, where: (who) => [['assignedClassIds', 'array-contains', who.classId]] }),
   q({ row: 9, site: 'src/app/student/useDolCheckpointReceipts.js', what: 'a student\'s checkpoints on one assignment', collection: 'studentResponseCheckpoints', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['assignmentId', '==', ASSIGNMENT_A]] }),
   q({ row: 10, site: 'src/platform/supports/askTeacherStore.js', what: 'a student\'s questions on one assignment', collection: 'askTeacherQuestions', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId], ['assignmentId', '==', ASSIGNMENT_A]] }),
-  q({ row: 11, site: 'src/platform/supports/askTeacherStore.js', what: 'a teacher\'s open questions', collection: 'askTeacherQuestions', asker: 'teacher', asksByDistrict: true, where: (who) => [['teacherEmail', '==', who.email], ['status', '==', 'open']] }),
-  q({ row: 12, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'a teacher\'s open questions, counted', collection: 'askTeacherQuestions', asker: 'teacher', asksByDistrict: true, where: (who) => [['teacherEmail', '==', who.email], ['status', '==', 'open']] }),
+  q({ row: 11, site: 'src/platform/supports/askTeacherStore.js', what: 'a teacher\'s open questions', collection: 'askTeacherQuestions', asker: 'teacher', asksByDistrict: false, where: (who) => [['teacherEmail', '==', who.email], ['status', '==', 'open']] }),
+  q({ row: 12, site: 'src/platform/teacher/nextView/waitingReads.js', what: 'a teacher\'s open questions, counted', collection: 'askTeacherQuestions', asker: 'teacher', asksByDistrict: false, where: (who) => [['teacherEmail', '==', who.email], ['status', '==', 'open']] }),
   q({ row: 13, site: 'src/platform/persistence/workspaceDraftStore.js', what: 'a student\'s latest drafts', collection: 'studentWorkspaceDrafts', asker: 'student', asksByDistrict: false, where: (who) => [['studentId', '==', who.studentId]] }),
   q({ row: 14, site: 'src/platform/preflight/incompleteAssignmentDraftStore.js', what: 'a teacher\'s authoring drafts', collection: 'assignmentAuthoringDrafts', asker: 'teacher', asksByDistrict: false, where: (who) => [['authoringReview.ownerUid', '==', who.uid]] }),
   q({ row: 15, site: 'src/platform/liveSpotlightQueries.js', what: 'a teacher\'s active spotlights in a class', collection: 'liveSpotlightRequests', asker: 'teacher', asksByDistrict: false, where: (who, ctx) => [['teacherEmail', '==', who.email], ['classId', '==', who.classId], ['studentId', 'in', who.classId === CLASS_A ? [S_A] : ['S_B']], ['status', 'in', ['requested', 'accepted']], ['expiresAt', '>', ctx.now]] }),

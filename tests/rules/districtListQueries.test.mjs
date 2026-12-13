@@ -40,7 +40,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, where,
+  Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
 } from 'firebase/firestore';
 
 import { ASKERS, DISTRICT_A, DISTRICT_B, claimsFor, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
@@ -243,11 +243,13 @@ test('the root administrator lists by district only: refused without it, distric
 
 // ---- an owner field a district's browser can write naming someone else ----
 //
-// The owner branches that keep the district check on a list do so because of
-// these writes (docs/plans/2026-12-13-owner-tied-lists.md). Each is made for
-// real under the draft with the switch on, by a teacher of district A, and
-// then the victim in district B sends the app's query, without a filter and
-// with their own district's: neither shows it.
+// The one owner branch that keeps the district check on a list (a student's
+// class assignments) does so because a teacher's browser writes
+// assignedClassIds naming any class. That write is made for real under the
+// draft with the switch on, by a teacher of district A, and then the victim in
+// district B sends the app's query, without a filter and with their own
+// district's: neither shows it. The roster's owner field, which used to be the
+// second such write, can no longer name anyone but its creator.
 
 test('owner fields a district\'s browser can write naming another district\'s people show nothing across districts', async () => {
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
@@ -262,9 +264,28 @@ test('owner fields a district\'s browser can write naming another district\'s pe
     const studentB = as('uid-student-b', { role: 'student', studentId: 'S_B', district: DISTRICT_B });
 
     const injected = [];
-    // A new roster row naming B's teacher (any teacher's create may set assignedTeacherEmail).
-    await assertSucceeds(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
-    injected.push(['grades/S_INJECTED', teacherB, [['assignedTeacherEmail', '==', T_B]]]);
+    // A new roster row naming B's teacher: refused (rosterCreateNamesOnlyItsCreator). One naming its creator, or no one, is allowed.
+    await assertFails(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
+    await assertSucceeds(setDoc(doc(teacherA, 'grades/S_OWN'), { status: 'active', classId: CLASS_A, assignedTeacherEmail: T_A, district: DISTRICT_A }));
+    await assertSucceeds(setDoc(doc(teacherA, 'grades/S_UNSET'), { status: 'active', classId: CLASS_A, district: DISTRICT_A }));
+    const administratorA = as('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A });
+    await assertFails(setDoc(doc(administratorA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
+    // No browser UPDATE moves a roster row's owner fields to someone else (rosterAuthorizationUnchanged): not its
+    // teacher, not the student, not the root administrator.
+    const rootA = as('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', district: DISTRICT_A });
+    const studentA = as('uid-student', { role: 'student', studentId: S_A, district: DISTRICT_A });
+    for (const [who, db] of [['teacher', teacherA], ['student', studentA], ['root administrator', rootA]]) {
+      for (const moved of [{ assignedTeacherEmail: T_B }, { classId: CLASS_B }, { classPeriod: '9' }, { assignedTeacherEmail: null }]) {
+        await assertFails(updateDoc(doc(db, `grades/${S_A}`), moved), `${who}: ${JSON.stringify(moved)}`);
+      }
+    }
+    // An unset address names no one: no teacher's owner-tied roster list returns the row, and asking for "no teacher" is refused.
+    for (const teacher of [teacherA, teacherB]) {
+      const email = teacher === teacherA ? T_A : T_B;
+      const snapshot = await getDocs(query(collection(teacher, 'grades'), where('assignedTeacherEmail', '==', email)));
+      assert.ok(!snapshot.docs.some((found) => found.id === 'S_UNSET'), email);
+      await assertFails(getDocs(query(collection(teacher, 'grades'), where('assignedTeacherEmail', '==', null))));
+    }
     // An assignment for B's class (a teacher writes assignedClassIds).
     await assertSucceeds(setDoc(doc(teacherA, 'assignments/asg-injected'), { title: 'For class B', teacherEmail: T_A, assignedClassIds: [CLASS_B], district: DISTRICT_A }));
     injected.push(['assignments/asg-injected', studentB, [['assignedClassIds', 'array-contains', CLASS_B]]]);
@@ -320,7 +341,7 @@ test('a district administrator cannot create, naming someone else, where only th
     }
     // Every such collection is here: an owner-tied list with a root administrator's create branch.
     const withRootCreate = [...enforcedDraft.matchAll(/match \/([A-Za-z]+)\/\{[^}]+\} \{[\s\S]*?\n    \}/g)]
-      .filter(([body]) => /ownerTiedInCallerDistrict\(\)/.test(body) && /allow create[^:]*: if \(rootAdmin\(\) \|\|/.test(body))
+      .filter(([body]) => /ownerTiedInCallerDistrict\(\)/.test(body) && /\n {6}allow create[^:]*: if \(rootAdmin\(\) \|\|/.test(body))
       .map(([, name]) => name).sort();
     assert.deepEqual(withRootCreate, Object.keys(NAMING_SOMEONE_ELSE).sort());
   } finally {

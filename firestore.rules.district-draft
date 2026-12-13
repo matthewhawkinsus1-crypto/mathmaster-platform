@@ -209,7 +209,7 @@ service cloud.firestore {
     function teachesStudent() {
       return teacher()
         && resource.data.get('assignedTeacherEmail', null) == verifiedEmail()
-        && recordInCallerDistrict();
+        && ownerTiedInCallerDistrict();
     }
 
     // The same question for a child record — evidence, mastery, a scratchpad —
@@ -579,6 +579,24 @@ service cloud.firestore {
         && request.resource.data.get('classroomReleaseSignals', {}) == {}
         && request.resource.data.get('classroomSyncStatusByAssignment', {}) == {}
         && request.resource.data.get('classroomSectionSyncStatusByAssignment', {}) == {};
+    }
+
+    // WHO A BROWSER'S NEW ROSTER ROW NAMES AS ITS TEACHER (the lead,
+    // 2026-12-13): with the district switch on, a teacher or a district
+    // administrator names only themselves, or no one; the root administrator,
+    // one platform-wide account, any teacher. The app never creates a row in
+    // the browser (the server does, through the Admin SDK); this closes the
+    // one browser write that could point the roster's owner field, and
+    // through it the teacher's Ask-my-teacher list, at another district's
+    // teacher, so both lists go by the owner tie
+    // (docs/plans/2026-12-13-owner-tied-lists.md). An update cannot move it
+    // (rosterAuthorizationUnchanged, below). An unset address names no one:
+    // null never equals a verified address.
+    function rosterCreateNamesOnlyItsCreator() {
+      return !districtEnforced()
+        || rootAdmin()
+        || request.resource.data.get('assignedTeacherEmail', null) == null
+        || request.resource.data.assignedTeacherEmail == verifiedEmail();
     }
 
     function rosterAuthorizationUnchanged() {
@@ -1020,7 +1038,8 @@ service cloud.firestore {
     // administrator must use the audited server callable that removes the
     // student's complete cross-collection footprint.
     match /grades/{studentId} {
-      allow read: if (rootAdmin() || ownsStudent(studentId) || teachesStudent()) && (recordInCallerDistrict());
+      allow read: if (rootAdmin() && recordInCallerDistrict())
+        || ((ownsStudent(studentId) || teachesStudent()) && ownerTiedInCallerDistrict());
       allow update: if ((rootAdmin() || teachesStudent()
           || (ownsStudent(studentId) && supportProfileUnchanged() && studentChangesOnlyClientOwnedFields()))
         && rosterAuthorizationUnchanged()
@@ -1035,7 +1054,7 @@ service cloud.firestore {
       // "No work yet" is enforced, not assumed, for the one field that is
       // server-derived — otherwise the update rule's guarantee lasts only until
       // someone deletes and recreates the row, or creates it for the first time.
-      allow create: if ((teacher()
+      allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator())
           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
         && sisIdentityAbsentOnClientCreate()
         && studentIdentityAbsentOnClientCreate()
@@ -1584,7 +1603,7 @@ service cloud.firestore {
     function teacherQuestionTeacher() {
       return ((teacher() && resource.data.teacherEmail == verifiedEmail())
         || teachesPresenceStudent(resource.data.studentId))
-        && recordInCallerDistrict();
+        && ownerTiedInCallerDistrict();
     }
 
     function followUpAddressedToCurrentTeacher() {
@@ -1599,7 +1618,7 @@ service cloud.firestore {
     match /askTeacherQuestions/{questionId} {
       allow read: if (rootAdmin() && recordInCallerDistrict())
         || (ownsStudent(resource.data.studentId) && ownerTiedInCallerDistrict())
-        || (teacherQuestionTeacher() && recordInCallerDistrict());
+        || teacherQuestionTeacher();
       allow create: if (teacherQuestionCreateValid(questionId)) && (recordInCallerDistrict());
       allow update: if
         // The student rewords a question nobody has answered yet.
@@ -2153,6 +2172,14 @@ service cloud.firestore {
         || teacher()
         || rootAdmin()
         || studentMayOpenAssignment(assignmentId))) && (recordInCallerDistrict());
+      // With the district switch on, platformFlags/assignmentReadScope
+      // .studentListScoped is presumed ON (an enforcement readiness line):
+      // off, every signed-in account may list every assignment, and here that
+      // role-wide branch asks the district. A student's class list keeps the
+      // district check too: its owner field, assignedClassIds, is one a
+      // teacher's browser writes, naming any class (another district's
+      // included), so the class tie alone does not keep the list inside the
+      // caller's district (docs/plans/2026-12-13-owner-tied-lists.md).
       allow list: if (teacher()
         || studentListsOwnClassAssignments()
         || (signedIn() && !studentAssignmentListScoped())) && (recordInCallerDistrict());

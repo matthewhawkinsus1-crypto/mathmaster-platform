@@ -72,7 +72,7 @@
     "/gradeTransferSnapshots/{transferId} update: checked",
     "/grades/{studentId} create: checked",
     "/grades/{studentId} delete: nobody",
-    "/grades/{studentId} get,list: checked",
+    "/grades/{studentId} get,list: checkedListByOwner",
     "/grades/{studentId} update: checked",
     "/grades/{studentId}/accommodationAdjustments/{eventId} create,update,delete: nobody",
     "/grades/{studentId}/accommodationAdjustments/{eventId} get,list: checked",
