@@ -1,8 +1,9 @@
 // Decision 65's two sentences, rendered (the owner asked to see the final student-facing text): the student's
 // history row for the week they joined their class in, and the teacher's weekly table row for a student who
 // joined this week, from tests/browser/weeklyJoinedThisWeek.html with made-up students. Needs the Vite dev server
-// (AUDIT_ORIGIN, default http://127.0.0.1:5197). Checks each sentence exactly and that nothing scrolls the page
-// sideways. Screenshots: tests/browser/artifacts/weeklyJoinedThisWeek (ARTIFACTS_DIR to change), named by width.
+// (AUDIT_ORIGIN, default http://127.0.0.1:5197). Checks each sentence exactly, that nothing scrolls the page
+// sideways, and that the teacher's note does not widen the table. Screenshots:
+// tests/browser/artifacts/weeklyJoinedThisWeek (ARTIFACTS_DIR to change), named by width.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -29,6 +30,21 @@ try {
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     check(!sideways, `${label}: the page scrolls sideways`);
     await page.screenshot({ path: path.join(ARTIFACTS, `${PREFIX}-${label}.png`), fullPage: true });
+    // The teacher's note never widens the table: it is exactly as wide with the joined row's note as without it
+    // (main's rows). At phone width the note wraps inside the Student cell, so that column does not widen either (the
+    // lead, 2026-12-13: at 390px the note's own minimum width pushed Complete out of view). At laptop width there is
+    // room, so the column may take the note on one line.
+    const table = () => page.evaluate(() => {
+      const region = document.querySelector('[role=region][aria-label="Weekly path goals by student"]');
+      const t = region.querySelector('table');
+      return { width: t.scrollWidth, student: Math.round(t.querySelector('th').getBoundingClientRect().width) };
+    });
+    const withNote = await table();
+    await page.evaluate(() => document.querySelectorAll('[data-joined-this-week]').forEach((note) => note.remove()));
+    await page.waitForTimeout(100);
+    const withoutNote = await table();
+    check(withNote.width === withoutNote.width, `${label}: the note widens the table (${withNote.width}px with it, ${withoutNote.width}px without)`);
+    if (label === 'phone') check(withNote.student === withoutNote.student, `${label}: the note widens the Student column (${withNote.student}px with it, ${withoutNote.student}px without)`);
     await page.close();
   }
 } finally {

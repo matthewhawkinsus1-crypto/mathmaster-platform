@@ -1,0 +1,54 @@
+// Mutations of the status scrub by the student's own district (2bc4e07c9, 4ef222fce), against the deletion suite's
+// status cases and the cases that hold the whole deletion (no leftover, counts by collection).
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+const WT = '<scratch>/t1wt';
+const CONFIG = '<scratch>/t1/firebase.t1.json';
+const PATTERN = "status copies|what is left, ranked|by collection|two districts";
+const F = 'functions/lib/studentSharedRecordScrub.js';
+const M = [
+  ['X0', 'control', []],
+  ['S1', 'back to the collection group (5c00c1ecc)', [[F, 'const statuses = await db.collection("districts").doc(district).collection("status").get();', 'const statuses = await db.collectionGroup("status").get();']]],
+  ['S2', 'back to listing districts/ (before 5c00c1ecc)', [[F, `  for (const district of [...byDistrict.keys()].sort()) {
+    // eslint-disable-next-line no-await-in-loop
+    const statuses = await db.collection("districts").doc(district).collection("status").get();`, `  for (const district of (await db.collection("districts").get()).docs.map((entry) => entry.id)) {
+    // eslint-disable-next-line no-await-in-loop
+    const statuses = await db.collection("districts").doc(district).collection("status").get();`]]],
+  ['S3', "every student in the default district (the row's district ignored)", [[F, 'const district = DISTRICT_ID.test(named) ? named : defaultDistrict;', 'const district = defaultDistrict;']]],
+  ['S4', "each district's copies scrubbed for every student", [[F, 'await scrubStatusCopies({ statuses, students: byDistrict.get(district), FieldValue, label: "districtStatusScrubbed" });', 'await scrubStatusCopies({ statuses, students, FieldValue, label: "districtStatusScrubbed" });']]],
+  ['S5', 'the shared copies scrubbed for every student', [[F, 'statuses: await db.collection("disciplineStatus").get(), students: ofDefault,', 'statuses: await db.collection("disciplineStatus").get(), students,']]],
+  ['S6', 'the shared copies not scrubbed (the first commit alone)', [[F, `  if (ofDefault.length) {
+    await scrubStatusCopies(`, `  if (false) {
+    await scrubStatusCopies(`]]],
+  ['S7', 'the student id left in (district number only)', [[F, 'await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.ids])) });', 'await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.map((student) => [...student.ids].at(-1))) });']]],
+  ['S8', 'counted per copy read, not per scrub', [[F, `    if (!named.length) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await status.ref.update`, `    students.forEach((student) => count(student.deleted, label));
+    if (!named.length) continue;
+    // eslint-disable-next-line no-await-in-loop
+    await status.ref.update`], [F, '    named.forEach((student) => count(student.deleted, label));\n  }\n}', '  }\n}']]],
+  ['B1', "byCollection put back inside the batch's totals", [['functions/lib/studentDeletionBatch.js', '  return { results, totals, byCollection: dryRunWrites.byCollection(writes) };', '  return { results, totals: { ...totals, byCollection: dryRunWrites.byCollection(writes) }, byCollection: dryRunWrites.byCollection(writes) };']]],
+];
+const only = process.argv.slice(2);
+for (const [id, what, edits] of M.filter(([id]) => !only.length || only.includes(id))) {
+  const saved = new Map();
+  try {
+    for (const [file, from, to] of edits) {
+      const full = path.join(WT, file);
+      const text = fs.readFileSync(full, 'utf8');
+      if (!saved.has(full)) saved.set(full, text);
+      if (text.split(from).length !== 2) throw new Error(`${id}: not there once: ${from.slice(0, 60)}`);
+      fs.writeFileSync(full, text.replace(from, to));
+    }
+    let out = '';
+    try {
+      out = execSync(`timeout 1500 npx firebase emulators:exec --only firestore,auth --project demo-student-deletion --config ${CONFIG} "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 --test-name-pattern='${PATTERN}' tests/integration/studentDeletion/*.test.mjs"`, { cwd: WT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 });
+    } catch (error) { out = String(error.stdout || '') + String(error.stderr || ''); }
+    const pass = (out.match(/^# pass (\d+)/m) || [])[1];
+    const fail = (out.match(/^# fail (\d+)/m) || [])[1];
+    const red = [...out.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1].slice(0, 120));
+    console.log(`${id} ${what}: pass ${pass} fail ${fail}${red.length ? `\n    red: ${red.join('\n         ')}` : ''}`);
+  } catch (error) { console.log(`${id} SKIP ${error.message}`); }
+  finally { for (const [full, text] of saved) fs.writeFileSync(full, text); }
+}

@@ -47,6 +47,8 @@ let env;
 const root = () => env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN }).firestore();
 const teacherA = () => env.authenticatedContext('uid-ta', { role: 'teacher', email: TEACHER_A }).firestore();
 const teacherB = () => env.authenticatedContext('uid-tb', { role: 'teacher', email: TEACHER_B }).firestore();
+// Teacher A's address on another account that changed to it without proving it (email_verified false).
+const teacherAUnverified = () => env.authenticatedContext('uid-tx', { role: 'teacher', email: TEACHER_A, email_verified: false }).firestore();
 const studentA = () => env.authenticatedContext('uid-sa', { role: 'student', studentId: 'S_A' }).firestore();
 const anonymous = () => env.unauthenticatedContext().firestore();
 
@@ -170,11 +172,13 @@ test("a finished game's report, which names its students, is read by the teacher
   await allowed('the teacher who ran the game reading its report', getDoc(doc(teacherA(), report)));
   await allowed('the root administrator reading it', getDoc(doc(root(), report)));
   await refused('another teacher reading it', getDoc(doc(teacherB(), report)));
+  await refused("teacher A's address, unverified, reading it", getDoc(doc(teacherAUnverified(), report)));
   await refused('a student reading it', getDoc(doc(studentA(), report)));
   await refused('someone signed out reading it', getDoc(doc(anonymous(), report)));
   // A list is allowed only when the query itself proves every report is the asker's own.
   await allowed('the teacher listing only their own reports', getDocs(query(collection(teacherA(), 'liveChallengeReports'), where('teacherEmail', '==', TEACHER_A))));
   await refused("a teacher listing another teacher's reports", getDocs(query(collection(teacherB(), 'liveChallengeReports'), where('teacherEmail', '==', TEACHER_A))));
+  await refused("teacher A's address, unverified, listing A's reports", getDocs(query(collection(teacherAUnverified(), 'liveChallengeReports'), where('teacherEmail', '==', TEACHER_A))));
   await refused('a teacher listing every report', getDocs(collection(teacherA(), 'liveChallengeReports')));
   await refused('a student listing reports', getDocs(collection(studentA(), 'liveChallengeReports')));
   for (const [who, db] of everyone()) {

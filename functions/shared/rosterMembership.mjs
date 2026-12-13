@@ -29,3 +29,23 @@ export const teachersOfClass = (classRecord) => {
   const email = text(classRecord?.teacherOfRecord).toLowerCase();
   return email ? [{ email, primary: true }] : [];
 };
+
+/**
+ * How to ask the database for the students of some classes: a list of
+ * filters on the student records (`grades`), each `{ field, op, values }`,
+ * to run one query per filter and join the answers (a student may come back
+ * from more than one; dedupe by id). Today: the one class on the record,
+ * `classId` with `in`, in chunks of 30 (the database's limit for `in`). The
+ * day a student can be in two classes this changes to the list beside it
+ * (`array-contains-any`) and the callers do not. An empty or blank list asks
+ * for nothing.
+ */
+export const ROSTER_QUERY_CHUNK = 30;
+export const rosterFiltersForClasses = (classIds = []) => {
+  const ids = [...new Set((Array.isArray(classIds) ? classIds : []).map(text).filter(Boolean))].sort();
+  const filters = [];
+  for (let start = 0; start < ids.length; start += ROSTER_QUERY_CHUNK) {
+    filters.push(Object.freeze({ field: 'classId', op: 'in', values: Object.freeze(ids.slice(start, start + ROSTER_QUERY_CHUNK)) }));
+  }
+  return filters;
+};
