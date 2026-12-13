@@ -1,0 +1,3 @@
+[
+{"key":"93848767be1df44d","at":"+57,13","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
+]
