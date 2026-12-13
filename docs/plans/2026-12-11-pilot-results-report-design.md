@@ -335,6 +335,8 @@ Takeable, nothing changed for today's district; one fault and eight test gaps, e
 - **For the owner, not changed, one line each:**
   - (i) A sign-in whose token carries no `email_verified` flag counts as verified, as `callerEmail` does everywhere. Should a missing flag count as unverified for this report?
   - (ii) A class handed to another teacher mid-pilot gives the new teacher every stored week of it, with students' names, including weeks the earlier teacher taught. Should a new teacher see only the weeks since the change?
+- **The audit's follow-up (2026-12-13).** G9 now covers the teacher path too: a pilot of the same id in this district, without the teacher's class, makes a teacher's class lookup in the request's district give a report where the real code says no such pilot.
+- **Accepted by the lead, not fixed now: the refusal's timing.** For a teacher of no class of the pilot, the "no such pilot" refusal has the same code and words as for a pilot that does not exist, but not the same time. A missing pilot costs one read. An existing one costs that read plus one read of each of its classes. So a teacher could tell, by timing, that a pilot id exists in their own district, and nothing more: not its classes, weeks or figures. Closing it means finding the teacher's classes by teacher of record first, which needs `teacherOfRecord` stored trimmed and lower-case; today it is not always.
 
 ## Decisions
 
