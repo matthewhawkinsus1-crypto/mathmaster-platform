@@ -113,6 +113,20 @@ export const EMULATOR_ONLY_THROUGH_A_HARNESS = Object.freeze({
 });
 
 /**
+ * Tools that run the deployed rule's own code, whose module graph loads googleapis (the Classroom and Drive clients,
+ * functions/lib/classroom.js, used only with a teacher's stored OAuth tokens): what they open in the project goes
+ * through the one opener. Listed with why; a line each. A listed file is accepted ONLY while every reason the walk
+ * gives is googleapis loaded by a file under functions/: anything else it reaches fails as for any tool.
+ */
+export const REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE = Object.freeze({
+  'scripts/purge-students.mjs': 'runs the deletion rule (functions/lib/studentDeletionBatch.js), which loads functions/accountsFunctions.js and so functions/lib/classroom.js; it opens Firestore and Auth through the opener',
+});
+const ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE = (why) => why.length > 0 && why.every((reason) => /^functions(?:-path-admin)?\/[^:]+: googleapis(?:\/|$)/.test(reason));
+/** Whether a file the walk says reaches the SDK (for `why`) is one of the listed exceptions. */
+const acceptedAsListed = (file, why) => Object.hasOwn(OLDER_TOOLS_THAT_OPEN_THE_SDK, file) || Object.hasOwn(EMULATOR_ONLY_THROUGH_A_HARNESS, file)
+  || (Object.hasOwn(REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE, file) && ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(why));
+
+/**
  * Files under scripts/ that reach a file of LOADS_BY_A_COMPUTED_NAME: what such a loader loads cannot be told
  * from the text, so whoever uses one is listed, a line each, and the list may only shrink (the re-check of
  * 6e60d81b: functions-manifest's functionsManifest(dir) runs any directory's entry point).
@@ -143,11 +157,20 @@ test('no file under scripts/ can reach an initialised Admin SDK but through the 
   assert.ok(files.length > 100, `scripts/ was read (${files.length} files)`);
   const reaching = Object.fromEntries(files.map((file) => [file, walkFrom(repoRoot, file, COMPUTED).reachesTheSdk]).filter(([, why]) => why.length));
   assert.ok(walkFrom(repoRoot, THE_OPENER).reachesTheSdk.length === 0, 'the walk stops at the opener');
-  const listed = (file) => Object.hasOwn(OLDER_TOOLS_THAT_OPEN_THE_SDK, file) || Object.hasOwn(EMULATOR_ONLY_THROUGH_A_HARNESS, file);
-  const unlisted = Object.entries(reaching).filter(([file]) => file !== THE_OPENER && !listed(file));
+  const unlisted = Object.entries(reaching).filter(([file, why]) => file !== THE_OPENER && !acceptedAsListed(file, why));
   assert.deepEqual(unlisted, [], 'a new tool opens the SDK through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices)');
   // The lists may only shrink: a listed tool that no longer reaches the SDK itself leaves its list.
-  assert.deepEqual([...Object.keys(OLDER_TOOLS_THAT_OPEN_THE_SDK), ...Object.keys(EMULATOR_ONLY_THROUGH_A_HARNESS)].filter((file) => !Object.hasOwn(reaching, file)), [], 'every listed tool still reaches it (else take it off its list)');
+  assert.deepEqual([...Object.keys(OLDER_TOOLS_THAT_OPEN_THE_SDK), ...Object.keys(EMULATOR_ONLY_THROUGH_A_HARNESS), ...Object.keys(REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE)].filter((file) => !Object.hasOwn(reaching, file)), [], 'every listed tool still reaches it (else take it off its list)');
+  // The check itself: googleapis from deployed code only is accepted; anything more is not.
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/lib/classroom.js: googleapis/build/src/apis/classroom']), true);
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/lib/classroom.js: googleapis', 'scripts/purge-students.mjs: firebase-admin/app']), false);
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['scripts/lib/x.mjs: googleapis']), false);
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/lib/x.js: google-auth-library']), false);
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE(['functions/index.js (initialises the SDK when loaded)']), false);
+  assert.equal(ONLY_GOOGLEAPIS_FROM_DEPLOYED_CODE([]), false);
+  assert.equal(acceptedAsListed('scripts/purge-students.mjs', ['functions/lib/classroom.js: googleapis/build/src/apis/drive']), true);
+  assert.equal(acceptedAsListed('scripts/purge-students.mjs', ['functions/lib/classroom.js: googleapis', 'scripts/purge-students.mjs: firebase-admin/app']), false, 'a listed tool that reaches anything more fails');
+  assert.equal(acceptedAsListed('scripts/another-tool.mjs', ['functions/lib/classroom.js: googleapis']), false, 'an unlisted tool fails');
 });
 
 test('each emulator-only tool, run with no emulator, refuses and opens nothing: its exemption is proved by what it does', () => {
@@ -302,7 +325,7 @@ test('the re-check of c64d500b: each way round the literal scan is seen', () => 
 });
 
 test('the re-check of 1afd2ede: the lists are pinned by number, so one grows only with this test', () => {
-  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER].map((list) => Object.keys(list).length), [25, 7, 23, 15]);
+  assert.deepEqual([OLDER_TOOLS_THAT_OPEN_THE_SDK, EMULATOR_ONLY_THROUGH_A_HARNESS, LOADS_BY_A_COMPUTED_NAME, REACHES_A_COMPUTED_LOADER, REACHES_GOOGLEAPIS_ONLY_THROUGH_DEPLOYED_CODE].map((list) => Object.keys(list).length), [25, 7, 23, 15, 1]);
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
