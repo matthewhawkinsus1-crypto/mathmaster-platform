@@ -483,17 +483,17 @@ test('the safe report is the default: nothing by class or by name unless the ser
 
   const plain = await ask({});
   assert.deepEqual(Object.keys(plain).sort(), ['reads', 'report'], 'no input is handed back');
-  assert.deepEqual(Object.keys(plain.report).sort(), ['firstWeek', 'lastWeek', 'pilot'], 'no role: the whole pilot alone');
+  assert.deepEqual(Object.keys(plain.report).sort(), ['firstWeek', 'lastWeek', 'notes', 'pilot'], 'no role: the whole pilot alone');
   assert.ok(!JSON.stringify(plain).includes('Namedfor') && !JSON.stringify(plain).includes('solo'), 'no name, no class');
 
   const admin = await ask({ audience: { role: 'districtAdministrator' } });
-  assert.deepEqual(Object.keys(admin.report).sort(), ['class', 'firstWeek', 'lastWeek', 'pilot', 'teacher']);
+  assert.deepEqual(Object.keys(admin.report).sort(), ['class', 'firstWeek', 'lastWeek', 'notes', 'pilot', 'teacher']);
   assert.deepEqual(admin.report.teacher, {}, 'no teacher\'s version unless its classes are named');
   assert.ok(!JSON.stringify(admin).includes('Namedfor'));
   assert.ok(admin.reads < (await ask({ audience: { role: 'districtAdministrator' }, teacherClassIds: ['solo'] })).reads, 'no roster read for names');
 
   const teacher = await ask({ audience: { role: 'teacher', ownClassIds: ['solo'] }, teacherClassIds: [] });
-  assert.deepEqual(Object.keys(teacher.report).sort(), ['firstWeek', 'lastWeek', 'teacher']);
+  assert.deepEqual(Object.keys(teacher.report).sort(), ['firstWeek', 'lastWeek', 'notes', 'teacher']);
   assert.equal(teacher.report.teacher.solo.students.length, 12, 'their own class, by name');
 
   for (const role of [' teacher', 'teacher ', 'TEACHER', 'districtAdministrator ', 'toString', 'student']) {

@@ -659,13 +659,13 @@ test('who may ask for which version: a teacher gets only their own class\'s vers
   assert.deepEqual(PILOT_REPORT_AUDIENCES, { teacher: ['teacher'], districtAdministrator: ['teacher', 'class', 'pilot'] }, 'widening who sees what is the owner\'s call');
   const report = reportOf(merge(makeClass('class-a', 12), makeClass('class-b', 14)));
   const own = reportFor(report, { role: 'teacher', ownClassIds: ['class-a'] });
-  assert.deepEqual(Object.keys(own).sort(), ['firstWeek', 'lastWeek', 'teacher']);
+  assert.deepEqual(Object.keys(own).sort(), ['firstWeek', 'lastWeek', 'notes', 'teacher']);
   assert.deepEqual(Object.keys(own.teacher), ['class-a']);
   assert.ok(!JSON.stringify(own).includes('class-b'), 'nothing of another class');
   assert.ok(!Object.hasOwn(own.teacher['class-a'], 'classKey') || own.teacher['class-a'].classKey === undefined, 'no key into the no-names versions');
   assert.deepEqual(reportFor(report, { role: 'teacher', ownClassIds: [] }).teacher, {}, 'a teacher of no pilot class gets nothing');
   const admin = reportFor(report, { role: 'districtAdministrator' });
-  assert.deepEqual(Object.keys(admin).sort(), ['class', 'firstWeek', 'lastWeek', 'pilot', 'teacher']);
+  assert.deepEqual(Object.keys(admin).sort(), ['class', 'firstWeek', 'lastWeek', 'notes', 'pilot', 'teacher']);
   assert.equal(JSON.stringify(admin), JSON.stringify(report));
   for (const role of ['student', 'platformStaff', '', undefined]) assert.throws(() => reportFor(report, { role }), /may not/, String(role));
 });
@@ -808,4 +808,15 @@ test('a stored week says which meaning it was counted under: version 4 since the
   const made = makeClass('a', 12);
   const { snapshot } = buildWeekSnapshot({ week: WEEKS[0], ...made });
   assert.equal(snapshot.schemaVersion, 4);
+});
+
+test('the report\'s notes say a student deleted between two weeks is not counted as having left, in every version (audit, sixth pass)', async () => {
+  const { PILOT_REPORT_NOTES, pilotOnly, reportFor } = await import('../../functions/shared/pilotReport.mjs');
+  assert.ok(PILOT_REPORT_NOTES.includes('A student whose record was deleted between two weeks is not counted as having left.'));
+  assert.ok(Object.isFrozen(PILOT_REPORT_NOTES));
+  const report = reportOf(makeClass('class-a', 12));
+  assert.deepEqual(report.notes, PILOT_REPORT_NOTES);
+  assert.deepEqual(pilotOnly(report).notes, PILOT_REPORT_NOTES, 'the whole-pilot version');
+  assert.deepEqual(reportFor(report, { role: 'districtAdministrator' }).notes, PILOT_REPORT_NOTES, 'the administrator\'s');
+  assert.deepEqual(reportFor(report, { role: 'teacher', ownClassIds: ['class-a'] }).notes, PILOT_REPORT_NOTES, 'the teacher\'s');
 });

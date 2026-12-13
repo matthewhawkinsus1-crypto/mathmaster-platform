@@ -301,6 +301,17 @@ The printing rule held, and all 16 of the audit's mutations were caught. Three f
 - **What the callable must do, when built.** Take the role from the caller's verified token, never from the request. For `teacher` (`requireTeacher`), take `ownClassIds` from the class records: the pilot's classes whose `teacherOfRecord` is the token's verified email, as `requireClassTeacher` checks one class. Never take class ids from the request. There is no server role named `districtAdministrator` today. The check that stands for it is `requireRootAdmin` (`rolePolicy.authorizeRootAdmin`): the one root administrator account.
 - **For the owner, one line:** for the pilot, let `districtAdministrator` mean the root administrator alone, as today's admin tools do; giving a district's own staff the class-by-class and by-name versions needs a district administrator role, and who sees student data is your call.
 
+## 17. The sixth audit (2026-12-13): clean, and six small things before the functions
+
+The sixth pass found no fault in the fifth's fixes. Before the server functions are built:
+
+- **The race the audit used is in the store's own suite (race5, DURING, a new member).** race5b marks the student before the week's transaction starts, so a roster re-read moved outside the transaction still saw the mark. The new test starts the deletion right after the writer reads the new member's roster row. Read inside the transaction, the mark waits for the commit and `forgetStudent` then removes the id. Read outside, the week writes the forgotten id back, and the test is red.
+- **An id held only in `everIncluded` is forgotten (SE2).** It was already removed; now a test holds it.
+- **A teacher never gets a class the request names (GA2).** Naming another class of the pilot changes neither the report nor what is read.
+- **The role is read once, from the audience's own value.** A getter could answer the check one way and the use another; a role inherited from a prototype passed the check. Neither is a role now, and a teacher's class ids are read the same way.
+- **A stored week's schema is 4.** What a stored week means changed in the fifth audit (leavers, the small-class count).
+- **The report's notes** are printed with every version. The first: "A student whose record was deleted between two weeks is not counted as having left." The deletion forgets them before the next week is counted, so that week cannot tell them from a student never there. The lead tells the owner.
+
 ## Decisions
 
 | # | Decision | Recommendation | Whose, and the outcome |

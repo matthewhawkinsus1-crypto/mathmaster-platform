@@ -477,7 +477,7 @@ export const buildPilotReport = ({ pilot = {}, classes = [], weekSnapshots = {},
     return [field, pilotNumbers[field]];
   }));
 
-  return { firstWeek, lastWeek, teacher: teacherVersions({ teacher, classes, classKeyOf, weeks, firstWeek }), class: keyedClassVersions, pilot: pilotVersion };
+  return { firstWeek, lastWeek, notes: PILOT_REPORT_NOTES, teacher: teacherVersions({ teacher, classes, classKeyOf, weeks, firstWeek }), class: keyedClassVersions, pilot: pilotVersion };
 };
 
 /**
@@ -545,6 +545,16 @@ const teacherVersions = ({ teacher, classes, classKeyOf, weeks, firstWeek }) => 
 // exactly one of these names (" teacher", "TEACHER", an inherited name such as "toString") is refused (N12). A
 // teacher's classes come from the class records, never from the request (design, section 16).
 
+/**
+ * THE REPORT'S NOTES: plain lines printed with every version, saying what a figure leaves out.
+ * A student deleted between two weeks is in no rolling record when the next week is counted, so that week cannot
+ * tell them from a student never there: they are not counted as having left (audit, sixth pass; the lead tells the
+ * owner).
+ */
+export const PILOT_REPORT_NOTES = Object.freeze([
+  'A student whose record was deleted between two weeks is not counted as having left.',
+]);
+
 export const PILOT_REPORT_AUDIENCES = Object.freeze({
   teacher: Object.freeze(['teacher']),
   districtAdministrator: Object.freeze(['teacher', 'class', 'pilot']),
@@ -565,8 +575,8 @@ export const reportFor = (report, { role, ownClassIds = [] } = {}) => {
       const { classKey: _key, ...rest } = version;
       return [classId, rest];
     }));
-  return { firstWeek: report.firstWeek, lastWeek: report.lastWeek, teacher };
+  return { firstWeek: report.firstWeek, lastWeek: report.lastWeek, notes: report.notes, teacher };
 };
 
 /** The whole-pilot version alone: what a caller with no role decided by the server gets (no class, no name). */
-export const pilotOnly = (report) => ({ firstWeek: report.firstWeek, lastWeek: report.lastWeek, pilot: report.pilot });
+export const pilotOnly = (report) => ({ firstWeek: report.firstWeek, lastWeek: report.lastWeek, notes: report.notes, pilot: report.pilot });
