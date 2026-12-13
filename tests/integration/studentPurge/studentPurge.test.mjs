@@ -35,7 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-import { STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
+import { STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -196,6 +196,8 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
   const result = run([...EXECUTE(sha), '--out', out]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  // KG2 (the break rehearsal): done, it says where each student's record is, and that the journal is gone.
+  assert.match(result.stdout, /The journal is removed\. Each student's record of this purge is its audit log entry "student_permanently_deleted" \(target "deleted-student:<receipt>"\): 2 entries\./);
   const after = await everything();
   for (const id of [FIRST, SECOND]) {
     assert.equal(Object.hasOwn(after.found, `grades/${id}`), false, `${id}'s roster row is gone`);
@@ -204,6 +206,14 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
   assert.equal(after.accounts.some(([uid]) => uid === 'g-zzprobe7731'), false, 'the linked Google account is gone');
   assert.deepEqual(keptRecordsNaming(after), keptRecordsNaming(before), 'kept records are kept, by default');
   for (const [place, data] of Object.entries(TEACHER_CONTENT)) assert.deepEqual(after.found[place], data, `${place} is byte for byte as it was`);
+  // Nothing names either student any more, anywhere (KG3, the break rehearsal), but what a deletion keeps by default
+  // and the outside-ids lookup, which the rule does not delete yet (no writer in production). The status copy under a
+  // district with no record of its own (districts/<id>/status/...) is scrubbed too.
+  const naming = Object.entries(after.found).filter(([place, data]) => tracesIn(`${place} ${JSON.stringify(data)}`).length).map(([place]) => place);
+  assert.deepEqual(naming.filter((place) => !KEPT_COLLECTIONS.includes(place.split('/')[0]) && !/^(?:adminAuditLog|studentAccountMerges)\//.test(place)),
+    Object.keys(SEED).filter((place) => place.startsWith('outsideIds/')), 'only the outside-ids lookup is left naming a student');
+  assert.equal(Object.hasOwn(before.found, `districts/${CURRENT_DISTRICT_ID}`), false, 'the district has no record document of its own');
+  assert.ok(Object.keys(before.found).some((place) => place.startsWith(`districts/${CURRENT_DISTRICT_ID}/status/`)), 'but a status copy naming the student');
   // The rule's own audit entry for each student names who deleted: this tool, with the operator's email.
   const audits = Object.values(after.found).filter((data) => data.action === 'student_permanently_deleted');
   assert.equal(audits.length, 2, 'one audit entry per student');
@@ -258,7 +268,7 @@ test('5. a run cut off after its first student is finished by --resume, and no f
   // Without --resume, refused; with it, finished.
   const refused = run([...EXECUTE(sha), '--out', out]);
   assert.equal(refused.status, 1);
-  assert.match(refused.stderr, /--resume to finish it/);
+  assert.match(refused.stderr, /Run the same command again WITH --resume: it sends only the students not finished \(1 of 2\), never a finished one\./);
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
   const receipt = receiptOf(out);
@@ -279,13 +289,20 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.deepEqual(tracesIn(failing.stdout + failing.stderr), [], 'no student in the output');
   assert.equal(failing.status, 1, failing.stdout + failing.stderr);
   assert.match(failing.stdout, /NOT COMPLETE: 1 of 2 student\(s\) finished; 1 failed\./);
-  assert.match(failing.stderr, /--resume to finish it/);
+  assert.match(failing.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./);
   const receipt = receiptOf(out);
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
   assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
   assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  // KG5 (the break rehearsal): the receipt adds up both runs, and equals the plan's dry run, literally, in its names.
+  const final = receiptOf(out);
+  assert.equal(final.runs, 2);
+  const dryRun = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+  assert.deepEqual(final.asPlanned, dryRun.totals, 'the receipt equals the dry run');
+  assert.ok(Object.keys(dryRun.totals.wouldRewrite ?? {}).length > 0, 'with its rewrite counts');
+  assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
 });
