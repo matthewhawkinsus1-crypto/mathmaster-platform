@@ -201,6 +201,8 @@ before(async () => {
   // A named app: other suites in the same process tree own the default one.
   app = admin.initializeApp({ projectId: PROJECT_ID }, 'student-identity-repair-integration');
   db = firestoreModule.getFirestore(app, DATABASE_ID);
+  // The script is an operator tool: pulled into this test, it may not load firebase-admin itself (the operator load
+  // guard, in test mode), so each run is handed this test's own FieldValue, from the Admin app it opened above.
   repair = await import(path.join(repo, 'scripts/student-identity-repair.mjs'));
   await clearProject();
   await seed();
@@ -213,8 +215,8 @@ after(async () => {
 
 test('the dry run reads everything it needs and writes nothing', { skip: SKIP }, async () => {
   const before = await snapshotAll();
-  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
-  const withoutProfiles = await repair.runStudentIdentityRepair({ db, mode: 'audit', actor: ACTOR });
+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
+  const withoutProfiles = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'audit', actor: ACTOR });
   const after = await snapshotAll();
   assert.deepEqual([...after.entries()], [...before.entries()], 'a dry run must not change a single document');
 
@@ -245,7 +247,7 @@ test('the dry run reads everything it needs and writes nothing', { skip: SKIP },
 
 test('execute fills the missing names, stamps them, leaves history untouched, and respects changes made after planning', { skip: SKIP }, async () => {
   const before = await snapshotAll();
-  const report = await repair.runStudentIdentityRepair({
+  const report = await repair.runStudentIdentityRepair({ FieldValue,
     db,
     auth: fakeAuth,
     mode: 'execute',
@@ -317,7 +319,7 @@ test('execute fills the missing names, stamps them, leaves history untouched, an
 
 test('running execute again changes nothing', { skip: SKIP }, async () => {
   const before = await snapshotAll();
-  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
   assert.equal(report.execution.attempted, 0);
   assert.equal(report.execution.applied, 0);
   const after = await snapshotAll();
@@ -334,7 +336,7 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
   });
   const before = await snapshotAll();
 
-  const report = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
   assert.equal(report.rollback.stampedStudents, 4);
   assert.equal(report.rollback.rolledBack, 4);
   assert.deepEqual(report.rollback.fieldsRemoved, { firstName: 3, lastName: 3, displayName: 4 });
@@ -364,6 +366,6 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
   assert.equal(audits.docs[0].data().target, runId);
   assert.deepEqual(namesIn(audits.docs[0].data()), []);
 
-  const again = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
+  const again = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
   assert.equal(again.rollback.rolledBack, 0, 'a second rollback finds nothing stamped');
 });
