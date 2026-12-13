@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 46 hunks in 8 files: (b) 9, (c) 7, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 49 hunks in 9 files: (b) 10, (c) 9, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -11,12 +11,16 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
   - Tests: `classroomCheckpointScans.test.mjs` and the district-jobs emulator suite.
 - **`functions/lib/classroomPushQueue.js` (5):** the same items on the queue side, with the same tests and `tests/integration/classroomPushDrain`.
 
-## (c) no behaviour change for today's district: 7
+## (c) no behaviour change for today's district: 9
+
+- **`functions/accountsFunctions.js` (2): KG13, the root administrator's staff record is read at sign-in** (the break rehearsal's finding, the lead's item 1 of 2026-12-13). `resolveSignedInRole` reads it like any teacher's, so the claims it would write carry the district the record names once the claim is required. Off, the claims and the answer are what they were (an administrator is never given `assignmentRepairer`), and the one difference is that read. Pinned by `signInUnderClaimRequired.test.mjs`.
 
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
 - **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 9
+## (b) behind a switch that is off, or loaded by nothing: 10
+
+- **`functions/accountsFunctions.js` (1): a sign-in never moves an account between districts** (KG13). A teacher's or the administrator's record naming another district than the one their token carries is refused before any claim is written. It acts only with `issueDistrictClaim` on: off, `wanted` names no district. Pinned by `signInUnderClaimRequired.test.mjs`, mutation-checked.
 
 - **`functions/lib/districtRequest.js` (4): the record's district** (the lead's order of 2026-12-12). These hunks act only with `requestDistrictFromAccount` on, which is off as shipped.
   - A trigger refuses a record whose district is no known active district.

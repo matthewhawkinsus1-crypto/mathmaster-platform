@@ -344,17 +344,22 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
 
   if (await isAuthorizedTeacher(db, email)) {
     const isRootAdmin = authLib.isRootAdminEmail(email);
-    const teacherDirectory = isRootAdmin
-      ? null
-      : await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
-    const assignmentRepairer = teacherDirectory?.data()?.assignmentRepairer === true;
+    // The root administrator's staff record is read too (the break rehearsal's KG13): it is the record that
+    // says their district once the claim is required. An administrator is never given assignmentRepairer.
+    const teacherDirectory = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+    const assignmentRepairer = !isRootAdmin && teacherDirectory.data()?.assignmentRepairer === true;
     const nextClaims = isRootAdmin
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
     // The teacher's own staff record says whose they are. With the district
     // claim switched off (as shipped) `wanted` is nextClaims and names none.
-    const staffRecord = teacherDirectory?.data() ?? null;
+    const staffRecord = teacherDirectory.data() ?? null;
     const wanted = await signInClaimsFor(nextClaims, staffRecord);
+    // A sign-in never moves an account between districts: a record naming another district than the one
+    // the sign-in already carries is refused before anything is written. Off as shipped: `wanted` names none.
+    if (wanted.district !== undefined && token.district !== undefined && token.district !== null && token.district !== wanted.district) {
+      throw new HttpsError("permission-denied", "That record belongs to another district.");
+    }
     if (
       token.role !== "teacher"
       || Boolean(token.admin) !== isRootAdmin
