@@ -84,7 +84,7 @@ test('the plan: counts only to the caller, the named list in a private new direc
   const planned = await runStudentPurge(base(w, { outDir }));
   assert.equal(planned.outcome, 'planned');
   assert.deepEqual(planned.counts, { students: 3, classes: 2 });
-  assert.deepEqual(planned.leftOut, { otherDistrict: 1, noDistrict: 0 });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 1, noDistrict: 0, testConnection: 0 });
   assert.equal(fs.statSync(outDir).mode & 0o777, 0o700);
   const file = path.join(outDir, STUDENT_PURGE_PLAN_FILE);
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
@@ -112,7 +112,7 @@ test('a class, or a list of ids, narrows the plan; an id not on the roster is re
     && /2 student id\(s\) of the list are not on this district's roster/.test(error.message) && !/stu-nobody/.test(error.message));
   // Records that carry no district yet: only with the current district assumed.
   const unstamped = world({ 'stu-9': { firstName: 'Ed', classId: 'c' } });
-  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1 });
+  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0 });
   assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir(), assumeCurrent: true }))).counts, { students: 1, classes: 1 });
 });
 
@@ -282,6 +282,30 @@ test('the audit\'s P1: a planned student gone from the roster is refused on a fi
   assert.deepEqual(w.calls.at(-1).studentIds, ['stu-1', 'stu-2', 'stu-3'], 'the gone student is sent to the rule');
   assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).notFound, 1, 'recorded as finished: notFound');
+});
+
+test('the audit\'s P2: grades/test_connection is not a student: left out and counted, as every roster reader does', async () => {
+  const w = world({ ...roster(), test_connection: { ok: true } });
+  const planned = await runStudentPurge(base(w, { outDir: newDir(), assumeCurrent: true }));
+  assert.equal(planned.counts.students, 3, 'not planned');
+  assert.equal(planned.leftOut.testConnection, 1, 'counted');
+  assert.ok(!w.calls[0].studentIds.includes('test_connection'), 'never sent to the rule');
+});
+
+test('the audit\'s P2: a plan whose dry run fails leaves --out as it found it, so the same command can be run again', async () => {
+  const w = world();
+  const outDir = newDir();
+  const original = w.permanentlyDeleteStudents;
+  w.permanentlyDeleteStudents = async () => { throw new Error('not a student account'); };
+  await assert.rejects(runStudentPurge({ ...base(w, { outDir }), permanentlyDeleteStudents: w.permanentlyDeleteStudents }), /not a student account/);
+  assert.equal(fs.existsSync(outDir), false, 'the directory it made is gone, the plan with it');
+  const again = await runStudentPurge({ ...base(w, { outDir }), permanentlyDeleteStudents: original });
+  assert.equal(again.outcome, 'planned', 'the same --out, again');
+  // A directory that was there (empty) before the plan stays, empty.
+  const existing = newDir();
+  fs.mkdirSync(existing, { mode: 0o700 });
+  await assert.rejects(runStudentPurge({ ...base(w, { outDir: existing }), permanentlyDeleteStudents: w.permanentlyDeleteStudents }), /not a student account/);
+  assert.deepEqual(fs.readdirSync(existing), [], 'what it wrote there is gone');
 });
 
 test('a student already gone comes back notFound: counted, recorded, and not sent again', async () => {

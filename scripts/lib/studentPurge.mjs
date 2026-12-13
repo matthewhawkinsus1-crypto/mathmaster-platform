@@ -87,9 +87,11 @@ const nameOf = (data) => [data.firstName, data.lastName].filter(Boolean).join(' 
  */
 export const studentsInScope = async ({ db, district, assumeCurrent = false, classId = null, studentIds = null }) => {
   const snapshot = await db.collection(ROSTER_COLLECTION).get();
-  const leftOut = { otherDistrict: 0, noDistrict: 0 };
+  const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0 };
   const rows = [];
   for (const doc of snapshot.docs) {
+    // The connection check's own document, which every roster reader skips: not a student (the audit's P2).
+    if (doc.id === 'test_connection') { leftOut.testConnection += 1; continue; }
     const data = doc.data() ?? {};
     if (typeof data.district === 'string' && data.district) {
       if (data.district !== district) { leftOut.otherDistrict += 1; continue; }
@@ -207,13 +209,22 @@ export const runStudentPurge = async ({
   if (!execute) {
     // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
     if (!directoryIsNew(outDir)) throw new StudentPurgeRefused([`--out ${outDir} is not empty: give a new directory for the plan.`]);
+    const madeTheDirectory = !fs.existsSync(outDir);
     // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
     // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
     const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students };
     const sha = planSha256(planned);
     fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
-    const dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
+    let dryRun;
+    try {
+      dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
+    } catch (error) {
+      // A plan whose dry run fails is no plan: --out is left as it was found, so the same command can run again (P2).
+      if (madeTheDirectory) fs.rmSync(outDir, { recursive: true, force: true });
+      else fs.rmSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), { force: true });
+      throw error;
+    }
     const totals = dryRun?.totals ?? {};
     // Each student's own dry-run counts, by collection (the dry run's names), kept beside the plan: the receipt adds them
     // up for the students finished, so a finished purge's receipt equals the plan's dry run, literally (the break

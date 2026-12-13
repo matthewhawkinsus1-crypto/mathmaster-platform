@@ -98,6 +98,8 @@ const seedWorld = async () => {
   for (const [place, { data }] of Object.entries(SEED)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
   await db.doc(`grades/${SECOND}`).set({ classId: CLASS, classPeriod: '3', firstName: 'Ormsby', lastName: 'Kettleworth', assignedTeacherEmail: TEACHER, studentId: SECOND });
   for (const [place, data] of Object.entries(TEACHER_CONTENT)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
+  // The connection check's own document, which every roster reader skips (the audit's P2): never planned, never sent.
+  await db.doc('grades/test_connection').set({ ok: true, at: 1765400000000 });
   for (const id of [FIRST, SECOND]) {
     await auth.createUser({ uid: studentAccount(id) }); // eslint-disable-line no-await-in-loop
     await auth.setCustomUserClaims(studentAccount(id), { role: 'student', studentId: id }); // eslint-disable-line no-await-in-loop
