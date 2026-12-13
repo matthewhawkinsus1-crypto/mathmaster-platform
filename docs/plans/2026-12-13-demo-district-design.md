@@ -40,7 +40,8 @@ Two readers use it:
 
 1. **The roster, through the roster import.**
    - The seeder turns the content into the import's simple spreadsheet and its course map, then runs the import itself.
-   - So there is one creation path, not two. It creates the school, the teacher, the classes and the PIN students.
+   - So there is one creation path, not two. It creates the school, the teacher, the classes and the students.
+   - Students get **no credential**, and no PIN is written anywhere (decision 71). A student chooses their own PIN at first sign-in, with their student id and the class code. Only a salted hash is stored (`functions/lib/auth.js` `hashPasscode`; `functions/accountsFunctions.js`, around line 440).
    - It writes through the server's creation functions, with the district named explicitly. That is the import's first piece of work: today `saveClass`, `createStudentAccount` and `setTeacherAccess` take the district from the caller.
    - The import's own refusals apply, among them anyone already in another district.
 2. **The assignments, as the teacher.**
@@ -48,7 +49,7 @@ Two readers use it:
    - There is no Admin SDK write.
    - **Signing in:** a custom sign-in token, minted by the operator's credentials, as the emulator suites sign in. The seeder refuses to mint one for an account whose record is not in the demo district.
 3. **The student work, replayed as the students.**
-   - Each made-up student signs in by PIN (`studentSignIn`).
+   - Each made-up student is signed in by a custom sign-in token, as the teacher is. No PIN is chosen, used or kept for them.
    - `playOnBoard` plays the student's `CLASS_WORK`. The seeder saves the drafts as the browser saves them, then calls `ingestStudentSubmissions`.
    - The server grades, records the steps and builds mastery itself.
 
@@ -69,7 +70,8 @@ Two readers use it:
 Training fills the district with junk. A reset is the district-scoped purge plus a reseed, each with its own dry run.
 
 1. **The students:** `purge-students.mjs --district <demo> --delete-kept-records`.
-   - This covers the made-up students and every student a trainee made.
+   - This covers the made-up students, every student a trainee made, and every student id a trainee signed in with.
+   - Permanent deletion removes each student's `studentCredentials` record (`functions/accountsFunctions.js:2926`). So every PIN a trainee chose is cleared with everything else, and the reseeded students again have no credential.
    - Their work, sign-ins and Live Challenge records (in the deletion stages) all go.
 2. **The teacher content:** classes, assignments, answer keys and settings.
    - No tool today removes them short of `purge-district-data.mjs`. That tool needs the record "ended", its retention period passed, and an export.
@@ -86,7 +88,7 @@ Training fills the district with junk. A reset is the district-scoped purge plus
 - The seeder writes them again from a private list of training teachers (0600, never in the repository) that the owner keeps.
 - **Said plainly:** whatever a training teacher made goes at every reset.
 
-**What goes:** everything else, including the PIN students' accounts.
+**What goes:** everything else, including the students' accounts and every PIN chosen since the last reset.
 
 ## 3. Who signs in, and how
 
@@ -97,12 +99,15 @@ Training fills the district with junk. A reset is the district-scoped purge plus
 
 | Option | Cost | Recommendation |
 |---|---|---|
-| (a) **Training sign-ins handed out by the owner:** made-up teacher accounts on `demo.mathmasterlearning.org`, plus PIN students | Google accounts on that domain (a Workspace or Cloud Identity seat each), managed by the owner | **Recommended.** No real person's address in the demo district. |
+| (a) **Training sign-ins handed out by the owner:** made-up teacher accounts on `demo.mathmasterlearning.org`, plus made-up student ids | Google accounts on that domain (a Workspace or Cloud Identity seat each), managed by the owner | **Recommended.** No real person's address in the demo district. |
 | (b) The trainee's second email (a personal Gmail) | Nothing to set up | Not recommended: a real person's private address held in the demo district, and a trainee can mix up their two accounts. |
 | (c) A time-boxed training account | (a) plus an end date | Not needed: the reset already ends every training account's content. |
 
 **A trainee "as a student":**
-- **Recommended:** a PIN in a demo class. The seeder makes spare PIN students, handed out on a card.
+- **Recommended:** a made-up student id in a demo class.
+  - The seeder makes spare students with no credential.
+  - The trainee is handed one student id and the demo class's code, and chooses their own PIN at first sign-in.
+  - No list of PINs ever exists as a file, email or shared item (decision 71).
 - **Not recommended:** a Google link with a demo class code. The trainee's school Google account is a teacher account in the first district, and must not become a student account in the demo district.
 
 **Who creates training teachers:** today, only the root administrator (`setTeacherAccess`). It puts them in the caller's district, which is the first one. So training teachers are created by the seeder from the owner's list, through the import's explicit-district path. Under decision 40, the administrator sees one district at a time through the browser.
