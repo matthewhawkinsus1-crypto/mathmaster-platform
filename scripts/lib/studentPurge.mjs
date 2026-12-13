@@ -139,6 +139,24 @@ const replace = (file, text) => {
   fs.renameSync(next, file);
 };
 const directoryIsNew = (dir) => !fs.existsSync(dir) || fs.readdirSync(dir).length === 0;
+/** Counts nested one level (`{ group: { name: n } }`) added into `into`. */
+const addCounts = (into, counts) => {
+  for (const [group, byName] of Object.entries(counts ?? {})) {
+    if (!byName || typeof byName !== 'object') continue;
+    into[group] ??= {};
+    for (const [name, count] of Object.entries(byName)) into[group][name] = (into[group][name] ?? 0) + (Number(count) || 0);
+  }
+  return into;
+};
+/** The plan's dry-run file, read back if it is this plan's; else null. */
+const readDryRun = (outDir, plan) => {
+  try {
+    const dry = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+    return dry?.planSha256 === plan && dry.byStudent && typeof dry.byStudent === 'object' ? dry : null;
+  } catch {
+    return null;
+  }
+};
 
 /** The plan's text read back, exactly as written, with its own sha256 that --plan must equal. Else refused. */
 export const reviewedPlan = (outDir, plan) => {
@@ -197,7 +215,13 @@ export const runStudentPurge = async ({
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
     const dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
     const totals = dryRun?.totals ?? {};
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals }, null, 2)}\n`);
+    // Each student's own dry-run counts, by collection (the dry run's names), kept beside the plan: the receipt adds them
+    // up for the students finished, so a finished purge's receipt equals the plan's dry run, literally (the break
+    // rehearsal's KG5).
+    const byStudent = Object.fromEntries((dryRun?.results ?? []).map((entry) => [entry.studentId, {
+      wouldDelete: entry.counts?.wouldDelete ?? {}, wouldRewrite: entry.counts?.wouldRewrite ?? {}, kept: entry.keptRecords ?? {},
+    }]));
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byStudent }, null, 2)}\n`);
     return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
@@ -251,7 +275,7 @@ export const runStudentPurge = async ({
     managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
   };
   if (!journal) {
-    journal = { planSha256: plan, startedAt: now().toISOString(), finished: {} };
+    journal = { planSha256: plan, startedAt: now().toISOString(), finished: {}, runs: [] };
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     writeNew(receiptFile, `${JSON.stringify({ ...base, status: 'pending', startedAt: journal.startedAt }, null, 2)}\n`);
   }
@@ -278,8 +302,15 @@ export const runStudentPurge = async ({
   for (const result of results.filter((entry) => entry?.status === 'notFound')) {
     journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
   }
+  // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5).
+  journal.runs = [...(journal.runs ?? []), { finishedAt: now().toISOString(), totals: answer?.totals ?? {} }];
   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   const failed = results.filter((entry) => entry?.status === 'failed');
+  const totals = journal.runs.reduce((sum, run) => addCounts(sum, run.totals), {});
+  const dry = readDryRun(outDir, plan);
+  const asPlanned = dry
+    ? Object.keys(journal.finished).filter((id) => !journal.finished[id].notFound).reduce((sum, id) => addCounts(sum, dry.byStudent[id]), { wouldDelete: {}, wouldRewrite: {}, kept: {} })
+    : null;
   // Why each failed, by code only (a message may name a student).
   const failures = {};
   failed.forEach((entry) => { const code = String(entry.error?.code ?? 'unknown'); failures[code] = (failures[code] ?? 0) + 1; });
@@ -287,8 +318,15 @@ export const runStudentPurge = async ({
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
   replace(receiptFile, `${JSON.stringify({
     ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
-    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten, totals: answer?.totals ?? {},
+    notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten,
+    runs: journal.runs.length,
+    // What the rule counted, in its own labels, added up over every run.
+    totals,
+    // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
+    // every student is finished. The dry run's counts, not a second count of the database.
+    asPlanned,
+    asPlannedNote: 'The dry run\'s own counts (student-purge-dry-run.json) for the students finished, added up: equal to its totals once every planned student is finished.',
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
-  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals: answer?.totals ?? {} };
+  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned };
 };

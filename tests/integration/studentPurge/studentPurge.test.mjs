@@ -35,7 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-import { STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
+import { STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -286,6 +286,13 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
   assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
   assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  // KG5 (the break rehearsal): the receipt adds up both runs, and equals the plan's dry run, literally, in its names.
+  const final = receiptOf(out);
+  assert.equal(final.runs, 2);
+  const dryRun = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+  assert.deepEqual(final.asPlanned, dryRun.totals, 'the receipt equals the dry run');
+  assert.ok(Object.keys(dryRun.totals.wouldRewrite ?? {}).length > 0, 'with its rewrite counts');
+  assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
 });
