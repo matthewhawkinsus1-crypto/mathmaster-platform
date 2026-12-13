@@ -97,6 +97,7 @@ export function createStudentOutbox(
     const gradesRef = doc(db, 'grades', action.studentId);
     let classification = { disposition: SUBMISSION_DISPOSITION.ACCEPTED, reason: null };
 
+    if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
     await runTransaction(db, async (transaction) => {
       const [assignmentSnapshot, gradesSnapshot] = await Promise.all([
         transaction.get(assignmentRef),
@@ -129,6 +130,7 @@ export function createStudentOutbox(
         serverAcknowledgedAt: serverTimestamp(),
         candidateFinalizeAt: action.payload.candidateFinalizeAt ? new Date(action.payload.candidateFinalizeAt) : null,
         status: 'active',
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       });
       classification = { disposition: SUBMISSION_DISPOSITION.ACCEPTED, reason: null };
     });

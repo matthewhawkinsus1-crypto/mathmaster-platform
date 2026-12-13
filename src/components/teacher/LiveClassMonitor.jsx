@@ -727,6 +727,7 @@ export default function LiveClassMonitor({
     // label is shown to the class — never fall back to it, or to the id.
     const student = roster.find((entry) => String(entry.id || entry.studentId) === String(row.id)) || null;
     try {
+      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
       await setDoc(requestRef, {
         schemaVersion: 1, requestId: requestRef.id, classId: activeClassId,
         studentId: row.id, studentLabel: publicStudentLabel(student || {}),
@@ -736,6 +737,7 @@ export default function LiveClassMonitor({
         questionIndex: Number(row.live?.questionIndex) || 0,
         requestedAt: serverTimestamp(),
         expiresAt: Timestamp.fromMillis(Date.now() + SPOTLIGHT_REQUEST_TTL_MS),
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       });
       setSpotlightMessage('Request sent. Nothing is visible until the student chooses Present Now.');
     } catch {

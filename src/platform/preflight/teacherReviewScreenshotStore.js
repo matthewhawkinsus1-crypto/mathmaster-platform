@@ -33,7 +33,8 @@ export const saveTeacherReviewScreenshot = async ({ dataUrl, assignmentId, quest
     flagId,
   });
   const { id, ...document } = record;
-  await setDoc(screenshotRef(id), document, { merge: false });
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  await setDoc(screenshotRef(id), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(document) : document, { merge: false });
   return record;
 };
 
