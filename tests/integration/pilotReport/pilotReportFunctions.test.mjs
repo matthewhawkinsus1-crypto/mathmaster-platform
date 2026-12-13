@@ -228,3 +228,14 @@ test('an administrator\'s claims on a token that is not the root administrator\'
     }
   });
 });
+
+test('a district named in the request is ignored: the district is the token\'s (audit G9)', async () => {
+  await withPilot(async () => {
+    const other = { pilotId: `${PILOT}-other`, district: 'district-other', districtId: 'district-other' };
+    await assert.rejects(call('getPilotReport', ROOT, other), refusedWith('not-found'));
+    await assert.rejects(call('storePilotWeeks', ROOT, other), refusedWith('not-found'));
+    const created = await call('createPilot', ROOT, { pilotId: `${PILOT}-two`, record: RECORD, district: 'district-other', districtId: 'district-other' });
+    assert.equal(created.path, `districts/${DISTRICT}/pilots/${PILOT}-two`);
+    assert.equal((await db.doc(`districts/district-other/pilots/${PILOT}-two`).get()).exists, false);
+  }, { store: false });
+});
