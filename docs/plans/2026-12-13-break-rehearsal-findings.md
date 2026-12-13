@@ -5,7 +5,7 @@
 - **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.
 
 **The suite** is `tests/integration/breakRehearsal/breakRehearsal.test.mjs` (`npm run test:break-rehearsal:emulator`).
-- It prints these findings, as **KG1 to KG20**, at the end of every run, from what it measured.
+- It prints these findings, as **KG1 to KG21**, at the end of every run, from what it measured.
 - Each gap is pinned as measured, with its number in the assertion's message, so the suite goes red when a gap is closed and the pin must be turned.
 - It was mutation-checked, and each mutation turned it red:
   - the purge ignoring its kept-records option;
@@ -21,7 +21,9 @@
   - the resume tolerating a planned student gone (KG18 closed);
   - the readiness report leaving out the probe (KG20 closed);
   - the kill never firing;
-  - the receipt adding up across a resume (KG5 closed).
+  - the receipt adding up across a resume (KG5 closed; since turned, see below).
+
+  With KG1 and KG5 closed on the spine, their pins were turned and checked again the other way: the refusal and the tool's advice in their old words, the receipt counting the last run only, and `asPlanned` short of a student each turned the suite red. KG21 was found turning KG5.
 
 **Step D, twice.** First as the batch case (the purge's library with the rule's batch, one student failing, then `--resume`). Then, on the fall seeded again with the roster's connection probe (`grades/test_connection`, which the app reads past by its id), through the plan's own tool, `scripts/purge-students.mjs`, in its own process:
 - its plan;
@@ -158,11 +160,11 @@ That covers the two documents only the server writes. The seven settings teacher
 
 | | Step | Measured | Who it affects | Fix and cost |
 |---|---|---|---|---|
-| KG1 | D 14 | "Run it again" is refused while the journal is there; the same command with `--resume` sends only the unfinished students (`scripts/lib/studentPurge.mjs:223`). | The operator, once | Wording: "with --resume" |
-| KG2 | D 15 | The purge deletes its journal when done; the receipt file holds counts. One audit entry per student (`student_permanently_deleted`). | The operator | Wording: check the audit log |
-| KG3 | C 10 / D 15 | Nothing names a student afterwards, except the outside-ids lookup, which the rule does not delete yet (no writer in production). Seen once: the scrub of `districts/{id}/status/*` lists only districts that have a record document (`functions/lib/studentSharedRecordScrub.js:288`). | Nobody in this order | Watch: if the outside-ids writer ships first, the purge must learn it. A collection-group read would close the status case. |
+| KG1 | D 14 | "Run it again" is refused while the journal is there; the same command with `--resume` sends only the unfinished students (`scripts/lib/studentPurge.mjs:223`). | The operator, once | Wording: "with --resume". **Closed** (connectors lane, `19fc092cb`): the refusal and runbook step 4b say it. Through the tool after a kill (KG18) its count of students "not finished" includes the one the rule finished, and `--resume` is then refused. |
+| KG2 | D 15 | The purge deletes its journal when done; the receipt file holds counts. One audit entry per student (`student_permanently_deleted`). | The operator | Wording: check the audit log. **Closed** (connectors lane, `19fc092cb`): the tool says so when done, and so does runbook step 4b. |
+| KG3 | C 10 / D 15 | Nothing names a student afterwards, except the outside-ids lookup, which the rule does not delete yet (no writer in production). Seen once: the scrub of `districts/{id}/status/*` lists only districts that have a record document (`functions/lib/studentSharedRecordScrub.js:288`). | Nobody in this order | Watch: if the outside-ids writer ships first, the purge must learn it. The status case is **closed** (connectors lane: a collection-group read in `studentSharedRecordScrub.js`, for the audit lane's review). |
 | KG4 | C 10 / D 15 | "Teacher content unchanged" is not literal: an assignment's per-student entries and a teacher's discipline reports lose the student's entry. | The operator's check | Wording |
-| KG5 | C 10 | After a resume, the receipt counts the resumed run only (1 of 7 here). It has no rewrite counts, and its names differ from the dry run's. | The operator's check | The tool adds up across a resume (small). Until then, check "finished equals planned". |
+| KG5 | C 10 | After a resume, the receipt counts the resumed run only (1 of 7 here). It has no rewrite counts, and its names differ from the dry run's. | The operator's check | **Closed** (connectors lane, `db7ad96a9`), per plan: the receipt adds up every run of its plan, and its `asPlanned` equals the dry run's totals literally (the batch case, and through the tool for a plan stopped and resumed). Through the tool the district's purge took five plans (KG17 to KG19), so the check is made plan by plan; the plan cut by a kill (KG18) keeps a "pending" receipt. |
 | KG6 | D 15 | The readiness report has no "student records" line. Use `backfill-district.mjs --count-all`: 45 student collections, all 0. | The operator's check | Wording, or a readiness line (small) |
 | KG7 | F 22 | The four triggers act only with "one district per request" on (`functions/lib/creationStamp.js:79`), so from G 26. | Nobody: no students between F and G | Wording |
 | KG8 | F 23/24 | teacherPreferences cannot be stamped and kept (above). | Teachers with a saved style; the second district | (b) |
@@ -178,6 +180,7 @@ That covers the two documents only the server writes. The seven settings teacher
 | KG18 | D 14 | Killed after the rule finished a student (roster row last) and before the journal recorded it, `--resume` is refused: "The roster is not the plan now (0 student(s) not in the plan, 1 planned student(s) no longer on it)". The roster-equals-plan check in `runStudentPurge`. That student is finished. | The operator, after a dropped Cloud Shell or a closed laptop | The resume takes a planned student gone from the roster, with their audit entry, as finished (connectors lane). Until then: a new plan for the rest, in a new `--out`. |
 | KG19 | D 14 | A plan by list (`--students-file`, the only whole-district plan KG17 leaves) cannot be run again once any student is finished: with or without `--resume`, "N student id(s) of the list are not on this district's roster" (`studentsInScope`, checked before the journal is read). The tool's own advice leads there. | The operator | The list is checked against the journal's finished students too (small). Until then: plan by class. |
 | KG20 | D 15, F 24, G 28 | The connection probe is a roster row to the readiness report and the backfill. Before F, line 3 "backfill grades" is NOT READY for it; it is stamped, but in no class, so line 12 is NOTED, then NOT READY from step 26 on (`scripts/lib/districtReadiness.mjs:159`). The completeness count shows `grades` at 1. | The operator's checks at 15, 24 and 29 | Each tool leaves the probe out by its id (small), or the probe is deleted as a step (the owner's call). |
+| KG21 | C 10 | With KG5 closed, the runbook's check (`asPlanned` equals the dry run's totals) always holds once every student is finished: `asPlanned` is the dry run's own counts for the students finished, not a count of what was deleted. The rule's `totals` can fall short: a plan of 2, one made to fail at its identity records and resumed, counted 1 student alias deleted of 2 planned. The first run deleted the failed student's alias but counts finished students only; the resume found it gone. Nothing is left behind (C 10). | The operator's check | The tool counts what a failed student's run deleted (connectors lane), or the runbook says `totals` may fall short after a failure and the check is `asPlanned` plus the C 10 search. |
 
 **KG15, the second district, in the order met:**
 1. Its record is refused while any record lacks a district: a saved preference (KG8), and three records made during G 30's way back with the switches off.

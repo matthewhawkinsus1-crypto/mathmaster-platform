@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
+import { buildStudentPathOptions, resolvePacingProvider } from '../../src/platform/path/studentPathOptions.js';
+import { DISTRICT_CALENDAR_COURSES } from '../../src/platform/path/districtUnits.js';
 import { curateStudentPanel } from '../../src/platform/path/studentPanel.js';
-import { teksCodeFromSkillId, teksSkillId } from '../../src/platform/path/skillGraph.js';
+import { getSkillGraph, teksCodeFromSkillId, teksSkillId } from '../../src/platform/path/skillGraph.js';
 import { recordQuestionAttempt } from '../../src/attemptPolicy.js';
 
 const PACING = { currentWindow: 3, windowCount: 8, accelerationRadius: 1 };
@@ -85,15 +86,26 @@ test('teacher overrides reach the shared assembly', () => {
   // NOT lift a pacing lock — only 'open' and 'recommend' do. Both behaviours
   // are worth pinning.
   const late = teksSkillId('A.9D');
+  // Algebra I paces by its real calendar, read at the run's instant, so the
+  // instant is passed in: the calendar's own first day, when a late-course
+  // skill is future by construction. (Read from the clock, A.9D turned
+  // "upcoming" on 2026-12-14 and priority rightly promoted it.)
+  const nowValue = Date.parse(DISTRICT_CALENDAR_COURSES.algebra1.calendar.firstInstructionalDay);
+  assert.equal(
+    resolvePacingProvider({ courseId: 'algebra1', skills: getSkillGraph('algebra1'), pacing: PACING, nowValue })
+      .getSkillWindow(late)?.calendarTiming,
+    'future',
+    'the premise: on the calendar\'s first day A.9D is future',
+  );
   const prioritised = buildStudentPathOptions({
-    student, assignments, pacing: PACING,
+    student, assignments, pacing: PACING, nowValue,
     teacherOverrides: [{ skillId: late, action: 'priority' }],
   });
   assert.notEqual(curateStudentPanel(prioritised).best?.skillId, late,
     'priority alone must not drag future content into the top slot');
 
   const recommended = buildStudentPathOptions({
-    student, assignments, pacing: PACING,
+    student, assignments, pacing: PACING, nowValue,
     teacherOverrides: [{ skillId: late, action: 'recommend' }],
   });
   assert.equal(curateStudentPanel(recommended).best?.skillId, late,

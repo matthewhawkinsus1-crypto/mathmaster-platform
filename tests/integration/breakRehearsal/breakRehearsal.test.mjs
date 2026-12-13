@@ -290,7 +290,8 @@ test('D, the batch case, D 14: kept records too, with the typed confirmation; st
   assert.deepEqual(Object.keys(journal.finished).sort(), ALL_STUDENTS.filter((student) => student !== failing).map((student) => student.id).sort());
 
   // The plan's step 14: "run it again". As written, the same command is refused: it needs --resume.
-  await assert.rejects(purge(executeArgs), /did not finish\. Run the same command with --resume/, 'KNOWN GAP KG1: the plan says "run it again"; the same command is refused without --resume');
+  // KG1, CLOSED (connectors lane, 19fc092cb): the refusal says what the runbook says, again WITH --resume, and how many.
+  await assert.rejects(purge(executeArgs), /did not finish\. Run the same command again WITH --resume: it sends only the students not finished \(1 of 7\), never a finished one\. Nothing was deleted\./, 'KG1 (closed): the refusal names --resume and the students left');
   const second = await purge({ ...executeArgs, resume: true });
   assert.equal(second.outcome, 'done');
   assert.deepEqual(sentToTheRule.map((call) => call.studentIds), [ALL_STUDENTS.map((student) => student.id).sort(), [failing.id]], 'the second run sent only the student the first did not finish');
@@ -394,12 +395,12 @@ test('D 14 through the tool: a plan by list cannot be run again; a plan by class
   const partly = purgeTool([...listScope, '--out', listOut, ...toolExecute(listSha, listed.length)], { preload: FAIL_ONE_STUDENT, env: { STUDENT_PURGE_FAIL_DIRECTORY: failingOnList.email } });
   assert.equal(partly.status, 1, partly.stdout + partly.stderr);
   assert.match(partly.stdout, new RegExp(`NOT COMPLETE: ${listed.length - 1} of ${listed.length} student\\(s\\) finished; 1 failed\\.`));
-  assert.match(partly.stderr, /Run the same command again with --resume to finish it\./, 'the tool says to resume');
+  assert.match(partly.stderr, /Run the same command again WITH --resume to finish it: it sends only the students not finished\./, 'the tool says to resume (KG1\'s words, connectors lane)');
   const listResumed = purgeTool([...listScope, '--out', listOut, '--resume', ...toolExecute(listSha, listed.length)]);
   assert.equal(listResumed.status, 1, 'KNOWN GAP KG19: a plan by list is refused at --resume once any of its students is finished');
   assert.match(listResumed.stderr, /\d+ student id\(s\) of the list are not on this district's roster\. Nothing was planned or deleted\./, 'KNOWN GAP KG19');
   finding('KG19', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    `Not for a plan made with --students-file (the only whole-district plan KG17 leaves): the list is checked against the roster before the journal is read, so once a student is finished the same command, with or without --resume, is refused: "${listed.length - 1} student id(s) of the list are not on this district's roster" (scripts/lib/studentPurge.mjs, studentsInScope). The tool's own advice ("Run the same command again with --resume") leads there. The way on: a new plan (here by class) for the students left. A plan by class (--class) resumes.`);
+    `Not for a plan made with --students-file (the only whole-district plan KG17 leaves): the list is checked against the roster before the journal is read, so once a student is finished the same command, with or without --resume, is refused: "${listed.length - 1} student id(s) of the list are not on this district's roster" (scripts/lib/studentPurge.mjs, studentsInScope). The tool's own advice ("Run the same command again WITH --resume to finish it") leads there. The way on: a new plan (here by class) for the students left. A plan by class (--class) resumes.`);
   S.purgeOuts.push(listOut);
   const listRest = newOut('purge-list-rest');
   const listRestSha = toolPlan(['--class', firstClass], listRest);
@@ -422,9 +423,14 @@ test('D 14 through the tool: a plan by list cannot be run again; a plan by class
   // The plan's step 14: "run it again". The same command is refused: it needs --resume.
   const again = purgeTool([...classScope, '--out', classOut, ...toolExecute(classSha, classIds.length)]);
   assert.equal(again.status, 1);
-  assert.match(again.stderr, /did not finish\. Run the same command with --resume to finish it\./, 'KNOWN GAP KG1: the plan says "run it again"; the same command is refused without --resume');
+  // KG1, CLOSED (connectors lane, 19fc092cb): the refusal names --resume and how many are left. After this kill the
+  // journal knows of no finished student, so "not finished" counts the one the rule finished (and KG18 follows).
+  const kg1 = again.stderr.match(/did not finish\. Run the same command again WITH --resume: it sends only the students not finished \((\d+) of (\d+)\), never a finished one\. Nothing was deleted\./);
+  assert.ok(kg1, `KG1 (closed): the refusal names --resume and the students left\n${again.stderr}`);
+  S.kg1Unfinished = `${kg1[1]} of ${kg1[2]}`;
+  assert.equal(S.kg1Unfinished, `${classIds.length} of ${classIds.length}`, 'KNOWN GAP KG18: the count includes the student the kill left unrecorded');
   finding('KG1', 'D 14', '"If it stops part-way, run it again: it finishes the rest and repeats nobody."',
-    'The same command is refused while a journal is there ("Run the same command with --resume to finish it."): it is run again WITH --resume. The step should say "with --resume". (KG18 and KG19: when --resume cannot finish it either.)');
+    `CLOSED (connectors lane, 19fc092cb), as words. The same command is refused while a journal is there, and the refusal now says it as the runbook does: "Run the same command again WITH --resume: it sends only the students not finished (k of n), never a finished one." The runbook draft's step 4b says the same. Measured through the tool after a kill (KG18): it says ${S.kg1Unfinished} not finished, counting the student the rule had finished, and --resume is then refused.`);
   // With --resume: a dead end. The killed student is off the roster but not in the journal, so the roster is "not the plan".
   const resumed = purgeTool([...classScope, '--out', classOut, '--resume', ...toolExecute(classSha, classIds.length)]);
   assert.equal(resumed.status, 1, 'KNOWN GAP KG18: --resume after a kill between the roster delete and the journal write is refused');
@@ -482,13 +488,13 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
   assert.equal(deletions.length, ALL_STUDENTS.length, 'one audit entry per student');
   assert.equal(new Set(deletions.map((record) => record.target)).size, ALL_STUDENTS.length, 'each with its own receipt');
   finding('KG2', 'D 15', '"one receipt per student in the journal"',
-    `The purge removes its journal when it is done; its receipt file holds counts only. The one-per-student record is the audit log: ${deletions.length} entries "student_permanently_deleted", target "deleted-student:<receipt>". The check should name the audit log.`);
+    `CLOSED (connectors lane, 19fc092cb). The purge removes its journal when it is done; done, scripts/purge-students.mjs now says so and where each student's record is: the audit log, ${deletions.length} entries "student_permanently_deleted", target "deleted-student:<receipt>". The runbook draft's step 4b says the same.`);
 
   // What is left naming a student: only the outside-ids lookup, which the deletion rule learns with the change that
   // first writes it (tests/integration/studentDeletion: LEFTOVERS); nothing in production writes it yet.
   assert.deepEqual(left.map((entry) => entry.docPath), ['outsideIds/o1-h0030bdc5aece10b313ec'], 'KNOWN GAP KG3: only the outside-ids lookup is left naming a student');
   finding('KG3', 'C 10 / D 15', '"no student record is left"',
-    'True of everything production holds today. Two conditions: (1) the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) Seen in a first run of this rehearsal: the scrub of a district\'s status copies (districts/{id}/status/*, testDistrictIds) lists only districts that HAVE a record document; a status copy under a district with no record document is missed. In the plan\'s order there is none yet (the record is step F, the settings copy is never run), so it does not bite this break; it would if the order changed.');
+    'True of everything production holds today. Two conditions: (1) OPEN: the outside-ids lookup (outsideIds/) is not deleted by the rule yet; if its writer reaches production before the purge, the purge leaves those entries. (2) CLOSED (connectors lane, the commit after 19fc092cb): the scrub of a district\'s status copies now reads every status/ copy as one collection group, so a status copy under a district with no record document is scrubbed too (tests/integration/studentPurge, case 3).');
 
   // Teacher content "unchanged": the two records that held a student's entry lose that entry, and nothing else.
   assert.deepEqual(S.teacherContentChanges, { added: [], removed: [], changed: ['assignments/zzp-assign-1', 'disciplineSettings/zzp.teacher@district.example.test'] });
@@ -496,14 +502,29 @@ test('C 10 / D 15: the checks after the purge: no student record left; teacher c
   finding('KG4', 'C 10 / D 15', '"classes, assignments, answer keys, question banks and settings are unchanged" / "teacher content unchanged"',
     'Not literally: a teacher record that holds a student\'s entry is rewritten without it (here an assignment\'s per-student entries and a teacher\'s discipline settings, its principal reports). Classes, answer keys, the question bank and settings are unchanged. The check should read "unchanged, except each student\'s own entry taken out", or be made by comparing with the dry run\'s list of rewrites.');
 
-  // The receipt matches the dry run: the receipt's totals are the LAST run's only.
+  // The receipt matches the dry run.
   S.receiptTotals = S.purgeReceipt.totals;
-  assert.equal(S.receiptTotals.deleted.gradesWithSubcollections, 1, 'KNOWN GAP KG5: after a resume, the receipt counts the students of the resumed run only');
-  assert.equal(S.dryRunTotals.wouldDelete.grades, ALL_STUDENTS.length);
-  assert.equal('grades' in S.receiptTotals.deleted, false, 'KNOWN GAP KG5: the receipt names the roster rows "gradesWithSubcollections"; the dry run, "grades"');
-  assert.equal('wouldRewrite' in S.dryRunTotals && !('rewritten' in S.receiptTotals) && !('wouldRewrite' in S.receiptTotals), true, 'the receipt has no rewrite counts');
+  // KG5, CLOSED (connectors lane, db7ad96a9): a receipt adds up every run of its plan, and gives the dry run's counts in
+  // the dry run's names. The batch case: one plan of the district, stopped and resumed.
+  const batchDryRun = S.batchPlan.dryRun;
+  assert.equal(S.batchReceipt.totals.deleted.studentAliases, ALL_STUDENTS.length, 'KG5 (closed): the receipt adds up the stopped run and its --resume');
+  assert.equal(batchDryRun.wouldDelete.studentAliases, ALL_STUDENTS.length);
+  assert.equal(S.batchReceipt.runs, 2, 'two runs, both counted');
+  assert.deepEqual(S.batchReceipt.asPlanned, batchDryRun, 'KG5 (closed): the receipt equals the dry run, literally, rewrite counts and names included');
+  // Through the tool: the same, per plan. The class plan that failed one student and was resumed:
+  const restDryRun = JSON.parse(fs.readFileSync(path.join(S.purgeOuts[3], STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals;
+  assert.equal(S.purgeReceipt.runs, 2, 'through the tool: both runs of the plan counted');
+  assert.deepEqual(S.purgeReceipt.asPlanned, restDryRun, 'KG5 (closed) through the tool: the plan\'s receipt equals its dry run');
+  // What the rule counted is short: the student who failed at their identity records had their alias deleted in the
+  // first run (not counted: only finished students are), and the --resume found it gone (counted 0).
+  S.kg21 = { finished: S.purgeReceipt.finishedStudents, aliasesCounted: S.receiptTotals.deleted.studentAliases, aliasesPlanned: restDryRun.wouldDelete.studentAliases };
+  assert.deepEqual(S.kg21, { finished: 2, aliasesCounted: 1, aliasesPlanned: 2 }, 'KNOWN GAP KG21: the receipt\'s totals miss what a failed student\'s run deleted before it failed');
+  finding('KG21', 'C 10', '"the tool\'s receipt matches the dry run"',
+    `Checked as the runbook now says (asPlanned equals the dry run's totals), it always matches once every student is finished: asPlanned is the dry run's own counts for the students finished, not a count of what was deleted. What the rule counted (totals) can fall short of it: here a plan of ${S.kg21.finished} students, one made to fail at its identity records and then resumed, counted ${S.kg21.aliasesCounted} student alias deleted of the ${S.kg21.aliasesPlanned} planned. The alias of the student who failed was deleted in the first run, which counts only finished students, and the --resume found it gone. Nothing is left behind (C 10 finds no record naming a student); the receipt understates. The tool should count what a failed student's run deleted, or the runbook should say totals may fall short after a failure and the check is asPlanned and the C 10 search, not totals. In the batch case the failure is at the sign-in account and its totals come out whole (${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}), so it does not show there.`);
+  // But the district's purge took S.purgeOuts.length plans (KG17 to KG19), and the plan killed (KG18) keeps a pending receipt.
+  assert.equal(receiptIn(S.purgeOuts[2]).status, 'pending', 'KNOWN GAP KG18: the killed plan\'s receipt stays pending');
   finding('KG5', 'C 10', '"the tool\'s receipt matches the dry run"',
-    `Cannot be checked as written. (1) After a stop and --resume the receipt's totals are the resumed run's alone (here ${S.receiptTotals.deleted.gradesWithSubcollections} roster row of the ${ALL_STUDENTS.length} the dry run counted): the first run's counts are lost with its receipt, and through the tool the district's purge took ${S.purgeOuts.length} plans and receipts (KG17 to KG19). (2) The receipt has no rewrite or anonymise counts; the dry run does. (3) The names differ: the dry run's "grades" and "grades/<sub>" are the receipt's "gradesWithSubcollections"; its "parentContactLogs" the receipt's "kept.parentContactLogs". The tool should add up across a resume and use the dry run's names; until then the check is "finishedStudents equals the planned count".`);
+    `CLOSED (connectors lane, db7ad96a9), per plan. The receipt's totals add up every run of its plan (the batch case: ${S.batchReceipt.totals.deleted.studentAliases} of ${ALL_STUDENTS.length}, over ${S.batchReceipt.runs} runs), in the rule's own labels; and its asPlanned is the dry run's counts, in the dry run's names (rewrites included), for the students finished: equal to the dry run's totals, literally, in the batch case and through the tool for a plan stopped and resumed. The runbook's check: asPlanned equals the dry run's totals, and finishedStudents the planned count. Through the tool today the district's purge took ${S.purgeOuts.length} plans (KG17 to KG19), so the check is made plan by plan, and the plan cut by a kill (KG18) keeps a "pending" receipt that never matches.`);
   saw('D checks', {
     recordsNamingAStudent: left.map((entry) => entry.docPath), teacherContent: { added: S.teacherContentChanges.added.length, removed: S.teacherContentChanges.removed.length, changed: S.teacherContentChanges.changed },
     auditEntries: deletions.length, dryRunTotals: S.dryRunTotals, receiptTotals: S.receiptTotals,
