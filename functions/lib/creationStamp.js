@@ -27,9 +27,9 @@
  *   no anchor (no roster row, no class, no district)   nothing written, logged
  *
  * Only with requestDistrictFromAccount and stampNewWrites on; off, it reads
- * and writes nothing. Called by nothing deployed yet: the four
- * onDocumentCreated triggers that would call it await the owner's yes (the
- * list is in the lane's status file).
+ * and writes nothing. Called by the four onDocumentCreated triggers in
+ * functions/platformFunctions.js (stampCreated*; the owner's yes of
+ * 2026-12-12), one per collection.
  */
 
 const logger = require("firebase-functions/logger");

@@ -1,0 +1,39 @@
+caught      (test fails)   M1 every share from UNROUNDED counts  -- not ok 5 - a joiner counts from the week their account was made; an account made before the pilot counts from week 1; leavers are in no week
+    - const below = roundToFive(denominator);
+  return below > 0 ? Math.round((100 * roundToFive(numerator)) / below) : HIDDEN_SHARE;
+    + const below = denominator;
+  return below > 0 ? Math.round((100 * numerator) / below) : HIDDEN_SHARE;
+caught      (test fails)   M2 small classes NOT left out of the pilot  -- not ok 10 - a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2)
+    - const included = classes.filter((entry) => membersOf.get(text(entry.classId)).size >= SMALL_GROUP);
+    + const included = classes;
+caught      (test fails)   M3 completionShare prints for any group (a class of 1 included)  -- not ok 10 - a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2)
+    - completionShare: pairs.length ? printShare(completeCount, pairs.length, withWork) : null,
+    + completionShare: pairs.length ? printShare(completeCount, pairs.length, 99) : null,
+caught      (test fails)   M4 completionMedianByAssignment prints for any group  -- not ok 10 - a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2)
+    - const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, entry.total));
+    + const assignmentShares = [...byAssignment.values()].map((entry) => printShare(entry.complete, entry.total, 99));
+caught      (test fails)   M5 weekly figures judged by today's roster, not the week's enrolled set (a week of 1-9 prints)  -- not ok 11 - in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded
+    - const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], enrolledByWeek[index]));
+    + const shares = weeks.map((_, index) => printShare(activeByWeek[index], enrolledByWeek[index], roster));
+NOT NOTICED (test passes)  M6 a STORED week prints its enrolled count exactly
+    - const enrolledPrinted = enrolledByWeek.map((count) => printCount(count, count));
+    + const enrolledPrinted = enrolledByWeek.map((count, index) => (snapshotOf(weeks[index]) ? count : printCount(count, count)));
+caught      (test fails)   M7 weeksAtOrAboveTarget counts the hidden weeks too  -- not ok 10 - a class of 4 shows no student number at all, and is left out of the pilot's figures (decision D2)
+    - weeksAtOrAboveTarget: weeks.filter((_, index) => typeof shares[index] === 'number' && activeByWeek[index] / enrolledByWeek[index] >= target).length,
+    + weeksAtOrAboveTarget: weeks.filter((_, index) => activeByWeek[index] / enrolledByWeek[index] >= target).length,
+NOT NOTICED (test passes)  M8 grading counts judged by everyone ever on the roster (leavers counted as "behind": the old R4)
+    - printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),
+    + printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), Math.max(roster, ever.size)),
+caught      (test fails)   M9 control: grading counts not rounded  -- not ok 11 - in a class of 10 or more, a week with fewer than 10 enrolled prints nothing; the other figures print rounded
+    - printCount(studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0), roster),
+    + (roster < SMALL_GROUP ? HIDDEN_COUNT : studentIds.reduce((sum, id) => sum + (Number(students[id]?.grading?.[field]) || 0), 0)),
+caught      (test fails)   M10 control: the small-group threshold 10 -> 5  -- not ok 24 - a forgotten student leaves a week's lists but not its counts: the printed figures are as they were (decision D4)
+    - export const SMALL_GROUP = 10;
+    + export const SMALL_GROUP = 5;
+caught      (test fails)   M11 the small-group threshold 10 -> 9 (a group of exactly 9 prints)  -- not ok 42 - every printed count is rounded to 5, every share a whole percent, and nothing about 1 to 9 students prints: 200 worlds, two exports each
+    - export const SMALL_GROUP = 10;
+    + export const SMALL_GROUP = 9;
+caught      (test fails)   M12 the forgotten students' stored counts ignored (stored weeks only)  -- not ok 24 - a forgotten student leaves a week's lists but not its counts: the printed figures are as they were (decision D4)
+    - const count = (stored, list) => (Number.isInteger(stored) ? Math.max(0, stored - (list || []).length) : 0);
+    + const count = () => 0;
+restored: true

@@ -21,6 +21,10 @@ const studentOwnWorkErasure = () => require("./lib/studentOwnWorkErasure");
 const studentKeptRecords = () => require("./lib/studentKeptRecords");
 // The class's shared records the student is taken out of (group 2).
 const studentSharedRecordScrub = () => require("./lib/studentSharedRecordScrub");
+// The stages of a permanent deletion, for a run that stops part-way (and its tests).
+const studentDeletionStages = () => require("./lib/studentDeletionStages");
+// A dry run of the deletion: every finder, not one write.
+const dryRunWrites = () => require("./lib/dryRunWrites");
 const adminPolicy = require("./lib/admin");
 const { deployProvenance } = require("./lib/deployProvenance");
 const { firestoreDocumentBytes } = require("./lib/firestoreDocumentSize");
@@ -2564,6 +2568,8 @@ async function deleteStudentClassPointsFootprint(db, studentId, deleted) {
 // to scrub. So the deletion writes these on the roster row first, which stays
 // until the scrub is done, and a second run reads them back.
 const LIVE_CHALLENGE_SCRUB_TARGETS = "permanentDeletionLiveChallengeTargets";
+// The deletion's receipt, kept on the roster row until the row itself goes (last).
+const PERMANENT_DELETION_RECEIPT = "permanentDeletionReceipt";
 async function liveChallengeScrubTargetsOf(db, studentId) {
   const roomIds = new Set();
   const playerKeys = new Set();
@@ -2708,63 +2714,45 @@ async function deleteStudentLiveChallengeFootprint(db, studentId, deleted) {
   return { roomIds: [...roomIds], playerKeys: [...playerKeys] };
 }
 
-/**
- * Root-admin-only permanent student erasure.
- *
- * This intentionally lives behind a callable instead of Firestore delete
- * rules. The browser never receives authority to recursively erase records;
- * the server resolves every MathMaster collection that can contain student
- * identity, assessment, practice, evidence, or Classroom-link data.
+/*
+ * A PERMANENT DELETION, FOR ONE STUDENT OR SEVERAL (permanentlyDeleteStudent below;
+ * the batch of functions/lib/studentDeletionBatch.js). In stage order
+ * (functions/lib/studentDeletionStages.js): each student's own steps up to their
+ * assignments; the class's shared records, whose collections can only be read whole,
+ * ONCE for every student; then each student's own records, kept records, audit entry
+ * and identity records. One student passes through every stage once, in order.
  */
-exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
-  const actor = await requireRootAdmin(request);
-  const db = getFirestore();
 
-  let studentId;
-  let studentKey;
-  try {
-    studentId = authLib.normalizeStudentId(request.data?.studentId);
-    studentKey = authLib.studentIdKey(studentId);
-  } catch (error) {
-    throw translateAuthError(error);
-  }
-  if (studentId === "test_connection") {
-    throw new HttpsError("failed-precondition", "The connection-test record is not a student account.");
-  }
-  if (!adminPolicy.isPermanentDeleteConfirmed(studentId, request.data?.confirmation)) {
-    throw new HttpsError(
-      "failed-precondition",
-      `Permanent deletion requires the exact confirmation ${adminPolicy.permanentDeleteConfirmation(studentId)}.`,
-    );
-  }
-  // Contact, message, conduct, merge and audit records are KEPT unless the district
-  // asks for them too (the owner's deletion rule, group 3): then with their own
-  // typed confirmation, checked before anything is written.
-  const deleteKept = request.data?.deleteKeptRecords === true;
-  if (deleteKept && String(request.data?.keptRecordsConfirmation || "").trim() !== studentKeptRecords().keptRecordsConfirmation(studentId)) {
-    throw new HttpsError(
-      "failed-precondition",
-      `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
-    );
-  }
-
+/** The student's roster row, directory entries and aliases: the gate's reads (nothing is written). */
+async function findStudentForDeletion(db, studentId) {
   const rosterRef = db.collection("grades").doc(studentId);
   const [rosterSnapshot, directorySnapshot, aliasSnapshot] = await Promise.all([
     rosterRef.get(),
     db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).get(),
     db.collection(authLib.ALIAS_COLLECTION).where("studentId", "==", studentId).get(),
   ]);
-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {
-    throw new HttpsError("not-found", "That student account is not present in MathMaster.");
-  }
+  return { rosterRef, rosterSnapshot, directorySnapshot, present: rosterSnapshot.exists || !directorySnapshot.empty || !aliasSnapshot.empty };
 
+}
+
+/** One student's steps before the shared records: everything they name, up to their assignments. */
+async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
+  const { rosterRef, rosterSnapshot, directorySnapshot } = found;
+  const stage = studentDeletionStages().deletionStage;
   // The FIRST write marks the roster row (SI07): a Live Challenge finishing
   // while this runs reads the row in each effect's transaction and pays,
   // credits and reports this student no more (studentDeletionMark.mjs). The
   // row, mark and all, is deleted below; a retry finds it marked and goes on.
+  // The receipt is made ONCE per deletion and kept on the roster row with the mark
+  // (the lead's decision of 2026-12-12): a second run after a stop reads it back, so
+  // the audit entry and every placeholder the deletion writes carry one receipt. It
+  // is random: nothing derived from the student's id is kept (a digest of the id
+  // could be recomputed by anyone holding it).
+  const receipt = String(rosterSnapshot.data()?.[PERMANENT_DELETION_RECEIPT] || "") || crypto.randomBytes(8).toString("hex");
+  stage("mark");
   if (rosterSnapshot.exists) {
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
-    await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp() });
+    await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
   }
 
   // Class Points must be erased while the student's ordinary identity records
@@ -2774,7 +2762,9 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   // continue without any Class Points data being stranded behind a now-missing
   // student identity.
   const deleted = {};
+  stage("classPoints");
   await deleteStudentClassPointsFootprint(db, studentId, deleted);
+  stage("liveChallengeAchievements");
   const challengeRewards = await liveChallengeClassPoints();
   const challengeCleanup = await challengeRewards.cleanupStudentLiveChallengeAchievements(db, studentId);
   if (Number(challengeCleanup?.jobsUpdated) > 0) {
@@ -2785,16 +2775,19 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
   }
   // What names their rooms is written down before it is deleted, and read back
   // on a second run (see liveChallengeScrubTargetsOf).
+  stage("liveChallengeTargets");
   const scrubTargets = mergedScrubTargets(
     rosterSnapshot.data()?.[LIVE_CHALLENGE_SCRUB_TARGETS],
     await liveChallengeScrubTargetsOf(db, studentId),
   );
   if (rosterSnapshot.exists) await rosterRef.update({ [LIVE_CHALLENGE_SCRUB_TARGETS]: scrubTargets });
+  stage("liveChallengeFootprint");
   const liveChallengeRooms = mergedScrubTargets(scrubTargets, await deleteStudentLiveChallengeFootprint(db, studentId, deleted));
 
   // Resolve every Firebase Auth identity attached to this MathMaster student.
   // A teacher/root identity is never deleted even if bad legacy data linked it
   // to a student record.
+  stage("signInAccounts");
   const authUids = new Set([`student:${studentKey}`]);
   const linkedEmails = new Set(
     [rosterSnapshot.data()?.linkedEmail, ...directorySnapshot.docs.map((entry) => entry.id)]
@@ -2819,7 +2812,7 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     }
     try {
       // eslint-disable-next-line no-await-in-loop
-      const authUser = await getAuth().getUserByEmail(email);
+      const authUser = await auth.getUserByEmail(email);
       authUids.add(authUser.uid);
     } catch (error) {
       if (error?.code !== "auth/user-not-found") throw error;
@@ -2832,54 +2825,81 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
       // Revoke before delete so a partially failed operation never leaves a
       // valid refresh token for an account that is being erased.
       // eslint-disable-next-line no-await-in-loop
-      await getAuth().revokeRefreshTokens(uid).catch(() => {});
-      // eslint-disable-next-line no-await-in-loop
-      await getAuth().deleteUser(uid);
+      if (dryRunWrites().isDryRun()) {
+        // eslint-disable-next-line no-await-in-loop
+        await auth.getUser(uid);
+      } else {
+        // eslint-disable-next-line no-await-in-loop
+        await auth.revokeRefreshTokens(uid).catch(() => {});
+        // eslint-disable-next-line no-await-in-loop
+        await auth.deleteUser(uid);
+      }
       deletedAuthUsers += 1;
     } catch (error) {
       if (error?.code !== "auth/user-not-found") throw error;
     }
   }
 
-  // Preserve accountability without retaining the deleted student's ID in the
-  // audit collection. The receipt is random, made once per deletion: nothing
-  // derived from the student's id is kept (a digest of the id could be
-  // recomputed by anyone holding it). It stands for the student in the audit
-  // entry and in the shared records the deletion rewrites below.
-  const receipt = crypto.randomBytes(8).toString("hex");
   // The student's entries on shared assignments go FIRST. The absorber trigger
   // copies whatever a shared assignment still names into private storage
   // (studentAssignmentOverrides.mjs); removing the entries before the private
   // records and the roster row means any absorber run either committed before
   // this (and what it wrote is deleted below) or no longer finds the student.
+  stage("assignments");
   await removeStudentFromAssignmentDocuments(db, studentId, receipt, deleted);
 
-  // Their own work and what it produced, inside records that are not theirs alone
-  // (the owner's deletion rule, group 1): read the district number from the roster
-  // row and the test records before either is deleted below.
-  await studentOwnWorkErasure().eraseStudentOwnWork({
-    db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", FieldPath, FieldValue, deleted,
-  });
 
-  // Out of the class's shared records (group 2): anonymised where a number a
-  // teacher saw counts them, removed elsewhere. Their names come from the roster
-  // row, read before it is deleted below.
-  await studentSharedRecordScrub().scrubStudentFromSharedRecords({
-    db, studentId, districtNumber: rosterSnapshot.data()?.sisStudentId || "", roster: rosterSnapshot.data() || {},
-    rooms: liveChallengeRooms, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
-    FieldPath, FieldValue, deleted,
-  });
+  return { studentId, studentKey, rosterRef, rosterSnapshot, receipt, deleted, liveChallengeRooms, deletedAuthUsers };
+}
 
-  // Parent deletion is recursive: scratchpads and immutable evidence events
-  // disappear with the grade/roster document.
-  await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");
+/** One student's steps after the shared records: their own records, kept records, audit entry, identity records. */
+async function finishPermanentDeletion({ db, actor, deleteKept, state }) {
+  const { studentId, studentKey, rosterRef, receipt, deleted, deletedAuthUsers } = state;
+  const stage = studentDeletionStages().deletionStage;
+  stage("perStudentDocuments");
+  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
+    // eslint-disable-next-line no-await-in-loop
+    await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
+  }
+  stage("perStudentQueries");
+  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {
+    // eslint-disable-next-line no-await-in-loop
+    await recursiveDeleteQuery(
+      db,
+      db.collection(collectionName).where("studentId", "==", studentId),
+      deleted,
+      collectionName,
+    );
+  }
 
+  // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
+  stage("keptRecords");
+  let keptRecords = {};
+  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
+  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
+
+  // One audit entry per deletion: a second run after the entry was written finds it by its receipt.
+  stage("audit");
+  const audited = await db.collection(authLib.ADMIN_AUDIT_COLLECTION)
+    .where("target", "==", `deleted-student:${receipt}`).where("action", "==", "student_permanently_deleted").limit(1).get();
+  if (audited.empty) {
+    await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
+      deletedAuthUsers,
+      deletedRecords: deleted,
+      keptRecords,
+    });
+  }
+
+  // THE IDENTITY RECORDS GO LAST, the roster row the very last (the lead's decision of
+  // 2026-12-12). Until then the gate at the top still finds the student, so a run that
+  // stops anywhere before this point is finished by running it again. Parent deletion
+  // is recursive: scratchpads and immutable evidence events disappear with the row.
+  stage("identityRecords");
   await Promise.all([
     recursiveDeleteDocument(db, db.collection(authLib.CREDENTIALS_COLLECTION).doc(studentKey), deleted, "studentCredentials"),
     recursiveDeleteDocument(db, db.collection(authLib.ALIAS_COLLECTION).doc(studentKey), deleted, "studentAliases"),
     recursiveDeleteDocument(db, db.collection(authLib.THROTTLE_COLLECTION).doc(`student_${studentKey}`), deleted, "authThrottle"),
   ]);
-
   await recursiveDeleteQuery(
     db,
     db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId),
@@ -2892,31 +2912,8 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     deleted,
     "studentAliases",
   );
-
-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {
-    // eslint-disable-next-line no-await-in-loop
-    await recursiveDeleteDocument(db, db.collection(collectionName).doc(studentId), deleted, collectionName);
-  }
-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {
-    // eslint-disable-next-line no-await-in-loop
-    await recursiveDeleteQuery(
-      db,
-      db.collection(collectionName).where("studentId", "==", studentId),
-      deleted,
-      collectionName,
-    );
-  }
-
-  // What is kept, and why, is said in the result and the audit entry, so the receipt never reads as "everything".
-  let keptRecords = {};
-  if (deleteKept) await studentKeptRecords().deleteKeptRecords({ db, studentId, receipt, deleted });
-  else keptRecords = await studentKeptRecords().countKeptRecords(db, studentId);
-
-  await writeAdminAudit(db, actor, "student_permanently_deleted", `deleted-student:${receipt}`, {
-    deletedAuthUsers,
-    deletedRecords: deleted,
-    keptRecords,
-  });
+  stage("rosterRow");
+  await recursiveDeleteDocument(db, rosterRef, deleted, "gradesWithSubcollections");
 
   return {
     success: true,
@@ -2926,7 +2923,150 @@ exports.permanentlyDeleteStudent = onCall(withCallerDistrict("permanentlyDeleteS
     keptRecords,
     receipt,
   };
-}));
+}
+
+/**
+ * Deletes every listed student (`students`: { studentId, studentKey }), with the
+ * Auth instance given (`auth`; the callable passes its own). Gives
+ * { results, notFound, failed }: a student whose roster row, directory entries and
+ * aliases are all gone is not touched and is listed in notFound. One student's failure
+ * does not stop the others: it is kept in `failed` ({ studentId, error }). A failure in
+ * the shared phase (the class's shared records, read once for all) stops the batch:
+ * every student not yet finished is failed with it. Every stage is safe to run again.
+ * `onStudentDone(studentId, { receipt, counts })` is called once a student is fully
+ * done (audit entry written, identity records deleted), never before.
+ */
+async function runPermanentDeletions({ db, auth = getAuth(), actor, students, deleteKept, onStudentDone = null }) {
+  const found = [];
+  const notFound = [];
+  const failed = [];
+  for (const student of students) {
+    // eslint-disable-next-line no-await-in-loop
+    const record = await findStudentForDeletion(db, student.studentId);
+    if (record.present) found.push({ ...student, found: record });
+    else notFound.push(student.studentId);
+  }
+  let states = [];
+  for (const student of found) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      states.push(await beginPermanentDeletion({ db, auth, ...student }));
+    } catch (error) {
+      failed.push({ studentId: student.studentId, error });
+    }
+  }
+  if (states.length) {
+    try {
+      const stage = studentDeletionStages().deletionStage;
+      // Their own work and what it produced, inside records that are not theirs alone
+      // (the owner's deletion rule, group 1): the district number from the roster row and
+      // the test records, read before either is deleted below.
+      stage("ownWork");
+      await studentOwnWorkErasure().eraseStudentsOwnWork({
+        db, FieldPath, FieldValue,
+        students: states.map((state) => ({ studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", deleted: state.deleted })),
+      });
+      // Out of the class's shared records (group 2): anonymised where a number a teacher
+      // saw counts them, removed elsewhere. Their names come from the roster row.
+      stage("sharedRecords");
+      await studentSharedRecordScrub().scrubStudentsFromSharedRecords({
+        db, FieldPath, FieldValue, projectionDigest: (await liveChallengeEngine()).standings.projectionDigest,
+        students: states.map((state) => ({
+          studentId: state.studentId, districtNumber: state.rosterSnapshot.data()?.sisStudentId || "", roster: state.rosterSnapshot.data() || {},
+          rooms: state.liveChallengeRooms, receipt: state.receipt, deleted: state.deleted,
+        })),
+      });
+    } catch (error) {
+      states.forEach((state) => failed.push({ studentId: state.studentId, error }));
+      states = [];
+    }
+  }
+  const results = [];
+  for (const state of states) {
+    let result;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      result = await finishPermanentDeletion({ db, actor, deleteKept, state });
+    } catch (error) {
+      failed.push({ studentId: state.studentId, error });
+      continue;
+    }
+    results.push(result);
+    if (onStudentDone) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await onStudentDone(result.studentId, { receipt: result.receipt, counts: result.deletedRecords });
+      } catch (error) {
+        result.onStudentDoneError = { message: String(error?.message || error) };
+      }
+    }
+  }
+  return { results, notFound, failed };
+}
+
+/**
+ * Root-admin-only permanent student erasure.
+ *
+ * This intentionally lives behind a callable instead of Firestore delete
+ * rules. The browser never receives authority to recursively erase records;
+ * the server resolves every MathMaster collection that can contain student
+ * identity, assessment, practice, evidence, or Classroom-link data.
+ */
+// The batch (functions/lib/studentDeletionBatch.js) runs this same deletion: it is
+// carried by the callable itself, under a shared symbol, so nothing new is loaded at
+// the top of this file (every function would otherwise be deployed with it).
+exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("permanentlyDeleteStudent", async (request) => {
+  const actor = await requireRootAdmin(request);
+  const db = getFirestore();
+
+  let studentId;
+  let studentKey;
+  try {
+    studentId = authLib.normalizeStudentId(request.data?.studentId);
+    studentKey = authLib.studentIdKey(studentId);
+  } catch (error) {
+    throw translateAuthError(error);
+  }
+  if (studentId === "test_connection") {
+    throw new HttpsError("failed-precondition", "The connection-test record is not a student account.");
+  }
+  // A dry run (dryRun: true) runs every finder and writes nothing: no confirmation is asked for.
+  const dryRun = request.data?.dryRun === true;
+  if (!dryRun && !adminPolicy.isPermanentDeleteConfirmed(studentId, request.data?.confirmation)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Permanent deletion requires the exact confirmation ${adminPolicy.permanentDeleteConfirmation(studentId)}.`,
+    );
+  }
+  // Contact, message, conduct, merge and audit records are KEPT unless the district
+  // asks for them too (the owner's deletion rule, group 3): then with their own
+  // typed confirmation, checked before anything is written.
+  const deleteKept = request.data?.deleteKeptRecords === true;
+  if (!dryRun && deleteKept && String(request.data?.keptRecordsConfirmation || "").trim() !== studentKeptRecords().keptRecordsConfirmation(studentId)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
+    );
+  }
+
+  const run = async () => {
+    const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
+    if (failed.length) throw failed[0].error;
+    if (notFound.length) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
+    return results[0];
+  };
+  if (!dryRun) return run();
+  const dry = dryRunWrites();
+  const { result, writes } = await dry.recordInsteadOfWriting(run);
+  return {
+    success: true,
+    dryRun: true,
+    studentId,
+    ...dry.countWrites(writes),
+    signInAccounts: result.deletedAuthUsers,
+    keptRecords: result.keptRecords,
+  };
+})), { [Symbol.for("mathmaster.permanentDeletions")]: runPermanentDeletions });
 
 /*
  * A STUDENT ADDED TO A CLASS WHILE ITS GAME IS ON.

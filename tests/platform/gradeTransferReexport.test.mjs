@@ -206,10 +206,10 @@ test('download again leaves out a student deleted since: their placeholder row k
   const monday = unitFor({ students: [student('1500123', 92), student('1500456', 80)] });
   const original = exportSnapshot(monday, MONDAY);
   // The deletion (functions/lib/studentSharedRecordScrub.js) leaves a placeholder in its place.
-  const scrubbed = { ...original, rows: original.rows.map((row, index) => (index === 1 ? { studentId: 'deleted-student-0123456789abcdef', deletedStudent: true } : row)) };
+  const scrubbed = { ...original, rows: original.rows.map((row, index) => (index === 1 ? { studentId: 'deleted-student:0123456789abcdef', deletedStudent: true } : row)) };
   const today = unitFor({ students: [student('1500123', 92)], snapshots: [scrubbed], now: TUESDAY });
   const [copy] = buildSnapshotDownloadUnits({ unit: today, snapshots: [scrubbed] });
   assert.equal(teamsCsv(copy.rows), teamsCsv(monday.rows.slice(0, 1)));
-  const allGone = { ...original, rows: original.rows.map(() => ({ studentId: 'deleted-student-0123456789abcdef', deletedStudent: true })) };
+  const allGone = { ...original, rows: original.rows.map(() => ({ studentId: 'deleted-student:0123456789abcdef', deletedStudent: true })) };
   assert.deepEqual(buildSnapshotDownloadUnits({ unit: today, snapshots: [allGone] }), [], 'nothing left to download');
 });

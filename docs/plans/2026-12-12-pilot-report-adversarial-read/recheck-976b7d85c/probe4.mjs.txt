@@ -1,0 +1,56 @@
+// Fourth pass probes against the real buildWeekSnapshots / buildPilotReport at 976b7d85c. Made-up data only.
+import path from 'node:path';
+const ROOT = process.argv[2];
+const R = await import(path.join(ROOT, 'functions/shared/pilotReport.mjs'));
+const weeks = ['2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
+const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${String(i).padStart(2, '0')}`);
+const run = (rosters, activeOf = () => true) => {
+  const all = [...new Set(Object.values(rosters).flatMap((byWeek) => Object.values(byWeek).flat()))];
+  const students = Object.fromEntries(all.map((id) => [id, { activeWeeks: weeks.filter((w) => activeOf(id, w)), grading: { answersRecorded: 10, gradesSentToGradebook: 1, gradesChangedByHand: 0 } }]));
+  const { snapshots } = R.buildWeekSnapshots(weeks, (week) => ({
+    classes: Object.keys(rosters).map((classId) => ({ classId })),
+    memberships: Object.entries(rosters).flatMap(([classId, byWeek]) => (byWeek[week] || []).map((studentId) => ({ studentId, classId }))),
+    students, assignments: [], completion: {},
+  }));
+  const report = R.buildPilotReport({ pilot: { weeks }, classes: Object.keys(rosters).map((classId) => ({ classId, course: 'Algebra 1', teachers: [`${classId}@t.example.test`] })), weekSnapshots: snapshots });
+  return { snapshots, report };
+};
+
+// P1. Nobody leaves anything; class c drops from 10 to 9 in week 3 (one student moves to class a). Pilot "left"?
+{
+  const A = ids('a', 20), C = ids('c', 10);
+  const rosters = {
+    a: { [weeks[0]]: A, [weeks[1]]: A, [weeks[2]]: [...A, C[9]], [weeks[3]]: [...A, C[9]] },
+    c: { [weeks[0]]: C, [weeks[1]]: C, [weeks[2]]: C.slice(0, 9), [weeks[3]]: C.slice(0, 9) },
+  };
+  const { snapshots, report } = run(rosters);
+  console.log('P1 one student moves from c (10) into a (20); nobody leaves any class roster of the pilot');
+  console.log('   stored pilot left by week:', weeks.map((w) => snapshots[w].pilot.left).join(', '), '| joined:', weeks.map((w) => snapshots[w].pilot.joined).join(', '));
+  console.log('   pilot leftDuringPilot printed:', JSON.stringify(report.pilot.leftDuringPilot), '| studentsInSmallClassesNotIncluded:', JSON.stringify(report.pilot.studentsInSmallClassesNotIncluded));
+  console.log('   class c enrolledByWeek:', JSON.stringify(report.class['class-2'].enrolledByWeek));
+}
+// P2. A class that stops, then grows back to 15: what its enrolled weeks say.
+{
+  const C = ids('c', 15);
+  const rosters = { c: { [weeks[0]]: C.slice(0, 10), [weeks[1]]: C.slice(0, 9), [weeks[2]]: C, [weeks[3]]: C } };
+  const { report } = run(rosters);
+  console.log('P2 class of 10, then 9, then 15, 15: enrolledByWeek', JSON.stringify(report.class['class-1'].enrolledByWeek), 'activeShareByWeek', JSON.stringify(report.class['class-1'].activeShareByWeek));
+}
+// P3. Two printing classes; a teacher of A knows A exactly and holds the class CSV (B's version) and the pilot version:
+// how often is B's weekly active count pinned exactly? B and A sizes 10..30, active any number.
+{
+  let worlds = 0, pinnedEnrolled = 0, pinnedActive = 0;
+  for (let nA = 10; nA <= 30; nA += 1) for (let nB = 10; nB <= 30; nB += 1) for (let aA = 0; aA <= nA; aA += 3) for (let aB = 0; aB <= nB; aB += 2) {
+    worlds += 1;
+    const enrolledB = R.roundToFive(nB), enrolledP = R.roundToFive(nA + nB);
+    const candEnrolled = [];
+    for (let b = 10; b <= 40; b += 1) if (R.roundToFive(b) === enrolledB && R.roundToFive(nA + b) === enrolledP) candEnrolled.push(b);
+    if (candEnrolled.length === 1) pinnedEnrolled += 1;
+    // Active: B's printed share and the pilot's printed share, with the printed (rounded) denominators.
+    const shareB = Math.round(100 * R.roundToFive(aB) / enrolledB), shareP = Math.round(100 * R.roundToFive(aA + aB) / enrolledP);
+    const cand = [];
+    for (let b = 0; b <= 40; b += 1) if (Math.round(100 * R.roundToFive(b) / enrolledB) === shareB && Math.round(100 * R.roundToFive(aA + b) / enrolledP) === shareP && candEnrolled.some((e) => b <= e)) cand.push(b);
+    if (cand.length === 1) pinnedActive += 1;
+  }
+  console.log(`P3 two printing classes, a teacher of A with B's class version and the pilot version: B's enrolled count pinned exactly in ${pinnedEnrolled}/${worlds} weeks (${(100 * pinnedEnrolled / worlds).toFixed(1)}%), B's active count in ${pinnedActive}/${worlds} (${(100 * pinnedActive / worlds).toFixed(1)}%)`);
+}

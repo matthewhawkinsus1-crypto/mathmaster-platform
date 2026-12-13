@@ -23,9 +23,10 @@
 // and writes only when the copy is out of date. A stamp costs that one read
 // and changes nothing.
 //
-// The two other triggers on district records cannot be woken by a backfill at
-// all: one runs when a document is created, one when it is deleted, and a
-// backfill only updates.
+// The other triggers on district records cannot be woken by a backfill at
+// all: the mastery trigger and the four creation stamps run when a document is
+// created, the presence archive when one is deleted, and a backfill only
+// updates.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -131,7 +132,8 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   // Every deployed function that is neither called nor scheduled is a document trigger.
   assert.deepEqual(firestoreTriggers, [
     'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
-    'recordWeeklyPathClassWeekGoals', 'shadowAssignmentKeys', 'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
+    'recordWeeklyPathClassWeekGoals', 'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion', 'stampCreatedPresence', 'stampCreatedResponseCheckpoint', 'stampCreatedSpotlightFrame',
+    'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
   // Seven run on any write (an update included). They are the six below and the answer-key shadow.
   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
@@ -142,6 +144,10 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   // The other two cannot be woken by an update: one is for a create, one for a delete.
   assert.match(source('mathPathFunctions.js'), /exports\.updateMyMathPathMasteryFromEvidence = onDocumentCreated\(/);
   assert.match(source('platformFunctions.js'), /exports\.archiveStudentPresenceSession = onDocumentDeleted\(/);
+  // Nor can the four creation stamps (the owner's yes of 2026-12-12): each is for a create.
+  for (const name of ['stampCreatedResponseCheckpoint', 'stampCreatedPresence', 'stampCreatedAskTeacherQuestion', 'stampCreatedSpotlightFrame']) {
+    assert.match(source('platformFunctions.js'), new RegExp(`exports\\.${name} = onDocumentCreated\\(`));
+  }
   TRIGGERS.forEach(({ name }) => assert.equal(typeof backend[name]?.run, 'function', `${name} is loaded`));
 });
 

@@ -5,7 +5,9 @@ import {
   ADMIN_ONLY_OPERATIONS, authorizeAdminOperation, authorizeRootAdmin, canReadStudent, isRootAdmin,
   isStudent, isTeacher, ownsStudentRecord,
 } from '../../functions/shared/rolePolicy.mjs';
-import { functionsBackendSource, functionsDeclaration, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+import { parseAst } from 'vite';
+import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+import { functionsDeclaration, functionsModuleDefining, topLevelDeclaration, withoutDistrictWiring } from './helpers/functionsBackendSource.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 // Security is tested negatively here. Proving the administrator can act is the
@@ -14,6 +16,31 @@ import { executableSource } from './helpers/sourceContract.mjs';
 
 const ROOT = 'matthew.hawkins@desotoisd.org';
 const options = { rootAdminEmail: ROOT };
+
+// The entry files that declare callables of their own, outside the backend
+// modules functionsDeclaration reads.
+const FUNCTIONS_ENTRY_FILES = ['functions/entry.js', 'functions/platformEntry.js', 'functions/classroomSectionEntry.js', 'functions/classroomSectionForceEntry.js'];
+
+// The names a CommonJS module exports as callables, read with the release
+// planner's parser: each top-level `exports.NAME = ...` whose value calls
+// onCall anywhere inside it that is not inside a function (so a wrapper or
+// Object.assign around onCall still counts, a helper returning onCall does not).
+const exportedCallables = (source) => {
+  const callsOnCall = (node) => {
+    if (!node || typeof node.type !== 'string') return false;
+    if (/Function/.test(node.type)) return false;
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'onCall') return true;
+    return Object.values(node).some((value) => (Array.isArray(value) ? value.some(callsOnCall) : value && typeof value === 'object' && callsOnCall(value)));
+  };
+  return parseAst(source).body.flatMap((statement) => {
+    const expression = statement.type === 'ExpressionStatement' ? statement.expression : null;
+    if (expression?.type !== 'AssignmentExpression' || expression.left.type !== 'MemberExpression') return [];
+    const { object, property, computed } = expression.left;
+    if (object.type !== 'Identifier' || object.name !== 'exports') return [];
+    const name = computed ? property.value : property.name;
+    return typeof name === 'string' && callsOnCall(expression.right) ? [name] : [];
+  });
+};
 
 const admin = { uid: 'u-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT } };
 const teacher = { uid: 'u-teacher', token: { role: 'teacher', email: 'smith@desotoisd.org' } };
@@ -143,39 +170,75 @@ test('the named-operation check and the plain guard agree', () => {
 
 test('every root-admin callable in the server is declared administrative', async () => {
   // A new privileged callable added without listing it here would be invisible
-  // to every negative test above, so the source is checked directly: every
-  // callable, read as its own declaration (functionsDeclaration, which ends
-  // where the statement ends), that calls requireRootAdmin anywhere, not only
-  // as its first statement (setFamilyMessagingMode and setTeamsNoticeSwitch
-  // check the teacher and the feature first, and a scan of the first
-  // statement never saw them).
-  const source = functionsBackendSource();
-  const callables = [...source.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
-  assert.ok(callables.length >= 200, `expected the server's callables to be found, saw ${callables.length}`);
-  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(functionsDeclaration(name))));
-
-  assert.ok(guarded.length >= 32, `expected the admin callables to be found, saw ${guarded.length}`);
+  // to every negative test above, so the code is checked directly. The
+  // callables are not found by matching text (a regex for "exports.X =
+  // onCall(" lost permanentlyDeleteStudent when it became Object.assign(onCall(
+  // ...), ...), and never saw the four callables declared in the entry files):
+  // functions/ is listed by the deploy inventory, which loads the codebase and
+  // keeps each export whose trigger is a callable, and functions-path-admin
+  // (whose dependencies the platform suite does not install) by the release
+  // planner's parser. Each callable is then read as its own declaration, comments
+  // stripped, and counts as guarded if it awaits requireRootAdmin anywhere, not
+  // only as its first statement (setFamilyMessagingMode and setTeamsNoticeSwitch
+  // check the teacher and the feature first).
+  const callables = listDeployableFunctions().functions.filter(({ trigger }) => trigger === 'callable').map(({ name }) => name);
+  assert.ok(callables.length >= 240, `expected the server's callables to be found, saw ${callables.length}`);
+  const entrySources = await Promise.all(FUNCTIONS_ENTRY_FILES.map(async (file) => withoutDistrictWiring(await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'))));
+  const declarationOf = (name) => {
+    const inBackend = (() => { try { return Boolean(functionsModuleDefining(name)); } catch { return false; } })();
+    if (inBackend) return functionsDeclaration(name);
+    // A bare name finds `exports.NAME = `, `const NAME` or `function NAME(`.
+    const found = entrySources.flatMap((source) => {
+      try { return [topLevelDeclaration(source, name)]; } catch { return []; }
+    });
+    assert.equal(found.length, 1, `${name} is a deployed callable whose declaration was not found once (in the backend modules or ${FUNCTIONS_ENTRY_FILES.join(', ')})`);
+    return found[0];
+  };
+  const guarded = callables.filter((name) => /\bawait requireRootAdmin\(request\)/.test(executableSource(declarationOf(name))));
   guarded.forEach((name) => {
     assert.ok(
       ADMIN_ONLY_OPERATIONS.includes(name),
-      `${name} is root-admin guarded in functions/index.js but missing from ADMIN_ONLY_OPERATIONS`,
+      `${name} is root-admin guarded in functions/ but missing from ADMIN_ONLY_OPERATIONS`,
     );
   });
 
   // The Path release control plane is a codebase of its own
-  // (functions-path-admin), read the same way: each callable as its own
-  // declaration, comments stripped, awaiting the administrator's gate
-  // (lib/authorization.js). Every one of its callables is administrative.
-  const pathAdmin = executableSource(await readFile(new URL('../../functions-path-admin/index.js', import.meta.url), 'utf8'));
-  const pathAdminCallables = [...pathAdmin.matchAll(/^exports\.(\w+) = onCall\(/gm)].map((match) => match[1]);
-  assert.ok(pathAdminCallables.length >= 4, `expected the path-admin callables to be found, saw ${pathAdminCallables.length}`);
+  // (functions-path-admin): every export whose value is, or wraps, an onCall
+  // call is one of its callables, and every one is administrative, awaiting the
+  // administrator's gate (lib/authorization.js).
+  const pathAdminText = await readFile(new URL('../../functions-path-admin/index.js', import.meta.url), 'utf8');
+  const pathAdmin = executableSource(pathAdminText);
+  const pathAdminCallables = exportedCallables(pathAdminText);
   pathAdminCallables.forEach((name) => {
     assert.match(topLevelDeclaration(pathAdmin, `exports.${name}`), /\bawait authorization\(\)\.requireRootAdmin\(request\)/, `${name} awaits the administrator's gate`);
     assert.ok(ADMIN_ONLY_OPERATIONS.includes(name), `${name} is a path-admin callable but missing from ADMIN_ONLY_OPERATIONS`);
   });
-  // 32 in functions/ and 4 in functions-path-admin (2026-12-11): a raise is
-  // fine, a fall means a callable was missed or removed.
-  assert.ok(guarded.length + pathAdminCallables.length >= 36, `expected 36 administrative callables in the two codebases, saw ${guarded.length + pathAdminCallables.length}`);
+
+  // The pin, by name: the administrative list is exactly the guarded callables
+  // of the two codebases, so a callable that disappears from either scan, or
+  // loses its gate, fails here as surely as one added without being listed.
+  assert.deepEqual([...guarded, ...pathAdminCallables].sort(), [...ADMIN_ONLY_OPERATIONS].sort());
+  // 32 in functions/ and 4 in functions-path-admin (2026-12-12).
+  assert.equal(guarded.length, 32, `root-admin callables in functions/: ${guarded.join(', ')}`);
+  assert.equal(pathAdminCallables.length, 4, `callables in functions-path-admin: ${pathAdminCallables.join(', ')}`);
+});
+
+test('the callable scans find every shape a callable is written in', () => {
+  // The parser, not the layout, decides: a wrapped callable, a callable with
+  // options, and a callable carrying something are all found; an onCall that
+  // is not exported, and an export that is not a callable, are not.
+  const source = [
+    'const { onCall } = require("firebase-functions/v2/https");',
+    'exports.plain = onCall(async (request) => { await authorization().requireRootAdmin(request); });',
+    'exports.withOptions = onCall({ memory: "512MiB" }, async (request) => {});',
+    'exports.carrying = Object.assign(onCall(async (request) => {}), { [Symbol.for("x")]: 1 });',
+    'exports.wrapped = withDiagnostics("wrapped", onCall(async (request) => {}));',
+    'exports["quoted"] = onCall(async (request) => {});',
+    'const hidden = onCall(async () => {});',
+    'exports.notACallable = onDocumentWritten("a/{b}", async () => {});',
+    'exports.helper = () => onCall;',
+  ].join('\n');
+  assert.deepEqual(exportedCallables(source), ['plain', 'withOptions', 'carrying', 'wrapped', 'quoted']);
 });
 
 test('email comparison does not care about spelling case or padding', () => {

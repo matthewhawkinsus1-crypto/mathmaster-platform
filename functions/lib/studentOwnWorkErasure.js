@@ -99,80 +99,95 @@ const namesStudent = (entry, ids) => entry && typeof entry === "object"
  * Adds counts to `deleted`, under names that say what was taken out.
  */
 async function eraseStudentOwnWork({ db, studentId, districtNumber = "", FieldPath, FieldValue, deleted = {} }) {
-  const id = String(studentId);
-  const sis = String(districtNumber || "").trim();
-  const ids = new Set([id, ...(sis ? [sis] : [])]);
+  await eraseStudentsOwnWork({ db, students: [{ studentId, districtNumber, deleted }], FieldPath, FieldValue });
+  return deleted;
+}
 
-  // Pending Classroom checkpoints and the weekly Path sync: map entries keyed by the student.
-  for (const collectionName of CHECKPOINT_COLLECTIONS) {
-    for (const field of CHECKPOINT_FIELDS) {
-      // eslint-disable-next-line no-await-in-loop
-      await removeMapEntry(db, { collectionName, field, key: id, FieldPath, FieldValue, deleted, label: `${collectionName}Entries` });
+/**
+ * The same for several students at once (the batch deletion): each student's own
+ * records are found by their own queries; the two TEAMS sync collections, which can
+ * only be read whole, are read ONCE, and each document is rewritten once without
+ * every listed student. Each student's counts go to their own `deleted`, exactly as
+ * a deletion of that student alone would count them.
+ */
+async function eraseStudentsOwnWork({ db, students, FieldPath, FieldValue }) {
+  const listed = students.map((student) => {
+    const id = String(student.studentId);
+    const sis = String(student.districtNumber || "").trim();
+    return { id, ids: new Set([id, ...(sis ? [sis] : [])]), deleted: student.deleted || (student.deleted = {}) };
+  });
+
+  for (const { id, deleted } of listed) {
+    // Pending Classroom checkpoints and the weekly Path sync: map entries keyed by the student.
+    for (const collectionName of CHECKPOINT_COLLECTIONS) {
+      for (const field of CHECKPOINT_FIELDS) {
+        // eslint-disable-next-line no-await-in-loop
+        await removeMapEntry(db, { collectionName, field, key: id, FieldPath, FieldValue, deleted, label: `${collectionName}Entries` });
+      }
     }
-  }
-  await removeMapEntry(db, { collectionName: WEEKLY_PATH_SYNCS, field: "publishedByStudentId", key: id, FieldPath, FieldValue, deleted, label: `${WEEKLY_PATH_SYNCS}Entries` });
-
-  // Test Cycle bulk operations: the student's place in the target list and their result.
-  const operations = await db.collection(TEST_CYCLE_OPERATIONS).where("targetStudentIds", "array-contains", id).get();
-  for (const document of operations.docs) {
     // eslint-disable-next-line no-await-in-loop
-    await document.ref.update("targetStudentIds", FieldValue.arrayRemove(id), new FieldPath("results", id), FieldValue.delete());
-  }
-  count(deleted, `${TEST_CYCLE_OPERATIONS}Entries`, operations.size);
+    await removeMapEntry(db, { collectionName: WEEKLY_PATH_SYNCS, field: "publishedByStudentId", key: id, FieldPath, FieldValue, deleted, label: `${WEEKLY_PATH_SYNCS}Entries` });
 
-  // Test Cycle answer releases: the student's covered keys, on the assignments of their test records
-  // (read here, before the records themselves are deleted).
-  const records = await db.collection(TEST_CYCLE_RECORDS).where("studentId", "==", id).get();
-  const assignmentIds = [...new Set(records.docs.map((document) => String(document.data()?.assignmentId || "")).filter(Boolean))];
-  let releaseEntries = 0;
-  for (const assignmentId of assignmentIds) {
+    // Test Cycle bulk operations: the student's place in the target list and their result.
     // eslint-disable-next-line no-await-in-loop
-    const changed = await rewrite(db, db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(assignmentId), (data) => {
-      const patch = {};
-      Object.entries(data).forEach(([stage, value]) => {
-        if (!value || typeof value !== "object" || !Array.isArray(value.coveredKeys)) return;
-        const kept = value.coveredKeys.filter((key) => !String(key).startsWith(`${id}#`));
-        if (kept.length !== value.coveredKeys.length) patch[`${stage}.coveredKeys`] = kept;
+    const operations = await db.collection(TEST_CYCLE_OPERATIONS).where("targetStudentIds", "array-contains", id).get();
+    for (const document of operations.docs) {
+      // eslint-disable-next-line no-await-in-loop
+      await document.ref.update("targetStudentIds", FieldValue.arrayRemove(id), new FieldPath("results", id), FieldValue.delete());
+    }
+    count(deleted, `${TEST_CYCLE_OPERATIONS}Entries`, operations.size);
+
+    // Test Cycle answer releases: the student's covered keys, on the assignments of their test records
+    // (read here, before the records themselves are deleted).
+    // eslint-disable-next-line no-await-in-loop
+    const records = await db.collection(TEST_CYCLE_RECORDS).where("studentId", "==", id).get();
+    const assignmentIds = [...new Set(records.docs.map((document) => String(document.data()?.assignmentId || "")).filter(Boolean))];
+    let releaseEntries = 0;
+    for (const assignmentId of assignmentIds) {
+      // eslint-disable-next-line no-await-in-loop
+      const changed = await rewrite(db, db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(assignmentId), (data) => {
+        const patch = {};
+        Object.entries(data).forEach(([stage, value]) => {
+          if (!value || typeof value !== "object" || !Array.isArray(value.coveredKeys)) return;
+          const kept = value.coveredKeys.filter((key) => !String(key).startsWith(`${id}#`));
+          if (kept.length !== value.coveredKeys.length) patch[`${stage}.coveredKeys`] = kept;
+        });
+        return Object.keys(patch).length ? patch : null;
       });
-      return Object.keys(patch).length ? patch : null;
-    });
-    if (changed) releaseEntries += 1;
+      if (changed) releaseEntries += 1;
+    }
+    count(deleted, `${TEST_CYCLE_ANSWER_RELEASES}Entries`, releaseEntries);
   }
-  count(deleted, `${TEST_CYCLE_ANSWER_RELEASES}Entries`, releaseEntries);
 
-  // TEAMS sync targets: the student's rows (by id or district number) in each target's lists.
-  let targetEntries = 0;
+  // TEAMS sync targets: each listed student's rows (by id or district number) in each target's lists. Read once.
+  const inTarget = (target, student) => TARGET_LISTS.some((list) => Array.isArray(target?.[list]) && target[list].some((entry) => namesStudent(entry, student.ids)));
   await eachDocument(db, TEAMS_SYNC_TARGETS, async (document) => {
-    const target = document.data()?.target;
-    if (!target || !TARGET_LISTS.some((list) => Array.isArray(target[list]) && target[list].some((entry) => namesStudent(entry, ids)))) return;
+    const named = listed.filter((student) => inTarget(document.data()?.target, student));
+    if (!named.length) return;
     const changed = await rewrite(db, document.ref, (data) => {
       const patch = {};
       TARGET_LISTS.forEach((list) => {
         const entries = data?.target?.[list];
         if (!Array.isArray(entries)) return;
-        const kept = entries.filter((entry) => !namesStudent(entry, ids));
+        const kept = entries.filter((entry) => !named.some((student) => namesStudent(entry, student.ids)));
         if (kept.length !== entries.length) patch[`target.${list}`] = kept;
       });
       return Object.keys(patch).length ? patch : null;
     });
-    if (changed) targetEntries += 1;
+    if (changed) named.forEach((student) => count(student.deleted, `${TEAMS_SYNC_TARGETS}Entries`));
   });
-  count(deleted, `${TEAMS_SYNC_TARGETS}Entries`, targetEntries);
 
-  // TEAMS sync ledger: the cells keyed by the student's id or district number.
-  let ledgerEntries = 0;
+  // TEAMS sync ledger: the cells keyed by each listed student's id or district number. Read once.
   await eachDocument(db, TEAMS_SYNC_LEDGER, async (document) => {
     const cells = document.data()?.entry?.cells;
     if (!cells || typeof cells !== "object") return;
-    const keys = Object.keys(cells).filter((key) => ids.has(key));
-    if (!keys.length) return;
+    const named = listed.filter((student) => Object.keys(cells).some((key) => student.ids.has(key)));
+    if (!named.length) return;
+    const keys = Object.keys(cells).filter((key) => named.some((student) => student.ids.has(key)));
     const fields = keys.flatMap((key) => [new FieldPath("entry", "cells", key), FieldValue.delete()]);
     await document.ref.update(...fields);
-    ledgerEntries += 1;
+    named.forEach((student) => count(student.deleted, `${TEAMS_SYNC_LEDGER}Entries`));
   });
-  count(deleted, `${TEAMS_SYNC_LEDGER}Entries`, ledgerEntries);
-
-  return deleted;
 }
 
-module.exports = { eraseStudentOwnWork, eachDocument, rewrite, namesStudent };
+module.exports = { eraseStudentOwnWork, eraseStudentsOwnWork, eachDocument, rewrite, namesStudent };
