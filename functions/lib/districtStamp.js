@@ -22,6 +22,19 @@ let tenancy = null;
 
 async function districtStampFor(auth = null) {
   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+  // A first sign-in awaiting its district (KG14, functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES):
+  // the stamp is decided when it is used, so after the handler settles the district from the caller's own
+  // record. Used before that, it refuses, and nothing is written. No other request ever awaits.
+  if (tenancy.requestAwaitsDistrict()) {
+    return (place, record, options) => {
+      try {
+        return tenancy.districtStamper(auth)(place, record, options);
+      } catch (error) {
+        if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+        throw error;
+      }
+    };
+  }
   let stamp;
   try {
     stamp = tenancy.districtStamper(auth);

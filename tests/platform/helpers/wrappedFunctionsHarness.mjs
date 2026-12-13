@@ -52,6 +52,8 @@ const IDENTITY_WRAPPERS = Object.freeze({
   // behind requestDistrictFromAccount; as it was before the wrapper, it is off and settles nothing.
   requestDistrictFromAccountOn: async () => false,
   settleRequestDistrictFromRecord: async () => null,
+  // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
+  settleFirstSignInFromRecord: async () => null,
 });
 
 /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */

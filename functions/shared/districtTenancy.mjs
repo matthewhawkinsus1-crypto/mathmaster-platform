@@ -424,11 +424,16 @@ export const useRequestContextForDistrict = (provider) => {
 /** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
 export const requestIsRunning = () => Boolean(requestContext());
 
+/** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
+export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
+
 export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
   if (!current) return callerDistrictId(auth);
   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
+  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   if (isText(current.district)) return current.district;
   // A request with no district of its own (a callable before sign-in): as today.
   return callerDistrictId(auth);

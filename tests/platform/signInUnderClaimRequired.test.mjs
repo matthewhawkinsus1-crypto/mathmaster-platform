@@ -10,6 +10,15 @@
 //   district that record names. With no staff record, or one that names
 //   another district than the claim they carry, they stay refused.
 //
+//   KG14: a first sign-in (a teacher the administrator added, a student
+//   signing in with Google: no role and no district on the token yet) is
+//   served. For exactly two callables, resolveSignedInRole and
+//   linkGoogleAccount, the request wrapper leaves such a sign-in "awaiting its
+//   district": it can stamp nothing until the handler settles it from a
+//   SERVER record (the staff record; the roster row the link names). An
+//   account with neither stays refused; a record of another district than the
+//   claim a caller carries stays refused; a third callable never awaits.
+//
 // Every switch is off as shipped; the first test holds that nothing here
 // changes then.
 
@@ -23,7 +32,11 @@ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shar
 import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
-const { standInAccountRecordReaderForTest } = require('../../functions/lib/districtRequest.js');
+const {
+  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, currentDistrictRequest, settleFirstSignInFromRecord,
+  standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict,
+} = require('../../functions/lib/districtRequest.js');
+const { districtStampFor } = require('../../functions/lib/districtStamp.js');
 
 const HERE = CURRENT_DISTRICT_ID;
 const OTHER = 'rehearsal-district-b';
@@ -93,4 +106,188 @@ test('KG13: the administrator stays refused with no staff record, a record with 
       assert.equal(auth.claims.has('uid-root'), false, 'and no claims were written');
     }
   });
+});
+
+// --- KG14: first sign-ins -------------------------------------------------------------------------------
+
+const NEW_TEACHER = 'new.teacher@school.example';
+const NEW_STUDENT = '555002';
+const NEW_STUDENT_EMAIL = 'new.student@students.example';
+const JOIN = 'ALG1P2';
+
+/** A school where the administrator added a teacher and a student in January, each carrying `district` (null: none). */
+const january = ({ teacherDistrict = HERE, studentDistrict = HERE, classDistrict = studentDistrict } = {}) => {
+  const mark = (value) => (value === null ? {} : { [DISTRICT_FIELD]: value });
+  return new FakeFirestore({
+    teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, ...mark(teacherDistrict) } },
+    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', ...mark(classDistrict) } },
+    classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...mark(classDistrict) } },
+    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', ...mark(studentDistrict) } },
+  });
+};
+const firstTeacherToken = { email: NEW_TEACHER, email_verified: true };
+const firstStudentToken = { email: NEW_STUDENT_EMAIL, email_verified: true };
+const link = (db, auth, token, studentId = NEW_STUDENT) => runServerCallable('linkGoogleAccount', {
+  db, auth, request: { auth: { uid: 'google-uid-bo', token }, data: { studentId, classCode: JOIN } },
+});
+const districtsWritten = (db) => db.writes.map((entry) => `${entry.collection}/${entry.id}`).sort()
+  .map((place) => [place, db.docsOf(place.split('/')[0]).get(place.split('/')[1])?.[DISTRICT_FIELD] ?? null]);
+
+test('KG14, off as shipped: a first sign-in of a teacher and of a Google student writes what it always wrote, and reads nothing more', async () => {
+  const db = january({ teacherDistrict: null, studentDistrict: null });
+  const auth = fakeAdminAuth();
+  await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
+  assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false });
+  assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
+  const readsBefore = db.reads.length;
+  await link(db, auth, firstStudentToken);
+  assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
+  assert.equal(db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).length, 1, 'the link reads the roster row once, as before');
+  assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
+});
+
+test('KG14: under claim required, a new teacher\'s first sign-in is served, in the district of their staff record', async () => {
+  for (const district of [HERE, OTHER]) {
+    const db = january({ teacherDistrict: district });
+    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+      const auth = fakeAdminAuth();
+      const answer = await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
+      assert.equal(answer.role, 'teacher');
+      assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: district }, district);
+      assert.equal(db.docsOf('teacherDirectory').get(NEW_TEACHER)[DISTRICT_FIELD], district, 'the staff record is written in its own district');
+    });
+  }
+});
+
+test('KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row', async () => {
+  for (const district of [HERE, OTHER]) {
+    const db = january({ studentDistrict: district });
+    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+      const auth = fakeAdminAuth();
+      assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
+      assert.equal(db.writes.length, 0, 'asking to link writes nothing');
+      const linked = await link(db, auth, firstStudentToken);
+      assert.equal(linked.studentId, NEW_STUDENT);
+      assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: district }, district);
+      for (const [place, written] of districtsWritten(db).filter(([place]) => !place.startsWith('authThrottle'))) {
+        assert.equal(written, district, `${place} is written in the roster row's district`);
+      }
+      // And the next sign-in, now linked and carrying the claim, is the ordinary one.
+      auth.claims.clear();
+      await resolve(db, auth, 'google-uid-bo', { ...firstStudentToken, role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: district });
+      assert.equal(auth.claims.size, 0);
+    });
+  }
+});
+
+test('KG14: an account with no staff record and no roster row stays refused, and nothing is written for it', async () => {
+  const db = january();
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    const auth = fakeAdminAuth();
+    const stranger = { email: 'stranger@elsewhere.example', email_verified: true };
+    assert.deepEqual(await resolve(db, auth, 'uid-stranger', stranger), { role: null, needsLink: true, email: 'stranger@elsewhere.example' }, 'no role: the same answer as with the switches off');
+    assert.match(await refusal(runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: 'uid-stranger', token: stranger }, data: { studentId: '999999', classCode: JOIN } } })), /^failed-precondition: That student ID is not on the MathMaster roster yet/);
+    assert.equal(auth.claims.size, 0, 'no claims');
+    assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), [], 'nothing but the guess throttle is written');
+    assert.equal(await refusal(runServerCallable('listClasses', { db, auth, request: { auth: { uid: 'uid-stranger', token: stranger }, data: {} } })) !== null, true, 'and every other callable refuses it');
+  });
+});
+
+test('KG14: a first sign-in whose record has no district, or one the platform does not know, stays refused before anything is written', async () => {
+  for (const district of [null, 'no-such-district']) {
+    const teacherDb = january({ teacherDistrict: district });
+    await withSwitches(CLAIM_REQUIRED, () => teacherDb, async () => {
+      const auth = fakeAdminAuth();
+      assert.equal(await refusal(resolve(teacherDb, auth, 'uid-new-teacher', firstTeacherToken)), NOT_ASSIGNED, `teacher ${district}`);
+      assert.equal(auth.claims.size, 0);
+      assert.deepEqual(teacherDb.writes, []);
+    });
+    const studentDb = january({ studentDistrict: district, classDistrict: HERE });
+    await withSwitches(CLAIM_REQUIRED, () => studentDb, async () => {
+      const auth = fakeAdminAuth();
+      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), NOT_ASSIGNED, `student ${district}`);
+      assert.equal(auth.claims.size, 0);
+      assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
+    });
+  }
+});
+
+test('KG14: a record of another district than the claim the caller carries stays refused, before anything is written', async () => {
+  const db = january({ studentDistrict: OTHER });
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    const auth = fakeAdminAuth();
+    assert.equal(await refusal(link(db, auth, { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), ANOTHER);
+    assert.equal(auth.claims.size, 0);
+    assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
+  });
+  const linked = january({ studentDistrict: OTHER });
+  linked.docsOf('studentDirectory').set(NEW_STUDENT_EMAIL, { email: NEW_STUDENT_EMAIL, studentId: NEW_STUDENT });
+  await withSwitches(CLAIM_REQUIRED, () => linked, async () => {
+    const auth = fakeAdminAuth();
+    assert.equal(await refusal(resolve(linked, auth, 'google-uid-bo', { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), ANOTHER, 'a linked Google student is not moved');
+    assert.equal(auth.claims.size, 0);
+  });
+});
+
+test('KG14: a first sign-in into a district whose record says it is not active is refused before anything is written', async () => {
+  const restore = standInDistrictAnswerReaderForTest(async (district) => ({ code: district === OTHER ? 'suspended' : 'active' }));
+  try {
+    for (const run of ['teacher', 'student']) {
+      const db = january({ teacherDistrict: OTHER, studentDistrict: OTHER });
+      // eslint-disable-next-line no-await-in-loop
+      await withSwitches({ ...CLAIM_REQUIRED, refuseInactiveDistrict: true }, () => db, async () => {
+        const auth = fakeAdminAuth();
+        const attempt = run === 'teacher' ? resolve(db, auth, 'uid-new-teacher', firstTeacherToken) : link(db, auth, firstStudentToken);
+        assert.equal(await refusal(attempt), `permission-denied: ${INACTIVE_DISTRICT_REFUSAL}`, run);
+        assert.equal(auth.claims.size, 0);
+        assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), [], run);
+      });
+    }
+  } finally { restore(); }
+});
+
+const signedInFirst = { uid: 'uid-first', token: { email: NEW_TEACHER, email_verified: true } };
+const inRequest = (name, auth, work) => withCallerDistrict(name, async () => work())({ auth, data: {} });
+
+test('KG14: a request awaiting its district stamps nothing until it is settled from a record', async () => {
+  await withSwitches(CLAIM_REQUIRED, () => january(), async () => {
+    await inRequest('resolveSignedInRole', signedInFirst, async () => {
+      assert.deepEqual(currentDistrictRequest(), { district: null, name: 'resolveSignedInRole', unknownDistrict: false, awaitingDistrict: true });
+      const early = await districtStampFor(signedInFirst);
+      assert.throws(() => early('assignments', {}), (error) => `${error.code}: ${error.message}` === NOT_ASSIGNED, 'no stamp before it is settled');
+      await settleFirstSignInFromRecord({ [DISTRICT_FIELD]: OTHER });
+      assert.equal(early('assignments', {})[DISTRICT_FIELD], OTHER, 'the stamp taken early is decided when it is used');
+      assert.deepEqual(currentDistrictRequest(), { district: OTHER, name: 'resolveSignedInRole', unknownDistrict: false });
+      const stamp = await districtStampFor(signedInFirst);
+      assert.equal(stamp('assignments', {})[DISTRICT_FIELD], OTHER);
+      await settleFirstSignInFromRecord({ [DISTRICT_FIELD]: HERE }).then(() => assert.fail('settled twice'), (error) => assert.equal(`${error.code}: ${error.message}`, ANOTHER));
+    });
+  });
+  // Claim not required: still awaiting, so even the current district is not assumed before the record says it.
+  await withSwitches({ ...CLAIM_REQUIRED, claimRequired: false }, () => january(), async () => {
+    await inRequest('linkGoogleAccount', signedInFirst, async () => {
+      assert.equal(currentDistrictRequest().awaitingDistrict, true);
+      const early = await districtStampFor(signedInFirst);
+      assert.throws(() => early('assignments', {}), (error) => `${error.code}: ${error.message}` === NOT_ASSIGNED);
+    });
+  });
+});
+
+test('KG14: exactly two callables may await their district; no other, and none with the switch off or a role or a district on the sign-in', async () => {
+  assert.deepEqual([...FIRST_SIGN_IN_CALLABLES], ['resolveSignedInRole', 'linkGoogleAccount']);
+  assert.equal(Object.isFrozen(FIRST_SIGN_IN_CALLABLES), true);
+  const awaited = async (switches, name, auth) => withSwitches(switches, () => january(), () => inRequest(name, auth, async () => currentDistrictRequest().awaitingDistrict === true));
+  for (const name of FIRST_SIGN_IN_CALLABLES) assert.equal(await awaited(CLAIM_REQUIRED, name, signedInFirst), true, name);
+  for (const name of ['listClasses', 'studentSignIn', 'setTeacherAccess', 'resolveSignedInRoles', '']) {
+    assert.equal(await awaited(CLAIM_REQUIRED, name, signedInFirst), false, `a third callable: ${name}`);
+  }
+  for (const name of FIRST_SIGN_IN_CALLABLES) {
+    assert.equal(await awaited({ ...CLAIM_REQUIRED, requestDistrictFromAccount: false }, name, signedInFirst), false, 'switch off');
+    assert.equal(await awaited({}, name, signedInFirst), false, 'as shipped');
+    assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, role: 'teacher' } }), false, 'a role: its own record decides');
+    assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, [DISTRICT_FIELD]: HERE } }), false, 'a district on the sign-in decides');
+    assert.equal(await awaited(CLAIM_REQUIRED, name, null), false, 'no sign-in');
+  }
+  // The third callable, under claim required, is refused as before: the sign-in has no district.
+  assert.equal(await withSwitches(CLAIM_REQUIRED, () => january(), () => inRequest('listClasses', signedInFirst, async () => currentDistrictRequest().unknownDistrict)), true);
 });

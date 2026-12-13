@@ -8,7 +8,7 @@ const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
-const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
+const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
@@ -341,6 +341,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     );
   }
   const studentId = rosterMatch.id;
+  // A first sign-in (a new Google student: no district, no role yet, KG14) is in the district of the roster
+  // row it names, settled from that row before anything is stamped, so the claim is issued below; a row
+  // naming another district than the sign-in carries is refused. Off: nothing, and nothing more is read.
+  if (await requestDistrictFromAccountOn()) {
+    const rosterRow = await db.collection("grades").doc(studentId).get();
+    await settleFirstSignInFromRecord(rosterRow.exists ? rosterRow.data() : null);
+  }
   const stamp = await districtStampFor(request.auth);
   await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
     stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
