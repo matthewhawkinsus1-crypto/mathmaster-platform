@@ -47,7 +47,7 @@ export const withDistrict = (data, district) => (typeof district === 'string' &&
 
 /**
  * Hang the three helpers on this browser's Firestore `db`, and follow the
- * signed-in user's token on `auth` through `watchToken` (onIdTokenChanged):
+ * signed-in user's token on `auth` through `onTokenChange` (onIdTokenChanged):
  *
  *   db.withCallerDistrict(record)  the record with the token's district, or the very same object;
  *   db.callerDistrictField()       `{ district }` to spread into a record written out, or null;
@@ -60,7 +60,7 @@ export const withDistrict = (data, district) => (typeof district === 'string' &&
  * cannot be read, or carries no district, carries nothing, and leaves nothing
  * waiting.
  */
-export const carryCallerDistrict = (db, auth, watchToken) => {
+export const carryCallerDistrict = (db, auth, onTokenChange) => {
   let district = null;
   let read = false;
   let waiting = [];
@@ -75,7 +75,9 @@ export const carryCallerDistrict = (db, auth, watchToken) => {
   db.withCallerDistrict = (data) => withDistrict(data, district);
   db.callerDistrictField = () => (district ? { district } : null);
   db.callerDistrictReady = () => (read ? Promise.resolve() : new Promise((resolve) => { waiting.push(resolve); }));
-  watchToken(auth, (user) => {
+  // Follows the token for as long as the page lives, as `db` and `auth` do:
+  // nothing owns it to close it, the same as Firebase's own auth listeners.
+  onTokenChange(auth, (user) => {
     if (!user || user.uid !== uid) {
       district = null;
       read = false;
