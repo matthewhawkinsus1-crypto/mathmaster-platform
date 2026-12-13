@@ -12,6 +12,14 @@
  *    it from the browser's code although rolePolicy.mjs is in the first load;
  *    the administrative list beside it is marked pure too (server and tests only).
  *
+ * 3. The pilot checks' three test-cycle options (gradebook, answersHold,
+ *    followUp) live in functions/shared/testCyclePolicy.mjs and the stage
+ *    machine beside it, both in the first load. The browser's build defines
+ *    globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__ as true
+ *    (vite.config.js) and every use folds away: with it set, the policy carries
+ *    none of them and the stage machine reads plain controls; unset, as in node,
+ *    the server carries them.
+ *
  * The browser still carries the switch's own entry (DISTRICT_FEATURES.pilotReport
  * and its line in src/platform/district/districtLaterScreens.js): that is the
  * switch, not the report, and it is a name and a label, no code.
@@ -100,4 +108,38 @@ test('the pilot report\'s root-only callables are a pure list of their own', asy
     assert.equal(policy.ADMIN_ONLY_OPERATIONS.includes(name), false, `${name} is not in the list the browser carries`);
     assert.equal(policy.requiresRootAdmin(name), true, `${name} still requires the root administrator`);
   });
+});
+
+const FOLD = '__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__';
+
+test('the browser\'s build folds the pilot check options away; node carries them', async () => {
+  const config = readFileSync(path.join(root, 'vite.config.js'), 'utf8');
+  assert.match(config, new RegExp(`config: \\(\\) => \\(\\{ define: \\{ 'globalThis\\.${FOLD}': 'true' \\} \\}\\)`), 'vite.config.js defines the fold as true for the browser');
+  assert.match(config, /plugins: \[[^\]]*\bleavePilotCheckOptionsOut\b[^\]]*\]/, 'and the build uses the plugin that defines it');
+
+  const { normalizeTestCyclePolicy } = await import('../../functions/shared/testCyclePolicy.mjs');
+  const checkPolicy = { mode: 'testCycle', gradebook: 'none', answersHold: 'teacher', followUp: 'none' };
+  const options = (policy) => ['gradebook', 'answersHold', 'followUp'].filter((key) => key in policy);
+  assert.equal(globalThis[FOLD], undefined, 'nothing defines it in node');
+  assert.deepEqual(options(normalizeTestCyclePolicy(checkPolicy)), ['gradebook', 'answersHold', 'followUp'], 'node: the server carries the options');
+  globalThis[FOLD] = true;
+  try {
+    assert.deepEqual(options(normalizeTestCyclePolicy(checkPolicy)), [], 'the browser\'s build: the policy carries none of them');
+  } finally {
+    delete globalThis[FOLD];
+  }
+});
+
+test('every use of the pilot check options in the first load\'s shared test-cycle code is behind the fold', () => {
+  const strip = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+  const policy = strip(readFileSync(path.join(root, 'functions/shared/testCyclePolicy.mjs'), 'utf8'));
+  const stages = strip(readFileSync(path.join(root, 'functions/shared/testCycleStages.mjs'), 'utf8'));
+  // The policy: the options reach the normalized policy only through pilotCheckOptionsOf, called once, behind the fold.
+  assert.equal([...policy.matchAll(/pilotCheckOptionsOf\(/g)].length, 1, 'pilotCheckOptionsOf is called once');
+  assert.match(policy, new RegExp(`\\.\\.\\.\\(globalThis\\.${FOLD} \\? null : pilotCheckOptionsOf\\(policy\\)\\)`));
+  // The stage machine: each call of effectiveTeacherControls is the fold's other branch.
+  const calls = [...stages.matchAll(/effectiveTeacherControls\(/g)].length;
+  const folded = [...stages.matchAll(new RegExp(`globalThis\\.${FOLD}\\s*\\? normalizeTeacherControls\\([^()]*\\) : effectiveTeacherControls\\(`, 'g'))].length;
+  assert.ok(calls > 0);
+  assert.equal(folded, calls, 'every effectiveTeacherControls call in testCycleStages.mjs is behind the fold');
 });
