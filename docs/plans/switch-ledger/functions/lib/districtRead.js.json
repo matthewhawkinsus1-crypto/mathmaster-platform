@@ -1,0 +1,3 @@
+[
+{"key":"3ec3bd90e7309b80","at":"+1,34 (added)","box":"b","what":"LC3: inAnotherDistrictFor, the reader's district check; answers never and asks nothing while requestDistrictFromAccount is off; inAnotherDistrict.test.mjs; here: `+\"use strict\";`"}
+]
