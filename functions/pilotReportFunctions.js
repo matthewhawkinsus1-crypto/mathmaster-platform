@@ -16,7 +16,8 @@
  *
  * A teacher's classes are the pilot's classes whose class record names the caller's verified email as
  * teacher of record, never the request's. The class-by-class version is the root administrator's alone for
- * now (requireRootAdmin): who else may have it is the owner's call (design, section 16).
+ * now (requireRootAdmin): who else may have it is the owner's call (design, section 16). A teacher of none of the
+ * pilot's classes is refused exactly as for a pilot that does not exist.
  *
  * Writes go only under districts/{district}/pilots (the store, functions/lib/pilotSnapshotStore.js), which
  * no browser may read or write (tests/rules/pilotRecordRules.test.mjs).
@@ -76,6 +77,9 @@ const pilotIdOf = (data) => {
   return pilotId;
 };
 
+/** The refusal for a pilot this district does not have; a teacher of none of its classes gets the same. */
+const noSuchPilot = (pilotId) => new HttpsError("not-found", `This district has no pilot ${pilotId}.`);
+
 /** Whether the verified token is the root administrator's: the same decision requireRootAdmin makes, without refusing. */
 async function isRootAdmin(request) {
   const email = callerEmail(request);
@@ -91,7 +95,7 @@ async function ownClassIdsOf(db, request, district, pilotId) {
   const email = callerEmail(request);
   if (!email) return [];
   const pilot = await db.doc(`districts/${district}/pilots/${pilotId}`).get();
-  if (!pilot.exists) throw new HttpsError("not-found", `This district has no pilot ${pilotId}.`);
+  if (!pilot.exists) throw noSuchPilot(pilotId);
   const classIds = [...new Set((Array.isArray(pilot.data()?.classIds) ? pilot.data().classIds : []).map((id) => String(id || "").trim()).filter(Boolean))].sort();
   if (!classIds.length) return [];
   const records = await db.getAll(...classIds.map((classId) => db.collection(CLASS_COLLECTION).doc(classId)));
@@ -129,7 +133,7 @@ exports.storePilotWeeks = onCall({ timeoutSeconds: 540 }, withCallerDistrict("st
   const nowMs = Date.now();
   const { pilotWeeks, completedPilotWeeks } = await calc();
   const pilot = await db.doc(store.pilotPath(district, pilotId)).get();
-  if (!pilot.exists) throw new HttpsError("not-found", `This district has no pilot ${pilotId}.`);
+  if (!pilot.exists) throw noSuchPilot(pilotId);
   const record = pilot.data() || {};
   const timeZone = typeof record.timeZone === "string" && record.timeZone.trim() ? record.timeZone.trim() : undefined;
   const ended = completedPilotWeeks(pilotWeeks(record), nowMs, { timeZone });
@@ -165,6 +169,9 @@ exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (requ
   const audience = role === "teacher"
     ? { role, ownClassIds: await ownClassIdsOf(db, request, district, pilotId) }
     : { role };
+  // A teacher of no class of the pilot is refused as if the pilot did not exist, word for word: they learn
+  // neither that it exists nor its weeks (the lead's decision of 2026-12-13).
+  if (role === "teacher" && !audience.ownClassIds.length) throw noSuchPilot(pilotId);
   // The root administrator names the classes whose by-name version they want (none unless named); a teacher's
   // own classes are their by-name version, and anything the request names is ignored.
   const named = Array.isArray(request.data?.teacherClassIds) ? request.data.teacherClassIds.filter((id) => typeof id === "string") : [];

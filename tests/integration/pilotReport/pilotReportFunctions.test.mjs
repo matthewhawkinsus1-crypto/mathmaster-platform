@@ -168,10 +168,19 @@ test('getPilotReport: a teacher gets only the classes the class records say they
       // eslint-disable-next-line no-await-in-loop
       assert.deepEqual((await call('getPilotReport', TEACHER_A, { pilotId: PILOT, ...data })).report, own, JSON.stringify(data));
     }
-    assert.deepEqual((await call('getPilotReport', TEACHER_NONE, { pilotId: PILOT })).report.teacher, {}, 'a teacher of no pilot class gets nothing by name');
-    // An unverified email is not a teacher of record.
+    // A teacher of no class of the pilot gets the refusal a pilot that does not exist gets, word for word: they
+    // learn neither that the pilot exists nor its weeks (the lead's decision). So does an unverified email, which
+    // is no teacher of record.
+    const noSuchPilot = await call('getPilotReport', TEACHER_A, { pilotId: 'no-such-pilot' }).catch((error) => error);
+    assert.equal(noSuchPilot.code, 'not-found');
     const unverified = { uid: 'uid-unverified', token: { role: 'teacher', email: TEACHER_A.token.email, email_verified: false } };
-    assert.deepEqual((await call('getPilotReport', unverified, { pilotId: PILOT })).report.teacher, {});
+    for (const [label, auth] of [['a teacher of no pilot class', TEACHER_NONE], ['an unverified email', unverified]]) {
+      for (const pilotId of [PILOT, 'no-such-pilot']) {
+        // eslint-disable-next-line no-await-in-loop
+        const refused = await call('getPilotReport', auth, { pilotId }).catch((error) => error);
+        assert.deepEqual([refused.code, refused.message], [noSuchPilot.code, noSuchPilot.message.replace('no-such-pilot', pilotId)], `${label}, ${pilotId}`);
+      }
+    }
 
     const admin = (await call('getPilotReport', ROOT, { pilotId: PILOT })).report;
     assert.deepEqual(Object.keys(admin).sort(), ['class', 'firstWeek', 'lastWeek', 'notes', 'pilot', 'teacher']);
