@@ -32,7 +32,9 @@
  * must be exactly that commit, with nothing changed, untracked or hidden
  * (scripts/lib/deploymentVouches.mjs). A restored scratch copy has no functions of its own:
  * --checkout-vouched-by <project-id> names the project whose deployment is asked instead (the
- * live one); it changes nothing about what is deleted, or where. The managed export is recorded as typed, with the day it
+ * live one). It is refused for the project named in --project, and against the emulators; it is
+ * given at the plan, recorded in it under its sha256, repeated at the run, written in the receipt
+ * and printed in capitals. It changes nothing about what is deleted, or where. The managed export is recorded as typed, with the day it
  * is kept until (2027-06-30, the owner's decision of 2026-12-12): this tool cannot check Google's
  * export.
  */
@@ -59,6 +61,13 @@ const problems = [...args.problems];
 keepOutputPrivate();
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
+// Another project's deployment may vouch for the checkout only when the target is NOT that project (a restored copy,
+// which has no functions of its own): never for the project named, and never against the emulators, where nothing is asked.
+const vouchedBy = args.values['--checkout-vouched-by'];
+if (vouchedBy !== undefined) {
+  if (!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(vouchedBy)) problems.push('--checkout-vouched-by is not a project id.');
+  else if (vouchedBy === project) problems.push(`--checkout-vouched-by ${vouchedBy} is the project this run deletes from. It is only for a copy of another project (a restored scratch copy): a project answers for itself. Leave it out.`);
+}
 if (!args.values['--district']) problems.push('--district <id> is needed, typed out.');
 if (!args.values['--out']) problems.push('--out <new-directory> is needed: the plan, the journal and the receipt are written there.');
 if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(args.values['--out']));
@@ -67,7 +76,7 @@ if (execute && !args.flags.has('--i-understand-this-deletes')) problems.push('--
 if (execute && !args.values['--operator-email']) problems.push('--execute needs --operator-email <your email>: each student\'s audit entry names who deleted.');
 if (args.values['--operator-email'] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(args.values['--operator-email'])) problems.push('--operator-email is not an email address.');
 if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) problems.push('--plan is the sha256 the planning run printed: 64 lowercase hex characters.');
-const onlyWithExecute = ['--checkout-vouched-by', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation'].filter((flag) => Object.hasOwn(args.values, flag));
+const onlyWithExecute = ['--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation'].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
 if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
@@ -93,11 +102,15 @@ if (decision.problems.length) {
   decision.problems.forEach((problem) => console.error(problem));
   process.exit(2);
 }
+if (vouchedBy !== undefined && decision.backend === 'emulator') {
+  console.error('--checkout-vouched-by means nothing against the emulators: no deployment is asked there. Leave it out. Refused: nothing was opened.');
+  process.exit(2);
+}
 
 try {
   if (execute && decision.backend === 'live') {
     // The rule that runs is this checkout's: it must be exactly what the live functions were deployed from.
-    const vouchingProject = args.values['--checkout-vouched-by'] ?? project;
+    const vouchingProject = vouchedBy ?? project;
     const vouched = await deploymentVouches({ project: vouchingProject, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
     if (!vouched.vouches) throw new StudentPurgeRefused([vouched.problem]);
   }
@@ -118,9 +131,11 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     managedExport: args.values['--managed-export'] ?? '', deleteKeptRecords: args.flags.has('--delete-kept-records'),
     keptRecordsTyped: args.values['--kept-records-confirmation'] ?? '', resume: args.flags.has('--resume'),
-    tool: toolVersion('scripts/purge-students.mjs'),
+    tool: toolVersion('scripts/purge-students.mjs'), checkoutVouchedBy: vouchedBy ?? null,
   });
+  const vouchedLine = vouchedBy ? `\nCHECKOUT VOUCHED FOR BY ANOTHER PROJECT: ${vouchedBy}. The target, ${project}, is taken to be a copy with no functions of its own; the plan and the receipt record this.\n` : '';
   if (result.outcome === 'planned') {
+    if (vouchedLine) console.log(vouchedLine);
     console.log(`PLAN WRITTEN. Nothing was deleted.\n\n${result.counts.students} student(s) in ${result.counts.classes} class(es) of district "${args.values['--district']}".`);
     if (result.leftOut.otherDistrict || result.leftOut.noDistrict) console.log(`Left out: ${result.leftOut.otherDistrict} roster row(s) of another district, ${result.leftOut.noDistrict} with no district (--assume-current-district takes those as this one's).`);
     console.log(`The district's record: ${result.districtRecord === 'none' ? 'none yet' : result.districtRecord}.`);
@@ -131,6 +146,7 @@ try {
     console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256}`);
     process.exit(0);
   }
+  if (vouchedLine) console.log(vouchedLine);
   console.log(`${result.outcome === 'done' ? 'DONE' : 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);

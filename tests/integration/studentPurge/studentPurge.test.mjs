@@ -171,6 +171,13 @@ test('2. refused before any deletion, the world unchanged', async () => {
     assert.match(mistyped.stderr, /--confirm-project <project-id> is needed: the same project typed a second time\./);
     assert.doesNotMatch(mistyped.stdout, /^Backend: /m);
   }
+  // --checkout-vouched-by naming the project this run deletes from, or against the emulators: refused, nothing opened.
+  for (const [vouched, expected] of [[PROJECT, /is the project this run deletes from/], ['Not A Project', /is not a project id/], ['live-project-x', /means nothing against the emulators/]]) {
+    const refusedVouch = spawnSync(process.execPath, ['scripts/purge-students.mjs', ...BASE, '--checkout-vouched-by', vouched, '--out', path.join(scratch(), 'plan')], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+    assert.equal(refusedVouch.status, 2, `${vouched}: ${refusedVouch.stdout}${refusedVouch.stderr}`);
+    assert.match(refusedVouch.stderr, expected, vouched);
+    assert.doesNotMatch(refusedVouch.stdout, /^Backend: /m, `${vouched}: nothing opened`);
+  }
   // Mixed backends: refused before anything opens.
   const hosts = { firestore: host('FIRESTORE_EMULATOR_HOST'), auth: host('FIREBASE_AUTH_EMULATOR_HOST') };
   for (const testCase of mixedBackendCases({ services: ['firestore', 'auth'], demoProject: PROJECT, hosts })) {

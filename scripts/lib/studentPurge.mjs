@@ -175,7 +175,7 @@ export const reviewedPlan = (outDir, plan) => {
 export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
-  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(),
+  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
@@ -189,14 +189,16 @@ export const runStudentPurge = async ({
   if (!execute) {
     // ---- THE PLAN: the named list in a new directory, then the rule's dry run over the same students. ----
     if (!directoryIsNew(outDir)) throw new StudentPurgeRefused([`--out ${outDir} is not empty: give a new directory for the plan.`]);
-    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), students: current.students };
+    // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
+    // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
+    const planned = { kind: STUDENT_PURGE_PLAN_KIND, project, district, scope, deleteKeptRecords: Boolean(deleteKeptRecords), checkoutVouchedBy: checkoutVouchedBy || null, students: current.students };
     const sha = planSha256(planned);
     fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
     writeNew(path.join(outDir, STUDENT_PURGE_PLAN_FILE), `${JSON.stringify({ ...planned, planSha256: sha }, null, 2)}\n`);
     const dryRun = await deleteStudents(current.students.map((row) => row.studentId), { dryRun: true });
     const totals = dryRun?.totals ?? {};
     writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals }, null, 2)}\n`);
-    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals };
+    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -210,6 +212,9 @@ export const runStudentPurge = async ({
     throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this run is for ${project}, ${district}. Nothing was deleted.`]);
   }
   if (canonical(reviewed.scope) !== canonical(scope)) throw new StudentPurgeRefused(['The plan was made for another scope (--class, --students-file). Run this with the plan\'s own. Nothing was deleted.']);
+  if ((reviewed.checkoutVouchedBy ?? null) !== (checkoutVouchedBy || null)) {
+    throw new StudentPurgeRefused([`--checkout-vouched-by is not as the plan was made (the plan: ${reviewed.checkoutVouchedBy ?? 'none'}). Make a new plan for the run to be carried out. Nothing was deleted.`]);
+  }
   if (Boolean(reviewed.deleteKeptRecords) !== Boolean(deleteKeptRecords)) {
     throw new StudentPurgeRefused(['--delete-kept-records is not as the plan was made. Make a new plan with the choice to be carried out. Nothing was deleted.']);
   }
@@ -242,6 +247,7 @@ export const runStudentPurge = async ({
 
   const base = {
     kind: 'mathmaster-student-purge-receipt', project, district, planSha256: plan, operator, deleteKeptRecords: Boolean(deleteKeptRecords),
+    checkoutVouchedBy: checkoutVouchedBy || null,
     managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
   };
   if (!journal) {

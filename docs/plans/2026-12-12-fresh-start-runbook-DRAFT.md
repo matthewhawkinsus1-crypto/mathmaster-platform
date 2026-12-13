@@ -64,8 +64,11 @@ The roster rows of this semester carry no district yet, so `--assume-current-dis
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+  --checkout-vouched-by <live-project-id> \
   --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
 ```
+
+`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, so it can never be given on the live run.
 
 Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the students are this semester's, and only those.
 
@@ -73,21 +76,20 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 ```
   --execute --plan <sha256 from 4a> --i-understand-this-deletes \
-  --checkout-vouched-by <live-project-id> \
   --operator "<you>" --operator-email <your email> \
   --managed-export "<the operation name from step 1>" \
   --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"
 ```
 
-`--checkout-vouched-by` is there because the scratch copy has no functions of its own: the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. Expect `DONE: <n> of <n> student(s) finished; 0 failed.` If it stops, or says NOT COMPLETE, run the same command again with `--resume` added: it finishes from its journal and never sends a finished student again.
+(4a's `--checkout-vouched-by` stays in the command.) Expect `DONE: <n> of <n> student(s) finished; 0 failed.` If it stops, or says NOT COMPLETE, run the same command again with `--resume` added: it finishes from its journal and never sends a finished student again.
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
-**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>` and a new `--out`. Compare its counts with 4a's.
+**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 
-**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and WITHOUT `--checkout-vouched-by` (the live project answers for itself). Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
+**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
 
 ## 5. Stamping, and a small backfill of teacher content only
 

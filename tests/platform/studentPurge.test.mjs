@@ -203,6 +203,28 @@ test('a student the rule finished whose journal entry could not be written is fi
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.journalNotWritten], ['done', 3, 1]);
 });
 
+test('--checkout-vouched-by: recorded in the plan under its sha256, required again at the run, written in the receipt', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir, checkoutVouchedBy: 'live-project-x' }));
+  assert.equal(planned.checkoutVouchedBy, 'live-project-x');
+  const written = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  assert.equal(written.checkoutVouchedBy, 'live-project-x', 'in the plan, under its sha256');
+  const plain = await runStudentPurge(base(w, { outDir: newDir() }));
+  assert.notEqual(plain.planSha256, planned.planSha256, 'a plan without it is another plan');
+  for (const other of [null, 'another-project-y']) {
+    await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { checkoutVouchedBy: other }))), /--checkout-vouched-by is not as the plan was made \(the plan: live-project-x\)/);
+  }
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0, 'nothing was deleted');
+  await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { checkoutVouchedBy: 'live-project-x' })));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).checkoutVouchedBy, 'live-project-x');
+  // A plan made without it refuses a run that adds it.
+  const plainDir = newDir();
+  const w2 = world();
+  const { planSha256 } = await runStudentPurge(base(w2, { outDir: plainDir }));
+  await assert.rejects(runStudentPurge(base(w2, executeArgs(plainDir, planSha256, { checkoutVouchedBy: 'live-project-x' }))), /the plan: none/);
+});
+
 test('a student already gone comes back notFound: counted, recorded, and not sent again', async () => {
   const w = world();
   const outDir = newDir();
