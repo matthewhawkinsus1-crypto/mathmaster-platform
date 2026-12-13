@@ -63,6 +63,9 @@ export const LEFTOVERS = Object.freeze({
   // functions are built; this turns red then and the pin comes off.
   'districts/pilots/members': 'id',
 });
+// The collection path of a document: 'districts/d/pilots/p/members/current' is
+// 'districts/pilots/members', the form LEFTOVERS and KEPT are keyed by.
+const collectionOf = (place) => place.split('/').filter((part, index) => index % 2 === 0).join('/');
 /**
  * KEPT BY DEFAULT (the owner's deletion rule, 2026-12-12, group 3): records about the
  * student a district may be required to keep. A deletion keeps them and says so
@@ -724,7 +727,6 @@ test('the batch contract: one student\'s failure does not stop the others, and r
   const audits = await db.collection('adminAuditLog').where('action', '==', 'student_permanently_deleted').get();
   assert.equal(audits.size, WORLDS, 'one audit entry per student, however many runs');
   // A document's collection, without the document ids: districts/x/pilots/y/members/z → districts/pilots/members.
-  const collectionOf = (place) => place.split('/').filter((part, index) => index % 2 === 0).join('/');
   const allowed = new Set([...Object.keys(KEPT), ...Object.keys(LEFTOVERS)]);
   const left = Object.entries(await everything()).filter(([place, data]) => students.some((id) => (place + JSON.stringify(data)).includes(id)) && !allowed.has(collectionOf(place)));
   assert.deepEqual(left.map(([place]) => place), [], 'nothing names any of them but the kept records and the pinned leftover');
@@ -821,6 +823,6 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
   assert.equal(auditsAfter.length, 2 * WORLDS + WORLDS, 'each seeded entry stays, and one deletion entry per student is added');
   assert.deepEqual(auditsAfter.filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place), [], 'no audit entry names a student');
   // Anything else that still names one of them is only what LEFTOVERS pins.
-  const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => place.split('/')[0]))].sort();
+  const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => (place.split('/')[0] in KEPT ? place.split('/')[0] : collectionOf(place))))].sort();
   assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
 });
