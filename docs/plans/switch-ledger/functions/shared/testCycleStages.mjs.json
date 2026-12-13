@@ -1,5 +1,5 @@
 [
-{"key":"8857d99951217104","at":"+53","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"},
-{"key":"92269e503da98dac","at":"+126","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"},
-{"key":"f47141598abf9308","at":"+487","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on)"}
+{"key":"4e1604cf3907d83c","at":"+53","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on); the browser build folds it away (__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__)"},
+{"key":"5370ad29810ce103","at":"+489,2","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on); the browser build folds it away (__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__)"},
+{"key":"f66f6deba25cd6fd","at":"+126,3","box":"b","what":"effectiveTeacherControls: the same controls unless the policy says followUp \"none\" (set only with the pilotReport switch on); the browser build folds it away (__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__)"}
 ]
