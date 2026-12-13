@@ -327,3 +327,28 @@ test('7. the audit\'s P1: killed after the rule finished a student but before th
   assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.notFound], ['done', 2, 1], 'the gone student was sent to the rule, which said notFound, and is recorded as finished');
   assert.equal((await db.doc(`grades/${SECOND}`).get()).exists, false);
 });
+
+/** The collection a path is counted under, as the rule's dry run names them (functions/lib/dryRunWrites.js collectionOf). */
+const { collectionOf } = functionsRequire('./lib/dryRunWrites.js');
+/** What a run did to the database, counted as the dry run counts what it would do: gone, and changed or created. */
+const whatTheRunDid = (before, after) => {
+  const deleted = {};
+  const rewritten = {};
+  const add = (into, place) => { into[collectionOf(place)] = (into[collectionOf(place)] ?? 0) + 1; };
+  for (const place of Object.keys(before)) if (!Object.hasOwn(after, place)) add(deleted, place);
+  for (const [place, data] of Object.entries(after)) if (!Object.hasOwn(before, place) || JSON.stringify(data) !== JSON.stringify(before[place])) add(rewritten, place);
+  return { wouldDelete: deleted, wouldRewrite: rewritten };
+};
+
+test('8. the audit\'s P3: what the run did to the database, counted as the dry run counts, is what the dry run said, collection by collection', async () => {
+  for (const kept of [false, true]) {
+    const before = await seedWorld(); // eslint-disable-line no-await-in-loop
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out, kept ? ['--delete-kept-records'] : []);
+    const dryRun = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals;
+    const result = run([...EXECUTE(sha), ...(kept ? ['--delete-kept-records', '--kept-records-confirmation', keptRecordsConfirmation(2)] : []), '--out', out]);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const did = whatTheRunDid(before.found, (await everything()).found); // eslint-disable-line no-await-in-loop
+    assert.deepEqual(did, { wouldDelete: dryRun.wouldDelete, wouldRewrite: dryRun.wouldRewrite }, `kept records ${kept ? 'deleted' : 'kept'}: dry run == run`);
+  }
+});
