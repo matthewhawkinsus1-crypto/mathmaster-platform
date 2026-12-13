@@ -1,6 +1,6 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 72 hunks in 12 files: (b) 31, (c) 11, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 75 hunks in 14 files: (b) 34, (c) 11, (d) 30, (e) 0.
 
 ## (d) a fix: 30
 
@@ -19,7 +19,9 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
 - **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 31
+## (b) behind a switch that is off, or loaded by nothing: 34
+
+- **Finding 4a, `listClasses` in the caller's district** (the lead's item 3 of 2026-12-13): `functions/lib/districtReads.js` (1, new), `functions/functionsCommon.js` (1) and `functions/accountsFunctions.js` (1, plus its import, counted with KG14). With `requestDistrictFromAccount` on, `listClasses` lists only the request's district's classes, by a where on `district`; a sign-in naming an unknown district is refused before any class is read. Off, every class is read whole, as before. The other callers of `loadClasses` pass no district and are unchanged. Pinned by `listClassesInCallerDistrict.test.mjs`, mutation-checked 3 ways.
 
 - **KG14, first sign-ins** (the break rehearsal's finding, the lead's item 2 of 2026-12-13): `functions/lib/districtRequest.js` (7), `functions/lib/districtGuard.js` (4), `functions/accountsFunctions.js` (3), `functions/shared/districtTenancy.mjs` (2), `functions/lib/districtSignIn.js` (2), `functions/classroomFunctions.js` (2) and `functions/lib/districtStamp.js` (1). All of it acts only with `requestDistrictFromAccount` on, which is off as shipped.
   - For exactly two callables (`FIRST_SIGN_IN_CALLABLES`: `resolveSignedInRole`, `linkGoogleAccount`), a sign-in carrying no district and no role is "awaiting its district" instead of being decided.

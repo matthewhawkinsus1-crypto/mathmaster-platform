@@ -10,6 +10,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
+const { listingDistrictFor } = require("./lib/districtReads");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -1092,7 +1093,9 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
 exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
   await requireTeacher(request);
   const db = getFirestore();
-  const classes = await loadClasses(db);
+  // Finding 4a: with one district per request (requestDistrictFromAccount), only the request's district's
+  // classes; off, as shipped, every class, read as before.
+  const classes = await loadClasses(db, await listingDistrictFor(request.auth));
   return {
     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
       || String(a.name || "").localeCompare(String(b.name || ""))),

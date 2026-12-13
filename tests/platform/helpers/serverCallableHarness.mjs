@@ -30,6 +30,7 @@ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
 const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require('../../../functions/lib/districtSignIn.js');
+const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -373,6 +374,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     requestDistrictFromAccountOn,
     settleRequestDistrictFromRecord,
     settleFirstSignInFromRecord,
+    listingDistrictFor,
     HttpsError,
     authLib,
     districtStampFor,

@@ -1,0 +1,91 @@
+// listClasses IN THE CALLER'S DISTRICT (the two-district rehearsal's finding
+// 4a, measured again by the break rehearsal as KG15 (5)).
+//
+// listClasses gave a second district's teacher every class of the first. With
+// requestDistrictFromAccount on (one district per request), it now lists only
+// the classes of the request's district, by a where on `district` (never an
+// in-memory skip, so another district's classes are not read). A class with
+// no district is not listed then: by the time the switch is on, the backfill
+// has stamped every class (readiness line 3), and saveClass stamps new ones.
+// Off, as shipped: every class, read exactly as before.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
+const A = CURRENT_DISTRICT_ID;
+const B = 'rehearsal-district-b';
+const A_TEACHER = 'teacher.a@school.example';
+const B_TEACHER = 'teacher.b@otherschool.example';
+const ONE_PER_REQUEST = { requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: true };
+
+const withSwitches = async (switches, run) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  const restoreProfiles = standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
+  try { return await run(); } finally { restoreProfiles(); restore(); }
+};
+
+const twoDistricts = () => new FakeFirestore({
+  teacherDirectory: {
+    [A_TEACHER]: { email: A_TEACHER, active: true, [DISTRICT_FIELD]: A },
+    [B_TEACHER]: { email: B_TEACHER, active: true, [DISTRICT_FIELD]: B },
+  },
+  classes: {
+    'a-alg1-p2': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: A_TEACHER, status: 'active', [DISTRICT_FIELD]: A },
+    'a-geo-p4': { name: 'Geometry', period: 'Period 4', teacherOfRecord: A_TEACHER, status: 'active', [DISTRICT_FIELD]: A },
+    'b-alg1-p1': { name: 'Algebra 1', period: 'Period 1', teacherOfRecord: B_TEACHER, status: 'active', [DISTRICT_FIELD]: B },
+    'never-stamped': { name: 'Old class', period: 'Period 6', teacherOfRecord: A_TEACHER, status: 'active' },
+  },
+});
+
+const as = (email, district, extra = {}) => {
+  const request = teacherRequest(email, {}, extra);
+  if (district !== undefined) request.auth.token[DISTRICT_FIELD] = district;
+  return request;
+};
+const listed = async (db, request) => (await runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request })).classes.map((entry) => entry.classId);
+const classReads = (db) => db.reads.filter((entry) => entry.collection === 'classes').map(({ via, filters }) => ({ via, filters }));
+
+test('4a, off as shipped: every teacher is listed every class, read whole, exactly as before', async () => {
+  for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
+    const db = twoDistricts();
+    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
+    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
+  }
+});
+
+test('4a: with one district per request, a teacher is listed only their own district\'s classes, by a where on the district', async () => {
+  await withSwitches(ONE_PER_REQUEST, async () => {
+    for (const [request, expected, district] of [
+      [as(A_TEACHER, A), ['a-alg1-p2', 'a-geo-p4'], A],
+      [as(B_TEACHER, B), ['b-alg1-p1'], B],
+      [as(ROOT_ADMIN_EMAIL, A, { rootAdmin: true }), ['a-alg1-p2', 'a-geo-p4'], A],
+      // No label yet: the teacher's own staff record decides (the request wrapper reads it).
+      [as(B_TEACHER), ['b-alg1-p1'], B],
+    ]) {
+      const db = twoDistricts();
+      // The wrapper reads a caller's own record through firebase-admin; here, from this database.
+      const { standInAccountRecordReaderForTest } = await import('../../functions/lib/districtRequest.js');
+      const restore = standInAccountRecordReaderForTest(async (place) => {
+        const [collection, id] = place.split('/');
+        return structuredClone(db.docsOf(collection).get(id) ?? null);
+      });
+      try {
+        assert.deepEqual((await listed(db, request)).sort(), expected, request.auth.token.email);
+      } finally { restore(); }
+      assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: district }] }], 'one read, of that district only');
+    }
+  });
+});
+
+test('4a: a teacher whose sign-in names a district the platform does not know is refused, and no class is read', async () => {
+  await withSwitches(ONE_PER_REQUEST, async () => {
+    const db = twoDistricts();
+    await assert.rejects(listed(db, as(A_TEACHER, 'no-such-district')), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
+    assert.deepEqual(classReads(db), []);
+  });
+});
