@@ -306,7 +306,8 @@ async function scrubStatusCopies({ statuses, students, FieldValue, label }) {
  * collection-group scrub, K1, 2026-12-13). The student's district is the roster row's, or the default district when
  * the row carries none (every row before the backfill); a deletion is never refused for it.
  *   districts/{district}/status/*   read by its path, so a district with no record document is found too (KG3)
- *   disciplineStatus/*              the shared settings, singletons with no district: the default district's
+ *   disciplineStatus/{form, familyMessaging, teamsNotices}
+ *                                   the shared settings, singletons with no district: the default district's
  *                                   (sharedSettings reads them for it while readDistrictSettings is off), so
  *                                   scrubbed only for the default district's students
  * Nothing else is read: no collection group, so no other subcollection called "status" (K2).
@@ -328,7 +329,14 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
   }
   const ofDefault = byDistrict.get(defaultDistrict) || [];
   if (ofDefault.length) {
-    await scrubStatusCopies({ statuses: await db.collection("disciplineStatus").get(), students: ofDefault, FieldValue, label: "disciplineStatusScrubbed" });
+    // Through the shared-settings accessor, by name (tests/platform/settingsReachGuard.test.mjs): the documents
+    // the server writes there are the accessor's three, so a name the accessor does not know is never written.
+    const { SHARED_SETTINGS_NAMES, sharedSettingsPath, sharedSettingsDocs } = await import("../shared/sharedSettingsDocs.mjs");
+    const shared = sharedSettingsDocs(db);
+    const names = SHARED_SETTINGS_NAMES.filter((name) => sharedSettingsPath(name)[0] !== "settings");
+    const snapshots = await Promise.all(names.map((name) => shared.ref(name).get()));
+    const statuses = { docs: snapshots.filter((snapshot) => snapshot.exists) };
+    await scrubStatusCopies({ statuses, students: ofDefault, FieldValue, label: "disciplineStatusScrubbed" });
   }
 }
 
