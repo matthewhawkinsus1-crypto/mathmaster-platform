@@ -284,6 +284,34 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
   - a status document outside `districts/` untouched;
   - the KG3 case still scrubbed.
 
+### The status copies by the student's own district: the fix (2026-12-13)
+
+**Asked for by** the lead, after the review above. The fix is three commits: `2bc4e07c9`, `4ef222fce` and `e3a447f44`.
+
+**What changed.**
+- **The district copies, read by path.** `districts/{district}/status` is read for each student's own district: the roster row's, or the default district when the row carries none. It replaces the collection group of `5c00c1ecc`.
+  - Another district's list is never read, and its own student's number stays.
+  - A district with no record document is still found (KG3).
+  - Nothing else called "status" is read.
+- **The shared `disciplineStatus/*` copies.** Nothing scrubbed them before; the seed's copy named no student, so the suite did not see it. They are singletons with no district, read for the default district while `readDistrictSettings` is off. So they are scrubbed for the default district's students only, counted as `disciplineStatusScrubbed`. With today's one district, every student is the default district's.
+- **The batch answer.** `byCollection` now sits beside the batch's `totals`, not inside them. The purge adds `totals` up group by group, and the new key had broken its receipt check: the purge suite's case 6 and the break rehearsal's KG5 check, both red once the spine's purge was merged.
+
+**Proven by** three suite cases, each red first:
+- a row with no district;
+- a row stamped for another district;
+- a batch of one student from each district.
+
+In each: the student's own copies lose their number and id, the other district's list keeps its own, the shared copies change only for the default district, a status document outside `districts/` is untouched, and the counts are the real scrubs. The whole deletion suite, the purge suite (6) and the break rehearsal (21, its KG3 pin included) pass.
+
+**Mutations** (`status-by-district/`, the first run and the re-run after the batch case was added). All ten are caught:
+- **the old reads:** back to the collection group; back to listing `districts/`;
+- **the wrong students:** every student taken as the default district's; each district's copies scrubbed for every student; the shared copies scrubbed for every student;
+- **missing work:** the shared copies not scrubbed (the first commit alone); the student's id left in;
+- **the wrong counts:** a count per copy read;
+- **the batch answer:** `byCollection` put back inside `totals`.
+
+The re-run caught the three the first run missed (each district for every student, the shared copies for every student, a count per copy read) once the batch case and a second copy were added.
+
 ## Who can run it
 
 Only the single root administrator account (`requireRootAdmin`, `functions/accountsFunctions.js:2660`). The district cannot run it, and no teacher can.
