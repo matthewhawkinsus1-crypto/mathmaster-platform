@@ -599,6 +599,45 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
 }
 
 /*
+ * WHERE THE STUDENT IS STILL NAMED, AS A LIBRARY (functions/lib/studentTraces.js, for the purge's --verify step):
+ * it finds what this suite's own search finds, before and after a deletion, documents under a missing parent included.
+ */
+const { findStudentTraces } = require(path.join(repo, 'functions/lib/studentTraces.js'));
+const SEARCHED = [STUDENT, '990077311', GOOGLE_UID, GOOGLE_EMAIL, 'pk-zzprobe7731'];
+/** This suite's own answer: every stored document naming the student, the kept records left out unless asked. */
+const suiteSearch = (stored, includeKept) => Object.keys(stored)
+  .filter((place) => (includeKept || !Object.keys(KEPT).includes(place.split('/')[0])) && SEARCHED.some((trace) => `${place} ${JSON.stringify(stored[place])}`.toLowerCase().includes(trace.toLowerCase())))
+  .sort();
+test('findStudentTraces finds what this suite finds, before and after a deletion, kept records left out unless asked', async () => {
+  await seedWorld();
+  await db.doc(`zzNoParent/missing/notes/${STUDENT}`).set({ note: 'a document under a parent that does not exist' });
+  const before = await everything();
+  for (const includeKept of [false, true]) {
+    const found = await findStudentTraces({ db, traces: SEARCHED, includeKept });
+    assert.deepEqual(found.places, suiteSearch(before, includeKept), `before, includeKept ${includeKept}`);
+    if (includeKept) assert.equal(found.read >= Object.keys(before).length, true, 'every stored document read');
+    assert.equal(Object.values(found.byCollection).reduce((sum, count) => sum + count, 0), found.places.length);
+  }
+  assert.ok((await findStudentTraces({ db, traces: SEARCHED })).places.includes(`zzNoParent/missing/notes/${STUDENT}`), 'under a missing parent');
+  assert.equal(Object.keys((await findStudentTraces({ db, traces: SEARCHED })).byCollection).some((name) => Object.keys(KEPT).includes(name)), false, 'no kept record unless asked');
+  // After a deletion that deletes the kept records too: only the pinned leftover (and the note this test wrote).
+  await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...KEPT_TOO }));
+  const after = await findStudentTraces({ db, traces: SEARCHED, includeKept: true });
+  assert.deepEqual(after.places, suiteSearch(await everything(), true));
+  assert.deepEqual(Object.keys(after.byCollection).sort(), [...Object.keys(LEFTOVERS), 'zzNoParent/notes'].sort());
+  // Only the collections asked for.
+  assert.deepEqual((await findStudentTraces({ db, traces: SEARCHED, collections: ['zzNoParent'] })).places, [`zzNoParent/missing/notes/${STUDENT}`]);
+});
+
+test('findStudentTraces refuses what cannot be searched safely', async () => {
+  for (const traces of [undefined, [], ['ab'], [STUDENT, ' xy ']]) {
+    await assert.rejects(findStudentTraces({ db, traces }), /trace/, JSON.stringify(traces));
+  }
+  await assert.rejects(findStudentTraces({ db, traces: [STUDENT], collections: ['a/b'] }), /collections/);
+  await assert.rejects(findStudentTraces({ traces: [STUDENT] }), /Firestore/);
+});
+
+/*
  * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
  * Three worlds made from the seed by renaming every id in it (the student, their names,
  * the classes, rooms, assignments and documents), all in the one district and with one
