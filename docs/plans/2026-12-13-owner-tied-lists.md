@@ -54,10 +54,21 @@ A list tied to its owner returns only records whose owner field names the caller
      - `studentWorkspaceDrafts`: the same, under an id that names the student.
      - `askTeacherQuestions`, the student's branch: `ownsStudent(data.studentId)`.
      - `gradeTransferSnapshots`: `teacherUid == request.auth.uid`; an update adds only the upload confirmation.
+   - **The write half is pinned, for every browser write (the audit, 2026-12-13).** `tests/rules/districtListQueries.test.mjs`, "an owner field a district's browser writes names only the writer". It computes from the draft every create and update a browser can make on a collection listed by its owner tie: 22 writes in 12 collections, the `grades` roster row's among them. The test fails if that set and its table differ.
+     - For each write, a teacher or student of district A makes the write the isolation matrix knows to be valid, and it is allowed.
+     - Then they make the same write naming someone of district B in each owner field (`authorizedTeacherEmails`, `teacherEmail`, `teacherUid`, `ownerUid`, `authoringReview.ownerUid`, `assignedTeacherEmail`, `studentId`). Each is refused.
+     - District B's teacher or student, asking by their own owner field with and without their district, lists none of it.
+   - Mutations, each turned red, then restored:
+     - B1: `studentSupportEvents` without `authorizedTeacherEmails.size() == 1`;
+     - B2: `parentContactLogs` with `authorizedTeacherEmails is list` in place of `== [verifiedEmail()]`. Under B2, district B's teacher also lists A's contact log by their own address;
+     - B3: a `walkthroughSessions` update that may move `ownerUid`;
+     - B4: a `liveSpotlightRequests` create without `teacherEmail == verifiedEmail()`.
 2. **One account, one district.**
    - The server sets a sign-in's district claim from the account's own record (`functions/shared/districtTenancy.mjs` `signInClaims`).
    - It refuses claims that already name another district: "a sign-in never moves an account between districts".
    - A uid, a student id and a verified address each belong to one account.
+   - **This holds only while no account's record moves between districts** (the audit, 2026-12-13). A teacher who changes district gets a NEW account. Their directory record is never moved; a console edit is the only way to move one today. If a record were moved, the old district's records would still name that person in their owner fields, and their owner-tied lists would return them under the new claim.
+   - `signInClaims`' "already names another district" check sees only the claims object a call site hands it. It is not a check of every claim the account has ever carried.
 3. **The server writes an owner field naming a person only in that person's district.**
    - Under enforcement, the server's district guard (`functions/lib/districtGuard.js`, `districtScope` in enforce mode) refuses cross-district reads and writes.
    - A server-written owner field is copied from the person's own records: the roster row's `assignedTeacherEmail`, the class's `teacherOfRecord`, the authorization context in `functions/shared/authorizationContext.mjs`.
@@ -66,7 +77,7 @@ A list tied to its owner returns only records whose owner field names the caller
 
 ## Every place a browser can write an owner field under the draft
 
-The assignment's row is the reason the student's class list keeps the full check. The first and third are made for real in `tests/rules/districtListQueries.test.mjs` ("owner fields a district's browser can write…"). There, the victim's app query in district B shows nothing of it, with or without the victim's district filter. The platform administrator's creates are not here (invariant 1).
+The assignment's row is the reason the student's class list keeps the full check. The first and third are made for real in `tests/rules/districtListQueries.test.mjs` ("owner fields a district's browser can write…"); every browser write on an owner-tied collection is tried naming district B's people in "an owner field a district's browser writes names only the writer" (invariant 1). There, the victim's app query in district B shows nothing of it, with or without the victim's district filter. The platform administrator's creates are not here (invariant 1).
 
 | Collection | Who writes | What they can write | So |
 | --- | --- | --- | --- |

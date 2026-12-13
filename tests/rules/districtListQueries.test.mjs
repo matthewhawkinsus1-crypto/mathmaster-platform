@@ -28,8 +28,11 @@
 //   - which queries must ask is exactly the inventory's `asksByDistrict`;
 //   - an owner field a district's browser CAN write naming someone else (the
 //     reason a branch keeps its district check) shows nothing across
-//     districts; and the platform administrator's unconstrained creates are
-//     not a district administrator's;
+//     districts; every create and update a browser can make on a collection
+//     listed by its owner tie (computed from the draft) refuses naming
+//     someone of district B in an owner field, and B lists none of it; and
+//     the platform administrator's unconstrained creates are not a district
+//     administrator's;
 //   - src/ sends no list query on a district-checked collection that the
 //     inventory does not hold.
 //
@@ -40,14 +43,19 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
+  Timestamp, collection, deleteDoc, doc, getDocs, query, setDoc, setLogLevel, updateDoc, where,
 } from 'firebase/firestore';
 
-import { ASKERS, DISTRICT_A, DISTRICT_B, claimsFor, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
+import { districtCheckCoverage } from '../platform/helpers/districtCheckCoverage.mjs';
+import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
+import {
+  ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, PERSONS, buildIsolationMatrix, claimsFor, stampedWorld, whoIs,
+} from './helpers/districtIsolationMatrix.mjs';
+import { runContext as matrixRunContext } from './helpers/districtIsolationRunner.mjs';
 import {
   DISTRICT_A_IDENTITY, LIST_QUERIES, REFERENCES_BY_PARAMETER, SHARED_REFERENCES, SITES_THAT_ARE_NOT_LISTS, SUPPORT_DATE_KEY, whoAsks,
 } from './helpers/districtListQueries.mjs';
-import { ASSIGNMENT_A, CLASS_A, S_A, T_A, TEACHER_UID, WORLD } from './helpers/districtIsolationSeeds.mjs';
+import { ASSIGNMENT_A, CLASS_A, ISOLATION_SEEDS, S_A, T_A, TEACHER_UID, WORLD } from './helpers/districtIsolationSeeds.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const DRAFT_PROJECT = 'mathmaster-district-list-queries-draft';
@@ -299,6 +307,141 @@ test('owner fields a district\'s browser can write naming another district\'s pe
       }
     }
     assert.deepEqual(shown, []);
+  } finally {
+    await env.cleanup();
+  }
+});
+
+// ---- every owner field a district's browser can write names only the writer ----
+//
+// The owner tie holds because no district's user can put a record under
+// another district's person (docs/plans/2026-12-13-owner-tied-lists.md, the
+// invariant's write half). So for EVERY create and update a browser can make
+// on a collection listed by its owner tie (the set is computed from the
+// draft, below), a teacher or student of district A makes the write the
+// isolation matrix knows to be valid, then the same write naming someone of
+// district B in each owner field: the valid one is allowed, each naming one
+// is refused, and district B's person, asking by their own owner field (with
+// and without their district), sees none of it.
+
+const T_B_UID = 'uid-teacher-b';
+const S_B = 'S_B';
+const toTeacherB = (set, field, value = T_B, op = '==') => ({ set, victim: 'teacher', filters: [[field, op, value]] });
+const toStudentB = (set) => ({ set, victim: 'student', filters: [['studentId', '==', S_B]] });
+const toTeacherBByAddress = (field) => toTeacherB({ [field]: T_B }, field);
+const toTeacherBByUid = (field) => toTeacherB({ [field]: T_B_UID }, field, T_B_UID);
+const grantsTeacherB = [
+  toTeacherB({ authorizedTeacherEmails: [T_A, T_B] }, 'authorizedTeacherEmails', T_B, 'array-contains'),
+  toTeacherB({ authorizedTeacherEmails: [T_B] }, 'authorizedTeacherEmails', T_B, 'array-contains'),
+];
+const ownedByTeacherB = [toTeacherBByUid('ownerUid')];
+
+/** `${collection} ${method}` -> who of district A writes it, and each write naming someone of district B. */
+const OWNER_FIELD_WRITES = Object.freeze({
+  'grades create': { writers: ['teacher'], naming: [toTeacherBByAddress('assignedTeacherEmail')] },
+  'grades update': { writers: ['teacher', 'student'], naming: [toTeacherBByAddress('assignedTeacherEmail')] },
+  'studentSupportEvents create': { writers: ['teacher'], naming: grantsTeacherB },
+  'parentContactLogs create': { writers: ['teacher'], naming: grantsTeacherB },
+  'askTeacherQuestions create': { writers: ['student'], naming: [toTeacherBByAddress('teacherEmail'), toStudentB({ studentId: S_B })] },
+  'askTeacherQuestions update': { writers: ['student', 'teacher'], naming: [toTeacherBByAddress('teacherEmail'), toStudentB({ studentId: S_B })] },
+  'walkthroughSessions create': { writers: ['teacher'], naming: [...ownedByTeacherB, toTeacherB({ teacherEmail: T_B }, 'ownerUid', T_B_UID)] },
+  'walkthroughSessions update': { writers: ['teacher'], naming: [...ownedByTeacherB, toTeacherB({ teacherEmail: T_B }, 'ownerUid', T_B_UID)] },
+  'liveSpotlightRequests create': { writers: ['teacher'], naming: [toTeacherBByAddress('teacherEmail'), toTeacherBByUid('teacherUid')] },
+  'liveSpotlightRequests update': {
+    writers: ['student', 'teacher'],
+    naming: [toTeacherBByAddress('teacherEmail'), toTeacherBByUid('teacherUid'), toStudentB({ studentId: S_B })],
+  },
+  'studentResponseCheckpoints create': { writers: ['student'], naming: [toStudentB({ studentId: S_B })] },
+  'studentResponseCheckpoints update': { writers: ['student'], naming: [toStudentB({ studentId: S_B })] },
+  'studentWorkspaceDrafts create': { writers: ['student'], naming: [toStudentB({ studentId: S_B })] },
+  'studentWorkspaceDrafts update': { writers: ['student'], naming: [toStudentB({ studentId: S_B })] },
+  'assignmentAuthoringDrafts create': {
+    writers: ['teacher'], naming: [toTeacherB({ authoringReview: { ownerUid: T_B_UID } }, 'authoringReview.ownerUid', T_B_UID)],
+  },
+  'assignmentAuthoringDrafts update': {
+    writers: ['teacher'], naming: [toTeacherB({ authoringReview: { ownerUid: T_B_UID } }, 'authoringReview.ownerUid', T_B_UID)],
+  },
+  'assignmentQuestionReviews create': { writers: ['teacher'], naming: ownedByTeacherB },
+  'assignmentQuestionReviews update': { writers: ['teacher'], naming: ownedByTeacherB },
+  'assignmentReviewScreenshots create': { writers: ['teacher'], naming: ownedByTeacherB },
+  'assignmentReviewScreenshots update': { writers: ['teacher'], naming: ownedByTeacherB },
+  'gradeTransferSnapshots create': { writers: ['teacher'], naming: [toTeacherBByUid('teacherUid'), toTeacherB({ teacherEmail: T_B }, 'teacherUid', T_B_UID)] },
+  'gradeTransferSnapshots update': { writers: ['teacher'], naming: [toTeacherBByUid('teacherUid')] },
+});
+
+/** Every create and update a browser can make on a collection whose list goes by the owner tie, from the draft itself. */
+const ownerTiedBrowserWrites = (rulesText) => {
+  const rows = districtCheckCoverage(rulesText, Object.keys(TENANCY_COLLECTIONS));
+  const ownerTied = new Set(rows.filter(({ listByOwner }) => listByOwner).map(({ key }) => key));
+  return [...new Set(rows.filter(({ key }) => ownerTied.has(key)).flatMap(({ key, operations }) => operations
+    .flatMap((operation) => (operation === 'write' ? ['create', 'update'] : [operation]))
+    .filter((operation) => ['create', 'update'].includes(operation))
+    .map((operation) => `${key} ${operation}`)))].sort();
+};
+
+test('every create and update a browser can make on an owner-tied collection is pinned below (computed from the draft)', () => {
+  assert.deepEqual(ownerTiedBrowserWrites(enforcedDraft), Object.keys(OWNER_FIELD_WRITES).sort());
+});
+
+test('an owner field a district\'s browser writes names only the writer: naming someone of district B is refused, and B sees nothing of it', async () => {
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+  const env = await initializeTestEnvironment({ projectId: `${ATTACK_PROJECT}-owner-fields`, firestore: { rules: enforcedDraft, host, port: Number(port) } });
+  const matrix = buildIsolationMatrix({ collections: TENANCY_COLLECTIONS, rulesText: enforcedDraft, seeds: ISOLATION_SEEDS, world: WORLD });
+  const outcomeOf = async (write) => {
+    try {
+      await write();
+      return OUTCOMES.ALLOWED;
+    } catch (error) {
+      if (error?.code === 'permission-denied') return OUTCOMES.REFUSED;
+      throw error;
+    }
+  };
+  try {
+    await env.clearFirestore();
+    const admin = (write) => env.withSecurityRulesDisabled((context) => write(context.firestore()));
+    const writers = Object.fromEntries(['teacher', 'student'].map((kind) => {
+      const person = PERSONS.find((candidate) => candidate.kind === kind);
+      return [kind, { who: whoIs(person, DISTRICT_A), db: env.authenticatedContext(person.uid, claimsFor(person, DISTRICT_A)).firestore() }];
+    }));
+    const victims = {
+      teacher: env.authenticatedContext(T_B_UID, { role: 'teacher', email: T_B, district: DISTRICT_B }).firestore(),
+      student: env.authenticatedContext('uid-student-b', { role: 'student', studentId: S_B, district: DISTRICT_B }).firestore(),
+    };
+    const wrong = [];
+    const shown = [];
+    for (const [name, { writers: kinds, naming }] of Object.entries(OWNER_FIELD_WRITES)) {
+      const [path, method] = name.split(' ');
+      const entry = matrix.collections.find((candidate) => candidate.path === path);
+      const ctx = matrixRunContext();
+      await admin(async (db) => {
+        for (const [at, data] of stampedWorld(WORLD, ctx)) await setDoc(doc(db, at), data);
+        await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true });
+      });
+      const target = entry.docPath(ctx);
+      const reset = () => admin((db) => (method === 'create' ? deleteDoc(doc(db, target)) : setDoc(doc(db, target), entry.seed(ctx))));
+      for (const kind of kinds) {
+        const { who, db } = writers[kind];
+        const write = (set) => outcomeOf(() => (method === 'create'
+          ? setDoc(doc(db, target), { ...entry.create(ctx, who), ...set })
+          : updateDoc(doc(db, target), { ...entry.update(ctx, who), ...set })));
+        await reset();
+        const valid = await write({});
+        if (valid !== OUTCOMES.ALLOWED) wrong.push(`${name} by the ${kind}, naming no one else: ${valid}, expected allowed`);
+        for (const { set, victim, filters } of naming) {
+          await reset();
+          const outcome = await write(set);
+          if (outcome !== OUTCOMES.REFUSED) wrong.push(`${name} by the ${kind}, ${JSON.stringify(set)}: ${outcome}, expected refused`);
+          for (const withDistrict of [false, true]) {
+            const asked = [...filters, ...(withDistrict ? [['district', '==', DISTRICT_B]] : [])];
+            if (await listOutcome(victims[victim], entry.collectionPath(ctx), asked, new Set([target])) === OUT.WITH_A) {
+              shown.push(`${name} by the ${kind}, ${JSON.stringify(set)}: district B's ${victim} lists it by ${JSON.stringify(asked)}`);
+            }
+          }
+        }
+      }
+      await reset();
+    }
+    assert.deepEqual({ wrong, shown }, { wrong: [], shown: [] });
   } finally {
     await env.cleanup();
   }
