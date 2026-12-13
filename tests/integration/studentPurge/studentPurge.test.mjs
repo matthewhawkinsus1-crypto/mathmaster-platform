@@ -280,6 +280,10 @@ test('5. a run cut off after its first student is finished by --resume, and no f
   assert.equal(receipt.status, 'done');
   assert.equal(receipt.finishedStudents, 2);
   assert.equal(receipt.notFound, 0, 'the finished student was not sent to the rule again (it would have come back "notFound")');
+  // KG21: the first run threw after the rule had written (a dropped connection): it ended without answering, so the
+  // receipt says a run was cut off, and claims no equality with the plan.
+  assert.deepEqual([receipt.interrupted, receipt.resumed, receipt.actualEqualsPlanned], [true, 1, null]);
+  assert.match(resumed.stdout, /^NOTE: a run was cut off: the counts below are at least what was deleted\.$/m);
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
 });
@@ -308,6 +312,9 @@ test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the other
   assert.deepEqual(final.asPlanned, dryRun.totals, 'the receipt equals the dry run');
   assert.ok(Object.keys(dryRun.totals.wouldRewrite ?? {}).length > 0, 'with its rewrite counts');
   assert.ok(Object.values(final.totals.deleted ?? {}).some((count) => count === 2), 'the rule\'s own counts are for both students, added up over the two runs');
+  // KG21: what the batch says each run actually deleted, added up: one roster row in each run.
+  assert.equal(final.actual.deleted.grades, 2, 'actual is added up over both runs');
+  assert.deepEqual([final.interrupted, final.resumed], [false, 1]);
   const after = await everything();
   for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
 });
@@ -414,5 +421,127 @@ test('8. the audit\'s P3: what the run did to the database, counted as the dry r
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const did = whatTheRunDid(before.found, (await everything()).found); // eslint-disable-line no-await-in-loop
     assert.deepEqual(did, { wouldDelete: dryRun.wouldDelete, wouldRewrite: dryRun.wouldRewrite }, `kept records ${kept ? 'deleted' : 'kept'}: dry run == run`);
+    // KG21: the batch's own byCollection, the receipt's `actual`, is what the run did too; in one go it equals the plan's.
+    const receipt = receiptOf(out);
+    assert.deepEqual(receipt.actual, { deleted: did.wouldDelete, rewritten: did.wouldRewrite }, 'the receipt\'s actual is what the run did');
+    assert.deepEqual([receipt.interrupted, receipt.resumed, receipt.notes], [false, 0, []]);
+    assert.ok(Object.values(receipt.actualEqualsPlanned).every(Boolean), 'one go: actual equals planned, every collection');
+    assert.doesNotMatch(result.stdout, /^FAIL/m);
+  }
+});
+
+// ---- --verify (KG21): the proof a purge is complete is the database. ----
+const VERIFY = (sha) => ['--verify', '--plan', sha];
+const outsideIdsOfSeed = () => Object.keys(SEED).filter((place) => place.startsWith('outsideIds/'));
+/**
+ * The world without the deletion's known leftover (LEFTOVERS: the outside-ids lookup, which nothing writes yet), taken
+ * away BEFORE the plan: taken away after it, line 4 would rightly see a collection shrink that the plan does not delete.
+ */
+const seedWorldWithoutTheKnownLeftover = async () => {
+  await seedWorld();
+  for (const place of outsideIdsOfSeed()) await db.doc(place).delete(); // eslint-disable-line no-await-in-loop
+};
+const verifyLines = (stdout) => Object.fromEntries([...stdout.matchAll(/^(PASS|FAIL) (\d)\. [^:]+: (.*)$/gm)].map(([, status, number, why]) => [number, { status, why }]));
+
+test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'s known leftover (a document naming a student); on a world without it, it passes; a planted document fails it', async () => {
+  // The seed's own world: the outside-ids lookup the deletion does not yet know names a student. Line 3 says so.
+  await seedWorld();
+  const first = path.join(scratch(), 'plan');
+  const { sha: firstSha } = plan(first);
+  assert.equal(run([...EXECUTE(firstSha), '--out', first]).status, 0);
+  const files = fs.readdirSync(first).sort();
+  const before = await everything();
+  const leftover = run([...VERIFY(firstSha), '--out', first]);
+  assert.equal(leftover.status, 1, leftover.stdout + leftover.stderr);
+  const lines = verifyLines(leftover.stdout);
+  assert.deepEqual(Object.values(lines).map((line) => line.status), ['PASS', 'PASS', 'FAIL', 'PASS'], leftover.stdout);
+  assert.match(lines[3].why, new RegExp(`^${outsideIdsOfSeed().length} document\\(s\\) still name a planned student: outsideIds \\(${outsideIdsOfSeed().length}\\)$`));
+  assert.match(leftover.stdout, /^FAIL: the plan's purge is not complete\./m);
+  assert.deepEqual(await everything(), before, '--verify wrote nothing');
+  assert.deepEqual(fs.readdirSync(first).sort(), files, 'and wrote no file');
+
+  // A world without that leftover: in one go, actual equals planned, and every line passes.
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const done = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, /^PASS actual equals planned, deleted grades: yes$/m);
+  assert.match(done.stdout, /Then check it, reading only: the same command as the plan, with --verify --plan [0-9a-f]{64}/);
+  const clean = run([...VERIFY(sha), '--out', out]);
+  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
+  assert.deepEqual(Object.values(verifyLines(clean.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS']);
+  assert.match(clean.stdout, /^ {5}information: assignments: the plan rewrote \d+ document\(s\) here/m);
+  assert.match(clean.stdout, /^ {5}information: never written by the plan, unchanged since the plan: .*\bquestionBanks\b/m);
+  assert.match(clean.stdout, /^PASS: the plan's purge is complete\.$/m);
+  // A document planted afterwards naming a planned student: line 3 fails, with its collection and a count.
+  await db.doc('teacherNotes/zz-planted').set({ about: FIRST, text: 'left behind' });
+  const planted = run([...VERIFY(sha), '--out', out]);
+  assert.equal(planted.status, 1);
+  assert.equal(verifyLines(planted.stdout)[3].why, '1 document(s) still name a planned student: teacherNotes (1)');
+  await db.doc('teacherNotes/zz-planted').delete();
+  // An alias left for a planned student whose roster row is gone (what a deletion stopped between its stages leaves):
+  // the rule's own dry run would still act on it, so line 2 fails though the scope is empty (and line 3 too).
+  // (A record of the student with no roster row, directory entry or alias, the rule answers notFound for: line 3 alone
+  // sees that, as the planted note above.)
+  await db.doc(`studentAliases/${FIRST.toUpperCase()}`).set({ key: FIRST.toUpperCase(), studentId: FIRST });
+  const ruleSees = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
+  assert.equal(ruleSees[2].status, 'FAIL');
+  assert.match(ruleSees[2].why, /^the plan's scope now holds 0 student\(s\); the rule's dry run would delete \d+ in [^;]*studentAliases/);
+  assert.equal(ruleSees[3].status, 'FAIL');
+  await db.doc(`studentAliases/${FIRST.toUpperCase()}`).delete();
+  // A teacher's document deleted since the plan, in a collection the plan never deletes from: line 4 fails.
+  await db.doc('questionBanks/zzp-bank-1').delete();
+  const shrank = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
+  assert.deepEqual([shrank[4].status, shrank[4].why], ['FAIL', 'fewer documents than at the plan: questionBanks (1 then, 0 now)']);
+});
+
+test('12. --verify after a run killed part-way and resumed: the receipt says it was cut off, and --verify passes', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const killed = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/dieBeforeTheJournal.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--out', out], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(killed.status, 137, killed.stdout + killed.stderr);
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stdout, /^NOTE: a run was cut off: the counts below are at least what was deleted\.$/m);
+  assert.match(resumed.stdout, /^NOTE: shared records may be counted once per run\.$/m);
+  assert.doesNotMatch(resumed.stdout, /actual equals planned/, 'not in one go: no equality is claimed');
+  assert.deepEqual([receiptOf(out).interrupted, receiptOf(out).resumed], [true, 1]);
+  const verified = run([...VERIFY(sha), '--out', out]);
+  assert.equal(verified.status, 0, verified.stdout + verified.stderr);
+  assert.deepEqual(Object.values(verifyLines(verified.stdout)).map((line) => line.status), ['PASS', 'PASS', 'PASS', 'PASS']);
+});
+
+test('13. --verify with a student left (the database failed one): lines 1 to 3 fail, in counts, naming nobody', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const failing = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/failOneStudent.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--out', out], {
+    cwd: repoRoot, encoding: 'utf8', env: { ...process.env, STUDENT_PURGE_FAIL_DIRECTORY: 'quillon.vantress@student.example.test' },
+  });
+  assert.equal(failing.status, 1, failing.stdout + failing.stderr);
+  const left = run([...VERIFY(sha), '--out', out]);
+  assert.equal(left.status, 1, left.stdout + left.stderr);
+  const lines = verifyLines(left.stdout);
+  assert.deepEqual(Object.values(lines).map((line) => line.status), ['FAIL', 'FAIL', 'FAIL', 'PASS'], left.stdout);
+  assert.equal(lines[1].why, '1 of 2 planned student(s) still have a roster record and are not finished in the journal');
+  assert.match(lines[2].why, /^the plan's scope now holds 1 student\(s\); the rule's dry run would delete \d+ in grades/);
+  assert.match(lines[3].why, /^\d+ document\(s\) still name a planned student: /);
+  // The same command with --resume finishes it, and --verify then passes.
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.equal(run([...VERIFY(sha), '--out', out]).status, 0);
+});
+
+test('14. --verify refuses, before it reads, with --delete-kept-records, with --execute, or without --plan', () => {
+  for (const [args, expected] of [
+    [['--verify', '--plan', 'a'.repeat(64), '--delete-kept-records'], /--delete-kept-records means nothing with --verify/],
+    [['--verify', '--execute', '--plan', 'a'.repeat(64), '--i-understand-this-deletes', '--operator', 'X', '--operator-email', 'x@example.test', '--managed-export', 'm'], /--execute deletes and --verify only reads/],
+    [['--verify'], /--verify needs --plan <sha256>/],
+  ]) {
+    const refused = run([...args, '--out', path.join(scratch(), 'plan')]);
+    assert.equal(refused.status, 2, refused.stdout + refused.stderr);
+    assert.match(refused.stderr, expected);
   }
 });

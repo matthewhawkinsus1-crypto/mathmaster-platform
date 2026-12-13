@@ -381,7 +381,8 @@ export const runStudentPurge = async ({
   try {
     answer = await deleteStudents(expected, { dryRun: false, onStudentDone });
   } catch (error) {
-    // Only bad input is thrown, before anything is written: the run is closed, as having written nothing.
+    // The rule rejects bad input before it writes, but a throw can also come after writes (a dropped connection): the
+    // run ended without answering, so it counts as cut off (interrupted), its writes uncounted.
     Object.assign(thisRun, { endedAt: now().toISOString(), threw: true });
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     replace(receiptFile, `${JSON.stringify({ ...base, status: 'failed', startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: Object.keys(journal.finished).length, failure: String(error?.message ?? error).slice(0, 300) }, null, 2)}\n`);
@@ -419,9 +420,10 @@ export const runStudentPurge = async ({
   const done = Object.keys(journal.finished).length;
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
   // What was actually deleted and rewritten, by collection, added up over every run that answered (KG21). Honest, not
-  // made equal: a run cut off (left open in the journal) counted nothing it did, and a shared record rewritten in two
-  // runs is counted in each. Whether the purge is complete is --verify's to say, from the database.
-  const reached = journal.runs.filter((run) => !run.threw);
+  // made equal: a run that ended without answering (killed: left open in the journal; or thrown) counted nothing it
+  // did, and a shared record rewritten in two runs is counted in each. Whether the purge is complete is --verify's to
+  // say, from the database.
+  const reached = journal.runs;
   const interrupted = reached.some((run) => !run.finishedAt);
   const resumed = Math.max(0, reached.length - 1);
   const actual = reached.reduce((sum, run) => addCounts(sum, run.byCollection), emptyByCollection());
@@ -550,7 +552,7 @@ export const verifyStudentPurge = async ({
     const info = [];
     for (const collection of [...rewrittenOnly].sort()) {
       const rewrote = Object.entries(dry.byCollection?.rewritten ?? {}).filter(([name]) => topOf(name) === collection).reduce((sum, [, count]) => sum + count, 0);
-      info.push(`${collection}: entries naming planned students were removed from ${rewrote} document(s); the documents remain (${atPlan[collection] ?? 0} at the plan, ${nowCounts[collection] ?? 0} now)`);
+      info.push(`${collection}: the plan rewrote ${rewrote} document(s) here (entries naming planned students taken out, or the deletion's own records written) and deleted none (${atPlan[collection] ?? 0} at the plan, ${nowCounts[collection] ?? 0} now)`);
     }
     const fingerprints = dry.fingerprintsAtPlan ?? {};
     const unchanged = [];

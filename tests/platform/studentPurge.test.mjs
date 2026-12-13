@@ -509,7 +509,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   // Line 4's information (the lead's KG21 addition): the rewritten collections in words; the never-written fingerprinted.
   assert.equal(clean.lines[3].why, 'no collection the plan deletes nothing from has fewer documents than at the plan (2 collection(s) compared)');
   assert.deepEqual(clean.lines[3].info, [
-    'assignments: entries naming planned students were removed from 1 document(s); the documents remain (6 at the plan, 6 now)',
+    'assignments: the plan rewrote 1 document(s) here (entries naming planned students taken out, or the deletion\'s own records written) and deleted none (6 at the plan, 6 now)',
     'never written by the plan, unchanged since the plan: classes',
     'never written by the plan, changed since the plan (teachers keep working; not a failure): none',
   ]);
@@ -584,8 +584,8 @@ test('--verify refuses, reading nothing, without the plan typed back, for anothe
   assert.equal((await verifyStudentPurge(verifyArgs(w, outDir, sha, { studentIds: ['stu-2', 'stu-1'] }))).lines.length, 4, 'the same list, in any order');
 });
 
-test('KG21 and --verify, the edges: a run the rule rejects is no run; a student added since the plan; leftovers only the rule\'s dry run sees; out of scope', async () => {
-  // The rule rejects the input (before anything is written): that run is closed, and is neither a resume nor a cut-off.
+test('KG21 and --verify, the edges: a run that throws is cut off; a student added since the plan; leftovers only the rule\'s dry run sees; out of scope', async () => {
+  // A run that throws (bad input, or a connection dropped after writes): it ended without answering, so it is cut off.
   const w = world();
   const outDir = newDir();
   const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
@@ -597,8 +597,10 @@ test('KG21 and --verify, the edges: a run the rule rejects is no run; a student 
   };
   await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /bad input/);
   const after = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
-  assert.deepEqual([after.outcome, after.resumed, after.interrupted, after.notes], ['done', 0, false, []]);
-  assert.deepEqual(after.actualEqualsPlanned, { 'deleted grades': true, 'rewritten assignments': true }, 'in one go: the rejected run wrote nothing');
+  assert.deepEqual([after.outcome, after.resumed, after.interrupted], ['done', 1, true]);
+  assert.deepEqual(after.notes, ['a run was cut off: the counts below are at least what was deleted', 'shared records may be counted once per run']);
+  assert.equal(after.actualEqualsPlanned, null, 'not in one go: no equality is claimed');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).interrupted, true);
   w.permanentlyDeleteStudents = rule;
 
   // --verify: line 1 takes the journal's word for a finished student (line 2 is what sees the row).
