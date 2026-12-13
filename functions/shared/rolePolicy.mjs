@@ -89,9 +89,6 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   // Combining a student's two accounts into the one they use (studentAccountMerge.mjs).
   'combineStudentAccounts',
   'permanentlyDeleteStudent',
-  // The pilot results report's record and stored weeks (functions/pilotReportFunctions.js).
-  'createPilot',
-  'storePilotWeeks',
   'assignStudentToTeacher',
   'setTeacherAccess',
   'setAssignmentRepairerAccess',
@@ -137,7 +134,15 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   'getCoursePathReleaseJobV2',
 ]);
 
-export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(operation);
+/*
+ * The pilot results report's root-only callables (functions/pilotReportFunctions.js): its record and stored
+ * weeks. A list of their own, marked pure, so the browser's bundle drops it. This module is in the first load
+ * (for isRootAdminEmail), nothing in src/ reads this list, and the bundler keeps an unmarked
+ * Object.freeze([...]) as if it had an effect. requiresRootAdmin reads both lists.
+ */
+export const PILOT_REPORT_ADMIN_OPERATIONS = /* @__PURE__ */ Object.freeze(['createPilot', 'storePilotWeeks']);
+
+export const requiresRootAdmin = (operation) => ADMIN_ONLY_OPERATIONS.includes(operation) || PILOT_REPORT_ADMIN_OPERATIONS.includes(operation);
 
 /**
  * The single decision every administrative callable makes before doing
