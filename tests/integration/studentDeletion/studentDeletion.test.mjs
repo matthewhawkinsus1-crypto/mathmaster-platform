@@ -56,12 +56,6 @@ export const LEFTOVERS = Object.freeze({
   // writes the first entry, when its lifecycle test turns red; only its store may
   // name the collection (O4).
   outsideIds: 'id',
-  // The pilot report's rolling members record: the only pilot record with a student id
-  // (D8 of the pilot report design). Nothing writes it yet: no function calls
-  // functions/lib/pilotSnapshotStore.js. The owner's yes (section 13) wires
-  // forgetStudent into this deletion, with this suite covering it, when the pilot
-  // functions are built; this turns red then and the pin comes off.
-  'districts/pilots/members': 'id',
 });
 // The collection path of a document: 'districts/d/pilots/p/members/current' is
 // 'districts/pilots/members', the form LEFTOVERS and KEPT are keyed by.
@@ -825,4 +819,33 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
   // Anything else that still names one of them is only what LEFTOVERS pins.
   const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => (place.split('/')[0] in KEPT ? place.split('/')[0] : collectionOf(place))))].sort();
   assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
+});
+
+test('the deletion forgets the student in the pilots\' rolling records AFTER it writes its mark, alone and in a batch (pilot report design, section 16)', async () => {
+  const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+  const original = store.forgetStudent;
+  const runs = [
+    ['permanentlyDeleteStudent', () => fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }))],
+    ['the batch', () => require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] })],
+  ];
+  for (const [name, run] of runs) {
+    await seedWorld();
+    const members = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+    assert.ok(JSON.stringify((await db.doc(members).get()).data()).includes(STUDENT), `${name}: the pilot's rolling record holds the student before`);
+    // Each time the deletion forgets the student, what its roster row says then.
+    const seen = [];
+    store.forgetStudent = async (args) => {
+      const row = await db.doc(`grades/${args.studentId}`).get();
+      seen.push({ district: args.district, marked: Boolean(row.data()?.permanentDeletionStartedAt) });
+      return original(args);
+    };
+    try {
+      await run();
+    } finally {
+      store.forgetStudent = original;
+    }
+    assert.ok(seen.some((entry) => entry.district === 'tx-desoto'), `${name}: forgetStudent ran for the student's district`);
+    assert.ok(seen.every((entry) => entry.marked), `${name}: forgetStudent ran only after the mark was written`);
+    assert.ok(!JSON.stringify((await db.doc(members).get()).data() || {}).includes(STUDENT), `${name}: the id is gone from the rolling record`);
+  }
 });

@@ -89,6 +89,9 @@ export const ADMIN_ONLY_OPERATIONS = Object.freeze([
   // Combining a student's two accounts into the one they use (studentAccountMerge.mjs).
   'combineStudentAccounts',
   'permanentlyDeleteStudent',
+  // The pilot results report's record and stored weeks (functions/pilotReportFunctions.js).
+  'createPilot',
+  'storePilotWeeks',
   'assignStudentToTeacher',
   'setTeacherAccess',
   'setAssignmentRepairerAccess',

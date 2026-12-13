@@ -30,9 +30,9 @@
  * least one, a count is one per thousand counted and at least one.
  * tests/integration/pilotReport measures it for 600 students.
  *
- * LOADED BY NOTHING. No callable, trigger or job requires this file yet
- * (tests/platform/pilotReport.test.mjs holds that); adding the callable is
- * the owner's. The district switch `pilotReport` is for that callable.
+ * LOADED BY the pilot report's callables alone (functions/pilotReportFunctions.js:
+ * tests/platform/pilotReport.test.mjs holds that), behind the district switch
+ * `pilotReport`, off for every district as shipped.
  *
  * WHAT IS TRUSTED, EXACTLY (decision D5; audit R3, R9):
  *   - THE PILOT'S RECORD, districts/{district}/pilots/{pilotId}. Only the

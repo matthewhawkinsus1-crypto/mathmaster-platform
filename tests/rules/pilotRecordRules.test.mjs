@@ -14,7 +14,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 //   districts/{district}/pilots/{pilot}/weeks/{week}     one ended week (numbers, no student id)
 //   districts/{district}/pilots/{pilot}/members/current  who is in each class now (the only place an id lives)
 //
-// Written only by functions/lib/pilotSnapshotStore.js (loaded by nothing). Every kind of browser is refused every
+// Written only by functions/lib/pilotSnapshotStore.js (on the server, behind the pilotReport switch). Every kind of browser is refused every
 // read, list and write, its own district's included, and a query across every collection named `weeks`, `members` or
 // `pilots` reaches none of them. Synthetic identities only. Own projectId: rules suites run in parallel.
 

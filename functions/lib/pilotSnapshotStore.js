@@ -31,7 +31,8 @@
  * for permanent deletion is not counted in a new week (the gatherer leaves
  * them out of the roster).
  *
- * LOADED BY NOTHING, and every write is:
+ * LOADED BY the pilot report's callables (functions/pilotReportFunctions.js) and, for
+ * forgetStudent alone, the student deletion (functions/accountsFunctions.js). Every write is:
  *   - DRY RUN unless `execute: true` (it answers what it would write);
  *   - REFUSED unless the district's pilotReport switch is on (off for every
  *     district: functions/shared/districtFeatures.mjs);
@@ -154,7 +155,8 @@ async function readWeekSnapshots({ db, district, pilotId, weeks = [] } = {}) {
  * the district, including pilots a newer record replaced (audit, fourth pass,
  * F3): the only place it is (D8). No stored week changes: weeks hold counts
  * only. Answers which pilots' records held them, and which were changed.
- * Called, once the owner's yes is built, from permanentlyDeleteStudent.
+ * Called by the student deletion (permanentlyDeleteStudent and the batch) at its stage
+ * "pilotMembers", AFTER it writes its mark (design, section 16).
  */
 async function forgetStudent({ db, district, studentId, execute = false } = {}) {
   const id = text(studentId);

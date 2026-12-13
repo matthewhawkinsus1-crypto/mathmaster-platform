@@ -1,7 +1,7 @@
 # The pilot results report
 
 **Date:** 2026-12-11
-**Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): every recommendation as put, decision 16 included. Being built on `claude/lane-report-a-question-design` as libraries nothing loads yet; **nothing is written to production.** Every part sits behind a switch that starts off.
+**Status:** design. **Decided by the owner, 2026-12-11** (21:49 UTC, relayed by the lead): every recommendation as put, decision 16 included. Being built on `claude/lane-report-a-question-design`; the three callables and the deletion hook are wired (section 18), behind the `pilotReport` switch that is off for every district; **nothing is written to production.** Every part sits behind a switch that starts off.
 **Asked for by:** the district platform lead, for the spring 2027 pilots: free, January to April 2027, 8 to 10 weeks, 2 to 6 teachers and up to 600 students per district, three districts. Each pilot ends at a decision meeting where the district judges it on results it can see and export.
 **The five measures agreed with a district at the start:** (1) the share of pilot students who use MathMaster each week (target 80%); (2) assignment completion; (3) teacher time saved on grading (a survey, backed by counts); (4) growth on a short check aligned to the Texas standards (TEKS), given at the start and the end; (5) teachers who want to keep it.
 **Modelled on:** `2026-12-11-report-a-bad-question-design.md` (fixed-field summaries with a test) and `2026-12-11-staff-and-agent-entry-design.md` (shelves: what crosses without names).
@@ -311,6 +311,17 @@ The sixth pass found no fault in the fifth's fixes. Before the server functions 
 - **The role is read once, from the audience's own value.** A getter could answer the check one way and the use another; a role inherited from a prototype passed the check. Neither is a role now, and a teacher's class ids are read the same way.
 - **A stored week's schema is 4.** What a stored week means changed in the fifth audit (leavers, the small-class count).
 - **The report's notes** are printed with every version. The first: "A student whose record was deleted between two weeks is not counted as having left." The deletion forgets them before the next week is counted, so that week cannot tell them from a student never there. The lead tells the owner.
+
+## 18. The functions, wired (2026-12-13, the lead's order once the sixth audit was clean)
+
+One change, with nothing else in it, so it can be released alone. Three callables in `functions/pilotReportFunctions.js`, through the district request wrapper like every callable, and the deletion hook:
+
+- **`createPilot({ pilotId, record, dryRun? })`**: writes a pilot's record, once (`writePilotRecord`). **`storePilotWeeks({ pilotId, dryRun? })`**: counts and stores each ended week not stored yet, oldest first, and stops at the first it cannot store. Both are the root administrator's alone (`requireRootAdmin`; listed in `ADMIN_ONLY_OPERATIONS`). They write only under `districts/{district}/pilots`.
+- **`getPilotReport({ pilotId, teacherClassIds? })`**: the root administrator gets the class-by-class and whole-pilot versions (the `districtAdministrator` audience), with the by-name version only of the classes they name. Any other teacher gets only the classes whose class record names their verified email as teacher of record; whatever the request names is ignored. A student, or anyone signed out, is refused. Who else may have the class-by-class version is the owner's call.
+- **The order of checks**, as `setFamilyMessagingMode`: a signed-in teacher (the token's role); then the district's `pilotReport` switch, **off for every district as shipped**, which refuses before anything is read or written (`tests/platform/districtFeatureGate.test.mjs`, and the emulator suite); then the root administrator where it applies; then the district, from the token through the wrapper, never from the request. A pilot of another district cannot be named.
+- **The deletion hook.** A new stage, `pilotMembers`, runs right after the stage `mark` in `permanentlyDeleteStudent` and in the batch (both through `beginPermanentDeletion`). It calls `forgetStudent` for the district on the student's roster row and the request's district. It runs whether or not the switch is on: a pilot stored while it was on still holds the id. `tests/integration/studentDeletion` fails if the call is missing (every deletion test, the batch tests included, since the `districts/pilots/members` pin is off `LEFTOVERS`) or moved before the mark (an order test, alone and in the batch). The dry run now names a collection two levels down by its whole path (`districts/pilots/members`).
+- **Rules**: no change. `districts/{id}/pilots` has no rule, so a browser is refused every read and write (`tests/rules/pilotRecordRules.test.mjs`).
+- **The manifest** is the spine's and exactly these three. Nothing in the first load; no screen.
 
 ## Decisions
 

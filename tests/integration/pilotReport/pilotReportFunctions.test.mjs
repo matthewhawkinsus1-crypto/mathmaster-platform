@@ -1,0 +1,191 @@
+// THE PILOT REPORT'S CALLABLES AGAINST THE REAL DATABASE SOFTWARE (functions/pilotReportFunctions.js;
+// docs/plans/2026-12-11-pilot-results-report-design.md, sections 13 and 16).
+//
+//   - with the district's pilotReport switch off (as shipped), each one refuses and nothing is written;
+//   - createPilot and storePilotWeeks are the root administrator's alone; storePilotWeeks writes only under
+//     districts/{district}/pilots;
+//   - the district is the token's: a pilot of another district cannot be named;
+//   - getPilotReport: a teacher gets only the classes the class records say they teach, whatever the request
+//     names; the root administrator gets the class-by-class and whole-pilot versions; a student gets nothing.
+//
+//   npm run test:pilot-report:emulator
+//
+// EMULATOR ONLY: a demo- project with FIRESTORE_EMULATOR_HOST set.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator (npm run test:pilot-report:emulator).');
+assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`);
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const fns = functionsRequire('./pilotReportFunctions.js');
+const { ROOT_ADMIN_EMAIL } = functionsRequire('./lib/auth.js');
+
+const DISTRICT = resolveDistrictProfile().id;
+const PILOT = 'fall-pilot';
+const RECORD = Object.freeze({ firstWeek: '2026-11-02', lastWeek: '2026-11-16', classIds: ['class-a', 'class-b'] });
+const WEEKS = pilotWeeks(RECORD);
+const inWeek = (week) => weekRange(week).startMs + 2 * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+
+const caller = (email, role = 'teacher') => ({ uid: `uid-${email}`, token: { role, email, email_verified: true } });
+// The root administrator's sign-in carries the administrator's claims (as tests/integration/studentDeletion's).
+const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
+const TEACHER_A = caller('teacher.a@example.org');
+const TEACHER_B = caller('teacher.b@example.org');
+const TEACHER_NONE = caller('teacher.none@example.org');
+const STUDENT = { uid: 'uid-student', token: { role: 'student', studentId: 'a-00' } };
+const call = (name, auth, data) => fns[name].run({ auth, data });
+const pilotOn = () => standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
+const refusedWith = (code) => (error) => error?.code === code;
+
+async function clearDatabase() {
+  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.ok(response.ok);
+}
+
+/** Every document in the database: { path: data }. */
+async function everything() {
+  const found = {};
+  const walk = async (collections) => {
+    for (const collection of collections) {
+      // eslint-disable-next-line no-await-in-loop
+      for (const ref of await collection.listDocuments()) {
+        // eslint-disable-next-line no-await-in-loop
+        const snapshot = await ref.get();
+        if (snapshot.exists) found[ref.path] = JSON.stringify(snapshot.data());
+        // eslint-disable-next-line no-await-in-loop
+        await walk(await ref.listCollections());
+      }
+    }
+  };
+  await walk(await db.listCollections());
+  return found;
+}
+
+/** Two made-up classes of 12, each with its teacher of record, every student active every week; another district's pilot. */
+async function seed() {
+  const batch = db.batch();
+  for (const [classId, teacher] of [['class-a', TEACHER_A], ['class-b', TEACHER_B]]) {
+    batch.set(db.doc(`classes/${classId}`), { classId, name: `Made-up ${classId}`, course: 'Algebra I', teacherOfRecord: teacher.token.email, status: 'active' });
+    for (let i = 0; i < 12; i += 1) {
+      const studentId = `${classId.slice(-1)}-${String(i).padStart(2, '0')}`;
+      batch.set(db.doc(`grades/${studentId}`), { studentId, classId, firstName: 'Made', lastName: `Up ${studentId}` });
+      WEEKS.forEach((week, w) => batch.set(db.doc(`grades/${studentId}/evidenceEvents/e${w}`), { studentId, occurredAt: inWeek(week) }));
+    }
+  }
+  batch.set(db.doc(`districts/district-other/pilots/${PILOT}-other`), { ...RECORD, district: 'district-other', pilotId: `${PILOT}-other` });
+  await batch.commit();
+}
+
+test('switch off (as shipped): each callable refuses as the district\'s switch, and nothing is written', async () => {
+  await clearDatabase();
+  await seed();
+  const before = await everything();
+  for (const [name, data] of [['createPilot', { pilotId: PILOT, record: RECORD }], ['storePilotWeeks', { pilotId: PILOT }], ['getPilotReport', { pilotId: PILOT }]]) {
+    for (const auth of [ROOT, TEACHER_A]) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call(name, auth, data), (error) => error.code === 'failed-precondition' && error.details?.districtFeatureOff === 'pilotReport', `${name} as ${auth.token.email}`);
+    }
+  }
+  assert.deepEqual(await everything(), before);
+});
+
+test('createPilot and storePilotWeeks are the root administrator\'s; the weeks are written only under the district\'s pilots, once', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    for (const auth of [TEACHER_A, STUDENT]) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call('createPilot', auth, { pilotId: PILOT, record: RECORD }), refusedWith('permission-denied'), auth.token.role);
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(call('storePilotWeeks', auth, { pilotId: PILOT }), refusedWith('permission-denied'), auth.token.role);
+    }
+    await assert.rejects(call('createPilot', undefined, { pilotId: PILOT, record: RECORD }), refusedWith('unauthenticated'));
+    // A record naming its own district, or a bad week, is refused.
+    await assert.rejects(call('createPilot', ROOT, { pilotId: PILOT, record: { ...RECORD, district: 'district-other' } }), refusedWith('invalid-argument'));
+    await assert.rejects(call('createPilot', ROOT, { pilotId: PILOT, record: { ...RECORD, firstWeek: '2026-11-03' } }), refusedWith('invalid-argument'));
+
+    const dry = await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD, dryRun: true });
+    assert.equal(dry.written, false);
+    assert.equal((await db.doc(`districts/${DISTRICT}/pilots/${PILOT}`).get()).exists, false, 'a dry run writes nothing');
+    const created = await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    assert.equal(created.written, true);
+    assert.equal(created.path, `districts/${DISTRICT}/pilots/${PILOT}`, 'the token\'s district');
+    assert.equal(created.document.district, DISTRICT);
+    await assert.rejects(call('createPilot', ROOT, { pilotId: PILOT, record: RECORD }), refusedWith('already-exists'));
+
+    // Another district's pilot cannot be named: the district is the token's.
+    await assert.rejects(call('storePilotWeeks', ROOT, { pilotId: `${PILOT}-other` }), refusedWith('not-found'));
+
+    const before = await everything();
+    const stored = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    assert.deepEqual(stored.stored, WEEKS, 'every ended week, oldest first');
+    assert.deepEqual(stored.notStored, []);
+    const after = await everything();
+    const changed = Object.keys(after).filter((place) => after[place] !== before[place]);
+    assert.ok(changed.length > 0);
+    assert.deepEqual(changed.filter((place) => !place.startsWith(`districts/${DISTRICT}/pilots/${PILOT}/`)), [], 'written only under the pilot');
+    assert.deepEqual(Object.keys(before).filter((place) => !Object.hasOwn(after, place)), [], 'nothing deleted');
+    // Again: every week is already stored, and nothing changes.
+    const again = await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+    assert.deepEqual([again.stored, again.alreadyStored], [[], WEEKS]);
+    assert.deepEqual(await everything(), after);
+  } finally {
+    restore();
+  }
+});
+
+test('getPilotReport: a teacher gets only the classes the class records say they teach, whatever the request names; the root administrator gets the class and pilot versions', async () => {
+  await clearDatabase();
+  await seed();
+  const restore = pilotOn();
+  try {
+    await call('createPilot', ROOT, { pilotId: PILOT, record: RECORD });
+    await call('storePilotWeeks', ROOT, { pilotId: PILOT });
+
+    const own = (await call('getPilotReport', TEACHER_A, { pilotId: PILOT })).report;
+    assert.deepEqual(Object.keys(own).sort(), ['firstWeek', 'lastWeek', 'notes', 'teacher']);
+    assert.deepEqual(Object.keys(own.teacher), ['class-a']);
+    assert.equal(own.teacher['class-a'].students.length, 12);
+    // Naming the other class, or giving class ids or a role, changes nothing.
+    for (const data of [{ teacherClassIds: ['class-b'] }, { teacherClassIds: ['class-a', 'class-b'], ownClassIds: ['class-b'] }, { role: 'districtAdministrator', audience: { role: 'districtAdministrator' } }]) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.deepEqual((await call('getPilotReport', TEACHER_A, { pilotId: PILOT, ...data })).report, own, JSON.stringify(data));
+    }
+    assert.deepEqual((await call('getPilotReport', TEACHER_NONE, { pilotId: PILOT })).report.teacher, {}, 'a teacher of no pilot class gets nothing by name');
+    // An unverified email is not a teacher of record.
+    const unverified = { uid: 'uid-unverified', token: { role: 'teacher', email: TEACHER_A.token.email, email_verified: false } };
+    assert.deepEqual((await call('getPilotReport', unverified, { pilotId: PILOT })).report.teacher, {});
+
+    const admin = (await call('getPilotReport', ROOT, { pilotId: PILOT })).report;
+    assert.deepEqual(Object.keys(admin).sort(), ['class', 'firstWeek', 'lastWeek', 'notes', 'pilot', 'teacher']);
+    assert.deepEqual(admin.teacher, {}, 'no names unless the administrator names the classes');
+    assert.deepEqual(Object.keys(admin.class).sort(), ['class-1', 'class-2']);
+    assert.ok(!JSON.stringify(admin).includes('Made'), 'no name');
+    const named = (await call('getPilotReport', ROOT, { pilotId: PILOT, teacherClassIds: ['class-b'] })).report;
+    assert.deepEqual(Object.keys(named.teacher), ['class-b']);
+
+    await assert.rejects(call('getPilotReport', STUDENT, { pilotId: PILOT }), refusedWith('permission-denied'));
+    await assert.rejects(call('getPilotReport', undefined, { pilotId: PILOT }), refusedWith('unauthenticated'));
+    await assert.rejects(call('getPilotReport', ROOT, { pilotId: `${PILOT}-other` }), refusedWith('not-found'), 'another district\'s pilot');
+    await assert.rejects(call('getPilotReport', TEACHER_A, { pilotId: `${PILOT}-other` }), refusedWith('not-found'));
+  } finally {
+    restore();
+  }
+});

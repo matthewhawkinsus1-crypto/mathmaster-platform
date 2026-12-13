@@ -1,0 +1,3 @@
+[
+{"key":"5996e849e7d0ce3c","at":"+1,172 (added)","box":"b","what":"pilot report callables (createPilot, storePilotWeeks, getPilotReport): refused before anything is read or written while the pilotReport switch is off, as it is for every district"}
+]

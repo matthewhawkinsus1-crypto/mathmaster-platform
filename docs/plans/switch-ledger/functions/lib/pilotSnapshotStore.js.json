@@ -1,3 +1,3 @@
 [
-{"key":"4468b42eee8000ea","at":"+1,257 (added)","box":"b","what":"pilot report snapshot store: loaded by nothing, writes only with pilotReport on"}
+{"key":"0410205d1489b977","at":"+1,259 (added)","box":"b","what":"pilot snapshot store: loaded by the pilot report callables (behind the pilotReport switch that is off) and, for forgetStudent alone, the student deletion"}
 ]

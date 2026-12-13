@@ -13,3 +13,9 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 - `functions/shared/districtFeatureGate.mjs`: the switch's empty function list, and `districtFeatureOnFor`, a pure reader that nothing but the store calls.
 - `functions/shared/rosterMembership.mjs`: `ROSTER_QUERY_CHUNK` and `rosterFiltersForClasses`, pure helpers that only the gatherer calls (`tests/platform/pilotReport.test.mjs`, "the roster filter").
 - `src/platform/district/districtLaterScreens.js`: the switch is listed as off in the later screens' table; nothing drawn changes (`tests/platform/districtLaterScreens.test.mjs`).
+
+## The functions, wired (2026-12-13)
+
+- **b:** `functions/pilotReportFunctions.js` (createPilot, storePilotWeeks, getPilotReport), its line in `functions/index.js`, the switch's list in `districtFeatureGate.mjs` and the two root-administrator names in `rolePolicy.mjs`. Each callable checks the `pilotReport` switch before it reads or writes anything, and the switch is off for every district. The gatherer and the store are loaded only through them (and the store's `forgetStudent` by the deletion, below).
+- **c:** the deletion's new stage `pilotMembers` (`accountsFunctions.js`, `studentDeletionStages.js`) and the dry run's collection name (`dryRunWrites.js`). The hook runs whatever the switch, so that a pilot stored while it was on is still forgotten. Today's district has no pilot record, so it finds none and changes nothing, and no collection two levels down is written.
+- **d (unchanged):** the deletion regrouping's own hunks in `accountsFunctions.js`, re-keyed because the hook's lines sit inside them. Same boxes and reasons as before.

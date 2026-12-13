@@ -2735,6 +2735,28 @@ async function findStudentForDeletion(db, studentId) {
 
 }
 
+/**
+ * Remove the student's id from every pilot's rolling record (functions/lib/pilotSnapshotStore.js forgetStudent):
+ * in the district their roster row names and the request's, which are the same but for a student moved between
+ * districts. Only an id a district's record can hold is asked for.
+ */
+async function forgetStudentInPilots(db, studentId, rosterSnapshot) {
+  const { forgetStudent } = require("./lib/pilotSnapshotStore");
+  const tenancy = await import("./shared/districtTenancy.mjs");
+  const ofRow = String(rosterSnapshot?.data?.()?.district || "").trim();
+  let ofRequest = "";
+  try {
+    ofRequest = tenancy.requestDistrict(null);
+  } catch {
+    // A request whose district cannot be told: the row's district alone.
+  }
+  const districts = [...new Set([ofRow, ofRequest].filter((district) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district)))].sort();
+  for (const district of districts) {
+    // eslint-disable-next-line no-await-in-loop
+    await forgetStudent({ db, district, studentId, execute: true });
+  }
+}
+
 /** One student's steps before the shared records: everything they name, up to their assignments. */
 async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }) {
   const { rosterRef, rosterSnapshot, directorySnapshot } = found;
@@ -2754,6 +2776,12 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
     const { STUDENT_DELETION_MARK } = await studentDeletionMark();
     await rosterRef.update({ [STUDENT_DELETION_MARK]: FieldValue.serverTimestamp(), [PERMANENT_DELETION_RECEIPT]: receipt });
   }
+  // The pilot report's rolling records, AFTER the mark (pilot report design, section 16): a week counted once the
+  // mark is written leaves the student out; a week already reading them writes their id back before the mark's write
+  // can land, and this removes it. Run before the mark, such a week would put it back for good. With or without the
+  // district's pilotReport switch: a pilot stored while it was on still holds the id.
+  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId, rosterSnapshot);
 
   // Class Points must be erased while the student's ordinary identity records
   // still exist. If this cleanup fails midway, the roster/directory/alias

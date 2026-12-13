@@ -283,7 +283,7 @@ test('the roster filter: the class field today, in chunks of 30, and nothing for
   filters.forEach((filter) => assert.deepEqual([filter.field, filter.op], ['classId', 'in']));
 });
 
-test('nothing under functions/ loads the gatherer or the snapshot store, and only they load the calculation', () => {
+test('only the pilot report\'s callables load the gatherer; they and the student deletion load the snapshot store; nothing else loads any of them', () => {
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) return [];
     const full = path.join(dir, entry.name);
@@ -293,8 +293,11 @@ test('nothing under functions/ loads the gatherer or the snapshot store, and onl
     .filter((file) => /pilotReportGatherer|pilotReport\.mjs|pilotSnapshotStore/.test(executableSource(fs.readFileSync(file, 'utf8'))))
     .map((file) => path.relative(repoRoot, file).split(path.sep).join('/'))
     .sort();
-  // The gatherer and the snapshot store load the calculation; nothing loads either of them.
-  assert.deepEqual(loaders, ['functions/lib/pilotReportGatherer.js', 'functions/lib/pilotSnapshotStore.js']);
+  // The gatherer and the snapshot store load the calculation; the callables (functions/pilotReportFunctions.js) load
+  // all three; the student deletion (functions/accountsFunctions.js) loads the store alone, to forget a student.
+  assert.deepEqual(loaders, ['functions/accountsFunctions.js', 'functions/lib/pilotReportGatherer.js', 'functions/lib/pilotSnapshotStore.js', 'functions/pilotReportFunctions.js']);
+  const accounts = executableSource(fs.readFileSync(path.join(repoRoot, 'functions/accountsFunctions.js'), 'utf8'));
+  assert.ok(!/pilotReportGatherer|pilotReport\.mjs/.test(accounts), 'the deletion loads the store alone');
 });
 
 /*
