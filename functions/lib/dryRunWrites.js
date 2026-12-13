@@ -98,12 +98,11 @@ const isDryRun = () => Boolean(storage.getStore());
 
 /**
  * The collection a path is counted under, as the student-deletion suite names them:
- * a top-level document by its collection, a subcollection document as `parent/name`.
+ * every collection on the way down, without the document ids. A top-level document by
+ * its collection, a subcollection document as `parent/name`, and one a level further
+ * down as `grandparent/parent/name` (a pilot's rolling record: `districts/pilots/members`).
  */
-const collectionOf = (path) => {
-  const segments = String(path).split("/");
-  return segments.length <= 2 ? segments[0] : `${segments[0]}/${segments[segments.length - 2]}`;
-};
+const collectionOf = (path) => String(path).split("/").filter((segment, index) => index % 2 === 0).join("/");
 
 /** Counts per collection: what would be deleted, and what would be rewritten in place (or written). */
 function countWrites(writes) {

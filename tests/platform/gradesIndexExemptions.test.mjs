@@ -21,6 +21,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
+import { rosterFiltersForClasses } from '../../functions/shared/rosterMembership.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
@@ -113,7 +115,11 @@ test('every query on grades filters and orders only by fields that stay indexed'
       const argument = clause[2].trim();
       const literal = argument.match(/^["']([^"']+)["']$/);
       if (!literal) {
-        // A non-literal is allowed only for the document id.
+        // A non-literal is allowed for the document id, and for the field of a
+        // roster filter from rosterMembership.mjs (rosterFiltersForClasses): the
+        // one place the roster's field is named, held to QUERIED_FIELDS by the
+        // test below, so the day it changes it changes here too.
+        if (argument === 'filter.field' && /\brosterFiltersForClasses\(/.test(executableSource(read(file)))) continue;
         assert.match(argument, /documentId/i, `${file}: grades ${clause[1]}(${argument}) must name its field`);
         continue;
       }
@@ -123,6 +129,16 @@ test('every query on grades filters and orders only by fields that stay indexed'
     }
   }
   assert.ok(constrained >= 15, `the scan reads the where/orderBy clauses (read ${constrained})`);
+});
+
+test('the roster filters rosterMembership.mjs hands out filter only by fields that stay indexed', () => {
+  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+  const filters = [...rosterFiltersForClasses(['a']), ...rosterFiltersForClasses(Array.from({ length: 40 }, (_, i) => `c${i}`))];
+  assert.ok(filters.length >= 3);
+  for (const filter of filters) {
+    assert.ok(QUERIED_FIELDS.includes(filter.field), `rosterFiltersForClasses filters grades by "${filter.field}", which is not a known indexed field`);
+    assert.ok(![...exempted].some((map) => filter.field === map || filter.field.startsWith(`${map}.`)), `rosterFiltersForClasses reads an exempted map`);
+  }
 });
 
 test('every per-assignment map the code writes is in the exempted list', () => {

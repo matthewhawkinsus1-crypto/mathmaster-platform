@@ -31,6 +31,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
  * first, one module per commit).
  */
 export const WRAPPED = Object.freeze([
+  // functions/pilotReportFunctions.js: the pilot results report's three callables.
+  'createPilot', 'getPilotReport', 'storePilotWeeks',
   // functions/parentNoticeFunctions.js: the seven TEAMS email callables.
   'listTeamsNotices', 'prepareTeamsNotices', 'queueTeamsNotices', 'resolveTeamsNotice', 'saveTeamsNoticeDefault', 'setTeamsNoticeSwitch', 'teamsNoticeOutbox',
   // functions/platformFunctions.js: three callables, the presence trigger, three scheduled jobs.
@@ -189,7 +191,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 242, wrapped: 242 },
+    callable: { functions: 245, wrapped: 245 },
     event: { functions: 13, wrapped: 9 },
     schedule: { functions: 14, wrapped: 14 },
     https: { functions: 3, wrapped: 1 },

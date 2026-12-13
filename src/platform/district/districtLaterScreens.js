@@ -26,6 +26,8 @@
 /** The current district's switches that only later-loaded screens ask about. */
 export const LATER_DISTRICT_SWITCHES = Object.freeze({
   aiAssist: true,
+  // Off for the current district (the pilot results report, decided by the owner 2026-12-11).
+  pilotReport: false,
 });
 
 /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
@@ -37,6 +39,9 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
   'teacher.authoring.aiBuild': 'aiAssist',
   // "Repair with MathMaster AI" on a question, in Preflight and the editor.
   'teacher.authoring.aiRepair': 'aiAssist',
+  // The pilot results report's screen (not built yet). Its callables, createPilot, storePilotWeeks and
+  // getPilotReport, are wired and refused while this switch is off; the screen is the owner's call.
+  'teacher.pilotReport': 'pilotReport',
 });
 
 /**
