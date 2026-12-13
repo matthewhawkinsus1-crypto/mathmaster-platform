@@ -76,7 +76,7 @@ const listQuery = (db, collectionPath, constraints) => query(
 
 /**
  * Run every case of the matrix. Returns the measured table:
- * { about, scopes, collections, notYetSeeded, refusedOnlyForTheStamp }.
+ * { about, scopes, collections, notYetSeeded, refusedOnlyForTheStamp, listedOfDistrictA }.
  * `onCollection(path, ms)` is told as each collection finishes.
  */
 /**
@@ -99,7 +99,9 @@ export const runIsolationMatrix = async ({
   // Thousands of refusals are the point of the run: the SDK would log each one.
   setLogLevel('silent');
   const env = await initializeTestEnvironment({ projectId, firestore: { rules: rulesText, host, port } });
-  const table = { about: TABLE_ABOUT, scopes: {}, collections: {}, notYetSeeded: {}, refusedOnlyForTheStamp: {} };
+  // listedOfDistrictA: for every list the rules accepted, how many of district A's records it returned (the record, or any
+  // other document stamped district A): the result set, which the table's outcome sums up. Not written to the table.
+  const table = { about: TABLE_ABOUT, scopes: {}, collections: {}, notYetSeeded: {}, refusedOnlyForTheStamp: {}, listedOfDistrictA: {} };
   matrix.notSeeded.forEach(({ path, why }) => { table.notYetSeeded[path] = why; });
   try {
     await env.clearFirestore();
@@ -129,11 +131,14 @@ export const runIsolationMatrix = async ({
           };
           record('get', await outcomeOf(() => getDoc(ref), label('get')));
           let returned = false;
+          let ofDistrictA = 0;
           const listed = await outcomeOf(async () => {
             const constraints = [...entry.list(ctx, who), ...(listByDistrict && entry.stamped ? [['district', '==', DISTRICT_A]] : [])];
             const snapshot = await getDocs(listQuery(db, entry.collectionPath(ctx), constraints));
             returned = snapshot.docs.some((found) => found.ref.path === target);
+            ofDistrictA = snapshot.docs.filter((found) => found.ref.path === target || found.data()?.district === DISTRICT_A).length;
           }, label('list'));
+          if (listed === OUTCOMES.ALLOWED) table.listedOfDistrictA[`${entry.path}|${person.kind}|${district}`] = ofDistrictA;
           record('list', listed === OUTCOMES.ALLOWED && !returned ? OUTCOMES.ALLOWED_WITHOUT_THE_RECORD : listed);
 
           const update = await outcomeOf(() => updateDoc(ref, entry.update(ctx, who)), label('update'));

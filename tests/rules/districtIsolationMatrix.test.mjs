@@ -84,7 +84,26 @@ const KEY_LIST_CELLS = Object.freeze({
   teacherPreferences: { create: ['teacher'], update: ['teacher'] },
 });
 
-test('with the switch off the district on the sign-in changes nothing, except the key lists that ask for the caller\'s own district', () => {
+// And the 11 other collections the browser creates into or saves whole, whose
+// `district` a browser may write only as the caller's own claim
+// (browserDistrictKeyAllowed; the audit lane's finding, 2026-12-13;
+// browserDistrictKeyRules.test.mjs): the matrix's record carries district A's,
+// so the same sign-in carrying district B is refused its create.
+const BROWSER_DISTRICT_KEY_CELLS = Object.freeze({
+  assignmentAuthoringDrafts: { create: ['teacher', 'rootAdministrator'] },
+  assignmentQuestionReviews: { create: ['teacher', 'rootAdministrator'] },
+  assignmentReviewScreenshots: { create: ['teacher', 'rootAdministrator'] },
+  assignments: { create: ['teacher', 'administrator', 'rootAdministrator'] },
+  liveSpotlightRequests: { create: ['teacher', 'rootAdministrator'] },
+  modelingLabDefinitions: { create: ['teacher', 'administrator', 'rootAdministrator'] },
+  pathHistory: { create: ['student', 'teacher', 'rootAdministrator'] },
+  studentResponseCheckpoints: { create: ['student'] },
+  studentSupportEvents: { create: ['teacher', 'rootAdministrator'] },
+  studentWorkspaceDrafts: { create: ['student'] },
+  walkthroughSessions: { create: ['teacher', 'rootAdministrator'] },
+});
+
+test('with the switch off the district on the sign-in changes nothing, except where a browser\'s `district` must be the caller\'s own', () => {
   // The day the switch is turned on, this is measured by districtIsolationMatrixEnforced.test.mjs instead.
   const disagree = [];
   for (const [path, ops] of Object.entries(measured.collections)) {
@@ -94,7 +113,7 @@ test('with the switch off the district on the sign-in changes nothing, except th
       }
     }
   }
-  const expected = Object.entries(KEY_LIST_CELLS).flatMap(([path, ops]) => Object.entries(ops)
+  const expected = [...Object.entries(KEY_LIST_CELLS), ...Object.entries(BROWSER_DISTRICT_KEY_CELLS)].flatMap(([path, ops]) => Object.entries(ops)
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   assert.deepEqual(disagree.sort(), expected);
 });

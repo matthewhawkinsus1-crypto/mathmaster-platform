@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, setLogLevel, updateDoc } from 'firebase/firestore';
 
-import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
+import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
+import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
 import {
   OPERATIONS, OUTCOMES, PERSON_KINDS, buildIsolationMatrix, columnsFor, parseTable, tableDifferences,
 } from './helpers/districtIsolationMatrix.mjs';
@@ -26,9 +27,14 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //
 //   - every district B cell on a district's records is refused: the same
 //     sign-in carrying district B, and a different person of district B,
-//     the root administrator included (one district at a time);
+//     the root administrator included (one district at a time); except a
+//     list of an owner-tied collection, which is not asked its district (the
+//     lead, 2026-12-13; docs/plans/2026-12-13-owner-tied-lists.md): there a
+//     different person of district B lists nothing of A's, and the same
+//     sign-in lists only what its own district A cell lists;
 //   - no district A cell moves: district A's own people do exactly what they
-//     did;
+//     did, except the cells named in DISTRICT_A_MOVES, each with its decision
+//     (a district administrator's roster-row create naming another teacher);
 //   - the platform's own collections and the shared settings documents are
 //     as they were.
 //
@@ -41,6 +47,7 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 const PROJECT = 'mathmaster-district-isolation-matrix-enforced';
 const HAND_PROJECT = 'mathmaster-district-enforced-hand-checks';
 const STAYS_OPEN = new Set(['platform', 'districtSettings']);
+const DISTRICT_PATHS = Object.keys(TENANCY_COLLECTIONS).filter((path) => [TENANCY_SCOPES.DISTRICT, TENANCY_SCOPES.UNDECIDED].includes(TENANCY_COLLECTIONS[path]));
 
 let rulesText;
 let matrix;
@@ -71,13 +78,66 @@ test('with the switch on, the rules decide every case as the checked-in enforced
   assert.deepEqual(differences, [], `${differences.length} cells differ from tests/rules/districtIsolationMatrix.enforced.expected.json.`);
 });
 
+// A list of an owner-tied collection is not asked its district (the lead,
+// 2026-12-13: docs/plans/2026-12-13-owner-tied-lists.md): the owner tie keeps
+// it to the caller's own records. On exactly the statements named below, and
+// on a list only:
+//   - a different person of district B, and the same sign-in where its own
+//     district A cell returns nothing, are answered with NOTHING of district
+//     A's: the list is allowed and its result set holds no record of A's
+//     (counted, not inferred from the outcome);
+//   - the same sign-in carrying district B's claim lists exactly what it lists
+//     with its own claim. No account has such a token: an account whose record
+//     is in one district is never issued a claim for another
+//     (tests/platform/districtSignInClaims.test.mjs, "an account whose record
+//     is in one district is never issued a claim for another").
+// Every other district B cell is refused.
+const LISTED_BY_OWNER = Object.freeze([
+  'assignmentAuthoringDrafts', 'assignmentQuestionReviews', 'assignmentReviewScreenshots', 'askTeacherQuestions',
+  'classPointAccounts', 'classPointRewardRedemptions', 'classPointTransactions', 'classRewardRequests',
+  'gradeTransferSnapshots', 'grades', 'latePassUses', 'liveChallengeClassMemory', 'liveChallengeInvites', 'liveChallengeReports',
+  'liveChallengeRooms', 'liveChallengeTeacherActive', 'liveSpotlightRequests', 'parentContactLogs', 'rewardGrants',
+  'studentAssignmentOverrides', 'studentCcmrPlans', 'studentDevicePersistenceReports', 'studentMasteryHistory',
+  'studentMasteryProfiles', 'studentPathInterventions', 'studentPersistenceResolutions', 'studentResponseCheckpoints',
+  'studentRetentionSchedules', 'studentSessionSummaries', 'studentSubmissionReceipts', 'studentSupportEvents',
+  'studentWorkspaceDrafts', 'walkthroughSessions',
+]);
+
+test('the statements whose list goes by the owner tie are exactly the named ones', () => {
+  const byOwner = [...new Set(draftManifest(rulesText, DISTRICT_PATHS)
+    .filter((line) => line.endsWith(': checkedListByOwner')).map((line) => line.split(' ')[0].split('/')[1]))].sort();
+  assert.deepEqual(byOwner, [...LISTED_BY_OWNER].sort(), 'a statement joined or left the owner-tied lists: name it here (and in districtRulesCheckCoverage.test.mjs) with the lead\'s word');
+});
+
 test('with the switch on, every district B cell on a district\'s records is refused: the same sign-in and a different person alike', () => {
-  const open = cellsOf(measured).filter(({ path, column, outcome }) => column !== 'districtA' && !STAYS_OPEN.has(today.scopes[path]) && outcome !== OUTCOMES.REFUSED);
-  assert.deepEqual(open.map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  const byOwner = new Set(LISTED_BY_OWNER);
+  const ownA = new Map(cellsOf(measured).filter(({ column }) => column === 'districtA').map((cell) => [`${cell.path}|${cell.op}|${cell.kind}`, cell.outcome]));
+  const nothingOfA = ({ path, kind, column }) => measured.listedOfDistrictA[`${path}|${kind}|${column}`] === 0;
+  const listedByOwner = (cell) => {
+    const { path, op, kind, column, outcome } = cell;
+    if (op !== 'list' || !byOwner.has(path)) return false;
+    const own = ownA.get(`${path}|${op}|${kind}`);
+    if (outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD) return column === 'districtBOther' || own !== OUTCOMES.ALLOWED;
+    return column === 'districtB' && outcome === own;
+  };
+  const open = cellsOf(measured).filter((cell) => cell.column !== 'districtA' && !STAYS_OPEN.has(today.scopes[cell.path]) && cell.outcome !== OUTCOMES.REFUSED);
+  assert.deepEqual(open.filter((cell) => !listedByOwner(cell)).map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  // "Nothing of A's" is the result set, counted: no record of district A came back.
+  const withA = open.filter((cell) => cell.outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD && !nothingOfA(cell));
+  assert.deepEqual(withA.map(({ path, kind, column }) => `${path} list ${kind} ${column}`), []);
+  // A different person of district B lists nothing of A's anywhere.
+  assert.deepEqual(open.filter(({ column, outcome }) => column === 'districtBOther' && outcome === OUTCOMES.ALLOWED).map(({ path, op, kind }) => `${path} ${op} ${kind}`), []);
   // ... the root administrator included: one district at a time.
   const rootB = cellsOf(measured).filter(({ path, kind, column }) => kind === 'rootAdministrator' && column === 'districtB' && !STAYS_OPEN.has(today.scopes[path]));
   assert.ok(rootB.length > 0 && rootB.every(({ outcome }) => outcome === OUTCOMES.REFUSED));
   assert.ok(cellsOf(measured).some(({ kind, column, outcome }) => kind === 'rootAdministrator' && column === 'districtA' && outcome === OUTCOMES.ALLOWED));
+});
+
+// The district A cells the switch is MEANT to move, each with the decision behind it. Nothing else may.
+const DISTRICT_A_MOVES = Object.freeze({
+  // The lead, 2026-12-13 (docs/plans/2026-12-13-owner-tied-lists.md): a district administrator's browser create of a
+  // roster row names only themselves or no one (rosterCreateNamesOnlyItsCreator). The matrix's row names teacher.a.
+  'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
 });
 
 test('with the switch on, no district A cell moves, and the platform\'s own and the shared settings are as they were', () => {
@@ -86,7 +146,7 @@ test('with the switch on, no district A cell moves, and the platform\'s own and 
     .filter(({ path, column }) => column === 'districtA' || STAYS_OPEN.has(today.scopes[path]))
     .filter((cell) => byKey.get(`${cell.path}|${cell.op}|${cell.kind}|${cell.column}`) !== cell.outcome)
     .map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${byKey.get(`${path}|${op}|${kind}|${column}`)} -> ${outcome}`);
-  assert.deepEqual(moved, []);
+  assert.deepEqual(moved, Object.keys(DISTRICT_A_MOVES));
 });
 
 // ---- by hand ----
