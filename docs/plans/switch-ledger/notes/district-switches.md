@@ -8,7 +8,8 @@ From the design `docs/plans/2026-12-10-browser-carries-district-design.md` (sect
 - **What each of the 22 writes asks:**
   - a record held in a variable: `ON ? db.withCallerDistrict(record) : record`;
   - a record written out: `{ ...fields, ...(ON ? db.callerDistrictField() : null) }`;
-  - an async write waits first: `if (ON) await db.callerDistrictReady();`.
+  - an async write waits first: `if (ON) await db.callerDistrictReady();`;
+  - the end of a walkthrough, a synchronous write, waits through its own write function: `(ON ? db.callerDistrictReady().then(writeEnd) : writeEnd())`. Off, the build inlines it to today's write.
 - **Off is byte for byte today's.** The constant folds and the minifier drops `...null`, so every write is today's record. Not one first-load byte was added (exact gzip, `FIXED_STAMP` build; spine `d5cc55c1f` against this lane):
 
   | Page | Spine | This lane |
@@ -27,7 +28,7 @@ From the design `docs/plans/2026-12-10-browser-carries-district-design.md` (sect
   - `tests/rules/browserCarriesDistrictRules.test.mjs`: the rules matrix.
 - **On, what it adds:**
   - `district`, from the signed-in person's own token claim, and nothing when the token has none (never a guess);
-  - the async writes wait for the token to be read first.
+  - the async writes, and the end of a walkthrough, wait for the token to be read first.
 
 ## The sites: 22 writes, 17 collections, 16 files
 
@@ -37,7 +38,7 @@ From the design `docs/plans/2026-12-10-browser-carries-district-design.md` (sect
 | assignments | `src/app/teacher/workspaceAssignmentActions.js` (`addDoc`) | written | yes |
 | modelingLabDefinitions | `src/app/teacher/workspaceAssignmentActions.js` | written | yes |
 | walkthroughSessions | `src/App.jsx` (sync on change) | written | **no** |
-| walkthroughSessions | `src/App.jsx` (end) | written | **no** |
+| walkthroughSessions | `src/App.jsx` (end) | written | yes (its own write function; the lead, 2026-12-13) |
 | walkthroughSessions | `src/app/teacher/teacherPreviewNavigation.js` (retired walkthrough) | written | yes |
 | presence | `src/App.jsx` (heartbeat) | written | **no** |
 | studentResponseCheckpoints | `src/app/student/studentOutbox.js` | written | yes |
@@ -58,9 +59,14 @@ From the design `docs/plans/2026-12-10-browser-carries-district-design.md` (sect
 - **The draft stores** also wait inside their held-draft transaction (`transact:`).
 - **Never carried, and held by the test:** records under a roster row (for example `grades/{id}/...` in `caseReviewStore` and `supportEvidenceStore`) and the shared settings documents.
 
-## For the lead to decide: the five writes that do not wait
+## The five synchronous writes: decided (the lead, 2026-12-13)
 
-These five run synchronously and were left without a timing change (no B2).
+These five run synchronously and were built without a timing change (no B2).
+
+- **Decided:** presence, walkthrough sync, spotlight frame and teacherPreferences stay as they are: a later write repairs each.
+- **Walkthrough end now waits.** No later write repairs it. It cannot run before the first token is read in practice, but that is not left to practice: with the switch on, it waits for the token to be read (`writeEnd`, above). It is one write at the end of a session, and nothing on screen waits for it: the session ends locally at once.
+
+What follows is what was found before the decision.
 
 - **When one goes without the district:** only when it is made in the moment between a sign-in (or a change of user) and the reading of that user's token. That read is local (`getIdTokenResult` decodes the token already held), so the window is short.
 - **A refresh is not a window.** The same user's token refreshed (hourly) keeps carrying what was read until the new token is read.
@@ -71,7 +77,7 @@ These five run synchronously and were left without a timing change (no B2).
 | --- | --- | --- |
 | presence (`App.jsx`, heartbeat) | Refused under enforcement. The failure is swallowed ("a missed heartbeat self-heals on the next one"). | **Yes:** the heartbeat repeats every 20 s (`HEARTBEAT_INTERVAL_MS`), and the next beat carries it. |
 | walkthrough sync (`App.jsx`) | Refused under enforcement and logged ("Could not synchronize Walkthrough"). | **Not by itself.** It is rewritten on the next change of the live session. |
-| walkthrough end (`App.jsx`) | Refused under enforcement and logged ("Could not end Walkthrough"). The session document stays active until it expires. | **No.** It is one-shot, and in practice it runs long after sign-in. |
+| walkthrough end (`App.jsx`) | Refused under enforcement and logged ("Could not end Walkthrough"). The session document stays active until it expires. | **No.** It is one-shot. **Now it waits instead** (decided above). |
 | spotlight frame (`useStudentSpotlight.js`) | Refused under enforcement. The student sees "Presentation connection interrupted…". | **Yes:** frames repeat as the student works. |
 | teacherPreferences (`teacherTopicStyle.js`) | Refused under enforcement. On the sync path: "Not saved this time; the next sync tries again". On the chooser: returns false, and the browser's own copy stands. | **On the next sync** (opening the Classroom screen). It is a click, in practice long after sign-in. |
 
@@ -112,7 +118,10 @@ The rules matrix test shows the same, by writing to every one of the 17 collecti
   - it reads the teacher's record from `teacherDirectory/{email}`;
   - an account whose record cannot be found is left alone, never guessed.
 - **The server's record-district wrapper** uses the email → `teacherDirectory` half of it as the assignments anchor (`functions/lib/districtRequest.js`, `staffRecordPath`).
-- **What is not built:** no tool uses this path to stamp teacherPreferences or screenshots yet.
+- **A named gap, for the record backfill: no tool stamps from these anchors yet.**
+  - **Where it belongs:** the record backfill, `scripts/backfill-district.mjs` with `scripts/lib/districtBackfill.mjs` (built in the phase-2 work, `claude/district-platform-phase2`). It is not the claims backfill: that one stamps tokens, not records.
+  - **What it would add:** for teacherPreferences and assignmentReviewScreenshots, the district read per record through the anchors above, in place of the one `--district` typed for the run; a record whose anchor cannot be found, or whose two anchors disagree, left alone and counted, never guessed.
+  - **When it is needed:** only once a second district's teachers are in the same database. With one district, the typed `--district` is right for every record.
 
 ## The teacherPreferences old-tab drop
 
@@ -128,6 +137,18 @@ The rules matrix test shows the same, by writing to every one of the 17 collecti
   - the teacher's next save from a new tab, which carries the district again;
   - or the backfill of teacherPreferences with `--browser-carries-district` run again (readiness line 3 shows when that is needed).
 - **What keeps old tabs short-lived:** the stale-build notice (`useBuildFreshness`). It checks on load, whenever the tab is shown again, and every 15 minutes.
+- **For support, when an old tab's save is refused under enforcement:**
+
+  > A teacher who changed the Classroom topic style in a tab opened before the update sees no error: that tab keeps showing the new style, but it was not saved, so their other devices keep the earlier one. After they reload (the "MathMaster has been updated" notice asks them to), the tab shows the saved, earlier style again. Choosing the style once more then saves it for every device.
+
+  This describes what the screens already do. It adds no wording a teacher sees.
+
+## The token listener and the listener guard (the lead, 2026-12-13)
+
+- **The listener** is `watchToken` (Firebase's `onIdTokenChanged`), opened once by `src/firebase.js` beside `db` and `auth`, only while the switch is on. It lives as long as the page, as they do, so nothing closes it.
+- **Where the exception is stated:** once, in `tests/platform/listenerLifecycleGuard.test.mjs`, `PAGE_LIFETIME`, with its reason. The entry must still be in use; the same listener in another file, or any other unowned listener, is still flagged (tested).
+- **The guard now sees Firebase Auth's listeners** (`onAuthStateChanged`, `onIdTokenChanged`), not only Firestore's and `watch…`/`subscribe…`.
+- **AuthProvider.jsx is not on the list.** Its `onAuthStateChanged` is returned from its effect, so React closes it on unmount. The guard checks it like any other listener (tested), rather than excepting it.
 
 ## The order the break rehearsal found (KG8)
 
