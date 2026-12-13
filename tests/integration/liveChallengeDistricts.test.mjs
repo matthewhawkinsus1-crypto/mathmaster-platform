@@ -17,6 +17,9 @@
 //        the host's email is left out (no invite, no player, its records unchanged).
 //   LC5  an invitation of another district is never written over: a launch whose roster holds a student with
 //        one is refused before anything is written.
+//   A whole game in B (launched, joined, three rounds answered, finished, the recap), with A's game open
+//   beside it: every top-level record of B's game carries B, a student of A is refused B's game, and A's game
+//   and students are unchanged until A plays its own game, whose records all carry A.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -212,4 +215,97 @@ test('LC5: a launch is refused, before anything is written, when a student\'s in
   const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
   assert.equal((await db.doc(`liveChallengeInvites/${held}`).get()).data()[DISTRICT_FIELD], B);
   await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
+});
+
+/* ---------- A whole game in each district, side by side ---------- */
+
+const millis = (value) => value?.toMillis?.() ?? null;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const roomOf = async (roomId) => (await db.doc(`liveChallengeRooms/${roomId}`).get()).data() || {};
+const studentOf = (district, studentId, data) => signedIn({ role: 'student', studentId, email: `${studentId}@example.com`, email_verified: true, [DISTRICT_FIELD]: district }, data);
+// The server's own answer key for the open round, regenerated as submit does.
+const answerFor = async (roomId, roundIndex, correct) => {
+  const state = (await db.doc(`liveChallengePrivate/${roomId}`).get()).data();
+  const questionId = state.questionIds[roundIndex];
+  assert.ok(questionId.endsWith(SUITE_SUFFIX), `round ${roundIndex} drew ${questionId} from outside this suite`);
+  const authored = state.roundQuestions?.[roundIndex] || (await db.doc(`pathQuestionBank/${questionId}`).get()).data();
+  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+  const plan = await mathPath.buildIssuePlan(instantiated.question);
+  return { responses: Object.fromEntries(plan.privateGrading.fields.map((field) => [field.id, correct ? field.expected : '__not-an-answer__'])) };
+};
+const playRound = async (district, roomId, answers) => {
+  const opened = await roomOf(roomId);
+  const delay = Math.max(0, (millis(opened.startsAt) || 0) - Date.now() + 25);
+  if (delay) await sleep(delay);
+  for (const [studentId, correct] of answers) {
+    const room = await roomOf(roomId);
+    // eslint-disable-next-line no-await-in-loop
+    await call('submitLiveChallengeResponse', studentOf(district, studentId, {
+      roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken,
+      submissionId: `${roomId}-${studentId}-${room.currentRound}`, humanElapsedMs: 2_000,
+      responsePayload: await answerFor(roomId, room.currentRound, correct),
+    }));
+  }
+  const room = await roomOf(roomId);
+  await call('closeLiveChallengeRound', teacherOf(district, { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion }));
+};
+const advance = async (district, roomId) => {
+  const room = await roomOf(roomId);
+  await call('advanceLiveChallenge', teacherOf(district, { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion }));
+};
+/** Every record a game leaves, with its subcollections: the room, its private state, result, report and the invitations. */
+const gameRecords = (roomId, students) => snapshotOf([
+  `liveChallengeRooms/${roomId}`, `liveChallengePrivate/${roomId}`, `liveChallengeMatchResults/${roomId}`, `liveChallengeReports/${roomId}`,
+  ...students.flatMap((studentId) => [`liveChallengeInvites/${studentId}`, `grades/${studentId}`]),
+]);
+/** Each top-level record's district, by path (a subcollection's document is its parent's, and carries none). */
+const districtsOf = (records) => Object.fromEntries(Object.entries(records)
+  .filter(([docPath]) => docPath.split('/').length === 2)
+  .map(([docPath, text]) => [docPath, JSON.parse(text)[DISTRICT_FIELD] ?? null]));
+
+test('a whole game in district B, with district A\'s game open beside it: B\'s records are all B\'s, and A\'s game is untouched until A plays it', async () => {
+  const gameA = await launch(teacherOf(A, { classId: PEOPLE[A].classId, ...settings }));
+  const gameB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
+  const aBefore = await gameRecords(gameA, PEOPLE[A].students);
+
+  for (const studentId of PEOPLE[B].students) {
+    // eslint-disable-next-line no-await-in-loop
+    await call('joinLiveChallenge', studentOf(B, studentId, { roomId: gameB }));
+  }
+  // A district A student cannot join district B's game.
+  const outsider = await failureOf(call('joinLiveChallenge', studentOf(A, PEOPLE[A].students[0], { roomId: gameB })));
+  assert.ok(outsider, 'a district A student is refused district B\'s game');
+  await call('startLiveChallenge', teacherOf(B, { roomId: gameB }));
+  const [b1, b2] = PEOPLE[B].students;
+  await playRound(B, gameB, [[b1, true], [b2, false]]);
+  await advance(B, gameB);
+  await playRound(B, gameB, [[b1, true], [b2, true]]);
+  await advance(B, gameB);
+  await playRound(B, gameB, [[b1, false], [b2, true]]);
+  await call('finishLiveChallenge', teacherOf(B, { roomId: gameB }));
+  assert.equal((await roomOf(gameB)).status, 'finished');
+
+  const recap = await call('getLiveChallengeMatchRecap', studentOf(B, b1, { roomId: gameB }));
+  assert.equal(recap.self.correctCount, 2, 'B\'s student\'s own recap');
+  const bAfter = await gameRecords(gameB, PEOPLE[B].students);
+  // (The private state is removed when a game finishes.)
+  for (const collection of ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports']) {
+    assert.ok(Object.keys(bAfter).some((docPath) => docPath.startsWith(`${collection}/${gameB}`)), `the game left ${collection}`);
+  }
+  const unstamped = Object.entries(districtsOf(bAfter)).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`);
+  assert.deepEqual(unstamped, [], 'every record of B\'s game carries district B');
+  assert.deepEqual(await gameRecords(gameA, PEOPLE[A].students), aBefore, 'district A\'s open game and its students are unchanged by B\'s game');
+
+  // A's game, played after: unaffected, and all A's.
+  for (const studentId of PEOPLE[A].students) {
+    // eslint-disable-next-line no-await-in-loop
+    await call('joinLiveChallenge', studentOf(A, studentId, { roomId: gameA }));
+  }
+  await call('startLiveChallenge', teacherOf(A, { roomId: gameA }));
+  const [a1, a2] = PEOPLE[A].students;
+  await playRound(A, gameA, [[a1, true], [a2, true]]);
+  await call('finishLiveChallenge', teacherOf(A, { roomId: gameA }));
+  const aAfter = await gameRecords(gameA, PEOPLE[A].students);
+  assert.deepEqual(Object.entries(districtsOf(aAfter)).filter(([, district]) => district !== A).map(([docPath]) => docPath), [], 'every record of A\'s game carries district A');
+  assert.equal((await call('getLiveChallengeMatchRecap', studentOf(A, a1, { roomId: gameA }))).self.correctCount, 1);
 });
