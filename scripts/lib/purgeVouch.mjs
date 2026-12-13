@@ -48,6 +48,11 @@ export const MISSING_FUNCTION_BODY = '<html><head>\n<meta http-equiv="content-ty
 
 /** { problems, askedProject, recordedInPlan, targetMustHaveNoFunctions }: askedProject null when refused. */
 export const vouchPlan = ({ project, checkoutVouchedBy = null, backend, liveProjects = knownLiveProjects(undefined) }) => {
+  // The project first, exactly (the audit's P4 nit): "MATHMASTER-ALEKS" or " mathmaster-aleks " is no project id, and would
+  // pass a by-name check against the live list.
+  if (typeof project !== 'string' || !PROJECT_ID.test(project)) {
+    return { problems: ['--project is not a project id: lowercase letters, digits and hyphens, 6 to 30 characters, typed exactly as Firebase shows it.'], askedProject: null, recordedInPlan: null, targetMustHaveNoFunctions: false };
+  }
   if (checkoutVouchedBy === null || checkoutVouchedBy === undefined) {
     return { problems: [], askedProject: project, recordedInPlan: null, targetMustHaveNoFunctions: false };
   }

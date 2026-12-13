@@ -132,3 +132,14 @@ test('liveRunVouch: the scratch copy (no functions) vouched for by live; a proje
   // A decision with problems is never run.
   await assert.rejects(liveRunVouch({ vouch: vouchPlan({ project: 'live-project-x', checkoutVouchedBy: 'live-project-x', backend: 'live', liveProjects: LIVE }), project: 'live-project-x', checkout: CHECKOUT, fetchImpl: dirty.fetchImpl }), /not to be run/);
 });
+
+test('the audit\'s P4 nit: --project must be a project id, exactly, before any name check', () => {
+  for (const project of ['MATHMASTER-ALEKS', ' mathmaster-aleks ', 'mathmaster-aleks\n', 'Live-Project-X', 'x', '', null]) {
+    for (const checkoutVouchedBy of [null, 'staging-project-x']) {
+      const decided = vouchPlan({ project, checkoutVouchedBy, backend: 'live', liveProjects: LIVE });
+      assert.equal(decided.askedProject, null, JSON.stringify({ project, checkoutVouchedBy }));
+      assert.deepEqual(decided.problems, ['--project is not a project id: lowercase letters, digits and hyphens, 6 to 30 characters, typed exactly as Firebase shows it.']);
+    }
+  }
+  assert.deepEqual(vouchPlan({ project: 'mathmaster-aleks', checkoutVouchedBy: 'staging-project-x', backend: 'live', liveProjects: LIVE }).problems.length, 1, 'the exact live id: refused by name');
+});

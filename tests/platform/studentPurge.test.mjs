@@ -19,6 +19,9 @@ import {
 
 const DISTRICT = CURRENT_DISTRICT_ID;
 const ACTOR = { uid: 'operator-tool:purge-students', email: 'operator@example.test' };
+/** The plan's scope as the rule is handed it: with each planned row's create time, as the stand-in gives them (P1c). */
+const CREATED = { 'stu-1': '1765400000.000120000', 'stu-2': '1765400001.000120000', 'stu-3': '1765400002.000120000' };
+const scopeOf = (ids, extra = {}) => ({ district: DISTRICT, noDistrictIsThisDistrict: false, classId: null, rowCreateTimes: Object.fromEntries(ids.map((id) => [id, CREATED[id]])), ...extra });
 const roster = () => ({
   'stu-1': { firstName: 'Ada', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT },
   'stu-2': { firstName: 'Ben', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT },
@@ -29,6 +32,11 @@ const world = (rows = roster(), { record = null } = {}) => {
   const docs = new Map(Object.entries(rows));
   // The top-level collections and their sizes, as count queries give them (the plan records them; --verify compares).
   const extra = new Map(Object.entries({ classes: 4, assignments: 6 }));
+  // Each roster row's create time, as the Admin SDK gives it (P1c): re-creating a row gives it a new one.
+  const created = new Map([...docs.keys()].map((id, index) => [id, { seconds: 1765400000 + index, nanoseconds: 120000 }]));
+  const createTimeFor = (id) => { if (!created.has(id)) created.set(id, { seconds: 1765500000 + created.size, nanoseconds: 450000 }); return created.get(id); };
+  // The classes' own records (Q3): { [classId]: { district } }.
+  const classes = new Map();
   // Each collection's documents, as a field-less read gives them: ids and last update times (a version bumps them).
   const versions = new Map();
   const documentsOf = (name) => (name === 'grades'
@@ -38,11 +46,13 @@ const world = (rows = roster(), { record = null } = {}) => {
     listCollections: async () => ['grades', ...extra.keys()].map((id) => ({ id, count: () => ({ get: async () => ({ data: () => ({ count: id === 'grades' ? docs.size : extra.get(id) }) }) }) })),
     collection: (name) => ({
       select: () => ({ get: async () => { const listed = documentsOf(name); return { docs: listed, size: listed.length }; } }),
-      get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data })) : [] }),
+      get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data, createTime: createTimeFor(id) })) : [] }),
       doc: (id) => ({
-        get: async () => (name === 'grades'
-          ? { exists: docs.has(id), data: () => docs.get(id) }
-          : { exists: name === 'districts' && record !== null && id === DISTRICT, data: () => record }),
+        get: async () => {
+          if (name === 'grades') return { exists: docs.has(id), data: () => docs.get(id), createTime: docs.has(id) ? createTimeFor(id) : undefined };
+          if (name === 'classes') return { exists: classes.has(id), data: () => classes.get(id) };
+          return { exists: name === 'districts' && record !== null && id === DISTRICT, data: () => record };
+        },
       }),
     }),
   };
@@ -90,7 +100,7 @@ const world = (rows = roster(), { record = null } = {}) => {
       world.district = null;
     }
   };
-  return { db, docs, extra, versions, calls, permanentlyDeleteStudents, runInDistrict };
+  return { db, docs, extra, versions, created, classes, calls, permanentlyDeleteStudents, runInDistrict };
 };
 const newDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-')), 'out');
 const base = (w, extra = {}) => ({ db: w.db, auth: {}, permanentlyDeleteStudents: w.permanentlyDeleteStudents, runInDistrict: w.runInDistrict, actor: ACTOR, project: 'demo-x', district: DISTRICT, ...extra });
@@ -102,17 +112,18 @@ test('the plan: counts only to the caller, the named list in a private new direc
   const planned = await runStudentPurge(base(w, { outDir }));
   assert.equal(planned.outcome, 'planned');
   assert.deepEqual(planned.counts, { students: 3, classes: 2 });
-  assert.deepEqual(planned.leftOut, { otherDistrict: 1, noDistrict: 0, testConnection: 0 });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 1, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 0 });
   assert.equal(fs.statSync(outDir).mode & 0o777, 0o700);
   const file = path.join(outDir, STUDENT_PURGE_PLAN_FILE);
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
   const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.deepEqual(plan.students.map((row) => [row.studentId, row.name]), [['stu-1', 'Ada Made-Up'], ['stu-2', 'Ben Made-Up'], ['stu-3', 'Cy Made-Up']]);
+  assert.deepEqual(plan.students.map((row) => [row.studentId, row.name, row.createTime]), [['stu-1', 'Ada Made-Up', CREATED['stu-1']], ['stu-2', 'Ben Made-Up', CREATED['stu-2']], ['stu-3', 'Cy Made-Up', CREATED['stu-3']]]);
+  assert.deepEqual(plan.leftOutForClass, []);
   const { planSha256: written, ...rest } = plan;
   assert.equal(written, planSha256(rest));
   assert.equal(planned.planSha256, written);
   assert.ok(!JSON.stringify(planned).includes('Made-Up'), 'no name goes back to the screen');
-  assert.deepEqual(w.calls, [{ studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: true, district: DISTRICT, actor: ACTOR, expectedScope: { district: DISTRICT, noDistrictIsThisDistrict: false, classId: null } }], 'the dry run, in the named district');
+  assert.deepEqual(w.calls, [{ studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: true, district: DISTRICT, actor: ACTOR, expectedScope: scopeOf(['stu-1', 'stu-2', 'stu-3']) }], 'the dry run, in the named district');
   const dryRunFile = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
   assert.deepEqual(dryRunFile.totals, { wouldDelete: { grades: 3 }, wouldRewrite: { assignments: 3 }, kept: { parentContactLogs: 3 } });
   assert.deepEqual(dryRunFile.byStudent['stu-2'], { wouldDelete: { grades: 1 }, wouldRewrite: { assignments: 1 }, kept: { parentContactLogs: 1 } }, 'each student\'s own dry-run counts, for the receipt (KG5)');
@@ -130,7 +141,7 @@ test('a class, or a list of ids, narrows the plan; an id not on the roster is re
     && /2 student id\(s\) of the list are not on this district's roster/.test(error.message) && !/stu-nobody/.test(error.message));
   // Records that carry no district yet: only with the current district assumed.
   const unstamped = world({ 'stu-9': { firstName: 'Ed', classId: 'c' } });
-  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0 });
+  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0, classOfAnotherDistrict: 0 });
   assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir(), assumeCurrent: true }))).counts, { students: 1, classes: 1 });
 });
 
@@ -141,7 +152,7 @@ test('execute: every planned student, in the named district, through the rule; a
   const done = await runStudentPurge(base(w, executeArgs(outDir, sha)));
   assert.deepEqual([done.outcome, done.finishedStudents, done.planned, done.failedStudents, done.totals], ['done', 3, 3, 0, { deleted: { gradesWithSubcollections: 3, assignmentStudentEntries: 3 }, kept: { parentContactLogs: 3 } }]);
   assert.deepEqual([...w.docs.keys()], ['stu-other'], 'the other district\'s student is untouched');
-  assert.deepEqual(w.calls.at(-1), { studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: false, district: DISTRICT, actor: ACTOR, expectedScope: { district: DISTRICT, noDistrictIsThisDistrict: false, classId: null } });
+  assert.deepEqual(w.calls.at(-1), { studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: false, district: DISTRICT, actor: ACTOR, expectedScope: scopeOf(['stu-1', 'stu-2', 'stu-3']) });
   const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
   assert.deepEqual([receipt.status, receipt.operator, receipt.finishedStudents, receipt.planSha256], ['done', 'Made Up Operator', 3, sha]);
   assert.deepEqual(receipt.managedExport, { asTyped: 'projects/demo-x/databases/(default)/operations/made-up', keptUntil: '2027-06-30', note: MANAGED_EXPORT_NOTE });
@@ -355,8 +366,8 @@ test('the audit\'s P1b, second line: the plan\'s scope goes to the rule with eve
   const { planSha256: sha } = await runStudentPurge(base(w, { outDir, classId: 'alg1-p1', assumeCurrent: true }));
   await runStudentPurge(base(w, executeArgs(outDir, sha, { classId: 'alg1-p1', assumeCurrent: true })));
   assert.deepEqual(w.calls.map((call) => call.expectedScope), [
-    { district: DISTRICT, noDistrictIsThisDistrict: true, classId: 'alg1-p1' },
-    { district: DISTRICT, noDistrictIsThisDistrict: true, classId: 'alg1-p1' },
+    scopeOf(['stu-1', 'stu-2'], { noDistrictIsThisDistrict: true, classId: 'alg1-p1' }),
+    scopeOf(['stu-1', 'stu-2'], { noDistrictIsThisDistrict: true, classId: 'alg1-p1' }),
   ]);
 });
 
@@ -503,7 +514,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   assert.deepEqual(fs.readdirSync(outDir).sort(), files, 'writes nothing');
   assert.deepEqual(w.calls.slice(calls).map((call) => call.dryRun), [true], 'only the rule\'s dry run');
   assert.deepEqual(w.calls.at(-1).studentIds, ['stu-1', 'stu-2', 'stu-3'], 'over the planned ids');
-  assert.deepEqual(w.calls.at(-1).expectedScope, { district: DISTRICT, noDistrictIsThisDistrict: false, classId: null });
+  assert.deepEqual(w.calls.at(-1).expectedScope, scopeOf(['stu-1', 'stu-2', 'stu-3']));
   assert.deepEqual(w.searches.at(-1), { traces: ['stu-1', 'stu-2', 'stu-3'], includeKept: false });
   assert.match(clean.lines[2].why, /the kept records are kept, as the plan says, and not searched/);
   // Line 4's information (the lead's KG21 addition): the rewritten collections in words; the never-written fingerprinted.
@@ -639,6 +650,9 @@ test('KG21 and --verify, the edges: a run that throws is cut off; a student adde
   };
   const refused = await runStudentPurge(base(o, executeArgs(outO, shaO)));
   assert.deepEqual([refused.outcome, refused.finishedStudents, refused.failedStudents, refused.failures], ['incomplete', 2, 1, { 'out of scope (district)': 1 }]);
+  // Q6: who, and why, named in the private journal only.
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(outO, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).outOfScope, { 'stu-3': 'district' });
+  assert.doesNotMatch(fs.readFileSync(path.join(outO, STUDENT_PURGE_RECEIPT_FILE), 'utf8'), /stu-3/, 'the receipt names nobody');
 });
 
 test('the collections a plan writes come from the rule\'s own dry run: a subcollection counts for its top-level collection; a zero writes nothing', () => {
@@ -649,4 +663,82 @@ test('the collections a plan writes come from the rule\'s own dry run: a subcoll
   assert.deepEqual([...deletedFrom].sort(), ['grades', 'teamsSyncClasses']);
   assert.deepEqual([...rewrittenOnly].sort(), ['assignments', 'liveChallengeRooms']);
   assert.deepEqual([...collectionsThePlanWrites(null).deletedFrom], []);
+});
+
+test('the audit\'s P1c, a returning student: a planned row deleted and made again with the same id is refused, first run and --resume alike, and the new row stays', async () => {
+  for (const withJournal of [false, true]) {
+    const w = world();
+    const outDir = newDir();
+    const { planSha256: sha } = await runStudentPurge(base(w, { outDir })); // eslint-disable-line no-await-in-loop
+    // stu-2 deleted (by the rule after the journal's last write, or some other way), then re-enrolled with the same id.
+    const again = { ...w.docs.get('stu-2') };
+    w.docs.delete('stu-2');
+    w.created.delete('stu-2');
+    w.docs.set('stu-2', again);
+    if (withJournal) fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished: { 'stu-1': { receipt: 'r' } }, runs: [] }));
+    for (const resume of withJournal ? [true, false] : [false]) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { resume }))), /1 planned student\(s\) re-created since the plan: their roster record is not the one the plan read/, `journal ${withJournal}, resume ${resume}`);
+    }
+    assert.equal(w.calls.filter((call) => !call.dryRun).length, 0, 'nothing sent to the rule');
+    assert.ok(w.docs.has('stu-2'), 'the new row stays');
+  }
+});
+
+test('the audit\'s Q3: under --assume-current-district a row with no district whose class is another district\'s is left out, decided once at the plan', async () => {
+  const unstamped = (classId) => ({ firstName: 'Un', lastName: 'Stamped', classId });
+  // stu-5 carries this district itself: its own stamp decides, whatever its class says.
+  const w = world({ 'stu-1': unstamped('c-ours'), 'stu-2': unstamped('c-theirs'), 'stu-3': unstamped('c-unstamped'), 'stu-4': unstamped('c-none'), 'stu-5': { ...unstamped('c-theirs'), district: DISTRICT } });
+  w.classes.set('c-ours', { district: DISTRICT });
+  w.classes.set('c-theirs', { district: 'another-district' });
+  w.classes.set('c-unstamped', { name: 'no district yet' });
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir, assumeCurrent: true }));
+  assert.equal(planned.counts.students, 4);
+  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0, testConnection: 0, classOfAnotherDistrict: 1 });
+  const plan = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  assert.deepEqual(plan.students.map((row) => row.studentId), ['stu-1', 'stu-3', 'stu-4', 'stu-5']);
+  assert.deepEqual(plan.leftOutForClass, ['stu-2'], 'recorded in the plan (under its sha256)');
+  // The run does not decide again: the class record changed since, and the plan's decision holds.
+  w.classes.delete('c-theirs');
+  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { assumeCurrent: true })));
+  assert.deepEqual([done.outcome, done.finishedStudents], ['done', 4]);
+  assert.deepEqual(w.calls.at(-1).studentIds, ['stu-1', 'stu-3', 'stu-4', 'stu-5']);
+  assert.ok(w.docs.has('stu-2'), 'the other district\'s student is not deleted');
+  // Without --assume-current-district the classes are not read: unstamped rows are left out as before.
+  assert.deepEqual((await runStudentPurge(base(world({ 'stu-9': unstamped('c-theirs') }), { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0, classOfAnotherDistrict: 0 });
+});
+
+test('the audit\'s Q1: a roster record that cannot be read refuses, saying what happened and that nothing was deleted, never the raw error', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  w.docs.delete('stu-2');
+  const collection = w.db.collection;
+  w.db.collection = (name) => (name === 'grades'
+    ? { ...collection(name), doc: () => ({ get: async () => { throw new Error('14 UNAVAILABLE: raw transport detail'); } }) }
+    : collection(name));
+  for (const call of [() => runStudentPurge(base(w, executeArgs(outDir, sha))), () => verifyStudentPurge(verifyArgs(w, outDir, sha))]) {
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(call(), (error) => {
+      assert.ok(error instanceof StudentPurgeRefused);
+      assert.match(error.message, /^A roster record could not be read, so .* cannot be told\. Nothing was deleted\./);
+      assert.doesNotMatch(error.message, /UNAVAILABLE|transport/);
+      return true;
+    });
+  }
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0);
+});
+
+test('a journal of another plan is refused before anything is read or sent', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: 'e'.repeat(64), startedAt: '2026-12-13T00:00:00.000Z', finished: {}, runs: [] }));
+  for (const resume of [true, false]) {
+    // eslint-disable-next-line no-await-in-loop
+    await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { resume }))), /^StudentPurgeRefused: The journal there is of another plan\. Nothing was deleted\.$|The journal there is of another plan\. Nothing was deleted\./);
+  }
+  await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, sha)), /The journal there is of another plan\. Nothing was read\./);
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0);
 });

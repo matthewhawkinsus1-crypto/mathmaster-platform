@@ -171,6 +171,7 @@ try {
     if (vouchedLine) console.log(vouchedLine);
     console.log(`PLAN WRITTEN. Nothing was deleted.\n\n${result.counts.students} student(s) in ${result.counts.classes} class(es) of district "${args.values['--district']}".`);
     if (result.leftOut.otherDistrict || result.leftOut.noDistrict) console.log(`Left out: ${result.leftOut.otherDistrict} roster row(s) of another district, ${result.leftOut.noDistrict} with no district (--assume-current-district takes those as this one's).`);
+    if (result.leftOut.classOfAnotherDistrict) console.log(`Left out: ${result.leftOut.classOfAnotherDistrict} roster row(s) with no district whose class is another district's (their district's students, not this one's; the plan records them).`);
     console.log(`The district's record: ${result.districtRecord === 'none' ? 'none yet' : result.districtRecord}.`);
     console.log(`Kept records: ${args.flags.has('--delete-kept-records') ? 'DELETED TOO (--delete-kept-records)' : 'kept'}.`);
     console.log('\nThe rule\'s dry run (nothing was written):');

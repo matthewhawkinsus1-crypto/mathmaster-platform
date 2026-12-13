@@ -545,3 +545,49 @@ test('14. --verify refuses, before it reads, with --delete-kept-records, with --
     assert.match(refused.stderr, expected);
   }
 });
+
+test('15. the audit\'s P1c, a returning student: a planned row deleted and made again with the same id is refused, on a first run and on --resume after a kill, and the new row stays', async () => {
+  // A first run: the second student was deleted some other way and re-enrolled (same id, same class) before the run.
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const row = (await db.doc(`grades/${SECOND}`).get()).data();
+  await db.doc(`grades/${SECOND}`).delete();
+  await db.doc(`grades/${SECOND}`).set(row);
+  const before = await everything();
+  const refused = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /1 planned student\(s\) re-created since the plan: their roster record is not the one the plan read/);
+  assert.deepEqual(await everything(), before, 'nothing deleted or changed');
+
+  // After a kill: the rule finished the first student after the journal's last write; the first student is then
+  // re-enrolled with the same id before --resume.
+  await seedWorldWithoutTheKnownLeftover();
+  const second = path.join(scratch(), 'plan');
+  const { sha: secondSha } = plan(second);
+  const firstRow = (await db.doc(`grades/${FIRST}`).get()).data();
+  const killed = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/dieBeforeTheJournal.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(secondSha), '--out', second], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.equal(killed.status, 137, killed.stdout + killed.stderr);
+  assert.equal((await db.doc(`grades/${FIRST}`).get()).exists, false, 'the rule had finished the first student');
+  await db.doc(`grades/${FIRST}`).set(firstRow);
+  const atResume = await everything();
+  const resumed = run([...EXECUTE(secondSha), '--resume', '--out', second]);
+  assert.equal(resumed.status, 1, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stderr, /1 planned student\(s\) re-created since the plan/);
+  assert.deepEqual(await everything(), atResume, 'the re-enrolled student is not deleted');
+});
+
+test('16. the audit\'s Q3: under --assume-current-district a row with no district whose class is another district\'s is left out of the plan, and is not deleted', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc('classes/zzp-class-elsewhere').set({ name: 'Another district\'s class', district: 'zz-another-district' });
+  await db.doc('grades/zz-elsewhere-0001').set({ classId: 'zzp-class-elsewhere', firstName: 'Ellis', lastName: 'Where' });
+  const out = path.join(scratch(), 'plan');
+  const { sha, stdout } = plan(out);
+  assert.match(stdout, /^Left out: 1 roster row\(s\) with no district whose class is another district's/m);
+  const planFile = JSON.parse(fs.readFileSync(path.join(out, 'student-purge-plan.json'), 'utf8'));
+  assert.deepEqual(planFile.leftOutForClass, ['zz-elsewhere-0001']);
+  assert.ok(!planFile.students.some((row) => row.studentId === 'zz-elsewhere-0001'));
+  const done = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.equal((await db.doc('grades/zz-elsewhere-0001').get()).exists, true, 'the other district\'s student is there');
+});
