@@ -2696,6 +2696,7 @@ function App() {
     walkthroughWriteRef.current = updatedAt;
     setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
       ...liveTeachingSession, updatedAt,
+      ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
     }).catch((error) => console.error('Could not synchronize Walkthrough:', error));
   }, [user?.role, liveTeachingSession]);
   const { checkpointOutcomes } = useDolCheckpointReceipts({ user, assignments, activeAssignmentId, now, classSchedule });
@@ -3292,6 +3293,7 @@ function App() {
         attemptSignalCount: Math.min(999, attemptSignalCount(payload.studentId, payload.assignmentId)),
         pageVisible: document.visibilityState === 'visible',
         updatedAt: Date.now(),
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       }).catch(() => {
         /* a missed heartbeat self-heals on the next one */
       });
@@ -3502,9 +3504,14 @@ function App() {
 
   const endLiveTeaching = () => {
     if (liveTeachingSession?.sessionId) {
-      setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
+      const writeEnd = () => setDoc(doc(db, 'walkthroughSessions', liveTeachingSession.sessionId), {
         ...liveTeachingSession, active: false, updatedAt: Date.now(),
-      }).catch((error) => console.error('Could not end Walkthrough:', error));
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+      });
+      // No later write repairs the end of a walkthrough, so with the browser
+      // carrying the district it waits for the token to be read.
+      (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(writeEnd) : writeEnd())
+        .catch((error) => console.error('Could not end Walkthrough:', error));
     }
     setLiveTeachingSession(endLiveTeachingSession());
   };

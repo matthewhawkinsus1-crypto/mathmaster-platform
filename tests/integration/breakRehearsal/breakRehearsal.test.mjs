@@ -31,7 +31,10 @@
 // Switches are turned on ONLY inside this process, through their test hook
 // (standInDistrictTenancyForTest), and in the tools through their
 // emulator-only variables, which they refuse anywhere but the emulators with a
-// demo- project. Nothing shipped is changed. No clock is faked: "a day" is
+// demo- project. The browser's own switch, BROWSER_CARRIES_DISTRICT
+// (src/platform/district/browserCarriesDistrict.js), is on in this process
+// only, as the build would define it, and every browser here is wired as
+// src/firebase.js wires one (carryCallerDistrict). Nothing shipped is changed. No clock is faked: "a day" is
 // records dated a day back.
 //
 //   npm run test:break-rehearsal:emulator
@@ -47,9 +50,9 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-import { signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
+import { onIdTokenChanged, signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
 import {
-  connectFirestoreEmulator, doc, getDoc, getFirestore, serverTimestamp, setDoc,
+  connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc,
 } from 'firebase/firestore';
 
 import {
@@ -58,6 +61,8 @@ import {
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/lib/districtClaimsBackfill.mjs';
 import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { saveTeacherTopicStyle } from '../../../src/platform/classroom/teacherTopicStyle.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import {
@@ -77,6 +82,9 @@ const FIRESTORE = process.env.FIRESTORE_EMULATOR_HOST;
 const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 assert.match(String(PROJECT), /^demo-/, 'a demo- project only');
 assert.ok(FIRESTORE && AUTH, 'the Firestore and Auth emulators only');
+
+// The browser carries its district: on in this process only, as the build defines the constant from the switch.
+globalThis.__BROWSER_CARRIES_DISTRICT__ = true;
 
 /** The district production has today. */
 const A = CURRENT_DISTRICT_ID;
@@ -119,12 +127,29 @@ const differences = (before, after) => ({
 });
 
 const PASSWORD = 'emulator-only-password';
-/** The Firestore client of a browser, on the emulator, under the rules loaded. */
+const wired = new WeakSet();
+/** The Firestore client of a browser, on the emulator, under the rules loaded; wired once as src/firebase.js wires it. */
 const firestoreOf = (client) => {
   const firestore = getFirestore(client.app);
   const [host, port] = FIRESTORE.split(':');
   connectFirestoreEmulator(firestore, host, Number(port));
+  if (!wired.has(firestore)) {
+    carryCallerDistrict(firestore, client.auth, onIdTokenChanged);
+    wired.add(firestore);
+  }
   return firestore;
+};
+/** The teacher's topic style saved, as the Classroom screen saves it (the shipped function), a click after the token is read. */
+const browserSavesTopicStyle = async (client, style) => {
+  const firestore = firestoreOf(client);
+  await firestore.callerDistrictReady();
+  return saveTeacherTopicStyle(firestore, TEACHER_UID, style);
+};
+/** An assignment the workspace publishes from the browser, as src/app/teacher/workspaceAssignmentActions.js writes it: it waits for the token, then the record. */
+const browserWritesAssignment = async (client, id, assignment) => {
+  const firestore = firestoreOf(client);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await firestore.callerDistrictReady();
+  return setDoc(doc(firestore, 'assignments', id), globalThis.__BROWSER_CARRIES_DISTRICT__ ? firestore.withCallerDistrict(assignment) : assignment);
 };
 /**
  * A call to the sign-in service that the Auth emulator's closed idle connection can fail (it closes them quickly):
@@ -656,13 +681,15 @@ test('F 23: the backfill, one collection at a time, from the tool\'s printed pla
   assert.equal(forced.status, 0, forced.stderr);
   assert.equal((await data(`teacherPreferences/${TEACHER_UID}`))[DISTRICT_FIELD], A);
   S.teacher = await signInAgain('teacher', TEACHER);
-  await setDoc(doc(firestoreOf(S.teacher), 'teacherPreferences', TEACHER_UID), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() });
+  await browserSavesTopicStyle(S.teacher, 'week');
   const saved = await data(`teacherPreferences/${TEACHER_UID}`);
   assert.equal(saved.classroomTopicStyle, 'week');
-  assert.equal(saved[DISTRICT_FIELD], undefined, 'KNOWN GAP KG8: the teacher\'s save from the browser drops the district');
+  // The browser carries the district from the teacher's token, and the token has none yet: the claim is issued at G 26.
+  assert.equal(S.teacher.claims[DISTRICT_FIELD], undefined);
+  assert.equal(saved[DISTRICT_FIELD], undefined, 'KG8 at F 23: no claim on the token yet (G 26 issues it), so the save carries no district: never a guess');
   finding('KG8', 'F 23 / F 24', '"Backfill teacher content only, one collection at a time, from the tool\'s printed plan." then "every record carries the district"',
-    'Cannot both hold while any teacher has saved a preference. teacherPreferences (and eight other collections the browser rewrites whole) is refused by the backfill: its printed plan says "Only with --browser-carries-district, once the browser carries the district on its saves". The browser does not: saveTeacherTopicStyle (src/platform/classroom/teacherTopicStyle.js) saves teacherPreferences/{uid} whole with the style and the time only, although the deployed rules already accept the caller\'s own district beside them (districtKeyIsCallers). Forced with the option, the record is stamped and loses the district at the teacher\'s next save (shown, through the deployed rules). The readiness report\'s line 3 then stays NOT READY. Needs one of: the browser\'s whole-record saves carry the caller\'s district (a browser change; the rules allow it), or the readiness report notes these nine collections instead of judging them.');
-  saw('F 23 backfill', { planned: S.backfillPlan.length, holdingRecords: [...holding], results, teacherPreferences: 'refused; forced with --browser-carries-district: stamped, then lost at the teacher\'s next save' });
+    'CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process), once the order is right. teacherPreferences (and eight other collections the browser rewrites whole) is refused by the backfill: its printed plan says "Only with --browser-carries-district, once the browser carries the district on its saves". saveTeacherTopicStyle (src/platform/classroom/teacherTopicStyle.js) now adds the caller\'s district, from the caller\'s own token; the deployed rules accept it (districtKeyIsCallers). But at F 23 no token carries the claim (G 26 issues it): forced here, the record is stamped and the teacher\'s next save, with no claim, carries no district and drops it (shown). In step G, with the claim, the backfill with --browser-carries-district stamps it and the teacher\'s next save keeps it (shown); line 3 of the readiness report is then READY at G 28 and G 29. So the plan needs: the browser\'s release with the switch on, the claim on every token (G 26 and the claims tool), and only then the backfill of the nine collections the browser rewrites whole.');
+  saw('F 23 backfill', { planned: S.backfillPlan.length, holdingRecords: [...holding], results, teacherPreferences: 'refused; forced with --browser-carries-district: stamped, then lost at the teacher\'s next save, made before the claim (closed in step G)' });
 });
 
 test('F 24: "the readiness report shows every record carries the district, and none is unknown": two lines are not ready; the plan has no step for one of them', async () => {
@@ -829,7 +856,7 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
     sections: [{ id: 'g-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '4'), literal(1, '7')] }],
     sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
   };
-  seen.browserCreate = await setDoc(doc(firestoreOf(S.teacherG), 'assignments', G_ASSIGNMENT), assignment).then(() => 'written', (error) => `refused (${error.code})`);
+  seen.browserCreate = await browserWritesAssignment(S.teacherG, G_ASSIGNMENT, assignment).then(() => 'written', (error) => `refused (${error.code})`);
   seen.assignmentDistrict = (await data(`assignments/${G_ASSIGNMENT}`))?.[DISTRICT_FIELD] ?? null;
   // The server's own trigger on every assignment write (absorbSharedStudentControls, under the record-district
   // wrapper, which stamps from the owner's staff record), as Firestore runs it after the write.
@@ -879,8 +906,8 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
     .then(() => 'ran', (error) => `failed: ${String(error.message).slice(0, 200)}`);
   seen.googleCalls = googleCallsSince(mark).map((entry) => entry.call);
   assert.equal(seen.browserCreate, 'written');
-  assert.equal(seen.assignmentDistrict, null, 'KNOWN GAP KG10: the assignment the teacher made in the browser carries no district');
-  assert.deepEqual([seen.assignmentTrigger, seen.assignmentDistrictAfterTrigger], ['ran', A], 'the server\'s assignment trigger stamps it from its owner, a moment later');
+  assert.equal(seen.assignmentDistrict, A, 'KG10 closed: the assignment the teacher made in the browser carries the district as written');
+  assert.deepEqual([seen.assignmentTrigger, seen.assignmentDistrictAfterTrigger], ['ran', A], 'the server\'s assignment trigger keeps it');
   assert.deepEqual([seen.key, seen.keyDistrict], ['written', A], 'its answer key, written by the server, does');
   assert.equal(seen.gradedQ0.gradedBy, 'server');
   assert.equal(seen.gradedQ0.status, 'correct');
@@ -888,8 +915,34 @@ test('G 27: assign (the teacher\'s browser), answer (the students), grade (the t
   assert.deepEqual([seen.courseMapping, seen.publish, seen.classroomLinks.map((entry) => entry.district)], ['saved', 'published', [A]]);
   assert.deepEqual([seen.classroomSync, seen.googleCalls], ['ran', ['getClassroomClient', 'findSubmissionForStudent', 'patchGrade']], 'the grade reached the test course');
   finding('KG10', 'G 27 (and F 24, G 29)', '"assign" with the switches of step G on, then "the readiness report is clean"',
-    'The browser adds no district to any write (nothing in src/ does). An assignment a teacher creates from the browser is written without one; the server\'s own trigger on every assignment write (absorbSharedStudentControls, under the record-district wrapper) stamps it from its owner\'s staff record a moment later (measured), and its answer key is written stamped. So assignments are clean while the rules are not enforced. The other collections the browser creates or saves whole have no such trigger (from the code: twelve more, among them parentContactLogs, studentSupportEvents, pathHistory, walkthroughSessions, assignment drafts and reviews, modelingLabDefinitions, liveSpotlightRequests, studentWorkspaceDrafts, helpAcknowledgements; measured here: teacherPreferences, KG8): each new one puts line 3 of the readiness report back to NOT READY. Under the enforced rules no trigger can help: the create itself is refused (KG12).');
+    'CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). An assignment a teacher creates from the browser is written with the caller\'s district, from the caller\'s own token (measured); the server\'s own trigger on every assignment write (absorbSharedStudentControls) finds it stamped and keeps it, and its answer key is written stamped. The other 21 creates and whole saves of the 17 collections the browser writes (src/platform/district/browserCarriesDistrict.js; tests/platform/browserCarriesDistrict.test.mjs lists them) carry it the same way; measured here: teacherPreferences (KG8). A token without the claim carries nothing: never a guess.');
   saw('G 27 assign, answer, grade, push', seen);
+});
+
+test('KG8, in step G: once the teacher\'s token carries the claim, teacherPreferences is backfilled and the teacher\'s next save from the browser keeps the district', async () => {
+  assert.equal(S.teacherG.claims[DISTRICT_FIELD], A, 'the claim, issued at G 26');
+  const before = await data(`teacherPreferences/${TEACHER_UID}`);
+  assert.equal(before[DISTRICT_FIELD], undefined, 'as F 23 left it');
+  const run = backfill('teacherPreferences', { browserCarries: true });
+  assert.equal(run.status, 0, run.stderr);
+  assert.equal((await data(`teacherPreferences/${TEACHER_UID}`))[DISTRICT_FIELD], A);
+  // The order: a session opened before G 26 holds a token from before the claim until it refreshes (within the hour);
+  // the account itself has the claim (S.teacherG is the same account, signed in at G 26). Its save, after the
+  // backfill, rewrites the record whole, carrying nothing. (Not refreshed here: January 12 measures this session as is.)
+  assert.equal(S.teacher.uid, S.teacherG.uid, 'one account, two sessions');
+  assert.equal(S.teacher.claims[DISTRICT_FIELD], undefined, 'the session opened before G 26, its token not yet refreshed');
+  await browserSavesTopicStyle(S.teacher, 'week');
+  S.kg22 = { staleTokenSave: (await data(`teacherPreferences/${TEACHER_UID}`))[DISTRICT_FIELD] ?? null, accountClaim: S.teacherG.claims[DISTRICT_FIELD] };
+  assert.deepEqual(S.kg22, { staleTokenSave: null, accountClaim: A }, 'KNOWN GAP KG22: a save from a token older than the claim, after the backfill, drops the district again');
+  finding('KG22', 'January, before the 12th (the corrected order)', '"backfill teacherPreferences once the browser carries the district on its saves"',
+    'Not enough by itself: the browser carries the district from the caller\'s token, and a token from before the account had the claim carries none. Measured: after the teacherPreferences backfill, a save from the teacher\'s session opened before G 26, its token not yet refreshed, rewrote the record without the district, although the account had the claim (a later sign-in of the same account carried it). A token refreshes within the hour; an account that has not signed in since G 26 gets the claim only from the claims tool (backfill-district-claims). So the order is: the browser\'s switch, then the claims tool, then an hour (every open token refreshed), then the teacherPreferences backfill, then readiness line 3. Run again here, the backfill stamps it once more, and a save with the claim keeps it.');
+  const again = backfill('teacherPreferences', { browserCarries: true });
+  assert.equal(again.status, 0, again.stderr);
+  assert.equal((await data(`teacherPreferences/${TEACHER_UID}`))[DISTRICT_FIELD], A);
+  await browserSavesTopicStyle(S.teacherG, 'module');
+  const saved = await data(`teacherPreferences/${TEACHER_UID}`);
+  assert.deepEqual([saved.classroomTopicStyle, saved[DISTRICT_FIELD]], ['module', A], 'KG8 closed: the save from the browser keeps the district');
+  saw('G 27 KG8', { claim: A, backfilled: run.report?.counters?.stamped ?? null, savedFromTheBrowser: { style: saved.classroomTopicStyle, district: saved[DISTRICT_FIELD] } });
 });
 
 test('G 27: the scheduled jobs run (one pass of each)', async () => {
@@ -942,11 +995,10 @@ test('G 28: per-district jobs on, once the standing readiness count is zero', as
   // What else the report says, run from a checkout whose code has the switches off (as this one): line 5 for each
   // expected switch, and line 6, a staff account that has not signed in since G 26.
   const notReady = asIs.report.lines.filter((entry) => entry.status === 'not ready');
-  assert.deepEqual([...new Set(notReady.map((entry) => entry.number))], [3, 5, 6, 12], 'KNOWN GAP KG11: lines 5 (the checkout\'s switches) and 6 (staff without the label), KG8/KG10 on line 3, and KG20 on line 12');
+  assert.deepEqual([...new Set(notReady.map((entry) => entry.number))], [5, 6, 12], 'KNOWN GAP KG11: lines 5 (the checkout\'s switches) and 6 (staff without the label), and KG20 on line 12; line 3 is ready (KG8 and KG10 closed: the browser carries the district)');
   assert.deepEqual(notReady.filter((entry) => entry.number === 12).map((entry) => entry.topic), ['grades in no class'], 'KNOWN GAP KG20: the connection probe, stamped by the backfill, is still a roster row in no class');
   finding('KG20', 'D 15, F 24, G 28', '"the readiness report shows no student records" / "every record carries the district" / "the readiness report is clean"',
     `The roster's connection probe (${PROBE}) is a roster row to the readiness report. Before F it makes "backfill grades" NOT READY (${S.probeLines.backfillGrades}); the backfill stamps it, but it is in no class, so line 12 stays NOT READY at every step after (${S.probeLines.line12}). The app reads past it by its id; the readiness report, the backfill and the purge's plan (KG17) do not. Fix: each tool leaves out the probe by its id, as the app does (small), or the probe is deleted as a step (the owner's call: the app may still write it).`);
-  assert.deepEqual(notReady.filter((entry) => entry.number === 3).map((entry) => entry.topic), ['backfill teacherPreferences']);
   finding('KG11', 'G 28', '"Release with per-district jobs on, once the standing readiness count has been at zero for a day."',
     'Line 11 ("records stamped in time") is the standing count and reads READY here (judged only with --expect scopeJobWalks=true). Two things the step should say: (1) the readiness report judges the switches of the code it is run from; run from a checkout that is not the release, every --expect reads NOT READY on line 5 ("off in this checkout\'s code"), so it must be run from the released checkout; (2) line 6 counts staff accounts without the district\'s label (here one teacher who has not signed in since G 26). The plan has no step that gives existing accounts the label (scripts/backfill-district-claims.mjs, dry run then --execute); until they sign in again, they have none (see the January step "claim required").');
   saw('G 28', {
@@ -958,7 +1010,7 @@ test('G 29: "the readiness report is clean; nothing in the logs is refused that 
   const run = readiness(A, ['--expect', 'scopeJobWalks=true']);
   const notReady = run.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => `${entry.number} ${entry.topic}`);
   assert.equal(run.status, 1, 'not clean');
-  assert.deepEqual(notReady, ['3 backfill teacherPreferences', '5 switch scopeJobWalks (this checkout)'], 'KNOWN GAPS KG8 and KG11');
+  assert.deepEqual(notReady, ['5 switch scopeJobWalks (this checkout)'], 'KNOWN GAP KG11 (KG8 closed in step G)');
   assert.deepEqual(serverLog.filter((line) => REFUSAL.test(line)), [], 'nothing was refused in the whole of step G');
   saw('G 29', { readiness: notReady, refusalsInTheLogs: 0 });
 });
@@ -994,7 +1046,7 @@ const assignmentTrigger = async (id) => {
   const written = await db.doc(`assignments/${id}`).get();
   if (written.exists) await fns.absorbSharedStudentControls.run({ params: { assignmentId: id }, data: { before: { exists: false, data: () => undefined }, after: written } });
 };
-const browserCreateAssignment = (client, id) => setDoc(doc(firestoreOf(client), 'assignments', id), {
+const browserCreateAssignment = (client, id) => browserWritesAssignment(client, id, {
   schemaVersion: 5, title: 'January practice', assignment: { title: 'January practice', courseId: 'algebra1' }, teacherEmail: TEACHER, assignedClassIds: [S.gClass],
   status: 'published', activityRole: 'lesson', sections: [{ id: 'j-classwork', role: 'classwork', title: 'Classwork', questions: [literal(0, '3')] }],
 }).then(async () => { await assignmentTrigger(id); return 'written'; }, (error) => `refused (${error.code})`);
@@ -1017,7 +1069,7 @@ test('January, week of 12: the two-district security rules', async () => {
     teacherCreatesAssignment: await browserCreateAssignment(S.teacherG, 'jan-after-flag'),
     studentReadsOwnRoster: await browserRead(S.pinStudents[0], `grades/${MADE_UP.pin[0].id}`),
     studentReadsAssignment: await browserRead(S.pinStudents[0], `assignments/${G_ASSIGNMENT}`),
-    teacherSavesPreference: await setDoc(doc(firestoreOf(S.teacherG), 'teacherPreferences', TEACHER_UID), { classroomTopicStyle: 'module', updatedAt: serverTimestamp() }).then(() => 'written', (error) => `refused (${error.code})`),
+    teacherSavesPreference: await browserSavesTopicStyle(S.teacherG, 'module').then(() => 'written', (error) => `refused (${error.code})`),
     openSessionWithoutClaimReadsClass: await browserRead(S.teacher, `classes/${S.gClass}`),
   };
   S.janRules = seen;
@@ -1027,15 +1079,15 @@ test('January, week of 12: the two-district security rules', async () => {
       teacherReadsClass: 'read',
       teacherReadsOwnBrowserAssignment: 'read',
       teacherReadsAssignmentBeforeFlag: 'read',
-      teacherCreatesAssignment: 'refused (permission-denied)',
+      teacherCreatesAssignment: 'written',
       studentReadsOwnRoster: 'read',
       studentReadsAssignment: 'read',
-      teacherSavesPreference: 'refused (permission-denied)',
+      teacherSavesPreference: 'written',
       openSessionWithoutClaimReadsClass: 'refused (permission-denied)',
     },
-  }, 'KNOWN GAP KG12: under the enforced rules the browser\'s records without a district are refused');
+  }, 'KG12 (2) closed: under the enforced rules the browser\'s creates and whole saves carry the caller\'s district and are written; a session without the claim is still refused (KG12 (1) and the claims tool)');
   finding('KG12', 'January, week of 12', '"release the two-district security rules"',
-    'Two things. (1) Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, which no tool writes and the plan does not mention. (2) With it on, measured on the plan\'s own path: a teacher can no longer create an assignment from the browser, nor save a preference: both refused, because the browser sends no district and a create must carry the caller\'s (draft rules, recordInCallerDistrict and districtKeyIsCallers); a trigger cannot help, since the create never happens. Every collection the browser creates or saves whole is the same (KG10). Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. A session opened before G 26 (no claim) is refused even its class. Before this step: the browser\'s creates and whole saves carry the caller\'s district (the browser-carries-district design of 2026-12-10, not built yet), and every account carries the claim (scripts/backfill-district-claims.mjs), because the rules require it in effect from the 12th.');
+    'Two things. (1) OPEN. Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, which no tool writes and the plan does not mention. (2) CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). With the rules enforced, measured on the plan\'s own path: a teacher creates an assignment from the browser and saves a preference, both written, because each carries the caller\'s district (draft rules, recordInCallerDistrict and districtKeyIsCallers); tests/rules/browserCarriesDistrictRules.test.mjs holds the same for all 17 collections. Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. Still: a session opened before G 26 (no claim) is refused even its class, and its writes carry nothing, so every account must carry the claim (scripts/backfill-district-claims.mjs) before the 12th; and the browser\'s release with the switch on comes before the backfill of the collections it rewrites whole (KG8).');
   saw('January 12 rules', seen);
 });
 
@@ -1243,7 +1295,7 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   // Its record: refused while any record has no district; the browser's records of steps G and January are such.
   assert.equal(seen.dryRunSaysInert, true);
   assert.equal(seen.completeAtLateJanuary, false);
-  assert.deepEqual(seen.withoutDistrict, ['adminAuditLog 1', 'classes 1', 'studentSubmissionReceipts 1', 'teacherPreferences 1'], 'KNOWN GAP KG15 (1): records without a district hold up the second district\'s record');
+  assert.deepEqual(seen.withoutDistrict, ['adminAuditLog 1', 'classes 1', 'studentSubmissionReceipts 1'], 'KNOWN GAP KG15 (1): records without a district hold up the second district\'s record');
   assert.match(seen.recordWithThatCount, /^refused: Records without a district remain/);
   assert.equal(seen.recordAfterBackfillingAgain, 'written');
   // Its roster: the administrator's tools put B's people in A.
@@ -1265,6 +1317,6 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   const leaked = seen.isolation.bTeacher.listClasses.filter((id) => id !== B_PEOPLE.class);
   assert.ok(leaked.includes(S.gClass) && leaked.includes('fall-alg1-p2'), `KNOWN GAP KG15: listClasses gives B's teacher A's classes (${leaked.length})`);
   finding('KG15', 'January, late', '"write a second district\'s record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in."',
-    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here the teacher's saved preference (KG8) and three records made while step G 30's way back had the switches off. Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher cannot sign in with any switches of the plan: with claim required, "This account is not assigned to a district."; without it and with B known, "That record belongs to another district." (the sign-in is taken as district A). B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class); NOT true of the callables: listClasses gives B's teacher every class of A (${leaked.length} besides B's own; the two-district rehearsal's finding 4a, still open). A second district cannot safely sign in at the end of January as built.`);
+    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here three records made while step G 30's way back had the switches off (the teacher's saved preference no longer: KG8 closed). Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher cannot sign in with any switches of the plan: with claim required, "This account is not assigned to a district."; without it and with B known, "That record belongs to another district." (the sign-in is taken as district A). B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class); NOT true of the callables: listClasses gives B's teacher every class of A (${leaked.length} besides B's own; the two-district rehearsal's finding 4a, still open). A second district cannot safely sign in at the end of January as built.`);
   saw('January late, second district', seen);
 });

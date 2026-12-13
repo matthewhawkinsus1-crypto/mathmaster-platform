@@ -52,6 +52,7 @@ export function useStudentSpotlight({ user, activeView, activeAssignmentId, curr
         studentId: user.id,
         expiresAt: studentSpotlightRequest.expiresAt,
         updatedAt: serverTimestamp(),
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       }).catch(() => setStudentSpotlightMessage('Presentation connection interrupted. Keep working normally while MathMaster reconnects.')),
     });
     return () => {

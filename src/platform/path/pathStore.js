@@ -421,7 +421,8 @@ export const logRouteEvent = async ({ studentId, event }) => {
   try {
     const existing = await fetchRouteHistory(studentId);
     const events = appendRouteEvent(existing, event);
-    await setDoc(doc(db, HISTORY_COLLECTION, studentId), { studentId, events }, { merge: true });
+    if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+    await setDoc(doc(db, HISTORY_COLLECTION, studentId), { studentId, events, ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) }, { merge: true });
     return { logged: true, count: events.length };
   } catch (error) {
     return { logged: false, reason: error?.message || 'write failed' };

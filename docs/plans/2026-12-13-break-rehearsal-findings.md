@@ -5,7 +5,7 @@
 - **Each step:** through the real tool or function, dry run first, then the plan's own check, then its way back where the plan names one.
 
 **The suite** is `tests/integration/breakRehearsal/breakRehearsal.test.mjs` (`npm run test:break-rehearsal:emulator`).
-- It prints these findings, as **KG1 to KG21**, at the end of every run, from what it measured.
+- It prints these findings, as **KG1 to KG22**, at the end of every run, from what it measured.
 - Each gap is pinned as measured, with its number in the assertion's message, so the suite goes red when a gap is closed and the pin must be turned.
 - It was mutation-checked, and each mutation turned it red:
   - the purge ignoring its kept-records option;
@@ -38,6 +38,21 @@ KG17 to KG20 come from that.
 **Not rehearsed.** Steps A and B (Google's managed export and its restore) are console steps. The plan document is unchanged.
 
 **In one line.** The break itself (C to G) works with small corrections. The January steps do not, as built: they need two code changes, a third one designed already but not built (the browser carrying its district), and five steps the plan does not have.
+
+## Turned since: the browser carries its district (lane district-switches, 2026-12-13)
+
+The browser carrying its district is now built, behind its switch `BROWSER_CARRIES_DISTRICT`, **off as shipped** (`src/platform/district/browserCarriesDistrict.js`; the 22 writes, 17 collections, are listed in `tests/platform/browserCarriesDistrict.test.mjs`). The suite turns it **on in its own process only**, and wires every browser it signs in exactly as `src/firebase.js` does. Three pins turned:
+
+- **KG10 closed.** The assignment a teacher creates from the browser is written with the caller's district (G 27).
+- **KG12 (2) closed.** With the draft rules enforced, the teacher's browser create and preference save are both written (January, week of 12). KG12 (1), the rules' switch being a document nobody writes, is still open, and so is the session with no claim.
+- **KG8 closed, with an order the plan must say.** A save carries the district only from a token that has the claim. At F 23 no token has it yet (G 26 issues it), so the forced backfill is still lost at the teacher's next save. In step G, with the claim, the backfill with `--browser-carries-district` stamps the record and the teacher's next save keeps it. After that, line 3 of the readiness report is READY at G 28 and G 29, and the second district's record (KG15) no longer waits on that preference.
+
+So the order is:
+1. Release the browser with the switch on.
+2. Put the claim on every token (G 26, then the claims tool).
+3. Only then backfill the nine collections the browser rewrites whole.
+
+The tables below are as first measured.
 
 ## The three asked for in depth
 
@@ -181,6 +196,7 @@ That covers the two documents only the server writes. The seven settings teacher
 | KG19 | D 14 | A plan by list (`--students-file`, the only whole-district plan KG17 leaves) cannot be run again once any student is finished: with or without `--resume`, "N student id(s) of the list are not on this district's roster" (`studentsInScope`, checked before the journal is read). The tool's own advice leads there. | The operator | The list is checked against the journal's finished students too (small). Until then: plan by class. |
 | KG20 | D 15, F 24, G 28 | The connection probe is a roster row to the readiness report and the backfill. Before F, line 3 "backfill grades" is NOT READY for it; it is stamped, but in no class, so line 12 is NOTED, then NOT READY from step 26 on (`scripts/lib/districtReadiness.mjs:159`). The completeness count shows `grades` at 1. | The operator's checks at 15, 24 and 29 | Each tool leaves the probe out by its id (small), or the probe is deleted as a step (the owner's call). |
 | KG21 | C 10 | With KG5 closed, the runbook's check (`asPlanned` equals the dry run's totals) always holds once every student is finished: `asPlanned` is the dry run's own counts for the students finished, not a count of what was deleted. The rule's `totals` can fall short: a plan of 2, one made to fail at its identity records and resumed, counted 1 student alias deleted of 2 planned. The first run deleted the failed student's alias but counts finished students only; the resume found it gone. Nothing is left behind (C 10). | The operator's check | The tool counts what a failed student's run deleted (connectors lane), or the runbook says `totals` may fall short after a failure and the check is `asPlanned` plus the C 10 search. |
+| KG22 | January, before the 12th | With the browser carrying its district (KG8 closed), a save from a token older than the account's claim still rewrites teacherPreferences without it. Measured: after the backfill, a save from a session opened before G 26 (token not yet refreshed) dropped the district, though the account had the claim. Tokens refresh within the hour; an account that has not signed in since G 26 gets the claim only from the claims tool. | Every teacher with a tab open across the release | Order: the browser's switch, the claims tool, an hour, then the teacherPreferences backfill (in the corrections). |
 
 **KG15, the second district, in the order met:**
 1. Its record is refused while any record lacks a district: a saved preference (KG8), and three records made during G 30's way back with the switches off.

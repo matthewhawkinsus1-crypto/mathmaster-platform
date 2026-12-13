@@ -14,7 +14,7 @@
 - **The five missing steps, in their places:**
   1. `dualWriteDistrictSettings` on, in the release of step 22 (KG16);
   2. the settings copy, new step 22a, with its check on line 4 in step 24 (KG9);
-  3. before 12 January: the browser carrying its district, then the teacherPreferences backfill (KG8) and the claims tool (KG11, KG12);
+  3. before 12 January: the browser carrying its district, then the claims tool (KG11, KG12), then the teacherPreferences backfill (KG8; the order is KG22's);
   4. on 12 January: writing the enforcement flag (KG12);
   5. late January: known districts from records, a backfill and count again, a roster import (KG15).
 - **The week of 19 January** gains the condition that the sign-in fixes (KG13, KG14) are in. Each January week gains a check.
@@ -76,8 +76,8 @@ index 8f8f5b8..18881b6 100644
 -- **Late January:** write a second district's record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in.
 +- **Before 12 January:**
 +  - release the browser carrying its district on its saves, switch on;
-+  - backfill teacherPreferences with `--browser-carries-district`, then check readiness line 3;
-+  - give existing accounts the district's label: `node scripts/backfill-district-claims.mjs` (dry run), then `--execute`; check readiness line 6.
++  - give existing accounts the district's label: `node scripts/backfill-district-claims.mjs` (dry run), then `--execute`; check readiness line 6;
++  - an hour later (every open session's token refreshed with the label), backfill teacherPreferences with `--browser-carries-district`, then check readiness line 3.
 +- **Week of 12 January:** release the two-district security rules, and turn them on by writing `platformFlags/districtTenancy` `{ enforced: true }` (no tool writes it yet). **Check:** a teacher creates an assignment and saves a preference; a student saves a draft.
 +- **Week of 19 January:** make the sign-in claim required, only once the administrator's sign-in and first sign-ins (a teacher added after the 19th, a new Google student) are fixed. **Check:** the administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in.
 +- **Late January:**
