@@ -9,7 +9,8 @@
  *    functions/pilotReportFunctions.js.
  * 2. The pilot report's two root-only callables are named in a list of their
  *    own, marked pure (functions/shared/rolePolicy.mjs), so the bundler drops
- *    it from the browser's code although rolePolicy.mjs is in the first load.
+ *    it from the browser's code although rolePolicy.mjs is in the first load;
+ *    the administrative list beside it is marked pure too (server and tests only).
  *
  * The browser still carries the switch's own entry (DISTRICT_FEATURES.pilotReport
  * and its line in src/platform/district/districtLaterScreens.js): that is the
@@ -91,6 +92,8 @@ test('nothing under src/ reaches a pilot report module', () => {
 test('the pilot report\'s root-only callables are a pure list of their own', async () => {
   const source = readFileSync(path.join(root, 'functions/shared/rolePolicy.mjs'), 'utf8');
   assert.match(source, /export const PILOT_REPORT_ADMIN_OPERATIONS = \/\* @__PURE__ \*\/ Object\.freeze\(\[/);
+  // The list beside it too: only the server and the tests read it, so the browser carries neither.
+  assert.match(source, /export const ADMIN_ONLY_OPERATIONS = \/\* @__PURE__ \*\/ Object\.freeze\(\[/);
   const policy = await import('../../functions/shared/rolePolicy.mjs');
   assert.deepEqual([...policy.PILOT_REPORT_ADMIN_OPERATIONS], ['createPilot', 'storePilotWeeks']);
   ['createPilot', 'storePilotWeeks'].forEach((name) => {
