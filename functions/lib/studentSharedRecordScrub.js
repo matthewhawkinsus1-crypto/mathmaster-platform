@@ -285,19 +285,18 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue 
 }
 
 async function removeFromDistrictStatus({ db, students, FieldValue }) {
-  const districts = await db.collection("districts").get();
-  for (const district of districts.docs) {
+  // Every status copy, read as one collection group: a district that has status copies but no record document of
+  // its own is a path, not a document, and listing districts/ would miss it (the break rehearsal's KG3). Only a
+  // district's status copy holds testDistrictIds.
+  const statuses = await db.collectionGroup("status").get();
+  for (const status of statuses.docs) {
+    const listed = status.data()?.testDistrictIds;
+    if (!Array.isArray(listed)) continue;
+    const named = students.filter((student) => listed.some((value) => student.ids.has(String(value))));
+    if (!named.length) continue;
     // eslint-disable-next-line no-await-in-loop
-    const statuses = await district.ref.collection("status").get();
-    for (const status of statuses.docs) {
-      const listed = status.data()?.testDistrictIds;
-      if (!Array.isArray(listed)) continue;
-      const named = students.filter((student) => listed.some((value) => student.ids.has(String(value))));
-      if (!named.length) continue;
-      // eslint-disable-next-line no-await-in-loop
-      await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.ids])) });
-      named.forEach((student) => count(student.deleted, "districtStatusScrubbed"));
-    }
+    await status.ref.update({ testDistrictIds: FieldValue.arrayRemove(...named.flatMap((student) => [...student.ids])) });
+    named.forEach((student) => count(student.deleted, "districtStatusScrubbed"));
   }
 }
 

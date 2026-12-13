@@ -206,6 +206,14 @@ test('3. carried out as the rule ships: the students and their accounts gone, ke
   assert.equal(after.accounts.some(([uid]) => uid === 'g-zzprobe7731'), false, 'the linked Google account is gone');
   assert.deepEqual(keptRecordsNaming(after), keptRecordsNaming(before), 'kept records are kept, by default');
   for (const [place, data] of Object.entries(TEACHER_CONTENT)) assert.deepEqual(after.found[place], data, `${place} is byte for byte as it was`);
+  // Nothing names either student any more, anywhere (KG3, the break rehearsal), but what a deletion keeps by default
+  // and the outside-ids lookup, which the rule does not delete yet (no writer in production). The status copy under a
+  // district with no record of its own (districts/<id>/status/...) is scrubbed too.
+  const naming = Object.entries(after.found).filter(([place, data]) => tracesIn(`${place} ${JSON.stringify(data)}`).length).map(([place]) => place);
+  assert.deepEqual(naming.filter((place) => !KEPT_COLLECTIONS.includes(place.split('/')[0]) && !/^(?:adminAuditLog|studentAccountMerges)\//.test(place)),
+    Object.keys(SEED).filter((place) => place.startsWith('outsideIds/')), 'only the outside-ids lookup is left naming a student');
+  assert.equal(Object.hasOwn(before.found, `districts/${CURRENT_DISTRICT_ID}`), false, 'the district has no record document of its own');
+  assert.ok(Object.keys(before.found).some((place) => place.startsWith(`districts/${CURRENT_DISTRICT_ID}/status/`)), 'but a status copy naming the student');
   // The rule's own audit entry for each student names who deleted: this tool, with the operator's email.
   const audits = Object.values(after.found).filter((data) => data.action === 'student_permanently_deleted');
   assert.equal(audits.length, 2, 'one audit entry per student');
