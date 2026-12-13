@@ -1,0 +1,55 @@
+// Fifth pass, F3: the mark written strictly AFTER the transaction's read of the roster row returned, before commit.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'));
+const functionsRequire = createRequire(path.join(process.cwd(), 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore, Transaction } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const store = functionsRequire('./lib/pilotSnapshotStore.js');
+const { gatherPilotWeek } = functionsRequire('./lib/pilotReportGatherer.js');
+const DISTRICT = 'district-snapshots'; const PILOT = 'spring-2027';
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-25' });
+const NOW = Date.parse('2027-02-01T18:00:00Z');
+const inWeek = (week) => weekRange(week).startMs + 2 * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+test('the mark lands after the roster row was read inside the transaction, before its commit', async () => {
+  assert.ok((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).ok);
+  const batch = db.batch();
+  batch.set(db.doc('classes/class-x'), { classId: 'class-x', name: 'X', course: 'Algebra I', teacherOfRecord: 't@example.org' });
+  for (let i = 0; i < 30; i += 1) { const id = `made-up-${String(i).padStart(2, '0')}`; batch.set(db.doc(`grades/${id}`), { studentId: id, classId: 'class-x', firstName: 'M', lastName: `U${i}` }); batch.set(db.doc(`grades/${id}/evidenceEvents/e0`), { studentId: id, occurredAt: inWeek(WEEKS[0]) }); }
+  batch.set(db.doc(`districts/${DISTRICT}/pilots/${PILOT}`), { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], district: DISTRICT, pilotId: PILOT });
+  await batch.commit();
+  const restore = standInDistrictFeaturesForTest({ pilotReport: true });
+  const get = Transaction.prototype.get;
+  const log = [];
+  let markWrite = null; let forget = null; let attempt = 0;
+  Transaction.prototype.get = async function patched(ref, ...rest) {
+    const result = await get.call(this, ref, ...rest);
+    if (ref?.path === 'grades/made-up-25') {
+      attempt += 1;
+      log.push(`attempt ${attempt} read the row: marked=${Boolean(result.data()?.permanentDeletionStartedAt)}`);
+      if (!markWrite) {
+        markWrite = db.doc('grades/made-up-25').set({ permanentDeletionStartedAt: new Date() }, { merge: true }).then(() => log.push('mark written'));
+        forget = markWrite.then(() => store.forgetStudent({ db, district: DISTRICT, studentId: 'made-up-25', execute: true })).then((r) => { log.push(`forget ${JSON.stringify(r)}`); return r; });
+        await Promise.race([markWrite, new Promise((r) => setTimeout(r, 500))]);
+        log.push(`500 ms after the read: mark ${log.includes('mark written') ? 'already written' : 'still waiting'}`);
+      }
+    }
+    return result;
+  };
+  try {
+    const input = (await gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[0], nowMs: NOW })).input;
+    const r = await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week: WEEKS[0], input, execute: true }).then((x) => `written, enrolled ${x.stored.pilot.enrolledCount}`, (e) => `failed: ${e.message}`);
+    log.push(`week ${r}`);
+    await forget;
+  } finally { Transaction.prototype.get = get; restore(); }
+  const members = JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data());
+  log.push(`rolling record holds made-up-25: ${members.includes('made-up-25')}`);
+  console.log(log.map((line) => `  ${line}`).join('\n'));
+  assert.ok(!members.includes('made-up-25'));
+});

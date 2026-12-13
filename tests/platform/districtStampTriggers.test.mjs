@@ -111,6 +111,9 @@ const ASSIGNMENT = Object.freeze({
   questions: [{ id: 'q1', prompt: 'p', answer: '2' }],
 });
 
+// The teachers' weekly goal settings, a class's goal in them.
+const WEEKLY_GOALS = Object.freeze({ byClass: { 'alg1-p3': { sessions: 3, dueDayOfWeek: 0 } } });
+
 // Each trigger, the collection it watches, and a change it exists for.
 const TRIGGERS = Object.freeze([
   { name: 'syncGradeToClassroom', collection: 'grades', control: [GRADE, { ...GRADE, gradesByAssignment: { a1: { ...GRADE.gradesByAssignment.a1, score: 85 } } }] },
@@ -118,8 +121,10 @@ const TRIGGERS = Object.freeze([
   { name: 'absorbSharedStudentControls', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, studentOverrides: { 'u-ada': { lateDueAt: '2026-12-15' } } }] },
   { name: 'queueReleasedAssessmentGrades', collection: 'assignments', control: [{ ...ASSIGNMENT, feedbackReleased: false, feedbackReleasedAt: null }, ASSIGNMENT] },
   { name: 'expediteCheckpointsOnSectionClose', collection: 'assignments', control: [ASSIGNMENT, { ...ASSIGNMENT, warmup: { closedByClassId: { 'alg1-p3': { closedAt: '2026-12-02T14:00:00.000Z' } } } }] },
+  // The weekly goal as each week opened (decision 65): settings/weeklyPathGoals, a class's goal changed.
+  { name: 'recordWeeklyPathClassWeekGoals', collection: 'settings', control: [WEEKLY_GOALS, { ...WEEKLY_GOALS, byClass: { 'alg1-p3': { sessions: 4 } } }] },
 ]);
-const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : { assignmentId: 'a1' });
+const paramsFor = (collection) => (collection === 'grades' ? { studentId: 'u-ada' } : collection === 'settings' ? {} : { assignmentId: 'a1' });
 
 test('the triggers that could be woken by a backfill are exactly the ones this test runs', () => {
   const deployed = listDeployableFunctions().functions;
@@ -127,10 +132,10 @@ test('the triggers that could be woken by a backfill are exactly the ones this t
   // Every deployed function that is neither called nor scheduled is a document trigger.
   assert.deepEqual(firestoreTriggers, [
     'absorbSharedStudentControls', 'archiveStudentPresenceSession', 'expediteCheckpointsOnSectionClose', 'queueReleasedAssessmentGrades',
-    'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion', 'stampCreatedPresence', 'stampCreatedResponseCheckpoint', 'stampCreatedSpotlightFrame',
+    'recordWeeklyPathClassWeekGoals', 'shadowAssignmentKeys', 'stampCreatedAskTeacherQuestion', 'stampCreatedPresence', 'stampCreatedResponseCheckpoint', 'stampCreatedSpotlightFrame',
     'syncGradeToClassroom', 'syncSectionGradeToClassroom', 'updateMyMathPathMasteryFromEvidence',
   ], 'a new document trigger: run it here on a stamp-only write before any backfill of its collection');
-  // Six run on any write (an update included). They are the five below and the answer-key shadow.
+  // Seven run on any write (an update included). They are the six below and the answer-key shadow.
   const onAnyWrite = [...TRIGGERS.map((entry) => entry.name), 'shadowAssignmentKeys'].sort();
   const source = (file) => readFileSync(path.join(repoRoot, 'functions', file), 'utf8');
   const written = ['accountsFunctions.js', 'classroomFunctions.js', 'classroomSectionEntry.js', 'entry.js', 'gradingFunctions.js', 'mathPathFunctions.js', 'platformFunctions.js']

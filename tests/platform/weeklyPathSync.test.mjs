@@ -366,3 +366,74 @@ test('a partly finished week publishes the real partial grade, not a zero', asyn
   assert.ok(patch.grade > 0 && patch.grade < 100, `expected a real partial grade, got ${patch.grade}`);
   assert.equal(report.published, 1);
 });
+
+// F1 and F2 (decision 65; the owner, 2026-12-12).
+const { classWeekGoal } = await import('../../functions/shared/weeklyPathClassGoal.mjs');
+const classGoal = { ...classWeekGoal({ config: { sessions: 2 }, weekKey: WEEK }), dueAt: DUE };
+
+test('F1: a student who never opened My Path is graded zero sessions done against the class\'s goal for the week', async () => {
+  const { calls, deps } = harness();
+  const args = baseArgs({
+    students: [{ studentId: 'S1', googleUserId: 'g1' }, { studentId: 'S_NEVER', googleUserId: 'g-never' }],
+    classGoal,
+  });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  const never = report.results.find((entry) => entry.studentId === 'S_NEVER');
+  assert.deepEqual([never.published, never.score, never.points], [true, 0, 0]);
+  assert.deepEqual(calls.patched.map((call) => [call.submissionId, call.grade]), [['sub-g1', 100], ['sub-g-never', 0]]);
+});
+
+test('F1: a class with no goal that week: no grade, as before', async () => {
+  const { calls, deps } = harness();
+  const args = baseArgs({ students: [{ studentId: 'S_NEVER', googleUserId: 'g-never' }], goalsByStudentId: {}, classGoal: null });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  assert.equal(report.results[0].reason, 'no_weekly_goal_for_this_student');
+  assert.equal(calls.patched.length, 0);
+});
+
+test('F1: marked absent and never opened: left for the teacher, as an absent student who opened it is', async () => {
+  const { calls, deps } = harness();
+  const args = baseArgs({ students: [{ studentId: 'S_NEVER', googleUserId: 'g-never' }], goalsByStudentId: {}, classGoal, absentStudentIds: ['S_NEVER'] });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  assert.equal(report.results[0].reason, 'student_was_marked_absent_this_week');
+  assert.equal(calls.patched.length, 0);
+});
+
+test('F1: a never-opened student whose 0 was written but not returned is ours: the return is finished, nothing written again', async () => {
+  const { calls, deps } = harness({ submissions: { 'g-never': { id: 'sub-g-never', assignedGrade: 0, draftGrade: null } } });
+  const args = baseArgs({
+    students: [{ studentId: 'S_NEVER', googleUserId: 'g-never' }],
+    goalsByStudentId: {},
+    classGoal,
+    publishedByStudentId: { S_NEVER: { points: 0, score: 0, at: AFTER - 1000, returnPending: true } },
+  });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  assert.equal(report.results[0].published, true);
+  assert.equal(calls.patched.length, 0);
+  assert.equal(calls.returned.length, 1);
+});
+
+test('F2: a student who joined the class during the week is not graded for it, goal or not', async () => {
+  const { calls, deps } = harness();
+  const args = baseArgs({
+    students: [{ studentId: 'S1', googleUserId: 'g1' }, { studentId: 'S_NEVER', googleUserId: 'g-never' }],
+    classGoal,
+    joinedThisWeekIds: ['S1', 'S_NEVER'],
+  });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  assert.deepEqual(report.results.map((entry) => [entry.studentId, entry.reason]), [
+    ['S1', 'student_joined_this_class_during_this_week'],
+    ['S_NEVER', 'student_joined_this_class_during_this_week'],
+  ]);
+  assert.equal(calls.patched.length, 0);
+});
+
+test('F1: a class where nobody opened My Path still gets its post, naming the class\'s goal, and every student a 0', async () => {
+  const { calls, deps } = harness();
+  const args = baseArgs({ students: [{ studentId: 'S_NEVER', googleUserId: 'g-never' }], goalsByStudentId: {}, completionsByStudentId: {}, classGoal });
+  const report = await syncWeeklyPathClassWeek({ ...args, ...deps });
+  assert.equal(report.ok, true);
+  assert.equal(calls.created.length, 1);
+  assert.match(JSON.stringify(calls.created[0].work), /2/);
+  assert.deepEqual(calls.patched.map((call) => call.grade), [0]);
+});

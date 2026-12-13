@@ -173,7 +173,7 @@ function WeeklyCard({ state, onRetry, unavailable, onOpenPath }) {
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <strong style={{ color: 'var(--mm-text-strong)' }}>{row.label}</strong>
-                    <Chip tone={row.status.key}>{row.status.label}</Chip>
+                    {row.status.label && <Chip tone={row.status.key}>{row.status.label}</Chip>}
                   </div>
                   <div style={{ ...MUTED, marginTop: 2, overflowWrap: 'anywhere' }}>{row.progress}</div>
                 </div>
