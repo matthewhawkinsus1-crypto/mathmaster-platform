@@ -19,6 +19,21 @@
 
 **In one line.** The break itself (C to G) works with small corrections. The January steps do not, as built: they need two code changes, a third one designed already but not built (the browser carrying its district), and five steps the plan does not have.
 
+## Turned since: the browser carries its district (lane district-switches, 2026-12-13)
+
+The browser carrying its district is now built, behind its switch `BROWSER_CARRIES_DISTRICT`, **off as shipped** (`src/platform/district/browserCarriesDistrict.js`; the 22 writes, 17 collections, are listed in `tests/platform/browserCarriesDistrict.test.mjs`). The suite turns it **on in its own process only**, and wires every browser it signs in exactly as `src/firebase.js` does. Three pins turned:
+
+- **KG10 closed.** The assignment a teacher creates from the browser is written with the caller's district (G 27).
+- **KG12 (2) closed.** With the draft rules enforced, the teacher's browser create and preference save are both written (January, week of 12). KG12 (1), the rules' switch being a document nobody writes, is still open, and so is the session with no claim.
+- **KG8 closed, with an order the plan must say.** A save carries the district only from a token that has the claim. At F 23 no token has it yet (G 26 issues it), so the forced backfill is still lost at the teacher's next save. In step G, with the claim, the backfill with `--browser-carries-district` stamps the record and the teacher's next save keeps it. After that, line 3 of the readiness report is READY at G 28 and G 29, and the second district's record (KG15) no longer waits on that preference.
+
+So the order is:
+1. Release the browser with the switch on.
+2. Put the claim on every token (G 26, then the claims tool).
+3. Only then backfill the nine collections the browser rewrites whole.
+
+The tables below are as first measured.
+
 ## The three asked for in depth
 
 ### KG10 / KG12: the browser's writes carry no district

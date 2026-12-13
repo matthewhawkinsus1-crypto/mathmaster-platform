@@ -594,9 +594,10 @@ export function createAssignmentActions(scope) {
       // their private lab definitions are written together or not at all, so a
       // failed publish leaves no half-created assignment behind, and pressing
       // Create again cannot duplicate a version that did save.
+      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
       const publishBatch = writeBatch(db);
       plannedWrites.forEach(({ assignmentRef, payload, privateLabWrites }) => {
-        publishBatch.set(assignmentRef, payload);
+        publishBatch.set(assignmentRef, globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
         privateLabWrites.forEach(({ nextLabId, definition, activity }) => publishBatch.set(doc(db, 'modelingLabDefinitions', nextLabId), {
           ...definition,
           labId: nextLabId,
@@ -604,6 +605,7 @@ export function createAssignmentActions(scope) {
           activityId: activity.activityId || null,
           activityRole: activity.role || 'classwork',
           updatedAt: new Date(),
+          ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
         }));
       });
       await publishBatch.commit();
@@ -1234,6 +1236,7 @@ export function createAssignmentActions(scope) {
         ...rest
       } = stripAssignmentInstanceState(assignment);
       const copyRecoveryContent = creationRecoveryContent({ ...rest, ...persistence }, { actorUid: user?.uid || null });
+      if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
       await addDoc(collection(db, 'assignments'), {
         ...rest,
         ...persistence,
@@ -1254,6 +1257,7 @@ export function createAssignmentActions(scope) {
         feedbackReleased: false,
         feedbackReleasedAt: null,
         createdAt: new Date(),
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       });
       await fetchAssignments();
       toastSuccess(

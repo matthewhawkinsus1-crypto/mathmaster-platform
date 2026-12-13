@@ -23,7 +23,8 @@ export const recordParentContact = async ({ db, teacherEmail, contact = {} } = {
     createdByEmail: email, originTeacherEmail: email, originClassId: clean(contact.classId) || null,
     authorizedTeacherEmails: [email], createdAt: new Date().toISOString(), createdAtServer: serverTimestamp(),
   };
-  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), payload);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
   return { id: ref.id, ...payload };
 };
 
@@ -39,7 +40,8 @@ export const recordParentContactResolution = async ({ db, teacherEmail, contact 
     outcome: 'Follow-up completed', followUpDate: null, createdByEmail: email, originTeacherEmail: email,
     originClassId: clean(contact.classId) || null, authorizedTeacherEmails: [email], createdAt: now, createdAtServer: serverTimestamp(),
   };
-  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), payload);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  const ref = await addDoc(collection(db, PARENT_CONTACT_COLLECTION), globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
   return { id: ref.id, ...payload };
 };
 
