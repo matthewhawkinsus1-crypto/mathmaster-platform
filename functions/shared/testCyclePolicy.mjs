@@ -94,24 +94,6 @@ export const TEST_CYCLE_ANSWERS_HOLD_TEACHER = 'teacher';
 export const TEST_CYCLE_FOLLOW_UP_NONE = 'none';
 export const testCycleAnswersWaitForTeacher = (policy) => clean(policy?.answersHold) === TEST_CYCLE_ANSWERS_HOLD_TEACHER;
 export const testCycleHasNoFollowUp = (policy) => clean(policy?.followUp) === TEST_CYCLE_FOLLOW_UP_NONE;
-
-/*
- * THE SERVER'S, NOT THE BROWSER'S. Each of the three options is set, read and
- * acted on by the server alone: the browser never runs the stage machine on a
- * real student's record (testCycleRecords is server-only) and has no screen
- * that sets them. So the browser's build defines
- * globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__ as true (vite.config.js)
- * and folds every use of them away: its first load is byte for byte what it
- * was without them. In node nothing defines it, so the server and the tests
- * carry the options. One gap, for the day a screen sets them: the teacher's
- * preview (testCyclePreviewModel.js) shows Corrections and a Retest for a
- * check with followUp "none".
- */
-const pilotCheckOptionsOf = (policy) => ({
-  ...(testCycleKeepsOutOfGradebook(policy) ? { gradebook: TEST_CYCLE_GRADEBOOK_NONE } : {}),
-  ...(testCycleAnswersWaitForTeacher(policy) ? { answersHold: TEST_CYCLE_ANSWERS_HOLD_TEACHER } : {}),
-  ...(testCycleHasNoFollowUp(policy) ? { followUp: TEST_CYCLE_FOLLOW_UP_NONE } : {}),
-});
 export const DEFAULT_GRADE_REPLACEMENT = GRADE_REPLACEMENT.REPLACE_IF_HIGHER_CAPPED;
 export const RETEST_STRATEGIES = Object.freeze(['performanceTargetedParallel', 'anchorOnly']);
 
@@ -188,8 +170,9 @@ export const normalizeTestCyclePolicy = (policy) => {
   return Object.freeze({
     mode: TEST_CYCLE_MODE,
     passingScore: clampPercent(policy.passingScore, DEFAULT_PASSING_SCORE),
-    // The browser's build leaves the check's options out (vite.config.js): see pilotCheckOptionsOf.
-    ...(globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__ ? null : pilotCheckOptionsOf(policy)),
+    ...(testCycleKeepsOutOfGradebook(policy) ? { gradebook: TEST_CYCLE_GRADEBOOK_NONE } : {}),
+    ...(testCycleAnswersWaitForTeacher(policy) ? { answersHold: TEST_CYCLE_ANSWERS_HOLD_TEACHER } : {}),
+    ...(testCycleHasNoFollowUp(policy) ? { followUp: TEST_CYCLE_FOLLOW_UP_NONE } : {}),
     ...(isObject(policy.externalAssessment) ? {
       externalAssessment: Object.freeze({ source: clean(policy.externalAssessment.source).slice(0, 80) || 'External assessment' }),
     } : {}),

@@ -50,7 +50,7 @@
  * Pure by construction: no Firestore, no network, no React.
  */
 
-import { effectiveTeacherControls, normalizeTeacherControls, normalizeTestCyclePolicy } from './testCyclePolicy.mjs';
+import { effectiveTeacherControls, normalizeTestCyclePolicy } from './testCyclePolicy.mjs';
 import { describeTestCycleGradePolicy } from './testCycleGrade.mjs';
 import { SESSION_STATE, normalizeTestCycleRecord, recordGradeState } from './testCycleRecord.mjs';
 import { ASSESSMENT_AVAILABILITY } from './assessmentAvailability.mjs';
@@ -123,9 +123,7 @@ const resolveEarnedStage = ({
   const resolved = normalizeTestCyclePolicy(policy);
   if (!resolved) return null;
   const normalized = normalizeTestCycleRecord(record);
-  // The browser's build has no pilot check options (testCyclePolicy.mjs pilotCheckOptionsOf): plain controls.
-  const controls = globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__
-    ? normalizeTeacherControls(normalized.teacherControls) : effectiveTeacherControls(normalized.teacherControls, resolved);
+  const controls = effectiveTeacherControls(normalized.teacherControls, resolved);
   const grade = recordGradeState(normalized, resolved);
 
   const base = {
@@ -486,8 +484,7 @@ export const buildTestCyclePhaseStatus = ({ state = null, record = null } = {}) 
         reason: current === TEST_CYCLE_STAGE.REVIEW ? state.detail : !state?.canEnter && !finished ? state.detail : null },
     ];
   }
-  const controls = globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__
-    ? normalizeTeacherControls(normalized.teacherControls) : effectiveTeacherControls(normalized.teacherControls, state?.policy);
+  const controls = effectiveTeacherControls(normalized.teacherControls, state?.policy);
   const reviewComplete = normalized.review.complete === true || current !== TEST_CYCLE_STAGE.REVIEW;
   /*
    * A MISSED TEST: three of the four phases read differently. The Test was

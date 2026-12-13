@@ -28,19 +28,6 @@ const fillBuildIdentity = () => {
   }
 }
 
-/*
- * The pilot results report's three test-cycle options (gradebook, answersHold,
- * followUp) are the server's alone: the browser's build folds them away
- * (functions/shared/testCyclePolicy.mjs pilotCheckOptionsOf), so its first load
- * is byte for byte what it was without them. In node, where nothing defines
- * it, it reads undefined: the server carries the options. Vite merges this
- * plugin's `define` with the config's own.
- */
-const leavePilotCheckOptionsOut = {
-  name: 'leave-pilot-check-options-out',
-  config: () => ({ define: { 'globalThis.__BROWSER_LEAVES_OUT_PILOT_CHECK_OPTIONS__': 'true' } }),
-}
-
 // https://vite.dev/config/
 export default defineConfig(() => {
   fillBuildIdentity()
@@ -49,7 +36,7 @@ export default defineConfig(() => {
   // student's first load that told the browser nothing.
   const preload = preloadOnlyWhatIsMissing()
   return {
-    plugins: [react(), preload.plugin, leavePilotCheckOptionsOut],
+    plugins: [react(), preload.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
     // every one of the 22 writes builds to exactly today's code: not one
