@@ -45,6 +45,12 @@
  *   totals: the sums over the students (done: deleted by label and kept; dry run:
  *   wouldDelete, wouldRewrite and kept, by collection). A shared document rewritten for
  *   two students is counted for each.
+ *   totals.byCollection, in a dry run and a real one alike: { deleted, rewritten }, by
+ *   collection, EACH DOCUMENT ONCE (a shared document rewritten for two students is one
+ *   rewrite; deleted for one and rewritten for another, one delete). A real run's equals
+ *   its dry run's on the same database, so a receipt can be checked against the plan as
+ *   it stands (the lead's request of 2026-12-13). It is the batch's alone: the shared
+ *   phase is one run for every student, so it is not split per student.
  *
  * ONE STUDENT'S FAILURE does not stop the others: their result is "failed", with the
  * error, and the batch goes on. The exception is the shared phase (the class's shared
@@ -74,7 +80,8 @@
  * disciplineSettings, teamsSyncClasses with its gradebook, reportCard and mirror copies,
  * and districts with their status documents):
  *   one at a time:  Q + W         a batch of S:  Q + W / S
- * A dry run reads as a single deletion of each student (Q + W each).
+ * A dry run reads as a single deletion of each student (Q + W each). A real run also reads
+ * each document it deletes once more, to count it (functions/lib/dryRunWrites.js).
  */
 
 const authLib = require("./auth");
@@ -119,6 +126,7 @@ async function permanentlyDeleteStudents({
   if (dryRun === true) {
     const results = [];
     const totals = { wouldDelete: {}, wouldRewrite: {}, kept: {} };
+    const everyWrite = [];
     for (const student of students) {
       // One student at a time, so each one's counts are their own.
       // eslint-disable-next-line no-await-in-loop
@@ -127,6 +135,7 @@ async function permanentlyDeleteStudents({
       else if (result.failed.length) results.push({ studentId: student.studentId, status: "failed", error: errorOf(result.failed[0].error) });
       else {
         const counts = dryRunWrites.countWrites(writes);
+        everyWrite.push(...writes);
         const [done] = result.results;
         results.push({ studentId: student.studentId, status: "planned", counts, keptRecords: done.keptRecords, deletedAuthUsers: done.deletedAuthUsers });
         addInto(totals.wouldDelete, counts.wouldDelete);
@@ -134,10 +143,13 @@ async function permanentlyDeleteStudents({
         addInto(totals.kept, done.keptRecords);
       }
     }
+    totals.byCollection = dryRunWrites.byCollection(everyWrite);
     return { results, totals };
   }
 
-  const outcome = await run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone });
+  // The caller's own work when a student is done is not the deletion's: it is not counted.
+  const reportDone = onStudentDone && ((...args) => dryRunWrites.outsideTheRecord(() => onStudentDone(...args)));
+  const { result: outcome, writes } = await dryRunWrites.recordWhileWriting(() => run({ db, auth, actor: auditActor, students, deleteKept, onStudentDone: reportDone }));
   const done = new Map(outcome.results.map((result) => [result.studentId, result]));
   const failed = new Map(outcome.failed.map(({ studentId, error }) => [studentId, error]));
   const notFound = new Set(outcome.notFound);
@@ -161,6 +173,7 @@ async function permanentlyDeleteStudents({
     if (notFound.has(studentId)) return { studentId, status: "notFound" };
     return { studentId, status: "failed", error: { message: "Not run.", code: null } };
   });
+  totals.byCollection = dryRunWrites.byCollection(writes);
   return { results, totals };
 }
 

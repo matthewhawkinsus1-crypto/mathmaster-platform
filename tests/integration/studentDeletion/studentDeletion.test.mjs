@@ -524,6 +524,38 @@ test('a dry run writes nothing and says what a deletion would do, collection by 
 });
 
 /*
+ * A REAL RUN COUNTS AS ITS DRY RUN COUNTS (the lead's request of 2026-12-13, the audit's
+ * P3): by collection, each document once, deleted or rewritten (or written). So the
+ * purge's "the receipt equals the dry run" is literal. The deletion's own labels
+ * (deletedRecords) are kept beside it. Also held to the database itself: what is gone,
+ * changed or new after the run, by collection.
+ */
+const { collectionOf } = require(path.join(repo, 'functions/lib/dryRunWrites.js'));
+const measuredByCollection = (before, after) => {
+  const out = { deleted: {}, rewritten: {} };
+  const add = (target, place) => { const name = collectionOf(place); target[name] = (target[name] || 0) + 1; };
+  for (const place of Object.keys(before)) {
+    if (!Object.hasOwn(after, place)) add(out.deleted, place);
+    else if (JSON.stringify(after[place]) !== JSON.stringify(before[place])) add(out.rewritten, place);
+  }
+  for (const place of Object.keys(after)) if (!Object.hasOwn(before, place)) add(out.rewritten, place);
+  return out;
+};
+const KEPT_TOO = Object.freeze({ deleteKeptRecords: true, keptRecordsConfirmation: `DELETE THE KEPT RECORDS OF ${STUDENT}` });
+for (const deleteKept of [false, true]) {
+  test(`a real deletion reports, by collection, exactly what its dry run said (kept records ${deleteKept ? 'deleted too' : 'kept'})`, async () => {
+    const { before } = await seedWorld();
+    const kept = deleteKept ? KEPT_TOO : {};
+    const dry = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, dryRun: true, ...kept }));
+    assert.deepEqual(dry.byCollection, { deleted: dry.wouldDelete, rewritten: dry.wouldRewrite }, 'the dry run says it in both shapes');
+    const real = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}`, ...kept }));
+    assert.deepEqual(real.byCollection, dry.byCollection, 'the real run, by collection, is the dry run');
+    assert.deepEqual(real.byCollection, measuredByCollection(before, await everything()), 'and it is what happened to the database');
+    assert.equal(real.deletedRecords.gradesWithSubcollections > 0, true, "the deletion's own labels are kept");
+  });
+}
+
+/*
  * A BATCH OF THREE EQUALS THREE SINGLE DELETIONS (the lead's decision of 2026-12-12).
  * Three worlds made from the seed by renaming every id in it (the student, their names,
  * the classes, rooms, assignments and documents), all in the one district and with one
@@ -756,9 +788,29 @@ test('the batch contract: a dry run writes nothing and counts each student and t
     results.forEach((result) => Object.entries(key === 'kept' ? result.keptRecords : result.counts[key]).forEach(([name, value]) => { out[name] = (out[name] || 0) + value; }));
     return out;
   };
-  assert.deepEqual(totals, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept') });
+  assert.deepEqual({ ...totals, byCollection: undefined }, { wouldDelete: sum('wouldDelete'), wouldRewrite: sum('wouldRewrite'), kept: sum('kept'), byCollection: undefined });
   assert.ok(results.every((result) => result.counts.wouldDelete.grades === 1), "each student's own roster row");
 });
+
+for (const deleteKeptRecords of [false, true]) {
+  test(`the batch contract: a real run reports, by collection, the documents its dry run said (kept records ${deleteKeptRecords ? 'deleted too' : 'kept'})`, async () => {
+    const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+    await seedWorlds();
+    const before = await everything();
+    const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+    const dry = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords, dryRun: true });
+    // The caller's own work when a student is done (the purge keeps its journal) is not the deletion's.
+    const onStudentDone = (studentId) => db.doc(`zzCallersOwnNotes/${studentId}`).set({ done: true });
+    const real = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: students, deleteKeptRecords, onStudentDone });
+    assert.deepEqual(real.results.map((result) => result.status), students.map(() => 'done'));
+    assert.deepEqual(real.results.filter((result) => result.onStudentDoneError), [], "the caller's own work went through");
+    assert.deepEqual(real.totals.byCollection, dry.totals.byCollection, 'the real run, by collection, is the dry run: each document once');
+    const after = Object.fromEntries(Object.entries(await everything()).filter(([place]) => !place.startsWith('zzCallersOwnNotes/')));
+    assert.deepEqual(real.totals.byCollection, measuredByCollection(before, after), 'and it is what happened to the database');
+    assert.equal(real.totals.deleted.gradesWithSubcollections, WORLDS, "the deletion's own labels are kept");
+    assert.deepEqual(Object.keys(dry.totals).sort(), ['byCollection', 'kept', 'wouldDelete', 'wouldRewrite'], 'the dry run keeps its sums per student');
+  });
+}
 
 test('the batch contract: bad input is refused before anything is read or written', async () => {
   const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
