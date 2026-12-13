@@ -311,3 +311,60 @@ The role check is exact: `" teacher"`, `"TEACHER"`, `"toString"`, `new String(..
 - S4: see F3 above.
 
 **The ledger:** `npm run ledger:switches` passes on `ad8350a99` (0 unexplained, 0 without a box), and `--write` there changes nothing.
+
+## Seventh pass, on the wired head `5699de45c` (the functions, `4b3556b42`)
+
+**Verdict: takeable onto the spine as its own change. Nothing changes for today's district. There is one fault to fix before any pilot runs outside the deployment's default district, and eight test gaps.**
+
+Evidence is in `2026-12-12-pilot-report-adversarial-read/recheck-5699de45c/`: `probe7` (the callables, emulator), `deletionProbe7` (the hook, inside the deletion suite), `mutate7` (21 mutations and a control). Every mutated file was restored byte for byte.
+
+**F1, fault: the deletion forgets a student only in the row's district and the deployment's default, never the request's.** `forgetStudentInPilots` asks `requestDistrict(null)`. With `requestDistrictFromAccount` off (as shipped), that is the default profile's id, whoever calls. The comment says "the request's". A roster row carries no `district` while stamping is off. Yet a pilot in another district counts such a row, because the store's and gatherer's "foreign" test only leaves out a row that *names* another district. So that pilot's `members/current` keeps the deleted student's id. `deletionProbe7` Z4: when the row is stamped `district-b`, district-b's record is cleared; when it is unstamped, district-b's record still holds the id.
+- **Fix (recommendation):** forget in every district that has pilots: `db.collection('districts').listDocuments()`, then each one's `pilots`. Today that is one more list call per student. The alternative, passing the request's `auth`, still misses a root administrator labelled with another district.
+- **Test:** Z4, unstamped.
+
+**(1) Switch off = nothing.**
+- No read and no write happens before the switch (`probe7` P1). `districtFeatureGate` test 7 now asserts that `touches` is 0 for a switch that is off as shipped.
+- The refusal is the same word for word for an existing pilot, a missing one and a malformed id.
+- It differs only by who calls: unauthenticated, a student (permission-denied), any teacher or the root administrator (the switch). That is the same as every switched callable, and it says nothing about pilots.
+- G1 (check removed) and G2 (check moved after the class reads) are caught. G2 is caught by the platform tests only.
+
+**(2) The hook for today's district (tx-desoto, no pilots, switch off)** (`deletionProbe7` Z3):
+- **What it adds:** exactly one `listDocuments` on `districts/tx-desoto/pilots` per student, alone or in the batch, one after another. It writes nothing.
+- **Cost of the fresh-start purge:** one list call per student, each answering empty (billed as one read when nothing is listed). About 1 read per student.
+- **A failure at the stage** (Z2, alone and in the batch): the deletion stops after the mark, the row is marked, and the batch reports that student failed and goes on. A plain retry finishes and forgets. The stage is safe to run again, and the earlier retry rules hold.
+- **A dry run** (Z1) writes nothing to `members/current` and counts it as `districts/pilots/members`.
+
+**(3) Teacher of record** (`probe7` P2):
+- Case and whitespace on either side match. An unverified email (`email_verified: false`) gets nothing. A co-teacher field gets nothing. A label for an unknown district is refused.
+- **Notes for the owner:**
+  - A token with no `email_verified` at all is taken as verified. That is `callerEmail`'s rule everywhere, not new here.
+  - A class moved to a new teacher mid-pilot gives the new teacher every stored week of it, names included, and the old teacher nothing. **Recommendation:** accept, and say so in the design.
+  - A teacher of no pilot class learns that the pilot exists and its first and last week (not-found otherwise). **Recommendation:** accept.
+
+**(4) Root administrator naming classes** (`probe7` P3): only the pilot's own classes ever come back. A class outside the pilot, another district's class, junk values, a bare string, an array-like and 5,000 ids all give nothing outside the pilot. A `district` in the request is ignored.
+
+**(5) storePilotWeeks** (`probe7` P4):
+- Two runs at once: one stores every week; the other gets `already-exists` on the first week and stops. The stored weeks and members record equal a single run's.
+- A re-run stores nothing. A dry run writes nothing. Writes stay only under the pilot.
+- Ids with `/`, `..`, capitals or nothing are refused.
+- **Nit:** `createPilot` with a string `classIds` throws a raw `TypeError` (the caller sees "internal"), not invalid-argument. It accepts 10,000 class ids, and every teacher's call then reads all of them with `getAll`. **Recommendation:** check `Array.isArray(record.classIds)` and a cap, in `writePilotRecord`.
+
+**(6) `collectionOf`:** the old and new forms agree for every path up to four segments. Only a document three collections down is named differently. The deletion's dry run has exactly one such name, `districts/pilots/members` (Z1, alone and batch), so no existing dry-run output or test changed meaning. C1 (reverted) is caught by deletion test 24.
+
+**(7) Feature-gate tests 7 and 14 are tighter, not looser.** For every switch already on, the new `withSwitches({...current, [feature]: true})` is the same world. For `pilotReport`, test 7 adds "refused, and 0 touches" as shipped.
+
+**(8) Reachable from no screen.** Nothing under `src/`, `public/` or `index.html` calls the three. `src/platform/district/districtLaterScreens.js` keeps `pilotReport: false`. **Nit:** its comment "its callable is the owner's" is stale.
+
+**Mutations (`mutate7.out.txt`).**
+- **Caught by the lane:** G1, G3, G4, G6, D2, D3, D4 (moved before the mark), D5, C1.
+- **G2:** caught by the platform tests.
+- **Equivalent:** G7 (the gatherer ignores a teacher's named classes; GA2's fix) and G14 (the gatherer refuses the missing pilot). G12 is near-equivalent: the store refuses a stored week; only `notStored` on a re-run differs.
+- **Test gaps, NOT NOTICED by the lane:**
+  - G5: the teacher of record compared without trim or lowercase. Caught by P2.
+  - G8: any `admin: true` claim taken as the root administrator, so a stale or mistaken admin claim gets the class-by-class version. Not caught even by this pass's probe. **Test:** a teacher with `admin: true` and another email.
+  - G9: a `district` in the request used. Caught by P3.
+  - G10: `storePilotWeeks` ignoring `dryRun`. Caught by P4.
+  - G11: no stop after a refused week, so a later week is stored before an earlier one for good. **Test:** a week the store refuses, then a later one.
+  - G13: counting a week 7 days early, so a week still in progress is stored once and for good. The lane's pilot is all in the past. **Test:** a pilot whose last week has not ended.
+  - D1: the row's district dropped. **Test:** Z4, stamped.
+  - D6: a failing forget swallowed, so the deletion "succeeds" with the id kept. **Test:** Z2.
