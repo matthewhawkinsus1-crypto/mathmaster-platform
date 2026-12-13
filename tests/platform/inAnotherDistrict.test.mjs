@@ -3,6 +3,7 @@
 //
 //   - requestDistrictFromAccount OFF (as shipped): never, for any record, and the request's district is
 //     never asked (a sign-in naming no known district is not refused here: the callable is as it was);
+//     `active` is false, so a caller reads nothing only to check it;
 //   - ON, inside a request: a record naming another district, yes; naming the request's own, or naming none
 //     (every record before the backfill), no; a snapshot, a missing snapshot and plain data are read alike;
 //   - ON, a sign-in whose district cannot be worked out is refused as a callable refuses (HttpsError).
@@ -33,7 +34,7 @@ const RECORDS = {
 /** For each record, as data, as a snapshot, and a missing snapshot: the check's answers, run inside a wrapped request. */
 const answersFor = async (auth) => withCallerDistrict('inAnotherDistrictProbe', async (request) => {
   const check = await inAnotherDistrictFor(request.auth);
-  const answers = {};
+  const answers = { active: check.active };
   for (const [name, data] of Object.entries(RECORDS)) answers[name] = [check(data), check(snapshot(data))];
   answers.missing = [check(null), check(snapshot(null))];
   return answers;
@@ -48,7 +49,7 @@ const withSwitches = async (switches, run) => {
 };
 
 test('switch off (as shipped): never another district, whatever the record and the sign-in', async () => {
-  const never = { 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+  const never = { active: false, 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
   for (const district of [undefined, A, B]) {
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(await withSwitches({}, () => answersFor(signedIn(district))), never, `signed in for ${district ?? 'no district'}`);
@@ -60,10 +61,10 @@ test('switch off (as shipped): never another district, whatever the record and t
 test('switch on: a record of another district, yes; of the request\'s own, or of none, no', async () => {
   const on = { requestDistrictFromAccount: true };
   assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(B))), {
-    'of A': [true, true], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
+    active: true, 'of A': [true, true], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
   });
   assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(A))), {
-    'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
+    active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
   });
 });
 

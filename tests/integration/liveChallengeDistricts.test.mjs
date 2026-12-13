@@ -15,6 +15,8 @@
 //        administrator still can.
 //   LC4  the roster a game invites is the request's district's: a roster row of another district that names
 //        the host's email is left out (no invite, no player, its records unchanged).
+//   LC5  an invitation of another district is never written over: a launch whose roster holds a student with
+//        one is refused before anything is written.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -190,5 +192,24 @@ test('LC4: a game of district B leaves out a roster row of district A that names
   assert.deepEqual(await snapshotOf([`grades/${STRAY}`, `liveChallengeInvites/${STRAY}`]), strayBefore, 'district A\'s student is not invited, and their records are unchanged');
   const roster = await call('getLiveChallengeHostRoster', teacherOf(B, { roomId: roomB }));
   assert.equal(roster.players.length, PEOPLE[B].students.length, 'the host sees district B\'s students only');
+  await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
+});
+
+/* ---------- LC5: an invitation of another district is never written over ---------- */
+
+test('LC5: a launch is refused, before anything is written, when a student\'s invitation is another district\'s', async () => {
+  const [held] = PEOPLE[B].students;
+  // An invitation stamped district A under a district B student's id: never written over by B's game.
+  await db.doc(`liveChallengeInvites/${held}`).set({ roomId: 'lcd-room-of-a', teacherEmail: PEOPLE[A].teacher, status: 'invited', [DISTRICT_FIELD]: A });
+  const before = await snapshotOf([`liveChallengeInvites/${held}`, `liveChallengeInvites/${PEOPLE[B].students[1]}`]);
+  const roomsBefore = (await db.collection('liveChallengeRooms').where('teacherEmail', '==', PEOPLE[B].teacher).get()).size;
+  const refused = await failureOf(launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings })));
+  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
+  assert.deepEqual(await snapshotOf([`liveChallengeInvites/${held}`, `liveChallengeInvites/${PEOPLE[B].students[1]}`]), before, 'no invitation is written');
+  assert.equal((await db.collection('liveChallengeRooms').where('teacherEmail', '==', PEOPLE[B].teacher).get()).size, roomsBefore, 'no room is made');
+  // The stale invitation gone, B's game launches again.
+  await db.doc(`liveChallengeInvites/${held}`).delete();
+  const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
+  assert.equal((await db.doc(`liveChallengeInvites/${held}`).get()).data()[DISTRICT_FIELD], B);
   await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
 });

@@ -978,8 +978,24 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     );
   }
 
-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod, inAnotherDistrict: await inAnotherDistrictFor(request.auth) });
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod, inAnotherDistrict });
   if (!roster.length) throw new HttpsError("failed-precondition", `No students assigned to you were found in ${className || classPeriod}.`);
+  // Each student's invitation as it is stored, read when another district's could be refused
+  // (requestDistrictFromAccount on): an invitation of another district is never written over, so the launch
+  // is refused before anything is written. (The invitations are written in batches, not a transaction, so a
+  // `stored` handed to the stamp from this same read would check nothing more.) Off, nothing is read and
+  // every invitation is written as today.
+  if (inAnotherDistrict.active) {
+    const storedInvites = [];
+    for (let start = 0; start < roster.length; start += 300) {
+      // eslint-disable-next-line no-await-in-loop
+      storedInvites.push(...await db.getAll(...roster.slice(start, start + 300).map((student) => db.collection(LIVE_CHALLENGE_INVITES).doc(student.studentId))));
+    }
+    if (storedInvites.some(inAnotherDistrict)) {
+      throw new HttpsError("permission-denied", "A student on this roster has a Live Challenge invitation of another district.");
+    }
+  }
 
   const planned = await liveChallengeQuestionPlanner(mode).plan({
     db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,
