@@ -709,8 +709,10 @@ test('G 27: the scheduled jobs run (one pass of each)', async () => {
 
 test('F 24 again, in step G: a shared setting changed after the settings copy, with and without the server writing both copies', async () => {
   const seen = {};
-  const line4 = () => readiness().report.lines.find((entry) => entry.number === 4);
-  seen.before = line4().status;
+  const line4 = (extra = []) => readiness(A, extra).report.lines.find((entry) => entry.number === 4);
+  // Readiness runs as its own process, judging this checkout's switches (dual writes off) unless --expect names them.
+  const before = line4();
+  seen.before = `${before.status}: ${before.why}`;
   const change = (mode) => attempt(S.admin, 'setFamilyMessagingMode', { mode, testDistrictIds: [] }).then((answer) => (answer.refused ?? `set ${answer.mode}`));
   seen.changeDualWriteOff = await change('off');
   const off = line4();
@@ -719,13 +721,17 @@ test('F 24 again, in step G: a shared setting changed after the settings copy, w
   seen.changeDualWriteOn = await change('off');
   const on = line4();
   seen.afterChangeDualWriteOn = `${on.status}: ${on.why}`;
+  const released = line4(['--expect', 'dualWriteDistrictSettings=true']);
+  seen.afterChangeDualWriteOnReleased = `${released.status}: ${released.why}`;
   switches(G_SWITCHES);
   S.settingsCopyStale = seen;
-  assert.equal(seen.before, 'ready');
+  // KG16 closed on the check: line 4 is READY only with the server writing both copies; equal without it is noted.
+  assert.match(seen.before, /^noted: every settings document the program copies is there and equal to its source, but dualWriteDistrictSettings is off/, 'KG16: the order is said before any change');
   assert.equal(seen.changeDualWriteOff, 'set off');
-  assert.match(seen.afterChangeDualWriteOff, /^not ready: differs from its source: familyMessaging/, 'KNOWN GAP KG16: without the server writing both copies, the district\'s copy goes stale at the next change');
+  assert.match(seen.afterChangeDualWriteOff, /^not ready: differs from its source: familyMessaging.*; and dualWriteDistrictSettings is off/, 'without the server writing both copies, the district\'s copy goes stale at the next change, and line 4 says why');
   assert.equal(seen.changeDualWriteOn, 'set off');
-  assert.match(seen.afterChangeDualWriteOn, /^ready/);
+  assert.match(seen.afterChangeDualWriteOn, /^noted: every settings document .* but dualWriteDistrictSettings is off/, 'equal again; from a checkout with dual writes off, noted');
+  assert.match(seen.afterChangeDualWriteOnReleased, /^ready/, 'and READY judged as the released code, with dual writes on');
   finding('KG16', 'F 24 (where the settings copy belongs)', 'the step the plan does not have (KG9): copy the shared settings to the district',
     'Its place and its check. The copy refuses until the district\'s record is the only one and active, so it comes after step 21; its check is readiness line 4 READY ("every settings document the program copies is there and equal to its source"). But line 4 stays READY only while every change is written to both copies: measured here, one change of the family-messaging setting by the administrator with dualWriteDistrictSettings off made line 4 "differs from its source"; with it on, the next change made them equal again. So the order is the settings design\'s own (the plan document 2026-12-10-district-settings-per-district-design, steps 4 then 5): the server writes both copies (dualWriteDistrictSettings on, in the release of step 22), then the copy, then the check. That covers the two server-written status documents; the seven settings teachers save from the browser need the browser half of step 4, which needs the browser to carry its district (the same gap as KG10/KG12). Until then a teacher\'s save after the copy makes line 4 NOT READY again (from the design; the suite changed a server-written one).');
   saw('F 24 again: settings after the copy', seen);
@@ -880,12 +886,14 @@ test('January, week of 19: the sign-in claim required', async () => {
   S.claimRequired = seen;
   assert.deepEqual(seen, {
     openSessionWithoutClaim: 'served', teacherWithClaim: 'served', returningTeacherSignsIn: { role: 'teacher', district: A }, pinSignIn: 'served', googleStudent: 'served',
-    newTeacherFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
-    newGoogleStudentFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
-    newGoogleStudentLinks: 'not reached',
+    // KG14 closed: a first sign-in is settled from the caller's own staff record or roster row.
+    newTeacherFirstSignIn: { role: 'teacher', district: A },
+    newGoogleStudentFirstSignIn: { role: null, needsLink: true, email: 'lio.practice@student.fall-district.test' },
+    newGoogleStudentLinks: 'linked',
     newPinStudentFirstSignIn: seen.newPinStudentFirstSignIn,
-    administratorSignsInAgain: 'functions/permission-denied: This account is not assigned to a district.',
-  }, 'KNOWN GAPS KG13 (the administrator) and KG14 (first sign-ins)');
+    // KG13 closed: the administrator's staff record is read at sign-in.
+    administratorSignsInAgain: { role: 'teacher', district: A },
+  }, 'KG13 (the administrator) and KG14 (first sign-ins), closed');
   assert.deepEqual([S.adminAccountBefore19, S.adminRecordBefore19], [{ role: 'teacher', admin: true, rootAdmin: true }, A], 'the administrator\'s account has its role, no district; its staff record carries the district');
   // The step the plan does not have: the claims tool gives every existing account with a role its district's label.
   const claimsTool = (execute) => {
@@ -902,20 +910,20 @@ test('January, week of 19: the sign-in claim required', async () => {
   assert.equal(claims.status, 0, `${claims.stdout}\n${claims.stderr}`);
   S.claimsCounters = claims.report.counters;
   // After the tool the administrator's account carries the district, and a fresh session's token does; the sign-in's
-  // own call (resolveSignedInRole, which the app makes after every sign-in) still refuses it. Other calls are served.
+  // own call (resolveSignedInRole, which the app makes after every sign-in) is served too (KG13 closed), as are the others.
   assert.equal((await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims[DISTRICT_FIELD], A);
   S.admin = browser('admin-after-tool');
   const adminCredential = await throughSignInService(() => signInWithEmailAndPassword(S.admin.auth, ROOT_ADMIN_EMAIL, PASSWORD));
   S.admin.uid = adminCredential.user.uid;
   assert.equal((await adminCredential.user.getIdTokenResult()).claims[DISTRICT_FIELD], A, 'the session carries the district');
-  assert.deepEqual(await refusalOf(S.admin.call('resolveSignedInRole', {})), { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' }, 'KNOWN GAP KG13: the administrator is refused at sign-in under claim required');
+  assert.equal(await refusalOf(S.admin.call('resolveSignedInRole', {})), null, 'KG13 closed: the administrator is served at sign-in under claim required');
   assert.equal(await refusalOf(S.admin.call('listClasses', {})), null);
   const newTeacherAfter = await signInAgain('new-teacher-after-tool', 'new.teacher@fall-district.test').catch((error) => `${error.code}: ${error.message}`);
-  assert.equal(newTeacherAfter, 'functions/permission-denied: This account is not assigned to a district.', 'KNOWN GAP KG14: a first sign-in is refused under claim required, the claims tool notwithstanding');
+  assert.equal(newTeacherAfter.claims?.[DISTRICT_FIELD], A, 'KG14 closed: the teacher of the first sign-in signs in again, carrying the district');
   finding('KG13', 'January, week of 19', '"make the sign-in claim required" (the administrator)',
-    `The platform's administrator is locked out from the 19th, whatever is run first. resolveSignedInRole, which the app calls after every sign-in, never reads the root administrator's staff record (functions/accountsFunctions.js: \`teacherDirectory = isRootAdmin ? null : ...\`), so with claimRequired on it has no record to take the district from and refuses: "This account is not assigned to a district." Measured before and after the claims tool, which does label the account (${JSON.stringify(S.claimsCounters)}): the session then carries the district and other calls are served, but the sign-in's own call still refuses. An ordinary teacher in the same state is served. A code fix is needed before claim required goes on. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
+    `Closed (export-purge lane, 2026-12-13): resolveSignedInRole reads the root administrator's staff record like any teacher's, so with claimRequired on the claims it writes carry the district that record names. Measured: the administrator signs in again (${JSON.stringify(seen.administratorSignsInAgain)}), and after the claims tool (${JSON.stringify(S.claimsCounters)}) the sign-in's own call is served. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
   finding('KG14', 'January, week of 19', '"make the sign-in claim required" (first sign-ins)',
-    `Accounts that exist keep working, the administrator aside (the finding above): a returning teacher of the fall (teacher role, no district) is given the claim at sign-in; PIN and Google students already linked are served. But a FIRST sign-in is refused: a teacher the administrator added in January ("This account is not assigned to a district.", although their staff record carries the district) and a new student signing in with Google (refused before they can link with the class code). A new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. The claims tool cannot help: it labels only accounts that already have a role (shown: the new teacher is still refused after it). As built, claim required stops every new teacher and every new Google student from starting; the sign-in must issue the claim to a first sign-in whose record names the district before it goes on.`);
+    `Closed (export-purge lane, 2026-12-13): with requestDistrictFromAccount on, resolveSignedInRole and linkGoogleAccount (only these two) leave a sign-in with no district and no role "awaiting its district", which stamps nothing until it is settled from the caller's own staff record or the roster row the link names. Measured: a teacher the administrator added in January (${JSON.stringify(seen.newTeacherFirstSignIn)}); a new Google student is asked to link and links with the class code (${seen.newGoogleStudentLinks}); a new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. Accounts that exist keep working as before.`);
   saw('January 19 claim required', { ...seen, claimsTool: S.claimsCounters });
 });
 
@@ -1051,23 +1059,25 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   assert.equal(seen.recordAfterBackfillingAgain, 'written');
   // Its roster: the administrator's tools put B's people in A.
   assert.deepEqual(seen.rosterViaAdministratorTools, { teacher: A, class: A });
-  // Its teacher cannot sign in, whatever the switches; its PIN student can, carrying B.
+  // Its teacher signs in once the server knows B (KG14's first sign-in, settled from their staff record), with the
+  // claim required or not, carrying B; before that, refused. Its PIN student signs in, carrying B.
   assert.deepEqual([seen.bTeacherAsJanuaryLeftIt, seen.bTeacherWithBKnown, seen.bTeacherWithBKnownClaimNotRequired], [
     'functions/permission-denied: This account is not assigned to a district.',
-    'functions/permission-denied: This account is not assigned to a district.',
-    'functions/permission-denied: That record belongs to another district.',
-  ], 'KNOWN GAP KG15: a second district\'s teacher cannot sign in');
+    'served',
+    { role: 'teacher', district: B },
+  ], 'KG15 (4) closed by KG14: a second district\'s teacher signs in once B is known');
   assert.equal(seen.bJoinCode, 'issued');
   assert.deepEqual(seen.bPinStudent, { role: 'student', district: B });
-  // What B reaches of A: nothing through the browser under the enforced rules; every class through listClasses.
+  // What B reaches of A: nothing through the browser under the enforced rules, and nothing through listClasses (finding 4a closed).
   assert.deepEqual(seen.isolation.bPinStudent, { ownRosterRow: 'read', aRosterRow: 'refused (permission-denied)', aClass: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)' });
   assert.deepEqual(Object.fromEntries(Object.entries(seen.isolation.bTeacher).filter(([name]) => name !== 'listClasses')), {
     ownClass: 'read', aClass: 'refused (permission-denied)', aRosterRow: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)', aAnswerKey: 'refused (permission-denied)',
   });
   assert.deepEqual(seen.isolation.aTeacher, { ownClass: 'read', bClass: 'refused (permission-denied)' });
   const leaked = seen.isolation.bTeacher.listClasses.filter((id) => id !== B_PEOPLE.class);
-  assert.ok(leaked.includes(S.gClass) && leaked.includes('fall-alg1-p2'), `KNOWN GAP KG15: listClasses gives B's teacher A's classes (${leaked.length})`);
+  // Finding 4a closed: with one district per request, listClasses lists B's teacher B's classes only.
+  assert.deepEqual(seen.isolation.bTeacher.listClasses, [B_PEOPLE.class], 'KG15 (5) / finding 4a closed: listClasses gives B\'s teacher B\'s class only');
   finding('KG15', 'January, late', '"write a second district\'s record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in."',
-    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here the teacher's saved preference (KG8) and three records made while step G 30's way back had the switches off. Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher cannot sign in with any switches of the plan: with claim required, "This account is not assigned to a district."; without it and with B known, "That record belongs to another district." (the sign-in is taken as district A). B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class); NOT true of the callables: listClasses gives B's teacher every class of A (${leaked.length} besides B's own; the two-district rehearsal's finding 4a, still open). A second district cannot safely sign in at the end of January as built.`);
+    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here the teacher's saved preference (KG8) and three records made while step G 30's way back had the switches off. Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher signs in once the server knows B (knownDistrictsFromRecords on), with the claim required or not, carrying B: closed by KG14's first sign-in (export-purge lane, 2026-12-13); before B is known, "This account is not assigned to a district.". B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class), and now of listClasses too, which lists B's teacher B's class only (${leaked.length} of A's; finding 4a, closed by the export-purge lane, 2026-12-13). What remains of KG15 is (1) to (3).`);
   saw('January late, second district', seen);
 });
