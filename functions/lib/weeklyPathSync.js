@@ -120,6 +120,8 @@ async function syncWeeklyPathClassWeek({
     return { ok: false, reason: "classroom_did_not_return_a_coursework_id", results: [] };
   }
 
+  // The goal each student's week is graded on: the one rule, shared with the teacher's table (F1).
+  const { weekGoalAsGraded } = await import("../shared/weeklyPathClassGoal.mjs");
   const absent = new Set((Array.isArray(absentStudentIds) ? absentStudentIds : []).map(clean));
   const joinedThisWeek = new Set((Array.isArray(joinedThisWeekIds) ? joinedThisWeekIds : []).map(clean));
   const results = [];
@@ -134,7 +136,7 @@ async function syncWeeklyPathClassWeek({
     }
     // F1: no frozen goal means the student never opened My Path that week: the class's goal, nothing done.
     // Everything below is the same for them, a returnPending record of ours included.
-    const goal = goalsByStudentId[studentId] || classGoal || null;
+    const goal = weekGoalAsGraded({ frozen: goalsByStudentId[studentId], classGoal });
 
     if (!goal) {
       results.push({ studentId, published: false, reason: SKIP.NO_GOAL });

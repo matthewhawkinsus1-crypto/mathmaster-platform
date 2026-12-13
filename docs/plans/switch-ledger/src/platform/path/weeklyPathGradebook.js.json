@@ -1,4 +1,6 @@
 [
 {"key":"437f62ec66f81d0c","at":"+171,2","box":"a","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): SEEN: the gradebook prepares nothing for Classroom for a joiner"},
+{"key":"62cb0d78b5a4821e","at":"+4,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: import of the joined-week rows (weeklyPathJoinedWeek.js)"},
+{"key":"b458ef477b1fd00a","at":"+2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: import"},
 {"key":"d8141068f8b937a2","at":"+91,2","box":"d","what":"decision 65 (F1, F2: one goal a week for the class, a 0 for never opening, no grade for a joiner): plumbing: the gradebook hands on joinedThisWeek"}
 ]

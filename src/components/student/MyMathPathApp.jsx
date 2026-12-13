@@ -23,6 +23,7 @@ import { teksCodeFromSkillId, teksSkillId } from '../../platform/path/skillGraph
 import { statusForSkill } from '../../platform/path/pathMap.js';
 import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
+import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
 import { buildWeeklyGoal, evaluateWeeklyGoalProgress, matchWeeklyGoalCompletions, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
 import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
 import { collectWeeklyPathSessions } from '../../../functions/shared/weeklyPathCompletion.mjs';
@@ -346,6 +347,15 @@ export const MyMathPathExperience = ({
   }) : null), [weeklyPlan, weeklyGoalConfig, honors, studentId, courseId]);
   const [assignedWeeklyGoal, setAssignedWeeklyGoal] = useState(null);
   const frozenWeeklySnapshotRef = useRef(null);
+  // One try at a time to freeze the week, none for a minute after one fails
+  // (weeklyFreezeAttempts.js): a failing callable is not called again on every
+  // render that rebuilds the proposal.
+  const weeklyFreezeAttemptsRef = useRef(null);
+  if (!weeklyFreezeAttemptsRef.current) {
+    weeklyFreezeAttemptsRef.current = createWeeklyFreezeAttempts({
+      onError: (caught) => console.error('Could not freeze Weekly Path goal:', caught),
+    });
+  }
   // The live student's own week, held by the page (weeklyPathFacts above).
   const liveWeek = weeklyPathFacts && !sessionProvider && !readOnly ? weeklyPathFacts : null;
 
@@ -388,16 +398,16 @@ export const MyMathPathExperience = ({
     }
     let cancelled = false;
     setAssignedWeeklyGoal(null);
-    (liveWeek ? liveWeek.resolve(proposedWeeklyGoal) : resolveWeeklyPathGoalSnapshot(proposedWeeklyGoal))
+    // One student's week: tried once, and not again for a minute after it fails.
+    weeklyFreezeAttemptsRef.current
+      .attempt(`${proposedWeeklyGoal.studentId || ''}|${proposedWeeklyGoal.weekKey}`, () => (liveWeek ? liveWeek.resolve(proposedWeeklyGoal) : resolveWeeklyPathGoalSnapshot(proposedWeeklyGoal)))
       .then((snapshot) => {
-        if (cancelled || !snapshot) return;
+        if (!snapshot) return;
         frozenWeeklySnapshotRef.current = { weekKey: snapshot.weekKey || proposedWeeklyGoal.weekKey, snapshot };
+        if (cancelled) return;
         // Swaps come from the frozen week only — what the server agreed to,
         // and none at all for a week frozen before swaps existed.
         setAssignedWeeklyGoal(mergeWeeklyGoalSnapshot({ proposed: proposedWeeklyGoal, snapshot }));
-      })
-      .catch((caught) => {
-        if (!cancelled) console.error('Could not freeze Weekly Path goal:', caught);
       });
     return () => { cancelled = true; };
   }, [proposedWeeklyGoal, sessionProvider, liveWeek, readOnly]);

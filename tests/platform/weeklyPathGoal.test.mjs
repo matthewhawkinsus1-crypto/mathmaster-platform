@@ -415,13 +415,37 @@ test('intervention mode reaches the plan as a cap, not as a label', () => {
 });
 
 // F2 (decision 65; the owner, 2026-12-12): the teacher's row for a student who joined the class this week.
+// Built by weeklyPathJoinedWeek.js, which keeps it out of the first load.
+const joinedWeek = await import('../../src/platform/path/weeklyPathJoinedWeek.js');
 test('the teacher\'s row for a student who joined the class this week: no grade, and the owner\'s sentence', () => {
   const goal = buildWeeklyGoal({ plan: planOf(session('A.1'), session('A.2'), session('A.3')), now: MONDAY });
-  const [row] = buildTeacherWeeklyView([{ studentId: 's-new', goal, completions: completions(1), joinedThisWeek: true }], { now: MONDAY + DAY });
+  const [row] = joinedWeek.buildTeacherWeeklyView([{ studentId: 's-new', goal, completions: completions(1), joinedThisWeek: true }], { now: MONDAY + DAY });
   assert.equal(row.grade, null);
   assert.equal(row.passing, null);
   assert.equal(row.joinedThisWeekNote, 'Joined this class this week: not graded until next week.');
-  const [other] = buildTeacherWeeklyView([{ studentId: 's-old', goal, completions: completions(1) }], { now: MONDAY + DAY });
+  const [other] = joinedWeek.buildTeacherWeeklyView([{ studentId: 's-old', goal, completions: completions(1) }], { now: MONDAY + DAY });
   assert.equal(other.joinedThisWeekNote, null);
   assert.equal(typeof other.grade, 'number');
+  // The other row is the first-load view's row exactly, with only the empty note added.
+  const [plain] = buildTeacherWeeklyView([{ studentId: 's-old', goal, completions: completions(1) }], { now: MONDAY + DAY });
+  assert.deepEqual(other, { ...plain, joinedThisWeekNote: null });
+});
+
+test('F2\'s teacher rows stay out of the first load: not in weeklyPathGoal.js, and written once per lazy screen', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('src/platform/path/weeklyPathGoal.js'), /joinedThisWeekNote|JOINED_THIS_WEEK_TEACHER_NOTE/);
+  // Only the gradebook imports weeklyPathJoinedWeek.js, so it stays inside that
+  // screen's chunk: a second importer would make it a chunk of its own, named in
+  // the first load's preload lists.
+  assert.match(read('src/platform/path/weeklyPathGradebook.js'), /import \{ buildTeacherWeeklyView \} from '\.\/weeklyPathJoinedWeek\.js';/);
+  const controls = read('src/components/teacher/WeeklyPathControls.jsx');
+  assert.doesNotMatch(controls, /from '[^']*weeklyPathJoinedWeek\.js'|import\([^)]*weeklyPathJoinedWeek/);
+  // The weekly table writes the same rows itself: the same sentence, and the same row changes.
+  const sentence = (source) => source.match(/const JOINED_THIS_WEEK_TEACHER_NOTE = ('[^']+');/)?.[1];
+  assert.equal(sentence(controls), sentence(read('src/platform/path/weeklyPathJoinedWeek.js')));
+  assert.equal(sentence(controls), `'${joinedWeek.JOINED_THIS_WEEK_TEACHER_NOTE}'`);
+  const rowChanges = (source) => source.match(/joinedThisWeek === true\s*\? (\{[^}]+\})\s*: (\{[^}]+\})/)?.slice(1);
+  assert.ok(rowChanges(controls), 'the weekly table marks joined rows');
+  assert.deepEqual(rowChanges(controls), rowChanges(read('src/platform/path/weeklyPathJoinedWeek.js')));
 });

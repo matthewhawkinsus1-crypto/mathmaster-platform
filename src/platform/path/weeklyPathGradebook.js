@@ -1,6 +1,8 @@
 import {
-  GRADING_POLICY, buildTeacherWeeklyView, normalizeGradingPolicy, weeklyDueDayName,
+  GRADING_POLICY, normalizeGradingPolicy, weeklyDueDayName,
 } from './weeklyPathGoal.js';
+// The teacher view with F2's joined-this-week rows (kept out of the first load).
+import { buildTeacherWeeklyView } from './weeklyPathJoinedWeek.js';
 import { finiteNumber } from '../utils/numeric.js';
 import { formatStudentName } from '../studentName.js';
 

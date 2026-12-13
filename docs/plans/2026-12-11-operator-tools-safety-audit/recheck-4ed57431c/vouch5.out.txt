@@ -1,0 +1,10 @@
+clean: porcelain=[] untracked=[] unexpectedIgnored=[]
+N5 original (showUntrackedFiles=no, untracked functions/lib/zz5.js): porcelain=["?? functions/lib/zz5.js"] untracked=["functions/lib/zz5.js"] unexpectedIgnored=[]
+N5 new (info/exclude names it): porcelain=[] untracked=[] unexpectedIgnored=["functions/lib/zz5.js"]
+N5 new (local core.excludesFile names it): porcelain=[] untracked=[] unexpectedIgnored=["functions/lib/zz5.js"]
+N5 new (a file inside an allowed ignored place: functions/node_modules/zz5pkg): porcelain=[] untracked=[] unexpectedIgnored=[]
+N7 original (node_modules and functions/node_modules are links): porcelain=[] untracked=[] unexpectedIgnored=[]
+N7 new (a node_modules link under scripts/): porcelain=[] untracked=[] unexpectedIgnored=["scripts/node_modules"]
+N6 original (0700, owned by another uid): --out <a new 0700 directory>
+N6 new (a link to it, owned by another uid): --out <a new 0700 directory>
+N6 control (mine): ALLOWED
