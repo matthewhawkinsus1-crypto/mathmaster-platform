@@ -30,7 +30,7 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 26 |
-| (b) behind a switch that is off, or loaded by nothing | 12 |
+| (b) behind a switch that is off, or loaded by nothing | 46 |
 | (c) no behaviour change for today's district | 18 |
 | (d) a fix | 149 |
 | **(e) unexplained** | **0** |
@@ -159,6 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
 | `OUTSIDE_ID_SWITCHES.lookup` | `functions/lib/outsideIdStore.js` | off | read, list and link outside ids (another system's id for a student, teacher or class) | `outsideIdStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing loads it") |
 | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
 | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+| `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the build is byte for byte the spine's first load (signIn 136,825, studentHome 706,964, teacherHome 821,804) |
 | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 | `FAMILY_MESSAGE_CREATOR_READY` | `src/platform/teacher/nextView/familiesModel.js` | off | (on `main` too, unchanged) | the same value as `main` |
@@ -256,18 +257,36 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/shared/weeklyPathClassGoal.mjs` |  |  |  | 1 |  |
 | `functions/shared/weeklyPathGrade.mjs` |  |  |  | 1 |  |
 | `functions/shared/weeklyPathHistory.mjs` | 4 |  |  | 3 |  |
+| `src/App.jsx` |  | 3 |  |  |  |
 | `src/StepByStepAlgebraCore.jsx` |  |  | 4 |  |  |
 | `src/TexasStandardsDashboard.jsx` | 4 |  |  |  |  |
+| `src/app/student/studentOutbox.js` |  | 2 |  |  |  |
+| `src/app/student/useStudentSpotlight.js` |  | 1 |  |  |  |
+| `src/app/teacher/teacherPreviewNavigation.js` |  | 1 |  |  |  |
+| `src/app/teacher/workspaceAssignmentActions.js` |  | 5 |  |  |  |
 | `src/components/student/MyMathPathApp.jsx` |  |  |  | 6 |  |
 | `src/components/student/MyMathPathProgress.jsx` | 1 |  |  |  |  |
+| `src/components/teacher/LiveClassMonitor.jsx` |  | 2 |  |  |  |
 | `src/components/teacher/WeeklyPathControls.jsx` | 3 |  |  | 2 |  |
 | `src/components/teacher/WeeklyPathGradePanel.jsx` | 1 |  |  |  |  |
+| `src/firebase.js` |  | 3 |  |  |  |
 | `src/platform/algebra/committedWorkSteps.js` |  |  | 1 |  |  |
+| `src/platform/classroom/teacherTopicStyle.js` |  | 1 |  |  |  |
+| `src/platform/district/browserCarriesDistrict.js` |  | 1 |  |  |  |
 | `src/platform/mastery/progressPresentation.js` | 4 |  |  |  |  |
 | `src/platform/mastery/teksDashboardAssignments.js` | 1 |  |  |  |  |
+| `src/platform/path/pathStore.js` |  | 1 |  |  |  |
 | `src/platform/path/weeklyFreezeAttempts.js` |  |  |  | 1 |  |
 | `src/platform/path/weeklyPathGradebook.js` | 1 |  |  | 3 |  |
 | `src/platform/path/weeklyPathJoinedWeek.js` | 1 |  |  |  |  |
+| `src/platform/persistence/workspaceDraftStore.js` |  | 3 |  |  |  |
+| `src/platform/preflight/assignmentQuestionReviewStore.js` |  | 1 |  |  |  |
+| `src/platform/preflight/incompleteAssignmentDraftStore.js` |  | 1 |  |  |  |
+| `src/platform/preflight/teacherReviewScreenshotStore.js` |  | 1 |  |  |  |
+| `src/platform/recovery/recoveryAnswerDraftStore.js` |  | 3 |  |  |  |
+| `src/platform/supports/askTeacherStore.js` |  | 2 |  |  |  |
+| `src/platform/teacher/parentContactStore.js` |  | 2 |  |  |  |
+| `src/platform/teacher/studentSupportStore.js` |  | 1 |  |  |  |
 <!-- /ledger:per-file -->
 
 ## What #778 changed, per file (on main since 2026-12-12)
