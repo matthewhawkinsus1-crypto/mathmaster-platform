@@ -395,3 +395,37 @@ Also: the guard's own lists are pinned by no test. What held: the byte compare f
 - G0 is the control.
 - Caught, each by the named test: G1 (any guarded parent exempts a test file), G2 (any `*.test.mjs` exempt), G3, and the fix for each N undone or bent (G6 to G14).
 - Not noticed: G4 and G5 above.
+
+## The student purge, on the connectors lane's `41b73157` (2026-12-13)
+
+**Verdict: not ready to delete a district's students for real. There are four faults, P1 to P4. Each needs a small change, and each is shown in the emulators or by reading the code.** The plan-versus-run checks, the kept-records confirmation, running twice, the project typed twice, a mixed backend and the vouch's spelling all hold. Evidence is in `2026-12-11-operator-tools-safety-audit/recheck-41b73157/`: `purge8.test.mjs.txt`, run in the emulators with the real batch, and `purge8.out.txt`.
+
+**P1, fault: a cut between the rule finishing a student and the journal naming them can never be resumed.** The rule deletes the roster row last, then calls `onStudentDone`. If the process dies in between, the student is fully deleted, but neither the journal nor the roster has them. `--resume` then compares the roster with "the plan less the journal", finds one planned student "no longer on it", and refuses. It refuses every time (Q1: exit 1 twice). The receipt stays `failed`, and the remaining students can only be reached by a new plan.
+- **Fix:** on `--resume`, treat a planned, unfinished student missing from the roster as one to send to the rule. The rule answers `notFound`, and the tool already records that as finished.
+- **Test:** Q1.
+
+**P2, fault: the district-wide plan breaks on the connection-test row.** `grades/test_connection` is skipped by every other reader of the roster (`accountsFunctions.js` 790, 1235, 1312, 2272, 2376). `studentsInScope` keeps it. With `--assume-current-district` the plan names it, and the rule's dry run then throws "The connection-test record is not a student account". The command stops ("Stopped: ..."). A `student-purge-plan.json` naming it is left behind in `--out`, so `--out` is no longer new (Q2).
+- **Fix:** leave out `test_connection` in `studentsInScope`, and count it in `leftOut`.
+- **Test:** Q2.
+
+**P3, fault: what the dry run prints cannot be compared with what the run does.** The plan prints the dry run's counts by collection path (`grades: 2`, `grades/evidenceEvents: 1`, `liveChallengeRooms/players: 1`, ...). The receipt records the rule's own counters (`gradesWithSubcollections: 2`, `liveChallengeRoomMemberships: 1`, `...Anonymised`, `...Scrubbed`). 54 names are in one list and not the other (Q3). The operator reviews one list and is handed back another, so "the run did what the plan said" cannot be checked.
+- **Fix:** the run also records the same `countWrites` view, made by the same wrapper around the live writes, or at least the dry run's totals beside the receipt's with the plan's sha. A test then asserts the two are equal on the seeded world.
+
+**P4, fault: `--checkout-vouched-by` lets a live run go ahead on another project's deployment.** It refuses only the project named in `--project`, a malformed id and the emulators. `--project <the live project> --checkout-vouched-by <staging>` is accepted. The checkout is then vouched for by staging's deployed commit, not live's. A newer checkout with staging deployed and live not yet deployed is exactly the case the vouch exists to stop. The tool does not know which project is "a copy with no functions"; it takes the operator's word.
+- Under the threat model (an accident, not an evader), the flag is still a habit an operator can carry from a rehearsal to the real run. Plan and run must repeat it, and the capitals print it, but nothing checks it.
+- **Fix:** when the flag is given, ask the target's own `platformBuildInfo` as well. Refuse if the target answers at all: a project with functions answers for itself.
+- **The CLI's hand-off line, which no mutation reaches** (`checkoutVouchedBy: vouchedBy ?? null`, and `vouchingProject = vouchedBy ?? project` above it): yes, it needs a test that runs it. Both lines are the only trace and the only gate of a live run. Move "which project is asked, what the plan records" into a pure function of (flags, backend) in `scripts/lib/` and test that. The emulator refusal cannot reach it.
+
+**What holds:**
+- **Plan versus run:**
+  - A student moved to another class in a district scope, or renamed, still deletes the planned ids, and that is correct.
+  - A student moved to another district, or out of the planned class, is refused (Q4). A student added is refused (the lane's test 2).
+  - The kept-records choice, the scope, the vouch and the project must each equal the plan.
+  - **The backend cannot differ:** a plan on the emulators names a `demo-` project, and the live backend refuses `demo-`.
+- **Spellings of the vouch:** an upper-case, padded or numeric value is refused as not a project id. A value equal to the project is refused. Any value against the emulators is refused (Q5).
+- **Running twice:** refused, because the receipt is there. Teacher content and sign-in accounts: the lane's test 3.
+- **Storage:** the only server write to Storage is a teacher's notes PDF (`classroomFunctions.js:1132`), and `src/` uses no Storage. A student purge has nothing to delete there.
+- **Test mode** (`8cfe3f65d`), read and not mutated:
+  - The three allowances are exactly these: a file under `tests/` may load the SDK; a file under `src/` may load `firebase` or `@firebase/*` only; a `READS_THE_FUNCTIONS_CODEBASE` file may load the entries.
+  - An operator script a test spawns imports the guard itself and is guarded in full.
+  - Nothing wider was found.

@@ -1,0 +1,83 @@
+// Appended for the run to a scratch copy of tests/integration/studentDeletion/studentDeletion.test.mjs at 5699de45c
+// (its helpers: seedWorld, rootRequest, fns, db, auth, BATCH_ACTOR, STUDENT, everything), then the file restored.
+
+// ---- audit lane, seventh pass probes (not part of the repository) ----
+const PROBE_MEMBERS = 'districts/tx-desoto/pilots/zzp-pilot-1/members/current';
+const holds = async (place) => JSON.stringify((await db.doc(place).get()).data() || {}).includes(STUDENT);
+const listCounter = () => {
+  const { CollectionReference } = require(path.join(repo, 'functions/node_modules/firebase-admin/lib/firestore/index.js'));
+  const proto = CollectionReference.prototype;
+  const original = proto.listDocuments;
+  const calls = [];
+  proto.listDocuments = function counted(...args) { calls.push(this.path); return original.apply(this, args); };
+  return { calls, restore: () => { proto.listDocuments = original; } };
+};
+
+test('Z1 a dry run (alone and batch) writes nothing to the pilot record and names it in the counts', async () => {
+  await seedWorld();
+  await db.doc(PROBE_MEMBERS).set({ everIncluded: [STUDENT] }, { merge: true });
+  const before = (await db.doc(PROBE_MEMBERS).get()).data();
+  const dry = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, dryRun: true }));
+  const { results } = await require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], dryRun: true });
+  console.log('Z1 alone counts keys', JSON.stringify(Object.keys(dry.wouldRewrite || dry.counts?.wouldRewrite || {}).filter((k) => k.includes('pilot'))), 'batch', JSON.stringify(Object.keys(results[0].counts.wouldRewrite || {}).filter((k) => k.includes('pilot'))));
+  console.log('Z1 every deep name (alone):', JSON.stringify(Object.keys({ ...(dry.wouldRewrite || {}), ...(dry.wouldDelete || {}) }).filter((k) => k.split('/').length > 2)));
+  console.log('Z1 every deep name (batch):', JSON.stringify(Object.keys({ ...(results[0].counts.wouldRewrite || {}), ...(results[0].counts.wouldDelete || {}) }).filter((k) => k.split('/').length > 2)));
+  assert.deepEqual((await db.doc(PROBE_MEMBERS).get()).data(), before, 'the dry run wrote the pilot record');
+});
+
+test('Z2 the stage fails once (alone): the deletion stops after the mark; a retry finishes and forgets', async () => {
+  for (const mode of ['alone', 'batch']) {
+    await seedWorld();
+    await db.doc(PROBE_MEMBERS).set({ everIncluded: [STUDENT] }, { merge: true });
+    const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+    const original = store.forgetStudent;
+    let failures = 1;
+    store.forgetStudent = async (args) => { if (failures > 0) { failures -= 1; throw Object.assign(new Error('DEADLINE_EXCEEDED (made up)'), { code: 4 }); } return original(args); };
+    const runOnce = () => (mode === 'alone'
+      ? fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }))
+      : require(path.join(repo, 'functions/lib/studentDeletionBatch.js')).permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] }));
+    let first;
+    try { first = await runOnce(); } catch (error) { first = { threw: error.code || error.message }; }
+    const row = (await db.doc(`grades/${STUDENT}`).get()).data();
+    console.log(`Z2 ${mode} first:`, JSON.stringify(first).slice(0, 300), '| row marked', Boolean(row?.permanentDeletionStartedAt), '| members still hold', await holds(PROBE_MEMBERS));
+    let second;
+    try { second = await runOnce(); } catch (error) { second = { threw: error.code || error.message }; }
+    store.forgetStudent = original;
+    console.log(`Z2 ${mode} retry:`, JSON.stringify(second).slice(0, 300), '| row exists', (await db.doc(`grades/${STUDENT}`).get()).exists, '| members hold', await holds(PROBE_MEMBERS));
+    assert.equal(await holds(PROBE_MEMBERS), false, `${mode}: retry forgot`);
+    assert.equal((await db.doc(`grades/${STUDENT}`).get()).exists, false, `${mode}: retry finished`);
+  }
+});
+
+test('Z3 today: no pilots at all; what the new stage reads and writes, alone and per student in a batch', async () => {
+  await seedWorld();
+  await db.recursiveDelete(db.collection('districts/tx-desoto/pilots'));
+  const store = require(path.join(repo, 'functions/lib/pilotSnapshotStore.js'));
+  const original = store.forgetStudent;
+  const seen = [];
+  const counter = listCounter();
+  store.forgetStudent = async (args) => { const start = counter.calls.length; const r = await original(args); seen.push({ district: args.district, execute: args.execute, lists: counter.calls.slice(start), result: r }); return r; };
+  const before = await everything();
+  try {
+    await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+  } finally {
+    store.forgetStudent = original;
+    counter.restore();
+  }
+  console.log('Z3 forgetStudent calls:', JSON.stringify(seen));
+  const after = await everything();
+  console.log('Z3 anything under districts written:', JSON.stringify(Object.keys(after).filter((p) => p.startsWith('districts/') && JSON.stringify(after[p]) !== JSON.stringify(before[p]))));
+});
+
+test('Z4 a pilot in another district: a stamped row is forgotten there; an unstamped row is not', async () => {
+  for (const stamped of [true, false]) {
+    await seedWorld();
+    const other = 'districts/district-b/pilots/b-pilot/members/current';
+    await db.doc('districts/district-b/pilots/b-pilot').set({ district: 'district-b', pilotId: 'b-pilot', classIds: ['zzp-class-1'] });
+    await db.doc(other).set({ classes: { 'zzp-class-1': { [STUDENT]: '2026-11-30' } }, everIncluded: [STUDENT], district: 'district-b', pilotId: 'b-pilot' });
+    if (stamped) await db.doc(`grades/${STUDENT}`).update({ district: 'district-b' });
+    // The root administrator signed in with district-b's label makes no difference: the deletion asks with no caller.
+    await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
+    console.log(`Z4 row ${stamped ? 'stamped district-b' : 'unstamped'}: district-b's record still holds the id:`, await holds(other), '| tx-desoto record holds:', await holds(PROBE_MEMBERS));
+  }
+});

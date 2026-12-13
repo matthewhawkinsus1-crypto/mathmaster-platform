@@ -1,0 +1,18 @@
+# Z1 alone counts keys ["districts/pilots/members"] batch ["districts/pilots/members"]
+# Z1 every deep name (alone): ["districts/pilots/members"]
+# Z1 every deep name (batch): ["districts/pilots/members"]
+ok 35 - Z1 a dry run (alone and batch) writes nothing to the pilot record and names it in the counts
+# Z2 alone first: {"threw":4} | row marked true | members still hold true
+# Z2 alone retry: {"success":true,"studentId":"zz-probe-7731","deletedAuthUsers":2,"deletedRecords":{"classPointAnnouncements":1,"classPointIdempotencyKeys":1,"classPointTransactions":1,"classPointAccounts":1,"classPointRewardRedemptions":1,"liveChallengeAchievementJobsDeleted":1,"liveChallengeRoomMemberships":1,"liv | row exists false | members hold false
+# Z2 batch first: {"results":[{"studentId":"zz-probe-7731","status":"failed","error":{"message":"DEADLINE_EXCEEDED (made up)","code":4}}],"totals":{"deleted":{},"kept":{}}} | row marked true | members still hold true
+# Z2 batch retry: {"results":[{"studentId":"zz-probe-7731","status":"done","receipt":"19d492692cb7173a","counts":{"classPointAnnouncements":1,"classPointIdempotencyKeys":1,"classPointTransactions":1,"classPointAccounts":1,"classPointRewardRedemptions":1,"liveChallengeAchievementJobsDeleted":1,"liveChallengeRoomMember | row exists false | members hold false
+ok 36 - Z2 the stage fails once (alone): the deletion stops after the mark; a retry finishes and forgets
+# Z3 forgetStudent calls: [{"district":"tx-desoto","execute":true,"lists":["districts/tx-desoto/pilots"],"result":{"forgotten":[],"held":[]}}]
+# Z3 anything under districts written: ["districts/tx-desoto/status/familyMessaging"]
+ok 37 - Z3 today: no pilots at all; what the new stage reads and writes, alone and per student in a batch
+# Z4 row stamped district-b: district-b's record still holds the id: false | tx-desoto record holds: false
+# Z4 row unstamped: district-b's record still holds the id: true | tx-desoto record holds: false
+ok 38 - Z4 a pilot in another district: a stamped row is forgotten there; an unstamped row is not
+# tests 38
+# pass 38
+# fail 0

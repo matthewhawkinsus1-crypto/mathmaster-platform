@@ -1,0 +1,70 @@
+# P1 {
+#  "createPilot/root/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/root/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/root/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/teacher/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/teacher/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/teacher/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "createPilot/student/fall-pilot": "permission-denied:Only a teacher can make this change.",
+#  "createPilot/student/no-such-pilot": "permission-denied:Only a teacher can make this change.",
+#  "createPilot/student/BAD ID": "permission-denied:Only a teacher can make this change.",
+#  "createPilot/none/fall-pilot": "unauthenticated:Sign in before making this change.",
+#  "createPilot/none/no-such-pilot": "unauthenticated:Sign in before making this change.",
+#  "createPilot/none/BAD ID": "unauthenticated:Sign in before making this change.",
+#  "storePilotWeeks/root/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/root/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/root/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/teacher/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/teacher/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/teacher/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "storePilotWeeks/student/fall-pilot": "permission-denied:Only a teacher can make this change.",
+#  "storePilotWeeks/student/no-such-pilot": "permission-denied:Only a teacher can make this change.",
+#  "storePilotWeeks/student/BAD ID": "permission-denied:Only a teacher can make this change.",
+#  "storePilotWeeks/none/fall-pilot": "unauthenticated:Sign in before making this change.",
+#  "storePilotWeeks/none/no-such-pilot": "unauthenticated:Sign in before making this change.",
+#  "storePilotWeeks/none/BAD ID": "unauthenticated:Sign in before making this change.",
+#  "getPilotReport/root/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/root/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/root/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/teacher/fall-pilot": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/teacher/no-such-pilot": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/teacher/BAD ID": "failed-precondition:This is not turned on for your district.",
+#  "getPilotReport/student/fall-pilot": "permission-denied:Only a teacher can make this change.",
+#  "getPilotReport/student/no-such-pilot": "permission-denied:Only a teacher can make this change.",
+#  "getPilotReport/student/BAD ID": "permission-denied:Only a teacher can make this change.",
+#  "getPilotReport/none/fall-pilot": "unauthenticated:Sign in before making this change.",
+#  "getPilotReport/none/no-such-pilot": "unauthenticated:Sign in before making this change.",
+#  "getPilotReport/none/BAD ID": "unauthenticated:Sign in before making this change."
+ok 1 - P1 switch off: refusal is the same whether or not the pilot exists; nothing written
+# P2 email_verified absent -> ["class-a"]
+# P2 moved class: new teacher keys [ 'class-a' ] weeks ["classId","className","course","weeks","students"] students 12
+# P2 a teacher of no class sees {"firstWeek":"2026-11-02","lastWeek":"2026-11-16","notes":["A student whose record was deleted between two weeks is not counted as having left."],"teacher":{}}
+# P2 a teacher, no such pilot: not-found
+ok 2 - P2 teacher of record: case, whitespace, unverified, missing verified flag, co-teacher, moved class
+# P3 ["class-z"] -> []
+# P3 ["class-a","class-z"] -> ["class-a"]
+# P3 [" class-a "] -> ["class-a"]
+# P3 ["class-a","class-a"] -> ["class-a"]
+# P3 [{},7,null,"class-b"] -> ["class-b"]
+# P3 "class-a" -> []
+# P3 {"0":"class-a","length":1} -> []
+# P3 ["x-0","x-1","x-2","x-3","x-4","x-5","x-6","x-7","x-8","x-9" -> []
+ok 3 - P3 root admin naming classes outside the pilot, another district's, odd values, a big list
+# P4 dry {"written":false,"pilotId":"fall-pilot","alreadyStored":[],"stored":["2026-11-02","2026-11-09","2026-11-16"],"notStored":[]}
+# P4 two at once [{"ok":{"written":true,"pilotId":"fall-pilot","alreadyStored":[],"stored":[],"notStored":[{"week":"2026-11-02","code":"already-exists","reason":"Week 2026-11-02 is already stored. Nothing was written."}]}},{"ok":{"written":true,"pilotId":"fall-pilot","alreadyStored":[],"stored":["2026-11-02","2026-11-09","2026-11-16"],"notStored":[]}}]
+# P4 pilotId "../x" -> invalid-argument
+# P4 pilotId "a/b" -> invalid-argument
+# P4 pilotId "A" -> invalid-argument
+# P4 pilotId "" -> invalid-argument
+# P4 pilotId " fall-pilot " -> ok
+# P4 pilotId "xxxxxxxxxxxxxxxxxxxx" -> not-found
+ok 4 - P4 storePilotWeeks: two runs at once, a dry run, a re-run; writes only under the pilot
+# P5 10k classes -> accepted (dry)
+# P5 an odd field -> invalid-argument: A pilot record has no field notes.
+# P5 classIds not array -> accepted (dry)
+# P5 classIds objects -> invalid-argument: A pilot needs at least one class.
+# P5 52 weeks -> accepted (dry)
+# P5 a 600-week pilot -> invalid-argument: A pilot is at most 60 weeks.
+ok 5 - P5 createPilot: record size and fields
+# pass 5
+# fail 0
