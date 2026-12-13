@@ -25,6 +25,12 @@
  *                      No confirmation string is taken: the tool's typed plan stands in.
  *   dryRun             true: every finder runs, NOTHING is written and no sign-in
  *                      account is deleted (functions/lib/dryRunWrites.js).
+ *   expectedScope      optional { district, noDistrictIsThisDistrict, classId }: the scope the caller planned
+ *                      (the connectors lane's P1b). Each roster row is read first; a student whose row now
+ *                      names another district, or none when noDistrictIsThisDistrict is false, or another
+ *                      class than classId (when not null) is refused, nothing written for them, in a dry run
+ *                      and a real one. A student with no row goes through (the row is deleted last). Absent:
+ *                      as before, nothing more is read.
  *   onStudentDone      optional (studentId, { receipt, counts }): called once that
  *                      student is fully done (their audit entry written and their
  *                      identity records, the roster row last, deleted), never before, and
@@ -41,6 +47,8 @@
  *   { studentId, status: "planned", counts: { wouldDelete, wouldRewrite }, keptRecords, deletedAuthUsers }
  *       a dry run: by collection, as permanentlyDeleteStudent's dryRun answers.
  *   { studentId, status: "notFound" }     no roster row, directory entry or alias: not touched.
+ *   { studentId, status: "outOfScope", reason }   outside expectedScope ("district", "no district", "class"):
+ *       not touched; not in the totals.
  *   { studentId, status: "failed", error: { message, code } }
  *   totals: the sums over the students (done: deleted by label and kept; dry run:
  *   wouldDelete, wouldRewrite and kept, by collection). A shared document rewritten for
@@ -110,14 +118,58 @@ function studentsFrom(studentIds) {
   return students;
 }
 
+const DISTRICT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** The expected scope, checked: null when none is given; a throw when it cannot be used. */
+function scopeFrom(expectedScope) {
+  if (expectedScope === undefined || expectedScope === null) return null;
+  const refuse = () => { throw new Error("expectedScope must be { district: <a district id>, noDistrictIsThisDistrict: true|false, classId: <a class id> | null }."); };
+  if (typeof expectedScope !== "object" || Array.isArray(expectedScope)) refuse();
+  const { district, noDistrictIsThisDistrict = false, classId = null } = expectedScope;
+  if (typeof district !== "string" || !DISTRICT_ID.test(district)) refuse();
+  if (typeof noDistrictIsThisDistrict !== "boolean") refuse();
+  if (classId !== null && (typeof classId !== "string" || !classId.trim())) refuse();
+  return { district, noDistrictIsThisDistrict, classId };
+}
+
+/**
+ * Why a student is outside the scope, from their roster row as it is now ("district", "no district", "class"), or
+ * null. A student with no roster row is not refused: the row is deleted last, so a deletion that stopped after it
+ * leaves exactly that (the purge's P1), and the deletion answers notFound or finishes what is left.
+ */
+function outsideTheScope(row, scope) {
+  if (!row) return null;
+  const named = row.district;
+  if (typeof named === "string" && named !== "") {
+    if (named !== scope.district) return "district";
+  } else if (!scope.noDistrictIsThisDistrict) {
+    return "no district";
+  }
+  if (scope.classId !== null && row.classId !== scope.classId) return "class";
+  return null;
+}
+
 async function permanentlyDeleteStudents({
-  db, auth, actor, studentIds, deleteKeptRecords = false, dryRun = false, onStudentDone = null,
+  db, auth, actor, studentIds, deleteKeptRecords = false, dryRun = false, onStudentDone = null, expectedScope = null,
 } = {}) {
   if (!db || typeof db.collection !== "function") throw new Error("permanentlyDeleteStudents needs a Firestore instance (db).");
   if (!auth || typeof auth.deleteUser !== "function") throw new Error("permanentlyDeleteStudents needs an Auth instance (auth).");
   if (!actor || !String(actor.uid || "").trim()) throw new Error("permanentlyDeleteStudents needs the actor ({ uid, email }) for the audit entries.");
   if (onStudentDone !== null && typeof onStudentDone !== "function") throw new Error("onStudentDone must be a function.");
-  const students = studentsFrom(studentIds);
+  const scope = scopeFrom(expectedScope);
+  const given = studentsFrom(studentIds);
+  // The expected scope (the connectors lane's P1b): each roster row read before anything is written, and a student
+  // whose row says another district or class now is refused, with nothing written for them.
+  const outOfScope = new Map();
+  if (scope) {
+    const rows = await db.getAll(...given.map(({ studentId }) => db.collection("grades").doc(studentId)));
+    rows.forEach((row, index) => {
+      const reason = outsideTheScope(row.exists ? row.data() || {} : null, scope);
+      if (reason) outOfScope.set(given[index].studentId, reason);
+    });
+  }
+  const students = given.filter(({ studentId }) => !outOfScope.has(studentId));
+  const refusedFor = (studentId) => ({ studentId, status: "outOfScope", reason: outOfScope.get(studentId) });
   const auditActor = { uid: String(actor.uid).trim(), email: actor.email == null ? null : String(actor.email) };
   const run = runner();
   if (typeof run !== "function") throw new Error("The deletion has not been loaded.");
@@ -143,7 +195,8 @@ async function permanentlyDeleteStudents({
         addInto(totals.kept, done.keptRecords);
       }
     }
-    return { results, totals, byCollection: dryRunWrites.byCollection(everyWrite) };
+    const planned = new Map(results.map((result) => [result.studentId, result]));
+    return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : planned.get(studentId))), totals, byCollection: dryRunWrites.byCollection(everyWrite) };
   }
 
   // The caller's own work when a student is done is not the deletion's: it is not counted.
@@ -172,7 +225,8 @@ async function permanentlyDeleteStudents({
     if (notFound.has(studentId)) return { studentId, status: "notFound" };
     return { studentId, status: "failed", error: { message: "Not run.", code: null } };
   });
-  return { results, totals, byCollection: dryRunWrites.byCollection(writes) };
+  const answered = new Map(results.map((result) => [result.studentId, result]));
+  return { results: given.map(({ studentId }) => (outOfScope.has(studentId) ? refusedFor(studentId) : answered.get(studentId))), totals, byCollection: dryRunWrites.byCollection(writes) };
 }
 
 module.exports = { permanentlyDeleteStudents };

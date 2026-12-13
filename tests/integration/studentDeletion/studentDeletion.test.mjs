@@ -879,6 +879,49 @@ test('the batch contract: students of two districts, each scrubbed out of their 
   assert.deepEqual(results.map((result) => [result.counts.districtStatusScrubbed, result.counts.disciplineStatusScrubbed]), [[1, 1], [1, undefined]], 'each counts its own scrubs');
 });
 
+/*
+ * THE EXPECTED SCOPE (the connectors lane's P1b, approved by the lead, 2026-12-13): a caller that planned a set of
+ * students in one district (and one class) passes it, and a student whose roster row says otherwise now is refused,
+ * with nothing written for them; a student with no row goes through as before (the row is deleted last).
+ */
+/** Where a student is named, and how many times in each document: a shared document may change for another student. */
+const namesOf = (stored, id) => Object.fromEntries(Object.entries(stored)
+  .map(([place, data]) => [place, (place + JSON.stringify(data)).split(id).length - 1])
+  .filter(([, times]) => times > 0));
+for (const dryRun of [false, true]) {
+  test(`the batch contract: a student outside the expected scope is refused, nothing written for them (${dryRun ? 'dry run' : 'real run'})`, async () => {
+    const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+    await seedWorlds();
+    await db.doc(`grades/${students[1]}`).update({ district: OTHER_DISTRICT });
+    await db.doc(`grades/${students[2]}`).update({ classId: 'zz-another-class' });
+    const before = await everything();
+    const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+    const run = (expectedScope) => permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [...students, 'zz-nobody-0000'], dryRun, expectedScope });
+    // In the default district, unstamped rows taken as its own, class 1 of world 0.
+    const { results } = await run({ district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: true, classId: 'zzp-class-1' });
+    assert.deepEqual(results.map((result) => [result.studentId, result.status, result.reason ?? null]), [
+      [students[0], dryRun ? 'planned' : 'done', null],
+      [students[1], 'outOfScope', 'district'],
+      [students[2], 'outOfScope', 'class'],
+      ['zz-nobody-0000', 'notFound', null],
+    ]);
+    const after = await everything();
+    for (const id of [students[1], students[2]]) assert.deepEqual(namesOf(after, id), namesOf(before, id), `nothing written for ${id}`);
+    if (!dryRun) {
+      // Unstamped rows are refused when the caller does not take them as this district's.
+      const again = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [students[2]], expectedScope: { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: false, classId: null } });
+      assert.deepEqual(again.results.map((result) => [result.status, result.reason]), [['outOfScope', 'no district']]);
+    }
+  });
+}
+
+test('the batch contract: an expected scope that cannot be used is refused before anything is read or written', async () => {
+  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+  for (const expectedScope of [{}, { district: '' }, { district: 'Not An Id' }, { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: 'yes' }, { district: DEFAULT_DISTRICT, classId: 7 }, 'tx-desoto']) {
+    await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], expectedScope }), /expectedScope/, JSON.stringify(expectedScope));
+  }
+});
+
 test('the batch contract: bad input is refused before anything is read or written', async () => {
   const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
   await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [] }), /needs the students/);
