@@ -48,7 +48,7 @@ export const SITES = Object.freeze([
   ['modelingLabDefinitions', 'src/app/teacher/workspaceAssignmentActions.js', written("publishBatch\\.set\\(doc\\(db, 'modelingLabDefinitions', nextLabId\\), \\{", 'updatedAt: new Date\\(\\),'), true],
   ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', written("await addDoc\\(collection\\(db, 'assignments'\\), \\{", 'createdAt: new Date\\(\\),'), true],
   ['walkthroughSessions', 'src/App.jsx', written("setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, updatedAt,'), false],
-  ['walkthroughSessions', 'src/App.jsx', written("setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, active: false, updatedAt: Date\\.now\\(\\),'), false],
+  ['walkthroughSessions', 'src/App.jsx', written("const writeEnd = \\(\\) => setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, active: false, updatedAt: Date\\.now\\(\\),'), true],
   ['presence', 'src/App.jsx', written('setDoc\\(presenceRef, \\{', 'updatedAt: Date\\.now\\(\\),'), false],
   ['walkthroughSessions', 'src/app/teacher/teacherPreviewNavigation.js', written("setDoc\\(doc\\(db, 'walkthroughSessions', sessionId\\), \\{", '\\.\\.\\.saved, active: false, updatedAt: Date\\.now\\(\\),'), true],
   ['studentResponseCheckpoints', 'src/app/student/studentOutbox.js', written("transaction\\.set\\(doc\\(db, 'studentResponseCheckpoints', action\\.payload\\.documentId\\), \\{", "status: 'active',"), true],
@@ -68,8 +68,12 @@ export const SITES = Object.freeze([
   ['assignmentQuestionReviews', 'src/platform/preflight/assignmentQuestionReviewStore.js', held('await setDoc\\(ref, ', 'record'), true],
 ]);
 
-/** The waits for the token, per file: one before each async write (the two draft stores also wait in their held-draft transaction). */
+/**
+ * The waits for the token, per file: one before each async write (the two draft stores also wait in their held-draft
+ * transaction), and one before the end of a walkthrough, which no later write repairs (the lead, 2026-12-13).
+ */
 const WAITS = Object.freeze({
+  'src/App.jsx': 1,
   'src/app/teacher/workspaceAssignmentActions.js': 2, 'src/app/teacher/teacherPreviewNavigation.js': 1, 'src/app/student/studentOutbox.js': 1,
   'src/platform/persistence/workspaceDraftStore.js': 2, 'src/platform/recovery/recoveryAnswerDraftStore.js': 2, 'src/platform/supports/askTeacherStore.js': 2,
   'src/components/teacher/LiveClassMonitor.jsx': 1, 'src/platform/teacher/parentContactStore.js': 2, 'src/platform/teacher/studentSupportStore.js': 1,
@@ -228,7 +232,7 @@ test('every create or whole save of the 17 collections asks the switch, in one o
 
 test('every async write waits for the token first, and nothing else waits', () => {
   const waits = /if \(globalThis\.__BROWSER_CARRIES_DISTRICT__\) await db\.callerDistrictReady\(\);/g;
-  const then = /globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\(\(\) => runTransaction\(db, update\)\) : runTransaction\(db, update\)/g;
+  const then = /globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\((?:\(\) => runTransaction\(db, update\)\) : runTransaction\(db, update\)|writeEnd\) : writeEnd\(\))/g;
   const found = {};
   for (const file of sourceFilesUnder('src')) {
     const source = read(file);
@@ -236,7 +240,10 @@ test('every async write waits for the token first, and nothing else waits', () =
     if (count) found[file] = count;
   }
   assert.deepEqual(found, WAITS);
-  for (const [, file, , waitsForToken] of SITES) assert.equal(Boolean(WAITS[file]), waitsForToken, `${file}: ${waitsForToken ? 'an async write waits' : 'a synchronous write does not'}`);
+  const waitingFiles = Object.keys(WAITS).sort();
+  assert.deepEqual([...new Set(SITES.filter(([, , , waitsForToken]) => waitsForToken).map(([, file]) => file))].sort(), waitingFiles, 'a file waits exactly when one of its writes does');
+  // App.jsx holds both kinds: the end of a walkthrough waits; its sync, presence and nothing else there does.
+  assert.match(read('src/App.jsx'), /const writeEnd = \(\) => setDoc\(doc\(db, 'walkthroughSessions', liveTeachingSession\.sessionId\), \{[\s\S]{0,400}?\(globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.callerDistrictReady\(\)\.then\(writeEnd\) : writeEnd\(\)\)\s*\.catch\(/);
 });
 
 test('nothing else in src/ asks the switch: no roster sub-record and no shared settings document carries a district', () => {

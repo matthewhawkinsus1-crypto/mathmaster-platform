@@ -42,6 +42,31 @@ const DOCUMENTED_OWNERS = Object.freeze({
   'watchClassMemory.listen': 'returns the class memory listener to watchClassGameMemory, whose cleanup calls it (functions/shared/liveChallengeClassMemory.mjs)',
 });
 
+// A listener that lives as long as the page, opened once and never closed,
+// as Firestore and Auth themselves are: `file name` (the call as the guard
+// names it) and why nothing closes it. Each must still be in use, and any
+// other listener with no owner is flagged (the last test below). Firebase's
+// own auth listener in AuthProvider.jsx is not here: its effect returns it,
+// so React closes it, and the guard checks it like any other.
+const PAGE_LIFETIME = Object.freeze({
+  'src/platform/district/browserCarriesDistrict.js watchToken': 'follows the signed-in token (onIdTokenChanged) so the browser carries its district; src/firebase.js opens it once, beside db and auth, only while BROWSER_CARRIES_DISTRICT is on, and it lives as long as they do (docs/plans/2026-12-10-browser-carries-district-design.md)',
+});
+
+/** The problems in one file, and the page-lifetime listeners it used. */
+const problemsIn = (file, source) => {
+  const problems = [];
+  const owners = [];
+  const pageLifetime = [];
+  for (const call of analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS }).calls) {
+    if (call.documentedOwner) owners.push(call.documentedOwner);
+    if (call.owned) continue;
+    const listed = `${file} ${call.name}`;
+    if (Object.hasOwn(PAGE_LIFETIME, listed)) pageLifetime.push(listed);
+    else problems.push(`${file}:${call.line} ${call.name}: ${call.why}`);
+  }
+  return { problems, owners, pageLifetime, calls: analyzeListenerOwnership(source).calls.length };
+};
+
 const verdictOf = (source, name) => {
   const { calls } = analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS });
   const call = calls.find((entry) => entry.name === name);
@@ -52,22 +77,24 @@ const verdictOf = (source, name) => {
 test('every Firestore listener and subscription is released by its own effect or function, or returned to an owner', () => {
   const problems = [];
   const ownersUsed = new Set();
+  const pageLifetimeUsed = [];
   let calls = 0;
   for (const file of files) {
     if (file.endsWith('.test.mjs')) continue;
     const source = fs.readFileSync(file, 'utf8');
-    if (!/onSnapshot\(|(?:watch|subscribe)[A-Z]\w*\(/.test(source)) continue;
+    if (!/onSnapshot\(|onAuthStateChanged\(|onIdTokenChanged\(|(?:watch|subscribe)[A-Z]\w*\(/.test(source)) continue;
     // Local event buses (subscribeToQuestionDrafts, watchReducedMotion) are
     // held to the same rule: a subscription is a subscription.
-    for (const call of analyzeListenerOwnership(source, { documentedOwners: DOCUMENTED_OWNERS }).calls) {
-      calls += 1;
-      if (call.documentedOwner) ownersUsed.add(call.documentedOwner);
-      if (!call.owned) problems.push(`${file}:${call.line} ${call.name}: ${call.why}`);
-    }
+    const found = problemsIn(file, source);
+    calls += found.calls;
+    found.owners.forEach((owner) => ownersUsed.add(owner));
+    pageLifetimeUsed.push(...found.pageLifetime);
+    problems.push(...found.problems);
   }
   assert.ok(calls >= 80, `the guard found the listeners (${calls})`);
   assert.deepEqual(problems, []);
   assert.deepEqual([...ownersUsed].sort(), Object.keys(DOCUMENTED_OWNERS).sort(), 'every documented owner is still in use');
+  assert.deepEqual(pageLifetimeUsed.sort(), Object.keys(PAGE_LIFETIME).sort(), 'every page-lifetime listener is still there, once');
 });
 
 test('the guard flags each listener its own cleanup does not release, even with a release later in the file', () => {
@@ -171,4 +198,23 @@ test('each documented owner releases the listener its callback returns', () => {
   stopMemory();
   assert.equal(open.size, 0, 'and hands back the function that closes it');
   assert.deepEqual(Object.keys(DOCUMENTED_OWNERS).sort(), ['watchClassMemory.listen', 'watchReportUntilWritten.listen'], 'a new documented owner gets its check here');
+});
+
+test('a page-lifetime listener passes only where it is listed; any other unowned listener is still flagged', () => {
+  assert.deepEqual(Object.keys(PAGE_LIFETIME), ['src/platform/district/browserCarriesDistrict.js watchToken'], 'a new page-lifetime listener gets its reason here');
+  const listed = fs.readFileSync('src/platform/district/browserCarriesDistrict.js', 'utf8');
+  assert.deepEqual(problemsIn('src/platform/district/browserCarriesDistrict.js', listed).problems, []);
+  // The same listener anywhere else, and a third, unlisted one, are flagged.
+  assert.match(problemsIn('src/platform/district/other.js', listed).problems.join('\n'), /watchToken: unowned: its unsubscribe is dropped/);
+  const third = "import { onIdTokenChanged } from 'firebase/auth';\nexport const followClaims = (auth, onClaims) => {\n  onIdTokenChanged(auth, onClaims);\n};\n";
+  assert.deepEqual(problemsIn('src/auth/followClaims.js', third).problems, ['src/auth/followClaims.js:3 onIdTokenChanged: unowned: its unsubscribe is dropped']);
+  const topLevel = "import { onAuthStateChanged } from 'firebase/auth';\nonAuthStateChanged(auth, remember);\n";
+  assert.equal(problemsIn('src/app/rememberUser.js', topLevel).problems.length, 1, 'an auth listener at the top level of a module is flagged too');
+});
+
+test('Firebase Auth listeners are checked like any other: AuthProvider.jsx returns its own from its effect', () => {
+  const calls = analyzeListenerOwnership(fs.readFileSync('src/auth/AuthProvider.jsx', 'utf8')).calls.filter((call) => call.name === 'onAuthStateChanged');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].owned, true);
+  assert.match(calls[0].why, /effect cleanup/);
 });

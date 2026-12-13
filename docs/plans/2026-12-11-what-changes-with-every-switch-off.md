@@ -30,7 +30,7 @@ With every switch as shipped, does today's district get exactly what `main` give
 | | Hunks |
 | --- | --- |
 | (a) owner-approved visible change | 26 |
-| (b) behind a switch that is off, or loaded by nothing | 46 |
+| (b) behind a switch that is off, or loaded by nothing | 47 |
 | (c) no behaviour change for today's district | 18 |
 | (d) a fix | 149 |
 | **(e) unexplained** | **0** |
@@ -257,7 +257,7 @@ What is not yet on `main`, per file, generated from the records:
 | `functions/shared/weeklyPathClassGoal.mjs` |  |  |  | 1 |  |
 | `functions/shared/weeklyPathGrade.mjs` |  |  |  | 1 |  |
 | `functions/shared/weeklyPathHistory.mjs` | 4 |  |  | 3 |  |
-| `src/App.jsx` |  | 3 |  |  |  |
+| `src/App.jsx` |  | 4 |  |  |  |
 | `src/StepByStepAlgebraCore.jsx` |  |  | 4 |  |  |
 | `src/TexasStandardsDashboard.jsx` | 4 |  |  |  |  |
 | `src/app/student/studentOutbox.js` |  | 2 |  |  |  |
