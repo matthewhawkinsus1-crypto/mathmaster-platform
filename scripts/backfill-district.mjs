@@ -86,7 +86,7 @@ if (countAll && !problems.length) {
   const report = await countAllCollections({ db, district: args.values['--district'], project, documentId: firestoreValues().FieldPath.documentId() });
   fs.writeFileSync(args.values['--out'], `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
-  report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's`));
+  report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's${entry.connectionProbe ? `; and the connection check's own document (${entry.connectionProbe}), no student and no district's, counted apart` : ''}`));
   console.log(report.withoutDistrict ? `\nNOT COMPLETE: ${report.withoutDistrict} records without a district.` : '\nCOMPLETE: no record without a district in any collection.');
   console.log(`Report: ${args.values['--out']} (fingerprint ${report.fingerprint})`);
   process.exit(report.withoutDistrict ? 1 : 0);
@@ -118,6 +118,7 @@ try {
   if (count) {
     const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });
     console.log(`READ ONLY. ${collection}: ${counts.records} records; ${counts.alreadyThisDistrict} already carry the district, ${counts.none} carry none, ${counts.anotherDistrict} carry another district.`);
+    if (counts.connectionProbe) console.log(`  And the connection check's own document (${counts.connectionProbe}): no student and no district's, counted apart and never stamped.`);
     if (counts.legacyAssignments !== undefined) console.log(`  ${counts.legacyAssignments} are legacy (not version 5): a stamp costs the answer-key shadow a transaction for each, and rewrites a stale copy.`);
     process.exit(counts.anotherDistrict ? 1 : 0);
   }
@@ -131,6 +132,7 @@ try {
     batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),
   });
   console.log(`${report.outcome.toUpperCase()}: ${collection}. ${COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);
+  if (report.connectionProbeLeftAlone) console.log(`  The connection check's own document (${report.connectionProbeLeftAlone}) was left alone: no student and no district's.`);
   if (report.stoppedAt) console.error(`Stopped at ${report.stoppedAt}: a record of another district.`);
   report.couldNotBeStamped.forEach((entry) => console.error(`  could not be stamped: ${entry.path}: ${entry.reason}`));
   console.log(`Report: ${path.join(args.values['--out'], BACKFILL_REPORT_TEXT_FILE)} (and .json)`);

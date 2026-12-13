@@ -344,6 +344,16 @@ test('11. the standing count: records with no district, or an unknown one, older
   }
 });
 
+test('12, KG20: the connection check\'s own document, counted apart, is named in the ready line and never makes it not ready', () => {
+  const facts = READY_FACTS();
+  facts.gradesInNoClass = { grades: 20, inNoClass: 0, connectionProbe: 1 };
+  const line = topic(readinessLines(facts), 'grades in no class');
+  assert.equal(line.status, READINESS.READY);
+  assert.match(line.why, /\(the connection check's own document, grades\/test_connection, is no student: left out\)$/);
+  facts.gradesInNoClass = { grades: 20, inNoClass: 0 };
+  assert.doesNotMatch(topic(readinessLines(facts), 'grades in no class').why, /connection check/);
+});
+
 test('12. grades in no class: counted, and NOT READY once requestDistrictFromAccount is on or expected, since the grade triggers will refuse them; otherwise noted', () => {
   const classless = (inNoClass, setup = () => {}) => {
     const facts = READY_FACTS();

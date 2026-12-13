@@ -41,8 +41,9 @@ export const countAllCollections = async ({ db, district, project, documentId = 
   const collections = [];
   for (const { collection } of backfillPlan()) {
     // eslint-disable-next-line no-await-in-loop
-    const { records, alreadyThisDistrict, anotherDistrict, none } = await countCollection({ db, collection, district, browserCarriesDistrict: true, documentId });
-    collections.push({ collection, records, alreadyThisDistrict, anotherDistrict, none });
+    const { records, alreadyThisDistrict, anotherDistrict, none, connectionProbe } = await countCollection({ db, collection, district, browserCarriesDistrict: true, documentId });
+    // The connection check's own document, shown apart (KG20): not a record without a district.
+    collections.push({ collection, records, alreadyThisDistrict, anotherDistrict, none, ...(connectionProbe !== undefined ? { connectionProbe } : {}) });
   }
   const report = {
     kind: COMPLETENESS_REPORT_KIND, district, project, countedAt: now().toISOString(),

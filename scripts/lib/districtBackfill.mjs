@@ -44,6 +44,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { CONNECTION_PROBE, isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { COLLECTIONS_NOT_STAMPED, DISTRICT_FIELD, placeIsStamped } from '../../functions/shared/districtTenancy.mjs';
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
@@ -164,12 +165,18 @@ const pageOf = async (db, collection, { cursor, limit, documentId }) => {
 export const countCollection = async ({ db, collection, district, browserCarriesDistrict = true, documentId = '__name__', pageSize = 500 } = {}) => {
   const problem = collectionProblem(collection, { browserCarriesDistrict });
   if (problem) throw new DistrictBackfillRefused([problem]);
-  const counts = { collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0, ...(collection === 'assignments' ? { legacyAssignments: 0 } : {}) };
+  // The connection check's own document (functions/shared/connectionProbe.js) belongs to no district: counted apart, shown,
+  // never as a record without a district (the break rehearsal's KG20).
+  const counts = {
+    collection, records: 0, alreadyThisDistrict: 0, anotherDistrict: 0, none: 0,
+    ...(collection === 'assignments' ? { legacyAssignments: 0 } : {}), ...(collection === CONNECTION_PROBE.collection ? { connectionProbe: 0 } : {}),
+  };
   let cursor = null;
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
     const docs = await pageOf(db, collection, { cursor, limit: pageSize, documentId });
     for (const doc of docs) {
+      if (isConnectionProbe(collection, doc.id)) { counts.connectionProbe += 1; continue; }
       const value = doc.data()?.[DISTRICT_FIELD];
       counts.records += 1;
       if (value === undefined) counts.none += 1;
@@ -249,6 +256,7 @@ const reportText = (report) => [
   '| --- | ---: |',
   ...COUNTERS.map((name) => `| ${name} | ${report.counters[name]} |`),
   '',
+  ...(report.connectionProbeLeftAlone ? [`The connection check's own document (${report.connectionProbeLeftAlone}), grades/test_connection, was left alone: no student and no district's.`, ''] : []),
   ...(Object.keys(report.otherDistricts).length ? ['## Records of other districts, counted and left', '', ...Object.entries(report.otherDistricts).sort().map(([id, number]) => `- ${id}: ${number}`), ''] : []),
   ...(report.couldNotBeStamped.length ? ['## Could not be stamped', '', ...report.couldNotBeStamped.map((entry) => `- \`${entry.path}\`: ${entry.reason}`), ''] : []),
 ].join('\n');
@@ -373,12 +381,16 @@ export const backfillCollection = async ({
 
   let outcome = 'complete';
   let stoppedAt = null;
+  let connectionProbe = 0;
   try {
     for (;;) {
       // eslint-disable-next-line no-await-in-loop
       const docs = await pageOf(db, collection, { cursor, limit: pacing.batchSize, documentId });
-      list(docs.filter((doc) => doc.data()?.[DISTRICT_FIELD] === undefined).map((doc) => ({ path: doc.ref.path, intent: true })));
-      for (const doc of docs) {
+      // The connection check's own document belongs to no district: never stamped (KG20), counted apart in the report.
+      const toStamp = docs.filter((doc) => !isConnectionProbe(collection, doc.id));
+      connectionProbe += docs.length - toStamp.length;
+      list(toStamp.filter((doc) => doc.data()?.[DISTRICT_FIELD] === undefined).map((doc) => ({ path: doc.ref.path, intent: true })));
+      for (const doc of toStamp) {
         counters.seen += 1;
         // eslint-disable-next-line no-await-in-loop
         await stampOne(doc);
@@ -405,6 +417,7 @@ export const backfillCollection = async ({
     project, district, collection, operator, tool, pacing,
     startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
     counters: { ...counters }, couldNotBeStamped,
+    ...(collection === CONNECTION_PROBE.collection ? { connectionProbeLeftAlone: connectionProbe } : {}),
     otherDistricts: { ...otherDistricts },
     stampedList: { file: BACKFILL_STAMPED_LIST_FILE, lines: listText ? listText.split('\n').length - 1 : 0, sha256: createHash('sha256').update(listText).digest('hex') },
   };

@@ -89,6 +89,8 @@ test.before(async () => {
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
+    // The connection check's own document: in no class, no district's, no student (KG20). Never counted against readiness.
+    'grades/test_connection': { ok: true, at: 1765400000000 },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -153,6 +155,11 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(report.ready, true);
   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
+  // KG20 (the break rehearsal): the connection check's own document is in no class and carries no district, and is
+  // neither a grade in no class (the one counted is the student seeded with none; case 1 says so too) nor a record
+  // without a district.
+  assert.match(byTopic(report)['grades in no class'].why, /^1 student record is in no class/);
+  assert.equal(byTopic(report)['backfill grades'].status, 'ready');
   const text = run(['--district', CURRENT, '--project', PROJECT]);
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);

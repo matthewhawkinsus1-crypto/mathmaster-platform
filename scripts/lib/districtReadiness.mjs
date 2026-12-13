@@ -64,6 +64,7 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -156,7 +157,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+  // The connection check's own document is no student (functions/shared/connectionProbe.js): left out, and counted apart (KG20).
+  const studentRows = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id));
+  const gradesInNoClass = { grades: studentRows.length, inNoClass: studentRows.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length, connectionProbe: gradeClasses.size - studentRows.length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -320,7 +323,8 @@ export const readinessLines = (facts) => {
   // (functions/lib/districtRequest.js); a grade in none has no anchor, and the grade triggers refuse it.
   const inNoClass = facts.gradesInNoClass?.inNoClass;
   if (inNoClass === 0) {
-    lines.push(line(12, 'grades in no class', READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district'));
+    const probe = facts.gradesInNoClass?.connectionProbe ? ' (the connection check\'s own document, grades/test_connection, is no student: left out)' : '';
+    lines.push(line(12, 'grades in no class', READINESS.READY, `every student record is in a class, so the grade triggers can decide its district${probe}`));
   } else {
     const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
     lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined

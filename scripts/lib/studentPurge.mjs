@@ -45,6 +45,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 export const STUDENT_PURGE_PLAN_FILE = 'student-purge-plan.json';
@@ -91,8 +92,8 @@ export const studentsInScope = async ({ db, district, assumeCurrent = false, cla
   const leftOut = { otherDistrict: 0, noDistrict: 0, testConnection: 0 };
   const rows = [];
   for (const doc of snapshot.docs) {
-    // The connection check's own document, which every roster reader skips: not a student (the audit's P2).
-    if (doc.id === 'test_connection') { leftOut.testConnection += 1; continue; }
+    // The connection check's own document (functions/shared/connectionProbe.js): not a student (the audit's P2).
+    if (isConnectionProbe(ROSTER_COLLECTION, doc.id)) { leftOut.testConnection += 1; continue; }
     const data = doc.data() ?? {};
     if (typeof data.district === 'string' && data.district) {
       if (data.district !== district) { leftOut.otherDistrict += 1; continue; }
