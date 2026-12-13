@@ -205,7 +205,10 @@ test('KG14: a first sign-in whose record has no district, or one the platform do
     const studentDb = january({ studentDistrict: district, classDistrict: HERE });
     await withSwitches(CLAIM_REQUIRED, () => studentDb, async () => {
       const auth = fakeAdminAuth();
-      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), NOT_ASSIGNED, `student ${district}`);
+      // A row naming no district reaches the settle, which refuses it. A row naming a district the platform
+      // does not know, typed with this district's class code, is answered as an id not on the roster, as for a
+      // caller who has a district (the audit's SI2b), and counted.
+      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), district === null ? NOT_ASSIGNED : 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
       assert.equal(auth.claims.size, 0);
       assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
     });
@@ -366,6 +369,58 @@ test('SI2: a student id of another district is answered exactly as an id not on 
   assert.equal(off.docsOf('authThrottle')?.get('googleLink_google-uid-bo') ?? null, null);
 });
 
+test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or not, and every such answer is counted', async () => {
+  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
+  const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
+  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
+  // B's student, in B's class, already linked to a Google account; A's class code is the one typed.
+  const school = () => {
+    const db = january({ studentDistrict: OTHER, classDistrict: HERE });
+    db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
+    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
+    db.docsOf('studentDirectory').set('linked.b@students.example', { email: 'linked.b@students.example', studentId: NEW_STUDENT });
+    return db;
+  };
+  // The audit's case: a new account (no district, no role), the claim required.
+  const db = school();
+  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+    const auth = fakeAdminAuth();
+    const answers = [];
+    const reads = [];
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      for (const studentId of [NEW_STUDENT, `99990${attempt}`]) {
+        const before = db.reads.length;
+        // eslint-disable-next-line no-await-in-loop
+        answers.push(await guess(db, auth, firstStudentToken, { studentId, classCode: JOIN }));
+        reads.push(db.reads.slice(before).map((read) => `${read.collection}:${read.via}`).join(' '));
+      }
+    }
+    assert.deepEqual(answers, Array(8).fill(NOT_ON_ROSTER), 'B\'s linked id and an id nowhere: the same code and words');
+    for (let pair = 0; pair < reads.length; pair += 2) assert.equal(reads[pair], reads[pair + 1], `the same reads, of the same collections, for both (try ${pair + 1})`);
+    assert.match(await guess(db, auth, firstStudentToken, { studentId: NEW_STUDENT, classCode: JOIN }), LOCKED, 'every one was counted: the ninth try is locked out');
+    assert.equal(auth.claims.size, 0);
+    assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], 'nothing but the counter is written');
+  });
+  // A row of B in A's class (moved, or a code shared by mistake): the code names A, the row B: not on the roster, counted.
+  const sameClass = january({ studentDistrict: OTHER, classDistrict: HERE });
+  await withSwitches(CLAIM_REQUIRED, () => sameClass, async () => {
+    assert.equal(await guess(sameClass, fakeAdminAuth(), firstStudentToken, { classCode: JOIN }), NOT_ON_ROSTER);
+    assert.equal(sameClass.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
+  });
+  // Off, as shipped: the already-linked answer is given only to a caller who proved the class code, and is counted.
+  const off = school();
+  const offAuth = fakeAdminAuth();
+  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), MISMATCH, 'the wrong class: told only that the code does not match');
+  off.docsOf('grades').set(NEW_STUDENT, { ...off.docsOf('grades').get(NEW_STUDENT), classId: 'class-1', classPeriod: 'Period 2' });
+  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the student\'s own class: the same words as today');
+  assert.equal(off.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 2, 'both counted');
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED);
+  }
+  assert.match(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), LOCKED, 'a linked id cannot be asked about without limit');
+});
+
 test('SI3: an email the sign-in has not verified finds no staff record, so it is placed in no district', async () => {
   assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER, email_verified: true } }), `teacherDirectory/${NEW_TEACHER}`);
   assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER } }), `teacherDirectory/${NEW_TEACHER}`, 'a token that does not say is read as callerEmail reads it');
@@ -383,11 +438,20 @@ test('SI3: an email the sign-in has not verified finds no staff record, so it is
 test('SI4: a link refused for its class code or its Google account settles nothing and leaves no alias', async () => {
   const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
   const NOT_THEIRS = 'permission-denied: That student ID belongs to a different Google account. Ask your teacher.';
+  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
   const cases = [
-    // A's class code with B's student id: the row is in another class.
-    ['class code', () => {
+    // A's class code with B's student id: the row is in another class. Under the switch the code's district
+    // is not the row's, so it is answered as an id not on the roster before the class is compared (SI2b).
+    ['class code of another district', () => {
       const db = january({ studentDistrict: OTHER, classDistrict: HERE });
       db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
+      return db;
+    }, { off: MISMATCH, on: NOT_ON_ROSTER }],
+    // B's class code with B's student id in another class of B: the district agrees, the class does not.
+    ['class code of the same district', () => {
+      const db = january({ studentDistrict: OTHER });
+      db.docsOf('classes').set('class-b2', { name: 'Geometry', period: 'Period 5', teacherOfRecord: NEW_TEACHER, status: 'active', [DISTRICT_FIELD]: OTHER });
+      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b2', classPeriod: 'Period 5' });
       return db;
     }, MISMATCH],
     // The right class code, but the row already knows another Google account.
@@ -405,7 +469,7 @@ test('SI4: a link refused for its class code or its Google account settles nothi
         const auth = fakeAdminAuth();
         const answer = await guess(db, auth, firstStudentToken, { classCode: JOIN });
         const label = `${name}, ${switches === CLAIM_REQUIRED ? 'claim required' : 'off'}`;
-        assert.equal(answer, expected, label);
+        assert.equal(answer, typeof expected === 'string' ? expected : expected[switches === CLAIM_REQUIRED ? 'on' : 'off'], label);
         assert.equal(auth.claims.size, 0, label);
         assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], `${label}: no alias, nothing but the counter`);
         assert.equal(Object.hasOwn(db.docsOf('authThrottle').get('googleLink_google-uid-bo'), DISTRICT_FIELD), false, `${label}: the counter is written before any district is settled, so with none`);

@@ -291,21 +291,28 @@ async function settleFirstSignInFromRecord(record) {
 /**
  * WHETHER A RECORD IS ANOTHER DISTRICT'S than the one this request has decided (the audit's SI2), with
  * requestDistrictFromAccount on: a record naming a district (one the platform does not know included) that
- * is not the request's. A request awaiting its district, or with none, or a record naming none: false (a
- * first sign-in is settled from the record once it is proved, settleFirstSignInFromRecord). Off: false, and
- * nothing is read. linkGoogleAccount answers such a row as an id not on the roster, so a guess learns
- * nothing about another district.
+ * is not the request's. A record naming none: false. Off: false, and nothing is read. linkGoogleAccount
+ * answers such a row as an id not on the roster, so a guess learns nothing about another district.
+ *
+ * A request awaiting its district (a first sign-in, KG14) has none of its own yet: it is judged by
+ * `awaitingJudgedBy`, a record only the server writes that the caller named alongside (linkGoogleAccount:
+ * the class code's class), and the row is another district's unless that record proves the same one (the
+ * audit's SI2b). Without `awaitingJudgedBy`, or for a request with no district that is not awaiting one:
+ * false (it is settled from the record once proved, settleFirstSignInFromRecord).
  */
-async function recordOfAnotherDistrict(record) {
+async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
   const loaded = await loadTenancy();
   if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
-  const current = currentRequestIdentity();
-  // A request awaiting its district has none yet (district null), so it is never told "another".
-  if (!current || typeof current.district !== "string") return false;
   const named = record?.[DISTRICT_FIELD];
   if (named === undefined || named === null) return false;
+  const current = currentRequestIdentity();
   try {
-    return loaded.accountDistrictId(record) !== current.district;
+    let district = current && typeof current.district === "string" ? current.district : null;
+    if (district === null) {
+      if (awaitingJudgedBy === undefined || !loaded.requestAwaitsDistrict()) return false;
+      district = loaded.accountDistrictId(awaitingJudgedBy);
+    }
+    return loaded.accountDistrictId(record) !== district;
   } catch (error) {
     if (error instanceof loaded.DistrictTenancyError) return true;
     throw error;
