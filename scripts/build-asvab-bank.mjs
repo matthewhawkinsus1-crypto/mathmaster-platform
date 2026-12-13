@@ -39,6 +39,7 @@
 // sentences — so running it over them would push a large share of the bank past
 // its own fidelity gate. Stamping the same fields here keeps the metadata
 // identical and leaves the authored wording alone.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

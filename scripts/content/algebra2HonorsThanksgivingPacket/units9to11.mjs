@@ -10,6 +10,7 @@
  * once follow-through grading ships. Unit 11 is worked in the radical equation
  * solver, with one equation in Step Algebra.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { example, item, unit, builtOn } from './packetKit.mjs';
 import { choice, expression, number, simplest, sortBoard } from '../lib/lessonKit.mjs';
 

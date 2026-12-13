@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPOSITORY_ROOT, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
+import { REPOSITORY_ROOT, openParentProblem, outputPlaceProblem, outsideRepositoryProblem, writableByOthersProblem } from '../../scripts/lib/districtDataCli.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.endsWith('EMULATOR_HOST')));
@@ -123,4 +123,121 @@ test('an existing --out that others can write to is refused by every writing too
     fs.rmSync(own, { recursive: true, force: true });
   }
   assert.equal(writableByOthersProblem(path.join(os.tmpdir(), 'does-not-exist-yet')), '', 'a new place is created private');
+});
+
+test('a NEW --out in a directory others can write to without the sticky bit is refused by every writing tool, before anything opens (the re-check of c64d500b)', () => {
+  for (const mode of [0o777, 0o775, 0o757]) {
+    const open = fs.mkdtempSync(path.join(os.tmpdir(), 'open-parent-'));
+    fs.chmodSync(open, mode);
+    for (const target of [path.join(open, 'new-out'), path.join(open, 'deeper', 'new-out')]) {
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${mode.toString(8)}`);
+        assert.match(run.stderr, new RegExp(`which others can write to without the sticky bit \\(mode 0${mode.toString(8)}\\)`), `${tool}\n${run.stderr}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+        assert.deepEqual(fs.readdirSync(open), [], `${tool} made nothing there`);
+      }
+    }
+    // An existing --out that is the owner's alone, in such a directory, is refused the same way: it can be renamed away.
+    const inside = path.join(open, 'own');
+    fs.mkdirSync(inside, { mode: 0o700 });
+    assert.match(openParentProblem(inside), /without the sticky bit/);
+    fs.rmSync(open, { recursive: true, force: true });
+  }
+  // Writable by all but sticky (as /tmp is): allowed past this check; so is a directory only its owner can write.
+  for (const mode of [0o1777, 0o1775, 0o755, 0o700]) {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'parent-'));
+    fs.chmodSync(parent, mode);
+    assert.equal(openParentProblem(path.join(parent, 'new-out')), '', mode.toString(8));
+    assert.equal(openParentProblem(path.join(parent, 'a', 'b')), '', `${mode.toString(8)}, deeper`);
+    fs.chmodSync(parent, 0o700);
+    fs.rmSync(parent, { recursive: true, force: true });
+  }
+  assert.equal(openParentProblem(os.tmpdir()), '', 'the system temporary directory\'s own parent');
+});
+
+test('the re-attack of 6e60d81b: ANY directory above --out that others can write to without the sticky bit is refused, however far up', () => {
+  for (const mode of [0o777, 0o775, 0o757]) {
+    const open = fs.mkdtempSync(path.join(os.tmpdir(), 'open-ancestor-'));
+    const own = path.join(open, 'mine', 'deeper');
+    fs.mkdirSync(own, { recursive: true, mode: 0o700 });
+    fs.chmodSync(path.join(open, 'mine'), 0o700);
+    fs.chmodSync(open, mode);
+    // The parent of each is the owner's alone; a directory further up is open.
+    for (const target of [path.join(own, 'new-out'), own, path.join(own, 'a', 'b')]) {
+      assert.match(openParentProblem(target), new RegExp(`is under ${open.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which others can write to without the sticky bit \\(mode 0${mode.toString(8)}\\)`), target);
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${target}`);
+        assert.match(run.stderr, /which others can write to without the sticky bit/, `${tool}\n${run.stderr}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+      }
+    }
+    assert.deepEqual(fs.readdirSync(own), [], 'nothing was made');
+    fs.chmodSync(open, 0o700);
+    fs.rmSync(open, { recursive: true, force: true });
+  }
+  // Sticky all the way up (as under /tmp): allowed.
+  const sticky = fs.mkdtempSync(path.join(os.tmpdir(), 'sticky-ancestor-'));
+  fs.mkdirSync(path.join(sticky, 'mine'), { mode: 0o700 });
+  fs.chmodSync(sticky, 0o1777);
+  assert.equal(openParentProblem(path.join(sticky, 'mine', 'new-out')), '');
+  fs.chmodSync(sticky, 0o700);
+  fs.rmSync(sticky, { recursive: true, force: true });
+});
+
+test('the re-check of 1afd2ede: the REAL place is judged; a link, a "..", another user\'s directory, a link to nothing are refused', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'real-place-'));
+  try {
+    const safe = path.join(base, 'safe');
+    const open = path.join(base, 'open');
+    fs.mkdirSync(safe, { mode: 0o700 });
+    fs.mkdirSync(open);
+    fs.chmodSync(open, 0o777);
+    // The audit's case: every directory on the path as written is the owner's, but a link in it leads into an open one.
+    fs.symlinkSync(open, path.join(safe, 'link'));
+    for (const target of [path.join(safe, 'link', 'new-out'), path.join(safe, 'link', 'a', 'b'), path.join(safe, 'link')]) {
+      // Under the link: its real parent is open. The link itself: it IS the open directory (the --out's own check).
+      const problem = target === path.join(safe, 'link') ? writableByOthersProblem(target) : openParentProblem(target);
+      assert.match(problem, target === path.join(safe, 'link') ? /can be written by others/ : new RegExp(`is under ${open.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, which others can write to without the sticky bit`), target);
+      for (const [tool, args] of Object.entries(WRITERS)) {
+        const run = spawnSync(process.execPath, [`scripts/${tool}`, ...args, '--out', target], { cwd: repoRoot, encoding: 'utf8', env: { ...env, TEACHER_TOKEN_SEALING_KEY: 'x' } });
+        assert.notEqual(run.status, 0, `${tool} ${target}`);
+        assert.doesNotMatch(run.stdout + run.stderr, /^Backend: /m, `${tool}: nothing was opened`);
+      }
+    }
+    assert.deepEqual(fs.readdirSync(open), [], 'nothing was made through the link');
+    // ".." anywhere in --out.
+    assert.match(openParentProblem(`${safe}/x/../new-out`), /has a "\.\." in it/);
+    const viaTool = spawnSync(process.execPath, ['scripts/export-district-data.mjs', ...WRITERS['export-district-data.mjs'], '--out', `${safe}/x/../new-out`], { cwd: repoRoot, encoding: 'utf8', env });
+    assert.match(viaTool.stderr, /has a "\.\." in it/);
+    assert.match(openParentProblem('../somewhere/new-out'), /has a "\.\." in it/);
+    // A link that leads nowhere.
+    fs.symlinkSync(path.join(base, 'nothing-here'), path.join(safe, 'dangling'));
+    assert.match(openParentProblem(path.join(safe, 'dangling')), /goes through a link that leads nowhere/);
+    // A directory above that belongs to another user (not root), even with no write bit for others.
+    if (typeof process.getuid === 'function' && process.getuid() === 0) {
+      const theirs = path.join(base, 'theirs');
+      fs.mkdirSync(path.join(theirs, 'mine'), { recursive: true, mode: 0o755 });
+      fs.chownSync(theirs, 54321, 54321);
+      assert.match(openParentProblem(path.join(theirs, 'mine', 'new-out')), /belongs to another user \(uid 54321\)/);
+      fs.chownSync(theirs, 0, 0);
+      assert.equal(openParentProblem(path.join(theirs, 'mine', 'new-out')), '', 'root\'s is allowed');
+    }
+    // The safe place itself, reached plainly, is allowed.
+    assert.equal(openParentProblem(path.join(safe, 'new-out')), '');
+    // The fourth pass on 393ab921, N6: an --out that already exists is judged by its own owner too, not only its mode
+    // and the directories above it. As someone other than its owner (the user id is a parameter, so this runs as
+    // any user), a 0700 directory under safe parents is refused; as its owner, allowed.
+    const existing = path.join(safe, 'existing-out');
+    fs.mkdirSync(existing, { mode: 0o700 });
+    const owner = fs.statSync(existing).uid;
+    assert.equal(openParentProblem(existing), '', 'its parents are safe');
+    assert.equal(writableByOthersProblem(existing, '--out', owner), '');
+    assert.match(writableByOthersProblem(existing, '--out', owner + 1), new RegExp(`belongs to another user \\(uid ${owner}\\)`));
+    assert.equal(writableByOthersProblem(path.join(safe, 'not-made-yet'), '--out', owner + 1), '', 'a place not made yet is made by this user');
+    assert.match(outputPlaceProblem(existing, '--out', owner + 1), /belongs to another user/);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
 });

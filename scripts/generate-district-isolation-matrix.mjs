@@ -17,6 +17,7 @@
  * uses a made-up project id of its own. It writes nothing but the table, and
  * that only with --write. Exit 1 on a dry run that finds differences.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

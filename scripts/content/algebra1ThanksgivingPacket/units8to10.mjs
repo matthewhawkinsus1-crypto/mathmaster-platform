@@ -2,6 +2,7 @@
  * UNITS 8–10: systems by graphing; systems by substitution; inequalities in
  * two variables and systems of them.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { WINDOW, inequalityGraph, item, teks, unit } from './shared.mjs';
 
 /* ------------------------------------------------------------------ Unit 8 */

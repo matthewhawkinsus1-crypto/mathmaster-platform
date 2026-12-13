@@ -8,6 +8,7 @@
  * (scripts/lib/districtExportVerify.mjs). Reads files only: it never touches
  * a database. Exit 0 when the export is whole, 1 when it is not.
  */
+import './lib/operatorLoadGuard.mjs';
 import { verifyDistrictExport } from './lib/districtExportVerify.mjs';
 
 const directories = process.argv.slice(2);

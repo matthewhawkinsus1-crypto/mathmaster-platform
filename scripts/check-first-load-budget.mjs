@@ -11,6 +11,7 @@
  * --dist measures a build that is not in dist/. It never writes the baseline:
  * the baseline is set from the build CI checks, not from another one.
  */
+import './lib/operatorLoadGuard.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';

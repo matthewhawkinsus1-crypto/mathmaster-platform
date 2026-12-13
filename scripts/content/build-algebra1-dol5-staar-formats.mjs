@@ -39,6 +39,7 @@
  * Answer Formats has no stimulus table or graph yet, so the data a question
  * needs is written in its prompt.
  */
+import '../lib/operatorLoadGuard.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

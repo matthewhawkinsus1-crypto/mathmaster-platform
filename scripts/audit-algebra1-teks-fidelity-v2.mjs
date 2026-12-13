@@ -4,6 +4,7 @@
 // trusting authoring-source appearances. It supplements, rather than replaces,
 // the existing Path quality gates.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 
 const BANK = 'seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json';

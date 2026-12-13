@@ -10,6 +10,7 @@
 // "generated" markers; tests/platform/rulesPermissions.test.mjs fails when the
 // rules gain or lose an `allow` the document's table does not have.
 
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';

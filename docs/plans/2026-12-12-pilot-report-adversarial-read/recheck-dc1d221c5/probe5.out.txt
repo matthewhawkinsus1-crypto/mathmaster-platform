@@ -1,0 +1,23 @@
+F1 original: stored pilot left in week 2 (was 9): 0
+F1 new: pilot left by week (moved to small class w2, left district w3): [0,0,0]
+F1 new: printed leftDuringPilot: "fewer than 10"
+F1 mirror: pilot joined by week (one real joiner in w3): [12,0,10]
+F2 original: enrolledByWeek: [10,"not shown","not shown","not shown"]
+F2 new: activeShareByWeek of the same weeks (15 enrolled in weeks 3, 4): [100,"too few to show","too few to show","too few to show"]
+F2 new: completionShare with nothing ever due: ["too few to show","too few to show"]
+F4: class C by week (12, 8, 12): [{"enrolledCount":12,"activeCount":12,"joined":12,"left":0,"answersRecorded":0,"gradesSentToGradebook":0,"gradesChangedByHand":0,"assignmentsDue":[],"prints":true},{"prints":false},{"prints":false}]
+F4: class S (one student) by week: [{"prints":false},{"prints":false},{"prints":false}]
+F4: stored pilot studentsInSmallClassesNotIncluded by week: [1,9,13]
+F4: stored pilot enrolled/active by week: [[24,24],[12,12],[12,12]]
+F5 teacher, own A: {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":["A"],"classKeyKept":false}
+F5 teacher, ownClassIds omitted: {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":[],"classKeyKept":false}
+F5 teacher, own " A " (spaces): {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":["A"],"classKeyKept":false}
+F5 teacher claiming B too: {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":["A","B"],"classKeyKept":false}
+F5 role " districtAdministrator" (space): {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":[],"classKeyKept":false}
+F5 role "DistrictAdministrator": "refused: A DistrictAdministrator may not have the pilot report."
+F5 role ["districtAdministrator"]: "refused: A caller without a role may not have the pilot report."
+F5 role "__proto__": "refused: A __proto__ may not have the pilot report."
+F5 role "constructor": "refused: A constructor may not have the pilot report."
+F5 ownClassIds a string "AB": "refused: ownClassIds.map is not a function"
+F5 ownClassIds {length:1, 0:"A"}: {"keys":["firstWeek","lastWeek","teacher"],"teacherClasses":["A"],"classKeyKept":false}
+F5 no second argument: "refused: A caller without a role may not have the pilot report."

@@ -58,11 +58,16 @@ let tenancyModule = null;
  * decision 4). requestDistrict() is the pass's own district in a scheduled
  * job and the caller's in a callable, so district B's pass never posts B's
  * students to A's form. With requestDistrictFromAccount off it is the current
- * district, exactly as before.
+ * district, exactly as before. With it on and no request running, refused.
  */
 async function districtDisciplineForm() {
   if (!profileModule) profileModule = await import("../shared/districtProfile.mjs");
   if (!tenancyModule) tenancyModule = await import("../shared/districtTenancy.mjs");
+  // With the request's district on, there is no "current district" to fall back to: outside any request (no
+  // callable, no district's pass) the form is refused, never another district's (the re-check of c64d500b).
+  if (tenancyModule.districtTenancy().requestDistrictFromAccount && !tenancyModule.requestIsRunning()) {
+    throw new Error("The discipline form is read only inside a district's request (a callable, or one district's pass of a job). Nothing was sent.");
+  }
   const district = tenancyModule.requestDistrict();
   return profileModule.districtSetting("disciplineForm", tenancyModule.districtProfileOf(district)) || null;
 }

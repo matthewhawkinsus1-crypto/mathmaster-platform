@@ -17,6 +17,7 @@
 // scripts/lib/districtExtension.mjs. Nothing is uploaded or published; this
 // writes a folder.
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

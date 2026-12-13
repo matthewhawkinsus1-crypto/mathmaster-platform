@@ -21,6 +21,7 @@
  * Afterwards: node scripts/verify-district-export.mjs <directory>
  * What the files are and what they do not hold: docs/commercial/data-export-and-deletion.md
  */
+import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { exportDistrictData } from './lib/districtExport.mjs';

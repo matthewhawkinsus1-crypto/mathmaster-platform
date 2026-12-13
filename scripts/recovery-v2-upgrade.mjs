@@ -29,6 +29,7 @@
  * PRIVACY. Counts only: no student id or name is read into the report.
  * Reports go to recovery-reports/ (gitignored).
  */
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

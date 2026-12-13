@@ -8,7 +8,8 @@ import '../../src/index.css';
 import MyMathPathProgress from '../../src/components/student/MyMathPathProgress.jsx';
 import WeeklyPathControls from '../../src/components/teacher/WeeklyPathControls.jsx';
 import { buildWeeklyPathHistory, recentWeeklyPathWeekKeys } from '../../functions/shared/weeklyPathHistory.mjs';
-import { teacherWeekGoals } from '../../src/platform/path/weeklyPathGoal.js';
+// The teacher's goals as getTeacherWeeklyPathCompletions sends them: folded on the server, by the one rule.
+import { weekGoalsAsGraded } from '../../functions/shared/weeklyPathClassGoal.mjs';
 import { dueAtFor } from '../../src/platform/path/weeklyPathGoal.js';
 
 const now = Date.now();
@@ -39,11 +40,11 @@ const students = [
   { id: 'stu-nadia', firstName: 'Nadia', lastName: 'Brandt', classId: 'class-3' },
 ];
 const classWeekGoal = { goalSessions: 3, requestedSessions: 3, sessions: [], fromClassGoal: true };
-const teacherGoals = teacherWeekGoals({
-  byStudentId: { 'stu-leo': [], 'stu-maya': [], 'stu-nadia': [] },
+const teacherGoals = weekGoalsAsGraded({
+  studentIds: ['stu-leo', 'stu-maya', 'stu-nadia'],
   goalsByStudentId: { 'stu-leo': { ...goalFor(thisWeek), studentId: 'stu-leo' } },
-  classWeekGoal,
-  joinedThisWeekByStudentId: { 'stu-nadia': true },
+  classGoal: classWeekGoal,
+  joinedThisWeekIds: ['stu-nadia'],
 });
 
 createRoot(document.getElementById('root')).render(

@@ -2,6 +2,7 @@
 // Rebuild the Path coverage manifest from the seed files that actually ship.
 // Assessment banks live beside course banks, so the manifest records the two
 // separately and cannot let exam-style content inflate ordinary course coverage.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

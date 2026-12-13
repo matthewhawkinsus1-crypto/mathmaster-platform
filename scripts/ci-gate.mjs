@@ -3,6 +3,7 @@
 // workflow the run had to call passed, and nothing else ran or failed
 // (scripts/lib/ciGate.mjs). NEEDS is the job's `toJSON(needs)`, PLAN the
 // changed-areas job's plan, EVENT_NAME the workflow's own event.
+import './lib/operatorLoadGuard.mjs';
 import { appendFileSync } from 'node:fs';
 import { DRAFT_MESSAGE, gateVerdict } from './lib/ciGate.mjs';
 

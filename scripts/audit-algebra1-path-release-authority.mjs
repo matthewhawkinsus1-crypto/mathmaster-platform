@@ -7,6 +7,7 @@
 // Legacy/general builders are allowed to exist only if they cannot overwrite
 // the certified Algebra banks.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

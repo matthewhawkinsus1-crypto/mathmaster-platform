@@ -17,6 +17,7 @@
 // Usage:
 //   node scripts/verify-functions-discovery.mjs [requiredFunctionName ...]
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';

@@ -1,0 +1,219 @@
+// THE FRESH START'S STUDENT PURGE, its wrapper (scripts/lib/studentPurge.mjs),
+// against a stand-in that keeps the rule's batch contract (fixed by the
+// rostering lane on 2026-12-12): dryRun writes nothing and gives totals;
+// onStudentDone fires once a student is fully finished; a student's failure is
+// on its result and the others go on; a student already gone is "notFound".
+// The real batch function runs in tests/integration/studentPurge/.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+import {
+  MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+  StudentPurgeRefused, keptRecordsConfirmation, planSha256, runStudentPurge,
+} from '../../scripts/lib/studentPurge.mjs';
+
+const DISTRICT = CURRENT_DISTRICT_ID;
+const ACTOR = { uid: 'operator-tool:purge-students', email: 'operator@example.test' };
+const roster = () => ({
+  'stu-1': { firstName: 'Ada', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT },
+  'stu-2': { firstName: 'Ben', lastName: 'Made-Up', classId: 'alg1-p1', district: DISTRICT },
+  'stu-3': { firstName: 'Cy', lastName: 'Made-Up', classId: 'geo-p2', district: DISTRICT },
+  'stu-other': { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' },
+});
+const world = (rows = roster(), { record = null } = {}) => {
+  const docs = new Map(Object.entries(rows));
+  const db = {
+    collection: (name) => ({
+      get: async () => ({ docs: name === 'grades' ? [...docs].map(([id, data]) => ({ id, data: () => data })) : [] }),
+      doc: (id) => ({ get: async () => ({ exists: name === 'districts' && record !== null && id === DISTRICT, data: () => record }) }),
+    }),
+  };
+  const calls = [];
+  // The stand-in rule, to the contract: dryRun gives totals; otherwise each student is deleted and reported done,
+  // a student in `failing` comes back failed (the others go on), a student not on the roster comes back notFound.
+  const permanentlyDeleteStudents = async ({ actor, studentIds, deleteKeptRecords, dryRun, onStudentDone }) => {
+    calls.push({ studentIds: [...studentIds], deleteKeptRecords, dryRun, district: world.district, actor });
+    if (dryRun) return { results: studentIds.map((studentId) => ({ studentId, status: 'done', counts: { deleted: { grades: 1 } } })), totals: { deleted: { grades: studentIds.length } } };
+    const results = [];
+    for (const studentId of studentIds) {
+      if ((world.failing ?? []).includes(studentId)) { results.push({ studentId, status: 'failed', error: { code: 'unavailable', message: `could not delete ${studentId}` } }); continue; }
+      if (!docs.has(studentId)) { results.push({ studentId, status: 'notFound' }); continue; }
+      docs.delete(studentId);
+      await onStudentDone?.(studentId, { receipt: `receipt-${studentId}`, counts: { deleted: { grades: 1 } } }); // eslint-disable-line no-await-in-loop
+      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}` });
+    }
+    return { results, totals: { deleted: { grades: results.filter((entry) => entry.status === 'done').length } } };
+  };
+  const runInDistrict = async (district, work) => {
+    world.district = district;
+    try {
+      return await work();
+    } finally {
+      world.district = null;
+    }
+  };
+  return { db, docs, calls, permanentlyDeleteStudents, runInDistrict };
+};
+const newDir = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-')), 'out');
+const base = (w, extra = {}) => ({ db: w.db, auth: {}, permanentlyDeleteStudents: w.permanentlyDeleteStudents, runInDistrict: w.runInDistrict, actor: ACTOR, project: 'demo-x', district: DISTRICT, ...extra });
+const executeArgs = (outDir, sha, extra = {}) => ({ outDir, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo-x/databases/(default)/operations/made-up', ...extra });
+
+test('the plan: counts only to the caller, the named list in a private new directory, and the rule\'s dry run over the same students', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir }));
+  assert.equal(planned.outcome, 'planned');
+  assert.deepEqual(planned.counts, { students: 3, classes: 2 });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 1, noDistrict: 0 });
+  assert.equal(fs.statSync(outDir).mode & 0o777, 0o700);
+  const file = path.join(outDir, STUDENT_PURGE_PLAN_FILE);
+  assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+  const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.deepEqual(plan.students.map((row) => [row.studentId, row.name]), [['stu-1', 'Ada Made-Up'], ['stu-2', 'Ben Made-Up'], ['stu-3', 'Cy Made-Up']]);
+  const { planSha256: written, ...rest } = plan;
+  assert.equal(written, planSha256(rest));
+  assert.equal(planned.planSha256, written);
+  assert.ok(!JSON.stringify(planned).includes('Made-Up'), 'no name goes back to the screen');
+  assert.deepEqual(w.calls, [{ studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: true, district: DISTRICT, actor: ACTOR }], 'the dry run, in the named district');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).totals, { deleted: { grades: 3 } });
+  assert.equal(planned.districtRecord, 'none', 'no record yet: said, and the plan goes on');
+  assert.equal(w.docs.size, 4, 'nothing deleted');
+  await assert.rejects(runStudentPurge(base(w, { outDir })), /is not empty: give a new directory/);
+});
+
+test('a class, or a list of ids, narrows the plan; an id not on the roster is refused, unnamed', async () => {
+  const w = world();
+  assert.deepEqual((await runStudentPurge(base(w, { outDir: newDir(), classId: 'alg1-p1' }))).counts, { students: 2, classes: 1 });
+  assert.deepEqual((await runStudentPurge(base(w, { outDir: newDir(), studentIds: ['stu-3'] }))).counts, { students: 1, classes: 1 });
+  await assert.rejects(runStudentPurge(base(w, { outDir: newDir(), studentIds: ['stu-3', 'stu-nobody', 'stu-other'] })), (error) => error instanceof StudentPurgeRefused
+    && /2 student id\(s\) of the list are not on this district's roster/.test(error.message) && !/stu-nobody/.test(error.message));
+  // Records that carry no district yet: only with the current district assumed.
+  const unstamped = world({ 'stu-9': { firstName: 'Ed', classId: 'c' } });
+  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1 });
+  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir(), assumeCurrent: true }))).counts, { students: 1, classes: 1 });
+});
+
+test('execute: every planned student, in the named district, through the rule; a receipt with counts and no student', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  const done = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  assert.deepEqual([done.outcome, done.finishedStudents, done.planned, done.failedStudents, done.totals], ['done', 3, 3, 0, { deleted: { grades: 3 } }]);
+  assert.deepEqual([...w.docs.keys()], ['stu-other'], 'the other district\'s student is untouched');
+  assert.deepEqual(w.calls.at(-1), { studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: false, district: DISTRICT, actor: ACTOR });
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.operator, receipt.finishedStudents, receipt.planSha256], ['done', 'Made Up Operator', 3, sha]);
+  assert.deepEqual(receipt.managedExport, { asTyped: 'projects/demo-x/databases/(default)/operations/made-up', note: MANAGED_EXPORT_NOTE });
+  assert.match(MANAGED_EXPORT_NOTE, /cannot check Google's managed export/);
+  assert.ok(!/stu-|Made-Up/.test(JSON.stringify(receipt)), 'no student in the receipt');
+  assert.equal(fs.existsSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE)), false, 'a finished purge leaves no journal');
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /already holds a receipt/);
+});
+
+test('every refusal comes before the first deletion', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  const planFile = path.join(outDir, STUDENT_PURGE_PLAN_FILE);
+  const original = fs.readFileSync(planFile, 'utf8');
+  const cases = [
+    [executeArgs(outDir, null), /--execute needs --plan/],
+    [executeArgs(outDir, sha, { operator: '' }), /--operator/],
+    [executeArgs(outDir, sha, { managedExport: '  ' }), /--managed-export/],
+    [executeArgs(outDir, '0'.repeat(64)), /is not the plan --plan was printed for/],
+    [executeArgs(outDir, sha, { classId: 'alg1-p1' }), /another scope/],
+    [executeArgs(outDir, sha, { deleteKeptRecords: true }), /--delete-kept-records is not as the plan was made/],
+    [executeArgs(outDir, sha, { resume: true }), /--resume needs the journal/],
+  ];
+  for (const [args, expected] of cases) await assert.rejects(runStudentPurge(base(w, args)), expected); // eslint-disable-line no-await-in-loop
+  await assert.rejects(runStudentPurge(base(w, { ...executeArgs(outDir, sha), project: 'demo-y' })), /The plan is for project demo-x/);
+  // The plan file changed: a student taken out (sha resealed), or a second "students" key a person would read first.
+  const edited = JSON.parse(original);
+  edited.students = edited.students.slice(1);
+  const { planSha256: _old, ...rest } = edited;
+  fs.writeFileSync(planFile, `${JSON.stringify({ ...rest, planSha256: planSha256(rest) }, null, 2)}\n`);
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /is not the plan --plan was printed for/);
+  fs.writeFileSync(planFile, original.replace('{\n', '{\n  "students": [],\n'));
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /not exactly as it was written/);
+  fs.writeFileSync(planFile, original);
+  // The roster moved on: a student enrolled after the plan.
+  w.docs.set('stu-4', { firstName: 'Flo', classId: 'alg1-p1', district: DISTRICT });
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /1 student\(s\) not in the plan, 0 planned student\(s\) no longer on it/);
+  w.docs.delete('stu-4');
+  assert.deepEqual(w.calls.filter((call) => !call.dryRun), [], 'nothing was ever deleted');
+  assert.equal(w.docs.size, 4);
+});
+
+test('kept records: kept unless asked, and asked only with the batch\'s own typed confirmation', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir, deleteKeptRecords: true }));
+  assert.equal(w.calls[0].deleteKeptRecords, true, 'the dry run counts them too');
+  assert.equal(keptRecordsConfirmation(3), 'DELETE KEPT RECORDS OF 3 STUDENTS');
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha, { deleteKeptRecords: true, keptRecordsTyped: 'DELETE KEPT RECORDS OF 2 STUDENTS' }))), /typed exactly/);
+  const done = await runStudentPurge(base(w, executeArgs(outDir, sha, { deleteKeptRecords: true, keptRecordsTyped: keptRecordsConfirmation(3) })));
+  assert.equal(done.outcome, 'done');
+  assert.equal(w.calls.at(-1).deleteKeptRecords, true);
+});
+
+test('resume: a student that failed is left on the journal unfinished; the same command with --resume retries only it, never a finished one', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  world.failing = ['stu-2'];
+  const first = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  world.failing = undefined;
+  assert.deepEqual([first.outcome, first.finishedStudents, first.failedStudents, first.failures], ['incomplete', 2, 1, { unavailable: 1 }]);
+  const journal = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), 'utf8'));
+  assert.deepEqual(Object.keys(journal.finished).sort(), ['stu-1', 'stu-3']);
+  assert.equal(journal.finished['stu-1'].receipt, 'receipt-stu-1', 'each deletion\'s own receipt is kept');
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents, receipt.failures], ['incomplete', 2, 1, { unavailable: 1 }]);
+  assert.ok(!/stu-/.test(JSON.stringify(receipt)), 'a failure\'s message (which may name a student) is not kept, only its code');
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, sha))), /did not finish. Run the same command with --resume/);
+  const resumed = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.deepEqual(w.calls.at(-1).studentIds, ['stu-2'], 'only the student not finished');
+  assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).status, 'done');
+});
+
+test('a student already gone comes back notFound: counted, recorded, and not sent again', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  // Gone between the check and the rule's run (the stand-in reads its own map): the rule says notFound.
+  const original = w.permanentlyDeleteStudents;
+  w.permanentlyDeleteStudents = async (args) => { w.docs.delete('stu-3'); return original(args); };
+  const done = await runStudentPurge({ ...base(w, executeArgs(outDir, sha)), permanentlyDeleteStudents: w.permanentlyDeleteStudents });
+  assert.deepEqual([done.outcome, done.finishedStudents], ['done', 3]);
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.equal(receipt.notFound, 1);
+});
+
+test('the rule rejecting bad input (before it writes anything) leaves a receipt that says failed, and the error goes on', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  w.permanentlyDeleteStudents = async ({ dryRun }) => { if (!dryRun) throw new Error('a malformed student id'); return { results: [], totals: {} }; };
+  await assert.rejects(runStudentPurge({ ...base(w, executeArgs(outDir, sha)), permanentlyDeleteStudents: w.permanentlyDeleteStudents }), /a malformed student id/);
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.finishedStudents], ['failed', 0]);
+});
+
+test('the district: in the program\'s own list; its record, if there is one, active', async () => {
+  await assert.rejects(runStudentPurge(base(world(), { outDir: newDir(), district: 'made-up-unknown-district' })), /is not a district in the program's own list/);
+  await assert.rejects(runStudentPurge(base(world(roster(), { record: { status: 'ended' } }), { outDir: newDir() })), /says "ended", not "active"/);
+  assert.equal((await runStudentPurge(base(world(roster(), { record: { status: 'active' } }), { outDir: newDir() }))).districtRecord, 'active');
+});
+
+test('without the rule, the district helper or an actor, nothing is planned', async () => {
+  const w = world();
+  await assert.rejects(runStudentPurge({ ...base(w, { outDir: newDir() }), permanentlyDeleteStudents: undefined }), /permanentlyDeleteStudents\) is not in this checkout/);
+  await assert.rejects(runStudentPurge({ ...base(w, { outDir: newDir() }), runInDistrict: undefined }), /No district helper/);
+  await assert.rejects(runStudentPurge({ ...base(w, { outDir: newDir() }), actor: { uid: 'x' } }), /No actor/);
+});

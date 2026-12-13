@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { samplePathInstances } from '../functions/shared/pathQuestionGeneration.mjs';
