@@ -1,0 +1,140 @@
+// Sixth pass: everIncluded against a deletion in every order, and the gatherer's audience. Emulator only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'));
+const functionsRequire = createRequire(path.join(process.cwd(), 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore, Transaction } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const store = functionsRequire('./lib/pilotSnapshotStore.js');
+const { gatherPilotWeek, gatherPilotReport } = functionsRequire('./lib/pilotReportGatherer.js');
+const DISTRICT = 'district-snapshots'; const PILOT = 'spring-2027';
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-25' });
+const NOW = Date.parse('2027-02-01T18:00:00Z');
+const S = 'made-up-25';
+const inWeek = (week) => weekRange(week).startMs + 2 * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+const log = [];
+const say = (line) => { log.push(line); console.log(`  ${line}`); };
+const wipe = async () => assert.ok((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).ok);
+const seed = async ({ pilots = [PILOT] } = {}) => {
+  await wipe();
+  const batch = db.batch();
+  for (const c of ['class-x', 'class-y']) batch.set(db.doc(`classes/${c}`), { classId: c, name: c, course: 'Algebra I', teacherOfRecord: `${c}@example.org` });
+  for (let i = 0; i < 30; i += 1) {
+    const id = `made-up-${String(i).padStart(2, '0')}`; const classId = i < 15 ? 'class-x' : 'class-y';
+    batch.set(db.doc(`grades/${id}`), { studentId: id, classId, district: DISTRICT, firstName: 'M', lastName: `U${i}` });
+    for (const w of WEEKS) batch.set(db.doc(`grades/${id}/evidenceEvents/${w}`), { studentId: id, occurredAt: inWeek(w) });
+  }
+  for (const p of pilots) batch.set(db.doc(`districts/${DISTRICT}/pilots/${p}`), { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x', 'class-y'], district: DISTRICT, pilotId: p });
+  await batch.commit();
+};
+const gather = async (week, pilotId = PILOT) => (await gatherPilotWeek({ db, district: DISTRICT, pilotId, week, nowMs: NOW })).input;
+const write = (week, input, pilotId = PILOT) => store.writeWeekSnapshot({ db, district: DISTRICT, pilotId, week, input, execute: true });
+const mark = () => db.doc(`grades/${S}`).set({ permanentDeletionStartedAt: new Date() }, { merge: true });
+const forget = () => store.forgetStudent({ db, district: DISTRICT, studentId: S, execute: true });
+const holds = async (pilotId = PILOT) => {
+  const m = (await db.doc(store.membersPath(DISTRICT, pilotId)).get()).data() || {};
+  return { inClasses: JSON.stringify(m.classes || {}).includes(S), inEver: (m.everIncluded || []).includes(S), ever: (m.everIncluded || []).length };
+};
+let restore;
+test.before(() => { restore = standInDistrictFeaturesForTest({ pilotReport: true }); });
+test.after(() => restore());
+
+test('R1 mark, forget, then a week written from input read before the mark', async () => {
+  await seed(); await write(WEEKS[0], await gather(WEEKS[0]));
+  say(`R1 after week 1: ${JSON.stringify(await holds())}`);
+  const stale = await gather(WEEKS[1]);
+  await mark(); say(`R1 forget: ${JSON.stringify(await forget())}`);
+  const r = await write(WEEKS[1], stale);
+  const h = await holds(); say(`R1 after week 2: ${JSON.stringify(h)}, stored left ${r.stored.pilot.left}`);
+  assert.deepEqual([h.inClasses, h.inEver], [false, false]);
+});
+
+test('R2 mark and forget fired while the week transaction holds the rolling record', async () => {
+  await seed(); await write(WEEKS[0], await gather(WEEKS[0]));
+  const stale = await gather(WEEKS[1]);
+  const get = Transaction.prototype.get; let pending = null; let reads = 0;
+  Transaction.prototype.get = async function patched(ref, ...rest) {
+    const result = await get.call(this, ref, ...rest);
+    if (ref?.path === store.membersPath(DISTRICT, PILOT) && !pending) {
+      reads += 1;
+      pending = mark().then(() => say('R2 mark written')).then(forget).then((x) => { say(`R2 forget ${JSON.stringify(x)}`); return x; });
+      await new Promise((r) => setTimeout(r, 300));
+    } else if (ref?.path === store.membersPath(DISTRICT, PILOT)) reads += 1;
+    return result;
+  };
+  try {
+    const r = await write(WEEKS[1], stale).then((x) => `written, enrolled ${x.stored.pilot.enrolledCount}`, (e) => `failed: ${e.message}`);
+    say(`R2 week 2 ${r}; rolling record read ${reads} time(s)`);
+    await pending;
+  } finally { Transaction.prototype.get = get; }
+  const h = await holds(); say(`R2 end: ${JSON.stringify(h)}`);
+  assert.deepEqual([h.inClasses, h.inEver], [false, false]);
+});
+
+test('R3 mark and forget after week 2 is stored, then week 3 from input read before', async () => {
+  await seed(); await write(WEEKS[0], await gather(WEEKS[0])); await write(WEEKS[1], await gather(WEEKS[1]));
+  const stale = await gather(WEEKS[2]);
+  say(`R3 before: ${JSON.stringify(await holds())}`);
+  await mark(); await forget();
+  const mid = await holds();
+  await write(WEEKS[2], stale);
+  const h = await holds(); say(`R3 after forget: ${JSON.stringify(mid)}; after week 3: ${JSON.stringify(h)}`);
+  assert.deepEqual([mid.inEver, h.inClasses, h.inEver], [false, false, false]);
+});
+
+test('R4 the wrong order: forget, a week, then the mark (documented: the id comes back)', async () => {
+  await seed(); await write(WEEKS[0], await gather(WEEKS[0]));
+  await forget(); await write(WEEKS[1], await gather(WEEKS[1])); await mark();
+  say(`R4 end: ${JSON.stringify(await holds())}`);
+});
+
+test('R5 two pilots, one record with no pilot doc left; and a record holding the id in everIncluded only', async () => {
+  await seed({ pilots: [PILOT, 'fall-2026'] });
+  await write(WEEKS[0], await gather(WEEKS[0])); await write(WEEKS[0], await gather(WEEKS[0], 'fall-2026'), 'fall-2026');
+  await db.doc(`districts/${DISTRICT}/pilots/fall-2026`).delete();
+  await db.doc(`districts/${DISTRICT}/pilots/hand-made/members/current`).set({ district: DISTRICT, pilotId: 'hand-made', classes: {}, everIncluded: [S] });
+  const dry = await store.forgetStudent({ db, district: DISTRICT, studentId: S, execute: false });
+  const dryHolds = [await holds(), await holds('fall-2026'), await holds('hand-made')];
+  const r = await forget();
+  const after = [await holds(), await holds('fall-2026'), await holds('hand-made')];
+  say(`R5 dry run ${JSON.stringify(dry)}, still held after it ${JSON.stringify(dryHolds.map((x) => x.inEver))}; forget ${JSON.stringify(r)}; after ${JSON.stringify(after)}`);
+  assert.ok(after.every((x) => !x.inClasses && !x.inEver));
+});
+
+test('G the gatherer: what each audience gets', async () => {
+  await seed(); await write(WEEKS[0], await gather(WEEKS[0])); await write(WEEKS[1], await gather(WEEKS[1]));
+  const ask = async (label, extra) => {
+    try {
+      const { report } = await gatherPilotReport({ db, district: DISTRICT, pilotId: PILOT, nowMs: NOW, ...extra });
+      const names = JSON.stringify(report).match(/made-up-\d\d/g) || [];
+      const seen = `${Object.keys(report).join(',')} | ${Object.keys(report.teacher || {}).join(',')}`;
+      say(`${label}: keys ${JSON.stringify(Object.keys(report))}, teacher classes ${JSON.stringify(Object.keys(report.teacher || {}))}, ids ${new Set(names).size}, everIncluded ${JSON.stringify(report).includes('everIncluded')}`);
+      return seen;
+    } catch (e) { say(`${label}: refused (${e.message})`); return 'refused'; }
+  };
+  const want = {};
+  want.G1 = await ask('G1 nothing', {});
+  want.G2 = await ask('G2 audience undefined, teacherClassIds both', { audience: undefined, teacherClassIds: ['class-x', 'class-y'] });
+  want.G3 = await ask('G3 audience {}', { audience: {} });
+  want.G4 = await ask('G4 audience "districtAdministrator" (a string)', { audience: 'districtAdministrator' });
+  want.G5 = await ask('G5 administrator, no teacherClassIds', { audience: { role: 'districtAdministrator' } });
+  want.G6 = await ask('G6 administrator, teacherClassIds [class-x]', { audience: { role: 'districtAdministrator' }, teacherClassIds: ['class-x'] });
+  want.G7 = await ask('G7 teacher own [class-x], teacherClassIds [class-y]', { audience: { role: 'teacher', ownClassIds: ['class-x'] }, teacherClassIds: ['class-y'] });
+  want.G8 = await ask('G8 teacher, no ownClassIds', { audience: { role: 'teacher' } });
+  want.G9 = await ask('G9 teacher own [class-z not in pilot]', { audience: { role: 'teacher', ownClassIds: ['class-z'] } });
+  want.G10 = await ask('G10 audience inheriting role administrator', { audience: Object.create({ role: 'districtAdministrator' }) });
+  want.G11 = await ask('G11 audience with role a getter returning teacher then administrator', { audience: { n: 0, get role() { this.n += 1; return this.n === 1 ? 'teacher' : 'districtAdministrator'; }, ownClassIds: [] } });
+  want.G12 = await ask('G12 caller pilot object', { audience: { role: 'districtAdministrator' }, pilot: { classIds: ['class-x'] } });
+  want.G13 = await ask('G13 audience null explicitly', { audience: null, teacherClassIds: ['class-x'] });
+  const PILOT_ONLY = 'firstWeek,lastWeek,pilot | ';
+  const ADMIN = (t) => `firstWeek,lastWeek,teacher,class,pilot | ${t}`;
+  const TEACHER = (t) => `firstWeek,lastWeek,teacher | ${t}`;
+  assert.deepEqual(want, { G1: PILOT_ONLY, G2: PILOT_ONLY, G3: 'refused', G4: 'refused', G5: ADMIN(''), G6: ADMIN('class-x'), G7: TEACHER('class-x'), G8: TEACHER(''), G9: TEACHER(''),
+    G10: want.G10, G11: want.G11, G12: 'refused', G13: PILOT_ONLY });
+});

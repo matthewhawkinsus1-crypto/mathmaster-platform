@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
-  MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+  MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
   StudentPurgeRefused, keptRecordsConfirmation, planSha256, runStudentPurge,
 } from '../../scripts/lib/studentPurge.mjs';
 
@@ -44,8 +44,15 @@ const world = (rows = roster(), { record = null } = {}) => {
       if ((world.failing ?? []).includes(studentId)) { results.push({ studentId, status: 'failed', error: { code: 'unavailable', message: `could not delete ${studentId}` } }); continue; }
       if (!docs.has(studentId)) { results.push({ studentId, status: 'notFound' }); continue; }
       docs.delete(studentId);
-      await onStudentDone?.(studentId, { receipt: `receipt-${studentId}`, counts: { deleted: { grades: 1 } } }); // eslint-disable-line no-await-in-loop
-      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}` });
+      // As the rule does: an error from onStudentDone is kept on the result, and the student is done all the same.
+      let onStudentDoneError = null;
+      try {
+        if ((world.callbackFails ?? []).includes(studentId)) throw new Error('the journal could not be written');
+        await onStudentDone?.(studentId, { receipt: `receipt-${studentId}`, counts: { deleted: { grades: 1 } } }); // eslint-disable-line no-await-in-loop
+      } catch (error) {
+        onStudentDoneError = { message: error.message };
+      }
+      results.push({ studentId, status: 'done', receipt: `receipt-${studentId}`, ...(onStudentDoneError ? { onStudentDoneError } : {}) });
     }
     return { results, totals: { deleted: { grades: results.filter((entry) => entry.status === 'done').length } } };
   };
@@ -108,7 +115,9 @@ test('execute: every planned student, in the named district, through the rule; a
   assert.deepEqual(w.calls.at(-1), { studentIds: ['stu-1', 'stu-2', 'stu-3'], deleteKeptRecords: false, dryRun: false, district: DISTRICT, actor: ACTOR });
   const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
   assert.deepEqual([receipt.status, receipt.operator, receipt.finishedStudents, receipt.planSha256], ['done', 'Made Up Operator', 3, sha]);
-  assert.deepEqual(receipt.managedExport, { asTyped: 'projects/demo-x/databases/(default)/operations/made-up', note: MANAGED_EXPORT_NOTE });
+  assert.deepEqual(receipt.managedExport, { asTyped: 'projects/demo-x/databases/(default)/operations/made-up', keptUntil: '2027-06-30', note: MANAGED_EXPORT_NOTE });
+  assert.equal(MANAGED_EXPORT_KEPT_UNTIL, '2027-06-30', 'the owner\'s decision of 2026-12-12');
+  assert.equal(receipt.journalNotWritten, 0);
   assert.match(MANAGED_EXPORT_NOTE, /cannot check Google's managed export/);
   assert.ok(!/stu-|Made-Up/.test(JSON.stringify(receipt)), 'no student in the receipt');
   assert.equal(fs.existsSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE)), false, 'a finished purge leaves no journal');
@@ -180,6 +189,40 @@ test('resume: a student that failed is left on the journal unfinished; the same 
   assert.deepEqual(w.calls.at(-1).studentIds, ['stu-2'], 'only the student not finished');
   assert.deepEqual([resumed.outcome, resumed.finishedStudents], ['done', 3]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).status, 'done');
+});
+
+test('a student the rule finished whose journal entry could not be written is finished all the same, from the rule\'s answer, and counted', async () => {
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  world.callbackFails = ['stu-2'];
+  const done = await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  world.callbackFails = undefined;
+  assert.deepEqual([done.outcome, done.finishedStudents, done.failedStudents], ['done', 3, 0]);
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.journalNotWritten], ['done', 3, 1]);
+});
+
+test('--checkout-vouched-by: recorded in the plan under its sha256, required again at the run, written in the receipt', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir, checkoutVouchedBy: 'live-project-x' }));
+  assert.equal(planned.checkoutVouchedBy, 'live-project-x');
+  const written = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  assert.equal(written.checkoutVouchedBy, 'live-project-x', 'in the plan, under its sha256');
+  const plain = await runStudentPurge(base(w, { outDir: newDir() }));
+  assert.notEqual(plain.planSha256, planned.planSha256, 'a plan without it is another plan');
+  for (const other of [null, 'another-project-y']) {
+    await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { checkoutVouchedBy: other }))), /--checkout-vouched-by is not as the plan was made \(the plan: live-project-x\)/);
+  }
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0, 'nothing was deleted');
+  await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { checkoutVouchedBy: 'live-project-x' })));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).checkoutVouchedBy, 'live-project-x');
+  // A plan made without it refuses a run that adds it.
+  const plainDir = newDir();
+  const w2 = world();
+  const { planSha256 } = await runStudentPurge(base(w2, { outDir: plainDir }));
+  await assert.rejects(runStudentPurge(base(w2, executeArgs(plainDir, planSha256, { checkoutVouchedBy: 'live-project-x' }))), /the plan: none/);
 });
 
 test('a student already gone comes back notFound: counted, recorded, and not sent again', async () => {
