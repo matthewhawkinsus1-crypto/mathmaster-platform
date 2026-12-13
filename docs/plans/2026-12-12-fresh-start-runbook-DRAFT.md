@@ -87,7 +87,23 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **When it is done,** it removes its journal. The record of each student's deletion is that student's audit log entry, action `student_permanently_deleted`, target `deleted-student:<receipt>`, one per student. The tool prints how many.
 
-**The receipt matches the plan:** in `<new-dir-scratch>/student-purge-receipt.json`, `asPlanned` must equal `totals` in `<new-dir-scratch>/student-purge-dry-run.json`, literally (it is the dry run's count, in its names, for the students finished, added up over every run, a `--resume` included). `finishedStudents` must equal the planned count. `totals` there is the rule's own count, in its own labels, over every run.
+**The receipt is honest, not the proof.** `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
+
+**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
+
+```
+node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+  --district <district> --assume-current-district --checkout-vouched-by <live-project-id> \
+  --out <new-dir-scratch> --verify --plan <sha256 from 4a>
+```
+
+Every line must say PASS; the last line says `PASS: the plan's purge is complete.` (exit 0). The four lines:
+1. every planned student is finished in the journal, or has no roster record;
+2. the plan's scope holds no student now, and the rule's own dry run over the planned students would delete and rewrite nothing;
+3. no document names a planned student (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted);
+4. no collection the plan deletes nothing from has fewer documents than when the plan was made.
+
+A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
@@ -95,7 +111,7 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 
-**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
+**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`; then 4b2's `--verify` the same way, every line PASS. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
 
 ## 5. Stamping, and a small backfill of teacher content only
 

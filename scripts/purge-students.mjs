@@ -23,6 +23,12 @@
  *   ... the same command as the run that was cut off ... --resume
  *       # finishes what that run left, from its journal; a finished student is never sent again.
  *
+ *   ... the same command as the plan ... --verify --plan <sha256>
+ *       # READS ONLY. Whether the purge is complete, from the database: every planned student
+ *       # finished or off the roster; the plan's scope empty and the rule's dry run touching
+ *       # nothing; no document naming a planned id (the deletion's own search); no collection the
+ *       # plan deletes nothing from smaller than at the plan. PASS or FAIL per line; exit 1 on a FAIL.
+ *
  * Kept records (contact logs, family messages, discipline incidents, account merges and the
  * audit entries' mention of the student) are KEPT unless --delete-kept-records, which the plan
  * records and the run must repeat, with the batch confirmation typed exactly.
@@ -46,16 +52,17 @@ import fs from 'node:fs';
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
-import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge } from './lib/studentPurge.mjs';
+import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
 export const ACTOR_UID = 'operator-tool:purge-students';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--execute', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
+  flags: ['--execute', '--verify', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
   values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation'],
 });
 const execute = args.flags.has('--execute');
+const verify = args.flags.has('--verify');
 const project = args.values['--project'] ?? '';
 const problems = [...args.problems];
 // Findings 10 and 11: what this writes names students; private, and never inside the repository.
@@ -71,7 +78,10 @@ if (execute && !args.flags.has('--i-understand-this-deletes')) problems.push('--
 if (execute && !args.values['--operator-email']) problems.push('--execute needs --operator-email <your email>: each student\'s audit entry names who deleted.');
 if (args.values['--operator-email'] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(args.values['--operator-email'])) problems.push('--operator-email is not an email address.');
 if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) problems.push('--plan is the sha256 the planning run printed: 64 lowercase hex characters.');
-const onlyWithExecute = ['--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation'].filter((flag) => Object.hasOwn(args.values, flag));
+if (execute && verify) problems.push('--execute deletes and --verify only reads: give one of them.');
+if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
+if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
+const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
 if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
@@ -128,6 +138,20 @@ try {
   const { permanentlyDeleteStudents } = load('../functions/lib/studentDeletionBatch.js');
   const { withEachDistrict } = load('../functions/lib/districtRequest.js');
   const runInDistrict = (district, work) => withEachDistrict('purge-students', async () => [district], () => work())();
+  if (verify) {
+    // READS ONLY: whether the plan's purge is complete, from the database (the deletion's own search, its own dry run).
+    const { findStudentTraces } = load('../functions/lib/studentTraces.js');
+    const checked = await verifyStudentPurge({
+      db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, project,
+      actor: { uid: ACTOR_UID, email: 'not given (verify only reads)' },
+      district: args.values['--district'], assumeCurrent: args.flags.has('--assume-current-district'),
+      classId: args.values['--class'] ?? null, studentIds, outDir: args.values['--out'], plan: args.values['--plan'],
+    });
+    console.log('VERIFY (read only: nothing was written or deleted).');
+    checked.lines.forEach((entry) => console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`));
+    console.log(checked.pass ? '\nPASS: the plan\'s purge is complete.' : '\nFAIL: the plan\'s purge is not complete. See the lines above.');
+    process.exit(checked.pass ? 0 : 1);
+  }
   const result = await runStudentPurge({
     db, auth, permanentlyDeleteStudents, runInDistrict, project,
     actor: { uid: ACTOR_UID, email: args.values['--operator-email'] ?? 'not given (planning only)' },
@@ -155,6 +179,15 @@ try {
   if (vouchedLine) console.log(vouchedLine);
   console.log(`${result.outcome === 'done' ? 'DONE' : 'NOT COMPLETE'}: ${result.finishedStudents} of ${result.planned} student(s) finished; ${result.failedStudents} failed.`);
   if (Object.keys(result.failures).length) console.log(`Failures, by code: ${JSON.stringify(result.failures)}`);
+  // What the batch says it actually deleted and rewrote, added up over the runs: honest, not made equal (KG21).
+  console.log(`Actually deleted and rewritten, by collection (${result.resumed ? `${result.resumed + 1} runs` : 'one run'}): ${JSON.stringify(result.actual)}`);
+  result.notes.forEach((note) => console.log(`NOTE: ${note}.`));
+  let notAsPlanned = false;
+  if (result.actualEqualsPlanned) {
+    // In one go, nothing failed: each collection's count must be the plan's dry run's.
+    Object.entries(result.actualEqualsPlanned).forEach(([what, equal]) => console.log(`${equal ? 'PASS' : 'FAIL'} actual equals planned, ${what}: ${equal ? 'yes' : 'no'}`));
+    notAsPlanned = Object.values(result.actualEqualsPlanned).some((equal) => !equal);
+  }
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);
   if (result.outcome === 'done') {
     // Where each student's record is, as the runbook says it (the break rehearsal's KG2).
@@ -163,6 +196,11 @@ try {
   console.log(`Keep the managed export (${args.values['--managed-export']}) until ${MANAGED_EXPORT_KEPT_UNTIL}: the owner's decision of 2026-12-12.`);
   if (result.outcome !== 'done') {
     console.error('Run the same command again WITH --resume to finish it: it sends only the students not finished.');
+    process.exit(1);
+  }
+  console.log(`Then check it, reading only: the same command as the plan, with --verify --plan ${args.values['--plan']} (and without --delete-kept-records).`);
+  if (notAsPlanned) {
+    console.error('FAIL: what the run deleted is not what the plan\'s dry run said, in the collections above. Run --verify, and keep the receipt.');
     process.exit(1);
   }
 } catch (error) {

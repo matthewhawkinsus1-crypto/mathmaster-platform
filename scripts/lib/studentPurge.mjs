@@ -152,6 +152,18 @@ const addCounts = (into, counts) => {
   }
   return into;
 };
+/** How many top-level documents each top-level collection holds now (count queries: one read per 1000 counted). */
+export const topLevelCounts = async (db) => {
+  const counts = {};
+  for (const collection of await db.listCollections()) {
+    // eslint-disable-next-line no-await-in-loop
+    counts[collection.id] = (await collection.count().get()).data().count;
+  }
+  return counts;
+};
+/** byCollection's two groups, every count a whole number (the batch's shape, { deleted, rewritten } by collection). */
+const emptyByCollection = () => ({ deleted: {}, rewritten: {} });
+const nothingIn = (byCollection) => ['deleted', 'rewritten'].every((group) => Object.values(byCollection?.[group] ?? {}).every((count) => !count));
 /** The plan's dry-run file, read back if it is this plan's; else null. */
 const readDryRun = (outDir, plan) => {
   try {
@@ -239,7 +251,10 @@ export const runStudentPurge = async ({
     const byStudent = Object.fromEntries((dryRun?.results ?? []).map((entry) => [entry.studentId, {
       wouldDelete: entry.counts?.wouldDelete ?? {}, wouldRewrite: entry.counts?.wouldRewrite ?? {}, kept: entry.keptRecords ?? {},
     }]));
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byStudent }, null, 2)}\n`);
+    // The batch's own byCollection (each document once, deleted and rewritten by collection): what --verify and the
+    // receipt compare with. And every top-level collection's size now, for --verify's teachers' content line.
+    const collectionsAtPlan = await topLevelCounts(db);
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan }, null, 2)}\n`);
     return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
@@ -316,10 +331,16 @@ export const runStudentPurge = async ({
     checkoutVouchedBy: checkoutVouchedBy || null,
     managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
   };
+  // Each run is recorded as begun before the rule is called, and closed when it answers: a run left open in the journal
+  // was cut off (killed), and the receipt says so (KG21).
+  const thisRun = { startedAt: now().toISOString() };
   if (!journal) {
-    journal = { planSha256: plan, startedAt: now().toISOString(), finished: {}, runs: [] };
+    journal = { planSha256: plan, startedAt: thisRun.startedAt, finished: {}, runs: [thisRun] };
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     writeNew(receiptFile, `${JSON.stringify({ ...base, status: 'pending', startedAt: journal.startedAt }, null, 2)}\n`);
+  } else {
+    journal.runs = [...(journal.runs ?? []), thisRun];
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   }
   const onStudentDone = (studentId, { receipt } = {}) => {
     journal.finished[studentId] = { receipt, finishedAt: now().toISOString() };
@@ -329,7 +350,9 @@ export const runStudentPurge = async ({
   try {
     answer = await deleteStudents(expected, { dryRun: false, onStudentDone });
   } catch (error) {
-    // Only bad input is thrown, before anything is written.
+    // Only bad input is thrown, before anything is written: the run is closed, as having written nothing.
+    Object.assign(thisRun, { endedAt: now().toISOString(), threw: true });
+    replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     replace(receiptFile, `${JSON.stringify({ ...base, status: 'failed', startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: Object.keys(journal.finished).length, failure: String(error?.message ?? error).slice(0, 300) }, null, 2)}\n`);
     throw error;
   }
@@ -344,10 +367,13 @@ export const runStudentPurge = async ({
   for (const result of results.filter((entry) => entry?.status === 'notFound')) {
     journal.finished[result.studentId] = { receipt: null, notFound: true, finishedAt: now().toISOString() };
   }
-  // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5).
-  journal.runs = [...(journal.runs ?? []), { finishedAt: now().toISOString(), totals: answer?.totals ?? {} }];
+  // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5): the rule's labels, and
+  // the batch's byCollection, what it actually deleted and rewrote, each document once in that run (KG21).
+  Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
-  const failed = results.filter((entry) => entry?.status === 'failed');
+  // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
+  // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
+  const failed = results.filter((entry) => entry?.status === 'failed' || entry?.status === 'outOfScope');
   const totals = journal.runs.reduce((sum, run) => addCounts(sum, run.totals), {});
   const dry = readDryRun(outDir, plan);
   const asPlanned = dry
@@ -355,13 +381,43 @@ export const runStudentPurge = async ({
     : null;
   // Why each failed, by code only (a message may name a student).
   const failures = {};
-  failed.forEach((entry) => { const code = String(entry.error?.code ?? 'unknown'); failures[code] = (failures[code] ?? 0) + 1; });
+  failed.forEach((entry) => {
+    const code = entry.status === 'outOfScope' ? `out of scope (${String(entry.reason ?? 'unknown')})` : String(entry.error?.code ?? 'unknown');
+    failures[code] = (failures[code] ?? 0) + 1;
+  });
   const done = Object.keys(journal.finished).length;
   const outcome = done === plannedIds.length ? 'done' : 'incomplete';
+  // What was actually deleted and rewritten, by collection, added up over every run that answered (KG21). Honest, not
+  // made equal: a run cut off (left open in the journal) counted nothing it did, and a shared record rewritten in two
+  // runs is counted in each. Whether the purge is complete is --verify's to say, from the database.
+  const reached = journal.runs.filter((run) => !run.threw);
+  const interrupted = reached.some((run) => !run.finishedAt);
+  const resumed = Math.max(0, reached.length - 1);
+  const actual = reached.reduce((sum, run) => addCounts(sum, run.byCollection), emptyByCollection());
+  // In one go, every student finished and none failed: the run's byCollection must be the plan's dry run's, collection
+  // by collection (information; a "no" is a FAIL).
+  const planned = dry?.byCollection ?? null;
+  let actualEqualsPlanned = null;
+  if (reached.length === 1 && !interrupted && outcome === 'done' && !failed.length && planned) {
+    actualEqualsPlanned = {};
+    for (const group of ['deleted', 'rewritten']) {
+      for (const collection of new Set([...Object.keys(actual[group] ?? {}), ...Object.keys(planned[group] ?? {})])) {
+        actualEqualsPlanned[`${group} ${collection}`] = (actual[group]?.[collection] ?? 0) === (planned[group]?.[collection] ?? 0);
+      }
+    }
+  }
+  const notes = [
+    ...(interrupted ? ['a run was cut off: the counts below are at least what was deleted'] : []),
+    ...(resumed ? ['shared records may be counted once per run'] : []),
+  ];
   replace(receiptFile, `${JSON.stringify({
     ...base, status: outcome, startedAt: journal.startedAt, finishedAt: now().toISOString(), finishedStudents: done,
     notFound: Object.values(journal.finished).filter((entry) => entry.notFound).length, failedStudents: failed.length, failures, journalNotWritten,
     runs: journal.runs.length,
+    interrupted, resumed, notes,
+    // What the batch says it actually deleted and rewrote, by collection, added up over every run (see notes).
+    actual,
+    actualEqualsPlanned,
     // What the rule counted, in its own labels, added up over every run.
     totals,
     // The plan's dry run, in its names (by collection), for the students finished: equal to the dry run's totals once
@@ -371,5 +427,93 @@ export const runStudentPurge = async ({
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
-  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound };
+  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
+};
+
+export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
+
+/**
+ * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+ * from the database, not from arithmetic. Four lines, each PASS or FAIL, with why (counts, never a student):
+ *   1. every planned student is finished in the journal, or has no roster row;
+ *   2. a fresh look at the plan's scope finds no student, and the rule's dry run over the planned ids would delete and
+ *      rewrite nothing;
+ *   3. no document names a planned id (the deletion's own search, functions/lib/studentTraces.js findStudentTraces;
+ *      the kept records searched too when the plan deletes them);
+ *   4. the teachers' content: no top-level collection the plan's dry run deletes nothing from has fewer documents than
+ *      when the plan was made.
+ * `findStudentTraces` is handed in, as the rule is. Gives { lines: [{ number, check, status, why }], pass }.
+ */
+export const verifyStudentPurge = async ({
+  db, auth, permanentlyDeleteStudents, findStudentTraces, runInDistrict, actor, project, district, assumeCurrent = false,
+  classId = null, studentIds = null, outDir, plan,
+}) => {
+  if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was read.']);
+  if (typeof findStudentTraces !== 'function') throw new StudentPurgeRefused(['The deletion\'s search (findStudentTraces, functions/lib/studentTraces.js) is not in this checkout. Nothing was read.']);
+  if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was read.']);
+  if (!plan) throw new StudentPurgeRefused(['--verify needs --plan <sha256>, the plan\'s, typed back.']);
+  const reviewed = reviewedPlan(outDir, plan);
+  if (reviewed.project !== project || reviewed.district !== district) {
+    throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this check is for ${project}, ${district}. Nothing was read.`]);
+  }
+  const scope = { classId, studentIdsFromFile: studentIds !== null };
+  if (canonical(reviewed.scope) !== canonical(scope)) throw new StudentPurgeRefused(['The plan was made for another scope (--class, --students-file). Check it with the plan\'s own. Nothing was read.']);
+  const plannedIds = reviewed.students.map((row) => row.studentId);
+  if (studentIds !== null && canonical([...new Set(studentIds)].sort()) !== canonical([...plannedIds].sort())) {
+    throw new StudentPurgeRefused(['--students-file is not the list the plan was made from. Check it with the plan\'s own list. Nothing was read.']);
+  }
+  const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
+  const journal = fs.existsSync(journalFile) ? JSON.parse(fs.readFileSync(journalFile, 'utf8')) : null;
+  if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was read.']);
+  const dry = readDryRun(outDir, plan);
+  const lines = [];
+  const say = (number, check, pass, why) => lines.push({ number, check, status: pass ? VERIFY.PASS : VERIFY.FAIL, why });
+
+  // 1. Finished, or gone from the roster.
+  const finished = new Set(Object.keys(journal?.finished ?? {}));
+  const rowThere = await Promise.all(plannedIds.filter((id) => !finished.has(id)).map(async (id) => (await db.collection(ROSTER_COLLECTION).doc(id).get()).exists));
+  const left = rowThere.filter(Boolean).length;
+  say(1, 'every planned student finished', left === 0, left === 0
+    ? `${plannedIds.length} of ${plannedIds.length}: each finished in the journal or with no roster record${journal ? '' : ' (no journal: the purge finished, or never ran)'}`
+    : `${left} of ${plannedIds.length} planned student(s) still have a roster record and are not finished in the journal`);
+
+  // 2. The scope now, and the rule's own dry run over the planned ids.
+  const now = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, listMayBeShort: true });
+  const expectedScope = { district, noDistrictIsThisDistrict: Boolean(assumeCurrent), classId };
+  const dryNow = await runInDistrict(district, () => permanentlyDeleteStudents({
+    db, auth, actor, studentIds: plannedIds, deleteKeptRecords: Boolean(reviewed.deleteKeptRecords), expectedScope, dryRun: true,
+  }));
+  const wouldTouch = ['deleted', 'rewritten'].flatMap((group) => Object.entries(dryNow?.byCollection?.[group] ?? {})
+    .filter(([, count]) => count).map(([collection, count]) => `${group === 'deleted' ? 'delete' : 'rewrite'} ${count} in ${collection}`));
+  const noByCollection = !dryNow?.byCollection;
+  say(2, 'nothing left to delete', now.students.length === 0 && !noByCollection && nothingIn(dryNow.byCollection), [
+    `the plan's scope now holds ${now.students.length} student(s)`,
+    noByCollection ? 'the rule\'s dry run gave no byCollection (this checkout\'s rule is older than the check)' : (wouldTouch.length ? `the rule's dry run would ${wouldTouch.join(', ')}` : 'the rule\'s dry run would delete and rewrite nothing'),
+  ].join('; '));
+
+  // 3. Nothing names a planned student.
+  try {
+    const found = await findStudentTraces({ db, traces: plannedIds, includeKept: Boolean(reviewed.deleteKeptRecords) });
+    const named = Object.entries(found?.byCollection ?? {}).filter(([, count]) => count);
+    const total = named.reduce((sum, [, count]) => sum + count, 0);
+    say(3, 'no record names a planned student', total === 0, total === 0
+      ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
+      : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
+  } catch (error) {
+    say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+  }
+
+  // 4. The teachers' content: no collection the plan deletes nothing from has lost a document.
+  const atPlan = dry?.collectionsAtPlan;
+  if (!atPlan) {
+    say(4, 'teachers\' content kept', false, 'the plan\'s dry-run file has no collection counts (made by an older tool): make a new plan to check this');
+  } else {
+    const nowCounts = await topLevelCounts(db);
+    const deletesFrom = new Set(Object.entries(dry.byCollection?.deleted ?? {}).filter(([, count]) => count).map(([collection]) => collection));
+    const shrank = Object.entries(atPlan).filter(([collection, count]) => !deletesFrom.has(collection) && (nowCounts[collection] ?? 0) < count);
+    say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
+      ? `no collection the plan deletes nothing from has fewer documents than at the plan (${Object.keys(atPlan).length - [...deletesFrom].filter((collection) => Object.hasOwn(atPlan, collection)).length} collection(s) compared)`
+      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
+  }
+  return { lines, pass: lines.every((entry) => entry.status === VERIFY.PASS) };
 };
