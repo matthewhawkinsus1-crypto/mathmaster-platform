@@ -257,6 +257,33 @@ Every other step is safe twice: query-driven deletes, transactions, a missing si
 - **The library's own work counted too.** It gives the same counts, because each document is counted once; only the reads double.
 - **A transaction counted from every attempt.** Only a retried transaction would show it, and the suite has none: the emulator gives one attempt without contention.
 
+### The status scrub as a collection group: a review (2026-12-13)
+
+**What was reviewed.** The connectors lane's `1466a313d` (at `5c00c1ecc`). `removeFromDistrictStatus` now reads `collectionGroup("status")` instead of listing `districts/`, which closes the break rehearsal's KG3 case: a district with status copies but no record document.
+
+**Verdict: not as it is.** It closes KG3, but it widens a cross-district fault. The probe is `status-scrub-5c00c1ecc/zzkg3.test.mjs.txt`, its output `kg3probe.out.txt`.
+
+| | Finding | Measured |
+|---|---|---|
+| K1 | **A status copy that does not name the student is changed.** The scrub matches `{ studentId, districtNumber }`. `testDistrictIds` holds district student numbers, which are unique only within a district. The old code did the same to every district with a record document; the collection group extends it to every district. | District A's student 1001 deleted: A's list `["1001","2002"]` became `["2002"]`, as it should. District B's list `["1001","3003"]` became `["3003"]`, but that 1001 is B's own student. B's family-messaging test list changed silently (it fails closed). |
+| K2 | **"status" matches more than a district's copies.** Nothing writes another `status` subcollection today (code, both rules files and the plans, searched), so this is latent. The count overstates. | `pilots/p1/status/current` was scrubbed too; `districtStatusScrubbed` counted 3 for one real scrub. |
+
+**Index.** None is needed: an unfiltered collection-group read orders by the document name. A later filter on the group (`array-contains-any` on `testDistrictIds`) would need a collection-group field index, which the emulator would not flag.
+
+**Reads.** Every status copy of every district, about three per district, once per batch. Trivial, and fewer than before.
+
+**Recommended instead:**
+- **Read each student's own district's copies directly:** `districts/{district}/status`, where the district is the roster row's, or the default one when the row is unstamped.
+- **What that buys:**
+  - a direct path read lists nothing, so it still finds a district with no record document (KG3);
+  - it never reads another district's copies;
+  - it needs no index;
+  - it costs three reads per distinct district in the batch.
+- **Tests:**
+  - A's student deleted, and B's list keeps its own 1001;
+  - a status document outside `districts/` untouched;
+  - the KG3 case still scrubbed.
+
 ## Who can run it
 
 Only the single root administrator account (`requireRootAdmin`, `functions/accountsFunctions.js:2660`). The district cannot run it, and no teacher can.
