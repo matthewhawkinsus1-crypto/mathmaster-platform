@@ -346,19 +346,12 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     throw new HttpsError("failed-precondition", notOnRoster);
   }
   const studentId = rosterMatch.id;
-  // A first sign-in (a new Google student: no district, no role yet, KG14) is in the district of the roster
-  // row it names, settled from that row before anything is stamped, so the claim is issued below.
   if (fromAccount) {
     const rosterRow = await db.collection("grades").doc(studentId).get();
-    const row = rosterRow.exists ? rosterRow.data() : null;
-    if (await recordOfAnotherDistrict(row)) throw await refuseAndCount("failed-precondition", notOnRoster);
-    await settleFirstSignInFromRecord(row);
+    if (await recordOfAnotherDistrict(rosterRow.exists ? rosterRow.data() : null)) {
+      throw await refuseAndCount("failed-precondition", notOnRoster);
+    }
   }
-  const stamp = await districtStampFor(request.auth);
-  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
-    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
-    { merge: true },
-  );
   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
   const existingForStudent = await db
     .collection(authLib.DIRECTORY_COLLECTION)
@@ -394,6 +387,16 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (knownGoogleEmail && knownGoogleEmail !== email) {
     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
   }
+  // Only now, the row proved (its class code, and no other Google account), a first sign-in (a new Google
+  // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
+  // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
+  // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
+  await settleFirstSignInFromRecord(record);
+  const stamp = await districtStampFor(request.auth);
+  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
+    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+    { merge: true },
+  );
   const callerLink = await directoryRef.get();
   const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
   if (callerLinkedStudent && callerLinkedStudent !== studentId) {

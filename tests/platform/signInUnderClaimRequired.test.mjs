@@ -379,3 +379,37 @@ test('SI3: an email the sign-in has not verified finds no staff record, so it is
     assert.deepEqual(served.classes.map((entry) => entry.classId), ['class-1'], 'the verified teacher is served their own district\'s classes');
   });
 });
+
+test('SI4: a link refused for its class code or its Google account settles nothing and leaves no alias', async () => {
+  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
+  const NOT_THEIRS = 'permission-denied: That student ID belongs to a different Google account. Ask your teacher.';
+  const cases = [
+    // A's class code with B's student id: the row is in another class.
+    ['class code', () => {
+      const db = january({ studentDistrict: OTHER, classDistrict: HERE });
+      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
+      return db;
+    }, MISMATCH],
+    // The right class code, but the row already knows another Google account.
+    ['Google account', () => {
+      const db = january({ studentDistrict: OTHER });
+      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), googleEmail: 'someone.else@students.example' });
+      return db;
+    }, NOT_THEIRS],
+  ];
+  for (const [name, school, expected] of cases) {
+    for (const switches of [{}, CLAIM_REQUIRED]) {
+      const db = school();
+      // eslint-disable-next-line no-await-in-loop
+      await withSwitches(switches, () => db, async () => {
+        const auth = fakeAdminAuth();
+        const answer = await guess(db, auth, firstStudentToken, { classCode: JOIN });
+        const label = `${name}, ${switches === CLAIM_REQUIRED ? 'claim required' : 'off'}`;
+        assert.equal(answer, expected, label);
+        assert.equal(auth.claims.size, 0, label);
+        assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], `${label}: no alias, nothing but the counter`);
+        assert.equal(Object.hasOwn(db.docsOf('authThrottle').get('googleLink_google-uid-bo'), DISTRICT_FIELD), false, `${label}: the counter is written before any district is settled, so with none`);
+      });
+    }
+  }
+});

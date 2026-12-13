@@ -1,8 +1,10 @@
 # The export-purge lane: why each box
 
-Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 80 hunks in 14 files: (b) 37, (c) 13, (d) 30, (e) 0.
+Branch `claude/lane-district-export-purge`. The boxes are in the records next to this folder (`../functions/…`). This file says why each was given. Against `main` at `7a5d4732a` (pull requests #777 and #778 are on `main`), this lane adds 81 hunks in 14 files: (b) 36, (c) 13, (d) 32, (e) 0.
 
-## (d) a fix: 30
+## (d) a fix: 32
+
+- **The audit's SI4: a Google link is settled, and its alias written, only from a proved row** (`functions/classroomFunctions.js` 2; one re-cuts the KG14/SI2 hunk, boxed (d) because it now carries the alias move). `linkGoogleAccount` checks the row's class code and that it knows no other Google account first; only then does it settle a first sign-in's district from the row (switch on only) and write `studentAliases/<id>`. Before, a new account with one district's class code and another's student id was settled into the second and left an alias and a counter stamped there before being refused. The alias move acts with the switches off too: a refused link no longer leaves an alias, which the comment above the roster lookup already asked for. Answers, claims and every successful link are unchanged. Pinned by `signInUnderClaimRequired.test.mjs` ("SI4", off and on), mutation-checked 3 ways.
 
 - **The checkpoint schedulers, audit items 10 and 11** (decision 63, the lead's): `functions/classroomFunctions.js` (13), `functions/classroomSectionEntry.js` (10) and `functions/lib/classroomCheckpointScan.js` (2).
   - An assignment that is refused or fails is set aside, so it no longer stops the pass. The run then fails at the end and names it.
@@ -23,7 +25,7 @@ Branch `claude/lane-district-export-purge`. The boxes are in the records next to
 - **`functions/lib/districtRequest.js` (6): audit items 8 and 9.** In `withEachDistrict`, a district listed twice runs once, and a district the server does not know gets no pass. As shipped, every job's list is the one current district, known and listed once, so nothing changes. Pinned by `districtRequest.test.mjs`.
 - **`functions/shared/districtTenancy.mjs` (1): a comment only.** It says `scopeJobWalks` must not go on yet. Four walked collections are created by the browser with no `district` (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`). Until the creation stamps (`stampCreated*`) are deployed with `requestDistrictFromAccount` and `stampNewWrites` on, and readiness line 11 says no record is overdue, their new records would be invisible to a scoped pass. The switch stays `false`, pinned by `districtJobWalksSwitch.test.mjs` ("as shipped the switch is off").
 
-## (b) behind a switch that is off, or loaded by nothing: 37
+## (b) behind a switch that is off, or loaded by nothing: 36
 
 - **The audit's SI3: no staff record by an unverified email** (`functions/shared/districtTenancy.mjs` 1). `accountRecordPathFor` gives no `teacherDirectory` path for a sign-in whose `email_verified` is `false`, the rule `callerEmail` keeps, so such a sign-in is decided in no district and refused instead of being placed in the district of the teacher whose email it carries. It is asked only by the request wrapper with `requestDistrictFromAccount` on. Pinned by `signInUnderClaimRequired.test.mjs` ("SI3"), mutation-checked 2 ways.
 
