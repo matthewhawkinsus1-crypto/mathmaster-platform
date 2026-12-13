@@ -256,3 +256,58 @@ The control passes. One gap carried over from before: in the batch test the allo
     - S8: a roster row of another district is accepted.
 
   One test each.
+
+## Sixth pass, on the report lane's `ad8350a99`
+
+**Verdict: clean. No fault in the five follow-ups or the purge test change; three test gaps and two nits.** None blocks the three approved functions. Evidence is in `recheck-ad8350a99/`. All of it uses made-up data, either pure or on a private Firestore emulator.
+
+**`everIncluded` (F1, `227f4c7cb`): holds against a deletion in every order tried** (`race6.test.mjs.txt`, `race6.out.txt`):
+- R1: mark and forget, then a week written from input read before the mark.
+- R2: mark and forget fired while the week's transaction holds the rolling record (it read the record twice and wrote once).
+- R3: mark and forget after a week is stored, then the next week from stale input.
+- R5: two pilots, one whose pilot document is gone. Also a hand-made record that holds the id in `everIncluded` only. The dry run changes nothing.
+
+Each ends with the id in neither `classes` nor `everIncluded`. R4 is the documented wrong order (forget, then a week, then the mark): the id comes back in both. That is G1 from the fifth pass, now written in the code comment.
+
+**It is never returned or exported:**
+- The week documents hold no id (`probe6.out.txt` 1a, 1b).
+- The gatherer reads only `.classes` of the rolling record, for the teacher's version.
+- No audience's report contains it (G1–G13).
+- The data map's `districts/pilots/members` row says what it holds.
+
+**Pruning holds:** every week, `everIncluded` is a subset of the students on a roster of the pilot (1c). A student only ever in small classes never enters it (1d). The fifth pass's undercount is fixed: a student who moves into a small class and then leaves the district is counted once, the week they leave (1e). A student who leaves, returns and leaves again is counted twice. A small-class-only leaver is counted never (2). A record from before the field falls back to last week's included members and counts correctly (4).
+
+**Note (the owner's, not new):** a student deleted between two weeks is never counted as a leaver, because the record no longer knows them (`probe6.out.txt` 3: `left` 1 if they just left, 0 if they left and were deleted). So `leftDuringPilot` undercounts by the deletions. It prints only as "fewer than 10" or rounded. **Recommendation:** accept it, and say so in the report's notes. Counting it would need a count kept beside the ids.
+
+**F4 (`42b31b9e4`) holds, and no exact count comes back.** `studentsInSmallClassesNotIncluded` is stored as it prints. For 0 to 22 small-class students, stored = printed = "fewer than 10" or rounded to 5 (5a). Every printed count of students is a multiple of 5 or a word (5b). Nothing printed is a total of everyone on a roster, so the small-class figure has nothing exact to be subtracted from. The one way to an exact count is by design: an administrator who names a small class in `teacherClassIds` gets its teacher's version, by name. **Nit:** `WEEK_SNAPSHOT_SCHEMA` stayed 3 although what a stored week means changed. Nothing is stored in production, and the report re-rounds a number anyway (F4b below is equivalent).
+
+**F2 (`ea1121ad3`) is done.** "too few to show" is gone from the code. `share()`'s own "not shown" branch cannot be reached from a printed week (F2a is equivalent). The other two places are tested (F2b, F2c caught).
+
+**F3 (`ecc90eecb`): the comment is right now. S7 and S8 are caught by the lane's own tests.** **Test gap:** the lane's "race5b" test does not test what its comment says. It marks and forgets before `runTransaction` starts, so a re-read made outside the transaction, but inside the callback, still sees the mark. S4 (exactly that) is NOT NOTICED by the lane's suite (`mutateEmu6.out.txt`). The fifth pass's `race5` case "DURING, a new member" turns it red on this head (`s4-race5.out.txt`). **Fix:** port that case: the mark and forget start from inside the transaction's read of the member's row.
+
+**F5 (`47ba1344e`) holds.**
+- With no audience, the gatherer gives the whole-pilot version alone, and `teacherClassIds` is ignored.
+- `{}` and a bare string are refused, and so is a caller's `pilot` object.
+- An administrator gets teacher versions only for classes named.
+- A teacher gets only their own classes. A class named by the request is ignored, and so is a class not in the pilot.
+
+The role check is exact: `" teacher"`, `"TEACHER"`, `"toString"`, `new String(...)` and an array are refused (`probe6.out.txt` 6a). A string `ownClassIds` is now a refusal, not a `TypeError`.
+
+**Nit:** `gatherPilotReport` reads `audience.role` twice and accepts an inherited `role`. An audience whose `role` getter says "teacher" and then "districtAdministrator" gets the administrator's report (G11), and so does one that inherits `role` (G10). A request's JSON cannot carry either, and the audience is the server's by contract. **Recommendation:** read `const role = Object.hasOwn(audience, 'role') ? audience.role : undefined` once, then check that.
+
+**`ad8350a99`: the purge test is stricter, not weaker** (`mutateDeletion6.out.txt`). The control passes 32 of 32. A document naming the student in a new top-level collection (D1) or beside the pinned pilot members (D3) turns the purge test red. A subcollection under a kept record (D2) does not turn it red, and that is correct: the purge deletes kept records with `recursiveDelete` (`functions/lib/studentKeptRecords.js:74`), so that document is really gone. The other tests catch D2.
+
+**Mutations: 19 to the report (platform tests), 12 to the store, gatherer and report (emulator suites)** (`mutate6.out.txt`, `mutateEmu6.out.txt`; every file restored byte for byte):
+- N12 (any role but "teacher" is an administrator) is now equivalent: the exact role check comes first. Its stronger forms (trim, inherited names, case-blind: N12b–d) are caught.
+- `everIncluded`: E1–E6 caught (not pruned, ignored, left counted against last week, small classes added, this week not added, leaving into a small class counted as leaving).
+- F4a and F4c are caught. F4b (print the stored value unrounded) and F2a are equivalent.
+- F5a (`pilotOnly` carries the class versions) is not noticed by the platform tests, but the lane's emulator test catches it.
+- S7, S8, SE1, GA1, GA3, GA4 and GA5 are caught by the lane.
+- **Test gaps, NOT NOTICED by the lane, each caught by this pass's probe:**
+  - SE2: `forgetStudent` does not see an id held in `everIncluded` only, so it reports not held and leaves it. Caught by R5.
+  - GA2: a teacher also gets the classes the request names. Caught by G7.
+
+  One test each. Neither can happen with today's code, since `everIncluded` is a subset of `classes` when written and the audience is the server's.
+- S4: see F3 above.
+
+**The ledger:** `npm run ledger:switches` passes on `ad8350a99` (0 unexplained, 0 without a box), and `--write` there changes nothing.

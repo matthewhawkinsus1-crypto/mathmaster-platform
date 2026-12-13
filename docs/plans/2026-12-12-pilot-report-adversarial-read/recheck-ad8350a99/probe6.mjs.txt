@@ -1,0 +1,101 @@
+// Sixth pass, pure probes on functions/shared/pilotReport.mjs at ad8350a99. node probe6.mjs <worktree>
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const R = await import(pathToFileURL(path.join(process.argv[2], 'functions/shared/pilotReport.mjs')).href);
+const { buildWeekSnapshot, buildPilotReport, reportFor, pilotOnly, isPilotReportRole } = R;
+const W = ['2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15'];
+const ids = (prefix, n) => Array.from({ length: n }, (_, i) => `${prefix}${String(i).padStart(2, '0')}`);
+const out = (label, value) => console.log(`${label}: ${JSON.stringify(value)}`);
+/** rosters[w] = { classId: [ids] }; returns per-week snapshot and members. */
+const run = (rosters, { forgetAfter = {} } = {}) => {
+  const all = Object.keys(Object.assign({}, ...rosters));
+  let previous = null; const weeks = [];
+  rosters.forEach((r, i) => {
+    const week = W[i];
+    const memberships = Object.entries(r).flatMap(([classId, list]) => list.map((studentId) => ({ studentId, classId })));
+    const students = Object.fromEntries(memberships.map(({ studentId }) => [studentId, { activeWeeks: [week], grading: {} }]));
+    const { snapshot, members } = buildWeekSnapshot({ week, classes: all.map((classId) => ({ classId })), memberships, students, previous });
+    weeks.push({ week, snapshot, members });
+    previous = JSON.parse(JSON.stringify(members));
+    // What forgetStudent does to the record (pilotSnapshotStore.forgetInPilot), applied between weeks.
+    for (const id of forgetAfter[i] || []) {
+      previous.classes = Object.fromEntries(Object.entries(previous.classes).map(([c, m]) => { const { [id]: _x, ...rest } = m; return [c, rest]; }));
+      if (previous.everIncluded) previous.everIncluded = previous.everIncluded.filter((e) => e !== id);
+    }
+  });
+  return weeks;
+};
+const report = (weeks, classIds) => buildPilotReport({ pilot: { weeks: weeks.map((w) => w.week) }, classes: classIds.map((classId) => ({ classId, course: 'Algebra I', teachers: [`${classId}@example.org`] })), weekSnapshots: Object.fromEntries(weeks.map((w) => [w.week, w.snapshot])) });
+const onRoster = (r) => new Set(Object.values(r).flat());
+
+// 1. everIncluded: where it is stored, and that it is pruned to students on a roster every week.
+{
+  const a = ids('a', 12); const d = ids('d', 3);
+  const rosters = [{ A: a, D: d }, { A: a.slice(1), D: [...d, a[0]] }, { A: a.slice(2), D: d }, { A: [...a.slice(2), a[1]], D: d }];
+  const weeks = run(rosters);
+  out('1a week doc keys (top, pilot)', [Object.keys(weeks[0].snapshot), Object.keys(weeks[0].snapshot.pilot)]);
+  out('1b week docs mention any student id', weeks.some((w) => /"[ad]\d\d"/.test(JSON.stringify(w.snapshot))));
+  out('1c everIncluded subset of roster every week', weeks.map((w, i) => w.members.everIncluded.every((id) => onRoster(rosters[i]).has(id))));
+  out('1d everIncluded holds a small-class-only student ever', weeks.some((w) => w.members.everIncluded.some((id) => id.startsWith('d'))));
+  out('1e left by week (a00 to D w2, leaves w3; a01 leaves w2, rejoins A w4)', weeks.map((w) => w.snapshot.pilot.left));
+  out('1f joined by week', weeks.map((w) => w.snapshot.pilot.joined));
+  out('1g printed leftDuringPilot', report(weeks, ['A', 'D']).pilot.leftDuringPilot);
+}
+// 2. Leave, return, leave: counted each time; small-class-only leaver never counted.
+{
+  const a = ids('a', 12); const d = ids('d', 4);
+  const weeks = run([{ A: a, D: d }, { A: a.slice(1), D: d.slice(1) }, { A: a, D: d }, { A: a.slice(1), D: d.slice(1) }]);
+  out('2 left by week (a00 out w2, back w3, out w4; d00 likewise in small class)', weeks.map((w) => w.snapshot.pilot.left));
+}
+// 3. Deletion between weeks: a forgotten student is never counted as a leaver (the record no longer knows them).
+{
+  const a = ids('a', 12);
+  const kept = run([{ A: a }, { A: a.slice(1) }]);
+  const forgot = run([{ A: a }, { A: a.slice(1) }], { forgetAfter: { 0: ['a00'] } });
+  out('3 left in w2: student left (kept) vs left and was deleted before w2 was counted', [kept[1].snapshot.pilot.left, forgot[1].snapshot.pilot.left]);
+  const forgotMoved = run([{ A: a, D: ['d0'] }, { A: a.slice(1), D: ['d0', 'a00'] }, { A: a.slice(1), D: ['d0'] }], { forgetAfter: { 1: ['a00'] } });
+  out('3b moved to small class, forgotten, then off the roster: left by week / a00 anywhere after', [forgotMoved.map((w) => w.snapshot.pilot.left), JSON.stringify(forgotMoved.slice(2)).includes('a00')]);
+}
+// 4. A record from before everIncluded (no field): the fallback, and forget on it.
+{
+  const a = ids('a', 12);
+  const [w1] = run([{ A: a }]);
+  const old = { ...w1.members }; delete old.everIncluded;
+  const { snapshot, members } = buildWeekSnapshot({ week: W[1], classes: [{ classId: 'A' }], memberships: a.slice(1).map((studentId) => ({ studentId, classId: 'A' })), students: Object.fromEntries(a.map((id) => [id, { activeWeeks: [W[1]], grading: {} }])), previous: old });
+  out('4 old record without everIncluded: left, everIncluded written', [snapshot.pilot.left, members.everIncluded.length]);
+}
+// 5. Small-class count: stored as printed; can it be recovered exactly from what prints?
+{
+  const res = [];
+  for (let small = 0; small <= 22; small += 1) {
+    const a = ids('a', 23 - small); const s = ids('s', small); // total on any roster fixed at 23... small classes of up to 9 each
+    const ros = { A: a }; for (let k = 0; k < s.length; k += 9) ros[`S${k}`] = s.slice(k, k + 9);
+    const weeks = run([ros]);
+    const rep = report(weeks, Object.keys(ros));
+    res.push([small, weeks[0].snapshot.pilot.studentsInSmallClassesNotIncluded, rep.pilot.studentsInSmallClassesNotIncluded, rep.pilot.enrolledLastWeek]);
+  }
+  out('5a [small exact, stored, printed, enrolledLastWeek printed]', res);
+  const exactNumbers = [];
+  const a = ids('a', 13); const b = ids('b', 17); const s = ids('s', 7);
+  const rep = report(run([{ A: a, B: b, S: s }, { A: a, B: b.slice(1), S: s.slice(1) }]), ['A', 'B', 'S']);
+  for (const [scope, v] of Object.entries({ pilot: rep.pilot, ...rep.class })) for (const [k, x] of Object.entries(v)) {
+    const vals = Array.isArray(x) ? x : [x];
+    vals.forEach((n) => { if (typeof n === 'number' && n % 5 !== 0 && !/Share|weeks|Count|target/.test(k)) exactNumbers.push(`${scope}.${k}=${n}`); });
+  }
+  out('5b printed numbers that are not multiples of 5 (counts of students)', exactNumbers);
+  out('5c pilot version', rep.pilot);
+}
+// 6. Audience: odd roles and lists at the shared layer.
+{
+  const a = ids('a', 12);
+  const weeks = run([{ A: a, B: ids('b', 12) }]);
+  const full = buildPilotReport({ pilot: { weeks: [W[0]] }, classes: [{ classId: 'A', teachers: ['t@example.org'] }, { classId: 'B', teachers: ['u@example.org'] }], weekSnapshots: { [W[0]]: weeks[0].snapshot },
+    teacher: { memberships: [...a.map((studentId) => ({ studentId, classId: 'A' })), ...ids('b', 12).map((studentId) => ({ studentId, classId: 'B' }))], students: Object.fromEntries([...a, ...ids('b', 12)].map((id) => [id, { name: id, activeWeeks: [W[0]], grading: {} }])), assignments: [], completion: {} } });
+  const tries = { 'teacher': 'teacher', ' teacher': ' teacher', 'TEACHER': 'TEACHER', 'toString': 'toString', '__proto__': '__proto__', 'String(obj)': new String('districtAdministrator'), 'array': ['districtAdministrator'], 'undefined': undefined };
+  out('6a isPilotReportRole', Object.fromEntries(Object.entries(tries).map(([k, v]) => [k, isPilotReportRole(v)])));
+  const keys = (fn) => { try { const r = fn(); return Object.keys(r).concat(Object.keys(r.teacher || {}).map((c) => `teacher:${c}`)); } catch (e) { return `refused: ${e.message}`; } };
+  out('6b teacher ownClassIds string "A"', keys(() => reportFor(full, { role: 'teacher', ownClassIds: 'A' })));
+  out('6c teacher ownClassIds [" A "]', keys(() => reportFor(full, { role: 'teacher', ownClassIds: [' A '] })));
+  out('6d teacher ownClassIds [{toString}]', keys(() => reportFor(full, { role: 'teacher', ownClassIds: [{ toString: () => 'B' }] })));
+  out('6e pilotOnly keys / pilot keys equal full pilot', [Object.keys(pilotOnly(full)), JSON.stringify(pilotOnly(full).pilot) === JSON.stringify(full.pilot)]);
+}
