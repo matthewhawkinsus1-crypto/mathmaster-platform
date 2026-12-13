@@ -187,6 +187,10 @@ test('P-7: a section waiting on a pending question shows no count, and a tab lan
 });
 
 const now = new Date(2026, 9, 14, 13, 0);
+// The default date words print the year when it is not the machine's: every caller hands in
+// the machine's clock, so the defaults read it themselves. A fixed 2026 day therefore reads
+// with ", 2026" when the run is in another year, and exactly so.
+const IN_2026 = new Date().getFullYear() === 2026 ? '' : ', 2026';
 const at = (hour, minute) => new Date(2026, 9, 14, hour, minute);
 const formatTime = (date) => `${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
 
@@ -278,7 +282,7 @@ test('a section on another class day names the day, never the stored key', () =>
   assert.equal(today.short, 'Opens in class');
   for (const access of [future, past, today]) assert.doesNotMatch(`${access.short} ${access.reason}`, /\d{4}-\d{2}-\d{2}/);
   // The default wording is a day too.
-  assert.match(describeSectionAccess({ role: 'warmup', label: 'the Warm-Up', nowValue: now, warmupState: { enabled: true, status: 'notToday', instructionDateKey: '2026-10-19' } }).short, /^Opens \w{3}, Oct 19$/);
+  assert.equal(describeSectionAccess({ role: 'warmup', label: 'the Warm-Up', nowValue: now, warmupState: { enabled: true, status: 'notToday', instructionDateKey: '2026-10-19' } }).short, `Opens Mon, Oct 19${IN_2026}`);
 });
 
 test('a preview and post-deadline practice open everything', () => {

@@ -301,7 +301,7 @@ export default function WeeklyPathControls({
                         </div>
                       )}
                       {row.joinedThisWeekNote && (
-                        <div data-joined-this-week style={{ marginTop: 3, minWidth: 'min(16em, 60vw)', fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
+                        <div data-joined-this-week style={{ marginTop: 3, fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-text-muted)' }}>
                           {row.joinedThisWeekNote}
                         </div>
                       )}
