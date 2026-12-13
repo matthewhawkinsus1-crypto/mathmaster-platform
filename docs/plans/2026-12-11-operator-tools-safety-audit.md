@@ -10,6 +10,11 @@ No tool was run against a real project. The guard is now a standing test (see "T
 
 **Scope (the lead, 2026-12-12):** the tools defend against (i) an accident, a new or changed script that opens the live project without the opener's checks, and (ii) a checkout that is not what was reviewed and deployed. They do not defend against an operator who deliberately evades them: that person can run their own script.
 
+**Not defended, by the stated threat model** (each needs someone to set out to get round the tools; written down at the audit's fifth pass on `4ed57431c`, not fixed):
+
+- **A child started with the guard taken out by the shell.** Every child a guarded tool starts through `child_process` gets the guard back in its `NODE_OPTIONS`, whatever env it is handed (N3). A command that removes the variable itself, as `env -u NODE_OPTIONS node -e "require('firebase-admin')..."` does inside a shell the tool starts, runs node with no guard, and it can load the SDK.
+- **A firebase CLI data command assembled at run time.** `tests/platform/googleClientClosure.test.mjs` refuses a script that gives the CLI `firestore:delete`, `database:*` or `auth:import`/`auth:export` (N1), but it reads the scripts' text: a command built while the tool runs (`['firestore', 'delete'].join(':')`) is not seen.
+
 ## Which tools
 
 They are listed from the diff against `origin/main`, not from the request: every script added under `scripts/` that loads the Firebase Admin SDK, itself or through `scripts/lib/districtDataCli.mjs`.
