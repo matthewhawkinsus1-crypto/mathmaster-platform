@@ -242,7 +242,7 @@ test('C 8 / D 12: the purge\'s dry run: how many students, and what would be del
   const planned = await purge({ outDir: S.purgeOut });
   assert.equal(planned.outcome, 'planned');
   assert.deepEqual(planned.counts, { students: ALL_STUDENTS.length, classes: new Set(ALL_STUDENTS.map((student) => student.classId)).size });
-  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0 });
+  assert.deepEqual(planned.leftOut, { otherDistrict: 0, noDistrict: 0, testConnection: 0 });
   assert.equal(planned.districtRecord, 'none', 'the purge comes before the district\'s record is written');
   assert.deepEqual(await everything(), before, 'the dry run wrote nothing');
   assert.equal((await adminAuth.listUsers(1000)).users.length, 1 + ALL_STUDENTS.length + ALL_STUDENTS.filter((student) => student.email).length, 'and deleted no account');
