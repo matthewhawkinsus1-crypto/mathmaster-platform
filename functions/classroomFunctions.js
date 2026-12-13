@@ -345,11 +345,14 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // code's class, the roster, then the typed id's row.
   const fromAccount = await requestDistrictFromAccountOn();
   let codeClass;
+  let earlyMembership;
   if (fromAccount) {
-    // Its class (server-written), or, for a period-only code, the code itself. null: no such class.
+    // A code whose class is gone or archived is answered as no longer active before the roster is asked, for
+    // every caller, as resolveJoinCodeMembership answers it (the audit's SI2b, b). Then its class (server-written),
+    // or, for a period-only code, the code itself.
+    earlyMembership = await resolveJoinCodeMembership(db, joinCode);
     const codeClassId = String(joinCode.classId || "").trim();
-    const codeClassSnapshot = codeClassId ? await db.collection("classes").doc(codeClassId).get() : null;
-    codeClass = codeClassId ? (codeClassSnapshot.exists ? codeClassSnapshot.data() : null) : joinCode;
+    codeClass = codeClassId ? (await db.collection("classes").doc(codeClassId).get()).data() : joinCode;
   }
   if (!rosterMatch) {
     if (fromAccount) {
@@ -366,7 +369,25 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     }
   }
   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
-  const joinMembership = await resolveJoinCodeMembership(db, joinCode);
+  // Whether the id is linked to another Google account is counted, so it cannot be asked about without limit.
+  // Off: asked where it always was, with today's words, only now counted. With requestDistrictFromAccount on
+  // it is told only to a caller who proved the class code (the audit's SI2b; with several districts, of every
+  // district).
+  const refuseIfLinkedElsewhere = async () => {
+    const existingForStudent = await db
+      .collection(authLib.DIRECTORY_COLLECTION)
+      .where("studentId", "==", studentId)
+      .limit(1)
+      .get();
+    if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
+      throw await refuseAndCount(
+        "already-exists",
+        "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
+      );
+    }
+  };
+  if (!fromAccount) await refuseIfLinkedElsewhere();
+  const joinMembership = earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
   const rosterSnapshot = await db.collection("grades").doc(studentId).get();
   if (!rosterSnapshot.exists) {
     throw new HttpsError(
@@ -377,20 +398,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
   }
-  // Whether the id is linked to another Google account is told only to a caller who proved the class code,
-  // and counted, so it cannot be asked about without limit (the audit's SI2b; with several districts, of
-  // every district). The student's own answer is unchanged.
-  const existingForStudent = await db
-    .collection(authLib.DIRECTORY_COLLECTION)
-    .where("studentId", "==", studentId)
-    .limit(1)
-    .get();
-  if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
-    throw await refuseAndCount(
-      "already-exists",
-      "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
-    );
-  }
+  if (fromAccount) await refuseIfLinkedElsewhere();
   const record = rosterSnapshot.data() || {};
   // A roster row that already knows this student's Google account (from the
   // Classroom roster) links only that account. And an account already linked

@@ -372,7 +372,6 @@ test('SI2: a student id of another district is answered exactly as an id not on 
 test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or not, and every such answer is counted', async () => {
   const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
   const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
-  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
   // B's student, in B's class, already linked to a Google account; A's class code is the one typed.
   const school = () => {
     const db = january({ studentDistrict: OTHER, classDistrict: HERE });
@@ -407,10 +406,11 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
     assert.equal(await guess(sameClass, fakeAdminAuth(), firstStudentToken, { classCode: JOIN }), NOT_ON_ROSTER);
     assert.equal(sameClass.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
   });
-  // Off, as shipped: the already-linked answer is given only to a caller who proved the class code, and is counted.
+  // Off, as shipped: today's order and today's words (the already-linked answer before the class code is
+  // compared), with the one change that the already-linked answer is counted.
   const off = school();
   const offAuth = fakeAdminAuth();
-  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), MISMATCH, 'the wrong class: told only that the code does not match');
+  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the wrong class: today\'s words');
   off.docsOf('grades').set(NEW_STUDENT, { ...off.docsOf('grades').get(NEW_STUDENT), classId: 'class-1', classPeriod: 'Period 2' });
   assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the student\'s own class: the same words as today');
   assert.equal(off.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 2, 'both counted');
@@ -419,6 +419,78 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
     assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED);
   }
   assert.match(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), LOCKED, 'a linked id cannot be asked about without limit');
+});
+
+test('SI2b: what a link is answered, and whether it is counted: today\'s order with the switch off, the class code proved first with it on', async () => {
+  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
+  const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
+  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
+  const NO_LONGER = 'permission-denied: That class code is no longer active. Ask your teacher for the current one.';
+  const NOT_THEIRS = 'permission-denied: That student ID belongs to a different Google account. Ask your teacher.';
+  const SERVED = null;
+  const row = (db, patch) => db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), ...patch });
+  const linked = (db) => db.docsOf('studentDirectory').set('linked.else@students.example', { email: 'linked.else@students.example', studentId: NEW_STUDENT });
+  const otherClass = (db) => {
+    db.docsOf('classes').set('class-2', { name: 'Geometry', period: 'Period 5', teacherOfRecord: NEW_TEACHER, status: 'active', [DISTRICT_FIELD]: HERE });
+    row(db, { classId: 'class-2', classPeriod: 'Period 5' });
+  };
+  const ofB = (db) => {
+    db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
+    row(db, { classId: 'class-b', classPeriod: 'Period 5', [DISTRICT_FIELD]: OTHER });
+  };
+  const periodOnly = (db, district) => {
+    db.docsOf('classJoinCodes').set(JOIN, { classPeriod: 'Period 2', active: true, ...(district ? { [DISTRICT_FIELD]: district } : {}) });
+    row(db, { classId: null });
+  };
+  // [case, the school, the id typed, { off: [answer, counted], on: [answer, counted] }] for a new account (no
+  // district, no role) linking with A's class code JOIN. Off: today's words in every case (the audit's table).
+  const cases = [
+    ['1 own id, own code', () => {}, NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
+    ['2 own id linked elsewhere, own code', linked, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [ALREADY_LINKED, 1] }],
+    ['3 an id nowhere', () => {}, '999999', { off: [NOT_ON_ROSTER, 0], on: [NOT_ON_ROSTER, 1] }],
+    ['4 own id, the code of another class', otherClass, NEW_STUDENT, { off: [MISMATCH, 1], on: [MISMATCH, 1] }],
+    ['5 own id linked elsewhere, the code of another class', (db) => { otherClass(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [MISMATCH, 1] }],
+    ['6 own id, the code\'s class deleted', (db) => db.docsOf('classes').delete('class-1'), NEW_STUDENT, { off: [NO_LONGER, 0], on: [NO_LONGER, 0] }],
+    ['7 own id linked elsewhere, the code\'s class deleted', (db) => { db.docsOf('classes').delete('class-1'); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NO_LONGER, 0] }],
+    ['8 an id nowhere, the code\'s class deleted', (db) => db.docsOf('classes').delete('class-1'), '999999', { off: [NOT_ON_ROSTER, 0], on: [NO_LONGER, 0] }],
+    ['9 own id linked elsewhere, the code\'s class archived', (db) => { row(db, {}); db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), status: 'archived' }); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NO_LONGER, 0] }],
+    ['10 B\'s id, A\'s code', ofB, NEW_STUDENT, { off: [MISMATCH, 1], on: [NOT_ON_ROSTER, 1] }],
+    ['11 B\'s id linked elsewhere, A\'s code', (db) => { ofB(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NOT_ON_ROSTER, 1] }],
+    ['12 own id, its row knows another Google account', (db) => row(db, { googleEmail: 'someone.else@students.example' }), NEW_STUDENT, { off: [NOT_THEIRS, 1], on: [NOT_THEIRS, 1] }],
+    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
+    ['14 own id, a period-only code carrying no district', (db) => periodOnly(db, null), NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
+    // M5: the awaiting caller is judged by the code's CLASS, not by the code's own stamp: a code stamped A whose
+    // class is stamped B, for a row of B in that class, is B's code.
+    ['15 B\'s id in B\'s class, a code stamped A whose class is B\'s', (db) => {
+      db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), [DISTRICT_FIELD]: OTHER });
+      row(db, { [DISTRICT_FIELD]: OTHER });
+    }, NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
+    ['16 A\'s id in a class of B, a code stamped A whose class is B\'s', (db) => {
+      db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), [DISTRICT_FIELD]: OTHER });
+    }, NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
+  ];
+  for (const [name, arrange, studentId, expected] of cases) {
+    for (const [label, switches] of [['off', {}], ['on', CLAIM_REQUIRED]]) {
+      const db = january();
+      arrange(db);
+      // eslint-disable-next-line no-await-in-loop
+      await withSwitches(switches, () => db, async () => {
+        const answer = await guess(db, fakeAdminAuth(), firstStudentToken, { studentId, classCode: JOIN });
+        const counted = db.docsOf('authThrottle')?.get('googleLink_google-uid-bo')?.failures ?? 0;
+        assert.deepEqual([answer, counted], expected[label], `${name}, switch ${label}`);
+      });
+    }
+  }
+  // (b) A caller with a district is answered the same as a new account when the code's class is gone: no longer active, not counted.
+  for (const studentId of [NEW_STUDENT, '999999']) {
+    const db = january();
+    db.docsOf('classes').delete('class-1');
+    // eslint-disable-next-line no-await-in-loop
+    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+      assert.equal(await guess(db, fakeAdminAuth(), { ...firstStudentToken, [DISTRICT_FIELD]: HERE }, { studentId, classCode: JOIN }), NO_LONGER, studentId);
+      assert.equal(db.docsOf('authThrottle')?.get('googleLink_google-uid-bo')?.failures ?? 0, 0);
+    });
+  }
 });
 
 test('SI3: an email the sign-in has not verified finds no staff record, so it is placed in no district', async () => {
