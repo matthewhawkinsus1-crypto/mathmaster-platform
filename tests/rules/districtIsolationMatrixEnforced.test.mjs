@@ -79,22 +79,51 @@ test('with the switch on, the rules decide every case as the checked-in enforced
 
 // A list of an owner-tied collection is not asked its district (the lead,
 // 2026-12-13: docs/plans/2026-12-13-owner-tied-lists.md): the owner tie keeps
-// it to the caller's own records. So on those collections, and on a list only:
-// a different person of district B is answered with nothing of district A's
-// (allowedWithoutTheRecord); and the same sign-in carrying district B's claim,
-// a token no account has (one account, one district), still lists its own
-// records, exactly where its own district A cell does. Every other district B
-// cell is refused.
+// it to the caller's own records. On exactly the statements named below, and
+// on a list only:
+//   - a different person of district B, and the same sign-in where its own
+//     district A cell returns nothing, are answered with NOTHING of district
+//     A's: the list is allowed and its result set holds no record of A's
+//     (counted, not inferred from the outcome);
+//   - the same sign-in carrying district B's claim lists exactly what it lists
+//     with its own claim. No account has such a token: an account whose record
+//     is in one district is never issued a claim for another
+//     (tests/platform/districtSignInClaims.test.mjs, "an account whose record
+//     is in one district is never issued a claim for another").
+// Every other district B cell is refused.
+const LISTED_BY_OWNER = Object.freeze([
+  'assignmentAuthoringDrafts', 'assignmentQuestionReviews', 'assignmentReviewScreenshots', 'askTeacherQuestions',
+  'classPointAccounts', 'classPointRewardRedemptions', 'classPointTransactions', 'classRewardRequests',
+  'gradeTransferSnapshots', 'latePassUses', 'liveChallengeClassMemory', 'liveChallengeInvites', 'liveChallengeReports',
+  'liveChallengeRooms', 'liveChallengeTeacherActive', 'liveSpotlightRequests', 'parentContactLogs', 'rewardGrants',
+  'studentAssignmentOverrides', 'studentCcmrPlans', 'studentDevicePersistenceReports', 'studentMasteryHistory',
+  'studentMasteryProfiles', 'studentPathInterventions', 'studentPersistenceResolutions', 'studentResponseCheckpoints',
+  'studentRetentionSchedules', 'studentSessionSummaries', 'studentSubmissionReceipts', 'studentSupportEvents',
+  'studentWorkspaceDrafts', 'walkthroughSessions',
+]);
+
+test('the statements whose list goes by the owner tie are exactly the named ones', () => {
+  const byOwner = [...new Set(draftManifest(rulesText, DISTRICT_PATHS)
+    .filter((line) => line.endsWith(': checkedListByOwner')).map((line) => line.split(' ')[0].split('/')[1]))].sort();
+  assert.deepEqual(byOwner, [...LISTED_BY_OWNER].sort(), 'a statement joined or left the owner-tied lists: name it here (and in districtRulesCheckCoverage.test.mjs) with the lead\'s word');
+});
+
 test('with the switch on, every district B cell on a district\'s records is refused: the same sign-in and a different person alike', () => {
-  const byOwner = new Set(draftManifest(rulesText, DISTRICT_PATHS)
-    .filter((line) => line.endsWith(': checkedListByOwner')).map((line) => line.split(' ')[0].split('/')[1]));
-  assert.ok(byOwner.size > 0, 'the owner-tied lists were read from the draft');
+  const byOwner = new Set(LISTED_BY_OWNER);
   const ownA = new Map(cellsOf(measured).filter(({ column }) => column === 'districtA').map((cell) => [`${cell.path}|${cell.op}|${cell.kind}`, cell.outcome]));
-  const listedByOwner = ({ path, op, kind, column, outcome }) => op === 'list' && byOwner.has(path) && (
-    (column === 'districtBOther' && outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD)
-    || (column === 'districtB' && (outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD || ownA.get(`${path}|${op}|${kind}`) === OUTCOMES.ALLOWED)));
+  const nothingOfA = ({ path, kind, column }) => measured.listedOfDistrictA[`${path}|${kind}|${column}`] === 0;
+  const listedByOwner = (cell) => {
+    const { path, op, kind, column, outcome } = cell;
+    if (op !== 'list' || !byOwner.has(path)) return false;
+    const own = ownA.get(`${path}|${op}|${kind}`);
+    if (outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD) return column === 'districtBOther' || own !== OUTCOMES.ALLOWED;
+    return column === 'districtB' && outcome === own;
+  };
   const open = cellsOf(measured).filter((cell) => cell.column !== 'districtA' && !STAYS_OPEN.has(today.scopes[cell.path]) && cell.outcome !== OUTCOMES.REFUSED);
   assert.deepEqual(open.filter((cell) => !listedByOwner(cell)).map(({ path, op, kind, column, outcome }) => `${path} ${op} ${kind} ${column}: ${outcome}`), []);
+  // "Nothing of A's" is the result set, counted: no record of district A came back.
+  const withA = open.filter((cell) => cell.outcome === OUTCOMES.ALLOWED_WITHOUT_THE_RECORD && !nothingOfA(cell));
+  assert.deepEqual(withA.map(({ path, kind, column }) => `${path} list ${kind} ${column}`), []);
   // A different person of district B lists nothing of A's anywhere.
   assert.deepEqual(open.filter(({ column, outcome }) => column === 'districtBOther' && outcome === OUTCOMES.ALLOWED).map(({ path, op, kind }) => `${path} ${op} ${kind}`), []);
   // ... the root administrator included: one district at a time.

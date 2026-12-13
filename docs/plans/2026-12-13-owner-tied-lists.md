@@ -75,7 +75,7 @@ These are the reasons the branches below keep the full check. The first and thir
 | `pathHistory`, `presence`, `helpAcknowledgements` (keyed by the student's id) | the root administrator; the student, their own; the teacher, through the roster row (`rosterInCallerDistrict`) | the document id names the owner | keep the check. The app lists none of them |
 | `liveSpotlightFrames` (create, update) | the student, their own | `studentId` | keeps the check; the read reads the request, whose rule keeps it |
 
-**The roster row's create (not changed; the lead's word first).** The draft lets any teacher create a top-level `grades` row with any `assignedTeacherEmail`. On main the browser never creates one. It reads rows and changes existing ones with `updateDoc`, `transaction.update` and `batch.update`. Every row is created by the server: `createStudentAccount` (`src/auth/authService.js` calls the callable), the roster import, and merges onto existing rows. So the draft could hold a teacher's create to `assignedTeacherEmail == verifiedEmail()`, or refuse it, without breaking the app. That would free the roster list (row 6) and, with it, the teacher's Ask-my-teacher lists (rows 11 and 12).
+**The roster row's create (proposed, not changed; the lead's word first).** The draft lets any teacher create a top-level `grades` row with any `assignedTeacherEmail`. On main the browser never creates one. It reads rows and changes existing ones with `updateDoc`, `transaction.update` and `batch.update`. Every row is created by the server: `createStudentAccount` (`src/auth/authService.js` calls the callable), the roster import, and merges onto existing rows. So the draft could hold a teacher's create to `assignedTeacherEmail == verifiedEmail()`, or refuse it, without breaking the app. That would free the roster list (row 6) and, with it, the teacher's Ask-my-teacher lists (rows 11 and 12).
 
 ## Measured
 
@@ -105,11 +105,17 @@ These are the reasons the branches below keep the full check. The first and thir
 - **Owner fields a district's browser can write.** A teacher of A creates a roster row naming B's teacher and an assignment for B's class; neither shows to B's teacher or student. A district administrator cannot make the platform administrator's creates.
 - **The detector.** Every `collection(…)` reference in `src/` to a district-checked collection is either an inventory row or a declared non-list (a new document's reference, an add). A reference whose name is a parameter must be declared with the rows it builds. A new list query fails the test until it is added.
 
-**The isolation matrix with the switch on** (`districtIsolationMatrix.enforced.expected.json`, regenerated). Only list cells move, on the 32 statements, as follows:
-- a different person of district B: `refused` becomes `allowedWithoutTheRecord` (nothing of A's);
-- the same sign-in with B's claim: `allowed` exactly where its district A cell is.
+**The isolation matrix with the switch on** (`districtIsolationMatrix.enforced.expected.json`, regenerated). 110 cells move against the spine's table, all list cells on the 32 statements:
+- 54, a different person of district B: `refused` becomes `allowedWithoutTheRecord`;
+- 20, the same sign-in with B's claim (the administrator): `refused` becomes `allowedWithoutTheRecord`;
+- 36, the same sign-in with B's claim: `refused` becomes `allowed`, each exactly where that sign-in's own district A cell is.
 
-`districtIsolationMatrixEnforced.test.mjs` says this and checks it. Every other district B cell is still refused. No district A cell moves.
+`districtIsolationMatrixEnforced.test.mjs` holds the carve-out on the lead's conditions (2026-12-13):
+- **The 32 statements are named in the test.** A statement that joins or leaves the owner-tied lists fails "the statements whose list goes by the owner tie are exactly the named ones".
+- **"Nothing of A's" is the result set, counted.** The matrix runner records how many of district A's records each accepted list returned (the record, or any document stamped district A), and every `allowedWithoutTheRecord` cell in the carve-out must have returned none.
+- **The same sign-in's `allowed` cells equal its own district A cells.**
+- **The premise is pinned where it lives:** `tests/platform/districtSignInClaims.test.mjs`, "an account whose record is in one district is never issued a claim for another". Whatever claims a sign-in path hands in, the account's record decides the district, and claims naming another district are refused. Mutation: a `signInClaims` that keeps the incoming district turns it red.
+- Every other district B cell is still refused. No district A cell moves.
 
 **Mutation checks** (each turned red, then restored):
 - An owner-tied branch put back on `recordInCallerDistrict()` (`studentResponseCheckpoints`): row 9 is refused as the app sends it, the measured `asksByDistrict` no longer matches the inventory, and the coverage list holds a statement that no longer lists by owner.
