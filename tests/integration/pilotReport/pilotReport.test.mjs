@@ -527,3 +527,25 @@ test('a teacher never gets a class the request names: only their own classes are
     assert.ok(!JSON.stringify(asked).includes('Theirs') && !JSON.stringify(asked).includes('theirs'), 'no other class, no other name');
   }
 });
+
+test('the role is read once, from the audience\'s own value: a getter or an inherited role is refused, never given the administrator\'s report (audit, sixth pass)', async () => {
+  await clearDatabase();
+  const writes = [[db.collection('classes').doc('solo'), { classId: 'solo', name: 'Made-up Solo', course: 'Algebra I', teacherOfRecord: 'teacher.solo@example.org', status: 'active' }]];
+  for (let i = 0; i < 12; i += 1) writes.push(...student(`s${i}`, 'solo', { answersAt: [inWeek(WEEKS[0])], firstName: 'Namedfor', lastName: `Test ${i}` }));
+  await writeAll(writes);
+  await writePilotRecord(CURRENT, 'solo-pilot', ['solo']);
+  await storeWeeks(CURRENT, 'solo-pilot', WEEKS.slice(0, 2));
+  const ask = (audience) => gatherPilotReport({ db, district: CURRENT, pilotId: 'solo-pilot', nowMs: NOW, audience, teacherClassIds: ['solo'] });
+
+  // A getter that says "teacher" when checked and "districtAdministrator" after.
+  let reads = 0;
+  const shifting = { ownClassIds: [] };
+  Object.defineProperty(shifting, 'role', { enumerable: true, get: () => { reads += 1; return reads === 1 ? 'teacher' : 'districtAdministrator'; } });
+  await assert.rejects(ask(shifting), (error) => error.code === 'permission-denied', 'a getter');
+  // A role inherited from the audience's prototype, and own class ids inherited the same way.
+  await assert.rejects(ask(Object.create({ role: 'districtAdministrator' })), (error) => error.code === 'permission-denied', 'an inherited role');
+  const inheritedClasses = Object.assign(Object.create({ ownClassIds: ['solo'] }), { role: 'teacher' });
+  assert.deepEqual((await ask(inheritedClasses)).report.teacher, {}, 'inherited class ids are none');
+  // The plain own values still work.
+  assert.deepEqual(Object.keys((await ask({ role: 'teacher', ownClassIds: ['solo'] })).report.teacher), ['solo']);
+});

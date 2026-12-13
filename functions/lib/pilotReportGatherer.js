@@ -317,6 +317,13 @@ async function readPilotReportInput({ db, district = null, pilotId = null, nowMs
   return { input, reads: meter.reads };
 }
 
+/** An object's own data property, or undefined: never a getter's answer, never an inherited value. */
+const ownValue = (object, key) => {
+  if (!object || typeof object !== "object") return undefined;
+  const descriptor = Object.getOwnPropertyDescriptor(object, key);
+  return descriptor && Object.hasOwn(descriptor, "value") ? descriptor.value : undefined;
+};
+
 /**
  * THE REPORT. `district`: whose report (the request's district). `pilotId`: the pilot, whose record
  * (districts/{district}/pilots/{pilotId}, the server's) gives its classes, weeks, target and time zone. `nowMs`:
@@ -333,11 +340,14 @@ async function readPilotReportInput({ db, district = null, pilotId = null, nowMs
  */
 async function gatherPilotReport({ db, district = null, pilotId = null, nowMs = Date.now(), audience = null, teacherClassIds = [], pilot } = {}) {
   const { report: calc } = await shared();
-  if (audience !== null && !calc.isPilotReportRole(audience?.role)) {
+  // Each read ONCE, and only the audience's own plain value: a getter (which could answer the check one way and the
+  // use another) or a value inherited from a prototype is not a role (audit, sixth pass).
+  const role = audience === null ? null : ownValue(audience, "role");
+  if (audience !== null && !calc.isPilotReportRole(role)) {
     throw new PilotReportRefusal("permission-denied", "This caller may not have the pilot report.");
   }
-  const role = audience?.role || null;
-  const ownClassIds = role === "teacher" ? (Array.isArray(audience.ownClassIds) ? audience.ownClassIds : []) : [];
+  const ownClassIdsGiven = role === "teacher" ? ownValue(audience, "ownClassIds") : undefined;
+  const ownClassIds = Array.isArray(ownClassIdsGiven) ? [...ownClassIdsGiven] : [];
   const namesFor = role === "teacher" ? ownClassIds : role === "districtAdministrator" ? teacherClassIds : [];
   const { input, reads } = await readPilotReportInput({ db, district, pilotId, nowMs, teacherClassIds: namesFor, pilot });
   const full = calc.buildPilotReport(input);
