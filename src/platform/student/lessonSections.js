@@ -296,17 +296,18 @@ export const onlyExitTicketWaits = (sections = []) => {
 // A class day's date key ("2026-10-21") as a student reads it: "Wed, Oct 21"
 // (student pass 3: the wait line printed the raw key). One formatter for every
 // student wait line (studentWhen.js, NAV-19).
-const formatClassDayKey = (dateKey) => formatWhenDateKey(dateKey);
+const formatClassDayKey = (dateKey, { now } = {}) => formatWhenDateKey(dateKey, { now });
 
-export const describeSectionWait = (section, { formatTime = formatWhenTime, formatDay = (date) => formatWhenDateTime(date), formatDateKey = formatClassDayKey, nowValue = Date.now() } = {}) => {
+export const describeSectionWait = (section, { formatTime = formatWhenTime, formatDay = (date, { now } = {}) => formatWhenDateTime(date, { now }), formatDateKey = formatClassDayKey, nowValue = Date.now() } = {}) => {
   if (!section) return null;
+  const now = new Date(nowValue);
   const label = section.label || sectionLabel(section.role);
   if (section.state === SECTION_STATE.OPENS_LATER) {
     if (section.opensAt) {
-      const sameDay = new Date(nowValue).toDateString() === section.opensAt.toDateString();
-      return `${label} opens ${sameDay ? `at ${formatTime(section.opensAt)}` : formatDay(section.opensAt)}`;
+      const sameDay = now.toDateString() === section.opensAt.toDateString();
+      return `${label} opens ${sameDay ? `at ${formatTime(section.opensAt)}` : formatDay(section.opensAt, { now })}`;
     }
-    if (section.opensOn) return `${label} opens in class on ${formatDateKey(section.opensOn)}`;
+    if (section.opensOn) return `${label} opens in class on ${formatDateKey(section.opensOn, { now })}`;
     return `${label} opens later`;
   }
   if (section.state === SECTION_STATE.LOCKED) {

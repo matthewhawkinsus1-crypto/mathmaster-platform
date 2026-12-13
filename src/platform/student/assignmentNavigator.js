@@ -228,9 +228,10 @@ export const SECTION_ACCESS = Object.freeze({
 
 // The student's one set of date words (studentWhen.js, NAV-19): "2:15 PM"
 // today, "Wed, Oct 21, 2:15 PM" another day, "Mon, Oct 19" for a class day.
+// The year is printed only when it is not the year of the caller's instant.
 const defaultFormatTime = formatWhenTime;
-const defaultFormatDay = (date) => formatWhenDateTime(date);
-const defaultFormatDate = (date) => formatWhenDate(date);
+const defaultFormatDay = (date, { now } = {}) => formatWhenDateTime(date, { now });
+const defaultFormatDate = (date, { now } = {}) => formatWhenDate(date, { now });
 // An instruction date key ("2026-10-19") as that local day, or null.
 const dayFromKey = (key) => {
   const day = dayFromDateKey(key);
@@ -280,7 +281,7 @@ export const describeSectionAccess = ({
   const when = (date) => {
     const at = toDate(date);
     if (!at) return '';
-    return at.toDateString() === now.toDateString() ? formatTime(at) : formatDay(at);
+    return at.toDateString() === now.toDateString() ? formatTime(at) : formatDay(at, { now });
   };
   // `label` reads mid-sentence ("the Classwork"); a sentence starts upper-case.
   const sentence = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
@@ -300,8 +301,8 @@ export const describeSectionAccess = ({
     if (!day || day.getTime() === today.getTime()) {
       return locked('Opens in class', `${label} opens when your teacher starts it in class.`);
     }
-    if (day < today) return locked('Closed', `${label} was open in class on ${formatDate(day)}. It is closed now.`);
-    return locked(`Opens ${formatDate(day)}`, `${label} opens in class on ${formatDate(day)}.`);
+    if (day < today) return locked('Closed', `${label} was open in class on ${formatDate(day, { now })}. It is closed now.`);
+    return locked(`Opens ${formatDate(day, { now })}`, `${label} opens in class on ${formatDate(day, { now })}.`);
   };
 
   // "Your work stays here" only when there is work: a student who never

@@ -51,8 +51,28 @@ test('NAV-19: the navigator and Home wait lines name the day with its month, nev
   assert.match(access.short, /^Opens Wed, Oct 21, 2:15\s?PM$/, 'another day carries its date (was "Opens Wed 2:15 PM")');
   const key = describeSectionAccess({ role: 'dol', label: 'the Exit ticket (DOL)', timedDol: true, nowValue: NOW, dolState: { enabled: true, status: 'notToday', instructionDateKey: '2026-10-21' } });
   assert.equal(key.short, 'Opens Wed, Oct 21');
-  assert.equal(describeSectionWait({ label: 'DOL', state: SECTION_STATE.OPENS_LATER, opensOn: '2026-10-21' }), 'DOL opens in class on Wed, Oct 21');
+  assert.equal(describeSectionWait({ label: 'DOL', state: SECTION_STATE.OPENS_LATER, opensOn: '2026-10-21' }, { nowValue: NOW }), 'DOL opens in class on Wed, Oct 21');
   assert.match(describeSectionWait({ label: 'DOL', state: SECTION_STATE.OPENS_LATER, opensAt: new Date(WED_215) }, { nowValue: NOW }), /^DOL opens Wed, Oct 21, 2:15\s?PM$/);
+});
+
+// The year is the caller's, not the machine's: the same lines read from an
+// instant a year on carry 2026, so a formatter that looked at the clock instead
+// of the instant it was given would fail one of the two on any day.
+test('NAV-19: the navigator and Home wait lines take the year from the instant they are given', () => {
+  const NEXT_YEAR = new Date(2027, 9, 18, 13, 30).getTime();
+  const access = (nowValue) => describeSectionAccess({ role: 'warmup', label: 'Warm-Up', nowValue, warmupState: { enabled: true, status: 'waiting', opensAt: new Date(WED_215) } }).short;
+  assert.match(access(NOW), /^Opens Wed, Oct 21, 2:15\s?PM$/);
+  assert.match(access(NEXT_YEAR), /^Opens Wed, Oct 21, 2026, 2:15\s?PM$/);
+  const classDay = (nowValue, instructionDateKey) => describeSectionAccess({ role: 'dol', label: 'the Exit ticket (DOL)', timedDol: true, nowValue, dolState: { enabled: true, status: 'notToday', instructionDateKey } });
+  assert.equal(classDay(NOW, '2026-10-21').short, 'Opens Wed, Oct 21');
+  assert.equal(classDay(new Date(2025, 9, 18, 13, 30).getTime(), '2026-10-21').short, 'Opens Wed, Oct 21, 2026');
+  assert.equal(classDay(NOW, '2026-10-16').reason, 'The Exit ticket (DOL) was open in class on Fri, Oct 16. It is closed now.');
+  assert.equal(classDay(NEXT_YEAR, '2026-10-16').reason, 'The Exit ticket (DOL) was open in class on Fri, Oct 16, 2026. It is closed now.');
+  const wait = (nowValue, section) => describeSectionWait({ label: 'DOL', state: SECTION_STATE.OPENS_LATER, ...section }, { nowValue });
+  assert.equal(wait(NOW, { opensOn: '2026-10-21' }), 'DOL opens in class on Wed, Oct 21');
+  assert.equal(wait(NEXT_YEAR, { opensOn: '2026-10-21' }), 'DOL opens in class on Wed, Oct 21, 2026');
+  assert.match(wait(NOW, { opensAt: new Date(WED_215) }), /^DOL opens Wed, Oct 21, 2:15\s?PM$/);
+  assert.match(wait(NEXT_YEAR, { opensAt: new Date(WED_215) }), /^DOL opens Wed, Oct 21, 2026, 2:15\s?PM$/);
 });
 
 test('NAV-19: every student screen that prints an opening time uses the shared words', () => {
