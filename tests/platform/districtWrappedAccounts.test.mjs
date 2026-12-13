@@ -16,8 +16,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
-import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
-import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
+import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, callerRequest, compareCase, modulesOf, proveIdentical, stateAfter, studentAccount, tableOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
@@ -259,6 +259,35 @@ test('accountsFunctions: every writer, driven to a write, wrapped, behaves exact
   // Combining two accounts: the dry run's plan, reviewed, then combined with its digest.
   const plan = await stateAfter(SPEC, 'combineStudentAccounts', { data: { dryRun: true, districtId: STUDENT_ID, keepStudentId: STUDENT_ID, retireStudentId: '1500102' }, auth: ROOT }, WRITERS);
   await prove('combineStudentAccounts', ROOT, { dryRun: false, districtId: STUDENT_ID, keepStudentId: STUDENT_ID, retireStudentId: '1500102', planDigest: plan.outcome.answered.planDigest });
+});
+
+test('setAssignmentReadScope: the read-scope flag never changes without its audit entry (written in the same transaction)', async () => {
+  const FLAG = 'platformFlags/assignmentReadScope';
+  const scope = (auditRefused) => runOnce(modulesOf(ACCOUNTS).wrapped, 'setAssignmentReadScope', { auth: CALLERS['root administrator'], data: { studentListScoped: true } }, {
+    nowMs: NOW,
+    users: USERS,
+    dump: (db) => db.dump(),
+    makeDb: () => {
+      const db = documentDb({});
+      if (!auditRefused) return db;
+      // A database that refuses the audit log's writes, however they are made.
+      const refuse = (path) => { if (String(path).startsWith('adminAuditLog/')) throw new Error('the audit log is unavailable'); };
+      const collection = (name) => {
+        const real = db.collection(name);
+        if (name !== 'adminAuditLog') return real;
+        return { ...real, add: async () => refuse('adminAuditLog/new'), doc: (id) => ({ ...real.doc(id), set: async () => refuse('adminAuditLog/new') }) };
+      };
+      const runTransaction = (work) => db.runTransaction((transaction) => work({ ...transaction, set: (ref, ...rest) => { refuse(ref.path); return transaction.set(ref, ...rest); } }));
+      return { ...db, collection, runTransaction };
+    },
+  });
+  const stored = (ran) => Object.fromEntries(ran.after.filter(([path]) => path === FLAG || path.startsWith('adminAuditLog/')).map(([path, data]) => [path.split('/')[0], data.studentListScoped ?? data.details?.studentListScoped]));
+  const served = await scope(false);
+  assert.equal(served.outcome.failed, undefined, JSON.stringify(served.outcome));
+  assert.deepEqual(stored(served), { platformFlags: true, adminAuditLog: true }, 'the flag and its entry');
+  const refused = await scope(true);
+  assert.notEqual(refused.outcome.failed, undefined, 'the call fails');
+  assert.deepEqual(stored(refused), {}, 'and the flag did not change: no entry, no change');
 });
 
 test('accountsFunctions: which functions reached a write in this proof, and why the others do not write', () => {
