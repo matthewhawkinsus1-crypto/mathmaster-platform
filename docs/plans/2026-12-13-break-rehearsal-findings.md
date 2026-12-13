@@ -187,10 +187,10 @@ That covers the two documents only the server writes. The seven settings teacher
 | KG10 | G 27 | The browser's creates carry no district. Assignments are stamped by the server's trigger; 12 other collections are not. | Line 3 of the readiness report, from the first save | (b) |
 | KG11 | G 28 | The report judges the switches of its own checkout (line 5), so it must run from the released one. Line 6 counts staff without the label. | The operator | Wording, plus the claims-tool step |
 | KG12 | 12 January | The rules' switch is a document nobody writes. Enforced, the browser's creates and whole saves are refused, and so is a session without the claim. | Every teacher and student | (b); the claims tool; a step to write the switch |
-| KG13 | 19 January | The administrator cannot sign in. | The administrator | Code: fix point 1 |
-| KG14 | 19 January | First sign-ins are refused (new teacher, new Google student). | Every new teacher and Google student | Code: fix points 2 to 4 |
-| KG15 | late January | Five things (below). | The second district | Several, below |
-| KG16 | F 24 | The copy goes stale at the next change without dual writes. | Line 4; settings readers once districts read their own copy | Order: dual-write on, then copy |
+| KG13 | 19 January | The administrator cannot sign in. | The administrator | Code: fix point 1. **Closed** (export-purge lane): the administrator signs in under claim required, carrying the district, and after the claims tool. |
+| KG14 | 19 January | First sign-ins are refused (new teacher, new Google student). | Every new teacher and Google student | Code: fix points 2 to 4. **Closed** (export-purge lane): a new teacher's first sign-in is settled from their staff record; a new Google student is asked to link, links with the class code, and then signs in as that student in the district. |
+| KG15 | late January | Five things (below). | The second district | Several, below. (4) and (5) **closed** (export-purge lane); (1) to (3) open. |
+| KG16 | F 24 | The copy goes stale at the next change without dual writes. | Line 4; settings readers once districts read their own copy | Order: dual-write on, then copy. **Closed on the check** (export-purge lane): line 4 is NOTED while dual writes are off and READY only judged as the released code with dual writes on. |
 | KG17 | C 8 / D 12 | Through the tool, the plan of the whole district takes the roster's connection probe for a student, writes it into the plan, and stops at the dry run: "Stopped: The connection-test record is not a student account." (exit 1). The rule refuses the probe (`functions/lib/studentDeletionBatch.js:98`); `studentsInScope` (`scripts/lib/studentPurge.mjs`) reads every roster row. | The operator, at the first command of the purge | The tool leaves the probe out by its id, as the app does (small; connectors lane). Until then: one plan per class. |
 | KG18 | D 14 | Killed after the rule finished a student (roster row last) and before the journal recorded it, `--resume` is refused: "The roster is not the plan now (0 student(s) not in the plan, 1 planned student(s) no longer on it)". The roster-equals-plan check in `runStudentPurge`. That student is finished. | The operator, after a dropped Cloud Shell or a closed laptop | The resume takes a planned student gone from the roster, with their audit entry, as finished (connectors lane). Until then: a new plan for the rest, in a new `--out`. |
 | KG19 | D 14 | A plan by list (`--students-file`, the only whole-district plan KG17 leaves) cannot be run again once any student is finished: with or without `--resume`, "N student id(s) of the list are not on this district's roster" (`studentsInScope`, checked before the journal is read). The tool's own advice leads there. | The operator | The list is checked against the journal's finished students too (small). Until then: plan by class. |
@@ -199,15 +199,13 @@ That covers the two documents only the server writes. The seven settings teacher
 | KG22 | January, before the 12th | With the browser carrying its district (KG8 closed), a save from a token older than the account's claim still rewrites teacherPreferences without it. Measured: after the backfill, a save from a session opened before G 26 (token not yet refreshed) dropped the district, though the account had the claim. Tokens refresh within the hour; an account that has not signed in since G 26 gets the claim only from the claims tool. | Every teacher with a tab open across the release | Order: the browser's switch, the claims tool, an hour, then the teacherPreferences backfill (in the corrections). |
 
 **KG15, the second district, in the order met:**
-1. Its record is refused while any record lacks a district: a saved preference (KG8), and three records made during G 30's way back with the switches off.
+1. Its record is refused while any record lacks a district: three records made during G 30's way back with the switches off (the saved preference no longer: KG8 closed).
 2. It is inert until `knownDistrictsFromRecords` is on, which the plan never names.
 3. No tool imports a roster (`scripts/report-roster-file.mjs` only reads). The administrator's own tools put the new district's teacher and class in the first district.
-4. Its teacher cannot sign in under any switches of the plan:
-   - with the claim required: "This account is not assigned to a district.";
-   - without it, and with the district known: "That record belongs to another district.", because the sign-in is taken as the first district's (`resolveSignedInRole`'s stamp, `accountsFunctions.js:343`, KG14's path).
+4. **Closed** (export-purge lane, by KG14). Its teacher is refused while the server does not know the district, and signs in once it does, with the claim required or not, carrying the new district.
 
    Its PIN students sign in, carrying the new district.
-5. Through the browser, under the enforced rules, the two districts see nothing of each other. **`listClasses` gives the new district's teacher every class of the first** (6 here), the two-district rehearsal's finding 4a, still open.
+5. Through the browser, under the enforced rules, the two districts see nothing of each other. `listClasses` gives the new district's teacher its own class only: the two-district rehearsal's finding 4a, **closed** (export-purge lane).
 
 **Fixes for KG15:** the KG14 fix points; a roster import; `listClasses` scoped to the caller's district; and "knownDistrictsFromRecords on" as a step.
 
