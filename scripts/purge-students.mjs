@@ -45,7 +45,7 @@ import fs from 'node:fs';
 
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
-import { liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
+import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
 import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge } from './lib/studentPurge.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
@@ -99,7 +99,14 @@ if (decision.problems.length) {
 }
 // Which deployment vouches for this checkout, and what the plan records: decided from the flags and the backend alone
 // (scripts/lib/purgeVouch.mjs). Another project only for a target that is not it, and never on the emulators.
-const vouch = vouchPlan({ project, checkoutVouchedBy: vouchedBy, backend: decision.backend });
+// The live projects: every one .firebaserc names, and the pinned list. None of them can be vouched for by another.
+let firebasercText;
+try {
+  firebasercText = fs.readFileSync(fileURLToPath(new URL('../.firebaserc', import.meta.url)), 'utf8');
+} catch {
+  firebasercText = undefined;
+}
+const vouch = vouchPlan({ project, checkoutVouchedBy: vouchedBy, backend: decision.backend, liveProjects: knownLiveProjects(firebasercText) });
 if (vouch.problems.length) {
   vouch.problems.forEach((problem) => console.error(problem));
   console.error('Refused: nothing was opened.');
