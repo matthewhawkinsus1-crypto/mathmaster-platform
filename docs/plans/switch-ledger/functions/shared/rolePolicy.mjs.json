@@ -1,3 +1,4 @@
 [
-{"key":"a1b26275bd9f42f3","at":"+92,3","box":"b","what":"createPilot and storePilotWeeks listed as root-administrator operations: callables behind the pilotReport switch, off for every district"}
+{"key":"6ecabe518a665482","at":"+139,9","box":"c","what":"the pilot report's two root-only callables in a pure list of their own; requiresRootAdmin reads both lists, so the same callables need the root administrator, and the browser no longer carries the names"},
+{"key":"b6de17e305087406","at":"+85,3","box":"c","what":"the administrative list marked pure: the server and the tests read it as before; the browser, which never read it, no longer downloads it"}
 ]

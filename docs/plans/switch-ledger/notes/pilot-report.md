@@ -25,3 +25,7 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 - **c:** the deletion hook now forgets the student in every district's pilots (audit F1). Today's district has no pilot record, so it lists the districts, finds no pilot and changes nothing. The comment on the report's screen id in `districtLaterScreens.js`, comment only.
 - **b:** the callables (the refusal for a teacher of no pilot class) and the store (classIds a list of at most 200 classes). Both are refused while the pilotReport switch is off, as it is for every district.
 - **d (unchanged):** the deletion regrouping's hunks in `accountsFunctions.js`, re-keyed again because the hook's lines moved. Same boxes and reasons as before.
+
+## The first load back to the spine's bytes (2026-12-13)
+
+- **c:** `rolePolicy.mjs`. The pilot report's two root-only callables move to `PILOT_REPORT_ADMIN_OPERATIONS`, a list of their own marked pure, and `ADMIN_ONLY_OPERATIONS` is marked pure too. `requiresRootAdmin` reads both, so the same callables need the root administrator as before. Only the server and the tests read either list. The browser never did, but downloaded both on the student's and the teacher's first load. Now it downloads neither (`tests/platform/pilotReportNotInBrowser.test.mjs`).
