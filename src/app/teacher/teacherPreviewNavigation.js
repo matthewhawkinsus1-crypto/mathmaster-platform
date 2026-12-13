@@ -124,7 +124,8 @@ export function createTeacherPreviewNavigation(
       if (saved?.active && !savedCheck?.valid) {
         // A saved session this class can no longer use is retired, not
         // restored; the teacher gets a fresh start below.
-        setDoc(doc(db, 'walkthroughSessions', sessionId), { ...saved, active: false, updatedAt: Date.now() })
+        if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+        setDoc(doc(db, 'walkthroughSessions', sessionId), { ...saved, active: false, updatedAt: Date.now(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) })
           .catch((error) => console.warn('Could not retire a stale Walkthrough session:', error));
       }
       if (savedCheck?.valid) {

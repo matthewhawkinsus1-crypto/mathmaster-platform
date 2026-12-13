@@ -23,7 +23,7 @@ const storedData = (snapshot) => (snapshot.exists() ? snapshot.data() : null);
 // Server-stamped: the rules require it, and a wrong Chromebook clock must not
 // decide anything here.
 const setStamped = (transaction, reference) => (merged) => {
-  transaction.set(reference, { ...merged, updatedAt: serverTimestamp() });
+  transaction.set(reference, { ...merged, updatedAt: serverTimestamp(), ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null) });
 };
 
 /**
@@ -37,7 +37,7 @@ const setStamped = (transaction, reference) => (merged) => {
 export const openRecoveryAnswerDraft = ({ studentId, assignmentId }) => {
   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, recoveryDraftDocumentId({ studentId, assignmentId }));
   return holdDraftRead({
-    transact: (update) => runTransaction(db, update),
+    transact: (update) => (globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictReady().then(() => runTransaction(db, update)) : runTransaction(db, update)),
     read: async (transaction) => storedData(await transaction.get(reference)),
     write: (transaction, existing, patch) => writeRecoveryAnswerPatch(existing, patch, setStamped(transaction, reference)),
   });
@@ -46,6 +46,7 @@ export const openRecoveryAnswerDraft = ({ studentId, assignmentId }) => {
 export const writeRecoveryAnswerDraft = async (patch) => {
   if (!patch?.documentId) return [];
   const reference = doc(db, WORKSPACE_DRAFT_COLLECTION, patch.documentId);
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
   return runTransaction(db, (transaction) => applyRecoveryAnswerPatch({
     read: async () => storedData(await transaction.get(reference)),
     write: setStamped(transaction, reference),

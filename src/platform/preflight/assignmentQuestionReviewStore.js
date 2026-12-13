@@ -60,6 +60,7 @@ export const saveAssignmentTeacherReviewContext = async (assignmentId, teacherRe
     createdAt: existing.exists() ? existing.data()?.createdAt || nowIso : nowIso,
     updatedAt: nowIso,
   };
-  await setDoc(ref, record, { merge: false });
+  if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+  await setDoc(ref, globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(record) : record, { merge: false });
   return safeContext;
 };
