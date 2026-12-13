@@ -1,6 +1,6 @@
 # The browser's queries ask by district: a plan
 
-**Date:** 2026-12-13. **Status:** PLAN for the lead, from the switches lane. Documents only: no code.
+**Date:** 2026-12-13. **Status:** PLAN, **decided B** by the lead (2026-12-13), from the switches lane. Documents only: no code. Nothing is built until the rules lane's draft change for B is on the spine.
 **Asked for:** the three teacher queries the design leaves for later (`docs/plans/2026-12-10-browser-carries-district-design.md`, section 2): which queries, the index each needs, what each returns before and after the backfill, and the switch.
 **Read against:** the spine at `1fb379675`, the draft rules `firestore.rules.district-draft`, and `firestore.indexes.json`.
 
@@ -25,26 +25,38 @@
 
 This is a disagreement between the design and the draft rules. It needs your decision before anything is built (the next section).
 
-## The decision this needs
+## The decision: B (the lead, 2026-12-13)
 
-| | A. Every listed query asks by district (the rules as drafted) | B. The rules check the district on a list only where nothing else ties it |
+**B.** The draft rules check the district on a **list** only in the role-wide branches: the administrator's, and any-teacher branches that can list a whole collection. Owner-tied list branches rely on the owner fields:
+- the teacher's own, by `authorizedTeacherEmails`, `teacherOfRecord` or `assignedTeacherEmail`;
+- the student's own, by uid or `studentId`.
+
+Gets keep the district check everywhere, as do creates, updates and deletes.
+
+**The conditions:**
+1. **The rules change** is the rules lane's, in `firestore.rules.district-draft`. The isolation matrix must still show that B's teacher and B's student list nothing of A's by any query, and that an A administrator lists only A.
+   - **One point for that change:** `teachesStudent()` (`firestore.rules.district-draft:168-172`) carries `recordInCallerDistrict()` inside itself. The teacher's roster list (row 6) goes through it, so taking the check out of the `allow list` line alone would leave row 6 refused. Row 6 asks by district under this plan anyway (below), so the screen is safe either way. But the owner-tied rule is only owner-tied if the helper's check is handled too.
+2. **This lane: `QUERIES_ASK_BY_DISTRICT`** for the role-wide lists only, rows 1-7 below. Automatic indexes only (all seven are).
+3. **The invariant B rests on becomes a readiness line** (the export lane's tool): no record whose owner fields name an account of another district than the record's.
+4. **The emulator probe becomes a rules test, rewritten for B** (below).
+
+### Rejected: A, every listed query asks by district
+
+Kept for the record.
+
+| | A. Every listed query asks by district (the rules as drafted) | B. The rules check the district on a list only where nothing else ties it (**chosen**) |
 | --- | --- | --- |
-| **Browser change** | 40 sites, 19 collections (the inventory) | The design's queries, plus the two administrator branches: 7 sites (rows 1-7 below) |
-| **Indexes** | 19 new composite indexes, each with `district` | None (row 8's, only if the student's class list must ask) |
-| **Rules** | Unchanged | `recordInCallerDistrict()` on `list` only in the role-wide branches. Owner-tied branches rely on the owner fields, which the server keeps within one district. A change to `firestore.rules.district-draft`, which this lane does not touch |
+| **Browser change** | 40 sites, 19 collections (the inventory) | 7 sites (rows 1-7) |
+| **Indexes** | 19 new composite indexes, each with `district` | None |
+| **Rules** | Unchanged | `recordInCallerDistrict()` on `list` only in the role-wide branches |
 | **Separation** | Two checks on every list: the owner and the district | One check on owner-tied lists: the owner. The district is still checked on every get, create, update and delete, and on every role-wide list |
-| **Risk** | A missed site, or an index not yet built, empties a screen under enforcement. Each is held by a test (below) | A teacher's email on another district's record would show it. Only the server writes `authorizedTeacherEmails`, and the server guard refuses a cross-district write |
+| **Risk** | A missed site, or an index not yet built, empties a screen under enforcement, with a failure the emulator cannot show | A teacher's email on another district's record would show it. Only the server writes the owner fields, an account belongs to one district, and the server guard refuses a cross-district write (condition 3 makes this a readiness line) |
 
-**Recommendation: A**, built in two stages.
+**Why A was rejected (the lead):**
+- A puts 40 query sites and 19 composite indexes between a teacher and an empty screen, with a failure the emulator cannot show.
+- B keeps the owner-tied lists exactly as today, and rests on an invariant the server already enforces.
 
-1. **The design's seven sites first.** They are the ones every teacher hits at sign-in.
-2. **Then the owner-tied ones, one collection at a time,** each with its index deployed and built first.
-
-**Why A:**
-- it is what the accepted rules design says ("the district check on every read");
-- it keeps the rules a check rather than a trust in fields the browser cannot see.
-
-**B is cheaper.** It is a rules decision, yours and the audit lane's.
+This lane had recommended A, for two checks on every list.
 
 ## The inventory: every list query on a district-checked collection
 
@@ -70,7 +82,7 @@ The emulator does not check indexes. A missing index makes the live query fail w
 
 **Rows 5 and 7 are the administrator branches.** The design missed them. Decision point 2 of the design ties the administrator to the district they entered, so these ask by that district.
 
-### Owner-tied (stage 2, needed only under A)
+### Owner-tied: unchanged under B (the rejected A's stage 2)
 
 | # | Where | Who | Collection: filters | Index with `district` |
 | --- | --- | --- | --- | --- |
@@ -113,7 +125,21 @@ The emulator does not check indexes. A missing index makes the live query fail w
 - `classes/{id}/classPointAnnouncements` and the live-challenge room subcollections: their rules read the parent;
 - `platformHealthDaily` and `pathQuestionBank`: their rules carry no district check.
 
-**New composite indexes under A:** 19 for stage 2 (rows sharing one counted once), plus none for stage 1. The `assignments` one (row 8) is not needed if `studentListScoped` stays off and B is chosen for students. That flag, as before, is not in the repository (design question 6).
+**Under B these rows stay exactly as today**, and none of their 19 composite indexes is needed. The one exception is row 8, which depends on `studentListScoped` (next section).
+
+## `studentListScoped`: what to ask the owner
+
+- **Where to look:** the Firestore database of the production project, collection **`platformFlags`**, document **`assignmentReadScope`**, field **`studentListScoped`**. A root administrator sets it with the `setAssignmentReadScope` callable; the rule reads it at `firestore.rules.district-draft:1952-1955`.
+- **Why it matters under B:** a student's class list (row 8, `studentAssignmentScope.js:58`, `assignedClassIds` array-contains) is served by one of two branches of the `assignments` list rule:
+  - **owner-tied:** `studentListsOwnClassAssignments()`, which ties the class to the student's own roster row. It applies only when the flag is `true`;
+  - **role-wide:** `signedIn() && !studentAssignmentListScoped()`: any signed-in person lists every assignment. It applies when the flag is `false` or missing.
+
+| The owner finds | What it changes |
+| --- | --- |
+| `studentListScoped: true` | Nothing. Row 8 is owner-tied and stays as today. No index |
+| `false`, the field missing, or no document | The role-wide branch serves every student today. Under B it keeps the district check, so **every student's class list is refused under enforcement.** Before enforcement, either: (a) a root administrator turns the flag on (`setAssignmentReadScope`). The rule's own note (`firestore.rules.district-draft:1945-1951`) asks for this once the client that lists by class (`studentAssignmentScope.js`, in `src/` today) has been live for a school day. Whether that release is live in production is the owner's to confirm with the flag. If it is, this is a flag change, not a release. Or (b) row 8 asks by district too, with a new composite index (`assignedClassIds` CONTAINS, `district` ASCENDING), and joins this lane's switch. **(a) is recommended:** it also closes the any-student-lists-every-assignment branch, which is wider than a district |
+
+- **Either way, enforcement must not start while the flag is off.** That belongs on the readiness report, the same tool as condition 3.
 
 ## What each returns, before and after the backfill
 
@@ -123,30 +149,45 @@ The emulator does not check indexes. A missing index makes the live query fail w
 - **The records the browser itself writes whole** (presence, frames, checkpoints, drafts, …) fill in at their next save. A list of one of these filtered too early hides a record until it is saved again.
 - **With no claim on the token, nothing changes.** As in the design's option A, a query asks by district only when the session has one.
 
-## The switch
+## The switch (B)
 
-- **A second switch, `QUERIES_ASK_BY_DISTRICT`, off as shipped,** in the same pure module as `BROWSER_CARRIES_DISTRICT`. It is defined the same way in `vite.config.js`, so off costs zero first-load bytes (to be measured, as for the first).
+- **`QUERIES_ASK_BY_DISTRICT`, off as shipped,** in the same pure module as `BROWSER_CARRIES_DISTRICT` (`src/platform/district/browserCarriesDistrict.js`). It is defined the same way in `vite.config.js`, so off folds to today's code. The standard is the same as the first switch: **zero first-load bytes**, measured exactly (signIn, studentHome, teacherHome).
 - **Why a second switch:**
   - `BROWSER_CARRIES_DISTRICT` turns on at step 1 of the design's release order;
-  - the queries may turn on only after step 3 (backfill complete) and after their indexes are built;
-  - and they must be on before step 5 (enforcement).
+  - the queries may turn on only after their collections' backfills are complete;
+  - and they must be on before enforcement.
   - One switch cannot hold both times.
-- **On, each listed query adds `where('district', '==', d)`,** where `d` is `callerDistrict(session)` (`src/platform/district/districtSettings.js`):
-  - it is read from the same claim, by AuthProvider, before any screen loads, so no query waits;
-  - with `d` null (no claim), the query is today's.
-  - The stores that build queries without the session (rows 8-40) get `d` the way they get the teacher's email or the student's id today: from their caller.
-- **One switch for both stages, or one per stage?** Under A, I propose one switch per stage: `QUERIES_ASK_BY_DISTRICT` for rows 1-7 and a second for rows 8-40. Each is flipped in its own release, after its own indexes and backfills. That is your call.
-- **Off, every query is today's, byte for byte,** held by a test as for the writes.
+- **Its sites:** rows 1-7 only. All are served by automatic indexes:
+  - rows 1-5 add one equality to a whole collection;
+  - rows 6 and 7 add a second equality, and Firestore merges single-field indexes for equality filters.
+  - **No composite is needed. Had one been, this lane would have stopped.**
+- **On, each adds `where('district', '==', d)`, with `d = callerDistrict(session)`:**
+  - it is read from the claim by AuthProvider before any screen loads, so no query waits;
+  - with no claim, the query is today's.
+  - **Rows 1-3** must build the identical query, so the cache the held sign-in listener warms is the one the reads use.
+  - **Rows 5 and 7 (administrator):** the administrator's own claim, the entered district of design decision point 2.
+- **When it may be turned on:** only when `backfill-district.mjs --count` shows no unstamped record in `assignments`, `classes`, `grades` and `studentAssignmentOverrides`. Each is stamped by the server, not by the browser.
+- **Off, every query is today's,** held by a test as for the writes.
 
-## How it will be held (when built)
+## How it will be held (when built, after the rules change is on the spine)
 
-- **A detector like the writes' one:** every list query in `src/` on a collection whose draft rule checks `recordInCallerDistrict` on `list` must ask the switch. The list of collections is read from `firestore.rules.district-draft` itself, so a new rule or a new query is not missed.
-- **A rules test** (the probe above, kept): under enforcement, each site's query as built is allowed with the switch on and refused with it off.
-- **An index test:** each switched query has its composite in `firestore.indexes.json`, read from the query's own filters.
-- **The break rehearsal:** a pin for "a teacher's screens list nothing under enforcement until the queries ask". Sent to the rehearsal lane as a pin change; this lane does not edit that file.
+- **The switch test:**
+  - shipped false;
+  - the seven sites by form;
+  - nothing else in `src/` asks it;
+  - rows 1-3 build one identical query;
+  - exact first-load bytes unchanged.
+- **The probe as a rules test, for B:**
+  - against the draft rules, under enforcement;
+  - every owner-tied list (rows 8-40, built as `src/` builds them today) is **allowed as today's query**;
+  - every role-wide list (rows 1-7) is **refused without the district filter and allowed with it**;
+  - B's teacher and student list nothing of A's by any of these queries;
+  - an A administrator lists only A.
+- **A detector driven by the rules:** every list query in `src/` on a collection whose draft rule checks the district on a role-wide list branch must be one of the seven. A new role-wide list is then not missed.
+- **The break rehearsal:** a pin for "a teacher's screens list nothing under enforcement until the role-wide queries ask". Sent to the rehearsal lane as a pin change; this lane does not edit that file.
 
-## Questions for the lead
+## Open
 
-1. **A or B** (the rules check owner-tied lists by district, or not).
-2. **Under A:** one switch, or one per stage.
-3. **`studentListScoped`:** still unknown in production (design question 6). Under A, row 8 needs its composite either way. Under B, it decides whether row 8 asks.
+1. **The rules lane's B change, on the spine.** Nothing is built before it. It includes `teachesStudent()`'s own check (condition 1).
+2. **`studentListScoped`** in production: the owner's answer (the section above).
+3. **The readiness lines** (export lane): the owner-field invariant (condition 3), and the flag.
