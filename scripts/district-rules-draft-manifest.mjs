@@ -10,6 +10,7 @@
  * Reads the checkout only. Refuses to write a manifest with an UNCHECKED line:
  * give that statement its district check first.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

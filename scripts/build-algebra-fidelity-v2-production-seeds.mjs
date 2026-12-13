@@ -24,6 +24,7 @@
 // Qualitative Challenge depth is additionally enforced by
 // scripts/audit-challenge-quality-v2.mjs --strict in the promotion workflow.
 
+import './lib/operatorLoadGuard.mjs';
 import {
   readdirSync,
   readFileSync,

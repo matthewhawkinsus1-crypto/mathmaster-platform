@@ -38,6 +38,7 @@
  * same angle (8, 10, 22), then seven Honors questions on the harder angles
  * (27–33). Five of its questions are audited SAT items (HONORS_CCMR_DOCUMENTS).
  */
+import '../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

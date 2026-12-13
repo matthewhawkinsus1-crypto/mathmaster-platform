@@ -22,6 +22,7 @@
 // treating a constant rate as proportional, halving nothing when given a
 // diameter, reading |-5| as -5, adding instead of multiplying for a ratio.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const choice = (id, label) => ({ id, label });

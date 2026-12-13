@@ -23,6 +23,7 @@
 //
 // Exit code is 0 only when every draft passes every check.
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

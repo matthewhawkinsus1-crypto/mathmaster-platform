@@ -47,6 +47,7 @@
  *
  * Effect order is not checked here: run scripts/app-hook-ledger.mjs after.
  */
+import '../lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, posix } from 'node:path';

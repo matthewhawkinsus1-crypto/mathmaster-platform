@@ -26,6 +26,7 @@
  *   - Saturated fills, white text, deliberately dark banners (the classifier
  *     returns null for them).
  */
+import '../lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

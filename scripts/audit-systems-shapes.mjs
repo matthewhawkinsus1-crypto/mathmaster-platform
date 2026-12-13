@@ -61,6 +61,7 @@
  * an item matches if any draw does.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -10,6 +10,7 @@
 // nothing but reading them was going to show that.
 //
 //   node scripts/asvab-read-prompts.mjs [drafts/asvab-ar.json] [seed] [--choices]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { generatePathInstance } from '../functions/shared/pathQuestionGeneration.mjs';
 

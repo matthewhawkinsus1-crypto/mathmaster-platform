@@ -7,6 +7,7 @@
 // baseline is being repaired; once the rebuild standards are green, the
 // high-confidence checks here should become release gates.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 

@@ -1,0 +1,136 @@
+// Fifth pass, F3 from both sides, against the Firestore emulator only (made-up data, demo- project).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
+import { pilotWeeks, weekRange } from '../../../functions/shared/pilotReport.mjs';
+
+const repoRoot = path.resolve(process.cwd());
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'));
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { getApps, initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore, Transaction } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
+const store = functionsRequire('./lib/pilotSnapshotStore.js');
+const { gatherPilotWeek } = functionsRequire('./lib/pilotReportGatherer.js');
+const DISTRICT = 'district-snapshots';
+const PILOT = 'spring-2027';
+const WEEKS = pilotWeeks({ firstWeek: '2027-01-11', lastWeek: '2027-01-25' });
+const NOW = Date.parse('2027-02-01T18:00:00Z');
+const inWeek = (week) => weekRange(week).startMs + 2 * 24 * 3600 * 1000 + 15 * 3600 * 1000;
+const clear = async () => assert.ok((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).ok);
+async function seed(n = 30) {
+  const batch = db.batch();
+  batch.set(db.doc('classes/class-x'), { classId: 'class-x', name: 'Made-up X', course: 'Algebra I', teacherOfRecord: 't@example.org' });
+  for (let i = 0; i < n; i += 1) {
+    const studentId = `made-up-${String(i).padStart(2, '0')}`;
+    batch.set(db.doc(`grades/${studentId}`), { studentId, classId: 'class-x', firstName: 'Made', lastName: `Up ${i}` });
+    if (i < 20) WEEKS.forEach((week, w) => batch.set(db.doc(`grades/${studentId}/evidenceEvents/e${w}`), { studentId, occurredAt: inWeek(week) }));
+  }
+  batch.set(db.doc(`districts/${DISTRICT}/pilots/${PILOT}`), { firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], district: DISTRICT, pilotId: PILOT });
+  await batch.commit();
+}
+const members = async () => JSON.stringify((await db.doc(store.membersPath(DISTRICT, PILOT)).get()).data() || {});
+const gather = (week) => gatherPilotWeek({ db, district: DISTRICT, pilotId: PILOT, week, nowMs: NOW }).then((r) => r.input);
+const write = (week, input) => store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: PILOT, week, input, execute: true });
+const deleteStarts = async (id) => { await db.doc(`grades/${id}`).set({ permanentDeletionStartedAt: new Date() }, { merge: true }); return store.forgetStudent({ db, district: DISTRICT, studentId: id, execute: true }); };
+
+/** Run `during` (not awaited by the transaction) the first time the transaction reads `target`. */
+const onTransactionRead = (target, during) => {
+  const get = Transaction.prototype.get;
+  let fired = null;
+  let reads = 0;
+  Transaction.prototype.get = function patched(ref, ...rest) {
+    if (ref?.path === target) { reads += 1; if (!fired) fired = during(); }
+    return get.call(this, ref, ...rest);
+  };
+  return { restore: () => { Transaction.prototype.get = get; }, settled: () => fired, reads: () => reads };
+};
+
+for (const [label, target] of [['the member\'s roster row', 'grades/made-up-25'], ['the rolling record', `districts/${DISTRICT}/pilots/${PILOT}/members/current`], ['the week document', `districts/${DISTRICT}/pilots/${PILOT}/weeks/${'2027-01-11'}`]]) {
+  test(`DURING, a new member: the mark and forget start while the transaction reads ${label}`, async () => {
+    await clear(); await seed();
+    const restoreSwitch = standInDistrictFeaturesForTest({ pilotReport: true });
+    const hook = onTransactionRead(target, () => deleteStarts('made-up-25'));
+    try {
+      const input = await gather(WEEKS[0]);
+      const result = await write(WEEKS[0], input).then((r) => ({ ok: r.stored.pilot.enrolledCount }), (e) => ({ error: e.message }));
+      const forgot = await hook.settled();
+      console.log(`  [${label}] write: ${JSON.stringify(result)}; forget: ${JSON.stringify(forgot)}; reads of target: ${hook.reads()}`);
+      assert.ok(!(await members()).includes('made-up-25'), 'the forgotten id is not in the rolling record');
+    } finally { hook.restore(); restoreSwitch(); }
+  });
+}
+
+test('DURING, a known member (counted last week): mark and forget while the transaction reads the rolling record', async () => {
+  await clear(); await seed();
+  const restoreSwitch = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    await write(WEEKS[0], await gather(WEEKS[0]));
+    const input = await gather(WEEKS[1]);
+    const hook = onTransactionRead(`districts/${DISTRICT}/pilots/${PILOT}/members/current`, () => deleteStarts('made-up-05'));
+    try {
+      const result = await write(WEEKS[1], input).then((r) => ({ ok: r.stored.pilot.enrolledCount }), (e) => ({ error: e.message }));
+      const forgot = await hook.settled();
+      console.log(`  [known] write: ${JSON.stringify(result)}; forget: ${JSON.stringify(forgot)}; reads: ${hook.reads()}`);
+    } finally { hook.restore(); }
+    assert.ok(!(await members()).includes('made-up-05'));
+  } finally { restoreSwitch(); }
+});
+
+test('AFTER: the mark and forget land after the week is written', async () => {
+  await clear(); await seed();
+  const restoreSwitch = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    await write(WEEKS[0], await gather(WEEKS[0]));
+    console.log('  [after]', JSON.stringify(await deleteStarts('made-up-06')));
+    assert.ok(!(await members()).includes('made-up-06'));
+  } finally { restoreSwitch(); }
+});
+
+test('NEW: a student in two pilots, one replaced; stale input written to the REPLACED pilot after the forget', async () => {
+  await clear(); await seed();
+  const restoreSwitch = standInDistrictFeaturesForTest({ pilotReport: true });
+  try {
+    await db.doc(`districts/${DISTRICT}/pilots/${PILOT}-b`).set({ firstWeek: WEEKS[0], lastWeek: WEEKS[2], classIds: ['class-x'], replaces: PILOT, reason: 'A class joined.', district: DISTRICT, pilotId: `${PILOT}-b` });
+    await write(WEEKS[0], await gather(WEEKS[0]));
+    await store.writeWeekSnapshot({ db, district: DISTRICT, pilotId: `${PILOT}-b`, week: WEEKS[0], input: await gatherPilotWeek({ db, district: DISTRICT, pilotId: `${PILOT}-b`, week: WEEKS[0], nowMs: NOW }).then((r) => r.input), execute: true });
+    const stale = await gather(WEEKS[1]);
+    const forgot = await deleteStarts('made-up-07');
+    await write(WEEKS[1], stale);
+    const b = JSON.stringify((await db.doc(store.membersPath(DISTRICT, `${PILOT}-b`)).get()).data());
+    console.log('  [two pilots] forget:', JSON.stringify(forgot));
+    assert.deepEqual(forgot.forgotten, [PILOT, `${PILOT}-b`]);
+    assert.ok(!(await members()).includes('made-up-07') && !b.includes('made-up-07'));
+  } finally { restoreSwitch(); }
+});
+
+test('RETRY STORM: the first week (every member new, 120 roster rows read in the transaction) while every student keeps answering', async () => {
+  await clear(); await seed(120);
+  const restoreSwitch = standInDistrictFeaturesForTest({ pilotReport: true });
+  const get = Transaction.prototype.get;
+  let txReads = 0;
+  Transaction.prototype.get = function counted(...args) { txReads += 1; return get.apply(this, args); };
+  try {
+    const input = await gather(WEEKS[0]);
+    let stop = false;
+    let outside = 0; let outsideFailed = 0; let slowest = 0;
+    const answering = (async () => {
+      while (!stop) {
+        // eslint-disable-next-line no-await-in-loop
+        await Promise.all(Array.from({ length: 120 }, async (_, i) => {
+          const t = Date.now();
+          try { await db.doc(`grades/made-up-${String(i).padStart(2, '0')}`).set({ lastAnswerAt: Date.now() }, { merge: true }); outside += 1; } catch { outsideFailed += 1; }
+          slowest = Math.max(slowest, Date.now() - t);
+        }));
+      }
+    })();
+    const t0 = Date.now();
+    const result = await write(WEEKS[0], input).then((r) => `written, enrolled ${r.stored.pilot.enrolledCount}`, (e) => `FAILED: ${e.message}`);
+    const took = Date.now() - t0;
+    stop = true; await answering;
+    console.log(`  [storm] ${result} in ${took} ms; reads inside transactions ${txReads} (2 + 120 per attempt => ${(txReads / 122).toFixed(1)} attempts); outside writes ${outside} ok, ${outsideFailed} failed, slowest ${slowest} ms`);
+  } finally { Transaction.prototype.get = get; restoreSwitch(); }
+});

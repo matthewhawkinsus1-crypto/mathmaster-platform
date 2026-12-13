@@ -16,6 +16,7 @@
  *       # record is the only one and says "active". Every claim an account
  *       # has is kept; only `district` is added, from the account's own record.
  */
+import './lib/operatorLoadGuard.mjs';
 import { DISTRICT_TENANCY, standInDistrictTenancyForTest } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';

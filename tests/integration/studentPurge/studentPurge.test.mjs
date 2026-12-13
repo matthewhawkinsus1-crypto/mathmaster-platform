@@ -1,0 +1,291 @@
+// THE FRESH START'S STUDENT PURGE, IN THE EMULATORS (scripts/purge-students.mjs; scripts/lib/studentPurge.mjs),
+// with the REAL rule: the rostering lane's batch (functions/lib/studentDeletionBatch.js), unchanged.
+//
+// The world: one made-up student seeded everywhere the code writes about a student (the batch's own seed,
+// tests/integration/studentDeletion/studentDeletionSeed.json), a second made-up student in the same class, both
+// students' sign-in accounts, and the teachers' own content (the class, an answer key, a question bank, a
+// settings document, the teacher directory) that no student deletion may touch.
+//
+//   1. THE PLAN deletes nothing: every document and account is as it was; the plan names the students
+//      (0600 file, 0700 directory); the screen shows counts only.
+//   2. REFUSED before any deletion, the world unchanged: a --plan that is not the plan's; no managed export;
+//      --delete-kept-records not as planned; the batch confirmation not typed; a roster changed since the plan;
+//      each mixed backend (nothing opened).
+//   3. CARRIED OUT, as the rule ships: both students' records and sign-in accounts gone; kept records kept;
+//      the teachers' content byte for byte as it was; a receipt that names no student; the journal gone.
+//   4. THE OWNER'S DECISION OF 2026-12-12 17:11 UTC: the fresh-start purge also deletes the kept records.
+//      With --delete-kept-records and the batch confirmation, no contact log, family message or discipline
+//      incident names either student.
+//   5. RESUMED: a run cut off after its first student is finished by --resume, and no finished student is sent
+//      to the rule again.
+//   6. ONE STUDENT FAILS (the database made to refuse their identity records): NOT COMPLETE, exit 1, the other
+//      done; --resume finishes the one that failed.
+//
+//   npm run test:student-purge:emulator
+//
+// EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+import { STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE, keptRecordsConfirmation, runStudentPurge } from '../../../scripts/lib/studentPurge.mjs';
+import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-student-purge';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This suite runs only inside the emulators (npm run test:student-purge:emulator).');
+assert.match(PROJECT, /^demo-/, 'a demo- project, which no real project can be');
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { getAuth } = functionsRequire('firebase-admin/auth');
+const app = initializeApp({ projectId: PROJECT }, 'student-purge-emulator-test');
+const db = getFirestore(app);
+const auth = getAuth(app);
+const { permanentlyDeleteStudents } = functionsRequire('./lib/studentDeletionBatch.js');
+const { withEachDistrict } = functionsRequire('./lib/districtRequest.js');
+
+const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/studentDeletion/studentDeletionSeed.json'), 'utf8'));
+const FIRST = 'zz-probe-7731';
+const SECOND = 'zz-second-5502';
+const CLASS = 'zzp-class-1';
+const TEACHER = 'zzp.teacher@district.example.test';
+/** Everything that names either student. None may be in any output, nor (after a purge with kept records deleted) in any kept record. */
+const TRACES = [FIRST, 'Quillon', 'Vantress', 'quillon.vantress', '990077311', 'g-zzprobe7731', SECOND, 'Ormsby', 'Kettleworth'];
+const tracesIn = (text) => TRACES.filter((trace) => String(text).toLowerCase().includes(trace.toLowerCase()));
+const KEPT_COLLECTIONS = ['parentContactLogs', 'familyMessages', 'disciplineIncidents'];
+/** The teachers' own content: no student deletion may change a byte of it. None of it is in the batch's seed. */
+const TEACHER_CONTENT = Object.freeze({
+  [`classes/${CLASS}`]: { name: 'Algebra 1, period 3', teacherEmail: TEACHER, period: '3', createdAtMs: 1765000000000 },
+  'assignmentKeys/zzp-assign-key-only': { assignmentId: 'zzp-assign-key-only', answers: { 1: '3/4', 2: 'x = 5' }, teacherEmail: TEACHER },
+  'questionBanks/zzp-bank-1': { title: 'Linear equations', items: [{ id: 'q1', prompt: 'Solve 2x + 3 = 13.' }], ownerEmail: TEACHER },
+  'settings/zzp-teacher-preferences': { calculator: 'scientific', lateWork: { allowed: true, penaltyPercent: 10 } },
+  [`teacherDirectory/${TEACHER}`]: { email: TEACHER, name: 'Teacher Name', classes: [CLASS] },
+});
+
+const host = (variable) => process.env[variable];
+const clearEmulators = async () => {
+  await fetch(`http://${host('FIRESTORE_EMULATOR_HOST')}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  await fetch(`http://${host('FIREBASE_AUTH_EMULATOR_HOST')}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' });
+};
+/** Every document (by path) and every account, as stored. */
+const everything = async () => {
+  const found = {};
+  const walk = async (collection) => {
+    for (const ref of await collection.listDocuments()) {
+      const snapshot = await ref.get();
+      if (snapshot.exists) found[ref.path] = snapshot.data();
+      for (const sub of await ref.listCollections()) await walk(sub); // eslint-disable-line no-await-in-loop
+    }
+  };
+  for (const collection of await db.listCollections()) await walk(collection); // eslint-disable-line no-await-in-loop
+  const accounts = (await auth.listUsers(1000)).users.map((user) => [user.uid, user.email ?? null, user.customClaims ?? null]).sort();
+  return { found, accounts };
+};
+const studentAccount = (id) => `student:${id.toUpperCase()}`;
+const seedWorld = async () => {
+  await clearEmulators();
+  for (const [place, { data }] of Object.entries(SEED)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
+  await db.doc(`grades/${SECOND}`).set({ classId: CLASS, classPeriod: '3', firstName: 'Ormsby', lastName: 'Kettleworth', assignedTeacherEmail: TEACHER, studentId: SECOND });
+  for (const [place, data] of Object.entries(TEACHER_CONTENT)) await db.doc(place).set(data); // eslint-disable-line no-await-in-loop
+  for (const id of [FIRST, SECOND]) {
+    await auth.createUser({ uid: studentAccount(id) }); // eslint-disable-line no-await-in-loop
+    await auth.setCustomUserClaims(studentAccount(id), { role: 'student', studentId: id }); // eslint-disable-line no-await-in-loop
+  }
+  await auth.createUser({ uid: 'g-zzprobe7731', email: 'quillon.vantress@student.example.test', displayName: 'Quillon Vantress' });
+  return everything();
+};
+
+const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-'));
+const BASE = ['--project', PROJECT, '--confirm-project', PROJECT, '--district', CURRENT_DISTRICT_ID, '--assume-current-district'];
+const run = (args) => {
+  const result = spawnSync(process.execPath, ['scripts/purge-students.mjs', ...BASE, ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+  assert.deepEqual(tracesIn(result.stdout + result.stderr), [], `no student in the output:\n${result.stdout}${result.stderr}`);
+  return result;
+};
+const plan = (out, extra = []) => {
+  const result = run(['--out', out, ...extra]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  return { ...result, sha: result.stdout.match(/--plan ([0-9a-f]{64})/)[1] };
+};
+const EXECUTE = (sha) => ['--execute', '--plan', sha, '--i-understand-this-deletes', '--operator', 'Made Up Operator', '--operator-email', 'operator@example.test', '--managed-export', 'projects/demo/operations/made-up-export'];
+const receiptOf = (out) => JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+
+test('1. the plan deletes nothing, names the students only in its private file, and shows counts', async () => {
+  const before = await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  assert.match(planned.stdout, /PLAN WRITTEN\. Nothing was deleted\./);
+  assert.match(planned.stdout, /2 student\(s\) in 1 class\(es\)/);
+  assert.deepEqual(await everything(), before, 'nothing was written or deleted');
+  assert.equal(fs.statSync(path.join(out, STUDENT_PURGE_PLAN_FILE)).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(out).mode & 0o777, 0o700);
+  const written = JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_PLAN_FILE), 'utf8'));
+  assert.deepEqual(written.students.map((row) => row.studentId), [FIRST, SECOND]);
+});
+
+test('2. refused before any deletion, the world unchanged', async () => {
+  const before = await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const withoutExport = EXECUTE(sha).slice(0, -2);
+  for (const [why, args, expected] of [
+    ['a --plan that is not the plan\'s', [...EXECUTE('0'.repeat(64)), '--out', out], /not the plan --plan was printed for/],
+    ['no managed export', [...withoutExport, '--out', out], /--managed-export/],
+    ['--delete-kept-records not as planned', [...EXECUTE(sha), '--delete-kept-records', '--kept-records-confirmation', keptRecordsConfirmation(2), '--out', out], /--delete-kept-records is not as the plan was made/],
+  ]) {
+    const result = run(args);
+    assert.equal(result.status, 1, `${why}: ${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, /REFUSED\. Nothing was deleted\./, why);
+    assert.match(result.stderr, expected, why);
+    assert.deepEqual(await everything(), before, `${why}: nothing was deleted`); // eslint-disable-line no-await-in-loop
+  }
+  // Kept records planned for deletion, the confirmation not typed (or typed for another count).
+  const keptOut = path.join(scratch(), 'plan');
+  const kept = plan(keptOut, ['--delete-kept-records']);
+  for (const typed of [[], ['--kept-records-confirmation', keptRecordsConfirmation(3)]]) {
+    const result = run([...EXECUTE(kept.sha), '--delete-kept-records', ...typed, '--out', keptOut]);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /DELETE KEPT RECORDS OF 2 STUDENTS/);
+    assert.deepEqual(await everything(), before);
+  }
+  // The roster changed since the plan: a student added.
+  await db.doc('grades/zz-late-arrival-9001').set({ classId: CLASS, firstName: 'Late', lastName: 'Arrival', studentId: 'zz-late-arrival-9001' });
+  const changed = await everything();
+  const result = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /The roster is not the plan now \(1 student\(s\) not in the plan, 0 planned student\(s\) no longer on it\)/);
+  assert.deepEqual(await everything(), changed);
+  // The project typed a second time, differently or not at all: refused before anything opens.
+  for (const confirm of [['--confirm-project', `${PROJECT}-x`], []]) {
+    const mistyped = spawnSync(process.execPath, ['scripts/purge-students.mjs', '--project', PROJECT, ...confirm, '--district', CURRENT_DISTRICT_ID, '--out', path.join(scratch(), 'plan')], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+    assert.equal(mistyped.status, 2, mistyped.stdout + mistyped.stderr);
+    assert.match(mistyped.stderr, /--confirm-project <project-id> is needed: the same project typed a second time\./);
+    assert.doesNotMatch(mistyped.stdout, /^Backend: /m);
+  }
+  // --checkout-vouched-by naming the project this run deletes from, or against the emulators: refused, nothing opened.
+  for (const [vouched, expected] of [[PROJECT, /is the project this run deletes from/], ['Not A Project', /is not a project id/], ['live-project-x', /means nothing against the emulators/]]) {
+    const refusedVouch = spawnSync(process.execPath, ['scripts/purge-students.mjs', ...BASE, '--checkout-vouched-by', vouched, '--out', path.join(scratch(), 'plan')], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+    assert.equal(refusedVouch.status, 2, `${vouched}: ${refusedVouch.stdout}${refusedVouch.stderr}`);
+    assert.match(refusedVouch.stderr, expected, vouched);
+    assert.doesNotMatch(refusedVouch.stdout, /^Backend: /m, `${vouched}: nothing opened`);
+  }
+  // Mixed backends: refused before anything opens.
+  const hosts = { firestore: host('FIRESTORE_EMULATOR_HOST'), auth: host('FIREBASE_AUTH_EMULATOR_HOST') };
+  for (const testCase of mixedBackendCases({ services: ['firestore', 'auth'], demoProject: PROJECT, hosts })) {
+    assertBackendRefused({ tool: 'scripts/purge-students.mjs', testCase, args: (project) => ['--project', project, '--confirm-project', project, '--district', CURRENT_DISTRICT_ID, '--out', path.join(scratch(), 'plan')] });
+  }
+  assert.deepEqual(await everything(), changed, 'the mixed backends opened nothing');
+});
+
+const keptRecordsNaming = (stored) => Object.entries(stored.found).filter(([place, data]) => KEPT_COLLECTIONS.includes(place.split('/')[0]) && tracesIn(JSON.stringify(data)).length).map(([place]) => place).sort();
+
+test('3. carried out as the rule ships: the students and their accounts gone, kept records kept, the teachers\' content untouched', async () => {
+  const before = await seedWorld();
+  assert.ok(keptRecordsNaming(before).length >= 3, 'the seed has a contact log, a family message and a discipline incident naming the student');
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const result = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  const after = await everything();
+  for (const id of [FIRST, SECOND]) {
+    assert.equal(Object.hasOwn(after.found, `grades/${id}`), false, `${id}'s roster row is gone`);
+    assert.equal(after.accounts.some(([uid]) => uid === studentAccount(id)), false, `${id}'s sign-in account is gone`);
+  }
+  assert.equal(after.accounts.some(([uid]) => uid === 'g-zzprobe7731'), false, 'the linked Google account is gone');
+  assert.deepEqual(keptRecordsNaming(after), keptRecordsNaming(before), 'kept records are kept, by default');
+  for (const [place, data] of Object.entries(TEACHER_CONTENT)) assert.deepEqual(after.found[place], data, `${place} is byte for byte as it was`);
+  // The rule's own audit entry for each student names who deleted: this tool, with the operator's email.
+  const audits = Object.values(after.found).filter((data) => data.action === 'student_permanently_deleted');
+  assert.equal(audits.length, 2, 'one audit entry per student');
+  for (const entry of audits) assert.deepEqual([entry.actorUid, entry.actorEmail], ['operator-tool:purge-students', 'operator@example.test']);
+  const receipt = receiptOf(out);
+  assert.equal(receipt.status, 'done');
+  assert.equal(receipt.finishedStudents, 2);
+  assert.equal(receipt.deleteKeptRecords, false);
+  assert.deepEqual(tracesIn(JSON.stringify(receipt)), [], 'the receipt names no student');
+  assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false, 'a finished purge leaves no journal');
+  // A second run of the same plan is refused: it was carried out.
+  const again = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(again.status, 1);
+  assert.match(again.stderr, /already holds a receipt/);
+});
+
+test('4. the owner\'s decision of 2026-12-12: the fresh-start purge deletes the kept records too, and none is left', async () => {
+  const before = await seedWorld();
+  assert.ok(keptRecordsNaming(before).length >= 3);
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out, ['--delete-kept-records']);
+  const result = run([...EXECUTE(sha), '--delete-kept-records', '--kept-records-confirmation', keptRecordsConfirmation(2), '--out', out]);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const after = await everything();
+  assert.deepEqual(keptRecordsNaming(after), [], 'no contact log, family message or discipline incident names either student');
+  for (const collection of KEPT_COLLECTIONS) {
+    const seeded = Object.keys(before.found).filter((place) => place.startsWith(`${collection}/`));
+    assert.ok(seeded.length, `${collection} was seeded`);
+    assert.deepEqual(seeded.filter((place) => Object.hasOwn(after.found, place)), [], `${collection}: the student's records are deleted`);
+  }
+  for (const [place, data] of Object.entries(TEACHER_CONTENT)) assert.deepEqual(after.found[place], data, `${place} is byte for byte as it was`);
+  assert.equal(receiptOf(out).deleteKeptRecords, true);
+});
+
+test('5. a run cut off after its first student is finished by --resume, and no finished student is sent again', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const sentToTheRule = [];
+  // The same run the tool makes, cut off after the rule finished its first student.
+  const cutOff = (options) => {
+    sentToTheRule.push(...options.studentIds);
+    return permanentlyDeleteStudents({ ...options, studentIds: options.studentIds.slice(0, 1) }).then(() => { throw new Error('the operator\'s connection dropped'); });
+  };
+  await assert.rejects(runStudentPurge({
+    db, auth, permanentlyDeleteStudents: cutOff, runInDistrict: (district, work) => withEachDistrict('purge-students-test', async () => [district], () => work())(),
+    actor: { uid: 'operator-tool:purge-students', email: 'operator@example.test' }, project: PROJECT, district: CURRENT_DISTRICT_ID, assumeCurrent: true,
+    outDir: out, execute: true, plan: sha, operator: 'Made Up Operator', managedExport: 'projects/demo/operations/made-up-export',
+  }), /connection dropped/);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished), [FIRST]);
+  assert.equal(receiptOf(out).status, 'failed');
+  // Without --resume, refused; with it, finished.
+  const refused = run([...EXECUTE(sha), '--out', out]);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /--resume to finish it/);
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  const receipt = receiptOf(out);
+  assert.equal(receipt.status, 'done');
+  assert.equal(receipt.finishedStudents, 2);
+  assert.equal(receipt.notFound, 0, 'the finished student was not sent to the rule again (it would have come back "notFound")');
+  const after = await everything();
+  for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
+});
+
+test('6. a student the database fails to delete: NOT COMPLETE, exit 1, the others done; the same command with --resume finishes that student', async () => {
+  await seedWorld();
+  const out = path.join(scratch(), 'plan');
+  const { sha } = plan(out);
+  const failing = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/failOneStudent.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--out', out], {
+    cwd: repoRoot, encoding: 'utf8', env: { ...process.env, STUDENT_PURGE_FAIL_DIRECTORY: 'quillon.vantress@student.example.test' },
+  });
+  assert.deepEqual(tracesIn(failing.stdout + failing.stderr), [], 'no student in the output');
+  assert.equal(failing.status, 1, failing.stdout + failing.stderr);
+  assert.match(failing.stdout, /NOT COMPLETE: 1 of 2 student\(s\) finished; 1 failed\./);
+  assert.match(failing.stderr, /--resume to finish it/);
+  const receipt = receiptOf(out);
+  assert.deepEqual([receipt.status, receipt.finishedStudents, receipt.failedStudents], ['incomplete', 1, 1]);
+  assert.equal(Object.hasOwn((await everything()).found, `grades/${SECOND}`), false, 'the other student is done');
+  const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+  assert.equal(resumed.status, 0, resumed.stdout + resumed.stderr);
+  assert.match(resumed.stdout, /DONE: 2 of 2 student\(s\) finished; 0 failed\./);
+  const after = await everything();
+  for (const id of [FIRST, SECOND]) assert.equal(Object.hasOwn(after.found, `grades/${id}`), false);
+});

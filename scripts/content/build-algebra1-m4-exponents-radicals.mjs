@@ -15,6 +15,7 @@
  * algebra1Module4Lessons.test.mjs fails when a committed file is not exactly
  * what this script writes.
  */
+import '../lib/operatorLoadGuard.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lessonText, writeLessonFile } from './lib/lessonKit.mjs';

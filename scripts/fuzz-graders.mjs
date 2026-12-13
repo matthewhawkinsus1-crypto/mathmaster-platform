@@ -17,6 +17,7 @@
  * Exit 1 when a finding is not listed in scripts/grader-fuzz-known-findings.json.
  * Read only: it writes only the --out file.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 import { formatFinding, summarizeFindings, readKnownFindings } from './lib/graderFuzz/findings.mjs';

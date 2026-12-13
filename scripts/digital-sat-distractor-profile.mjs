@@ -8,6 +8,7 @@
 // the key, and move the parameter that drives it until it lands near 50%.
 //
 //   node scripts/digital-sat-distractor-profile.mjs [familyIdSubstring] [--draws 400]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

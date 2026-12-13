@@ -42,6 +42,7 @@
  * document ids only.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

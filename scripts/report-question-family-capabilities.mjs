@@ -9,6 +9,7 @@
  * (functions/shared/questionFamilyCapabilities.mjs); see
  * scripts/lib/questionFamilyCapabilityDocument.mjs for what is written where.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

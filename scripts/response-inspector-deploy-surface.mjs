@@ -1,3 +1,4 @@
+import './lib/operatorLoadGuard.mjs';
 /*
  * Targeted deployment surface for the teacher Student Response Inspector.
  *

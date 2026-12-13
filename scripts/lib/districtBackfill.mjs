@@ -312,12 +312,18 @@ export const backfillCollection = async ({
   let cursor = journal?.lastId ?? null;
   const writeJournal = () => {
     journal = { project, district, collection, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor, counters, couldNotBeStamped, otherDistricts };
-    fs.writeFileSync(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
+    // Never through a link planted at the journal's name: a new file (wx), then renamed over the journal; a rename
+    // replaces a link, it does not follow it (the re-check of 1afd2ede).
+    const next = `${journalFile}.next`;
+    fs.rmSync(next, { force: true });
+    fs.writeFileSync(next, `${JSON.stringify(journal, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
+    fs.renameSync(next, journalFile);
   };
   writeJournal();
   // The list of what was stamped: appended and flushed to disk before the journal moves on.
   const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
-  const listHandle = fs.openSync(listFile, 'a');
+  // Appended to, never through a link planted at its name (O_NOFOLLOW).
+  const listHandle = fs.openSync(listFile, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600);
   const list = (entries) => {
     if (!entries.length) return;
     fs.writeSync(listHandle, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));

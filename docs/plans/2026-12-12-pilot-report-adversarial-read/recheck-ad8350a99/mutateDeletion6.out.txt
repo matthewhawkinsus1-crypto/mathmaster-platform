@@ -1,0 +1,14 @@
+== D0 control (first run, unchanged seed)
+# pass 32
+# fail 0
+== D1 a new top-level collection naming the student
+not ok 32 - the fresh-start purge: a batch that deletes the kept records too leaves no contact, message, conduct record or audit entry naming a student
+# pass 9
+# fail 23
+== D2 a new subcollection under a kept record naming the student
+# pass 11
+# fail 21
+== D3 a new collection beside the pinned pilot members
+not ok 32 - the fresh-start purge: a batch that deletes the kept records too leaves no contact, message, conduct record or audit entry naming a student
+# pass 9
+# fail 23
