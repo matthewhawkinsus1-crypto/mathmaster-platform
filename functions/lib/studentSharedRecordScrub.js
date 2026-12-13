@@ -27,7 +27,8 @@
  *   teamsSyncClasses/{class} passRaised / makeupRaised entries, send requests and
  *       last-step exceptions; and its gradebook, reportCard and mirror copies
  *       (TEAMS's page as the extension last read it), rewritten without their row.
- *   districts/{id}/status/*  testDistrictIds, in the student's own district only.
+ *   districts/{id}/status/*  testDistrictIds, in the student's own district only; and the shared
+ *                            disciplineStatus/* copies, for the default district's students.
  *
  * The placeholder is `deleted-student:<receipt>`: the deletion's own receipt,
  * random and made once per deletion (kept on the roster row, so a second run
@@ -305,6 +306,9 @@ async function scrubStatusCopies({ statuses, students, FieldValue, label }) {
  * collection-group scrub, K1, 2026-12-13). The student's district is the roster row's, or the default district when
  * the row carries none (every row before the backfill); a deletion is never refused for it.
  *   districts/{district}/status/*   read by its path, so a district with no record document is found too (KG3)
+ *   disciplineStatus/*              the shared settings, singletons with no district: the default district's
+ *                                   (sharedSettings reads them for it while readDistrictSettings is off), so
+ *                                   scrubbed only for the default district's students
  * Nothing else is read: no collection group, so no other subcollection called "status" (K2).
  */
 async function removeFromDistrictStatus({ db, students, FieldValue }) {
@@ -321,6 +325,10 @@ async function removeFromDistrictStatus({ db, students, FieldValue }) {
     const statuses = await db.collection("districts").doc(district).collection("status").get();
     // eslint-disable-next-line no-await-in-loop
     await scrubStatusCopies({ statuses, students: byDistrict.get(district), FieldValue, label: "districtStatusScrubbed" });
+  }
+  const ofDefault = byDistrict.get(defaultDistrict) || [];
+  if (ofDefault.length) {
+    await scrubStatusCopies({ statuses: await db.collection("disciplineStatus").get(), students: ofDefault, FieldValue, label: "disciplineStatusScrubbed" });
   }
 }
 

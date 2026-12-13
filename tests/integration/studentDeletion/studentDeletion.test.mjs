@@ -559,7 +559,9 @@ for (const deleteKept of [false, true]) {
  * THE STATUS COPIES, BY THE STUDENT'S OWN DISTRICT (the lead's request of 2026-12-13, after the audit's review of
  * the collection-group scrub, K1 and K2). A district number is unique only within its district, so a status copy is
  * scrubbed only in the student's own district (the roster row's, or the default one when the row carries none), read
- * by its path, so a district with no record document is still found (the break rehearsal's KG3). Nothing else called "status" is touched, and the counts are the real scrubs.
+ * by its path, so a district with no record document is still found (the break rehearsal's KG3). The top-level
+ * disciplineStatus/* copies are the default district's (shared settings, singletons): scrubbed only for its students.
+ * Nothing else called "status" is touched, and the counts are the real scrubs.
  */
 const DEFAULT_DISTRICT = DISTRICT_RECORD.split('/')[1];
 const OTHER_DISTRICT = 'zz-district-b';
@@ -575,17 +577,21 @@ for (const [label, rosterDistrict] of [['a row with no district: the default one
     const places = {
       own: `districts/${own}/status/familyMessaging`,
       elsewhere: `districts/${elsewhere}/status/familyMessaging`,
+      legacy: 'disciplineStatus/familyMessaging',
       notADistrict: 'zzPilots/p1/status/current',
     };
     await db.doc(places.own).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, STUDENT, 'zz-keep-own'] });
     await db.doc(places.elsewhere).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-elsewhere'] });
+    await db.doc(places.legacy).set({ mode: 'test', testDistrictIds: [DISTRICT_NUMBER, 'zz-keep-legacy'] });
     await db.doc(places.notADistrict).set({ testDistrictIds: [DISTRICT_NUMBER] });
     const result = await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: STUDENT, confirmation: `DELETE ${STUDENT}` }));
     const listOf = async (place) => (await db.doc(place).get()).data()?.testDistrictIds;
     assert.deepEqual(await listOf(places.own), ['zz-keep-own'], "the student's own district's copy: their number and id taken out");
     assert.deepEqual(await listOf(places.elsewhere), [DISTRICT_NUMBER, 'zz-keep-elsewhere'], "another district's copy keeps its own student's number");
+    assert.deepEqual(await listOf(places.legacy), own === DEFAULT_DISTRICT ? ['zz-keep-legacy'] : [DISTRICT_NUMBER, 'zz-keep-legacy'], "the shared copy is the default district's");
     assert.deepEqual(await listOf(places.notADistrict), [DISTRICT_NUMBER], 'nothing else called status is touched');
     assert.equal(result.deletedRecords.districtStatusScrubbed, 1, 'one district copy scrubbed');
+    assert.equal(result.deletedRecords.disciplineStatusScrubbed, own === DEFAULT_DISTRICT ? 1 : undefined, 'the shared copy, counted only when scrubbed');
   });
 }
 
