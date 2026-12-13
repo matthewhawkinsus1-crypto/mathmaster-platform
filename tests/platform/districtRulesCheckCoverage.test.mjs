@@ -70,6 +70,7 @@ test('every granting allow on a district\'s collection passes the district check
  * browser can write keeps the full check (recordInCallerDistrict) instead.
  */
 const SERVER_WRITES_EVERY_OWNER_FIELD = 'Every write of the collection is the server\'s (`allow create, update, delete: if false`).';
+const PLATFORM_ADMIN = 'Otherwise written by the owner-tied user under their own constraints, or by the platform administrator.';
 const LISTED_BY_OWNER = Object.freeze({
   studentPathInterventions: SERVER_WRITES_EVERY_OWNER_FIELD,
   studentCcmrPlans: SERVER_WRITES_EVERY_OWNER_FIELD,
@@ -96,6 +97,17 @@ const LISTED_BY_OWNER = Object.freeze({
   studentMasteryHistory: SERVER_WRITES_EVERY_OWNER_FIELD,
   studentRetentionSchedules: SERVER_WRITES_EVERY_OWNER_FIELD,
   gradeTransferSnapshots: 'A create names the teacher who sends it (teacherUid == request.auth.uid) for a class they teach (classes/{classId}, server-written); an update adds only the upload confirmation.',
+  // The root administrator's create branch may name anyone, but it is ONE
+  // platform-wide account, the owner's, not a district's (the lead,
+  // 2026-12-13): no district's user can name someone in another district.
+  // A district administrator does not inherit it (districtListQueries.test.mjs).
+  studentSupportEvents: `${PLATFORM_ADMIN} A teacher's create names only themselves (authorizedTeacherEmails is [their address]) for their own roster's student.`,
+  parentContactLogs: `${PLATFORM_ADMIN} A teacher's create names only themselves, for their own roster's student.`,
+  liveSpotlightRequests: `${PLATFORM_ADMIN} A teacher's create names themselves (teacherUid, teacherEmail) for a student of a class they teach; a student's update changes only the status.`,
+  walkthroughSessions: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps the owner.`,
+  assignmentAuthoringDrafts: `${PLATFORM_ADMIN} A teacher's create names themselves (authoringReview.ownerUid); an update keeps it.`,
+  assignmentQuestionReviews: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps it.`,
+  assignmentReviewScreenshots: `${PLATFORM_ADMIN} A teacher's create names themselves (ownerUid); an update keeps it.`,
 });
 
 test('a list passes by its owner tie alone only on the statements listed with why no browser can write their owner field', () => {

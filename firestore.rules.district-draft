@@ -99,11 +99,21 @@ service cloud.firestore {
     // checked exactly as above. A LIST is not: a rule is not a filter, and the
     // owner tie already keeps the query inside the caller's own records. That
     // holds because no browser can write an owner field naming someone else
-    // on these collections, and the server writes owner fields only within
-    // one district (docs/plans/2026-12-13-owner-tied-lists.md: the invariant,
-    // and every browser write of an owner field). A branch that lets a role
-    // list a whole collection, the root administrator's above all, and every
-    // branch whose owner field a browser can write, keeps the full check.
+    // on these collections. Their owner fields are written by the server
+    // (only within one district), by the owner-tied user under their own
+    // constraints (naming themselves), or by the platform administrator: the
+    // root administrator is ONE platform-wide account, the owner's, not a
+    // district's, so its unconstrained create branches give no district's
+    // user a way to name someone in another district (the lead, 2026-12-13).
+    // A district administrator role, if one is ever added, must not inherit
+    // those create branches (tests/rules/districtListQueries.test.mjs pins it).
+    // docs/plans/2026-12-13-owner-tied-lists.md: the invariant, and every
+    // browser write of an owner field. A branch that lets a role list a whole
+    // collection, the root administrator's above all, and every branch whose
+    // owner field a district's browser can write naming someone else (the
+    // roster's assignedTeacherEmail, an assignment's assignedClassIds, and the
+    // teacher's Ask-my-teacher list that copies the roster's), keeps the full
+    // check.
     function ownerTiedInCallerDistrict() {
       return request.method == 'list' || recordInCallerDistrict();
     }
@@ -1207,7 +1217,7 @@ service cloud.firestore {
     // preserves the audit distinction between "the system suggested" and "the
     // teacher observed".
     match /studentSupportEvents/{eventId} {
-      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if (rootAdmin() && recordInCallerDistrict()) || (authorizedTeacher() && ownerTiedInCallerDistrict());
       allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.studentId is string
@@ -1239,7 +1249,7 @@ service cloud.firestore {
     // student-readable grade tree and append-only. The fixed schema prevents
     // response/grader evidence from being copied into this human contact log.
     match /parentContactLogs/{contactId} {
-      allow read: if (rootAdmin() || authorizedTeacher()) && (recordInCallerDistrict());
+      allow read: if (rootAdmin() && recordInCallerDistrict()) || (authorizedTeacher() && ownerTiedInCallerDistrict());
       allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.keys().hasOnly([
@@ -1640,7 +1650,7 @@ service cloud.firestore {
         !exists(/databases/$(database)/documents/walkthroughSessions/$(sessionId))
         || resource.data.ownerUid == request.auth.uid
       ))) && (recordInCallerDistrict());
-      allow list: if (rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid)) && (recordInCallerDistrict());
+      allow list: if (rootAdmin() && recordInCallerDistrict()) || (teacher() && resource.data.ownerUid == request.auth.uid && ownerTiedInCallerDistrict());
       allow create: if (rootAdmin() || (teacher()
         && request.resource.data.sessionId == sessionId
         && request.resource.data.ownerUid == request.auth.uid
@@ -1706,11 +1716,11 @@ service cloud.firestore {
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(5, 'm')
       )) && (recordInCallerDistrict());
-      allow read: if (rootAdmin()
-        || ownsStudent(resource.data.studentId)
-        || (spotlightClassTeacher(resource.data.classId)
-          && resource.data.teacherEmail == verifiedEmail()
-          && spotlightStudentInClass(resource.data.studentId, resource.data.classId))) && (recordInCallerDistrict());
+      allow read: if (rootAdmin() && recordInCallerDistrict())
+        || ((ownsStudent(resource.data.studentId)
+          || (spotlightClassTeacher(resource.data.classId)
+            && resource.data.teacherEmail == verifiedEmail()
+            && spotlightStudentInClass(resource.data.studentId, resource.data.classId))) && ownerTiedInCallerDistrict());
       allow update: if (rootAdmin()
         || (ownsStudent(resource.data.studentId)
           && resource.data.status == 'requested'
@@ -2424,10 +2434,10 @@ service cloud.firestore {
         teacher()
         && request.resource.data.authoringReview.ownerUid == request.auth.uid
       )) && (recordInCallerDistrict());
-      allow read, delete: if (rootAdmin() || (
+      allow read, delete: if (rootAdmin() && recordInCallerDistrict()) || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
+        && ownerTiedInCallerDistrict());
       allow update: if (rootAdmin() || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
@@ -2446,10 +2456,10 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
       )) && (recordInCallerDistrict());
-      allow read: if (rootAdmin() || (
+      allow read: if (rootAdmin() && recordInCallerDistrict()) || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
+        && ownerTiedInCallerDistrict());
       allow update: if (rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
@@ -2473,10 +2483,10 @@ service cloud.firestore {
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
       )) && (recordInCallerDistrict());
-      allow read, delete: if (rootAdmin() || (
+      allow read, delete: if (rootAdmin() && recordInCallerDistrict()) || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
-      )) && (recordInCallerDistrict());
+        && ownerTiedInCallerDistrict());
       allow update: if (rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid

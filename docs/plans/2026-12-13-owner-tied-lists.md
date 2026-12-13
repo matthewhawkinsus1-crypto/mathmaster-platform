@@ -12,7 +12,7 @@
 
 **Now the draft separates two kinds of branch.** It asks for the district on a list only in:
 - **role-wide branches**: any that let a role list a whole collection (the root administrator, any teacher, any signed-in user);
-- **owner branches whose owner field a browser can write naming someone else** (the list below).
+- **owner branches whose owner field a district's browser can write naming someone else.** There are three: the roster's `assignedTeacherEmail`, an assignment's `assignedClassIds`, and the teacher's Ask-my-teacher list, which copies the roster's address (the list below).
 
 Every other owner branch accepts a list on its owner tie alone, as today's rules do:
 - the student's own id;
@@ -26,7 +26,7 @@ Every other owner branch accepts a list on its owner tie alone, as today's rules
 - A statement is rewritten as `(rootAdmin() && recordInCallerDistrict()) || (<owner branches> && ownerTiedInCallerDistrict())`.
 - With the switch off, every decision is what it was. The flag-off matrix is unchanged, cell for cell.
 
-**The 25 statements whose list now passes by its owner tie:**
+**The 32 statements whose list now passes by its owner tie:**
 - the student's records:
   - `studentPathInterventions`, `studentCcmrPlans`, `studentSessionSummaries`
   - `studentAssignmentOverrides`, `studentResponseCheckpoints`, `studentWorkspaceDrafts`
@@ -36,6 +36,7 @@ Every other owner branch accepts a list on its owner tie alone, as today's rules
 - `askTeacherQuestions`: the student's branch only
 - live challenge: `liveChallengeInvites`, `liveChallengeRooms`, `liveChallengeTeacherActive`, `liveChallengeReports`, `liveChallengeClassMemory`
 - `gradeTransferSnapshots`
+- the records whose root-administrator create branch may name anyone (the lead, 2026-12-13: the root administrator is one platform-wide account, not a district's): `studentSupportEvents`, `parentContactLogs`, `liveSpotlightRequests`, `walkthroughSessions` (list), `assignmentAuthoringDrafts`, `assignmentQuestionReviews`, `assignmentReviewScreenshots`
 
 `tests/platform/districtRulesCheckCoverage.test.mjs` lists each one with its reason. A new one fails that test until it is added there with a reason.
 
@@ -43,8 +44,10 @@ Every other owner branch accepts a list on its owner tie alone, as today's rules
 
 A list tied to its owner returns only records whose owner field names the caller. Such a record is the caller's district's only if:
 
-1. **Only the server writes owner fields of these collections.**
-   - 21 of the 25 have `allow create, update, delete: if false`.
+1. **Owner fields are written by the server, by the owner-tied user under their own constraints, or by the platform administrator.**
+   - 21 of the 32 have `allow create, update, delete: if false`.
+   - **The platform administrator.** The root administrator is ONE platform-wide account, the owner's, not a district's (the lead, 2026-12-13). Its create branches in the seven collections above may name anyone, but they give no district's user a way to name someone in another district. A district administrator role (an admin claim without `rootAdmin`), if one is ever added, must not inherit those branches. `tests/rules/districtListQueries.test.mjs` pins it: a district administrator's create naming someone else is refused in all seven, the root administrator's is allowed, and the seven are exactly the owner-tied collections with a root-administrator create branch.
+   - In those seven, a teacher names only themselves: `authorizedTeacherEmails` is their address, for their own roster's student; `teacherUid` and `teacherEmail` are their own; `ownerUid` is their own and an update keeps it.
    - In the other four, the browser can only name itself:
      - `studentResponseCheckpoints`: `ownsStudent(request.resource.data.studentId)`; an update keeps the identity.
      - `studentWorkspaceDrafts`: the same, under an id that names the student.
@@ -62,24 +65,17 @@ A list tied to its owner returns only records whose owner field names the caller
 
 ## Every place a browser can write an owner field under the draft
 
-These are the reasons the branches above keep the full check. Each is made for real in `tests/rules/districtListQueries.test.mjs` ("owner fields a browser can write across districts…"). There, the victim's app query shows nothing of it, with or without the victim's district filter.
+These are the reasons the branches below keep the full check. The first and third are made for real in `tests/rules/districtListQueries.test.mjs` ("owner fields a district's browser can write…"). There, the victim's app query in district B shows nothing of it, with or without the victim's district filter. The platform administrator's creates are not here (invariant 1).
 
 | Collection | Who writes | What they can write | So |
 | --- | --- | --- | --- |
 | `grades` (create) | any teacher | a new roster row with any `assignedTeacherEmail`, `classId` and `classPeriod` (only server fields are refused on create) | the teacher's roster list (`assignedTeacherEmail ==`) keeps the check. Through the roster row, so does everything that copies `assignedTeacherEmail` (next row) |
 | `askTeacherQuestions` (create, follow-up update) | the student | `teacherEmail`, equal to the roster row's `assignedTeacherEmail`, which a teacher's create may have set | the teacher's branch (`teacherQuestionTeacher`) keeps the check |
 | `assignments` (create, update) | any teacher | `assignedClassIds`, `teacherEmail` | the student's class list (`assignedClassIds array-contains`) keeps the check. The teacher's list is role-wide anyway |
-| `studentSupportEvents` (create) | the root administrator | any `authorizedTeacherEmails` and `studentId`. The teacher's branch may name only themselves | keeps the check |
-| `parentContactLogs` (create) | the root administrator | the same | keeps the check |
-| `liveSpotlightRequests` (create, update) | the root administrator | any `studentId`, `teacherEmail`, `classId` | keeps the check (the student's and the teacher's lists) |
-| `walkthroughSessions` (create, update) | the root administrator | any `ownerUid` | keeps the check |
-| `assignmentAuthoringDrafts`, `assignmentQuestionReviews`, `assignmentReviewScreenshots` (create, update) | the root administrator | any `ownerUid` (`authoringReview.ownerUid`) | keep the check |
 | `pathHistory`, `presence`, `helpAcknowledgements` (keyed by the student's id) | the root administrator; the student, their own; the teacher, through the roster row (`rosterInCallerDistrict`) | the document id names the owner | keep the check. The app lists none of them |
 | `liveSpotlightFrames` (create, update) | the student, their own | `studentId` | keeps the check; the read reads the request, whose rule keeps it |
 
-**Two changes would free more lists. Neither is built: both are the lead's call.**
-- **The root administrator's create branch.** It is the only reason `studentSupportEvents`, `parentContactLogs`, `liveSpotlightRequests`, `walkthroughSessions` and the three authoring collections keep the check. If that branch were held to the teacher's constraints (name only yourself), those statements could list by owner, and 15 of the app's 25 asking queries would not need the filter.
-- **A teacher's create of a roster row.** It may set `assignedTeacherEmail` to anyone. Holding it to the teacher's own address, or to nothing, would free the roster list and the teacher's Ask-my-teacher lists (3 more queries).
+**The roster row's create (not changed; the lead's word first).** The draft lets any teacher create a top-level `grades` row with any `assignedTeacherEmail`. On main the browser never creates one. It reads rows and changes existing ones with `updateDoc`, `transaction.update` and `batch.update`. Every row is created by the server: `createStudentAccount` (`src/auth/authService.js` calls the callable), the roster import, and merges onto existing rows. So the draft could hold a teacher's create to `assignedTeacherEmail == verifiedEmail()`, or refuse it, without breaking the app. That would free the roster list (row 6) and, with it, the teacher's Ask-my-teacher lists (rows 11 and 12).
 
 ## Measured
 
@@ -99,21 +95,17 @@ These are the reasons the branches above keep the full check. Each is made for r
 - The rules are the draft with the switch on, and today's `firestore.rules`.
 
 **What it holds:**
-- **District A's own people get exactly today's result.** That is the query as sent for the 18 owner-tied queries, and with the district filter for the 25 that must ask.
+- **District A's own people get exactly today's result.** That is the query as sent for the 33 owner-tied queries, and with the district filter for the 10 that must ask.
   - Premise: today, every query returns A's seeded record.
-- **The 25 must ask.** Without the filter they are refused, and which queries must ask is exactly the inventory's `asksByDistrict`.
-  - rows 1-8;
-  - 11 and 12: the teacher's questions;
-  - 14: authoring drafts;
-  - 15 and 16: spotlight;
-  - 26-33 and 36: support events and parent contacts;
-  - 41-43.
-- **Nobody of district B lists A's record in any shape.** A different person of B (student, teacher, administrator) is refused or gets nothing of A's. B's root administrator is refused without the filter and gets nothing with A's.
-- **The one exception, measured:** district A's own sign-in carrying B's claim (the same uid and address) still lists its own records on an owner-tied query. It reaches only what its own district A cell reaches. Invariant 2 says no account has that token.
-- **Owner fields a browser can write.** The writes in the table above are made, and none shows across districts.
+- **The 10 must ask.** Without the filter they are refused, and which queries must ask is exactly the inventory's `asksByDistrict`.
+  - rows 1-8: the whole collections, the root administrator's two, the teacher's roster, the student's class assignments;
+  - 11 and 12: the teacher's questions.
+- **Nobody of district B lists A's record in any shape.** A different person of B (student, teacher, administrator) is refused or gets nothing of A's. The root administrator (one account) is refused without the filter, gets A's with A's claim and filter, and nothing with B's claim.
+- **The one exception, measured:** district A's own sign-in carrying B's claim (the same uid and address) still lists its own records on an owner-tied query. It reaches only what its own district A cell reaches; not every owner-tied query has it (the teacher's spotlight list also reads the class, whose district its rule checks). Invariant 2 says no account has that token.
+- **Owner fields a district's browser can write.** A teacher of A creates a roster row naming B's teacher and an assignment for B's class; neither shows to B's teacher or student. A district administrator cannot make the platform administrator's creates.
 - **The detector.** Every `collection(…)` reference in `src/` to a district-checked collection is either an inventory row or a declared non-list (a new document's reference, an add). A reference whose name is a parameter must be declared with the rows it builds. A new list query fails the test until it is added.
 
-**The isolation matrix with the switch on** (`districtIsolationMatrix.enforced.expected.json`, regenerated). Only list cells move, on the 25 statements, as follows:
+**The isolation matrix with the switch on** (`districtIsolationMatrix.enforced.expected.json`, regenerated). Only list cells move, on the 32 statements, as follows:
 - a different person of district B: `refused` becomes `allowedWithoutTheRecord` (nothing of A's);
 - the same sign-in with B's claim: `allowed` exactly where its district A cell is.
 
@@ -121,6 +113,7 @@ These are the reasons the branches above keep the full check. Each is made for r
 
 **Mutation checks** (each turned red, then restored):
 - An owner-tied branch put back on `recordInCallerDistrict()` (`studentResponseCheckpoints`): row 9 is refused as the app sends it, the measured `asksByDistrict` no longer matches the inventory, and the coverage list holds a statement that no longer lists by owner.
-- `studentSupportEvents` moved to `ownerTiedInCallerDistrict()`: the B root administrator's injected event shows to A's teacher's unfiltered query, and the coverage list names a statement it does not hold.
-- The root administrator's branch moved to `ownerTiedInCallerDistrict()` (`classPointTransactions`): their unfiltered list opens, and district B's root administrator lists A's record. The static coverage test does not see this one (the statement still lists by owner); the emulator test does.
+- The roster's teacher branch made owner-tied (`teachesStudent()` with `ownerTiedInCallerDistrict()`): the roster row a teacher of A made for B's teacher shows to B's teacher's unfiltered roster list.
+- The root administrator's branch moved to `ownerTiedInCallerDistrict()` (`classPointTransactions`): their unfiltered list opens, and with B's claim they list A's record. The static coverage test does not see this one (the statement still lists by owner); the emulator test does.
+- A district administrator given the root administrator's create in `studentSupportEvents`: the pin is red.
 - A list query added to `src/`: the detector names it.

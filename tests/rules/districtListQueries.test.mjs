@@ -26,8 +26,10 @@
 //     district A's own sign-in carrying district B's claim (a token no account
 //     has: one account, one district) still lists its own records by owner;
 //   - which queries must ask is exactly the inventory's `asksByDistrict`;
-//   - an owner field a browser CAN write naming someone else (the reason a
-//     branch keeps its district check) shows nothing across districts;
+//   - an owner field a district's browser CAN write naming someone else (the
+//     reason a branch keeps its district check) shows nothing across
+//     districts; and the platform administrator's unconstrained creates are
+//     not a district administrator's;
 //   - src/ sends no list query on a district-checked collection that the
 //     inventory does not hold.
 //
@@ -36,7 +38,7 @@ import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
   Timestamp, collection, doc, getDocs, query, setDoc, setLogLevel, where,
 } from 'firebase/firestore';
@@ -213,10 +215,9 @@ test('nobody of district B lists district A\'s record, by any query shape (the o
     (sameSignIn ? exception : leaks).push(key);
   }
   assert.deepEqual(leaks, []);
-  // Each owner-tied query, by the person it is tied to, as the app sends it: the exception is not empty, so it is what it says.
-  LIST_QUERIES.filter((entry) => !entry.asksByDistrict).forEach((entry) => {
-    assert.ok(exception.includes(`${entry.row}|${entry.asker}|districtB|asApp`), `row ${entry.row}`);
-  });
+  // The exception is real (it is measured, not assumed away), and only where an owner-tied query is sent as the app sends it or with A's owner.
+  // Not every owner-tied query has it: the teacher's spotlight list (row 15) also reads the class, whose district its rule checks.
+  assert.ok(exception.some((key) => key.endsWith('|asApp')));
   // Nothing of a query that must ask by district, and nothing in a shape without A's own identity.
   assert.ok(exception.every((key) => !LIST_QUERIES.find((entry) => String(entry.row) === key.split('|')[0]).asksByDistrict));
 });
@@ -240,14 +241,15 @@ test('the root administrator lists by district only: refused without it, distric
   }
 });
 
-// ---- an owner field a browser can write naming someone else ----
+// ---- an owner field a district's browser can write naming someone else ----
 //
-// The branches that keep the district check on a list do so because of
-// these writes (the plan's list). Each is made for real under the draft with
-// the switch on, by the person who can make it, and then the victim's app
-// query, without a filter and with their own district's, shows nothing of it.
+// The owner branches that keep the district check on a list do so because of
+// these writes (docs/plans/2026-12-13-owner-tied-lists.md). Each is made for
+// real under the draft with the switch on, by a teacher of district A, and
+// then the victim in district B sends the app's query, without a filter and
+// with their own district's: neither shows it.
 
-test('owner fields a browser can write across districts show nothing across districts', async () => {
+test('owner fields a district\'s browser can write naming another district\'s people show nothing across districts', async () => {
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
   const env = await initializeTestEnvironment({ projectId: ATTACK_PROJECT, firestore: { rules: enforcedDraft, host, port: Number(port) } });
   try {
@@ -258,38 +260,69 @@ test('owner fields a browser can write across districts show nothing across dist
     const teacherA = as(TEACHER_UID, { role: 'teacher', email: T_A, district: DISTRICT_A });
     const teacherB = as('uid-teacher-b', { role: 'teacher', email: T_B, district: DISTRICT_B });
     const studentB = as('uid-student-b', { role: 'student', studentId: 'S_B', district: DISTRICT_B });
-    const rootB = as('uid-root-b', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.b@example.test', district: DISTRICT_B });
 
     const injected = [];
-    // A teacher of district A: a new roster row naming B's teacher, an assignment for B's class.
+    // A new roster row naming B's teacher (any teacher's create may set assignedTeacherEmail).
     await assertSucceeds(setDoc(doc(teacherA, 'grades/S_INJECTED'), { status: 'active', classId: CLASS_B, assignedTeacherEmail: T_B, district: DISTRICT_A }));
     injected.push(['grades/S_INJECTED', teacherB, [['assignedTeacherEmail', '==', T_B]]]);
+    // An assignment for B's class (a teacher writes assignedClassIds).
     await assertSucceeds(setDoc(doc(teacherA, 'assignments/asg-injected'), { title: 'For class B', teacherEmail: T_A, assignedClassIds: [CLASS_B], district: DISTRICT_A }));
     injected.push(['assignments/asg-injected', studentB, [['assignedClassIds', 'array-contains', CLASS_B]]]);
-    // The root administrator of district B: records naming district A's teacher and student.
-    const teacherAQuery = [['authorizedTeacherEmails', 'array-contains', T_A]];
-    await assertSucceeds(setDoc(doc(rootB, 'studentSupportEvents/event-injected'), { studentId: S_A, authorizedTeacherEmails: [T_A], createdAt: ctx.now, district: DISTRICT_B }));
-    injected.push(['studentSupportEvents/event-injected', teacherA, teacherAQuery]);
-    await assertSucceeds(setDoc(doc(rootB, 'parentContactLogs/contact-injected'), { studentId: S_A, authorizedTeacherEmails: [T_A], occurredAt: ctx.now, district: DISTRICT_B }));
-    injected.push(['parentContactLogs/contact-injected', teacherA, teacherAQuery]);
-    await assertSucceeds(setDoc(doc(rootB, 'assignmentAuthoringDrafts/draft-injected'), { title: 'Draft', authoringReview: { ownerUid: TEACHER_UID }, district: DISTRICT_B }));
-    injected.push(['assignmentAuthoringDrafts/draft-injected', teacherA, [['authoringReview.ownerUid', '==', TEACHER_UID]]]);
-    await assertSucceeds(setDoc(doc(rootB, 'liveSpotlightRequests/spot-injected'), {
-      studentId: S_A, classId: CLASS_A, teacherEmail: T_A, status: 'requested', expiresAt: ctx.at(4 * MINUTE), district: DISTRICT_B,
-    }));
-    const studentA = as('uid-student', { role: 'student', studentId: S_A, district: DISTRICT_A });
-    injected.push(['liveSpotlightRequests/spot-injected', studentA, [['studentId', '==', S_A], ['status', 'in', ['requested', 'accepted']], ['expiresAt', '>', ctx.now]]]);
 
     const shown = [];
     for (const [path, victim, filters] of injected) {
       const collectionPath = path.split('/')[0];
-      const victimDistrict = victim === teacherB || victim === studentB ? DISTRICT_B : DISTRICT_A;
       for (const withFilter of [false, true]) {
-        const outcome = await listOutcome(victim, collectionPath, [...filters, ...(withFilter ? [['district', '==', victimDistrict]] : [])], new Set([path]));
+        const outcome = await listOutcome(victim, collectionPath, [...filters, ...(withFilter ? [['district', '==', DISTRICT_B]] : [])], new Set([path]));
         if (outcome === OUT.WITH_A) shown.push(`${path}${withFilter ? ', with the victim\'s district' : ''}`);
       }
     }
     assert.deepEqual(shown, []);
+  } finally {
+    await env.cleanup();
+  }
+});
+
+// ---- the platform administrator's unconstrained creates are the root administrator's alone ----
+//
+// The root administrator is one platform-wide account (the owner's), so its
+// create branches, which may name anyone, give no district's user a way to
+// put a record under another district's teacher or student. A district
+// administrator (an admin claim without rootAdmin) must not inherit them: in
+// each collection whose list goes by the owner tie and whose create has a
+// root administrator's branch, an administrator's create naming someone else
+// is refused, while the root administrator's own is allowed.
+
+const NAMING_SOMEONE_ELSE = Object.freeze({
+  studentSupportEvents: (ctx) => ({ studentId: S_A, classId: CLASS_A, createdByEmail: T_A, authorizedTeacherEmails: [T_A], kind: 'note', createdAt: ctx.now }),
+  parentContactLogs: (ctx) => ({ studentId: S_A, classId: CLASS_A, recordType: 'contact', createdByEmail: T_A, originTeacherEmail: T_A, originClassId: CLASS_A, authorizedTeacherEmails: [T_A], method: 'phone', category: 'academics', occurredAt: ctx.now }),
+  liveSpotlightRequests: (ctx) => ({ studentId: S_A, classId: CLASS_A, teacherEmail: T_A, teacherUid: TEACHER_UID, assignmentId: ASSIGNMENT_A, status: 'requested', requestedAt: ctx.now, expiresAt: ctx.at(4 * MINUTE) }),
+  walkthroughSessions: () => ({ sessionId: 'walk-injected', ownerUid: TEACHER_UID, teacherEmail: T_A, classId: CLASS_A, assignmentId: ASSIGNMENT_A, step: 1 }),
+  assignmentAuthoringDrafts: () => ({ title: 'Draft', authoringReview: { ownerUid: TEACHER_UID } }),
+  assignmentQuestionReviews: () => ({ ownerUid: TEACHER_UID, assignmentId: ASSIGNMENT_A, note: 'A note.' }),
+  assignmentReviewScreenshots: () => ({ ownerUid: TEACHER_UID, assignmentId: ASSIGNMENT_A, caption: 'A caption.' }),
+});
+
+test('a district administrator cannot create, naming someone else, where only the platform administrator may', async () => {
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
+  const env = await initializeTestEnvironment({ projectId: `${ATTACK_PROJECT}-admin`, firestore: { rules: enforcedDraft, host, port: Number(port) } });
+  try {
+    await env.clearFirestore();
+    const ctx = runContext();
+    await seed(env, ctx, { enforced: true });
+    const administrator = env.authenticatedContext('uid-admin', { role: 'teacher', admin: true, districtAdmin: true, email: 'district.admin@example.test', district: DISTRICT_A }).firestore();
+    const root = env.authenticatedContext('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test', district: DISTRICT_A }).firestore();
+    const ids = { walkthroughSessions: 'walk-injected' };
+    for (const [name, data] of Object.entries(NAMING_SOMEONE_ELSE)) {
+      const id = ids[name] ?? `${name}-injected`;
+      await assertFails(setDoc(doc(administrator, `${name}/${id}`), { ...data(ctx), district: DISTRICT_A }));
+      await assertSucceeds(setDoc(doc(root, `${name}/${id}`), { ...data(ctx), district: DISTRICT_A }));
+    }
+    // Every such collection is here: an owner-tied list with a root administrator's create branch.
+    const withRootCreate = [...enforcedDraft.matchAll(/match \/([A-Za-z]+)\/\{[^}]+\} \{[\s\S]*?\n    \}/g)]
+      .filter(([body]) => /ownerTiedInCallerDistrict\(\)/.test(body) && /allow create[^:]*: if \(rootAdmin\(\) \|\|/.test(body))
+      .map(([, name]) => name).sort();
+    assert.deepEqual(withRootCreate, Object.keys(NAMING_SOMEONE_ELSE).sort());
   } finally {
     await env.cleanup();
   }

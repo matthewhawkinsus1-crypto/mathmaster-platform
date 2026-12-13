@@ -107,9 +107,10 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
 
 23. **An unverified email is nobody's** (the lead, 2026-12-13; `docs/plans/2026-12-13-unverified-email-rules.md`). Both rules files read the caller's address only through `verifiedEmail()`, which refuses one whose `email_verified` is false, as the server's `callerEmail` does. `tests/rules/unverifiedEmailRules.test.mjs` measures it over the whole matrix. The live challenge report's text pins are replaced by behaviour in `serverOnlyCollectionsRules.test.mjs`, per the owner's rule that a pinned test is re-anchored, not re-pinned.
 
-24. **A list tied to its owner is not asked its district** (the lead, 2026-12-13; `docs/plans/2026-12-13-owner-tied-lists.md`). This is the draft only. On a list, the district is checked in the role-wide branches and in every owner branch whose owner field a browser can write naming someone else; 25 owner-tied statements pass a list by the owner tie (`ownerTiedInCallerDistrict()`); gets and writes keep the check everywhere.
+24. **A list tied to its owner is not asked its district** (the lead, 2026-12-13; `docs/plans/2026-12-13-owner-tied-lists.md`). This is the draft only. On a list, the district is checked in the role-wide branches and in the three owner branches whose owner field a district's browser can write naming someone else (the roster's `assignedTeacherEmail`, an assignment's `assignedClassIds`, the teacher's Ask-my-teacher list). 32 owner-tied statements pass a list by the owner tie (`ownerTiedInCallerDistrict()`). Gets and writes keep the check everywhere. The root administrator is one platform-wide account (the lead), so its unconstrained creates do not count against the owner tie; a district administrator is pinned not to inherit them.
     - `tests/rules/districtListQueries.test.mjs` runs all 43 list queries the app sends to a district-checked collection, by every person, in six shapes. It covers the switches lane's 40, plus 3 in `waitingReads.js` that its detector found.
-    - The enforced table moves only list cells on those 25. The coverage test lists each with its reason, and the manifest marks them `checkedListByOwner`.
+    - 10 of the 43 must ask by district: rows 1-8, 11 and 12.
+    - The enforced table moves only list cells on those 32 (110 cells). The coverage test lists each with its reason, and the manifest marks them `checkedListByOwner`.
 
 ## Needs the lead
 
