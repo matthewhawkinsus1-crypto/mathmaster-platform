@@ -606,6 +606,33 @@ Four walked collections are created by a student's browser with no `district`. O
 - **The alternative considered:** the browser stamps each record with its own claim's district, and the rules hold it to the claim. That needs no new functions. But a stale, cached app, or a sign-in token issued before the claim existed, writes records with no district, and those stay invisible to their jobs. It also waits on issueDistrictClaim and the rules switch.
 - **Later, not now:** Firestore's time-to-live on `liveSpotlightFrames.expiresAt` could replace that frame-expiry job altogether. That is a deployed-config decision.
 
+## The break rehearsal's items (the lead's list of 2026-12-13)
+
+The rehearsal lane's findings are `docs/plans/2026-12-13-break-rehearsal-findings.md` on `claude/lane-two-district-rehearsal`. Each item below is its own commit, red first and mutation-checked. All of it is server-side, adds no function, and is inert with the switches as shipped.
+
+1. **KG13, the administrator at sign-in.** `resolveSignedInRole` reads the root administrator's staff record like any teacher's. Their claims then carry the district the record names once the claim is required. An administrator is still never given `assignmentRepairer`. A sign-in whose record names another district than the one its token carries is refused before any claim is written. Test: `tests/platform/signInUnderClaimRequired.test.mjs`.
+2. **KG14, first sign-ins** (a teacher added in January; a new Google student).
+   - **The two callables.** With `requestDistrictFromAccount` on, exactly two callables (`FIRST_SIGN_IN_CALLABLES` in `functions/lib/districtRequest.js`: `resolveSignedInRole` and `linkGoogleAccount`) treat a sign-in with no district and no role as "awaiting its district".
+   - **Nothing in a district yet.** Such a request acts in no district: `requestDistrict` refuses, and a stamp taken early refuses when used.
+   - **Settling.** The handler settles it from a server record it reads (`settleFirstSignInFromRecord`): the staff record, or the roster row the Google link names. `linkGoogleAccount` reads that row before its first stamp, so the claim is issued.
+   - **What stays refused:**
+     - an account with no staff record and no roster row: it gets no role, no claim and no write (`resolveSignedInRole` answers "needs link", as it does off), and every other callable refuses it;
+     - a record with no district, or an unknown one, under `claimRequired`;
+     - a record of another district than the claim a caller carries;
+     - a district whose record says it is not active.
+   - **Third callables** never await.
+   - **Off:** the wrapped-functions proof is unchanged.
+   - Test: the same file.
+3. **Finding 4a, `listClasses`.** With `requestDistrictFromAccount` on, it lists only the request's district's classes, by a where on `district` (`functions/lib/districtReads.js` `listingDistrictFor`). Off, every class, as before. The other callers of `loadClasses` are unchanged. Test: `tests/platform/listClassesInCallerDistrict.test.mjs`.
+4. **KG6, "no student records" after the purge.** No readiness line; the check is `scripts/backfill-district.mjs --count-all`, for the reasons below.
+   - The readiness report is judged per switch and run again until late January. No switch depends on there being no student records, and from January the line would never be true again.
+   - Every top-level collection the purge deletes from is in the backfill plan, so `--count-all` counts it: the 9 direct and 29 query collections of `functions/lib/admin.js`, and `grades`.
+   - Neither tool counts the roster row's subcollections (`grades/{id}/responseDetail` and the rest). A recursive delete removes them, but Firestore keeps them as orphans if a delete stops part-way. A collection-group count would close that.
+5. **KG16 / KG9, the settings order.** Dual writes on (released), then the copy, then readiness line 4.
+   - **The copy tool** refuses unless the district's record is the only one and active. It does not refuse an early run: that is harmless and repairable.
+   - **Line 4** holds the order where it is checked. It is READY only when every document is copied and equal and `dualWriteDistrictSettings` is on (expected, or on in this checkout).
+   - **Equal with dual writes off** is NOTED, and NOT READY once `readDistrictSettings` is to go on.
+
 ## Deployed config this round changes
 
 `firestore.indexes.json` gains seven composite indexes, all ascending, for the scheduled jobs' walks under `scopeJobWalks` (off). With the switch off, no query uses them. They deploy with the release like any index, and nothing reads them until the switch goes on.
