@@ -9,7 +9,10 @@
  *   2. other districts' records    the same, for each other record
  *   3. backfill completeness       the completeness count (scripts/lib/districtCompleteness.mjs), per collection,
  *                                  with its age: a report handed in (--completeness) is judged by completenessProblems
- *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs)
+ *   4. the settings copy           the settings-copy tool's own plan (scripts/lib/districtSettingsCopy.mjs); ready
+ *                                  only with dualWriteDistrictSettings on (expected, or in this checkout), so the
+ *                                  copy stays equal (KG16); equal without it is noted, and not ready once
+ *                                  readDistrictSettings is to go on
  *   5. the switches                DISTRICT_TENANCY, OUTSIDE_ID_SWITCHES (the outside-ids lookup,
  *                                  functions/lib/outsideIdStore.js) and SCHOOL_SWITCHES (school records,
  *                                  functions/lib/schoolStore.js) as the CODE IN THIS CHECKOUT has them
@@ -219,16 +222,27 @@ export const readinessLines = (facts) => {
       : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})`));
   }
 
-  // 4. The settings copy.
+  // 4. The settings copy. Equal now stays equal only while the server writes both copies (KG16 of the break
+  // rehearsal): dualWriteDistrictSettings on (expected, or on in this checkout), then the copy, then this line.
+  // Equal with dual writes off is READY for nothing: NOTED, and NOT READY once the copies are to be read
+  // (readDistrictSettings expected, or on in this checkout).
+  const factsExpect = facts.expect ?? {};
+  const dualWrites = factsExpect.dualWriteDistrictSettings === true || facts.switches.tenancy?.dualWriteDistrictSettings === true;
+  const readingCopies = factsExpect.readDistrictSettings === true || facts.switches.tenancy?.readDistrictSettings === true;
   const waiting = facts.settings.filter((entry) => entry.status === COPY_STATUS.TO_COPY);
   const differs = facts.settings.filter((entry) => entry.status === COPY_STATUS.DIFFERS);
-  if (!waiting.length && !differs.length) {
+  if (!waiting.length && !differs.length && dualWrites) {
     lines.push(line(4, 'settings copy', READINESS.READY, 'every settings document the program copies is there and equal to its source'));
+  } else if (!waiting.length && !differs.length) {
+    lines.push(line(4, 'settings copy', readingCopies ? READINESS.NOT_READY : READINESS.NOTED, 'every settings document the program copies is there and equal to its source, '
+      + 'but dualWriteDistrictSettings is off: the next change is written to the shared document only, and the district\'s copy then differs. '
+      + 'Release dualWriteDistrictSettings on first, then copy, then check'));
   } else {
     const parts = [];
     if (waiting.length) parts.push(`not copied: ${waiting.map((entry) => entry.name).join(', ')}`);
     if (differs.length) parts.push(`differs from its source: ${differs.map((entry) => `${entry.name} (${entry.differingFields.join(', ') || 'its fields'})`).join(', ')}`);
-    lines.push(line(4, 'settings copy', READINESS.NOT_READY, parts.join('; ')));
+    const why = parts.join('; ');
+    lines.push(line(4, 'settings copy', READINESS.NOT_READY, dualWrites ? why : `${why}; and dualWriteDistrictSettings is off: copy only once the server writes both copies`));
   }
 
   // 5. The switches, as this checkout's code has them.

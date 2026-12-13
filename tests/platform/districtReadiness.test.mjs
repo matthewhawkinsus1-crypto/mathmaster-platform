@@ -39,7 +39,7 @@ const READY_FACTS = () => ({
   others: [],
   completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
-  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false }, outsideIds: { lookup: false }, schools: { records: false } },
+  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
@@ -122,6 +122,34 @@ test('4. the settings copy: what is not copied, and what differs (field names on
   assert.deepEqual([differsOnly.status, differsOnly.why], ['not ready', 'differs from its source: gradingPeriods (periods, year)']);
 });
 
+test('4. the settings copy is ready only while the server writes both copies (KG16): dual writes on, then the copy, then this line', () => {
+  const facts = READY_FACTS();
+  facts.switches.tenancy.dualWriteDistrictSettings = false;
+  const STALE = 'every settings document the program copies is there and equal to its source, '
+    + 'but dualWriteDistrictSettings is off: the next change is written to the shared document only, and the district\'s copy then differs. '
+    + 'Release dualWriteDistrictSettings on first, then copy, then check';
+  // Equal, dual writes off, and nothing reads the copies yet: noted (not ready, as the plan's check needs).
+  const stale = topic(readinessLines(facts), 'settings copy');
+  assert.deepEqual([stale.status, stale.why], ['noted', STALE]);
+  // The copies are to be read (expected, or on in this checkout): not ready.
+  for (const reading of [{ expect: { readDistrictSettings: true } }, { checkout: true }]) {
+    const judged = READY_FACTS();
+    judged.switches.tenancy.dualWriteDistrictSettings = false;
+    if (reading.expect) judged.expect = reading.expect;
+    else judged.switches.tenancy.readDistrictSettings = true;
+    assert.deepEqual([topic(readinessLines(judged), 'settings copy').status, topic(readinessLines(judged), 'settings copy').why], ['not ready', STALE]);
+    assert.equal(readinessReport(judged).ready, false);
+  }
+  // Expected on (the released code, named with --expect): judged by that; a checkout that differs shows on line 5.
+  facts.expect = { dualWriteDistrictSettings: true, readDistrictSettings: true };
+  assert.equal(topic(readinessLines(facts), 'settings copy').status, 'ready');
+  // Not copied yet, and dual writes off: both are said.
+  delete facts.expect;
+  facts.settings = [{ name: 'classSchedule', status: COPY_STATUS.TO_COPY, differingFields: [] }];
+  const both = topic(readinessLines(facts), 'settings copy');
+  assert.deepEqual([both.status, both.why], ['not ready', 'not copied: classSchedule; and dualWriteDistrictSettings is off: copy only once the server writes both copies']);
+});
+
 test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {
   const facts = READY_FACTS();
   facts.switches.tenancy.claimRequired = true;
@@ -129,7 +157,7 @@ test('5 and 7. without --expect, the switches and the rules flag are noted, not 
   const lines = readinessLines(facts);
   const switches = topic(lines, 'switches (this checkout)');
   assert.equal(switches.status, 'noted');
-  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
+  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
   assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why], ['noted', 'platformFlags/districtTenancy.enforced is true']);
   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
 });
