@@ -25,12 +25,15 @@
  *                      No confirmation string is taken: the tool's typed plan stands in.
  *   dryRun             true: every finder runs, NOTHING is written and no sign-in
  *                      account is deleted (functions/lib/dryRunWrites.js).
- *   expectedScope      optional { district, noDistrictIsThisDistrict, classId }: the scope the caller planned
- *                      (the connectors lane's P1b). Each roster row is read first; a student whose row now
- *                      names another district, or none when noDistrictIsThisDistrict is false, or another
- *                      class than classId (when not null) is refused, nothing written for them, in a dry run
- *                      and a real one. A student with no row goes through (the row is deleted last). Absent:
- *                      as before, nothing more is read.
+ *   expectedScope      optional { district, noDistrictIsThisDistrict, classId, rowCreateTimes }: the scope the
+ *                      caller planned (the connectors lane's P1b). Each roster row is read first; a student
+ *                      whose row now names another district, or none when noDistrictIsThisDistrict is false,
+ *                      or another class than classId (when not null) is refused, nothing written for them, in
+ *                      a dry run and a real one. rowCreateTimes, optional, { [studentId]: "<seconds>.<9-digit
+ *                      nanoseconds>" } from the plan's snapshots (P1c, a returning student): a student named
+ *                      there whose row exists with another createTime was re-created since the plan, and is
+ *                      refused the same way; one not named there is not checked. A student with no row goes
+ *                      through (the row is deleted last). Absent: as before, nothing more is read.
  *   onStudentDone      optional (studentId, { receipt, counts }): called once that
  *                      student is fully done (their audit entry written and their
  *                      identity records, the roster row last, deleted), never before, and
@@ -47,7 +50,8 @@
  *   { studentId, status: "planned", counts: { wouldDelete, wouldRewrite }, keptRecords, deletedAuthUsers }
  *       a dry run: by collection, as permanentlyDeleteStudent's dryRun answers.
  *   { studentId, status: "notFound" }     no roster row, directory entry or alias: not touched.
- *   { studentId, status: "outOfScope", reason }   outside expectedScope ("district", "no district", "class"):
+ *   { studentId, status: "outOfScope", reason }   outside expectedScope ("district", "no district", "class",
+ *       "re-created"):
  *       not touched; not in the totals.
  *   { studentId, status: "failed", error: { message, code } }
  *   totals: the sums over the students (done: deleted by label and kept; dry run:
@@ -119,17 +123,36 @@ function studentsFrom(studentIds) {
 }
 
 const DISTRICT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CREATE_TIME = /^\d+\.\d{9}$/;
+
+/** A snapshot's createTime as expectedScope.rowCreateTimes writes it: "<seconds>.<nanoseconds, 9 digits>". */
+const createTimeText = (time) => `${time.seconds}.${String(time.nanoseconds).padStart(9, "0")}`;
 
 /** The expected scope, checked: null when none is given; a throw when it cannot be used. */
 function scopeFrom(expectedScope) {
   if (expectedScope === undefined || expectedScope === null) return null;
-  const refuse = () => { throw new Error("expectedScope must be { district: <a district id>, noDistrictIsThisDistrict: true|false, classId: <a class id> | null }."); };
+  const refuse = () => { throw new Error("expectedScope must be { district: <a district id>, noDistrictIsThisDistrict: true|false, classId: <a class id> | null, rowCreateTimes: { <student id>: \"<seconds>.<9-digit nanoseconds>\" } (optional) }."); };
   if (typeof expectedScope !== "object" || Array.isArray(expectedScope)) refuse();
-  const { district, noDistrictIsThisDistrict = false, classId = null } = expectedScope;
+  const { district, noDistrictIsThisDistrict = false, classId = null, rowCreateTimes = null } = expectedScope;
   if (typeof district !== "string" || !DISTRICT_ID.test(district)) refuse();
   if (typeof noDistrictIsThisDistrict !== "boolean") refuse();
   if (classId !== null && (typeof classId !== "string" || !classId.trim())) refuse();
-  return { district, noDistrictIsThisDistrict, classId };
+  let createTimes = null;
+  if (rowCreateTimes !== null && rowCreateTimes !== undefined) {
+    if (typeof rowCreateTimes !== "object" || Array.isArray(rowCreateTimes) || Object.getPrototypeOf(rowCreateTimes) !== Object.prototype) refuse();
+    createTimes = new Map();
+    for (const [id, value] of Object.entries(rowCreateTimes)) {
+      if (typeof value !== "string" || !CREATE_TIME.test(value)) refuse();
+      let key;
+      try {
+        key = authLib.normalizeStudentId(id);
+      } catch {
+        refuse();
+      }
+      createTimes.set(key, value);
+    }
+  }
+  return { district, noDistrictIsThisDistrict, classId, createTimes };
 }
 
 /**
@@ -164,8 +187,13 @@ async function permanentlyDeleteStudents({
   if (scope) {
     const rows = await db.getAll(...given.map(({ studentId }) => db.collection("grades").doc(studentId)));
     rows.forEach((row, index) => {
-      const reason = outsideTheScope(row.exists ? row.data() || {} : null, scope);
-      if (reason) outOfScope.set(given[index].studentId, reason);
+      const { studentId } = given[index];
+      let reason = outsideTheScope(row.exists ? row.data() || {} : null, scope);
+      // P1c: the row the plan saw, or one made since with the same id (a returning student). Only a row that
+      // exists, of a student the caller named in rowCreateTimes, is checked.
+      const planned = scope.createTimes?.get(studentId);
+      if (!reason && planned !== undefined && row.exists && (!row.createTime || createTimeText(row.createTime) !== planned)) reason = "re-created";
+      if (reason) outOfScope.set(studentId, reason);
     });
   }
   const students = given.filter(({ studentId }) => !outOfScope.has(studentId));
