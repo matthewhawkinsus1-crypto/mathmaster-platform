@@ -162,11 +162,14 @@ function shuffleChallengeItems(items) {
   return result;
 }
 
-async function loadChallengeRoster(db, teacherEmail, { classId = null, classPeriod = null } = {}) {
+// `inAnotherDistrict` (functions/lib/districtRead.js): a row of another district that names this teacher is
+// left out. Off (requestDistrictFromAccount off), it leaves out nothing.
+async function loadChallengeRoster(db, teacherEmail, { classId = null, classPeriod = null, inAnotherDistrict = () => false } = {}) {
   const snapshot = await db.collection("grades").where("assignedTeacherEmail", "==", teacherEmail).get();
   return snapshot.docs
     .filter((studentDoc) => {
       const data = studentDoc.data() || {};
+      if (inAnotherDistrict(data)) return false;
       if (classId) return String(data.classId || "") === String(classId);
       return Boolean(classPeriod) && !data.classId && String(data.classPeriod || "") === String(classPeriod);
     })
@@ -975,7 +978,7 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     );
   }
 
-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod });
+  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod, inAnotherDistrict: await inAnotherDistrictFor(request.auth) });
   if (!roster.length) throw new HttpsError("failed-precondition", `No students assigned to you were found in ${className || classPeriod}.`);
 
   const planned = await liveChallengeQuestionPlanner(mode).plan({

@@ -13,6 +13,8 @@
 //        signed in for B can neither launch a game for A's class, nor control A's room, nor open A's
 //        teacher's dry run, nor be heard as its host, and A's records are unchanged. In its own district the
 //        administrator still can.
+//   LC4  the roster a game invites is the request's district's: a roster row of another district that names
+//        the host's email is left out (no invite, no player, its records unchanged).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -84,6 +86,11 @@ for (const [district, { teacher, classId, students }] of Object.entries(PEOPLE))
     await db.doc(`grades/${studentId}`).set({ assignedTeacherEmail: teacher, classId, classPeriod: '2', firstName: `Made${index + 1}`, lastName: `Up ${district}`, [DISTRICT_FIELD]: district });
   }
 }
+
+// A roster row of district A that names district B's teacher and class (a row moved by hand, or a mistake in
+// an import): it is A's student, and no game of B may invite it.
+const STRAY = 'lcd-a-stray';
+await db.doc(`grades/${STRAY}`).set({ assignedTeacherEmail: PEOPLE[B].teacher, classId: PEOPLE[B].classId, classPeriod: '2', firstName: 'Stray', lastName: `Up ${A}`, [DISTRICT_FIELD]: A });
 
 const settings = { courseId: 'algebra1', standardCode: SUITE_STANDARD, questionStyle: 'noTools', roundCount: 3, roundSeconds: 120, secondChanceMode: 'off' };
 const launch = async (request) => (await call('createLiveChallenge', request)).roomId;
@@ -167,4 +174,21 @@ test('LC3: in its own district the administrator still controls another teacher\
   // And signed in for A, A's room (the last use of it here).
   await call('cancelLiveChallenge', administratorOf(A, { roomId: roomA }));
   assert.equal((await db.doc(`liveChallengeRooms/${roomA}`).get()).data().status, 'cancelled');
+});
+
+/* ---------- LC4: the roster a game invites is the request's district's ---------- */
+
+test('LC4: a game of district B leaves out a roster row of district A that names B\'s teacher', async () => {
+  const strayBefore = await snapshotOf([`grades/${STRAY}`, `liveChallengeInvites/${STRAY}`]);
+  const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
+  const players = (await db.collection(`liveChallengePrivate/${roomB}/players`).get()).docs.map((entry) => entry.id).sort();
+  assert.deepEqual(players, [...PEOPLE[B].students].sort(), 'only district B\'s students are players');
+  for (const studentId of PEOPLE[B].students) {
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal((await db.doc(`liveChallengeInvites/${studentId}`).get()).data()?.roomId, roomB, `${studentId} is invited`);
+  }
+  assert.deepEqual(await snapshotOf([`grades/${STRAY}`, `liveChallengeInvites/${STRAY}`]), strayBefore, 'district A\'s student is not invited, and their records are unchanged');
+  const roster = await call('getLiveChallengeHostRoster', teacherOf(B, { roomId: roomB }));
+  assert.equal(roster.players.length, PEOPLE[B].students.length, 'the host sees district B\'s students only');
+  await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
 });
