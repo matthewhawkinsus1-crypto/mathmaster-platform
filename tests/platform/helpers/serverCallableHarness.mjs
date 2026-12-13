@@ -29,7 +29,10 @@ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
 const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
 // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require('../../../functions/lib/districtSignIn.js');
+const {
+  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
+} = require('../../../functions/lib/districtSignIn.js');
+const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
@@ -372,6 +375,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     withCallerDistrict,
     requestDistrictFromAccountOn,
     settleRequestDistrictFromRecord,
+    settleFirstSignInFromRecord,
+    recordOfAnotherDistrict,
+    listingDistrictFor,
     HttpsError,
     authLib,
     districtStampFor,

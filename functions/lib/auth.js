@@ -173,7 +173,7 @@ async function checkThrottle(db, key, now = Date.now()) {
 
 async function recordFailedAttempt(db, key, now = Date.now()) {
   const ref = db.collection(THROTTLE_COLLECTION).doc(key);
-  const stamp = await districtStampFor();
+  const stamp = await districtStampFor(null, { guessCounter: true });
   return db.runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     const data = snapshot.exists ? snapshot.data() || {} : {};
