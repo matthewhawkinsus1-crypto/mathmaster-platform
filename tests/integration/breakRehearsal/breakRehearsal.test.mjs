@@ -52,7 +52,7 @@ import path from 'node:path';
 
 import { onIdTokenChanged, signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
 import {
-  connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc,
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, setDoc, where,
 } from 'firebase/firestore';
 
 import {
@@ -63,6 +63,8 @@ import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/l
 import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { saveTeacherTopicStyle } from '../../../src/platform/classroom/teacherTopicStyle.js';
+import { teacherClassControlsQuery } from '../../../src/platform/teacher/teacherClassControls.js';
+import { studentClassAssignmentsQuery } from '../../../src/platform/assignments/studentAssignmentScope.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import {
@@ -134,7 +136,7 @@ const firestoreOf = (client) => {
   const [host, port] = FIRESTORE.split(':');
   connectFirestoreEmulator(firestore, host, Number(port));
   if (!wired.has(firestore)) {
-    carryCallerDistrict(firestore, client.auth, onIdTokenChanged);
+    carryCallerDistrict(firestore, client.auth, onIdTokenChanged, where);
     wired.add(firestore);
   }
   return firestore;
@@ -1264,6 +1266,7 @@ test('January, late: a second district: its record, a made-up roster; its teache
   switches({ ...G_SWITCHES, scopeJobWalks: true, knownDistrictsFromRecords: true });
   const bTeacher = await signIn();
   seen.bTeacherWithBKnownClaimNotRequired = bTeacher.refused ?? bTeacher.claims;
+  S.bTeacher = bTeacher.client ?? null;
   // B's PIN student: a class code for B's class (issued by the administrator), then the first sign-in.
   const issued = await attempt(S.admin, 'issueClassJoinCode', { classId: B_PEOPLE.class });
   const code = issued.refused ? issued : (issued.code ?? issued.joinCode);
@@ -1336,4 +1339,197 @@ test('January, late: a second district: its record, a made-up roster; its teache
   finding('KG15', 'January, late', '"write a second district\'s record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in."',
     `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here three records made while step G 30's way back had the switches off (the teacher's saved preference no longer: KG8 closed). Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher signs in once the server knows B (knownDistrictsFromRecords on), with the claim required or not, carrying B: closed by KG14's first sign-in (export-purge lane, 2026-12-13); before B is known, "This account is not assigned to a district.". B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class), and now of listClasses too, which lists B's teacher B's class only (${leaked.length} of A's; finding 4a, closed by the export-purge lane, 2026-12-13). What remains of KG15 is (1) to (3).`);
   saw('January late, second district', seen);
+});
+
+/* ---------- January, late: Live Challenge in the second district (RL1 to RL3), and the role-wide lists (RL4) ---------- */
+
+const mathPath = requireFunctions('./lib/mathPath.js');
+const LC_STANDARD = 'BRKSUITE1';
+const LC_SUFFIX = '--break-suite';
+const lcSettings = Object.freeze({ courseId: 'algebra1', standardCode: LC_STANDARD, questionStyle: 'noTools', roundCount: 3, roundSeconds: 120, secondChanceMode: 'off' });
+const roomOf = async (roomId) => (await db.doc(`liveChallengeRooms/${roomId}`).get()).data() || {};
+const millisOf = (value) => value?.toMillis?.() ?? null;
+/** A bank of choice questions only this suite draws (its own standard), as the Live Challenge suite makes one. */
+const seedLiveChallengeBank = async () => {
+  const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
+  const bank = [];
+  const folder = path.join(repo, 'functions/seeds/pathQuestionBank');
+  for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.json'))) {
+    const parsed = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
+    for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
+      if (String(item.courseId || 'algebra1') !== 'algebra1' || !Array.isArray(item.alignmentKeys) || !item.alignmentKeys.length) continue;
+      const instantiated = await mathPath.instantiateQuestion(item, `brk-probe|${item.id}`);
+      if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question) || !mathPath.isChoiceOnlyPathQuestion(instantiated.question)) continue;
+      if ((await mathPath.buildIssuePlan(instantiated.question)).issuable) bank.push(item);
+      if (bank.length >= 4) break;
+    }
+    if (bank.length >= 4) break;
+  }
+  assert.ok(bank.length >= 3, 'the seed bank holds at least three gradable choice questions');
+  await Promise.all(bank.map((item) => db.doc(`pathQuestionBank/${item.id}${LC_SUFFIX}`)
+    .set({ ...item, id: `${item.id}${LC_SUFFIX}`, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${LC_STANDARD}`] })));
+};
+/** The server's own answer key for the open round, regenerated as submit does. */
+const lcAnswer = async (roomId, roundIndex, correct) => {
+  const state = (await db.doc(`liveChallengePrivate/${roomId}`).get()).data();
+  const questionId = state.questionIds[roundIndex];
+  const authored = state.roundQuestions?.[roundIndex] || (await db.doc(`pathQuestionBank/${questionId}`).get()).data();
+  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+  const plan = await mathPath.buildIssuePlan(instantiated.question);
+  return { responses: Object.fromEntries(plan.privateGrading.fields.map((field) => [field.id, correct ? field.expected : '__not-an-answer__'])) };
+};
+/** One round: the student answers once it has started, the host closes it. Through the browsers, as the screens call. */
+const lcRound = async (host, student, roomId, correct) => {
+  const opened = await roomOf(roomId);
+  const delay = Math.max(0, (millisOf(opened.startsAt) || 0) - Date.now() + 25);
+  if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+  const room = await roomOf(roomId);
+  await student.call('submitLiveChallengeResponse', {
+    roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken,
+    submissionId: `${roomId}-${room.currentRound}`, humanElapsedMs: 2_000, responsePayload: await lcAnswer(roomId, room.currentRound, correct),
+  });
+  const after = await roomOf(roomId);
+  await host.call('closeLiveChallengeRound', { roomId, expectedRoundIndex: after.currentRound, expectedRoundVersion: after.roundVersion });
+};
+/** Each top-level record's district, by path, of those that a step added or changed. */
+const districtsOfChanged = (before, after) => {
+  const changed = differences(before, after);
+  return Object.fromEntries([...changed.added, ...changed.changed].filter(TOP_LEVEL).map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]));
+};
+
+test('January, late, RL1: a whole Live Challenge game in district B, through the callables, with B\'s teacher and B\'s PIN student', async () => {
+  assert.ok(S.bTeacher && S.bPinStudent, 'B\'s teacher and PIN student are signed in (above)');
+  await seedLiveChallengeBank();
+  const before = await everything();
+  const { roomId } = await S.bTeacher.call('createLiveChallenge', { classId: B_PEOPLE.class, ...lcSettings });
+  await S.bPinStudent.call('joinLiveChallenge', { roomId });
+  await S.bTeacher.call('startLiveChallenge', { roomId });
+  for (const [index, correct] of [true, false, true].entries()) {
+    if (index) {
+      const room = await roomOf(roomId);
+      await S.bTeacher.call('advanceLiveChallenge', { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion });
+    }
+    await lcRound(S.bTeacher, S.bPinStudent, roomId, correct);
+  }
+  await S.bTeacher.call('finishLiveChallenge', { roomId });
+  const recap = await S.bPinStudent.call('getLiveChallengeMatchRecap', { roomId });
+  const after = await everything();
+  const changed = districtsOfChanged(before, after);
+  S.rl1 = {
+    status: (await roomOf(roomId)).status,
+    recapCorrect: recap.self?.correctCount ?? null,
+    gameRecords: ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports'].filter((name) => Object.hasOwn(changed, `${name}/${roomId}`)),
+    notB: Object.entries(changed).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`),
+    aChanged: Object.entries(changed).filter(([, district]) => district === A).map(([docPath]) => docPath),
+    removed: differences(before, after).removed.filter(TOP_LEVEL),
+  };
+  S.rl1Room = roomId;
+  assert.deepEqual(S.rl1, {
+    status: 'finished', recapCorrect: 2, gameRecords: ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports'], notB: [], aChanged: [], removed: [],
+  }, 'RL1: B\'s game is played to the end; every top-level record it added or changed carries B; nothing of A\'s changed');
+  saw('January late RL1: Live Challenge in B', { ...S.rl1, recordsWritten: Object.keys(changed).length });
+});
+
+test('January, late, RL2: the administrator signed in for district B cannot control A\'s room or launch for A\'s class (requestDistrictFromAccount on)', async () => {
+  const { roomId: roomA } = await S.teacherG.call('createLiveChallenge', { classId: S.gClass, ...lcSettings });
+  // The administrator's account, as an administrator signed in for district B carries it (decision 40); put back after.
+  const adminUser = await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL);
+  const claimsBefore = adminUser.customClaims ?? null;
+  await adminAuth.setCustomUserClaims(adminUser.uid, { ...claimsBefore, [DISTRICT_FIELD]: B });
+  const adminForB = browser('admin-for-b');
+  await throughSignInService(() => signInWithEmailAndPassword(adminForB.auth, ROOT_ADMIN_EMAIL, PASSWORD));
+  const tokenDistrict = (await throughSignInService(() => adminForB.auth.currentUser.getIdTokenResult())).claims[DISTRICT_FIELD];
+  const before = await everything();
+  const refusals = {};
+  for (const name of ['getLiveChallengeHostRoster', 'cancelLiveChallenge']) {
+    const answer = await attempt(adminForB, name, { roomId: roomA });
+    refusals[name] = answer.refused ? answer.refused.split(':')[0] : 'accepted';
+  }
+  const launch = await attempt(adminForB, 'createLiveChallenge', { classId: S.gClass, ...lcSettings });
+  refusals.launchForAClass = launch.refused ? launch.refused.split(':')[0] : 'accepted';
+  const aRecordsChanged = Object.entries(districtsOfChanged(before, await everything())).filter(([, district]) => district === A).map(([docPath]) => docPath);
+  await adminAuth.setCustomUserClaims(adminUser.uid, claimsBefore);
+  S.rl2 = { tokenDistrict, switchOn: true, refusals, roomAStatus: (await roomOf(roomA)).status, aRecordsChanged };
+  await S.teacherG.call('cancelLiveChallenge', { roomId: roomA });
+  assert.deepEqual(S.rl2, {
+    tokenDistrict: B, switchOn: true,
+    refusals: { getLiveChallengeHostRoster: 'functions/permission-denied', cancelLiveChallenge: 'functions/permission-denied', launchForAClass: 'functions/permission-denied' },
+    roomAStatus: 'lobby', aRecordsChanged: [],
+  }, 'RL2: under requestDistrictFromAccount (on in this step), the administrator signed in for B is refused A\'s room and a launch for A\'s class, and A\'s records are unchanged');
+  saw('January late RL2: the administrator for B against A\'s game', S.rl2);
+});
+
+test('January, late, RL3: closeOverdueLiveChallengeRounds with the step\'s switches closes B\'s overdue round, and nothing of A\'s', async () => {
+  const { roomId } = await S.bTeacher.call('createLiveChallenge', { classId: B_PEOPLE.class, ...lcSettings });
+  await S.bPinStudent.call('joinLiveChallenge', { roomId });
+  await S.bTeacher.call('startLiveChallenge', { roomId });
+  // The round is overdue: its deadline passed beyond the grace, and the sweep is due (as a host who closed the tab leaves it).
+  const nowMs = Date.now();
+  await db.doc(`liveChallengeRooms/${roomId}`).update({ endsAt: new Date(nowMs - 60_000) });
+  await db.doc(`liveChallengePrivate/${roomId}`).update({ serverSweepDueAt: new Date(nowMs - 60_000) });
+  const roomBefore = await roomOf(roomId);
+  const before = await everything();
+  const ran = await fns.closeOverdueLiveChallengeRounds.run({ scheduleTime: new Date().toISOString() }).then(() => 'ran', (error) => `failed: ${String(error?.message ?? error).slice(0, 160)}`);
+  const roomAfter = await roomOf(roomId);
+  const changed = districtsOfChanged(before, await everything());
+  S.rl3 = {
+    ran, roundBefore: roomBefore.roundState, roundAfter: roomAfter.roundState,
+    notB: Object.entries(changed).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`),
+  };
+  await S.bTeacher.call('cancelLiveChallenge', { roomId }).catch(() => null);
+  assert.deepEqual(S.rl3, { ran: 'ran', roundBefore: 'open', roundAfter: 'closed', notB: [] },
+    'RL3: with knownDistrictsFromRecords on the job lists B (its active record) and, with scopeJobWalks on, B\'s own pass closes B\'s overdue round; nothing of A\'s is written');
+  saw('January late RL3: the overdue round in B', S.rl3);
+});
+
+test('January, late, RL4: under the enforced rules, the role-wide lists ask by district only with QUERIES_ASK_BY_DISTRICT on', async () => {
+  // Rows 1-5 as App.jsx and useAssignmentListeners.js build them; rows 7 and 8 through their real builders.
+  const ask = (db, name) => (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, name), ...db.callerDistrictWhere()) : collection(db, name));
+  const ROWS = [
+    [1, 'teacher', (db) => ask(db, 'assignments')],
+    [2, 'teacher', (db) => ask(db, 'assignments')],
+    [3, 'teacher', (db) => ask(db, 'assignments')],
+    [4, 'teacher', (db) => ask(db, 'classes')],
+    [5, 'administrator', (db) => ask(db, 'grades')],
+    [7, 'administrator', (db) => teacherClassControlsQuery(db, { isRootAdmin: true, classIds: [S.gClass] })],
+    [8, 'student', (db, classId) => studentClassAssignmentsQuery(db, classId)],
+  ];
+  const askers = {
+    A: { teacher: S.teacherG, administrator: S.admin, student: S.googleStudent, classId: S.gClass },
+    B: { teacher: S.bTeacher, administrator: null, student: S.bPinStudent, classId: B_PEOPLE.class },
+  };
+  const listed = async (client, build, classId) => {
+    const firestore = firestoreOf(client);
+    await firestore.callerDistrictReady();
+    return getDocs(build(firestore, classId)).then((snapshot) => {
+      const districts = [...new Set(snapshot.docs.map((entry) => entry.data()?.[DISTRICT_FIELD] ?? null))].sort();
+      return `listed ${snapshot.size}${snapshot.size ? `, of ${districts.join(', ')}` : ''}`;
+    }, (error) => `refused (${error.code})`);
+  };
+  const was = globalThis.__QUERIES_ASK_BY_DISTRICT__;
+  const seen = {};
+  try {
+    for (const on of [false, true]) {
+      globalThis.__QUERIES_ASK_BY_DISTRICT__ = on;
+      for (const [district, people] of Object.entries(askers)) {
+        for (const [row, kind, build] of ROWS) {
+          if (!people[kind]) continue;
+          seen[`${on ? 'on' : 'off'} ${district} row ${row}`] = await listed(people[kind], build, people.classId);
+        }
+      }
+    }
+  } finally {
+    globalThis.__QUERIES_ASK_BY_DISTRICT__ = was;
+  }
+  S.rl4 = seen;
+  const refused = 'refused (permission-denied)';
+  const offRows = Object.fromEntries(Object.keys(seen).filter((key) => key.startsWith('off')).map((key) => [key, refused]));
+  assert.deepEqual(seen, {
+    ...offRows,
+    'on A row 1': `listed 6, of ${A}`, 'on A row 2': `listed 6, of ${A}`, 'on A row 3': `listed 6, of ${A}`, 'on A row 4': `listed 6, of ${A}`,
+    'on A row 5': `listed 6, of ${A}`, 'on A row 7': 'listed 0', 'on A row 8': `listed 3, of ${A}`,
+    'on B row 1': 'listed 0', 'on B row 2': 'listed 0', 'on B row 3': 'listed 0', 'on B row 4': `listed 1, of ${B}`, 'on B row 8': 'listed 0',
+  }, 'RL4: off (as shipped), every role-wide list is refused under enforcement; on, each is allowed and lists only its caller\'s district (A\'s people A\'s records, B\'s teacher B\'s class and nothing of A\'s)');
+  assert.equal(Object.keys(offRows).length, 12, 'twelve lists off: seven for A\'s people, five for B\'s (no administrator of B)');
+  saw('January late RL4: role-wide lists', seen);
 });

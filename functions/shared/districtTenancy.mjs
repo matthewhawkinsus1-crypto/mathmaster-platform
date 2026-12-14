@@ -146,6 +146,11 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
   if (switches.stampNewWrites === true && activeDistricts >= 2 && switches.scopeJobWalks !== true) {
     problems.push(`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
   }
+  // A job told no list runs for every active district only with knownDistrictsFromRecords on
+  // (functions/lib/districtRequest.js currentDistrictOnly); off, for the current district alone.
+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && activeDistricts >= 2 && switches.knownDistrictsFromRecords !== true) {
+    problems.push(`${activeDistricts} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`);
+  }
   if (switches.scopeJobWalks === true) {
     if (switches.requestDistrictFromAccount !== true) {
       problems.push("scopeJobWalks is on, and requestDistrictFromAccount is off: every pass's writes would be stamped as the current district's, so every other district's pass is refused.");

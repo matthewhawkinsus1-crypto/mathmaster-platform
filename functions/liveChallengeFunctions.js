@@ -6,6 +6,7 @@
 
 const crypto = require("crypto");
 const { districtStampFor } = require("./lib/districtStamp");
+const { inAnotherDistrictFor } = require("./lib/districtRead");
 const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
 const { jobWalkDistrict } = require("./lib/jobWalkScope");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
@@ -821,6 +822,11 @@ async function requireOwnedChallenge(db, request, roomId) {
   if (room.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
     throw new HttpsError("permission-denied", "Only the teacher who launched this challenge can control it.");
   }
+  // The email decides whose room it is; the district decides whether the caller may reach it at all (the
+  // administrator's email matches every room). Off (requestDistrictFromAccount off): never refused here.
+  if ((await inAnotherDistrictFor(request.auth))(room)) {
+    throw new HttpsError("permission-denied", "That Live Challenge belongs to another district.");
+  }
   return { teacherEmail, roomRef, room };
 }
 
@@ -845,6 +851,9 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     const classSnapshot = await db.collection("classes").doc(classId).get();
     if (!classSnapshot.exists) throw new HttpsError("not-found", "That MathMaster class no longer exists.");
     const classRecord = classSnapshot.data() || {};
+    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {
+      throw new HttpsError("permission-denied", "That class belongs to another district.");
+    }
     const ownsClass = authLib.isRootAdminEmail(teacherEmail)
       || String(classRecord.teacherOfRecord || "").trim().toLowerCase() === teacherEmail;
     if (!ownsClass) throw new HttpsError("permission-denied", "You can only launch a Live Challenge for a class you teach.");
@@ -966,8 +975,27 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
     );
   }
 
-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod });
+  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
+  // A row of another district that names this teacher is left out (functions/lib/districtRead.js). Off
+  // (requestDistrictFromAccount off), nothing is left out.
+  const roster = (await loadChallengeRoster(db, teacherEmail, { classId, classPeriod }))
+    .filter((student) => !inAnotherDistrict(student));
   if (!roster.length) throw new HttpsError("failed-precondition", `No students assigned to you were found in ${className || classPeriod}.`);
+  // Each student's invitation as it is stored, read when another district's could be refused
+  // (requestDistrictFromAccount on): an invitation of another district is never written over, so the launch
+  // is refused before anything is written. (The invitations are written in batches, not a transaction, so a
+  // `stored` handed to the stamp from this same read would check nothing more.) Off, nothing is read and
+  // every invitation is written as today.
+  if (inAnotherDistrict.active) {
+    const storedInvites = [];
+    for (let start = 0; start < roster.length; start += 300) {
+      // eslint-disable-next-line no-await-in-loop
+      storedInvites.push(...await db.getAll(...roster.slice(start, start + 300).map((student) => db.collection(LIVE_CHALLENGE_INVITES).doc(student.studentId))));
+    }
+    if (storedInvites.some(inAnotherDistrict)) {
+      throw new HttpsError("permission-denied", "A student on this roster has a Live Challenge invitation of another district.");
+    }
+  }
 
   const planned = await liveChallengeQuestionPlanner(mode).plan({
     db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,
@@ -1284,6 +1312,9 @@ async function requireOwnedDryRun(db, request, dryRunId) {
   const dryRun = snapshot.data() || {};
   if (dryRun.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
     throw new HttpsError("permission-denied", "You can only open your own dry run.");
+  }
+  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {
+    throw new HttpsError("permission-denied", "That dry run belongs to another district.");
   }
   return { teacherEmail, ref, dryRun };
 }
@@ -2867,6 +2898,7 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
     if (!privateSnapshot.exists) return;
     const privateState = privateSnapshot.data() || {};
     if (privateState.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) return;
+    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;
     if (!serverSweep.hostHeartbeatDue({ hostHeardAt: privateState.hostHeardAt ?? null, nowMs })) return;
     // update, not set: a finished game's private state, deleted meanwhile,
     // is never brought back.

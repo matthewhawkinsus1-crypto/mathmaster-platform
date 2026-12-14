@@ -235,5 +235,10 @@ That covers the two documents only the server writes. The seven settings teacher
   - the grade pushed to a test Classroom course.
 - **The scheduled jobs:** every one, then per district.
 - **Each switch off:** the class still working.
+- **The second district, late January, after its record and roster** (RL1 to RL4, from the pilot and switches lanes):
+  - **RL1:** a whole Live Challenge game in district B through the callables, by B's teacher and B's PIN student: launched, joined, three rounds, finished, the recap. Every top-level record it added or changed carries B; nothing of A's changed.
+  - **RL2:** with one district per request on, the administrator signed in for B is refused A's room (the host roster, cancel) and a launch for A's class; A's records unchanged.
+  - **RL3:** the overdue-round job, with the step's switches (knownDistrictsFromRecords and scopeJobWalks on): it lists B from its record, and B's own pass closes B's overdue round. Closed by the job lister; not a gap.
+  - **RL4:** under the enforced rules, the seven role-wide lists (rows 1 to 5, 7 and 8) are refused with `QUERIES_ASK_BY_DISTRICT` off. With it on, each lists only the caller's district: A's people A's records; B's teacher B's class and nothing of A's. The switch must be on before enforcement.
 
 Nothing was refused in the logs that should not have been.

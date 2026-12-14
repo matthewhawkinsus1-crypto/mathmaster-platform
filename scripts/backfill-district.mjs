@@ -23,6 +23,23 @@
  *       # whose records the writers stamp. It never touches a record of
  *       # another district: it stops there.
  *
+ * ONCE A SECOND DISTRICT HAS A RECORD the typed --district run refuses (it would stamp the other district's
+ * unstamped records too). Each record's district then comes from its anchors, records the browser cannot write
+ * (its class, its teacher's staff record, its student's class; scripts/lib/districtBackfillAnchors.mjs):
+ *
+ *   node scripts/backfill-district.mjs --count --district-from-anchors --project <project-id> --collection <name> \
+ *        --out <new-directory> [--expect-districts <a,b>]
+ *       # THE DRY RUN. READS ONLY: per district, what it would stamp and what is already stamped; every record
+ *       # it would leave (no anchor, anchors that disagree, a record that disagrees with its anchors, a district
+ *       # with no sound record), the first 20 of each on screen and every one in the directory; the reads.
+ *
+ *   node scripts/backfill-district.mjs --execute --district-from-anchors --expect-districts <a,b> \
+ *        --project <project-id> --confirm-project <project-id> --collection <name> --operator "<your full name>" \
+ *        --out <new-directory> --i-understand-this-writes [--batch-size <n>] [--pause-ms <ms>] \
+ *        [--browser-carries-district] [--resume]
+ *       # WRITES. Takes no --district. Stamps a record only with a district named in --expect-districts.
+ *       # Its list names each record's district, for scripts/undo-district-backfill.mjs.
+ *
  * Run `grades` and `assignments` last and outside class hours: each has
  * triggers that run on every write (the plan says so).
  */
@@ -33,16 +50,19 @@ import fs from 'node:fs';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { firestoreValues, keepOutputPrivate, machineUser, openAccountsAndDatabase, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
 import { countAllCollections } from './lib/districtCompleteness.mjs';
+import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
 
 const args = readArguments(process.argv.slice(2), {
-  flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume'],
-  values: ['--project', '--confirm-project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms'],
+  flags: ['--count', '--count-all', '--execute', '--i-understand-this-writes', '--browser-carries-district', '--resume', '--district-from-anchors'],
+  values: ['--project', '--confirm-project', '--district', '--collection', '--operator', '--out', '--batch-size', '--pause-ms', '--expect-districts'],
 });
+const fromAnchors = args.flags.has('--district-from-anchors');
+const expectDistricts = parseExpectedDistricts(args.values['--expect-districts']);
 const execute = args.flags.has('--execute');
 const count = args.flags.has('--count');
 const countAll = args.flags.has('--count-all');
@@ -69,9 +89,18 @@ if (countAll) {
 }
 if ((execute || count) && !project) problems.push('--project <project-id> is needed, typed out.');
 if ((execute || count) && !args.values['--collection']) problems.push('--collection <name> is needed: one collection per run. There is no "all".');
+if (fromAnchors) {
+  if (!execute && !count) problems.push('--district-from-anchors goes with --count (the dry run, reading only) or --execute.');
+  if (countAll) problems.push('--count-all takes no --district-from-anchors.');
+  if (args.values['--district'] !== undefined) problems.push('--district-from-anchors takes no --district: each record\'s district comes from its anchors.');
+  if (!args.values['--out']) problems.push('--district-from-anchors needs --out <new-directory>: what it finds names records by id, kept and destroyed as an export.');
+  if (execute && !expectDistricts.length) problems.push('--execute --district-from-anchors needs --expect-districts <a,b>, the districts it may stamp, typed out (the dry run shows them).');
+} else if (args.values['--expect-districts'] !== undefined) {
+  problems.push('--expect-districts goes only with --district-from-anchors.');
+}
 if (execute) {
   if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');
-  if (!args.values['--district']) problems.push('--execute needs --district <id>, typed out.');
+  if (!fromAnchors && !args.values['--district']) problems.push('--execute needs --district <id>, typed out.');
   if (!args.values['--operator']) problems.push('--execute needs --operator "<your full name>".');
   if (!args.values['--out']) problems.push('--execute needs --out <new-directory> for the journal and the report.');
   if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
@@ -112,9 +141,32 @@ if (execute && !stamping.on) {
 }
 
 try {
+  const collection = args.values['--collection'];
+  if (fromAnchors) {
+    // Auth is read for the anchors that are accounts (a uid -> its email -> the staff record).
+    const { db, auth } = openAccountsAndDatabase(project);
+    const documentId = firestoreValues().FieldPath.documentId();
+    if (count) {
+      const found = await anchorsDryRun({ db, auth, collection, project, outDir: args.values['--out'], expectDistricts, documentId });
+      console.log(`READ ONLY (the dry run): ${collection}, each record's district from its anchors. ${found.counters.seen} records; districts with a sound, active record: ${found.soundActiveDistricts.join(', ') || 'none'}.`);
+      anchorsSummaryLines(found).forEach((line) => console.log(line));
+      console.log(`${found.outcome === 'complete' ? 'Nothing would be left.' : 'NOT COMPLETE: the records listed would be left.'} Every record: ${path.join(args.values['--out'], 'anchors-dry-run.json')}`);
+      process.exit(found.outcome === 'complete' ? 0 : 1);
+    }
+    const report = await backfillFromAnchors({
+      db, auth, collection, project, outDir: args.values['--out'], expectDistricts,
+      operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`,
+      confirmWrites: args.flags.has('--i-understand-this-writes'), stampingOn: stamping.on,
+      browserCarriesDistrict: args.flags.has('--browser-carries-district'), resume: args.flags.has('--resume'),
+      batchSize, pauseMs, documentId, tool: toolVersion('scripts/backfill-district.mjs'),
+    });
+    console.log(`${report.outcome.toUpperCase()}: ${collection}, from anchors. ${Object.entries(report.counters).map(([name, number]) => `${name} ${number}`).join(', ')}.`);
+    anchorsSummaryLines(report).forEach((line) => console.log(line));
+    console.log(`Report: ${path.join(args.values['--out'], BACKFILL_REPORT_TEXT_FILE)} (and .json)`);
+    process.exit(report.outcome === 'complete' ? 0 : 1);
+  }
   const { db } = openDatabase(project);
   const documentId = firestoreValues().FieldPath.documentId();
-  const collection = args.values['--collection'];
   if (count) {
     const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });
     console.log(`READ ONLY. ${collection}: ${counts.records} records; ${counts.alreadyThisDistrict} already carry the district, ${counts.none} carry none, ${counts.anotherDistrict} carry another district.`);

@@ -1,6 +1,7 @@
 # The browser's queries ask by district: a plan
 
 **Date:** 2026-12-13. **Status:** PLAN, **decided B** by the lead (2026-12-13), from the switches lane. Documents only: no code. Nothing is built until the rules lane's draft change for B is on the spine.
+**Built (2026-12-13, after the rules lane's B change reached the spine at `bfde030ea`):** `QUERIES_ASK_BY_DISTRICT`, off as shipped, on rows 1-5, 7 and 8, with no first-load growth. See "Built" at the end. Not built: the two composite indexes (the lead's call), and row 8's fail-safe screens (the owner's wording).
 **Asked for:** the three teacher queries the design leaves for later (`docs/plans/2026-12-10-browser-carries-district-design.md`, section 2): which queries, the index each needs, what each returns before and after the backfill, and the switch.
 **Read against:** the spine at `1fb379675`, the draft rules `firestore.rules.district-draft`, and `firestore.indexes.json`.
 
@@ -238,3 +239,43 @@ The emulator does not check indexes. A missing index makes the live query fail w
 1. **The rules lane's B change, on the spine.** Nothing is built before it. It includes `teachesStudent()`'s own check (condition 1).
 2. **`studentListScoped`** in production: the owner's answer (the section above).
 3. **The readiness lines** (export lane): the owner-field invariant (condition 3), and the flag.
+
+## Built (2026-12-13)
+
+- **The switch.**
+  - `QUERIES_ASK_BY_DISTRICT = false` is in `src/platform/district/browserCarriesDistrict.js`. `vite.config.js` defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it.
+  - It may be on only with `BROWSER_CARRIES_DISTRICT` on; a test holds that.
+- **The helper.**
+  - `db.callerDistrictWhere()` returns `[where('district', '==', claim)]`. It returns `[]` before the token is read, or when the token carries no district: no district is ever guessed.
+  - It rides on `db` beside the write helpers. `src/firebase.js` wires them when either switch is on, and hands in Firestore's own `where`, so the module still imports nothing.
+- **The seven sites, one form:**
+  - the form is `ON ? query(collection(db, NAME), ...today's filters, ...db.callerDistrictWhere()) : today's expression`;
+  - rows 1, 2, 4 and 5 are in `src/App.jsx`;
+  - row 3 is in `src/app/shell/useAssignmentListeners.js`;
+  - row 7 (the root administrator's branch only; the teacher's, row 38, is owner-tied) is in `src/platform/teacher/teacherClassControls.js`;
+  - row 8 is in `src/platform/assignments/studentAssignmentScope.js`.
+  - Off, each builds to exactly today's query. Exact first load is 136,825 / 706,542 / 821,380, the spine's, and every teacher first-load file has the same raw size.
+- **The wait.**
+  - With the switch on, `hydrateSession` (`App.jsx`) first waits once for the token to be read (`db.callerDistrictReady()`). Every list of the seven is sent after it: rows 1, 2, 4 and the student's sign-in read inside it, and the live lists, the roster and the overrides after the user is set.
+  - A list sent before the token is read would ask as today. Under enforcement that list is refused, never widened.
+- **Tests.**
+  - `tests/platform/queriesAskByDistrict.test.mjs` covers:
+    - the switch;
+    - the sites, which are exactly the rules lane's inventory rows marked `asksByDistrict`;
+    - that each on branch is today's query plus the district and nothing else;
+    - that rows 1-3 are one query;
+    - the one wait;
+    - the helper;
+    - that the real builders for rows 7 and 8 match `queryEqual` off and on.
+  - `tests/rules/queriesAskByDistrict.test.mjs` runs the seven as `src/` builds them (the real builders for rows 7 and 8, and the helper wired as `firebase.js` wires it) against the enforced draft:
+    - off, refused;
+    - on with district A's claim, A's record listed;
+    - on with district B's claim, nothing of A's;
+    - on with no district, refused.
+  - The rules lane's detector (`tests/rules/districtListQueries.test.mjs`) now counts each of the seven sites as two `collection(…)` references: today's and the one asking by district.
+- **Before it is turned on:**
+  - `backfill-district.mjs --count` must show no unstamped record in `assignments`, `classes`, `grades` and `studentAssignmentOverrides`;
+  - `BROWSER_CARRIES_DISTRICT` must be on;
+  - for rows 7 and 8, their composite indexes must be deployed and built;
+  - row 8's fail-safe screens (above) must be decided by the owner, and then built behind the same switch.
+
