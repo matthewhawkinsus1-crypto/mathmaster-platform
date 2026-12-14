@@ -1,0 +1,692 @@
+From 9283ab63696a69ed5a3700fe39aef1e217fd64af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 22:15:36 +0000
+Subject: [PATCH] Switch ledger: one record per source file; #777 and #778 kept
+ as history
+
+The ledger's tooling as on the spine: scripts/switch-ledger.mjs, its records library
+and the hunk helper, the test, the notes README, and AGENTS.md's section. The two
+record files main keeps (#777's and #778's) move, byte for byte as on the spine, to
+docs/plans/switch-ledger/on-main/. The document is the spine's re-based text (live
+record empty), its generated blocks written by the tool. One line differs from the
+spine: scripts/switch-ledger.mjs does not import the operator load guard, which is not
+on main (pull request H adds it to every script).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNNDXbynyYrWmfL9Qr
+---
+ .github/workflows/full-platform-suite.yml     |   2 +-
+ AGENTS.md                                     |  25 +++
+ ...2-11-what-changes-with-every-switch-off.md |  57 +++++--
+ docs/plans/switch-ledger/notes/README.md      |   7 +
+ .../on-main/pr777.json}                       |   2 +-
+ .../on-main/pr778.json}                       |   2 +-
+ scripts/lib/switchLedgerHunks.mjs             |   2 +-
+ scripts/lib/switchLedgerRecords.mjs           | 145 +++++++++++++++++
+ scripts/switch-ledger.mjs                     |  53 +++++--
+ tests/platform/switchLedger.test.mjs          | 146 ++++++++++--------
+ 10 files changed, 344 insertions(+), 97 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/README.md
+ rename docs/plans/{switch-ledger-classes-pr777.json => switch-ledger/on-main/pr777.json} (99%)
+ rename docs/plans/{switch-ledger-classes.json => switch-ledger/on-main/pr778.json} (99%)
+ create mode 100644 scripts/lib/switchLedgerRecords.mjs
+
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 641b1ec46..333ec88e3 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -438,7 +438,7 @@ jobs:
+ 
+   # The "off means off" ledger (docs/plans/2026-12-11-what-changes-with-every-switch-off.md):
+   # every hunk under functions/ and src/ that differs from main has a box in
+-  # docs/plans/switch-ledger-classes.json, and none is unexplained. It diffs
++  # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
+   # against the merge base with main, so it needs the whole history (its own
+   # job, so the platform shards keep their shallow checkout), and it runs on a
+   # pull request only: on a push to main there is nothing to diff. Kept for a
+diff --git a/AGENTS.md b/AGENTS.md
+index 924626e51..a351fb24b 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -152,6 +152,31 @@ One-shot `.github/workflows/*.yml` patch runners that hold `contents: write` and
+ push to their own branch have reached three PRs. Delete them before the PR is
+ ready.
+ 
++## The switch ledger
++
++Every hunk under `functions/` and `src/` that is not yet on `main` has a box
++("off means off": `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`).
++`npm run ledger:switches` checks it, in every lane's gate and in the "Switch
++ledger" CI job.
++
++- A lane that changes `functions/` or `src/` boxes its own hunks:
++  `npm run ledger:switches -- --write-pending`, then give each new entry a box
++  in its file under `docs/plans/switch-ledger/<source file>.json` (one per
++  source file), say why in the lane's own notes
++  (`docs/plans/switch-ledger/notes/<lane>.md`), then
++  `npm run ledger:switches -- --write` and commit what it wrote.
++- Never edit the document's generated blocks (between the `ledger:answer` and
++  `ledger:per-file` markers) by hand.
++- A merge conflict in those generated blocks is always resolved the same way:
++  take either side, run `npm run ledger:switches -- --write`, commit. The test
++  (`tests/platform/switchLedger.test.mjs`) refuses anything else. A conflict in
++  a record file means two lanes boxed the same hunk: keep one entry.
++- When a pull request reaches `main`, its records move to
++  `docs/plans/switch-ledger/on-main/` as history (`--write-pending --prune`
++  drops them from the live records), with the new file's sha256 added to
++  `ON_MAIN_SHA256` in the test. History is never edited: if a merge changes an
++  `on-main/` file, restore it from the commit that added it.
++
+ ## Deploy
+ 
+ **Only a clean checkout of current main that has passed CI is deployed.**
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 4919530c7..e63901cc7 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -1,7 +1,7 @@
+ # What changes with every switch off: the "off means off" ledger for pull request #777
+ 
+ **Date:** 2026-12-11
+-**Status:** pull request #777 was squash-merged into `main` on 2026-12-12 (`15e6927c2`, the tree of the spine `0ec4ac542`), with the owner's yes. What it changed for today's district stays written down below, each part marked "on main since 2026-12-12", with its record in `docs/plans/switch-ledger-classes-pr777.json`. The live record (`docs/plans/switch-ledger-classes.json`, checked by `npm run ledger:switches` and the "Switch ledger" CI job) now covers only what is not yet on `main`: "The answer" and "Per file" are for that. Before the merge this was the ledger for merge day. Documents only: no product code was changed to write it.
++**Status:** pull requests #777 and #778 are both on `main` since 2026-12-12 (#778 squash-merged as `7a5d4732a`, the tree of the spine `515a4b949`); the live record is empty. Pull request #777 was squash-merged into `main` on 2026-12-12 (`15e6927c2`, the tree of the spine `0ec4ac542`), with the owner's yes. What it changed for today's district stays written down below, each part marked "on main since 2026-12-12", with its record in `docs/plans/switch-ledger/on-main/pr777.json`. The live record (one file per source file under `docs/plans/switch-ledger/`, checked by `npm run ledger:switches` and the "Switch ledger" CI job) now covers only what is not yet on `main`: "The answer" and "Per file" are for that. Before the merge this was the ledger for merge day. Documents only: no product code was changed to write it.
+ **What it compares:** `origin/main` against the spine `claude/district-platform-phase2` at `6abb336d` (this lane at the same commit). Later spine heads are re-checked the same way when the lead sends them, with `npm run ledger:switches`.
+ **Re-checked:** spine `63a8a01b` (2026-12-11): the request wrapper around Test Cycle is taken out like every other, so it adds no hunk; two new files changed (`districtStamp.js`, `districtTenancy.mjs`: the stored-record check behind `stampNewWrites`), both still (b). Counts unchanged.
+ **Re-checked:** round verify/merge-28 (2026-12-11), merged onto this lane in the lead's order: spine `bf3363e29`, `04ad5ad1` (accessibility A, B, C), export-purge `4560cee56`, two-district rehearsal `ecc0b5096`, rostering designs `7b1274409`, rules matrix `ed77899cd`, report-a-question design `2d00488ee`. 19 new hunks, 3 rewritten: nine (a) graph numbers (decision 50), two (d) the closed-week fix (decision 38), eight (b) the outside-ids store (loaded by nothing, its switch off) and the stamp being handed the record it stores. A new switch, `OUTSIDE_ID_SWITCHES.lookup`, off. None unexplained.
+@@ -22,7 +22,24 @@ With every switch as shipped, does today's district get exactly what `main` give
+ 
+ ## The answer
+ 
+-**What is not yet on `main`, against `main` at `15e6927c2`** (round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
++**What is not yet on `main`, against `main` at `7a5d4732a`: nothing.** Pull requests #777 and #778 are both on `main` since 2026-12-12, and this branch adds no hunk under `functions/` or `src/` beyond them. A lane's next change appears here, boxed by that lane. The table is generated from the records under `docs/plans/switch-ledger/` (`npm run ledger:switches -- --write`); each lane says why it gave its boxes in its own file under `docs/plans/switch-ledger/notes/`.
++
++<!-- ledger:answer (generated by npm run ledger:switches -- --write; do not edit by hand) -->
++**Nothing under `functions/` or `src/` is beyond `main`.**
++
++| | Hunks |
++| --- | --- |
++| (a) owner-approved visible change | 0 |
++| (b) behind a switch that is off, or loaded by nothing | 0 |
++| (c) no behaviour change for today's district | 0 |
++| (d) a fix | 0 |
++| **(e) unexplained** | **0** |
++| Total, `functions/` and `src/` | 0 |
++<!-- /ledger:answer -->
++
++## What #778 changed: its answer (on main since 2026-12-12)
++
++**Pull request #778 as merged** (squash-merged as `7a5d4732a` on 2026-12-12, the tree of the spine `515a4b949`; its record is `docs/plans/switch-ledger/on-main/pr778.json`). Counted against `main` at `15e6927c2`: round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
+ 
+ | | Hunks |
+ | --- | --- |
+@@ -71,7 +88,7 @@ Plus the other files (section "Outside functions/ and src/"): the database rules
+ 
+ ## What a person in today's district can see change
+ 
+-Everything here is on `main` since 2026-12-12, except the items marked "round 31" or "round 32", which are not yet on `main`.
++Everything here is on `main` since 2026-12-12: the items marked "round 31" or "round 32" came with pull request #778, the rest with #777.
+ 
+ Every (a) hunk, said the way the person who sees it would say it, with the owner's decision number. "Today's district" means every switch as shipped. The list ends with three (d) fixes a person could notice, and with the (a) decisions nobody in today's district sees.
+ 
+@@ -83,7 +100,7 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
+ - **Texas standards (TEKS) dashboard:**
+   - On a phone, the "Student mastery" table moves to its own row, below the side card (decision 35).
+   - The view buttons, the class selector and the student-name buttons are at least 24 pixels tall (decision 39).
+-  - (Round 32, not yet on `main`.) The dashboard shows MathMaster's own combined record for each standard, labelled as such, and its exports gain the matching columns (decision 58, C).
++  - (Round 32, #778.) The dashboard shows MathMaster's own combined record for each standard, labelled as such, and its exports gain the matching columns (decision 58, C).
+ - **Larger click targets elsewhere:** the Library's folder buttons, the attendance "Show history" button, the Live Challenge sound sliders and the TEAMS failure-notice message box are at least 24 pixels tall (decision 39).
+ - **At 200% text size,** the new teacher view's side rail grows with the text, and the TEAMS failure notices wrap instead of running off the screen (decision 39).
+ - **In Windows high-contrast mode,** the new teacher view's "More" button has an outline. This was the owner's yes of 2026-12-10, "yes add the high-contrast outline", which has no decision number.
+@@ -91,9 +108,9 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
+ - **Weekly Path to Google Classroom sync:** from the coming week, the weekly Path grades reach Google Classroom. Before, the sync never ran. "Sync now" refuses any week except the one that has just closed (decision 38). The refusal is (a); the repair itself is (d).
+ 
+ **A student (and a teacher using the same tool)**
+-- **Graph numbers:** the numbers along a graph's axes are drawn on top of the curves and axes, so no line runs through a "4" or a "0". In 14 question types a curve stops about 3 pixels short of a number (A); in 9 older question types the axes' numbers are drawn after the axes and the "0" moves a few pixels into the corner where the axes cross (B, C). Every line, point, shading and click target stays where it was (decision 50). **Round 31, not yet on `main`:** the phone fix (decision 55): in all six older graph types the numbers are also drawn after every plotted line, curve and segment, on a thin edge of the plane's background, so none is drawn through on a phone either.
+-- **My Path weekly history (round 32, not yet on `main`):** a closed week shows its grade as of the moment it was published, and says "N finished after this week was graded" when work came in later (decision 58, A). A teacher's My Path table shows only the open week, which reads the same as before.
+-- **My Path weekly history (round 31, not yet on `main`):** when a grade MathMaster sent to Google Classroom was later changed by the teacher there, the week says "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." and shows no passing mark for it (decision 59, F6). **This wording awaits the owner's yes.** The owner's students have not used My Path yet.
++- **Graph numbers:** the numbers along a graph's axes are drawn on top of the curves and axes, so no line runs through a "4" or a "0". In 14 question types a curve stops about 3 pixels short of a number (A); in 9 older question types the axes' numbers are drawn after the axes and the "0" moves a few pixels into the corner where the axes cross (B, C). Every line, point, shading and click target stays where it was (decision 50). **Round 31, #778:** the phone fix (decision 55): in all six older graph types the numbers are also drawn after every plotted line, curve and segment, on a thin edge of the plane's background, so none is drawn through on a phone either.
++- **My Path weekly history (round 32, #778):** a closed week shows its grade as of the moment it was published, and says "N finished after this week was graded" when work came in later (decision 58, A). A teacher's My Path table shows only the open week, which reads the same as before.
++- **My Path weekly history (round 31, #778):** when a grade MathMaster sent to Google Classroom was later changed by the teacher there, the week says "Sent to Google Classroom, then changed by your teacher there. Your grade is the one in Google Classroom." and shows no passing mark for it (decision 59, F6). **This wording awaits the owner's yes.** The owner's students have not used My Path yet.
+ - **Complex Plane Lab, dark theme only:** the blue and purple readouts and arrows are a lighter shade (decision 1), and the red and green ones become lighter too, so they can be read against the dark background (decision 39). The light theme is unchanged.
+ 
+ **A family**
+@@ -103,10 +120,10 @@ Every (a) hunk, said the way the person who sees it would say it, with the owner
+ - Withdrawing a question from the shared Path question bank is now the platform administrator's alone. A withdrawal that would leave a skill short of questions is refused unless confirmed, and every withdrawal is written to the admin audit (decision 44). No screen calls this today, so nobody sees a button change.
+ 
+ **Fixes a person could notice, filed (d)**
+-- (Round 32, not yet on `main`.) A weekly Path grade re-sent to Google Classroom by hand is the week's grade as of its publish, not a later one (decision 58, A; the grade reaching Classroom is the (a) part).
+-- (Round 32, not yet on `main`.) Two overlapping runs of the Classroom push drain no longer send or delete the same entry twice (decision 63, the lead's, reported to the owner).
+-- (Round 32, not yet on `main`.) Deleting a student follows the per-student deletion rule of decision 60, including taking them out of the class's shared records.
+-- (Round 31, not yet on `main`.) A teacher's own grade in Google Classroom, given before MathMaster first wrote one, is never overwritten by the weekly sync (decision 59, F12). Publishing runs only where a class has it turned on.
++- (Round 32, #778.) A weekly Path grade re-sent to Google Classroom by hand is the week's grade as of its publish, not a later one (decision 58, A; the grade reaching Classroom is the (a) part).
++- (Round 32, #778.) Two overlapping runs of the Classroom push drain no longer send or delete the same entry twice (decision 63, the lead's, reported to the owner).
++- (Round 32, #778.) Deleting a student follows the per-student deletion rule of decision 60, including taking them out of the class's shared records.
++- (Round 31, #778.) A teacher's own grade in Google Classroom, given before MathMaster first wrote one, is never overwritten by the weekly sync (decision 59, F12). Publishing runs only where a class has it turned on.
+ - The weekly Path sync repair under decision 38 (above): the Classroom calls the sync never managed to make, and, on a Classroom post not out of 100 points, a re-run no longer rewrites a grade already published and returns the work to the student each time.
+ - A keyboard user:
+   - the new teacher view's account menu closes when focus moves out of it;
+@@ -193,13 +210,23 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
+ - **Files:** every file under `functions/` and `src/` that differs from `origin/main`: 147 (118 changed, 29 new, none deleted) at `6abb336d`; 152 at round 28 and at round 29; 157 at round 30; 163 at round 31.
+ - **Wiring taken out first:** each file's `main` and head texts were passed through `withoutDistrictWiring` (`tests/platform/helpers/functionsBackendSource.mjs`), which takes out the district stamp call and the request wrapper character for character. That every write goes through the stamp and every function through the wrapper is held on the files as written (`districtStamping.test.mjs`, `districtRequestCoverage.test.mjs`); with the switches off the stamp returns its record and the wrapper changes nothing.
+ - **Hunks:** `git diff --no-index -U0` of the two stripped texts, one hunk per `@@`; a new file is one hunk. 612 at `6abb336d`, 628 at round 28 and at round 29, 645 at round 30, 688 at round 31.
+-- **Since 2026-12-12** the base is `main` with #777 in it, so the command counts only what is beyond it (round 31: 67 hunks in 19 files). The 644 recorded hunks that #777 took to `main` left the live record; they are kept, as classified at round 30, in `docs/plans/switch-ledger-classes-pr777.json`.
+-- **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in `docs/plans/switch-ledger-classes.json` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--table` prints the "Per file" table below; `--write-pending` adds the hunks without a box to the record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone. `switchLedger.test.mjs` holds the record and this document to the same counts; it does not read the code, so CI runs the command itself (the "Switch ledger" job, from round 31) and every lane's gate runs it too.
++- **Since 2026-12-12** the base is `main` with #777 in it, so the command counts only what is beyond it (round 31: 67 hunks in 19 files). The 644 recorded hunks that #777 took to `main` left the live record; they are kept, as classified at round 30, in `docs/plans/switch-ledger/on-main/pr777.json`.
++- **Since #778 (2026-12-12)** the base is `main` at `7a5d4732a`, which holds everything this branch had: the command counts 0 hunks. The 213 recorded hunks #778 took to `main` are kept in `docs/plans/switch-ledger/on-main/pr778.json`.
++- **Re-run in one command:** `npm run ledger:switches` (`scripts/switch-ledger.mjs`) does all of the above against the merge base with `origin/main`, looks each hunk up in its source file's record under `docs/plans/switch-ledger/` by what it says (so lines that only move keep their box), prints the counts, and fails on any hunk without a box or in (e), printing where each one is. `--write-pending` adds each hunk without a box to its source file's record (box `null`) for classifying; `--prune` with it drops recorded hunks that are gone; `--write` regenerates this document's two generated blocks ("The answer" counts and "Per file") from the records. The command also fails when a recorded hunk is gone or the generated blocks are out of date. `switchLedger.test.mjs` holds the generated blocks to the records byte for byte without git; it does not read the code, so CI runs the command itself (the "Switch ledger" job, from round 31) and every lane's gate runs it too.
++- **Records, one per source file (from 2026-12-12):** `docs/plans/switch-ledger/<source file>.json`, a JSON array sorted by key, one entry per line, so lanes that box different files never touch the same file and lanes that box different hunks of one file touch different lines. Records of pull requests already on `main` are history under `docs/plans/switch-ledger/on-main/` and are never counted. Two lanes that both ran `--write` conflict only in the generated blocks: take either side and run `--write` again (`AGENTS.md`, "The switch ledger").
+ - **Classified** file by file, every hunk against the owner's decisions, the switches and the tests, with each cited test checked to exist (71 test files cited, all present). The row count per file was checked against the hunk count per file: every file matches.
+ 
+ ## Per file
+ 
+-What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints it.
++What is not yet on `main`, per file, generated from the records:
++
++<!-- ledger:per-file (generated by npm run ledger:switches -- --write; do not edit by hand) -->
++No file has a recorded hunk: nothing under `functions/` or `src/` is beyond `main`.
++<!-- /ledger:per-file -->
++
++## What #778 changed, per file (on main since 2026-12-12)
++
++Pull request #778, as merged.
+ 
+ | File | Git | (a) | (b) | (c) | (d) | (e) |
+ | --- | --- | --- | --- | --- | --- | --- |
+@@ -415,7 +442,7 @@ What is not yet on `main`, per file. `npm run ledger:switches -- --table` prints
+ 
+ ## Appendix: every hunk
+ 
+-The groups and rounds 28 to 30 are pull request #777, on `main` since 2026-12-12. "Round 31" at the end was classified against the old base; its hunks are in the live record again against `main`, by what they say.
++The groups and rounds 28 to 30 are pull request #777, and round 31 onwards pull request #778, both on `main` since 2026-12-12. "Round 31" at the end was classified against the old base; its hunks are in the live record again against `main`, by what they say.
+ 
+ One row per hunk, grouped by file, as classified. "head lines" is the hunk's place in the stripped head text (`+start,count` from its `@@` line). Each group's shorthand for tests is defined at its top.
+ 
+diff --git a/docs/plans/switch-ledger/notes/README.md b/docs/plans/switch-ledger/notes/README.md
+new file mode 100644
+index 000000000..83d436e8e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/README.md
+@@ -0,0 +1,7 @@
++# Each lane's notes on its boxes
++
++The boxes themselves are data: `docs/plans/switch-ledger/<source file>.json`, one entry per hunk (`key`, `at`, `box`, `what`). Say here, in a file of your lane's own (`<lane>.md`), why you gave them: the decision number, the switch and the test that proves "off" changes nothing, or the test that pins "no behaviour change". Nobody else edits your file, so two lanes never touch the same line.
++
++When your lane's work reaches `main`, its records move to `../on-main/` as history and your notes stay here, marked with the pull request that took them.
++
++The document (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`) holds the visible list, the switch table and the release table, which people write, and two blocks the records generate (`npm run ledger:switches -- --write`). See `AGENTS.md`, "The switch ledger".
+diff --git a/docs/plans/switch-ledger-classes-pr777.json b/docs/plans/switch-ledger/on-main/pr777.json
+similarity index 99%
+rename from docs/plans/switch-ledger-classes-pr777.json
+rename to docs/plans/switch-ledger/on-main/pr777.json
+index 1d4650c54..4cbc73810 100644
+--- a/docs/plans/switch-ledger-classes-pr777.json
++++ b/docs/plans/switch-ledger/on-main/pr777.json
+@@ -1,5 +1,5 @@
+ {
+- "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #777 changed (squash-merged as 15e6927c2, the tree of the spine 0ec4ac542), against the main it was merged into (f1d410d1), as classified at round 30 (a92ad5d8b). Kept for the record; the live record is docs/plans/switch-ledger-classes.json, which covers only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #777 changed (squash-merged as 15e6927c2, the tree of the spine 0ec4ac542), against the main it was merged into (f1d410d1), as classified at round 30 (a92ad5d8b). Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+  "head": "1f376beb",
+  "base": "f1d410d13",
+diff --git a/docs/plans/switch-ledger-classes.json b/docs/plans/switch-ledger/on-main/pr778.json
+similarity index 99%
+rename from docs/plans/switch-ledger-classes.json
+rename to docs/plans/switch-ledger/on-main/pr778.json
+index 0069d35a6..67ed39ad0 100644
+--- a/docs/plans/switch-ledger-classes.json
++++ b/docs/plans/switch-ledger/on-main/pr778.json
+@@ -1,5 +1,5 @@
+ {
+- "about": "The box of every hunk under functions/ and src/ that is NOT YET ON MAIN, keyed by what the hunk says (scripts/lib/switchLedgerHunks.mjs), for docs/plans/2026-12-11-what-changes-with-every-switch-off.md. Checked by: npm run ledger:switches (and the Switch ledger CI job). A hunk with box null, or none, has not been classified yet. What pull request #777 took to main on 2026-12-12 is kept in docs/plans/switch-ledger-classes-pr777.json.",
++ "about": "ON MAIN SINCE 2026-12-12. The box of every hunk pull request #778 changed (squash-merged as 7a5d4732a, the tree of the spine 515a4b949), against the main it was merged into (15e6927c2), as recorded when it merged (rounds 31 and 32 and the lead's two review fixes). Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+  "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+  "head": "a282dd5d7",
+  "base": "15e6927c2",
+diff --git a/scripts/lib/switchLedgerHunks.mjs b/scripts/lib/switchLedgerHunks.mjs
+index 3c5b04f6c..968b566dd 100644
+--- a/scripts/lib/switchLedgerHunks.mjs
++++ b/scripts/lib/switchLedgerHunks.mjs
+@@ -4,7 +4,7 @@
+  * docs/plans/2026-12-11-what-changes-with-every-switch-off.md puts every
+  * difference between main and this branch (under functions/ and src/, with
+  * the district stamp call and the request wrapper taken out first) in one of
+- * five boxes. docs/plans/switch-ledger-classes.json holds the box of each of
++ * five boxes. docs/plans/switch-ledger/<source file>.json holds the box of each of
+  * those differences ("hunks"), keyed by what the hunk says, not where it is,
+  * so a merge that only moves lines keeps every class. A hunk whose text
+  * changed, or a new one, has no class until someone gives it one.
+diff --git a/scripts/lib/switchLedgerRecords.mjs b/scripts/lib/switchLedgerRecords.mjs
+new file mode 100644
+index 000000000..933840248
+--- /dev/null
++++ b/scripts/lib/switchLedgerRecords.mjs
+@@ -0,0 +1,145 @@
++/*
++ * THE LEDGER'S RECORDS, ONE FILE PER SOURCE FILE, AND THE DOCUMENT'S
++ * GENERATED BLOCKS.
++ *
++ * docs/plans/switch-ledger/<source path>.json holds the box of every hunk of
++ * that one source file that is not yet on main (functions/mathPathFunctions.js
++ * -> docs/plans/switch-ledger/functions/mathPathFunctions.js.json). Each is a
++ * JSON array sorted by key, one entry per line, so two lanes that box hunks of
++ * different files never touch the same file, and two that box different hunks
++ * of the same file touch different lines.
++ *
++ *   docs/plans/switch-ledger/on-main/   records of pull requests already on main (history; never counted)
++ *   docs/plans/switch-ledger/notes/     each lane's prose about its boxes (no lane edits a shared line)
++ *
++ * The ledger document's counts table and per-file table are GENERATED from the
++ * records, between markers, by `npm run ledger:switches -- --write`; a test
++ * holds the committed document to what the records generate, byte for byte.
++ * Everything else in the document is written by people.
++ *
++ * Reading and writing files only: no git (scripts/switch-ledger.mjs does that).
++ */
++import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import path from 'node:path';
++import { BOX_NAMES, LEDGER_BOXES } from './switchLedgerHunks.mjs';
++
++export const RECORD_DIR = 'docs/plans/switch-ledger';
++export const LEDGER_DOCUMENT = 'docs/plans/2026-12-11-what-changes-with-every-switch-off.md';
++/** Folders under RECORD_DIR that are not live records. */
++export const NOT_RECORDS = Object.freeze(['on-main', 'notes']);
++
++export const recordPathFor = (sourceFile) => `${RECORD_DIR}/${sourceFile}.json`;
++
++/** Every live record file under RECORD_DIR, as [{ recordPath, sourceFile }], sorted. */
++export const listRecordFiles = (repo) => {
++  const found = [];
++  const walk = (dir) => {
++    const absolute = path.join(repo, dir);
++    if (!existsSync(absolute)) return;
++    for (const entry of readdirSync(absolute, { withFileTypes: true })) {
++      const relative = `${dir}/${entry.name}`;
++      if (entry.isDirectory()) {
++        if (dir === RECORD_DIR && NOT_RECORDS.includes(entry.name)) continue;
++        walk(relative);
++      } else if (entry.name.endsWith('.json')) {
++        found.push({ recordPath: relative, sourceFile: relative.slice(RECORD_DIR.length + 1, -'.json'.length) });
++      }
++    }
++  };
++  walk(RECORD_DIR);
++  return found.sort((x, y) => x.sourceFile.localeCompare(y.sourceFile));
++};
++
++/** One record file's text: a JSON array sorted by key, one entry per line, fields in a fixed order. */
++export const formatRecordFile = (entries) => {
++  const sorted = [...entries].sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
++  const line = ({ key, at, box, what }) => JSON.stringify({ key, at, box: box ?? null, what });
++  return sorted.length ? `[\n${sorted.map(line).join(',\n')}\n]\n` : '[]\n';
++};
++
++/** The live record, as { files: { sourceFile -> entries } }, read from every record file. */
++export const readLiveRecord = (repo) => {
++  const files = {};
++  for (const { recordPath, sourceFile } of listRecordFiles(repo)) {
++    const entries = JSON.parse(readFileSync(path.join(repo, recordPath), 'utf8'));
++    if (!Array.isArray(entries)) throw new Error(`${recordPath} is not a JSON array of entries.`);
++    files[sourceFile] = entries;
++  }
++  return { files };
++};
++
++/** Write the live record: one file per source file with entries; a record file left with none is removed. */
++export const writeLiveRecord = (repo, record) => {
++  const keep = new Set();
++  for (const [sourceFile, entries] of Object.entries(record.files || {})) {
++    if (!entries.length) continue;
++    const recordPath = recordPathFor(sourceFile);
++    keep.add(recordPath);
++    mkdirSync(path.dirname(path.join(repo, recordPath)), { recursive: true });
++    writeFileSync(path.join(repo, recordPath), formatRecordFile(entries));
++  }
++  for (const { recordPath } of listRecordFiles(repo)) {
++    if (!keep.has(recordPath)) rmSync(path.join(repo, recordPath));
++  }
++};
++
++/** { a..e, total } and { sourceFile -> { a..e } } over the recorded entries that have a box. */
++export const recordCounts = (record) => {
++  const totals = Object.fromEntries([...LEDGER_BOXES, 'total'].map((box) => [box, 0]));
++  const perFile = new Map();
++  for (const sourceFile of Object.keys(record.files || {}).sort()) {
++    const row = Object.fromEntries(LEDGER_BOXES.map((box) => [box, 0]));
++    for (const entry of record.files[sourceFile]) {
++      if (!LEDGER_BOXES.includes(entry.box)) continue;
++      row[entry.box] += 1;
++      totals[entry.box] += 1;
++      totals.total += 1;
++    }
++    perFile.set(sourceFile, row);
++  }
++  return { totals, perFile };
++};
++
++const MARKER = (name) => ({ open: `<!-- ledger:${name} (generated by npm run ledger:switches -- --write; do not edit by hand) -->`, close: `<!-- /ledger:${name} -->` });
++export const BLOCKS = Object.freeze(['answer', 'per-file']);
++
++/** The text each generated block holds, from the record alone. */
++export const generatedBlocks = (record) => {
++  const { totals, perFile } = recordCounts(record);
++  const files = [...perFile.values()].filter((row) => LEDGER_BOXES.some((box) => row[box])).length;
++  const answer = [
++    totals.total
++      ? `**${totals.total} hunk${totals.total === 1 ? '' : 's'} in ${files} file${files === 1 ? '' : 's'} under \`functions/\` and \`src/\` ${totals.total === 1 ? 'is' : 'are'} not yet on \`main\`, and ${totals.e ? `${totals.e} of them unexplained` : 'none is unexplained'}.**`
++      : '**Nothing under `functions/` or `src/` is beyond `main`.**',
++    '',
++    '| | Hunks |',
++    '| --- | --- |',
++    ...LEDGER_BOXES.map((box) => (box === 'e' ? `| **(e) ${BOX_NAMES.e}** | **${totals.e}** |` : `| (${box}) ${BOX_NAMES[box]} | ${totals[box]} |`)),
++    `| Total, \`functions/\` and \`src/\` | ${totals.total} |`,
++  ].join('\n');
++  const cell = (n) => (n ? String(n) : '');
++  const perFileText = perFile.size
++    ? ['| File | (a) | (b) | (c) | (d) | (e) |', '| --- | --- | --- | --- | --- | --- |',
++      ...[...perFile].map(([file, row]) => `| \`${file}\` | ${LEDGER_BOXES.map((box) => cell(row[box])).join(' | ')} |`)].join('\n')
++    : 'No file has a recorded hunk: nothing under `functions/` or `src/` is beyond `main`.';
++  return { answer, 'per-file': perFileText };
++};
++
++/** The document with each generated block replaced by what the record generates. Each marker pair must be there once. */
++export const withGeneratedBlocks = (markdown, record) => {
++  const blocks = generatedBlocks(record);
++  let text = markdown;
++  for (const name of BLOCKS) {
++    const { open, close } = MARKER(name);
++    const start = text.indexOf(open);
++    const end = text.indexOf(close);
++    if (start < 0 || end < start || text.indexOf(open, start + 1) >= 0 || text.indexOf(close, end + 1) >= 0) {
++      throw new Error(`${LEDGER_DOCUMENT} must hold the "${name}" block once: ${open} … ${close}`);
++    }
++    text = `${text.slice(0, start)}${open}\n${blocks[name]}\n${text.slice(end)}`;
++  }
++  return text;
++};
++
++/** The marker lines, for whoever writes the document's skeleton. */
++export const blockMarkers = (name) => MARKER(name);
+diff --git a/scripts/switch-ledger.mjs b/scripts/switch-ledger.mjs
+index 3ec0e329f..c0aca75ba 100644
+--- a/scripts/switch-ledger.mjs
++++ b/scripts/switch-ledger.mjs
+@@ -4,30 +4,36 @@
+  *
+  *   node scripts/switch-ledger.mjs                 # check this branch against origin/main
+  *   node scripts/switch-ledger.mjs --base <ref> --head <ref>
+- *   node scripts/switch-ledger.mjs --table         # also print the ledger's "Per file" table
+- *   node scripts/switch-ledger.mjs --write-pending # add each hunk without a box to the record, box null
++ *   node scripts/switch-ledger.mjs --table         # also print the per-file counts of the hunks found
++ *   node scripts/switch-ledger.mjs --write-pending # add each hunk without a box to its source file's record, box null
+  *   node scripts/switch-ledger.mjs --prune         # with --write-pending: drop recorded hunks that are gone
++ *   node scripts/switch-ledger.mjs --write         # regenerate the document's counts and per-file blocks from the records
+  *
+  * What it does, as the ledger's "How the hunks were counted" says: every file
+  * under functions/ and src/ that differs between the merge base of <base> and
+  * <head>, and <head>; both texts with the district stamp call and the request
+  * wrapper taken out (withoutDistrictWiring); `git diff --no-index -U0`; one
+- * hunk per @@, a new file one hunk. Each hunk is looked up in
+- * docs/plans/switch-ledger-classes.json by what it says, so moved lines keep
++ * hunk per @@, a new file one hunk. Each hunk is looked up in its source
++ * file's record, docs/plans/switch-ledger/<source file>.json
++ * (scripts/lib/switchLedgerRecords.mjs), by what it says, so moved lines keep
+  * their box.
+  *
+- * Exit 0: every hunk has a box and none is (e). Exit 1: a hunk has no box
+- * (printed, with where it is), or a hunk is (e). Exit 2: git could not answer.
+- * Nothing in the repository is changed unless --write-pending is given.
++ * Exit 0: every hunk has a box, none is (e), no recorded hunk is gone, and the
++ * document's generated blocks are what the records generate. Exit 1: any of
++ * those is not so (printed, with what to run). Exit 2: git could not answer.
++ * Nothing in the repository is changed unless --write-pending or --write is given.
++ *
++ * Two lanes that both ran --write conflict only in the generated blocks: take
++ * either side and run --write again (AGENTS.md, "The switch ledger").
+  */
+ import { spawnSync } from 'node:child_process';
+ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { BOX_NAMES, LEDGER_BOXES, classifyHunks, hunksOfDiff, perFileTable, recordWithPending } from './lib/switchLedgerHunks.mjs';
++import { LEDGER_DOCUMENT, RECORD_DIR, readLiveRecord, withGeneratedBlocks, writeLiveRecord } from './lib/switchLedgerRecords.mjs';
+ import { withoutDistrictWiring } from '../tests/platform/helpers/functionsBackendSource.mjs';
+ 
+-const RECORD = 'docs/plans/switch-ledger-classes.json';
+ const SCOPE = ['functions', 'src'];
+ const repo = process.cwd();
+ 
+@@ -89,7 +95,7 @@ try {
+   rmSync(work, { recursive: true, force: true });
+ }
+ 
+-const record = JSON.parse(readFileSync(path.join(repo, RECORD), 'utf8'));
++const record = readLiveRecord(repo);
+ const result = classifyHunks(filesAndHunks, record);
+ const hunkTotal = filesAndHunks.reduce((sum, entry) => sum + entry.hunks.length, 0);
+ 
+@@ -97,7 +103,7 @@ console.log(`Off-means-off ledger: ${head} against the merge base ${baseShort} (
+ console.log(`${changed.length} files, ${hunkTotal} hunks.`);
+ for (const box of LEDGER_BOXES) console.log(`  (${box}) ${BOX_NAMES[box]}: ${result.counts[box]}`);
+ console.log(`  without a box: ${result.unclassified.length}`);
+-if (result.stale.length) console.log(`${result.stale.length} recorded hunks are no longer in the diff (undone or rewritten); --write-pending --prune drops them.`);
++for (const entry of result.stale) console.error(`GONE: ${entry.file} ${entry.at} [${entry.key}] is recorded but no longer in the diff (undone, rewritten, or on main).`);
+ if (flag('--table')) console.log(`\n${perFileTable(result.perFile)}\n`);
+ 
+ for (const hunk of result.unclassified) {
+@@ -107,16 +113,29 @@ for (const hunk of result.unclassified) {
+ }
+ for (const { hunk } of result.classified.filter(({ entry }) => entry.box === 'e')) console.error(`UNEXPLAINED (e): ${hunk.file} ${hunk.at} [${hunk.key}]`);
+ 
++const pruned = flag('--write-pending') && flag('--prune');
+ if (flag('--write-pending')) {
+   const next = recordWithPending(record, result.unclassified, { prune: flag('--prune'), stale: result.stale });
+-  writeFileSync(path.join(repo, RECORD), `${JSON.stringify({ ...next, head, base: baseShort }, null, 1)}\n`);
+-  console.log(`Wrote ${RECORD}: ${result.unclassified.length} hunks added with box null${flag('--prune') ? `, ${result.stale.length} stale hunks dropped` : ''}.`);
++  writeLiveRecord(repo, next);
++  console.log(`Wrote ${RECORD_DIR}/: ${result.unclassified.length} hunks added with box null${pruned ? `, ${result.stale.length} gone hunks dropped` : ''}.`);
++}
++
++const documentPath = path.join(repo, LEDGER_DOCUMENT);
++const document = readFileSync(documentPath, 'utf8');
++const generated = withGeneratedBlocks(document, readLiveRecord(repo));
++if (flag('--write') && generated !== document) {
++  writeFileSync(documentPath, generated);
++  console.log(`Wrote the generated blocks of ${LEDGER_DOCUMENT}.`);
+ }
++const documentStale = !flag('--write') && generated !== document;
+ 
+-if (result.unclassified.length || result.counts.e) {
+-  console.error(result.unclassified.length
+-    ? `${result.unclassified.length} hunks have no box. Classify each in ${RECORD} (and the ledger's appendix), then run this again.`
+-    : `${result.counts.e} hunks are unexplained (e).`);
++const problems = [];
++if (result.unclassified.length) problems.push(`${result.unclassified.length} hunks have no box. Run --write-pending, give each a box in its file under ${RECORD_DIR}/ (and say why in your lane's notes, ${RECORD_DIR}/notes/), then run --write and this again.`);
++if (result.counts.e) problems.push(`${result.counts.e} hunks are unexplained (e).`);
++if (result.stale.length && !pruned) problems.push(`${result.stale.length} recorded hunks are gone. Run --write-pending --prune (a hunk now on main goes to ${RECORD_DIR}/on-main/ as history), then --write.`);
++if (documentStale) problems.push(`The generated blocks of ${LEDGER_DOCUMENT} are not what the records generate. Run --write. (After a merge conflict in them: take either side, then --write.)`);
++if (problems.length) {
++  for (const problem of problems) console.error(problem);
+   process.exit(1);
+ }
+-console.log('Every hunk has a box, and none is unexplained.');
++console.log('Every hunk has a box, none is unexplained, and the document is what the records generate.');
+diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
+index dde58f689..959741799 100644
+--- a/tests/platform/switchLedger.test.mjs
++++ b/tests/platform/switchLedger.test.mjs
+@@ -22,7 +22,9 @@
+ // ledger may not list a switch the code no longer has.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { readdirSync, readFileSync } from 'node:fs';
++import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import os from 'node:os';
++import { createHash } from 'node:crypto';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath, pathToFileURL } from 'node:url';
+@@ -30,6 +32,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
+ import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { LEDGER_BOXES, classifyHunks, hunksOfDiff, recordWithPending } from '../../scripts/lib/switchLedgerHunks.mjs';
++import {
++  RECORD_DIR, blockMarkers, formatRecordFile, listRecordFiles, readLiveRecord, recordCounts, recordPathFor, withGeneratedBlocks, writeLiveRecord,
++} from '../../scripts/lib/switchLedgerRecords.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const LEDGER = 'docs/plans/2026-12-11-what-changes-with-every-switch-off.md';
+@@ -141,73 +146,92 @@ test('the finder catches a new switch object, and the comparison catches each ki
+   assert.deepEqual([...rows], [['A_SWITCHES.x', 'off']], 'rows are read from that section only, bold or not');
+ });
+ 
+-// THE RECORD BEHIND THE COUNTS (docs/plans/switch-ledger-classes.json).
++// THE RECORDS BEHIND THE COUNTS (docs/plans/switch-ledger/<source file>.json,
++// scripts/lib/switchLedgerRecords.mjs).
+ //
+-// `node scripts/switch-ledger.mjs` re-runs the ledger on merge day: it diffs
+-// the branch against main and looks each hunk up in the record by what it
+-// says. These tests need no git: the record and the ledger's own tables must
+-// agree, every recorded hunk has a box, none is (e), and the hunk keys stay
+-// put when lines only move.
+-const RECORD = 'docs/plans/switch-ledger-classes.json';
+-
+-/** The ledger's "Per file" rows: { file -> { a..e } } (blank cells are 0). */
+-export const ledgerPerFileRows = (markdown) => {
+-  const start = markdown.indexOf('\n## Per file');
+-  assert.ok(start >= 0, `${LEDGER} has a section "## Per file"`);
+-  const end = markdown.indexOf('\n## ', start + 5);
+-  const rows = new Map();
+-  for (const line of markdown.slice(start, end < 0 ? undefined : end).split('\n')) {
+-    const cells = line.split('|').map((cell) => cell.trim());
+-    const file = /^`([^`]+)`$/.exec(cells[1] || '')?.[1];
+-    if (file) rows.set(file, Object.fromEntries(LEDGER_BOXES.map((box, index) => [box, Number(cells[3 + index] || 0)])));
++// `npm run ledger:switches` diffs the branch against main and looks each hunk
++// up in its source file's record by what it says. These tests need no git: the
++// records are well formed (each names a source file of this checkout, sorted,
++// one entry per line, every entry boxed, none (e), no key twice), and the
++// document's two generated blocks are exactly what the records generate.
++// Records of pull requests already on main (on-main/) are history, never counted.
++
++test('every record names a source file, is written one entry per line in key order, and every entry has a box that is not (e)', () => {
++  const records = listRecordFiles(repoRoot);
++  const keys = new Map();
++  for (const { recordPath, sourceFile } of records) {
++    assert.match(sourceFile, /^(functions|src)\//, `${recordPath}: a record is for a file under functions/ or src/`);
++    const text = readFileSync(path.join(repoRoot, recordPath), 'utf8');
++    const entries = JSON.parse(text);
++    assert.ok(Array.isArray(entries) && entries.length, `${recordPath}: a JSON array with at least one entry (an empty record is removed)`);
++    assert.equal(text, formatRecordFile(entries), `${recordPath}: one entry per line, sorted by key, as --write-pending writes it`);
++    const removed = entries.every((entry) => entry.at === '(removed)');
++    assert.ok(removed || existsSync(path.join(repoRoot, sourceFile)), `${recordPath}: ${sourceFile} exists (or every entry is a removed file)`);
++    for (const entry of entries) {
++      assert.ok(LEDGER_BOXES.includes(entry.box), `${recordPath} ${entry.at}: a recorded hunk without a box: classify it`);
++      assert.notEqual(entry.box, 'e', `${recordPath} ${entry.at}: no hunk is unexplained`);
++      assert.ok(!keys.has(entry.key), `hunk ${entry.key} is recorded once (also in ${keys.get(entry.key)})`);
++      keys.set(entry.key, recordPath);
++    }
+   }
+-  return rows;
+-};
++  assert.ok(existsSync(path.join(repoRoot, RECORD_DIR, 'on-main')), 'the history of pull requests already on main is kept');
++});
+ 
+-/** The ledger's answer table: { a..e, total }. */
+-export const ledgerAnswerCounts = (markdown) => {
+-  const start = markdown.indexOf('\n## The answer');
+-  assert.ok(start >= 0, `${LEDGER} has a section "## The answer"`);
+-  const section = markdown.slice(start, markdown.indexOf('\n## ', start + 5));
+-  const counts = {};
+-  for (const line of section.split('\n')) {
+-    const cells = line.split('|').map((cell) => cell.replace(/\*/g, '').trim());
+-    const box = /^\(([a-e])\)/.exec(cells[1] || '')?.[1];
+-    if (box) counts[box] = Number(cells[2]);
+-    if ((cells[1] || '').startsWith('Total')) counts.total = Number(cells[2]);
++// HISTORY IS NOT EDITED. The records of pull requests already on main are
++// what was true when each merged; a merge (git's rename detection once carried a
++// lane's edits of the old single record into on-main/pr778.json) must not change
++// them unnoticed. A new pull request's record is added here with its hash.
++const ON_MAIN_SHA256 = Object.freeze({
++  'pr777.json': 'e7800b615836ff4ee79b31d11530d1dce8b4817cffd3ce4d884df4f948b16aa4',
++  'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
++});
++
++test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
++  const dir = path.join(repoRoot, RECORD_DIR, 'on-main');
++  assert.deepEqual(readdirSync(dir).sort(), Object.keys(ON_MAIN_SHA256).sort(), 'every history record has its hash here, and every hash its record');
++  for (const [name, sha256] of Object.entries(ON_MAIN_SHA256)) {
++    assert.equal(createHash('sha256').update(readFileSync(path.join(dir, name))).digest('hex'), sha256, `${RECORD_DIR}/on-main/${name} was changed: history is not edited (restore it from the commit that added it)`);
+   }
+-  return counts;
+-};
++});
+ 
+-test('the record behind the counts agrees with the ledger: every hunk has a box, none is (e), and each file and the total match', () => {
+-  const record = JSON.parse(readFileSync(path.join(repoRoot, RECORD), 'utf8'));
++test('the document\'s generated blocks are what the records generate, byte for byte', () => {
+   const markdown = readFileSync(path.join(repoRoot, LEDGER), 'utf8');
+-  const totals = Object.fromEntries([...LEDGER_BOXES, 'total'].map((box) => [box, 0]));
+-  const perFile = new Map();
+-  const noBox = [];
+-  for (const [file, entries] of Object.entries(record.files)) {
+-    const row = Object.fromEntries(LEDGER_BOXES.map((box) => [box, 0]));
+-    const keys = new Set();
+-    for (const entry of entries) {
+-      assert.ok(!keys.has(entry.key), `${file}: hunk ${entry.key} is recorded once`);
+-      keys.add(entry.key);
+-      if (!LEDGER_BOXES.includes(entry.box)) {
+-        noBox.push(`${file} ${entry.at}`);
+-        continue;
+-      }
+-      row[entry.box] += 1;
+-      totals[entry.box] += 1;
+-      totals.total += 1;
+-    }
+-    perFile.set(file, row);
++  assert.equal(markdown, withGeneratedBlocks(markdown, readLiveRecord(repoRoot)),
++    `${LEDGER}: run \`npm run ledger:switches -- --write\` (after a merge conflict in a generated block: take either side, then --write)`);
++});
++
++test('the generator catches a hand-edited count, a missing or doubled block, and keeps records apart by file', () => {
++  const record = { files: { 'functions/x.js': [{ key: 'b2', at: '+9', box: 'b', what: 'two' }, { key: 'a1', at: '+3', box: 'd', what: 'one' }], 'src/y.jsx': [{ key: 'c3', at: '+1', box: 'a', what: 'three' }] } };
++  const { open, close } = blockMarkers('answer');
++  const perFile = blockMarkers('per-file');
++  const skeleton = `# x\n\n${open}\nold\n${close}\n\n${perFile.open}\nold\n${perFile.close}\n`;
++  const written = withGeneratedBlocks(skeleton, record);
++  assert.match(written, /\| \(a\) owner-approved visible change \| 1 \|/);
++  assert.match(written, /\| \(d\) a fix \| 1 \|/);
++  assert.match(written, /\| Total, `functions\/` and `src\/` \| 3 \|/);
++  assert.match(written, /\*\*3 hunks in 2 files under `functions\/` and `src\/` are not yet on `main`, and none is unexplained\.\*\*/, 'the sentence above the table is generated too');
++  assert.match(written, /\| `functions\/x\.js` \|  \| 1 \|  \| 1 \|  \|/);
++  assert.equal(withGeneratedBlocks(written, record), written, 'generating twice changes nothing');
++  assert.notEqual(withGeneratedBlocks(written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), record),
++    written.replace('| Total, `functions/` and `src/` | 3 |', '| Total, `functions/` and `src/` | 4 |'), 'a hand-edited count is put back, so the byte-for-byte test fails on it');
++  assert.throws(() => withGeneratedBlocks(skeleton.replace(close, ''), record), /must hold the "answer" block once/);
++  assert.throws(() => withGeneratedBlocks(`${skeleton}${open}\n${close}\n`, record), /must hold the "answer" block once/);
++  assert.match(withGeneratedBlocks(skeleton, { files: {} }), /No file has a recorded hunk/);
++  assert.equal(formatRecordFile(record.files['functions/x.js']), '[\n{"key":"a1","at":"+3","box":"d","what":"one"},\n{"key":"b2","at":"+9","box":"b","what":"two"}\n]\n', 'sorted by key, one entry per line, fields in order');
++  assert.equal(recordPathFor('functions/lib/a.js'), `${RECORD_DIR}/functions/lib/a.js.json`);
++
++  const scratch = mkdtempSync(path.join(os.tmpdir(), 'switch-ledger-records-'));
++  try {
++    mkdirSync(path.join(scratch, RECORD_DIR, 'on-main'), { recursive: true });
++    writeFileSync(path.join(scratch, RECORD_DIR, 'on-main', 'pr1.json'), '{"files":{"functions/x.js":[{"key":"zz","box":"a"}]}}\n');
++    writeLiveRecord(scratch, record);
++    assert.deepEqual(listRecordFiles(scratch).map((entry) => entry.sourceFile), ['functions/x.js', 'src/y.jsx'], 'on-main/ is history, not a record');
++    assert.deepEqual(recordCounts(readLiveRecord(scratch)).totals, { a: 1, b: 1, c: 0, d: 1, e: 0, total: 3 });
++    writeLiveRecord(scratch, { files: { 'src/y.jsx': record.files['src/y.jsx'] } });
++    assert.deepEqual(listRecordFiles(scratch).map((entry) => entry.sourceFile), ['src/y.jsx'], 'a record left with no entry is removed');
++  } finally {
++    rmSync(scratch, { recursive: true, force: true });
+   }
+-  assert.deepEqual(noBox, [], 'a recorded hunk without a box: classify it');
+-  assert.equal(totals.e, 0, 'no hunk is unexplained');
+-  assert.deepEqual(ledgerAnswerCounts(markdown), totals, `"The answer" in ${LEDGER} gives the record's counts`);
+-  const rows = ledgerPerFileRows(markdown);
+-  const empty = Object.fromEntries(LEDGER_BOXES.map((box) => [box, 0]));
+-  for (const [file, row] of perFile) assert.deepEqual(rows.get(file), row, `${file}: the ledger's "Per file" row gives the record's counts`);
+-  for (const [file, row] of rows) if (!perFile.has(file)) assert.deepEqual(row, empty, `${file}: the ledger counts hunks the record does not have`);
+ });
+ 
+ test('a hunk keeps its key when lines only move, a changed hunk gets a new one, and a new file is one hunk', () => {
+-- 
+2.43.0
+
