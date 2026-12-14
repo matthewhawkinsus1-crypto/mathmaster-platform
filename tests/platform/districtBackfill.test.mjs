@@ -336,6 +336,72 @@ test('B10: --resume continues from the journal; a finished collection run again 
   assert.deepEqual([again.counters.alreadyStamped, again.counters.stamped, again.outcome], [7, 0, 'complete']);
 });
 
+test('killed inside a batch and resumed: stamped is what the list\'s stamp lines say, and the run equals the dry run', async () => {
+  const seeded = () => {
+    const db = school({ classes: 7 });
+    db.put('classes/c-08', { name: 'Period 8', [DISTRICT_FIELD]: CURRENT });
+    return db;
+  };
+  const dry = await countCollection({ db: seeded(), collection: 'classes', district: CURRENT });
+  assert.deepEqual([dry.records, dry.none, dry.alreadyThisDistrict], [8, 7, 1]);
+  const db = seeded();
+  // The kill: once classes/c-05 (the second of the second batch of 3) is stamped, reading the next record dies,
+  // before the journal records the batch.
+  const getAll = db.getAll.bind(db);
+  let dying = false;
+  db.getAll = async (...refs) => (await getAll(...refs)).map((snapshot) => Object.assign(Object.create(snapshot), {
+    data: () => {
+      if (dying) throw new Error('killed');
+      return snapshot.data();
+    },
+  }));
+  db.beforeUpdate = (documentPath) => {
+    if (documentPath === 'classes/c-05') dying = true;
+  };
+  const outDir = newDirectory();
+  await assert.rejects(run(db, { batchSize: 3, outDir }), /killed/);
+  assert.equal(db.dump()['classes/c-05'][DISTRICT_FIELD], CURRENT, 'stamped before the kill');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_JOURNAL_FILE), 'utf8')).lastId, 'c-03', 'the journal never saw the second batch');
+  assert.equal(fs.existsSync(path.join(outDir, BACKFILL_REPORT_FILE)), false);
+  dying = false;
+  db.beforeUpdate = null;
+  db.calls = [];
+  const resumed = await run(db, { batchSize: 3, outDir, resume: true });
+  assert.equal(resumed.resumed, true);
+  assert.deepEqual(updates(db).map((call) => call.path), ['06', '07'].map((n) => `classes/c-${n}`), 'c-04 and c-05 are not written again');
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.deepEqual(stampLines.map((line) => line.path), ['01', '02', '03', '04', '05', '06', '07'].map((n) => `classes/c-${n}`));
+  assert.equal(resumed.counters.stamped, stampLines.length, 'stamped == the list\'s stamp lines');
+  assert.equal(resumed.counters.stamped, dry.none, 'stamped == the dry run\'s count of records without a district');
+  assert.equal(resumed.counters.alreadyStamped, dry.alreadyThisDistrict, 'a record already of this district before the run is still alreadyStamped');
+  assert.equal(resumed.counters.seen, dry.records);
+  assert.equal(resumed.stampedList.lines, fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').split('\n').length - 1);
+  assert.equal(resumed.outcome, 'complete');
+
+  // A record with only an intent line (killed before its write) that something else stamped before the resume:
+  // this run did not stamp it, so it is alreadyStamped, not stamped.
+  const other = seeded();
+  const read = other.getAll.bind(other);
+  let killed = false;
+  other.getAll = async (...refs) => (await read(...refs)).map((snapshot) => Object.assign(Object.create(snapshot), {
+    data: () => {
+      if (killed) throw new Error('killed');
+      return snapshot.data();
+    },
+  }));
+  other.beforeUpdate = (documentPath) => {
+    if (documentPath === 'classes/c-05') killed = true;
+  };
+  const otherOut = newDirectory();
+  await assert.rejects(run(other, { batchSize: 3, outDir: otherOut }), /killed/);
+  killed = false;
+  other.beforeUpdate = null;
+  assert.ok(fs.readFileSync(path.join(otherOut, BACKFILL_STAMPED_LIST_FILE), 'utf8').includes('{"path":"classes/c-06","intent":true}'));
+  other.put('classes/c-06', { ...other.dump()['classes/c-06'], [DISTRICT_FIELD]: CURRENT });
+  const again = await run(other, { batchSize: 3, outDir: otherOut, resume: true });
+  assert.deepEqual([again.counters.stamped, again.counters.alreadyStamped], [6, 2], 'c-06 was not stamped by this run');
+});
+
 test('the re-check of 1afd2ede: a link planted at the journal\'s or the list\'s name is never written through', async () => {
   const victims = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-victims-'));
   try {

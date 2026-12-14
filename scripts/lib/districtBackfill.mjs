@@ -329,6 +329,21 @@ export const backfillCollection = async ({
   writeJournal();
   // The list of what was stamped: appended and flushed to disk before the journal moves on.
   const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
+  // A run killed inside a batch stamped records its journal never counted. On --resume they read as already of this
+  // district; the list's stamp lines say this run stamped them, so they are counted as stamped (once each), and the
+  // report's stamped equals the list's stamp lines and the dry run's count.
+  const stampedBeforeResume = new Set();
+  if (resume && journal && fs.existsSync(listFile)) {
+    for (const line of fs.readFileSync(listFile, 'utf8').split('\n')) {
+      let entry = null;
+      try {
+        entry = line ? JSON.parse(line) : null;
+      } catch {
+        entry = null;
+      }
+      if (entry && !entry.intent && typeof entry.path === 'string') stampedBeforeResume.add(entry.path);
+    }
+  }
   // Appended to, never through a link planted at its name (O_NOFOLLOW).
   const listHandle = fs.openSync(listFile, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600);
   const list = (entries) => {
@@ -341,7 +356,8 @@ export const backfillCollection = async ({
   const stampOne = async (doc, reread = false) => {
     const value = doc.data()?.[DISTRICT_FIELD];
     if (value === district) {
-      counters.alreadyStamped += 1;
+      if (stampedBeforeResume.delete(doc.ref.path)) counters.stamped += 1;
+      else counters.alreadyStamped += 1;
       return;
     }
     if (value !== undefined && recordedDistricts.has(value)) {
