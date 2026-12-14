@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Grades — phone mock-up</title><style>
+:root{
+  --bg:#f3f5f8; --surface:#fff; --sunken:#f7f8fa; --border:#d5dae1; --divider:#e7eaee; --control-border:#868f99;
+  --text:#1b1f24; --strong:#0f1419; --muted:#50575f;
+  --primary:#1a5fc8; --primary-text:#14509f; --primary-soft:#e8f0fc; --focus:#0b57d0;
+  --ok:#0d652d; --ok-bg:#e6f4ea; --warn:#7a4100; --warn-bg:#fff1d6; --bad:#a50e0e; --bad-bg:#fdecea;
+  --pass:#5b21b6; --pass-bg:#f1eafe; --rec:#0b5463; --rec-bg:#dff3f6; --neutral:#3c4248; --neutral-bg:#eceff2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;color:var(--strong)}
+.top{position:sticky;top:0;z-index:5;height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 8px}
+.up{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:10px;border:1px solid var(--control-border);background:var(--surface);font-weight:800;color:var(--primary-text);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.up.place{border-color:transparent;padding-left:6px;color:var(--strong);font-size:20px}
+.up svg{width:20px;height:20px;flex:0 0 auto}
+.top .mid{flex:1;min-width:0;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .grow{flex:1}
+.timer{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:18px;background:var(--warn-bg);border:1px solid #e8c27a;color:var(--warn);font-weight:800;font-size:15px;white-space:nowrap}
+.me{width:44px;height:44px;border-radius:50%;background:#1f3b63;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;border:0}
+main{padding:12px 12px 150px}
+main.nobar{padding-bottom:96px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.pad{padding:14px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.sec-h h2{font-size:17px}
+.sec-h a{color:var(--primary-text);font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.row{display:flex;align-items:center;gap:10px;min-height:60px;padding:10px 14px;border-bottom:1px solid var(--divider);text-decoration:none;color:inherit}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.ttl{font-weight:750;color:var(--strong);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{font-size:14px;color:var(--muted);margin-top:3px}
+.chev{color:var(--muted);font-size:22px;flex:0 0 auto}
+.grade{font-weight:900;font-variant-numeric:tabular-nums;color:var(--strong);font-size:18px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:0 9px;border-radius:13px;font-size:13.5px;font-weight:800;white-space:nowrap;margin-top:5px}
+.c-todo,.c-closed{background:var(--neutral-bg);color:var(--neutral)}
+.c-prog{background:var(--primary-soft);color:var(--primary-text)}
+.c-soon{background:var(--warn-bg);color:var(--warn)}
+.c-late,.c-miss{background:var(--bad-bg);color:var(--bad)}
+.c-pass{background:var(--pass-bg);color:var(--pass)}
+.c-ok{background:var(--ok-bg);color:var(--ok)}
+.c-rec{background:var(--rec-bg);color:var(--rec)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--control-border);background:var(--surface);font-weight:800;color:var(--primary-text);white-space:nowrap;text-decoration:none}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pass{background:var(--pass);border-color:var(--pass);color:#fff}
+.btn.block{width:100%;min-height:52px;font-size:17px}
+.big{font-size:30px;font-weight:900;color:var(--strong);line-height:1.05;font-variant-numeric:tabular-nums}
+.lbl{font-size:13.5px;color:var(--muted);font-weight:600}
+.src{display:inline-flex;align-items:center;font-size:12.5px;font-weight:800;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 5px;min-height:20px}
+.seg{display:grid;gap:4px;background:var(--neutral-bg);border-radius:12px;padding:4px;margin-bottom:10px}
+.seg button{min-height:58px;border:0;border-radius:9px;background:none;font-weight:800;color:var(--neutral);font-size:14.5px;line-height:1.15;padding:2px 4px}
+.seg button[aria-selected=true]{background:var(--surface);color:var(--primary-text);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg .n{display:block;font-weight:700;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.fchip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--control-border);background:var(--surface);font-weight:800;color:var(--neutral);font-size:15px}
+.fchip[aria-pressed=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
+.meter{height:8px;border-radius:4px;background:var(--divider);overflow:hidden;margin-top:7px}
+.meter i{display:block;height:100%;background:var(--primary)}
+.bottombar{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;z-index:6}
+.nav{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12px;font-weight:800;text-decoration:none;position:relative;border-radius:10px;margin:0 2px}
+.nav svg{width:24px;height:24px}
+.nav[aria-current]{color:var(--primary-text);background:var(--primary-soft)}
+.nav .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 5px;line-height:17px}
+.dock{position:fixed;left:0;right:0;bottom:64px;padding:8px 12px;background:linear-gradient(to top,var(--bg) 70%,rgba(243,245,248,0));z-index:5}
+.dock.solo{bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.dock .live{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid #e8c27a;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.45);z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-radius:18px 18px 0 0;z-index:11;padding:8px 16px 20px;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--border);margin:2px auto 10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{min-height:72px;border-radius:12px;border:1px solid var(--control-border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;color:var(--primary-text);font-size:13px;text-align:center;padding:4px}
+.tile span{font-size:22px}
+.focusring{outline:3px solid var(--focus);outline-offset:2px}
+.secgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.secgrid div{background:var(--sunken);border:1px solid var(--divider);border-radius:10px;padding:8px 10px}
+.secgrid b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--strong)}
+.secgrid small{font-size:13px;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:14px} .b{font-weight:800}
+</style></head><body>
+<header class="top"><h1 class="up place">Grades</h1><div class="grow"></div><span class="timer" role="status" aria-label="Warm-Up open, 8 minutes 42 seconds left"><span aria-hidden="true">●</span>8:42</span><button class="me" aria-label="Account: Riley Moreno, Algebra I Period 2">RM</button></header>
+<main id="main" class=""><div class="seg" role="tablist" style="grid-template-columns:repeat(3,1fr)"><button role="tab" aria-selected="false">All<span class="n">22</span></button><button role="tab" aria-selected="true">Raise my grade<span class="n">5</span></button><button role="tab" aria-selected="false">Report card<span class="n">TEAMS</span></button></div>
+<div class="sec-h" style="margin-top:6px"><h2>Open now</h2></div>
+<div class="card"><div class="row"><div class="grow"><div class="ttl">Slope from Two Points — Lesson 6</div><span class="chip c-pass"><span aria-hidden="true">⏰</span>Late Pass · 18 h left</span><div class="sub">Finish by Tue 8:00 PM</div></div><button class="btn primary">Continue</button></div></div>
+<div class="sec-h"><h2>Recovery</h2><span class="small muted">can only raise your score</span></div>
+<div class="card">
+  <div class="row"><div class="grow"><div class="ttl">Unit 3 Review · Exit ticket</div><span class="chip c-rec"><span aria-hidden="true">↻</span>Recovery ready</span><div class="sub">Until Sat · up to +6</div></div><button class="btn primary">Start</button></div>
+  <div class="row"><div class="grow"><div class="ttl">Intercepts · Warm-Up</div><div class="meter" aria-hidden="true"><i style="width:37%"></i></div><div class="sub">🔒 3 of 8 practice right to unlock · up to +4</div></div><button class="btn">Practice</button></div>
+  <div class="row"><div class="grow"><div class="ttl">Function Notation · Exit ticket</div><span class="chip c-prog"><span aria-hidden="true">▸</span>In progress · 2 of 4 saved</span></div><button class="btn">Continue</button></div>
+</div>
+<div class="sec-h"><h2>Late Passes · 2 left</h2><span class="small muted">end Tue Dec 22</span></div>
+<div class="card">
+  <div class="row"><div class="grow"><div class="ttl">Scatter Plots — Lesson 1</div><span class="chip c-miss"><span aria-hidden="true">✕</span>Missing</span><div class="sub">Could add about +5</div></div><button class="btn pass">Use pass</button></div>
+  <div class="row"><div class="grow"><div class="ttl">Arithmetic Sequences — Lesson 3</div><span class="chip c-closed"><span aria-hidden="true">—</span>Closed</span><div class="sub">61% now</div></div><button class="btn pass">Use pass</button></div>
+  <a class="row" href="#"><div class="grow"><div class="ttl" style="color:var(--primary-text)">Why isn't my assignment here?</div></div><span class="chev">›</span></a>
+</div>
+<div class="sec-h"><h2>Retest</h2></div>
+<div class="card"><div class="row"><div class="grow"><div class="ttl">Unit 3 Test</div><span class="chip c-prog"><span aria-hidden="true">◆</span>Corrections 1 of 3</span><div class="sub">Retest opens Dec 16</div></div><button class="btn">Continue</button></div></div></main>
+
+<nav class="bottombar" aria-label="Student places"><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Assignments</span><span class="badge" aria-label="2 need attention">2</span></a><a class="nav" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Grades</span><span class="badge" aria-label="1 need attention">1</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5.5"/></svg><span>My Path</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>More</span></a></nav>
+<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lp"><div class="handle"></div>
+  <h2 id="lp" style="font-size:19px;line-height:1.25">Reopen Scatter Plots — Lesson 1 until Tue 8:00 PM?</h2>
+  <p style="margin:8px 0"><b>Uses 1 Late Pass.</b> You will have 1 left.</p>
+  <ul style="margin:0 0 14px;padding-left:20px;font-size:15px"><li>Classwork and Practice open. The Warm-Up and exit ticket stay closed.</li><li>Finish by Tue 8:00 PM and it counts as on time.</li><li>What you already did is kept. Your grade can only go up.</li></ul>
+  <button class="btn pass block focusring">Use my Late Pass</button><button class="btn block" style="margin-top:8px">Not now</button></div>
+</body></html>

@@ -1,6 +1,11 @@
 # The student view, reorganised: one design, in pictures
 
-**For:** owner decision 75. **Step 2 of 2.** Step 1, the inventory, is `2026-12-14-student-view-inventory.md`. **These are pictures only.** Nothing is built, and nothing in the product changes until the owner approves the pictures.
+**For:** owner decision 75. **Step 2 of 2.** Step 1, the inventory, is `2026-12-14-student-view-inventory.md`. **These are pictures only.** Nothing is built.
+
+**Status (14 Dec 2026).**
+- **Laptop and Chromebook design: approved for design** by the owner ("Go with all 8"; his answers are below).
+- **The build still waits.** It comes after the district work, behind a switch that is off.
+- **Phone design: new, its own design, awaiting the owner.** It is in "The phone design" below, with pictures in `docs/design/student-view-2026-12/phone/`. The owner asked for this in his own words: "I want to make sure we do not force this on mobile. If this makes sense on chromebooks and laptops and not mobile we need to make mobile have its own redesign."
 
 **Pictures:** `docs/design/student-view-2026-12/pictures/`. Each screen has three files:
 - `NN-name-1366.png`: a laptop at 1366×768.
@@ -62,11 +67,7 @@ Home ─┬─ Assignments ── one assignment ── a section's question (no
 
 ### Phone
 
-The rail becomes a bottom bar: Home, Assignments, Grades, My Path, More. More holds Rewards and Tests. This matches the teacher view's phone bar. Tables become one-line rows with a chip, and the grade on the right.
-
-- Grades on a phone shows the section scores as "W 100 · C 50 · P — · E opens", with a key line above the list. A screen reader reads the full section names.
-- Tabs scroll sideways.
-- The live timer shrinks to "● 8:42" but keeps its full spoken label.
+The phone has its own design, not this layout squeezed: see **The phone design** below. The first phone attempt, the `-phone.png` files in `pictures/`, is kept only for comparison.
 
 ## Paths: from where to where, in how many clicks
 
@@ -226,7 +227,7 @@ Each line names the inventory section and where the item lives in the design.
 - The TEAMS block loads when its tab or Home's grade card is opened, not on every visit to Grades.
 - The Late Pass wait the owner saw (about 20 s, then about 20 s more) comes from the server, not the layout: two rarely used functions starting cold. The design keeps a "Checking your Late Passes…" state and shows the list of open work straight from what the page already has. The speed fix is plan step (4) in decision 75, not this design.
 
-## The three choices I am least sure of
+## The three choices I am least sure of (laptop; choice 1 is now settled by the owner)
 
 1. **Grades as a table with one column per section.**
    - It is the fastest way to "see more grades", but not every assignment has all four sections. Tests, Test Cycles, Path weeks and lessons without a Warm-Up leave blank cells.
@@ -243,26 +244,129 @@ Each line names the inventory section and where the item lives in the design.
 
 Also uncertain, smaller: replacing Work View with the normal three-column question layout assumes every question type fits in the middle column at 1366 px. The graph and 3D tools need checking in the build, one type at a time.
 
-## Questions for the owner (each with my recommendation)
+## The owner's answers (14 Dec 2026, relayed by the lead: "Go with all 8")
 
-1. **Show the grade numbers on Home?** Today Home shows no grade.
-   - Recommendation: yes, MathMaster and projected, with today's "Hide grade" carried over (hidden once, hidden everywhere).
-2. **The projected grade on Home, or only under Grades?**
-   - Recommendation: on Home, always labelled "Projected · TEAMS" (later "Skyward"), never on its own without the report-card number one click away.
-3. **Section scores while a teacher holds feedback:** should the table show them?
-   - Recommendation: follow today's release rule exactly. A held score reads "Held by your teacher"; no new number appears anywhere.
-4. **"Effect on your average" in the TEAMS list** (−5, −4…). Today it says "Lowering your grade by about 15 points."
-   - Recommendation: keep the word "about": "about −5".
-5. **Words students read:** "Raise my grade", "Can reopen", "Report card (TEAMS)", "Late Passes", and "Assignments" kept (not "My work").
-   - Recommendation: use these.
-6. **Full screen while working:** start in full screen on a laptop, or only when the student presses ⛶?
-   - Recommendation: only when pressed, then remembered on that device.
-7. **Rewards and Tests on a phone:** behind "More" (as drawn), or in the bar instead of My Path?
-   - Recommendation: as drawn, because My Path is weekly graded work.
-8. **The teacher's demo:** show these pictures to teachers before the build, or only the built screens?
-   - Recommendation: pictures first, to two or three teachers, with the today-vs-proposal pictures.
+All eight recommendations stand, for laptops and Chromebooks:
+1. **Grade numbers on Home,** with today's "Hide grade" carried over: hidden once, hidden everywhere.
+2. **The projected grade on Home,** always labelled "Projected · TEAMS" (later "Skyward").
+3. **No section scores while a teacher holds feedback.** Today's release rule applies exactly; a held score reads "Held by your teacher".
+4. **"About" stays** in the effect on the average ("about −5").
+5. **The words:** "Raise my grade", "Can reopen", "Report card (TEAMS)", "Late Passes", and "Assignments" kept.
+6. **Full screen only when the student presses it,** then remembered on that device.
+7. **On phones, Rewards and Tests sit behind "More".**
+8. **The pictures go to two or three teachers before any build.**
 
-## If approved: how it would be built (not now)
+Also: **Grades stays a table with a column per section** on laptops and Chromebooks (my least-sure choice 1 is settled).
+
+## The phone design (its own design; awaiting the owner)
+
+Pictures: `docs/design/student-view-2026-12/phone/`. Each screen has three files:
+- `pNN-name-360.png`: a small phone, 360×740.
+- `pNN-name-430.png`: a large phone, 430×932.
+- `pNN-name-compare.png`: today's phone screen, the first phone attempt, and the new design at both sizes, side by side.
+
+The mock-ups are `phone/mockups/*.html`, generated by `build-phone.cjs` and rendered by `render-phone.cjs`. All the data is invented.
+
+### How a student uses a phone, and what the phone is for
+
+- **One hand.** The thumb reaches the bottom half easily and the top corners poorly.
+- **Short visits.** "What's due?", "What's my grade?", "Did my Recovery open?", and sometimes a few questions on the bus.
+- **Small screens.** 360 px wide is common on the district's cheaper phones.
+
+So **the phone's Home is a glance, and everything else is one tap away:**
+- At the top: the grade (MathMaster, and projected with its source), with Hide beside it.
+- Then the four things due next.
+- Then one row each for "Raise my grade · 5 ways" and My Math Path this week.
+- **What is live sits at the bottom, under the thumb.** While a Warm-Up or exit ticket is open, a bar above the bottom nav says "Warm-Up open · 8:42 left" with **Start**.
+
+**One tap from the phone's Home:**
+- The grade summary.
+- Any of the four assignments due next.
+- Raise my grade (Recovery, Late Passes, missing, retest).
+- My Path.
+- Starting live work.
+- Assignments, Grades, My Path and More from the bar.
+
+### My first phone attempt, judged honestly
+
+| Screen | First attempt | Phone design |
+| --- | --- | --- |
+| 01 Home | **Squeezed:** the laptop's two columns stacked; the grade card fell below the list. | Glance first (grade), then what's due; the live work sits in a bar under the thumb (`p01-home`). |
+| 02 Assignments | **Mostly fine,** but the tabs scrolled sideways and "Done" was cut off. | Four equal segments with their counts, and no sideways scrolling. Rows are the whole tap target (`p02-assignments`). |
+| 03 One assignment | **Fine,** but the main button was at the top. | The same content; "Continue Classwork · Q3" sits at the bottom, within thumb reach. Tabs became rows (`p03-assignment`). |
+| 04 Working a question | **Squeezed:** a strip of section tabs and question numbers wrapped into three lines; the tools were a hidden column. | The top bar says "Q3 of 4 ▾" (tap it to change section or question). The task folds to one line. A bottom bar holds Tools, ‹, › and Submit. **Tools open in a bottom sheet** (`p04-work`, `p04b-work-tools`). |
+| 05 Full screen | **Fine;** it now shares the question frame. | Full screen hides the task line and keeps the same bottom bar (`p05-work-fullscreen`). |
+| 06 Grades | **Squeezed:** a summary card, then a Raise-my-grade card, then the list, with section scores as "W 100 · C 50…" shorthand. | One compact line of the three numbers (each with its source) and Hide. Three segments. **A list where tapping a grade reveals its section scores in place**, in full words (`p06-grades`, `p07-grade-detail`). |
+| 07 One grade | **A separate page.** | **Revealed in place:** the four section scores, the Recovery card with Start, My answers, Open assignment, and the TEAMS and Classroom numbers (`p07-grade-detail`). |
+| 08 Recovery | **A table squeezed into rows.** | "Raise my grade": Open now, Recovery (with its meter), Late Passes, Retest. Each row has one 44-px button on the right (`p08-raise-my-grade`). |
+| 09 Late Pass | **A centred dialog,** with its buttons at the top half. | The same words, in a **bottom sheet**, with full-width "Use my Late Pass" and "Not now" under the thumb (`p09-late-pass`). |
+| 10 Projected | **Three numbers squeezed side by side.** | The report-card average is big; Projected (Estimate) and Best you can still reach sit beside each other; "In TEAMS" is a list with "about −5" (`p10-report-card`). |
+| More | **Not drawn.** | A sheet: Rewards (with points and passes), Tests, the student's name, period and save status, Log out, and the build stamp (`p11-more`). |
+
+### The phone's rules
+
+- **Up a level:** the same single place, the top-left of the top bar. On a top-level place it shows the place name. In a question it shows "‹ Lesson 4".
+- **The main action sits at the bottom,** in thumb reach:
+  - the live bar on Home;
+  - Continue on an assignment;
+  - the work bar (Tools, ‹, ›, Submit) while working;
+  - confirm sheets (Late Pass).
+- **Sheets, not side columns or centred dialogs:** Tools, More, the Late Pass confirm, What if I earn…, and the section and question picker.
+- **Reveal in place, not a new page,** for a grade's sections.
+- **No sideways scrolling.** Segments are sized to fit, and long titles wrap to two lines and then cut off with "…".
+- **Tap targets at least 44 px** (rows 60 px, segments 58 px, the bottom bar 56 px). **Text is 16 px**, never below 13.5 px, so it reads without zooming.
+- **Grades on a phone has three segments:** All, Raise my grade, Report card (TEAMS). The laptop's other tabs are inside them:
+  - Missing is a filter chip on All.
+  - Past marking periods is the last row of All.
+  - Late Passes is a section of Raise my grade.
+  - The words are the same as on the laptop.
+
+### Nothing a laptop shows is missing on a phone
+
+| Laptop | Phone |
+| --- | --- |
+| Rail (six places) | Bottom bar: Home, Assignments, Grades, My Path, More (Rewards, Tests). |
+| Breadcrumb | Not shown. The Up place names the level above, and the page title names where you are. |
+| Top bar: Saved, ★ points, full-screen button, account | The More sheet (name, period, "✓ All work saved", Log out); ★ points on Rewards in More; full screen in the Tools sheet while working. The live timer stays in the top bar, and a save problem shows as a banner. |
+| Grades table with section columns | A list; tap a row to reveal its sections with names, scores, "counts N%" and answered. |
+| Grades side panel (the three numbers, "How these are figured", Raise my grade) | The compact number line (tap it for "How these are figured"), and the Raise my grade segment. |
+| Grades tabs: Missing, Late Passes, Past marking periods | The Missing chip, the Late Passes section in Raise my grade, and the last row of All. |
+| Assignment page tabs: Sections, My answers, What changed; Tools row | Rows on the same page; "More: Export PDF · Practice this skill · Ask my teacher". |
+| Question: task, work, tools column; section tabs and question strip | The task folds to one line; tools are in a sheet; the "Q3 of 4 ▾" picker; ‹ › in the work bar. |
+| Report card: What if I earn…, Lock it in | Rows that open sheets. |
+
+### Full screen on a phone, plainly
+
+- **iPhone (Safari and every iPhone browser):** a web page **cannot** hide the browser's own address and tool bars. So on an iPhone, "Full screen" hides MathMaster's own task line and keeps the question frame, and the browser's bars stay. Adding MathMaster to the Home Screen (Share → Add to Home Screen) would open it without the browser's bars, **but only once the app ships a small web manifest** (a file that says "open without browser bars"). **Today it has none** (checked: no manifest in `public/` or `index.html`), so today a Home Screen icon opens ordinary Safari.
+- **Android phones and Chromebooks:** real full screen.
+
+## Which layout a screen gets
+
+The layout is chosen by the screen's width, not the type of device.
+
+| Width of the browser window | Layout | Who gets it |
+| --- | --- | --- |
+| **under 600 px** (and any phone turned sideways, i.e. under 500 px tall on a touch screen) | **Phone design** | Every phone |
+| **600 to 1023 px** | **Tablet:** the laptop design with the rail, in one column. The side panels (Home's grade, Grades' numbers, the grade detail) move above or below the main list instead of beside it; Grades keeps its section columns. | iPads and Android tablets upright (768 to 834 px), and a laptop window snapped to half the screen |
+| **1024 px and wider** | **Laptop and Chromebook design** (the pictures in `pictures/`) | Every Chromebook, including a small 1366×768 one, which gets exactly the 1366 pictures; tablets turned sideways (1024 px and up) |
+
+- The teacher view switches at 760 px.
+- The student phone design starts at 600 px, because from 600 px the rail and a list fit side by side, and below it they don't.
+
+## The choices I am least sure of (phone)
+
+1. **Grades as three segments on a phone instead of the laptop's six tabs.** It keeps every word but nests Late Passes and Missing one level down. A student who learned "Late Passes" on a Chromebook looks for it as a tab.
+2. **No buttons on the assignment list's rows.** A row opens the assignment, and the big Continue sits at the bottom there. That is two taps to continue, against one on a laptop. It keeps the rows clean and the targets large. The live Warm-Up or exit ticket is still one tap, from the bar on Home.
+3. **The live bar on Home takes about 80 px** of a 740-px screen, above the bottom bar. That is right while a timer runs, but it leaves room for only about three "Due next" rows on a small phone.
+
+## Questions for the owner (phone), each with my recommendation
+
+1. **Phone Grades:** three segments (All / Raise my grade / Report card) with Late Passes and Missing inside, instead of six tabs? **Recommendation: yes.** Six don't fit across a phone without scrolling sideways.
+2. **The live bar** (Warm-Up or exit ticket open): on Home only, or on every phone screen? **Recommendation: Home only.** Everywhere else, the timer in the top bar opens it in one tap.
+3. **Phone Home has no separate "Do this next" card.** The live bar and "Due next" replace it. **Recommendation: yes.**
+4. **Add a web manifest so MathMaster can be added to an iPhone's Home Screen and open without the browser's bars?** Then show a one-time tip on the first question a student opens on an iPhone. It is a build change and a visible one, so it waits with the rest. **Recommendation: yes, as part of the build, behind the same switch.**
+
+## How it would be built (not now; after the district work)
 
 - Behind a switch that is off, like the new teacher view: the current district sees nothing change until the owner turns it on.
 - The frame comes first (rail, top bar, Up place, full screen). Then Grades. Then Assignments and Home. Then the question frame.
