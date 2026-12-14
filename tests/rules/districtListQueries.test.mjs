@@ -33,6 +33,11 @@
 //   - src/ sends no list query on a district-checked collection that the
 //     inventory does not hold.
 //
+// This file and tests/platform/queriesAskByDistrict.test.mjs depend on each
+// other: this file's count of two references per asksByDistrict row holds
+// only while that file pins each switched site's exact form and the sites as
+// exactly rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
+//
 // The emulator only, made-up project ids, synthetic identities.
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';

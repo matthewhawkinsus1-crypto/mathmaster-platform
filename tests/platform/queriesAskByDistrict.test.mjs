@@ -19,6 +19,11 @@
 // are one query, the one wait on the sign-in path, and the helper.
 // tests/rules/queriesAskByDistrict.test.mjs runs the built queries against the
 // enforced draft rules.
+//
+// This file and tests/rules/districtListQueries.test.mjs depend on each other:
+// that file counts two references per asksByDistrict row, which holds only
+// while this one pins each switched site's exact form and the sites as exactly
+// rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
