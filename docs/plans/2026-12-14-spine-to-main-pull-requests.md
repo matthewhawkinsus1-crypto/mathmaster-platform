@@ -22,7 +22,46 @@ So every pull request that carries (a) or (d) hunks says in plain words what it 
 
 Every hunk below is named by its ledger record: the file, and the record's `at` (the hunk's place in the spine's file, `+line,count`). The proposed series uses each of the 323 records exactly once. That was checked by a script that sorts every record into its pull request by what it says and stops on any record left over or counted twice.
 
-## The series at a glance
+## For the owner: what you would notice, and what each one needs from you
+
+Merging a pull request changes nothing in production. Code reaches teachers and students only at the next release. A rules change takes effect only when you deploy the rules yourself.
+
+| # | What it is | What you would notice, as a teacher | Needs from you first | Earliest |
+|---|---|---|---|---|
+| **#779** (open) | The security rules ignore an email that was never verified | Nothing | Your yes; then **you deploy the rules** | Now |
+| **A** | Tests that were failing because of the date | Nothing. These are tests | Your yes | Now |
+| **B** | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
+| **C** | Bookkeeping for the list of changes | Nothing | Your yes | Now |
+| **D** | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
+| **E** | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
+| **F** | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
+| **G** | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
+| **H** | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
+| **I** | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
+| **K** | District groundwork, part 1 | Nothing | Your yes | Before the break |
+| **L** | District groundwork, part 2 | Nothing | Your yes | Before the break |
+| **U** | A district record stays valid when a feature is added later | Nothing | Your yes | Before the break |
+| **J** | The four creation stamps | Nothing | Your yes (your yes to the list was given on 12 Dec). From its release, a small charge for each new record | Last before the break |
+| **M** | The finished two-district rules, and the tool that turns them on | Nothing | Your yes. In January step 6, **you deploy these rules** and run the tool | Before 12 Jan |
+| **N** | The browser labels what it saves with its district | Nothing | Your yes | Before January step 2 |
+| **O** | TEKS & Mastery uses today's lessons (decision 69) | **Yes.** The Student Matrix and Item Analysis show my class's graded TEKS lessons where they said "0 question records" | Your yes | When you say |
+| **P** | The weekly My Path goal is fixed when the week starts (decision 65) | **Yes, and in Google Classroom.** Where weekly Path to Classroom is on, a student who never opened My Path gets a 0 in Classroom for that week. A student who joined mid-week shows "Joined this class this week: not graded until next week." | **Your yes to the two lines; your item 11** (which teachers have automatic publishing on); **you deploy the rules** | After those three |
+| **Q** | The pilot report (decision 67) | Nothing (it is off) | Your yes; it ships alone | After January |
+| **R** | The demo school, for the video | Nothing | Your yes | When wanted |
+| **S** | The break rehearsal, as tests | Nothing | Your yes | Last |
+| **T** | Documents | Nothing | Your yes | Any time |
+
+### Safe to merge today, with no deploy
+
+- **#779, A and B** are safe to merge today. A is tests only. #779 and B change only the rules and their tests, so merging them changes nothing in production until you deploy the rules.
+- **D** is safe once C is merged. C is bookkeeping only, and D's one code line needs C's record format.
+  - D's rules, too, change nothing until you deploy them.
+  - Its code line (the Duplicate fix) reaches teachers at the next release. A duplicated assignment carries no district today, so nobody sees it.
+- **A rules deploy sends the whole rules file as it is on `main`.** So it carries every merged rules pull request at once (#779, B and D, if all are merged).
+  - Each is safe in force alone or together.
+  - Normal sign-ins, the path simulator's read of the shared bank, and every save a browser makes today are decided as before. Each pull request's tests show that.
+
+## For the lead: the same series, in detail
 
 "Today's district" means every switch as it ships. "Rules" means the Firestore security rules. Merging a pull request that changes the rules does not put them in force: the owner deploys the rules separately.
 
@@ -200,7 +239,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Tests:** `tests/platform/districtWrappedAccounts.test.mjs`, `districtWrappedEntry.test.mjs`, `rosterFile.test.mjs`, `rosterFileReportScript.test.mjs`, and the role-list case of `pilotReportNotInBrowser.test.mjs`. That last file arrives with Q, so its case rides there. These come from `8bb8f6695`, `0cbded7af`, `d4319a6b4` and `40053a859`.
 - **Today's district:** nothing visible.
 - **Boxes:** d 5, c 7.
-- **First load: yes, smaller.** Measured here: `main` with the spine's `rolePolicy.mjs` is 136,826 / 706,540 / 821,376, which is 413 and 411 bytes below `main`. That was measured with both of the file's hunks. The pilot's hunk adds only a pure list, which the bundler drops, so expect the same with `+85,3` alone, and measure it when the pull request is cut. This saving is what keeps N under `main` (see N).
+- **First load: yes, smaller.** Measured here: `main` with the spine's `rolePolicy.mjs` is 136,826 / 706,540 / 821,376, which is 413 and 411 bytes below `main`. That was measured with both of the file's hunks. The pilot's hunk adds only a pure list, which the bundler drops, so expect the same with `+85,3` alone, and measure it when the pull request is cut. It is a real saving: the list's code leaves the first load.
 - **Rules, indexes, workflow:** no. **Functions:** identical. **Depends on:** C.
 
 ### G: My Math Path stops retrying a failed week on every redraw
@@ -335,11 +374,13 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Today's district:** nothing. With both switches off the build folds every one of the 22 writes and 7 lists to today's code.
 - **Boxes:** b 44.
 - **First load: yes, and measured.**
-  - **Alone** on `main`: 136,828 / 706,967 / 821,795. That is 2, 14 and 8 bytes **more** than `main`.
-  - Where they come from: 17 built files differ from `main`'s, each by 1 to 4 bytes, some up and some down (`index.js` +2, `studentGradeCenterModel.js` +4, `teacherPanels.js` -4). That pattern looks like the built files' names changing inside the files that import them, not code left in after folding. The whole-spine audit found that every hunk behind the two switches builds to `main`'s code. Whatever the cause, the bytes are real and are what the budget counts.
-  - **With F's `rolePolicy.mjs`** on `main`: 136,824 / 706,552 / 821,383, below `main` on every path.
-  - So F must merge first. Otherwise N would be the one pull request that adds to the first load. The spine itself measures 136,825 / 706,542 / 821,380.
-- **Rules, indexes, workflow:** no. **Functions:** identical. **Depends on:** C, D, F, M (`browserCarriesDistrictRules` exercises the draft).
+  - **Alone** on `main`, the gzip total is 136,828 / 706,967 / 821,795: 2, 14 and 8 bytes more than `main`.
+  - **These bytes are noise, not growth.** Compared file by file, `main` and `main` with N load the same 233 first-load files, each of the same raw size (2,520,775 bytes in all, on both). With the hashed file names (`name-XXXXXXXX.js`) set aside, their contents are identical as a set.
+  - The difference is the new hashes of 29 renamed files, written inside the files that import them. gzip compresses those strings 1 to 4 bytes differently, up or down.
+  - No first-load file's own code grew, and no file or import edge was added. That agrees with the whole-spine audit: every hunk behind the two switches builds to `main`'s code.
+  - So F is **not** a byte prerequisite of N. The earlier "F must merge before N" is withdrawn.
+  - For reference: with F's `rolePolicy.mjs`, N measures 136,824 / 706,552 / 821,383, and the spine 136,825 / 706,542 / 821,380.
+- **Rules, indexes, workflow:** no. **Functions:** identical. **Depends on:** C, D, M (`browserCarriesDistrictRules` exercises the draft).
 
 ### O: TEKS & Mastery fills from today's lessons (decision 69)
 
@@ -441,7 +482,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - `districtTenancy.mjs` `+424,6` exports both `requestIsRunning()` (K's discipline form) and `requestAwaitsDistrict()` (L's first sign-ins). It goes in K, the earlier of the two.
 4. **SI4 is inside the sign-in work.** The alias move in `linkGoogleAccount` (d) is interleaved with the first-sign-in settling (b) in one function. Taking it alone would mean writing code the spine does not have. It is low severity and partly old, so it ships with L.
 5. **The readiness tool imports K's server change** (`programDistrictIds`), so it ships in K, not with the other operator tools in H.
-6. **N grows the first load unless F is in.** Measured: alone +2 / +14 / +8 bytes, spread over 17 built files by 1 to 4 bytes each; after F, below `main`. From `main` to the whole spine, nothing grows: -1 / -411 / -407, all from `rolePolicy.mjs` (the audit's figures, matching the ones measured here).
+6. **(Withdrawn.)** An earlier draft said N grows the first load unless F is in. It does not. N's +2 / +14 / +8 gzip bytes are the changed hashes of renamed files: the raw sizes and contents of all 233 first-load files are otherwise identical (see N). From `main` to the whole spine, nothing grows: -1 / -411 / -407, all from `rolePolicy.mjs`. Those are the audit's figures, and they match the ones measured here.
 7. **Shared test files.** Each of these is cut by case in the earlier pull requests and taken whole by the last one that touches it:
    - `districtRequest.test.mjs` (K, L, Q);
    - `districtRequestCoverage.test.mjs` and `tenancy/tenancyInventory.mjs` (J, P, Q, L);
@@ -474,6 +515,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - with decision 65's two shared files: equal to `main`;
   - with N's files and `vite.config.js`: 136,828 / 706,967 / 821,795;
   - with N's files and `rolePolicy.mjs`: 136,824 / 706,552 / 821,383;
+  - `main` against `main` with N's files: the same 233 first-load files, the same raw size each (2,520,775 bytes in all), and identical contents once the hashed file names are set aside;
   - the spine: 136,825 / 706,542 / 821,380.
   - Which files are in the first load was read from the build's own chunk graph.
 - **The calendar tests:** run on `main` and with the spine's four test files on `main`, at today's date, 2 January 2027 and 22 April 2027 (see A).
