@@ -1,0 +1,3 @@
+[
+{"key":"56c34a683f00452e","at":"+340,3","box":"c","what":"the audit of 2026-12-14: PROGRAM_DISTRICT_IDS, the program's own districts as a sorted list; read only by currentDistrictOnly with knownDistrictsFromRecords on and by the readiness script; here: `+export const PROGRAM_DISTRICT_IDS = Object.freeze(Object.keys(DISTRICT_PROFILE_`"}
+]

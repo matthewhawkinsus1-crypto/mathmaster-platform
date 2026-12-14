@@ -49,3 +49,9 @@ The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `an
 
 - **b:** `currentDistrictOnly` in `functions/lib/districtRequest.js` is the list a scheduled job gets when it names none. With `knownDistrictsFromRecords` on, it is every district whose record is active and valid. That switch is off, so the list is the current district, as before. `jobWalksReadiness` names that switch when two or more districts are active; only the readiness script calls it.
 - **d:** a district list that cannot be read is now logged before the run fails. Before, it failed without a log line. As shipped the list is the current district, which never fails to read.
+
+## The audit of the jobs' district list (2026-12-14)
+
+- **b:** with `knownDistrictsFromRecords` on, `currentDistrictOnly` in `functions/lib/districtRequest.js` fails the run, logged, when a district of the program's own list has no active, valid record. That covers no record, "setup", suspended, ended and malformed. No other district's pass runs alone. The records marked active but left out (`listDistrictRecordProblems`) are logged. The switch is off, so the list is the current district, and nothing is read.
+- **b:** `jobWalksReadiness` in `functions/shared/districtTenancy.mjs` names the same condition (readiness line 9). Only the readiness script calls it.
+- **c:** `PROGRAM_DISTRICT_IDS` in `functions/shared/districtProfile.mjs` is the program's own districts as a sorted list. Only the two above read it.
