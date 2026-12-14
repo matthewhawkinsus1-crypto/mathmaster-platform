@@ -1580,6 +1580,44 @@ test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in t
     turnBack: { dryRun: backDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(backDry).join(' | ')}`, executed: back ? (back.status === 0 ? 'turned back' : `failed: ${back.stderr.trim().slice(0, 200)}`) : 'not run' },
     flagAfter: (await data('platformFlags/districtTenancy')) ?? null,
   };
+  // Turned on again with B present (the switch order, step 6, a second time), then back.
+  const enable = (label) => {
+    const reportA = readinessFile(['--expect', 'issueDistrictClaim=true']);
+    const reportB = readinessFile(['--expect', 'issueDistrictClaim=true'], B);
+    const readinessArgs = ['--district', A, '--readiness', reportA.file, '--readiness', reportB.file];
+    const dry = rulesFlagTool(readinessArgs);
+    const plan = /PLAN FINGERPRINT: (\S+)/.exec(dry.stdout)?.[1] ?? null;
+    const shownB = (dry.stdout.match(new RegExp(`district "${B}"[^\\n]*Its record is "([^"]+)"(: NOT ACTIVE \\(shown, not refused\\))?`)) ?? []).slice(1).filter(Boolean).join('');
+    return { dry, plan, shownB, readinessArgs, label };
+  };
+  const again = enable('again');
+  const againOut = newOut('rules-flag-again');
+  const againOn = again.plan ? rulesFlagTool([...again.readinessArgs, '--execute', '--confirm-project', PROJECT, '--plan', again.plan,
+    '--operator', 'Rehearsal Operator', '--out', againOut, '--i-understand-this-writes']) : null;
+  const flagAgain = (await data('platformFlags/districtTenancy')) ?? null;
+  const againReceipt = path.join(againOut, 'rules-flag-receipt.json');
+  const againBackDry = rulesFlagTool(['--turn-back', '--receipt', againReceipt]);
+  const againBackPlan = /PLAN FINGERPRINT: (\S+)/.exec(againBackDry.stdout)?.[1] ?? null;
+  const againBack = againBackPlan ? rulesFlagTool(['--turn-back', '--receipt', againReceipt, '--execute', '--confirm-project', PROJECT, '--plan', againBackPlan,
+    '--operator', 'Rehearsal Operator', '--out', newOut('rules-flag-again-back'), '--i-understand-this-writes']) : null;
+  // B suspended: another district's record that is not active is shown, not refused (dry run only), then put back.
+  const recordB = await data(`districts/${B}`);
+  await db.doc(`districts/${B}`).set({ ...recordB, status: 'suspended', active: false });
+  const suspended = enable('suspended');
+  await db.doc(`districts/${B}`).set(recordB);
+  S.flagToolAgain = {
+    reEnable: { dryRun: again.dry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(again.dry).join(' | ')}`, shownB: again.shownB, executed: againOn ? (againOn.status === 0 ? 'turned on' : 'failed') : 'not run', flag: flagAgain },
+    reTurnBack: againBack ? (againBack.status === 0 ? 'turned back' : 'failed') : 'not run',
+    flagAfterAgain: (await data('platformFlags/districtTenancy')) ?? null,
+    bSuspended: { dryRun: suspended.dry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(suspended.dry).join(' | ')}`, shownB: suspended.shownB },
+  };
+  saw('January rules flag tool, again', S.flagToolAgain);
+  assert.deepEqual(S.flagToolAgain, {
+    reEnable: { dryRun: 'planned', shownB: 'active', executed: 'turned on', flag: { enforced: true } },
+    reTurnBack: 'turned back',
+    flagAfterAgain: null,
+    bSuspended: { dryRun: 'planned', shownB: 'suspended: NOT ACTIVE (shown, not refused)' },
+  }, 'the flag turned on again with B present (a report for each district, B\'s shown as active), back again from its receipt; with B suspended the dry run still plans, showing B as not active');
   assert.deepEqual(S.flagTool, {
     jan12: {
       status: 1,
