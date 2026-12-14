@@ -35,6 +35,7 @@ They are listed from the diff against `origin/main`, not from the request: every
 | `district-readiness.mjs` | `districtReadiness.mjs` | Reads a project and says whether a district is ready |
 | `report-roster-file.mjs` | `rosterFile.mjs`, `rosterReport.mjs` | Reads roster CSV files; with `--project`, compares them with the database |
 | `measure-same-district-rows.mjs` | the emulator harness | A measurement, emulators only |
+| `set-district-rules-flag.mjs` | `districtRulesFlag.mjs` | Writes `platformFlags/districtTenancy` `{ enforced: true }` (the January order's step 6), and turns it back from its receipt. Audited below |
 
 ## The six questions, per tool
 
@@ -447,3 +448,60 @@ Also: the guard's own lists are pinned by no test. What held: the byte compare f
 | Nit | A 403 or a 5xx is reported as "has deployed functions of its own". Refusing is right; the words are not. | | "answered N, so it may have functions of its own" |
 | P2 | **Holds:** `test_connection` is skipped and counted under `leftOut.testConnection`. | The lane's test 1 | None |
 | P3 | **Holds as tested:** case 8 compares the database change by collection with the dry run's totals. | It holds because the second student shares no document with the first: the dry run's totals add up per student, so a shared document rewritten for two students counts twice there and once in the database. | For KG21: compare with the batch's `byCollection` (each document once, beside `totals`). |
+
+## The rules' district flag tool, on the switches lane's `f7d398e0d` (2026-12-14)
+
+**What it is.** `scripts/set-district-rules-flag.mjs` (library `scripts/lib/districtRulesFlag.mjs`) writes the one document that makes the two-district rules keep districts apart, `platformFlags/districtTenancy` with `enforced: true`. It also turns that back from the receipt of the run that wrote it. This single write changes what every signed-in person may read and write, so it was attacked like the purge.
+
+**Verdict: safe to merge and to use as step 6, with three notes for the runbook.** Nothing found writes the flag wrongly, writes over a change it did not make, or loses the way back.
+
+**Who can write the document.** Only credentials that bypass the rules: an operator's, or the server's.
+- In both `firestore.rules` and `firestore.rules.district-draft`, `platformFlags/{flagId}` allows `read` to any signed-in person and refuses `create`, `update` and `delete`.
+- The final `match /{document=**}` refuses everything else.
+- No function in `functions/` writes `platformFlags/districtTenancy`. The server's own flag writes name other documents.
+- No function reads it either: the rules alone do (`districtEnforced()`, which wants `enforced` exactly `true`).
+
+**The readiness report it needs to turn the flag on** (`--readiness`, the JSON of `district-readiness.mjs --json`):
+- It must be a readiness report for the same project and the same district, made within 30 minutes and not in the future.
+- Lines 1 (the record), 3 (every collection's records carry a district) and 6 (accounts labelled, judged only with `--expect issueDistrictClaim=true`) must all be READY.
+- **It is not signed.** A hand-edited or forged JSON is accepted, and so is a report with its time rewritten. Under this audit's threat model (an operator's accident, not an evader) that is acceptable: the operator is the owner, and the guard exists to stop a stale or wrong-district report, which it does. It must not be described as proof.
+- **It speaks for one district.** Line 3 counts every record of every district, but lines 1 and 6 are the named district's own. The flag enforces for every district at once. In January there is one district. Once a second district has a record, the enable should require a READY report for each district with a record, or refuse.
+- Line 6 does not count an account with a role and no record, or one labelled for another district, as missing. Under enforcement such an account is refused everything. The runbook should read those two counts before step 6, not only the line's status.
+
+**The write.**
+- The dry run prints a fingerprint of the document as found (whether it exists, its fields, its update time) and of what would be written. `--execute` needs that fingerprint typed back. It reads again, works the plan out again, and writes with the update time it read as the precondition (a create when the document was absent).
+- **The document already exists with `enforced: false` and other fields:** its other fields are kept, and only `enforced` becomes `true`. A field the receipt cannot give back exactly (a time, a reference) refuses the run.
+- `enforced` already `true` is refused as "nothing to change".
+
+**The receipt.** It is written in a new directory, mode 0600, as `pending` before the write, then completed after it.
+- **Killed between the pending receipt and the write:** nothing was written. A turn-back with that receipt is refused, because the document is not what the run would have written. Running again needs a new directory.
+- **Killed between the write and the completed receipt:** the pending receipt holds what the document was before, and a turn-back with it works, matched on the data alone since it has no update time.
+- **The write answers an error:** the document is read again. Exactly as planned means "written" (and says so); exactly as it was means "not written"; anything else, or unreadable, means "unknown". It is never reported as nothing written without that read.
+
+**Turning back.**
+- It restores the document exactly as the enable's receipt recorded it before: deleted if it did not exist, its fields as they were if it did.
+- It refuses:
+  - a receipt that is not an enable receipt of this tool;
+  - a receipt of another project;
+  - a receipt that says not written;
+  - a document that is no longer what that run wrote, in its data or, where the receipt has it, its update time.
+- A second turn-back with the same receipt is refused.
+- **A pending receipt (no update time) is matched on the data alone.** It can therefore turn back a later enable whose written data is identical. Both before-states are "off" (an absent document, or one without `enforced: true`), so the result still does not enforce. Noted, not a fault.
+- No readiness report is needed: a turn-back must always be possible.
+
+**While the document changes.** The rules read one document with `get()`, so a request sees it either before or after the write, never half of it. With today's `firestore.rules` deployed, the flag does nothing. **The tool cannot see which rules are deployed.** Its receipt says "The rules now keep districts apart" even if the draft is not deployed. And if the draft is deployed later over a flag already true, enforcement starts at that deploy. The runbook must order the two steps (draft deployed, then the flag), and the receipt should say "the flag is set; the rules keep districts apart if the deployed rules read it".
+
+**Mutations** (11; the lane's `districtRulesFlag.test.mjs`, and `districtRulesFlagTool.test.mjs` in the emulator). 10 were caught:
+- the report's age, district or project not checked;
+- line 6 not needed;
+- the write's precondition dropped;
+- the turn-back ignoring the update time or the data;
+- no pending receipt before the write;
+- any error read as "not written";
+- the document's other fields dropped.
+
+One survives: a turn-back with a "not-written" receipt allowed. It is nearly equivalent, because a document that was not written fails the data check anyway. One assertion closes it.
+
+**The receipt's text file name** (`f7d398e0d`). The emulator test now names `rules-flag-receipt.md` through the tool's exported constant, so the CI plan's guard (a light-change-skipped emulator test may not mention `.md`) no longer matches.
+- That guard is about tests that read a document of the repository. This test reads a file the tool writes to a temporary directory, so the change does not dodge what the guard protects.
+- It does leave the name unpinned: renamed in the tool, the test would follow. Pin the literal name once in `tests/platform/districtRulesFlag.test.mjs` (a platform test, which every change runs), next to the JSON receipt's name.
