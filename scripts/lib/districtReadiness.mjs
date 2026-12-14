@@ -193,6 +193,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
 
 const line = (number, topic, status, why) => ({ number, topic, status, why });
 
+/** The topic of line 6 for one kind of account ('staff' or 'students'). */
+export const accountsTopic = (kind) => `accounts: ${kind}`;
+
 /** The lines, from the facts. Pure: the same facts give the same lines. */
 export const readinessLines = (facts) => {
   const lines = [];
@@ -281,7 +284,7 @@ export const readinessLines = (facts) => {
     } else if (missing) {
       status = READINESS.NOT_READY;
     }
-    lines.push(line(6, `accounts: ${kind}`, status, `${note}${why}`));
+    lines.push(line(6, accountsTopic(kind), status, `${note}${why}`));
   }
 
   // 7. The rules' district flag, read.
@@ -378,15 +381,35 @@ export const readinessLines = (facts) => {
   return lines;
 };
 
-/** The whole report: ready only when no line is NOT READY. */
+/**
+ * The whole report: ready only when no line is NOT READY. Beside the lines,
+ * two facts a tool reads without reading the lines' words
+ * (scripts/lib/districtRulesFlag.mjs): the record (whether there is one,
+ * whether it is valid, its status, whether it allows sign-in), and line 6's
+ * counts for each kind of account.
+ */
 export const readinessReport = (facts) => {
   const lines = readinessLines(facts);
+  const { record } = facts;
+  const counted = (counts) => ({
+    carryLabel: counts.alreadyThisDistrict,
+    lackLabel: counts.wouldClaim + counts.couldNotBeClaimed,
+    anotherDistrict: counts.anotherDistrict,
+    noRecord: counts.noRecord,
+  });
   return {
     kind: READINESS_REPORT_KIND,
     district: facts.district,
     project: facts.project,
     checkedAt: facts.checkedAt,
     ready: !lines.some((entry) => entry.status === READINESS.NOT_READY),
+    record: {
+      found: record.found === true,
+      valid: record.found === true && !(record.problems?.length),
+      status: record.found ? record.status ?? null : null,
+      active: record.found === true && !(record.problems?.length) && record.signIn?.allowed === true,
+    },
+    accounts: { staff: counted(facts.accounts.staff), students: counted(facts.accounts.students) },
     lines,
   };
 };

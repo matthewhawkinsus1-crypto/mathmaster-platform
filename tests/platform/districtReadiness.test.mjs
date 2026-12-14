@@ -437,3 +437,25 @@ test('12. grades in no class: counted, and NOT READY once requestDistrictFromAcc
   uncounted.expect = { requestDistrictFromAccount: true };
   assert.equal(topic(readinessLines(uncounted), 'grades in no class').status, READINESS.NOT_READY);
 });
+
+// Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words
+// (scripts/lib/districtRulesFlag.mjs: another district's record valid whatever its status; line 6 NOTED only for no accounts).
+test('the report\'s facts: the record (found, valid, status, active) and line 6\'s counts for each kind of account', () => {
+  const ready = readinessReport({ ...READY_FACTS(), checkedAt: 'T' });
+  assert.deepEqual(ready.record, { found: true, valid: true, status: 'active', active: true });
+  assert.deepEqual(ready.accounts, {
+    staff: { carryLabel: 3, lackLabel: 0, anotherDistrict: 0, noRecord: 0 },
+    students: { carryLabel: 20, lackLabel: 0, anotherDistrict: 0, noRecord: 0 },
+  });
+  const ended = readinessReport({
+    ...READY_FACTS(), checkedAt: 'T',
+    record: { id: 'district-a', found: true, status: 'ended', problems: [], signIn: { allowed: false, code: 'ended', reason: 'The district has ended.' } },
+    accounts: { staff: counts({ wouldClaim: 1, couldNotBeClaimed: 2, anotherDistrict: 4, noRecord: 5 }), students: counts() },
+  });
+  assert.deepEqual(ended.record, { found: true, valid: true, status: 'ended', active: false });
+  assert.deepEqual(ended.accounts.staff, { carryLabel: 0, lackLabel: 3, anotherDistrict: 4, noRecord: 5 });
+  assert.deepEqual(ended.accounts.students, { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0 });
+  assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: true, status: 'active', problems: ['id must be lowercase.'], signIn: { allowed: true } } }).record,
+    { found: true, valid: false, status: 'active', active: false });
+  assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: false } }).record, { found: false, valid: false, status: null, active: false });
+});
