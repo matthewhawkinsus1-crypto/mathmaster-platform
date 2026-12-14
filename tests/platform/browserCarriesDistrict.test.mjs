@@ -124,8 +124,8 @@ const writtenWrite = (db, on, fields) => ({ ...fields, ...(on ? db.callerDistric
 
 test('the switch is off as shipped, the build defines its constant from it, and in node it reads off', () => {
   assert.equal(BROWSER_CARRIES_DISTRICT, false);
-  assert.match(raw('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
-  assert.match(raw('vite.config.js'), /define: \{ 'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(BROWSER_CARRIES_DISTRICT\) \}/);
+  assert.match(raw('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
+  assert.match(raw('vite.config.js'), /define: \{\s*'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(BROWSER_CARRIES_DISTRICT\),\s*'globalThis\.__QUERIES_ASK_BY_DISTRICT__'/);
   assert.equal(globalThis.__BROWSER_CARRIES_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
 });
 
@@ -213,12 +213,13 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only 
   assert.doesNotMatch(source, /^\s*import\b/m, 'it imports nothing');
   const topLevel = source.split('\n').filter((line) => /^\S/.test(line) && !/^[/}*]/.test(line));
   assert.deepEqual(topLevel.map((line) => line.replace(/ =.*$/, '')), [
-    'export const BROWSER_CARRIES_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
-  ], 'one constant and two arrow functions: no call runs when it loads');
-  const importers = sourceFilesUnder('src').filter((file) => file !== 'src/platform/district/browserCarriesDistrict.js' && /browserCarriesDistrict/.test(read(file)));
+    'export const BROWSER_CARRIES_DISTRICT', 'export const QUERIES_ASK_BY_DISTRICT', 'export const withDistrict', 'export const carryCallerDistrict',
+  ], 'two constants and two arrow functions: no call runs when it loads');
+  const importers = sourceFilesUnder('src').filter((file) => file !== 'src/platform/district/browserCarriesDistrict.js' && /(?:\bfrom|\bimport\s*\()\s*['"][^'"]*browserCarriesDistrict(?:\.js)?['"]/.test(read(file)));
+  // (Sites name the module in comments: an import, static or dynamic, is what counts.)
   assert.deepEqual(importers, ['src/firebase.js'], 'no store imports it: the helpers ride on db');
-  assert.match(read('src/firebase.js'), /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged\);\n/,
-    'the helpers are hung on db, and the token followed, only while the switch is on');
+  assert.match(read('src/firebase.js'), /\nif \(globalThis\.__BROWSER_CARRIES_DISTRICT__ \|\| globalThis\.__QUERIES_ASK_BY_DISTRICT__\) carryCallerDistrict\(db, auth, onIdTokenChanged, where\);\n/,
+    'the helpers are hung on db, and the token followed, only while a district switch is on');
   assert.equal((read('src/firebase.js').match(/carryCallerDistrict|onIdTokenChanged/g) || []).length, 4, 'imported once each, used once');
   assert.doesNotMatch(read('src/auth/AuthProvider.jsx'), /browserCarriesDistrict|__BROWSER_CARRIES_DISTRICT__/, 'never from AuthProvider.jsx');
 });

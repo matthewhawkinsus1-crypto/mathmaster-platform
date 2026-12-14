@@ -36,6 +36,11 @@
 //   - src/ sends no list query on a district-checked collection that the
 //     inventory does not hold.
 //
+// This file and tests/platform/queriesAskByDistrict.test.mjs depend on each
+// other: this file's count of two references per asksByDistrict row holds
+// only while that file pins each switched site's exact form and the sites as
+// exactly rows 1-5, 7 and 8, so neither may be dropped or narrowed alone.
+//
 // The emulator only, made-up project ids, synthetic identities.
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -543,7 +548,13 @@ test('src/ has no list query on a district-checked collection that the inventory
   const declared = new Map();
   const add = (key, n) => declared.set(key, (declared.get(key) ?? 0) + n);
   const byParameter = new Set(REFERENCES_BY_PARAMETER.flatMap(({ rows }) => rows));
-  LIST_QUERIES.filter(({ row }) => !byParameter.has(row)).forEach(({ site, collection: name }) => add(`${site} ${name}`, 1));
+  // A query that must ask by district is built twice at its site, as today and
+  // asking by district, behind QUERIES_ASK_BY_DISTRICT
+  // (`ON ? query(collection(db, NAME), ..., ...db.callerDistrictWhere()) : today's`):
+  // two references, one list. tests/platform/queriesAskByDistrict.test.mjs
+  // holds that each such site is that one form and nothing else.
+  LIST_QUERIES.filter(({ row }) => !byParameter.has(row))
+    .forEach(({ site, collection: name, asksByDistrict }) => add(`${site} ${name}`, asksByDistrict ? 2 : 1));
   SITES_THAT_ARE_NOT_LISTS.forEach(({ site, collection: name, count }) => add(`${site} ${name}`, count));
   // A shared reference is one `collection(…)` serving the inventory's list(s) and other uses: counted once.
   SHARED_REFERENCES.forEach(({ site, collection: name }) => {
