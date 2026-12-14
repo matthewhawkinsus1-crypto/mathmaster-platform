@@ -24,6 +24,13 @@
 //   its classes. No Admin SDK write. It will not sign in as a teacher whose record is not the demo district's.
 //   (The documents are the demo school's, dated from the moment of the run; they are not built by the app's
 //   own publish action, which needs the page.)
+//   PHASE 3, THE ALGEBRA I CLASS'S WORK, replayed as the students: each student's work on the balance lesson
+//   (demoSchoolSeed.js CLASS_WORK) is played on the board's own functions (playOnBoard), and every step and
+//   submit the student's page would send is sent, as that student signed in for the demo district, to the real
+//   ingestStudentSubmissions, built by the page's own envelope builder (buildSubmissionEnvelope). The server
+//   verifies each step, grades each answer and records them itself. Each student's board draft is then saved as
+//   the student's page saves it (the page's own draft patch), signed in as that student, under the live rules. No student signs in with a PIN: none
+//   exists. Every receipt must be "accepted", or the seed stops.
 // Phase 1's callables are real, run in this process, as the platform's administrator signed in for the demo
 // district (decision 40: the administrator works in the district on its own sign-in), with
 // requestDistrictFromAccount and stampNewWrites standing in as on, so every record carries the demo
@@ -73,21 +80,24 @@ const plainForFirestore = (value) => {
   return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined).map(([key, entry]) => [key, plainForFirestore(entry)]));
 };
 
-/** The demo teacher, signed in for the demo district, on the browser's own Firestore client and the emulator. */
-const signInAsTeacher = async ({ email, district, environment }) => {
-  const { DISTRICT_FIELD } = await import('../../../functions/shared/districtTenancy.mjs');
+/** Someone signed in with these claims, on the browser's own Firestore client and the emulator. */
+const signInOnTheEmulator = async ({ claims, environment }) => {
   const { deleteApp, initializeApp } = await import('firebase/app');
-  const { connectFirestoreEmulator, doc, getFirestore, setDoc, terminate } = await import('firebase/firestore');
-  const app = initializeApp({ projectId: environment.GCLOUD_PROJECT, apiKey: 'emulator-only' }, `demo-district-seeder-${Date.now()}`);
+  const { connectFirestoreEmulator, doc, getFirestore, serverTimestamp, setDoc, terminate } = await import('firebase/firestore');
+  const app = initializeApp({ projectId: environment.GCLOUD_PROJECT, apiKey: 'emulator-only' }, `demo-district-seeder-${claims.sub}-${Date.now()}`);
   const db = getFirestore(app);
   const [host, port] = String(environment.FIRESTORE_EMULATOR_HOST).split(':');
-  connectFirestoreEmulator(db, host, Number(port), {
-    mockUserToken: { sub: 'demo-district-seeder-teacher', user_id: 'demo-district-seeder-teacher', email, email_verified: true, role: 'teacher', [DISTRICT_FIELD]: district },
-  });
+  connectFirestoreEmulator(db, host, Number(port), { mockUserToken: { user_id: claims.sub, ...claims } });
   return {
-    db, doc, setDoc,
+    db, doc, serverTimestamp, setDoc,
     close: async () => { await terminate(db).catch(() => {}); await deleteApp(app).catch(() => {}); },
   };
+};
+
+/** The demo teacher, signed in for the demo district. */
+const signInAsTeacher = async ({ email, district, environment }) => {
+  const { DISTRICT_FIELD } = await import('../../../functions/shared/districtTenancy.mjs');
+  return signInOnTheEmulator({ claims: { sub: 'demo-district-seeder-teacher', email, email_verified: true, role: 'teacher', [DISTRICT_FIELD]: district }, environment });
 };
 
 /**
@@ -102,6 +112,87 @@ const loadLiveRules = async (environment) => {
     body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content }] } }),
   });
   if (!response.ok) throw new Error(`The emulator did not take the live rules (${response.status}); no assignment was written.`);
+};
+
+/**
+ * Replay the Algebra I class's work on the balance lesson as its students, each step and submit sent to the
+ * server as the student's page sends it. Returns how many were sent; a receipt that is not "accepted" stops it.
+ */
+export const replayClassWork = async ({ fixture, district, environment, call, classIds }) => {
+  const { DISTRICT_FIELD } = await import('../../../functions/shared/districtTenancy.mjs');
+  const { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocumentReport, workspaceDraftDocumentId } = await import('../../../functions/shared/workspaceDraftSchema.mjs');
+  const { CLASS_WORK, playOnBoard } = await import('../../browser/teacherWorkflow/demoSchoolSeed.js');
+  const { DEMO_ALGEBRA1_CLASS, DEMO_ASSIGNMENTS } = await import('../../browser/teacherWorkflow/demoSchool.js');
+  const { buildSubmissionEnvelope, captureSectionAccessProof } = await import('../../../functions/shared/submissionEnvelope.mjs');
+  const { getSectionAccessState } = await import('../../../src/assignmentLifecycle.js');
+  const assignmentId = DEMO_ASSIGNMENTS.balance;
+  const assignment = plainForFirestore(fixture[`assignments/${assignmentId}`]);
+  const placed = (assignment.sections ?? []).flatMap((section) => (section.questions ?? []).map((question) => ({ question, role: String(section.role || 'classwork').toLowerCase() })));
+  // The class in the fixture's order: the seed's places (demoSchoolSeed.js algebra1Students).
+  const students = Object.entries(fixture)
+    .filter(([key, value]) => /^grades\/[^/]+$/.test(key) && value?.classId === DEMO_ALGEBRA1_CLASS)
+    .map(([key, value]) => ({ id: key.slice('grades/'.length), classPeriod: value.classPeriod }));
+  const now = Date.now();
+  let sent = 0;
+  let drafts = 0;
+  for (const [place, work] of CLASS_WORK.entries()) {
+    const student = students[place];
+    let startAt = now - 50 * 60_000 + place * 60_000;
+    for (const [index, actions] of Object.entries(work)) {
+      const questionIndex = Number(index);
+      const { question, role } = placed[questionIndex];
+      const envelopes = [];
+      const played = playOnBoard({
+        question,
+        actions,
+        startAt,
+        observe: ({ kind, stepWork = null, response = null, recordBefore, record, at }) => {
+          const sectionAccess = getSectionAccessState({ assignment, activityRole: role, classId: classIds[DEMO_ALGEBRA1_CLASS], classPeriod: student.classPeriod, nowValue: at, studentId: student.id });
+          envelopes.push(buildSubmissionEnvelope({
+            actionId: `demo-seed-${student.id}-${questionIndex}-${envelopes.length}`,
+            kind: kind === 'step' ? 'stepSubmission' : 'ordinarySubmission',
+            studentId: student.id,
+            assignmentId,
+            questionIndex,
+            questionId: question.questionId || question.id || null,
+            variantIndex: 0,
+            activityRole: role,
+            capturedAt: at,
+            previousTotalAttempts: Number(recordBefore?.totalAttempts) || 0,
+            record,
+            response,
+            stepWork,
+            capturedSectionAccess: captureSectionAccessProof({ sectionAccess, capturedAt: at }),
+          }));
+        },
+      });
+      startAt = played.endedAt + 60_000;
+      for (const envelope of envelopes) {
+        // eslint-disable-next-line no-await-in-loop -- in the order the student's page sends them
+        const result = await call('ingestStudentSubmissions', student.id, { submissions: [envelope] });
+        const receipt = result?.receipts?.[0];
+        if (receipt?.disposition !== 'accepted') {
+          throw new Error(`The server did not accept a demo student's ${envelope.kind} (question ${questionIndex}: ${receipt?.disposition ?? 'no receipt'}, ${receipt?.reason ?? ''}); the seed stopped.`);
+        }
+        sent += 1;
+      }
+    }
+    // The board's saved work (its history, "Steps the student took"), saved as the student's page saves it
+    // (workspaceDraftStore.js): the page's own patch, merged into nothing, under the live rules.
+    const saved = fixture[`studentWorkspaceDrafts/${workspaceDraftDocumentId({ studentId: student.id, assignmentId })}`];
+    if (saved?.entries?.length) {
+      const patch = buildWorkspaceDraftPatch({ studentId: student.id, assignmentId, classId: classIds[DEMO_ALGEBRA1_CLASS], entries: saved.entries });
+      const { document } = mergeWorkspaceDraftDocumentReport({ existing: null, patch });
+      const device = await signInOnTheEmulator({ claims: { sub: `demo-district-seeder-${student.id}`, role: 'student', studentId: student.id, [DISTRICT_FIELD]: district }, environment });
+      try {
+        await device.setDoc(device.doc(device.db, 'studentWorkspaceDrafts', patch.documentId), { ...document, updatedAt: device.serverTimestamp(), [DISTRICT_FIELD]: district });
+      } finally {
+        await device.close();
+      }
+      drafts += 1;
+    }
+  }
+  return { sent, drafts };
 };
 
 /** Whether the seeder may sign in as the teacher of this record: an active teacher of the demo district. */
@@ -189,7 +280,14 @@ export const seedDemoDistrict = async ({ district = DEMO_DISTRICT_ID, execute = 
     } finally {
       await teacher.close();
     }
-    return { district, counts, fingerprint, executed: true, classIds };
+
+    // Phase 3: the Algebra I class's work, as the students, through the server's ingestion.
+    const receipts = await replayClassWork({ fixture, district, environment, call: (name, studentId, data) => functionsIndex[name].run({
+      auth: { uid: `demo-district-seeder-${studentId}`, token: { role: 'student', studentId, [DISTRICT_FIELD]: district } },
+      data,
+      rawRequest: { headers: {} },
+    }), classIds });
+    return { district, counts, fingerprint, executed: true, classIds, receipts };
   } finally {
     restoreSwitches();
     restoreProfiles();

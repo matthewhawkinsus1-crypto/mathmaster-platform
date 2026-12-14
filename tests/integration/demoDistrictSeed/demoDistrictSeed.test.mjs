@@ -17,9 +17,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { DEMO_DISTRICT_ID, buildDemoDistrictSeedPlan } from './seedPlan.mjs';
-import { DemoSeedRefused, emulatorOnlyProblem, seedDemoDistrict, teacherMaySignIn } from './seeder.mjs';
+import { DEMO_DISTRICT_ID, buildDemoDistrictSeedPlan, demoSchoolFixture } from './seedPlan.mjs';
+import { DemoSeedRefused, emulatorOnlyProblem, replayClassWork, seedDemoDistrict, teacherMaySignIn } from './seeder.mjs';
 
 const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -30,7 +31,7 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
 
 /** Every document of the collections the seeder could write, by path. */
-const COLLECTIONS = ['teacherDirectory', 'classes', 'grades', 'studentCredentials', 'liveChallengeInvites', 'assignments'];
+const COLLECTIONS = ['teacherDirectory', 'classes', 'grades', 'studentCredentials', 'liveChallengeInvites', 'assignments', 'studentWorkspaceDrafts'];
 const everything = async () => {
   const found = {};
   for (const name of COLLECTIONS) {
@@ -85,9 +86,13 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
-test('the roster and the assignments: the demo school\'s teacher, classes, students and four assignments, all in the demo district, and no credential', async () => {
+test('the roster, the assignments and the class work: the demo school\'s teacher, classes, students, four assignments and the Algebra I class\'s work as the server recorded it, all in the demo district, and no credential', async () => {
   const plan = await buildDemoDistrictSeedPlan();
   const { fingerprint } = await seedDemoDistrict();
+  // The legacy step path retired, as production retires it (settings/serverGrading requireStepWork): a step is
+  // credited only from its raw work, so the class work below is the server's own verdict on each step.
+  const [settingsCollection, settingsId] = sharedSettingsPath('serverGrading');
+  await db.collection(settingsCollection).doc(settingsId).set({ requireStepWork: true }, { merge: true });
   const before = await everything();
   const run = await seedDemoDistrict({ execute: true, plan: fingerprint });
   assert.equal(run.executed, true);
@@ -130,6 +135,41 @@ test('the roster and the assignments: the demo school\'s teacher, classes, stude
   }
   assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 4);
 
+  // Phase 3: the Algebra I class's work, sent as the students and recorded by the server, is the demo school's:
+  // the same outcome, attempts and step grades (slips kept as rejected steps) the board's own play records.
+  const { fixture } = await demoSchoolFixture();
+  // Loaded now, as the demo school (the plan loaded them under the demo's address).
+  const { DEMO_ASSIGNMENTS } = await import('../../browser/teacherWorkflow/demoSchool.js');
+  const { CLASS_WORK } = await import('../../browser/teacherWorkflow/demoSchoolSeed.js');
+  const balance = DEMO_ASSIGNMENTS.balance;
+  const essentials = (record) => ({
+    status: record?.status, totalAttempts: record?.totalAttempts, attemptCount: record?.attemptCount,
+    steps: (record?.stepGrades ?? []).map(({ kind, label, earned, possible, accepted }) => ({ kind, label, earned, possible, accepted })),
+  });
+  let questionsWithWork = 0;
+  let draftsExpected = 0;
+  for (const student of plan.students) {
+    const expected = fixture[`grades/${student.id}`]?.gradesByAssignment?.[balance] ?? {};
+    const recorded = after[`grades/${student.id}`]?.gradesByAssignment?.[balance] ?? {};
+    assert.deepEqual(Object.keys(recorded).sort(), Object.keys(expected).sort(), `${student.id}: the same questions worked`);
+    for (const index of Object.keys(expected)) {
+      assert.deepEqual(essentials(recorded[index]), essentials(expected[index]), `${student.id}, question ${index}`);
+      questionsWithWork += 1;
+    }
+    const draftKey = Object.keys(fixture).find((key) => key.startsWith('studentWorkspaceDrafts/') && fixture[key].studentId === student.id && fixture[key].assignmentId === balance);
+    if (draftKey) {
+      draftsExpected += 1;
+      const draft = after[draftKey];
+      assert.ok(draft, `${student.id}: the board's draft was saved`);
+      assert.equal(draft[DISTRICT_FIELD], DEMO_DISTRICT_ID);
+      assert.deepEqual(draft.entries.map(({ key, valueJson }) => ({ key, valueJson })), fixture[draftKey].entries.map(({ key, valueJson }) => ({ key, valueJson })));
+    }
+  }
+  assert.equal(questionsWithWork, CLASS_WORK.reduce((sum, work) => sum + Object.keys(work).length, 0), 'every question of the class work');
+  assert.ok(questionsWithWork > 0 && draftsExpected > 0);
+  assert.equal(run.receipts.drafts, draftsExpected);
+  assert.ok(run.receipts.sent > questionsWithWork, 'each step and each submit was sent on its own');
+
   // The live rules were in force for those writes: the same client, signed in as a student, is refused.
   const { deleteApp, initializeApp } = await import('firebase/app');
   const { connectFirestoreEmulator, doc, getFirestore, setDoc, terminate } = await import('firebase/firestore');
@@ -149,4 +189,17 @@ test('the roster and the assignments: the demo school\'s teacher, classes, stude
   // A second run is refused and changes nothing.
   await assert.rejects(seedDemoDistrict({ execute: true, plan: fingerprint }), /Already seeded/);
   assert.deepEqual(await everything(), after);
+});
+
+test('the class work stops at the first submission the server does not accept, and sends nothing after it', async () => {
+  const { fixture } = await demoSchoolFixture();
+  const sent = [];
+  const call = async (name, studentId, data) => {
+    sent.push({ name, studentId, kind: data.submissions[0].kind });
+    return { receipts: [{ actionId: data.submissions[0].actionId, disposition: sent.length === 3 ? 'needs-review' : 'accepted', reason: 'held for the test' }] };
+  };
+  await assert.rejects(replayClassWork({ fixture, district: DEMO_DISTRICT_ID, environment: process.env, call, classIds: {} }), /did not accept a demo student's ordinarySubmission \(question 0: needs-review, held for the test\)/);
+  assert.equal(sent.length, 3, 'nothing after the refused one');
+  // The warm-up's two steps, then its submit: each on its own, in the order the student's page sends them.
+  assert.deepEqual(sent.map(({ name, kind }) => `${name}:${kind}`), ['ingestStudentSubmissions:stepSubmission', 'ingestStudentSubmissions:stepSubmission', 'ingestStudentSubmissions:ordinarySubmission']);
 });
