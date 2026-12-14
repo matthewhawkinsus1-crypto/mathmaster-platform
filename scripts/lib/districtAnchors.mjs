@@ -39,6 +39,37 @@ const optional = (name, kind, extra = {}) => field(name, kind, { optional: true,
 const documentId = (kind) => field('(document id)', kind, { fromId: true });
 /** A recovery draft names its assignment with "-recovery" on the end. */
 const recoveryAssignment = (value) => String(value).replace(/-recovery$/, '');
+/** Who an `actor` is: the server writes an email, or a uid when the caller had none. */
+const personKind = (value) => (String(value).includes('@') ? STAFF : ACCOUNT);
+
+/**
+ * The teachers an assignment names (the lead's decision F1, 2026-12-14): its assignedClassIds is a field a
+ * teacher's browser can write, so a pointer alone must not decide its district when a teacher is named too.
+ * What the code stores: ownerEmail / teacherEmail (the server's anchorsOf reads them; a published assignment
+ * carries neither), archivedBy / unpublishedBy and lifecycleHistory[].by (written only by the server,
+ * functions/authoringFunctions.js, an email or a uid), and recoveryContent.history[].by (a uid: written at
+ * creation and then only by the server, firestore.rules serverOwnedAssignmentFields). Each one named is an
+ * anchor: it must give the classes' district, or the assignment is listed.
+ */
+export const assignmentTeachers = (data) => {
+  const people = [];
+  const seen = new Set();
+  const add = (label, value, kind = personKind(value)) => {
+    const named = typeof value === 'string' ? value.trim() : '';
+    if (!named) return;
+    const key = `${kind}:${kind === STAFF ? named.toLowerCase() : named}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    people.push({ field: label, kind, value: named });
+  };
+  add('ownerEmail', data?.ownerEmail, STAFF);
+  add('teacherEmail', data?.teacherEmail, STAFF);
+  add('archivedBy', data?.archivedBy);
+  add('unpublishedBy', data?.unpublishedBy);
+  (Array.isArray(data?.lifecycleHistory) ? data.lifecycleHistory : []).forEach((entry, index) => add(`lifecycleHistory[${index}].by`, entry?.by));
+  (Array.isArray(data?.recoveryContent?.history) ? data.recoveryContent.history : []).forEach((entry, index) => add(`recoveryContent.history[${index}].by`, entry?.by));
+  return people;
+};
 
 /**
  * collection -> its anchors, in the order they are read (the design's §2). Every other collection the backfill
@@ -46,7 +77,9 @@ const recoveryAssignment = (value) => String(value).replace(/-recovery$/, '');
  */
 export const ANCHOR_ROWS = Object.freeze({
   grades: [field('classId', CLASS, { roster: true })],
-  assignments: [field('assignedClassIds', CLASS, { list: true })],
+  // The classes, then every teacher it names (assignmentTeachers). With classes and no teacher named it is
+  // stamped from its classes alone and counted classOnly (the lead's decision F1, 2026-12-14).
+  assignments: [field('assignedClassIds', CLASS, { list: true, pointerOnly: true }), Object.freeze({ field: '(teachers named)', kind: 'teachers', optional: true, people: assignmentTeachers })],
   studentResponseCheckpoints: [field('studentId', STUDENT), optional('classId', CLASS), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
   studentWorkspaceDrafts: [field('studentId', STUDENT), optional('classId', CLASS), field('assignmentId', ASSIGNMENT, { map: recoveryAssignment })],
   presence: [documentId(STUDENT), optional('classId', CLASS)],
@@ -116,12 +149,17 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
     if (!row) return { missing: MISSING.NOT_FOUND };
     return ofClasses(classIdsOfStudent(row));
   });
+  // An assignment's district as the assignments row gives it (its classes and every teacher it names): a
+  // record anchored on an assignment follows it, classOnly included.
   const ofAssignment = (assignmentId) => once(`assignment:${assignmentId}`, async () => {
     reads.assignment += 1;
     const assignment = await readDocument(`assignments/${assignmentId}`);
     if (!assignment) return { missing: MISSING.NOT_FOUND };
-    const classIds = Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds.map(text).filter(Boolean) : [];
-    return ofClasses(classIds);
+    // eslint-disable-next-line no-use-before-define
+    const answer = await resolveRecord({ collection: 'assignments', id: assignmentId, data: assignment, resolver: api });
+    if (answer.missing) return { missing: answer.missing };
+    if (answer.disagree) return { disagree: answer.disagree };
+    return { district: answer.district, classOnly: answer.classOnly };
   });
   // Accounts: an email per uid, asked of Auth 100 at a time. prefetchAccounts asks for a page's at once.
   const emails = new Map();
@@ -145,23 +183,28 @@ export const anchorResolver = ({ readDocument, auth = null }) => {
     return email ? ofStaff(email) : { missing: MISSING.NO_ACCOUNT };
   };
   const byKind = { [CLASS]: ofClass, [STAFF]: ofStaff, [STUDENT]: ofStudent, [ACCOUNT]: ofAccount, [ASSIGNMENT]: ofAssignment };
-  return {
+  const api = {
     reads,
     resolve: (kind, value) => byKind[kind](value),
     ofClasses,
     prefetchAccounts: askAuth,
   };
+  return api;
 };
 
 /** The uids a page of records will ask Auth about, so they are asked 100 at a time. */
 export const accountsNamed = (collection, docs) => {
   const row = ANCHOR_ROWS[collection] ?? [];
-  return docs.flatMap((doc) => row.filter((anchor) => anchor.kind === ACCOUNT).map((anchor) => text(anchor.fromId ? doc.id : doc.data()?.[anchor.field]))).filter(Boolean);
+  return docs.flatMap((doc) => [
+    ...row.filter((anchor) => anchor.kind === ACCOUNT).map((anchor) => text(anchor.fromId ? doc.id : doc.data()?.[anchor.field])),
+    ...row.filter((anchor) => anchor.people).flatMap((anchor) => anchor.people(doc.data()).filter((person) => person.kind === ACCOUNT).map((person) => person.value)),
+  ]).filter(Boolean);
 };
 
 /**
  * One record's district from its anchors. Answers one of:
- *   { district, ownerOnly }                       every anchor present gives `district`
+ *   { district, ownerOnly, classOnly }            every anchor present gives `district`; classOnly when all it
+ *                                                 rests on is an assignment's assignedClassIds (no teacher named)
  *   { missing, field }                            an anchor it must have is absent, or gives no district
  *   { disagree: [districts, sorted], fields }     its anchors give different districts
  */
@@ -172,6 +215,16 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   let ownerOnly = false;
   for (const anchor of row) {
     if (anchor.unless && !isAbsent(data?.[anchor.unless])) continue;
+    if (anchor.people) {
+      // Every teacher named is an anchor of its own; none named is no anchor (the classes then stand alone).
+      for (const person of anchor.people(data)) {
+        // eslint-disable-next-line no-await-in-loop
+        const answer = await resolver.resolve(person.kind, person.value);
+        if (answer.missing) return { missing: answer.missing, field: person.field };
+        found.push({ field: person.field, answer });
+      }
+      continue;
+    }
     const raw = anchor.fromId ? id : data?.[anchor.field];
     if (anchor.roster) {
       // The roster row itself: its classes, asked as a list.
@@ -190,6 +243,7 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
       const values = Array.isArray(raw) ? raw.map(text).filter(Boolean) : [];
       // eslint-disable-next-line no-await-in-loop
       answer = await resolver.ofClasses(values);
+      if (anchor.pointerOnly && answer.district) answer = { ...answer, classOnly: true };
     } else {
       const value = text(String(raw));
       // eslint-disable-next-line no-await-in-loop
@@ -207,5 +261,5 @@ export const resolveRecord = async ({ collection, id, data, resolver }) => {
   if (together.disagree) {
     return { disagree: together.disagree, fields: Object.fromEntries(found.map((entry) => [entry.field, entry.answer.disagree ?? entry.answer.district])) };
   }
-  return { district: together.district, ownerOnly };
+  return { district: together.district, ownerOnly, classOnly: found.every((entry) => entry.answer.classOnly === true) };
 };

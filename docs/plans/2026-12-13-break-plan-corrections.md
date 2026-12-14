@@ -76,6 +76,7 @@ index 8f8f5b8..18881b6 100644
 -- **Late January:** write a second district's record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in.
 +- **Before 12 January:**
 +  - release the browser carrying its district on its saves, switch on;
++  - release the role-wide lists asking by district (`QUERIES_ASK_BY_DISTRICT` on): under the rules of the 12th, without it every role-wide list a teacher, administrator or student screen reads is refused (the break rehearsal's RL4);
 +  - give existing accounts the district's label: `node scripts/backfill-district-claims.mjs` (dry run), then `--execute`; check readiness line 6;
 +  - an hour later (every open session's token refreshed with the label), backfill teacherPreferences with `--browser-carries-district`, then check readiness line 3.
 +- **Week of 12 January:** release the two-district security rules, and turn them on by writing `platformFlags/districtTenancy` `{ enforced: true }` (no tool writes it yet). **Check:** a teacher creates an assignment and saves a preference; a student saves a draft.
