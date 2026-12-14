@@ -411,11 +411,19 @@ await check('student CANNOT write mastery projection', assertFails(setDoc(doc(st
 await check('student CANNOT write retention schedule', assertFails(setDoc(doc(student, 'studentRetentionSchedules/S1042'), { schedules: {} }, { merge: true })));
 await check('teacher reads secure path question bank', assertSucceeds(getDoc(doc(teacher, 'pathQuestionBank/P1'))));
 await check('student CANNOT read answer-bearing path question bank', assertFails(getDoc(doc(student, 'pathQuestionBank/P1'))));
+// The shared bank changes every district's questions: only the server writes it (releases, admin callables).
+await check('teacher CANNOT rewrite a shared path question', assertFails(updateDoc(doc(teacher, 'pathQuestionBank/P1'), { 'grading.secret': false })));
+await check('teacher CANNOT add a shared path question', assertFails(setDoc(doc(teacher, 'pathQuestionBank/P-new'), { alignmentKeys: ['texas:A.5A'] })));
+await check('teacher CANNOT delete a shared path question', assertFails(deleteDoc(doc(teacher, 'pathQuestionBank/P1'))));
+await check('root admin CANNOT write the shared path bank from a browser', assertFails(setDoc(doc(rootAdmin, 'pathQuestionBank/P-root'), { alignmentKeys: ['texas:A.5A'] })));
 await check('student CANNOT read server-owned path session', assertFails(getDoc(doc(student, 'pathSessions/session-1'))));
 await check('teacher reads private modeling-lab definition', assertSucceeds(getDoc(doc(teacher, 'modelingLabDefinitions/L1'))));
 await check('student CANNOT read private modeling-lab definition', assertFails(getDoc(doc(student, 'modelingLabDefinitions/L1'))));
 await check('student CANNOT read modeling-lab submission marker', assertFails(getDoc(doc(student, 'modelingLabSubmissions/LS1'))));
-await check('teacher reads secure exam question bank', assertSucceeds(getDoc(doc(teacher, 'examQuestionBank/E1'))));
+// The exam bank has no reader or writer in the app: no client reads or writes its answer keys.
+await check('teacher CANNOT read the unused exam question bank', assertFails(getDoc(doc(teacher, 'examQuestionBank/E1'))));
+await check('teacher CANNOT write the unused exam question bank', assertFails(setDoc(doc(teacher, 'examQuestionBank/E-new'), { examTypes: ['digitalSAT'] })));
+await check('root admin CANNOT read the unused exam question bank', assertFails(getDoc(doc(rootAdmin, 'examQuestionBank/E1'))));
 await check('student CANNOT read secure exam question bank', assertFails(getDoc(doc(student, 'examQuestionBank/E1'))));
 await check('student CANNOT read server-owned exam session', assertFails(getDoc(doc(student, 'examSessions/exam-1'))));
 await check('teacher CANNOT bypass callable to read exam session', assertFails(getDoc(doc(teacher, 'examSessions/exam-1'))));
