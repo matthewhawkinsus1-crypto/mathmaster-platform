@@ -86,8 +86,15 @@ const listQuery = (db, collectionPath, constraints) => query(
  * (`district == district-a`, the record's), as the browser must before the
  * switch is on (item 10; a rule is not a filter). Subcollections take their
  * district from their parent's path, so their queries do not change.
+ * `askers`: who asks (ASKERS, the table's columns, unless a test asks with
+ * others: unverifiedEmailRules.test.mjs); a cell is recorded under the
+ * asker's person.kind and column, and an asker's `asksAs` (whoIs's shape)
+ * replaces whoIs for what its requests carry and its lists ask for.
+ * `stampProbe`: the stamp-only probe above.
  */
-export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, flag = undefined, listByDistrict = false, onCollection = () => {} }) => {
+export const runIsolationMatrix = async ({
+  matrix, world, rulesText, projectId, flag = undefined, listByDistrict = false, onCollection = () => {}, askers = ASKERS, stampProbe = true,
+}) => {
   const { host, port } = emulatorAddress();
   // Thousands of refusals are the point of the run: the SDK would log each one.
   setLogLevel('silent');
@@ -97,10 +104,10 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
   try {
     await env.clearFirestore();
     const people = [];
-    for (const { column, district: districtId, person } of ASKERS) {
+    for (const { column, district: districtId, person, asksAs } of askers) {
       const claims = claimsFor(person, districtId);
       const db = claims ? env.authenticatedContext(person.uid, claims).firestore() : env.unauthenticatedContext().firestore();
-      people.push({ person, district: column, who: whoIs(person, districtId), db });
+      people.push({ person, district: column, who: asksAs ?? whoIs(person, districtId), db });
     }
     await env.withSecurityRulesDisabled(async (context) => {
       const admin = context.firestore();
@@ -142,7 +149,7 @@ export const runIsolationMatrix = async ({ matrix, world, rulesText, projectId, 
           if (removed === OUTCOMES.ALLOWED) await seedTarget();
 
           // Refused only because the record carries its district?
-          if (entry.stamped && district === 'districtA') {
+          if (stampProbe && entry.stamped && district === 'districtA') {
             const opened = [];
             if (cells.update[person.kind].districtA === OUTCOMES.REFUSED) {
               await seedTarget({ unstamped: true });
