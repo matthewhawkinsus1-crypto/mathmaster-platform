@@ -10,7 +10,10 @@
 //   3. the screenshot taken before its assignment exists: stamped from its owner alone, counted ownerOnly; a
 //      screenshot whose owner has no account: left;
 //   4. it refuses with no --expect-districts, or with --district; a district not named is never stamped;
-//   5. the undo takes each record's district from its own line, and refuses a typed --district.
+//   5. the undo takes each record's district from its own line, and refuses a typed --district;
+//   6. an assignment naming east's teacher with a class of west's is listed, never stamped west; one naming no
+//      teacher is stamped from its classes alone and counted classOnly; a modeling lab follows its assignment
+//      (the lead's decision F1, 2026-12-14).
 //
 // Part of npm run test:district-backfill:emulator. EMULATOR ONLY.
 
@@ -79,6 +82,13 @@ const SCREENSHOTS = {
   'assignmentReviewScreenshots/p-east': { ownerUid: 'u-east', assignmentId: 'as-east' },                 // east
   'assignmentReviewScreenshots/p-nobody': { ownerUid: 'u-gone', assignmentId: 'as-not-yet-published' },  // no owner: left
 };
+const ASSIGNMENTS = {
+  'assignments/as-probe': { teacherEmail: 't.east@east.example', assignedClassIds: ['c-west'] },  // east's teacher, west's class: listed
+  'assignments/as-west-named': { recoveryContent: { history: [{ by: 'u-west' }] }, assignedClassIds: ['c-west'] }, // west, its teacher agreeing
+  'assignments/as-west-bare': { assignedClassIds: ['c-west'] },                                    // west, from its classes alone: classOnly
+  'modelingLabDefinitions/lab-probe': { assignmentId: 'as-probe' },                                // follows as-probe: listed
+  'modelingLabDefinitions/lab-bare': { assignmentId: 'as-west-bare' },                             // follows as-west-bare: classOnly
+};
 
 test.before(async () => {
   assert.equal((await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
@@ -102,6 +112,7 @@ test.before(async () => {
     'assignments/as-east': { assignedClassIds: ['c-east'], [DISTRICT_FIELD]: EAST },
     ...PRESENCE,
     ...SCREENSHOTS,
+    ...ASSIGNMENTS,
   });
   await seedEmulator(db, documents, { project: PROJECT });
   await auth.createUser({ uid: 'u-east', email: 'T.East@east.example' });
@@ -143,7 +154,7 @@ test('the written run does exactly what the dry run said: each record its own di
 test('the screenshot taken before its assignment: stamped from its owner, counted ownerOnly; one with no owner: left', async () => {
   const run = execute('assignmentReviewScreenshots');
   assert.equal(run.status, 1, `${run.stdout}\n${run.stderr}`);
-  assert.deepEqual(run.report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1 } });
+  assert.deepEqual(run.report.byDistrict, { [EAST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 }, [WEST]: { stamped: 1, alreadyStamped: 0, ownerOnly: 1, classOnly: 0 } });
   assert.deepEqual(run.report.listed.missingAnchor, [{ path: 'assignmentReviewScreenshots/p-nobody', reason: 'noAccount', field: 'ownerUid' }]);
   assert.deepEqual(await districtsOf(Object.keys(SCREENSHOTS)), {
     'assignmentReviewScreenshots/p-before': WEST, 'assignmentReviewScreenshots/p-east': EAST, 'assignmentReviewScreenshots/p-nobody': null,
@@ -185,4 +196,23 @@ test('the undo takes each record\'s district from its own line, and refuses a ty
   const report = JSON.parse(fs.readFileSync(path.join(out, UNDO_REPORT_FILE), 'utf8'));
   assert.deepEqual([report.counters.listed, report.counters.removed], [1, 1]);
   assert.deepEqual(await districtsOf(['presence/s-east']), { 'presence/s-east': null });
+});
+
+test('an assignment naming east\'s teacher with a class of west\'s is listed, never stamped west; one naming no teacher is classOnly; a lab follows', async () => {
+  const dry = dryRun('assignments');
+  assert.equal(dry.status, 1, dry.stdout);
+  assert.deepEqual(dry.found.classOnly, [{ path: 'assignments/as-west-bare', district: WEST }]);
+  assert.deepEqual(dry.found.listed.anchorsDisagree, [{ path: 'assignments/as-probe', districts: [EAST, WEST], fields: { assignedClassIds: WEST, teacherEmail: EAST } }]);
+  assert.match(dry.stdout, /classOnly: 1, would be stamped from assignedClassIds alone/);
+  const run = execute('assignments');
+  assert.equal(run.status, 1, `${run.stdout}\n${run.stderr}`);
+  assert.deepEqual([run.report.counters, run.report.byDistrict, run.report.classOnly, run.report.listed], [dry.found.counters, dry.found.byDistrict, dry.found.classOnly, dry.found.listed]);
+  assert.deepEqual(await districtsOf(Object.keys(ASSIGNMENTS).filter((key) => key.startsWith('assignments/'))), {
+    'assignments/as-probe': null, 'assignments/as-west-named': WEST, 'assignments/as-west-bare': WEST,
+  });
+  const labs = execute('modelingLabDefinitions');
+  assert.equal(labs.status, 1, `${labs.stdout}\n${labs.stderr}`);
+  assert.deepEqual(labs.report.classOnly, [{ path: 'modelingLabDefinitions/lab-bare', district: WEST }]);
+  assert.deepEqual(labs.report.listed.anchorsDisagree.map((entry) => entry.path), ['modelingLabDefinitions/lab-probe']);
+  assert.deepEqual(await districtsOf(['modelingLabDefinitions/lab-probe', 'modelingLabDefinitions/lab-bare']), { 'modelingLabDefinitions/lab-probe': null, 'modelingLabDefinitions/lab-bare': WEST });
 });

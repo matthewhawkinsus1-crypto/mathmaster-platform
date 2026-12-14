@@ -23,6 +23,13 @@
 //   unexpectedDistrict   the anchors agree on a sound district the operator did not name, listed
 //   ownerOnly            (counted as well as stamped) a screenshot whose assignment does not exist yet,
 //                        stamped from its owner alone (the lead's decision, 2026-12-13)
+//   classOnly            (counted as well as stamped, and every path kept in `classOnly`) an assignment with
+//                        classes and no teacher named, or a record that rests on one alone (a modeling lab):
+//                        its district rests on assignedClassIds, a field a teacher's browser can write (the
+//                        lead's decision F1, 2026-12-14). An assignment that names a teacher is stamped only
+//                        when every teacher named gives its classes' district.
+// A record that carries `district: null` is never stamped: its anchors giving a district, it is listed as
+// recordDisagrees (carries null); giving none, it is counted alreadyStamped under "null".
 // A run with any listed record ends NOT COMPLETE. Nothing stops it: every record is read, counted and listed.
 //
 // THE WRITTEN RUN REFUSES, before anything is written, unless: the project, the collection, the operator's
@@ -42,7 +49,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, anchorRowProblem, resolveRecord } from './districtAnchors.mjs';
 import {
   BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_REPORT_TEXT_FILE, BACKFILL_STAMPED_LIST_FILE, DISTRICT_RECORDS_COLLECTION,
-  DistrictBackfillRefused, collectionProblem, pacingFor, writeTimeText,
+  DistrictBackfillRefused, collectionProblem, committedDespiteError, pacingFor, writeTimeText,
 } from './districtBackfill.mjs';
 
 export const ANCHORS_MODE = 'anchors';
@@ -50,7 +57,7 @@ export const ANCHORS_DRY_RUN_FILE = 'anchors-dry-run.json';
 export const ANCHORS_DRY_RUN_KIND = 'mathmaster-district-backfill-anchors-dry-run';
 /** The counters of both the dry run and the written run (the dry run's `stamped` is what it would stamp). */
 export const ANCHOR_COUNTERS = Object.freeze([
-  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
+  'seen', 'stamped', 'alreadyStamped', 'ownerOnly', 'classOnly', 'recordDisagrees', 'missingAnchor', 'anchorsDisagree', 'unknownDistrict', 'unexpectedDistrict',
   'changedAndReread', 'gone', 'couldNotBeStamped',
 ]);
 /** The outcomes that leave a record for a person, listed with their paths. */
@@ -84,9 +91,10 @@ const emptyTally = () => ({
   byDistrict: {},
   missingByReason: Object.fromEntries(Object.values(MISSING).map((reason) => [reason, 0])),
   listed: Object.fromEntries(LISTED_OUTCOMES.map((name) => [name, []])),
+  classOnly: [],
 });
 const perDistrict = (tally, district, counter) => {
-  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0 };
+  tally.byDistrict[district] ??= { stamped: 0, alreadyStamped: 0, ownerOnly: 0, classOnly: 0 };
   tally.byDistrict[district][counter] += 1;
 };
 
@@ -100,13 +108,13 @@ const judge = async ({ collection, doc, resolver, sound, expected }) => {
   const carried = data[DISTRICT_FIELD];
   if (carried !== undefined) {
     if (answer.district && answer.district !== carried) return { outcome: 'recordDisagrees', entry: { path: doc.ref.path, carries: carried, anchorsGive: answer.district } };
-    return { outcome: 'alreadyStamped', district: String(carried) };
+    return { outcome: 'alreadyStamped', district: String(carried), ownerOnly: answer.ownerOnly === true, classOnly: answer.classOnly === true };
   }
   if (answer.missing) return { outcome: 'missingAnchor', reason: answer.missing, entry: { path: doc.ref.path, reason: answer.missing, field: answer.field } };
   if (answer.disagree) return { outcome: 'anchorsDisagree', entry: { path: doc.ref.path, districts: answer.disagree, fields: answer.fields } };
   if (!sound.has(answer.district)) return { outcome: 'unknownDistrict', entry: { path: doc.ref.path, district: answer.district } };
   if (expected && !expected.includes(answer.district)) return { outcome: 'unexpectedDistrict', entry: { path: doc.ref.path, district: answer.district } };
-  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly };
+  return { outcome: 'stamp', district: answer.district, ownerOnly: answer.ownerOnly, classOnly: answer.classOnly === true };
 };
 
 const count = (tally, verdict) => {
@@ -116,12 +124,17 @@ const count = (tally, verdict) => {
   if (verdict.outcome === 'missingAnchor') tally.missingByReason[verdict.reason] += 1;
   if (verdict.entry) tally.listed[verdict.outcome].push(verdict.entry);
 };
-const counted = (tally, district, ownerOnly) => {
+const counted = (tally, verdict, documentPath) => {
   tally.counters.stamped += 1;
-  perDistrict(tally, district, 'stamped');
-  if (ownerOnly) {
+  perDistrict(tally, verdict.district, 'stamped');
+  if (verdict.ownerOnly) {
     tally.counters.ownerOnly += 1;
-    perDistrict(tally, district, 'ownerOnly');
+    perDistrict(tally, verdict.district, 'ownerOnly');
+  }
+  if (verdict.classOnly) {
+    tally.counters.classOnly += 1;
+    perDistrict(tally, verdict.district, 'classOnly');
+    tally.classOnly.push({ path: documentPath, district: verdict.district });
   }
 };
 
@@ -173,7 +186,7 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
       tally.counters.seen += 1;
       // eslint-disable-next-line no-await-in-loop
       const verdict = await judge({ collection, doc, resolver, sound, expected });
-      if (verdict.outcome === 'stamp') counted(tally, verdict.district, verdict.ownerOnly);
+      if (verdict.outcome === 'stamp') counted(tally, verdict, doc.ref.path);
       else count(tally, verdict);
     }
     if (docs.length < pageSize) break;
@@ -183,7 +196,7 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
     kind: ANCHORS_DRY_RUN_KIND, mode: ANCHORS_MODE, dryRun: true, project, collection, countedAt: now().toISOString(),
     soundActiveDistricts: [...sound].sort(), expectDistricts: expected ?? [],
     outcome: outcomeOf(tally), counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason,
-    anchorReads: { ...resolver.reads }, listed: tally.listed,
+    anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly,
   };
   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
   fs.writeFileSync(path.join(outDir, ANCHORS_DRY_RUN_FILE), `${JSON.stringify(findings, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
@@ -192,7 +205,12 @@ export const anchorsDryRun = async ({ db, auth = null, collection, project = '',
 
 /** What a person reads of a run or a dry run: the counts, and the first 20 paths of each listed outcome. */
 export const anchorsSummaryLines = (report) => [
-  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}, already stamped ${numbers.alreadyStamped}`),
+  ...Object.entries(report.byDistrict).sort().map(([district, numbers]) => `  ${district}: ${report.dryRun ? 'would stamp' : 'stamped'} ${numbers.stamped}${numbers.ownerOnly ? ` (${numbers.ownerOnly} from the owner alone)` : ''}${numbers.classOnly ? ` (${numbers.classOnly} from assignedClassIds alone, no teacher named)` : ''}, already stamped ${numbers.alreadyStamped}`),
+  ...(report.classOnly?.length ? [
+    `  classOnly: ${report.classOnly.length}, ${report.dryRun ? 'would be ' : ''}stamped from assignedClassIds alone (a field a teacher's browser can write; no teacher named on the assignment)`,
+    ...report.classOnly.slice(0, ON_SCREEN).map((entry) => `    ${entry.path}: ${entry.district}`),
+    ...(report.classOnly.length > ON_SCREEN ? [`    ... and ${report.classOnly.length - ON_SCREEN} more, every one in the file`] : []),
+  ] : []),
   ...LISTED_OUTCOMES.filter((name) => report.counters[name] > 0).flatMap((name) => [
     `  ${name}: ${report.counters[name]}${name === 'missingAnchor' ? ` (${Object.entries(report.missingByReason).filter(([, number]) => number).map(([reason, number]) => `${reason} ${number}`).join(', ')})` : ''}`,
     ...report.listed[name].slice(0, ON_SCREEN).map((entry) => `    ${entry.path}${entry.reason ? `: ${entry.reason}${entry.field ? ` (${entry.field})` : ''}` : ''}${entry.districts ? `: ${entry.districts.join(' and ')}` : ''}${entry.district ? `: ${entry.district}` : ''}${entry.carries ? `: carries ${entry.carries}, its anchors give ${entry.anchorsGive}` : ''}`),
@@ -285,13 +303,14 @@ export const backfillFromAnchors = async ({
     Object.assign(tally.missingByReason, journal.missingByReason);
     tally.byDistrict = { ...journal.byDistrict };
     LISTED_OUTCOMES.forEach((name) => { tally.listed[name] = [...(journal.listed?.[name] ?? [])]; });
+    tally.classOnly = [...(journal.classOnly ?? [])];
   }
   let cursor = journal?.lastId ?? null;
   const resolver = resolverFor(db, auth);
   const writeJournal = () => {
     journal = {
       mode: ANCHORS_MODE, project, collection, expectDistricts, operator, startedAt: journal?.startedAt ?? startedAt.toISOString(), lastId: cursor,
-      counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, listed: tally.listed,
+      counters: tally.counters, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, listed: tally.listed, classOnly: tally.classOnly,
     };
     // Never through a link planted at the journal's name: a new file (wx), then renamed over the journal.
     const next = `${journalFile}.next`;
@@ -301,6 +320,22 @@ export const backfillFromAnchors = async ({
   };
   writeJournal();
   const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
+  // A resumed run walks again the batch it was stopped in (the journal is written after each batch). A record
+  // stamped in that batch now carries its district; its stamp line, written as it was stamped, says this run
+  // stamped it, so it is counted stamped, as the dry run counts it, not alreadyStamped. Only records after the
+  // journal's cursor are walked, so only stamp lines of the batch that was stopped can be matched.
+  const stampedBeforeResume = new Map();
+  if (journal && fs.existsSync(listFile)) {
+    for (const line of fs.readFileSync(listFile, 'utf8').split('\n')) {
+      let entry = null;
+      try {
+        entry = line ? JSON.parse(line) : null;
+      } catch {
+        entry = null;
+      }
+      if (entry && !entry.intent && typeof entry.path === 'string' && typeof entry.district === 'string') stampedBeforeResume.set(entry.path, entry.district);
+    }
+  }
   const listHandle = fs.openSync(listFile, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600);
   const list = (entries) => {
     if (!entries.length) return;
@@ -311,13 +346,18 @@ export const backfillFromAnchors = async ({
   /** One record, judged from its anchors as it is now; written only as `stamp`, as read. */
   const stampOne = async (doc, reread = false) => {
     const verdict = await judge({ collection, doc, resolver, sound, expected: expectDistricts });
+    if (verdict.outcome === 'alreadyStamped' && stampedBeforeResume.get(doc.ref.path) === verdict.district) {
+      stampedBeforeResume.delete(doc.ref.path);
+      counted(tally, verdict, doc.ref.path);
+      return;
+    }
     if (verdict.outcome !== 'stamp') {
       count(tally, verdict);
       return;
     }
     try {
       const written = await doc.ref.update({ [DISTRICT_FIELD]: verdict.district }, { lastUpdateTime: doc.updateTime });
-      counted(tally, verdict.district, verdict.ownerOnly);
+      counted(tally, verdict, doc.ref.path);
       list([{ path: doc.ref.path, district: verdict.district, stampedAt: writeTimeText(written?.writeTime) }]);
     } catch (error) {
       if (FAILED_PRECONDITION.has(error?.code)) {
@@ -338,6 +378,13 @@ export const backfillFromAnchors = async ({
       }
       if (NOT_FOUND.has(error?.code)) {
         tally.counters.gone += 1;
+        return;
+      }
+      // The answer may have been lost after the write committed: then it was stamped, and its stamp line is written.
+      const committedAt = await committedDespiteError(doc, verdict.district);
+      if (committedAt) {
+        counted(tally, verdict, doc.ref.path);
+        list([{ path: doc.ref.path, district: verdict.district, stampedAt: writeTimeText(committedAt) }]);
         return;
       }
       tally.counters.couldNotBeStamped += 1;
@@ -372,7 +419,7 @@ export const backfillFromAnchors = async ({
     kind: BACKFILL_REPORT_KIND, schemaVersion: 1, mode: ANCHORS_MODE, dryRun: false, outcome: outcomeOf(tally), stoppedAt: null,
     project, district: null, expectDistricts, collection, operator, tool, pacing,
     startedAt: journal.startedAt, completedAt: now().toISOString(), resumed: resume === true,
-    counters: { ...tally.counters }, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, anchorReads: { ...resolver.reads }, listed: tally.listed,
+    counters: { ...tally.counters }, byDistrict: tally.byDistrict, missingByReason: tally.missingByReason, anchorReads: { ...resolver.reads }, listed: tally.listed, classOnly: tally.classOnly,
     couldNotBeStamped: tally.listed.couldNotBeStamped, otherDistricts: {},
     stampedList: { file: BACKFILL_STAMPED_LIST_FILE, lines: listText ? listText.split('\n').length - 1 : 0, sha256: createHash('sha256').update(listText).digest('hex') },
   };
