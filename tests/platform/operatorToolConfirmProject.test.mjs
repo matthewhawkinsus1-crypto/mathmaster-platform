@@ -22,6 +22,7 @@ const WRITES = {
   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+  'set-district-rules-flag.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--readiness', out, '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
 };
 
 test('--execute without --confirm-project, or with another project, is refused before anything opens', () => {

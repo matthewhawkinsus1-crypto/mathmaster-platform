@@ -552,16 +552,21 @@ function withRecordDistrict(name, handler) {
   };
 }
 
-/** The districts a scheduled job runs for when it is not told: the one current district. */
+/**
+ * The districts a scheduled job runs for when it is not told. knownDistrictsFromRecords on: every district
+ * whose record is active and valid (functions/lib/districtRecords.js, one read of the records per run, kept a
+ * minute), and a read that fails fails the run. Off (as shipped): the one current district, as before.
+ */
 async function currentDistrictOnly() {
+  if ((await loadTenancy()).districtTenancy().knownDistrictsFromRecords) return Object.keys(await readActiveDistrictProfiles()).sort();
   return [(await loadProfiles()).resolveDistrictProfile().id];
 }
 
 /**
  * A scheduled job's handler, run once per district, one after another, each
  * as its own request. `listDistricts` (async allowed) gives the district ids;
- * left out, the one current district. Reading the `districts` collection is a
- * later step, not built here.
+ * left out, currentDistrictOnly's (above). A list that cannot be read is a
+ * logged error and a failed run.
  *
  * An empty list is a logged error and a failed run: no job stops in silence.
  * A district listed twice runs once. A district this server does not know
@@ -578,7 +583,10 @@ function withEachDistrict(name, listDistricts, handler) {
   if (typeof handler !== "function") throw new Error("withEachDistrict needs the handler it wraps.");
   const list = typeof listDistricts === "function" ? listDistricts : currentDistrictOnly;
   return async function eachDistrictHandler(event, ...rest) {
-    const listed = await list();
+    const listed = await Promise.resolve().then(() => list()).catch((error) => {
+      logger.error(`${name}: the list of districts could not be read; nothing was done.`, { name, message: String(error?.message ?? error).slice(0, 300) });
+      throw error;
+    });
     const loaded = await loadTenancy();
     if (!Array.isArray(listed) || listed.some((id) => typeof id !== "string" || id === "")) {
       throw new Error(`${name}: the list of districts is not a list of district ids.`);

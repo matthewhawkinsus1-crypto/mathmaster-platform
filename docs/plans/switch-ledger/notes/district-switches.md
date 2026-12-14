@@ -194,13 +194,27 @@ It was red before the fix (off, and on with no claim). Removing the caller's fie
   3. then the backfill of the nine collections the browser rewrites whole.
 - **Where this is recorded:** `docs/plans/2026-12-13-break-rehearsal-findings.md`, "Turned since".
 
+## The role-wide lists ask by district (the lead, 2026-12-13)
+
+- **The switch.** `QUERIES_ASK_BY_DISTRICT`, the second switch in `browserCarriesDistrict.js`, is off as shipped. Its hunks are box (b), as the writes switch's are.
+- **The sites.** Seven list queries carry it, each in one form: rows 1-5, 7 and 8 of `docs/plans/2026-12-13-district-queries-plan.md` ("Built" says where each is and how each is held).
+- **Off.** Every query is today's, and exact first load is unchanged.
+- **On.** Each asks `where('district', '==', the token's claim)`, and only when the token carries one.
+- **Not here:**
+  - the two composite indexes (rows 7 and 8), which are the lead's call;
+  - row 8's fail-safe screens, which are the owner's wording.
+
+## The tool that writes the rules' flag (the lead, 2026-12-14)
+
+The break rehearsal's KG12 (1): the draft rules enforce only while `platformFlags/districtTenancy` says `enforced: true`, and nothing wrote it. Now `scripts/set-district-rules-flag.mjs` (logic in `scripts/lib/districtRulesFlag.mjs`) does, for step 6 of `docs/plans/2026-12-14-january-switch-order.md`. No hunk in `functions/` or `src/`: no new server function, nothing in the first load.
+- **Dry run by default.** It reads the document and prints it, what it would write, and a plan fingerprint over both (the update time included).
+- **`--execute`** needs `--confirm-project`, `--plan`, `--operator`, `--out` (a new directory) and `--i-understand-this-writes`. It writes with the update time it read as the precondition (`create` when absent), and leaves a 0600 receipt of the document before and after, written as pending before the write.
+- **It refuses** unless the JSON readiness report handed in (`district-readiness --json`) is this project's and district's, under 30 minutes old, with lines 1, 3 and 6 READY. It does not work the report out again.
+- **`--turn-back --receipt <file>`** restores the recorded before-state exactly (deleted if it was absent), only while the document is still what that run wrote. It needs no report.
+- **Held by** `tests/rules/districtRulesFlagTool.test.mjs` (the real tool, the emulator and the draft rules: 172 `get` cells on 65 records, today's with the flag absent, enforced after `--execute`, today's again after `--turn-back`) and `tests/platform/districtRulesFlag.test.mjs` (the precondition of each write, with a recorder). Mutation-checked.
+- **Run by** the owner only, on the owner's yes.
+- **After the audit (the lead, 2026-12-14).** The flag is one for the whole project, so when more than one district has a record (`districts/<id>`, read again at the write), it needs a report for each, `--readiness` once per district, or it refuses. The district named keeps lines 1, 3 and 6 READY; each other district needs its record valid whatever its status (shown, not refused: refusing to turn enforcement on is the unsafe direction, and an ended district must never block it), line 3 READY, and line 6 READY or NOTED only for having no accounts. The tool reads these from two facts the readiness report now carries beside its lines, `record` and `accounts`, not from the lines' words. Ids under `districts/` with documents but no record are refused by name. One tool at a time: a record written between the read and the write is not seen. The receipt says what the tool can know: "The flag is set; the rules keep districts apart only if the deployed rules read it." A receipt that says not-written turns nothing back. Step 6 of the January page orders the rules before the flag, warns that releasing the draft rules over a flag already true starts enforcement at that release, and has the operator read line 6's counts of accounts with another district's label or no record first.
+
 ## Later
 
-The design's section 2 queries are not built in this lane:
-- `fetchAssignments`;
-- the sign-in listener;
-- the teacher's live assignment list;
-- `fetchClasses`;
-- confirming `assignmentReadScope.studentListScoped` in production.
-
-A filtered query skips records without a district, so the queries wait for the backfill and for this switch to be on.
+The design's section 2 queries were built behind `QUERIES_ASK_BY_DISTRICT` (above). Still open: confirming `assignmentReadScope.studentListScoped` in production.

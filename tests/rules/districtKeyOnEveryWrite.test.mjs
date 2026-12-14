@@ -26,8 +26,9 @@ import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 //
 // A record under a roster row, a class or a live game carries no district of
 // its own (its parent's is checked), so there only the first applies. The
-// shared settings and the platform's question bank are no district's: they
-// take no `district` key at all.
+// shared settings are no district's: they take no `district` key at all. The
+// platform's question bank is no district's either, and no client writes it
+// (sharedBankRules.test.mjs).
 //
 // The writes tried: create (set on a missing record), update (a merge of the
 // matrix's change), and set() over the existing record. Only writes the rules
@@ -117,13 +118,22 @@ test('with the switch on, no write the rules allow can name another district, or
   assert.deepEqual(measured.opened, []);
 });
 
-test('it reaches the places the finding named, and every place the matrix lets district A write', () => {
+test('it reaches the places the finding named, and every place the matrix lets district A write', async () => {
   const places = new Set(measured.tried.map((line) => line.split(' ')[0]));
-  for (const place of ['grades/responseDetail', 'grades/scratchpads', 'helpAcknowledgements', 'settings', 'pathQuestionBank']) {
+  for (const place of ['grades/responseDetail', 'grades/scratchpads', 'helpAcknowledgements', 'settings']) {
     assert.ok(places.has(place), `${place} is tried`);
   }
-  // The enforced table's district A creates and updates: 30 places today. Fewer means a write stopped being tried.
-  assert.ok(places.size >= 30, `${places.size} places tried`);
+  // Every place the enforced table lets a district A person create into or update is tried.
+  const enforced = JSON.parse(await readFile(new URL('./districtIsolationMatrix.enforced.expected.json', import.meta.url), 'utf8')).collections;
+  const writable = Object.entries(enforced)
+    .filter(([, ops]) => ['create', 'update'].some((op) => Object.values(ops[op]).some((columns) => columns.districtA === 'allowed')))
+    .map(([path]) => path);
+  assert.deepEqual(writable.filter((path) => !places.has(path)), []);
+  // The platform's question bank, which the finding also named, is written by no client at all
+  // (sharedBankRules.test.mjs): nothing to try, and the table refuses every write there.
+  assert.ok(!places.has('pathQuestionBank'));
+  assert.deepEqual(['create', 'update', 'delete'].flatMap((op) => Object.entries(enforced.pathQuestionBank[op])
+    .flatMap(([kind, columns]) => Object.entries(columns).filter(([, outcome]) => outcome !== 'refused').map(([column]) => `${op} ${kind} ${column}`))), []);
   assert.ok(measured.tried.some((line) => line.startsWith('helpAcknowledgements create naming no district')));
   assert.ok(measured.tried.some((line) => line.startsWith('helpAcknowledgements set over the record dropping its district')));
 });
