@@ -33,6 +33,7 @@ import { ASKERS, DISTRICT_A, OUTCOMES, buildIsolationMatrix, claimsFor, parseTab
 import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.mjs';
 import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 import { READINESS, READINESS_REPORT_KIND } from '../../scripts/lib/districtReadiness.mjs';
+import { RULES_FLAG_RECEIPT_TEXT_FILE } from '../../scripts/lib/districtRulesFlag.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROJECT = 'demo-district-rules-flag-tool';
@@ -200,7 +201,7 @@ test('--execute: the flag is written, every cell is the enforced table\'s, and t
   assert.match(receipt.after.updateTime, /^\d+\.\d{9}$/);
   assert.equal(receipt.operator.startsWith('Test Operator ('), true);
   assert.equal(fs.statSync(receiptFile).mode & 0o777, 0o600);
-  assert.equal(fs.statSync(path.join(enableOut, 'rules-flag-receipt.md')).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(path.join(enableOut, RULES_FLAG_RECEIPT_TEXT_FILE)).mode & 0o777, 0o600);
   assert.equal(fs.statSync(enableOut).mode & 0o077, 0, 'the receipt\'s directory is its owner\'s alone');
 
   const again = tool(enableArgs(reportFile()));
