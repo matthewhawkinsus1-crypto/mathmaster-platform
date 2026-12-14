@@ -62,7 +62,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH, accountsTopic } from './districtReadiness.mjs';
+import {
+  ACCOUNTS_CODES, READINESS, READINESS_REPORT_KIND, RECORD_CODES, RULES_FLAG_PATH, accountsTopic,
+} from './districtReadiness.mjs';
 import { DISTRICT_RECORDS_COLLECTION } from './districtRecordWriter.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
@@ -169,19 +171,50 @@ const foundReasons = (found) => {
 };
 
 const kindOfTopic = (topic) => ACCOUNT_KINDS.find((kind) => accountsTopic(kind) === topic) ?? null;
-/** Line 6 NOTED only because the district has no accounts of this kind yet (from the report's `accounts` counts). */
-const noAccountsYet = (report, entry) => {
-  const counts = report.accounts?.[kindOfTopic(entry.topic)];
-  return Boolean(counts) && counts.carryLabel + counts.lackLabel === 0;
+const HINT = ' (line 6 is judged only when the report is run with --expect issueDistrictClaim=true)';
+
+/**
+ * Where a report's facts (`record`, `accounts`) and its own lines' codes
+ * (line 1, each line 6) disagree. Both are made from the same facts, so they
+ * cannot, unless something is wrong: such a report is refused, never read one
+ * way or the other. Compared as values: line 1's code against the record's
+ * found, valid and active; each line 6's "no-accounts" against its counts.
+ */
+export const reportFactsReasons = (report) => {
+  const older = 'The readiness report holds no `record` and `accounts` facts, or no `code` on line 1 and line 6 (an older scripts/district-readiness.mjs made it): run it again.';
+  const { record, accounts } = report;
+  const line1 = report.lines.filter((entry) => entry.number === 1);
+  const line6 = report.lines.filter((entry) => entry.number === 6);
+  if (!line1.length) return ['The readiness report has no line 1.'];
+  if (!isPlainObject(record) || !isPlainObject(accounts) || line1.length !== 1 || !isText(line1[0].code) || line6.some((entry) => !isText(entry.code))) return [older];
+  const disagree = [];
+  const { code, status } = line1[0];
+  if (record.found !== (code !== RECORD_CODES.NO_RECORD)) disagree.push(`record.found is ${record.found}, line 1 says "${code}"`);
+  if (record.valid !== (code === RECORD_CODES.NOT_ACTIVE || code === RECORD_CODES.ACTIVE)) disagree.push(`record.valid is ${record.valid}, line 1 says "${code}"`);
+  if (record.active !== (code === RECORD_CODES.ACTIVE) || record.active !== (status === READINESS.READY)) disagree.push(`record.active is ${record.active}, line 1 is ${String(status).toUpperCase()} "${code}"`);
+  for (const entry of line6) {
+    const kind = kindOfTopic(entry.topic);
+    const counts = accounts[kind];
+    if (!kind || !isPlainObject(counts) || !Number.isInteger(counts.carryLabel) || !Number.isInteger(counts.lackLabel)) {
+      disagree.push(`line 6 (${entry.topic}) has no counts`);
+    } else if ((entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) !== (counts.carryLabel + counts.lackLabel === 0)) {
+      disagree.push(`line 6 (${entry.topic}) says "${entry.code}", its counts are ${counts.carryLabel} with the label and ${counts.lackLabel} without`);
+    }
+  }
+  return disagree.length ? [`The readiness report's facts and its own lines disagree (${disagree.join('; ')}): it is refused. Run it again; if it repeats, the readiness tool is wrong.`] : [];
 };
 
 /**
  * Why a readiness report does not allow turning the flag on: none when it is
- * this project's and district's, under READINESS_MAX_AGE_MS old, and
+ * this project's and district's, under READINESS_MAX_AGE_MS old, its facts
+ * agree with its lines (reportFactsReasons), and
  *   - for the district named (`named` true): every line of ENABLE_NEEDS_LINES
  *     there and READY;
  *   - for another district with a record: its record valid (any status),
- *     line 3 READY, and line 6 READY or NOTED only for having no accounts.
+ *     line 3 READY, and, only when its record is active, line 6 READY or
+ *     NOTED for having no accounts. A district that is not active cannot have
+ *     its accounts labelled (the claims tool refuses it, and the server does
+ *     not sign them in): its counts are shown, never refused.
  */
 export const readinessReasons = ({ report, project, district, now = new Date(), named = true }) => {
   if (!report || report.kind !== READINESS_REPORT_KIND || !Array.isArray(report.lines)) {
@@ -194,24 +227,20 @@ export const readinessReasons = ({ report, project, district, now = new Date(), 
   if (!Number.isFinite(checkedAt)) reasons.push('The readiness report says no time it was made.');
   else if (now.getTime() - checkedAt > READINESS_MAX_AGE_MS) reasons.push(`The readiness report was made at ${report.checkedAt}, more than 30 minutes ago: run it again.`);
   else if (checkedAt - now.getTime() > 60 * 1000) reasons.push(`The readiness report says it was made at ${report.checkedAt}, in the future.`);
+  const factsReasons = reportFactsReasons(report);
+  if (factsReasons.length) return [...reasons, ...factsReasons];
   if (!named) {
-    if (!report.record || !report.accounts) {
-      reasons.push('The readiness report holds no `record` and `accounts` facts (an older scripts/district-readiness.mjs made it): run it again.');
-    } else if (!report.record.found) {
-      reasons.push('The readiness report finds no record for it.');
-    } else if (!report.record.valid) {
-      reasons.push(`Its record is not valid (readiness line 1: ${report.lines.find((entry) => entry.number === 1)?.why ?? 'see the report'}).`);
-    }
+    if (!report.record.found) reasons.push('The readiness report finds no record for it.');
+    else if (!report.record.valid) reasons.push(`Its record is not valid (readiness line 1: ${report.lines.find((entry) => entry.number === 1).why}).`);
   }
-  for (const number of named ? ENABLE_NEEDS_LINES : OTHER_DISTRICT_NEEDS_LINES) {
+  const numbers = named ? ENABLE_NEEDS_LINES : OTHER_DISTRICT_NEEDS_LINES.filter((number) => number !== 6 || report.record.active);
+  for (const number of numbers) {
     const lines = report.lines.filter((entry) => entry.number === number);
     if (!lines.length) reasons.push(`The readiness report has no line ${number}.`);
     for (const entry of lines.filter((line) => line.status !== READINESS.READY)) {
-      const empty = number === 6 && entry.status === READINESS.NOTED && noAccountsYet(report, entry);
-      if (empty && !named) continue;
+      if (!named && number === 6 && entry.code === ACCOUNTS_CODES.NO_ACCOUNTS) continue;
       // The hint only when line 6 was not judged: the report run without --expect issueDistrictClaim=true, with accounts to judge.
-      const hint = number === 6 && entry.status === READINESS.NOTED && !empty ? ' (line 6 is judged only when the report is run with --expect issueDistrictClaim=true)' : '';
-      reasons.push(`Readiness line ${number} (${entry.topic}) is ${String(entry.status).toUpperCase()}: ${entry.why}${hint}.`);
+      reasons.push(`Readiness line ${number} (${entry.topic}) is ${String(entry.status).toUpperCase()}: ${entry.why}${number === 6 && entry.code === ACCOUNTS_CODES.NOT_JUDGED ? HINT : ''}.`);
     }
   }
   return reasons;
@@ -221,7 +250,9 @@ export const readinessReasons = ({ report, project, district, now = new Date(), 
  * Why the readiness reports handed in do not allow turning the flag on: one
  * report, of the kind, for the district named and for every other district
  * with a record, each allowed by readinessReasons; no report for any other
- * district, nor two for one; and no leftover documents under districts/.
+ * district, nor two for one; and no leftover documents under districts/
+ * (each named once: a report for it, or it being the district named, adds no
+ * second reason).
  */
 export const readinessReasonsForAll = ({ reports, project, district, districtRecords, now = new Date() }) => {
   const { records, leftovers } = districtRecords ?? {};
@@ -232,10 +263,10 @@ export const readinessReasonsForAll = ({ reports, project, district, districtRec
   const real = given.filter((report) => report?.kind === READINESS_REPORT_KIND);
   const reasons = leftovers.map((id) => `There are documents under ${DISTRICT_RECORDS_COLLECTION}/${id} with no record; remove them or write the record.`);
   if (real.length < given.length) reasons.push(readinessReasons({ report: null, project, district, now })[0]);
-  for (const report of real.filter((entry) => !districts.includes(entry.district))) {
+  for (const report of real.filter((entry) => !districts.includes(entry.district) && !leftovers.includes(entry.district))) {
     reasons.push(`A readiness report is for the district "${report.district}", which is not "${district}" and has no record: give one report for each of ${districts.map((id) => `"${id}"`).join(', ')}.`);
   }
-  for (const id of districts) {
+  for (const id of districts.filter((entry) => !leftovers.includes(entry))) {
     const mine = real.filter((report) => report.district === id);
     if (mine.length > 1) reasons.push(`${mine.length} readiness reports are for the district "${id}": give one.`);
     else if (!mine.length) {
@@ -251,9 +282,25 @@ export const readinessReasonsForAll = ({ reports, project, district, districtRec
 
 /** Each district's record status, as its report says: shown in the dry run and the receipt. */
 export const districtStatuses = ({ reports, districts }) => districts.map((id) => {
-  const record = (reports ?? []).find((report) => report?.kind === READINESS_REPORT_KIND && report.district === id)?.record;
-  return { district: id, status: record?.status ?? null, active: record?.active === true };
+  const report = (reports ?? []).find((entry) => entry?.kind === READINESS_REPORT_KIND && entry.district === id);
+  return { district: id, status: report?.record?.status ?? null, active: report?.record?.active === true, accounts: report?.accounts ?? null };
 });
+
+/** Line 6's counts, for a person: shown for a district that is not active, whose accounts nothing can label. */
+export const accountsText = (accounts) => ACCOUNT_KINDS.filter((kind) => accounts?.[kind]).map((kind) => {
+  const { carryLabel, lackLabel, anotherDistrict, noRecord } = accounts[kind];
+  return `${kind}: ${carryLabel} with its label, ${lackLabel} without, ${anotherDistrict} with another district's, ${noRecord} with no record`;
+}).join('; ');
+
+// The dry run's line for one district's readiness report. A district other
+// than the named one that is not active has line 6 not judged, so the line
+// says so before its counts.
+export const dryRunReadinessLine = ({ district, made, named, status, active, accounts }) => {
+  const head = `The readiness report for district "${district}" (made ${made})`;
+  if (named) return `${head} has lines 1, 3 and 6 READY.`;
+  if (active) return `${head}: its record is valid, lines 3 and 6 allow it. Its record is "${status}".`;
+  return `${head}: its record is valid, line 3 allows it; line 6 not judged (not active). Its record is "${status}": NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}.`;
+};
 
 const finish = ({ action, project, district, districts = [], found, after, reasons }) => {
   const before = found && typeof found.exists === 'boolean' ? { exists: found.exists, data: found.data ?? null, updateTime: found.updateTime ?? null } : null;
@@ -312,7 +359,7 @@ const receiptText = (receipt) => [
   '',
   `- Project: ${receipt.project}`,
   `- Document: ${RULES_FLAG_PATH}`,
-  ...(receipt.action === 'enable' ? (receipt.readiness ?? []).map((entry) => `- Readiness report: district ${entry.district}, made ${entry.checkedAt}; its record is "${entry.recordStatus}"${entry.active ? '' : ' (NOT ACTIVE: shown, not refused)'}`) : []),
+  ...(receipt.action === 'enable' ? (receipt.readiness ?? []).map((entry) => `- Readiness report: district ${entry.district}, made ${entry.checkedAt}; its record is "${entry.recordStatus}"${entry.active ? '' : ` (NOT ACTIVE: shown, not refused; accounts ${accountsText(entry.accounts)})`}`) : []),
   `- Carried out by: ${receipt.operator}`,
   `- Tool: ${receipt.tool?.name ?? ''} ${receipt.tool?.gitSha ?? ''}`.trimEnd(),
   `- At: ${receipt.at}`,
@@ -385,7 +432,7 @@ export const applyFlagPlan = async ({
       ? {
         readinessCheckedAt: reports.find((report) => report.district === district).checkedAt,
         readiness: districtStatuses({ reports, districts: plan.districts }).map((entry) => ({
-          district: entry.district, checkedAt: reports.find((report) => report.district === entry.district).checkedAt, recordStatus: entry.status, active: entry.active,
+          district: entry.district, checkedAt: reports.find((report) => report.district === entry.district).checkedAt, recordStatus: entry.status, active: entry.active, accounts: entry.accounts,
         })),
         note: RULES_FLAG_SET_NOTE,
       }

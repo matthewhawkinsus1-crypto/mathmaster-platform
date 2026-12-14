@@ -25,8 +25,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EXPECTABLE_NAMES, READINESS, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
 
 const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
@@ -73,10 +74,11 @@ test('0. a profile file: ready when sound, every problem when not', () => {
 
 test('1. the record: none, not valid, not active', () => {
   const lines = (record) => topic(readinessLines({ ...READY_FACTS(), record }), 'record');
-  assert.deepEqual(Object.values(lines({ found: false })).slice(2), ['not ready', 'no record for "district-a"']);
-  assert.deepEqual(Object.values(lines({ found: true, status: 'active', problems: ['id must be lowercase.'], signIn: { allowed: false } })).slice(2), ['not ready', 'the record is not valid: id must be lowercase.']);
+  assert.deepEqual(Object.values(lines({ found: false })).slice(2), ['not ready', 'no record for "district-a"', 'no-record']);
+  assert.deepEqual(Object.values(lines({ found: true, status: 'active', problems: ['id must be lowercase.'], signIn: { allowed: false } })).slice(2), ['not ready', 'the record is not valid: id must be lowercase.', 'not-valid']);
   assert.deepEqual(Object.values(lines({ found: true, status: 'suspended', problems: [], signIn: { allowed: false, reason: 'The district is suspended.' } })).slice(2),
-    ['not ready', 'the record says "suspended": The district is suspended.']);
+    ['not ready', 'the record says "suspended": The district is suspended.', 'not-active']);
+  assert.equal(lines(READY_FACTS().record).code, 'active');
 });
 
 test('2. other records: each valid, with its status, or its problems', () => {
@@ -306,9 +308,20 @@ test('9. the scheduled jobs: the switches\' readiness rule, judged on the active
   assert.equal(unscoped.why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
     + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.');
   assert.equal(readinessReport(facts).ready, false);
-  // The districts listed from their records: only the walks are named.
+  // The districts listed from their records, and the program's own district with no record: every job's run fails.
   facts.switches.tenancy = { ...facts.switches.tenancy, knownDistrictsFromRecords: true };
-  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.');
+  const walks = 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.';
+  const ownMissing = `knownDistrictsFromRecords is on, and ${CURRENT_DISTRICT_ID}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`;
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks} ${ownMissing}`, 'no record');
+  const others = facts.others;
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'suspended', problems: [] }];
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks} ${ownMissing}`, 'suspended');
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'active', problems: ['status is missing'] }];
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks.replace('2 active', '3 active')} ${ownMissing}`, 'marked active but malformed (counted active, never listed)');
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'active', problems: [] }];
+  // With its record active and valid, only the walks are named.
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `Stamping is on with 3 active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
+  facts.others = others;
   // Scoped without the request's district from the account: named; the counts come from the completeness report.
   facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true };
   facts.completeness.report.collections = [...facts.completeness.report.collections, { collection: 'presence', none: 2 }];
@@ -446,4 +459,19 @@ test('the report\'s facts: the record (found, valid, status, active) and line 6\
   assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: true, status: 'active', problems: ['id must be lowercase.'], signIn: { allowed: true } } }).record,
     { found: true, valid: false, status: 'active', active: false });
   assert.deepEqual(readinessReport({ ...READY_FACTS(), checkedAt: 'T', record: { found: false } }).record, { found: false, valid: false, status: null, active: false });
+});
+
+test('the machine-readable reason of line 1 and line 6 (`code`), beside the words', () => {
+  assert.deepEqual({ ...RECORD_CODES }, { NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
+  assert.deepEqual({ ...ACCOUNTS_CODES }, { NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
+  const staff = (accounts, expect = {}) => {
+    const entry = topic(readinessLines({ ...READY_FACTS(), expect, accounts: { staff: accounts, students: counts({ alreadyThisDistrict: 1 }) } }), 'accounts: staff');
+    return [entry.status, entry.code];
+  };
+  assert.deepEqual(staff(counts({ alreadyThisDistrict: 2 })), ['ready', 'all-labelled']);
+  assert.deepEqual(staff(counts()), ['noted', 'no-accounts']);
+  assert.deepEqual(staff(counts({ anotherDistrict: 3, noRecord: 1 })), ['noted', 'no-accounts'], 'accounts of another district or with no record are not this district\'s');
+  assert.deepEqual(staff(counts({ alreadyThisDistrict: 2, wouldClaim: 1 })), ['noted', 'not-judged']);
+  assert.deepEqual(staff(counts({ couldNotBeClaimed: 1 }), { issueDistrictClaim: true }), ['not ready', 'lack-label']);
+  for (const entry of readinessLines(READY_FACTS()).filter((line) => ![1, 6].includes(line.number))) assert.equal(entry.code, undefined, `${entry.number} ${entry.topic}`);
 });

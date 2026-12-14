@@ -63,6 +63,21 @@ test('with two or more active districts the jobs need the districts listed from 
   assert.deepEqual(jobWalksReadiness({ activeDistricts: 2 }), { ready: true, problems: [] });
 });
 
+test('with knownDistrictsFromRecords on, a district of the program\'s own list without an active, valid record is named: every job\'s run fails', () => {
+  const OWN = (ids) => `knownDistrictsFromRecords is on, and ${ids}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`;
+  // Whatever else is on, and with one district or two.
+  for (const switches of [on({ knownDistrictsFromRecords: true }), on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true, knownDistrictsFromRecords: true })]) {
+    for (const activeDistricts of [1, 2]) {
+      assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['tx-desoto'] }), { ready: false, problems: [OWN('tx-desoto')] });
+      assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: ['a-district', 'tx-desoto'] }), { ready: false, problems: [OWN('a-district, tx-desoto')] });
+      assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO, withoutActiveRecord: [] }), { ready: true, problems: [] });
+      assert.deepEqual(jobWalksReadiness({ switches, activeDistricts, unstamped: ALL_ZERO }), { ready: true, problems: [] }, 'none named: none missing');
+    }
+  }
+  // Off (as shipped), the jobs never read the records: a missing record changes nothing.
+  assert.deepEqual(jobWalksReadiness({ activeDistricts: 1, withoutActiveRecord: ['tx-desoto'] }), { ready: true, problems: [] });
+});
+
 test('the switch on needs every walked collection counted, each at zero records without a district', () => {
   const scoped = on({ requestDistrictFromAccount: true, stampNewWrites: true, scopeJobWalks: true });
   const missing = jobWalksReadiness({ switches: scoped, activeDistricts: 1, unstamped: { ...ALL_ZERO, presence: undefined } });

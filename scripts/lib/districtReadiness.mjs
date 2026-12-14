@@ -30,7 +30,10 @@
  *   9. the scheduled jobs          the switches' own rule (jobWalksReadiness, functions/shared/districtTenancy.mjs),
  *                                  judged on this checkout's switches, how many districts' records are active
  *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
- *                                  (line 3): records without a district, per collection
+ *                                  (line 3): records without a district, per collection; with
+ *                                  knownDistrictsFromRecords on, a district of the program's own list
+ *                                  (programDistrictIds()) whose record is not active and valid (lines 1
+ *                                  and 2) is NOT READY: every scheduled job's run would fail
  *  10. records no pass walks       (scripts/lib/districtUnwalkedRecords.mjs): per walked collection, the records
  *                                  stamped with a district no pass runs for (ended, suspended, unknown) or with
  *                                  an active district's id in another letter case. Unknown and other-letter
@@ -71,6 +74,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -187,7 +191,15 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why) => ({ number, topic, status, why });
+const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
+
+/**
+ * The machine-readable reason of line 1 and of each line 6 (`code`), beside
+ * the words: a tool reads these, never the words, and checks them against the
+ * report's `record` and `accounts` facts (scripts/lib/districtRulesFlag.mjs).
+ */
+export const RECORD_CODES = Object.freeze({ NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
+export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
 
 /** The topic of line 6 for one kind of account ('staff' or 'students'). */
 export const accountsTopic = (kind) => `accounts: ${kind}`;
@@ -203,10 +215,10 @@ export const readinessLines = (facts) => {
 
   // 1. The district's record.
   const { record } = facts;
-  if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active'));
+  if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
@@ -271,16 +283,20 @@ export const readinessLines = (facts) => {
       + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read`;
     let status = READINESS.READY;
     let note = '';
+    let code = ACCOUNTS_CODES.ALL_LABELLED;
     if (counts.alreadyThisDistrict + missing === 0) {
       status = READINESS.NOTED;
       note = 'no accounts yet: ';
+      code = ACCOUNTS_CODES.NO_ACCOUNTS;
     } else if (missing && expect.issueDistrictClaim !== true) {
       status = READINESS.NOTED;
       note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
+      code = ACCOUNTS_CODES.NOT_JUDGED;
     } else if (missing) {
       status = READINESS.NOT_READY;
+      code = ACCOUNTS_CODES.LACK_LABEL;
     }
-    lines.push(line(6, accountsTopic(kind), status, `${note}${why}`));
+    lines.push(line(6, accountsTopic(kind), status, `${note}${why}`, code));
   }
 
   // 7. The rules' district flag, read.
@@ -304,7 +320,13 @@ export const readinessLines = (facts) => {
   const activeDistricts = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === 'active').length;
   const countedNone = new Map((completeness.report.collections ?? []).map((entry) => [entry.collection, entry.none]));
   const unstamped = Object.fromEntries(JOB_WALKED_COLLECTIONS.filter((name) => countedNone.has(name)).map((name) => [name, countedNone.get(name)]));
-  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped });
+  // The program's own districts whose record is not active and valid: with the records' list on, each fails every job's run.
+  const recordById = new Map([facts.record, ...facts.others].filter(Boolean).map((entry) => [entry.id, entry]));
+  const withoutActiveRecord = programDistrictIds().filter((id) => {
+    const entry = recordById.get(id);
+    return !(entry?.found && entry.status === 'active' && !(entry.problems ?? []).length);
+  });
+  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped, withoutActiveRecord });
   lines.push(jobs.ready
     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));

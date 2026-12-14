@@ -111,8 +111,14 @@ const fail = (message) => { throw new Error(`Demo school seed: ${message}`); };
  * server's functions. Returns the question's record, the board's draft (the
  * equation now on the board and its work history) and the response the last
  * submit sent, if any.
+ *
+ * `observe` (optional) is told each thing the student's page would send, as it
+ * happens: { kind: 'step', stepWork, recordBefore, record, at } for a step and
+ * { kind: 'submit', response, recordBefore, record, at } for a submit. The demo
+ * district's seeder sends exactly those to the real server
+ * (tests/integration/demoDistrictSeed/seeder.mjs). Without it nothing changes.
  */
-export const playOnBoard = ({ question, actions, startAt }) => {
+export const playOnBoard = ({ question, actions, startAt, observe = null }) => {
   let equation = parseEquationInput(question);
   const supportLevel = Number(question.workspaceDifficulty);
   let record = {};
@@ -123,10 +129,12 @@ export const playOnBoard = ({ question, actions, startAt }) => {
     const stepWork = equationStepWork({ action, before: equation, after, move, supportLevel });
     const verdict = verifyStepAlgebraStep({ question, record, stepWork });
     if (verdict.eligible !== true || verdict.verified !== true) fail(`the server would not credit ${action} ${move.operation} ${move.operandExpression} on ${question.questionId} (${verdict.reason})`);
+    const recordBefore = record;
     record = recordQuestionStep({
       record, stepGrade: verdict.stepGrade, countsAttempt: verdict.countsAttempt, statePatch: verdict.statePatch,
       maximumAttempts: MAXIMUM_ATTEMPTS, occurredAt: tick(),
     }).record;
+    observe?.({ kind: 'step', stepWork, recordBefore, record, at });
   };
   let submitted = null;
   actions.forEach((action) => {
@@ -135,11 +143,13 @@ export const playOnBoard = ({ question, actions, startAt }) => {
       const grading = gradeServerResponse({ question, response });
       if (!grading.graded) fail(`the server could not grade ${question.questionId} (${grading.reason})`);
       const inputs = attemptInputsFromGrading(grading);
+      const recordBefore = record;
       record = recordQuestionAttempt({
         record, isCorrect: inputs.isCorrect, parts: inputs.parts, partialCreditPercent: inputs.partialCreditPercent,
         maximumAttempts: MAXIMUM_ATTEMPTS, responseKey: String(response.value || ''), occurredAt: tick(),
       }).record;
       submitted = { response, grading };
+      observe?.({ kind: 'submit', response, recordBefore, record, at });
       return;
     }
     const move = makePendingMove({ equation, operation: action.move, operand: action.operand });

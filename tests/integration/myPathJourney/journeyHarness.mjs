@@ -209,8 +209,10 @@ let submissionCount = 0;
  * One session, as the student works it: start (a weekly slot, or open practice), then for each answer in
  * `answers` (true right, false wrong) issue and submit, until the session ends or the answers run out.
  * Every evidence event written is then applied by the real mastery trigger. Returns what happened.
+ * `beforeAnswers(sessionId)` runs once after the start, `afterAnswer(sessionId, index)` after each answer that
+ * leaves the session open: both date the data the server reads, never the clock.
  */
-export const workSession = async (studentId, { weekKey = null, weeklySlotKey = null, target = SKILL, answers, activeSecondsPerAnswer = null, beforeAnswers = null }) => {
+export const workSession = async (studentId, { weekKey = null, weeklySlotKey = null, target = SKILL, answers, activeSecondsPerAnswer = null, beforeAnswers = null, afterAnswer = null }) => {
   const started = await asStudent(studentId, 'startMyMathPathSession', {
     targetAlignmentKey: `texas:${target}`, ...(weekKey ? { weekKey, weeklySlotKey } : {}),
   });
@@ -237,6 +239,9 @@ export const workSession = async (studentId, { weekKey = null, weeklySlotKey = n
     // eslint-disable-next-line no-await-in-loop
     const status = (await db.collection('pathSessions').doc(sessionId).get()).data()?.status;
     if (status !== 'active') break;
+    // Dating the data between answers (no clock fake), e.g. the instant the next answer is counted from.
+    // eslint-disable-next-line no-await-in-loop
+    if (afterAnswer) await afterAnswer(sessionId, results.length - 1);
   }
   await applyEvidence(studentId);
   const session = (await db.collection('pathSessions').doc(sessionId).get()).data();
