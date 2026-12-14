@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DEMO_DISTRICT_ID, buildDemoDistrictSeedPlan } from './seedPlan.mjs';
-import { DemoSeedRefused, emulatorOnlyProblem, seedDemoDistrict } from './seeder.mjs';
+import { DemoSeedRefused, emulatorOnlyProblem, seedDemoDistrict, teacherMaySignIn } from './seeder.mjs';
 
 const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -30,7 +30,7 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const db = admin.firestore();
 
 /** Every document of the collections the seeder could write, by path. */
-const COLLECTIONS = ['teacherDirectory', 'classes', 'grades', 'studentCredentials', 'liveChallengeInvites'];
+const COLLECTIONS = ['teacherDirectory', 'classes', 'grades', 'studentCredentials', 'liveChallengeInvites', 'assignments'];
 const everything = async () => {
   const found = {};
   for (const name of COLLECTIONS) {
@@ -63,12 +63,20 @@ test('it refuses without both emulator hosts on this machine and a demo- project
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
+test('it signs in only as an active teacher of the demo district', () => {
+  assert.equal(teacherMaySignIn({ active: true, [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, DEMO_DISTRICT_ID, DISTRICT_FIELD), true);
+  assert.equal(teacherMaySignIn({ active: true, [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }, DEMO_DISTRICT_ID, DISTRICT_FIELD), false);
+  assert.equal(teacherMaySignIn({ active: true }, DEMO_DISTRICT_ID, DISTRICT_FIELD), false);
+  assert.equal(teacherMaySignIn({ active: false, [DISTRICT_FIELD]: DEMO_DISTRICT_ID }, DEMO_DISTRICT_ID, DISTRICT_FIELD), false);
+  assert.equal(teacherMaySignIn(undefined, DEMO_DISTRICT_ID, DISTRICT_FIELD), false);
+});
+
 test('the dry run is the default and writes nothing; a write needs the dry run\'s own fingerprint', async () => {
   const before = await everything();
   const dry = await seedDemoDistrict();
   assert.equal(dry.executed, false);
   assert.equal(dry.district, DEMO_DISTRICT_ID);
-  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 29 });
+  assert.deepEqual(dry.counts, { teachers: 1, classes: 4, students: 51, assignments: 4 });
   assert.match(dry.fingerprint, /^[0-9a-f]{64}$/);
   assert.equal((await seedDemoDistrict()).fingerprint, dry.fingerprint, 'the same plan, the same fingerprint');
   await assert.rejects(seedDemoDistrict({ execute: true }), /not this plan's fingerprint/);
@@ -77,7 +85,7 @@ test('the dry run is the default and writes nothing; a write needs the dry run\'
   assert.deepEqual(await everything(), before, 'nothing was written');
 });
 
-test('the roster: the demo school\'s teacher, classes and students, all in the demo district, and no credential', async () => {
+test('the roster and the assignments: the demo school\'s teacher, classes, students and four assignments, all in the demo district, and no credential', async () => {
   const plan = await buildDemoDistrictSeedPlan();
   const { fingerprint } = await seedDemoDistrict();
   const before = await everything();
@@ -109,7 +117,32 @@ test('the roster: the demo school\'s teacher, classes and students, all in the d
   assert.deepEqual(written.filter((key) => key.startsWith('studentCredentials/')), [], 'no student has a credential');
   assert.deepEqual(written.filter((key) => after[key][DISTRICT_FIELD] !== DEMO_DISTRICT_ID), [], 'every record written carries the demo district');
   assert.equal(written.filter((key) => key.startsWith('classes/')).length, 4);
-  assert.equal(written.filter((key) => key.startsWith('grades/')).length, 29);
+  assert.equal(written.filter((key) => key.startsWith('grades/')).length, 51);
+
+  // Phase 2: the demo school's four assignments, as the teacher wrote them, on the seeded classes.
+  for (const entry of plan.assignments) {
+    const saved = after[`assignments/${entry.id}`];
+    assert.ok(saved, `assignment ${entry.id} was written`);
+    assert.equal(saved.title, entry.title);
+    assert.deepEqual(saved.assignedClassIds, entry.classIds.map((classId) => run.classIds[classId]));
+    assert.equal(JSON.stringify(saved.sections), entry.sections, 'the compiled lesson, unchanged');
+    assert.equal(saved[DISTRICT_FIELD], DEMO_DISTRICT_ID);
+  }
+  assert.equal(written.filter((key) => key.startsWith('assignments/')).length, 4);
+
+  // The live rules were in force for those writes: the same client, signed in as a student, is refused.
+  const { deleteApp, initializeApp } = await import('firebase/app');
+  const { connectFirestoreEmulator, doc, getFirestore, setDoc, terminate } = await import('firebase/firestore');
+  const app = initializeApp({ projectId: process.env.GCLOUD_PROJECT, apiKey: 'emulator-only' }, 'demo-district-seed-student');
+  const client = getFirestore(app);
+  const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
+  connectFirestoreEmulator(client, host, Number(port), { mockUserToken: { sub: 'a-student', role: 'student', studentId: plan.students[0].id, [DISTRICT_FIELD]: DEMO_DISTRICT_ID } });
+  try {
+    await assert.rejects(setDoc(doc(client, 'assignments', 'a-student-made-this'), { title: 'x', [DISTRICT_FIELD]: DEMO_DISTRICT_ID }), /permission/i);
+  } finally {
+    await terminate(client).catch(() => {});
+    await deleteApp(app).catch(() => {});
+  }
   assert.equal(JSON.stringify(after).includes(`"${DISTRICT_FIELD}":"${CURRENT_DISTRICT_ID}"`), false, 'nothing carries the current district');
   assert.doesNotMatch(JSON.stringify(Object.fromEntries(written.map((key) => [key, after[key]]))), /pin|passcode|hash|salt/i, 'no PIN, passcode or hash anywhere');
 

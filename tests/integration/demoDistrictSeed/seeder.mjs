@@ -12,11 +12,19 @@
 // THE DRY RUN IS THE DEFAULT: it returns the plan's counts and fingerprint and writes nothing. To write, the
 // caller passes execute: true AND the dry run's fingerprint as `plan`, so what is written is what was planned.
 //
-// What it writes (phase 1 of the design, the roster):
+// What it writes:
+//   PHASE 1, THE ROSTER, through the server's own creation functions:
 //   - the demo teacher's access (setTeacherAccess);
 //   - the demo school's classes, with that teacher (saveClass);
 //   - the demo school's students, each in their class (createStudentAccount).
-// Each is the real callable, run in this process, as the platform's administrator signed in for the demo
+//   PHASE 2, THE ASSIGNMENTS, as the teacher: the demo school's four assignments, compiled by the chain a
+//   teacher's publish runs (seedPlan.mjs), written by the teacher signed in for the demo district through the
+//   browser's own Firestore client, so the live rules (firestore.rules, which the seeder loads into the emulator first) decide each write.
+//   Each carries the demo district, as a browser that carries the district writes it, and the server's ids of
+//   its classes. No Admin SDK write. It will not sign in as a teacher whose record is not the demo district's.
+//   (The documents are the demo school's, dated from the moment of the run; they are not built by the app's
+//   own publish action, which needs the page.)
+// Phase 1's callables are real, run in this process, as the platform's administrator signed in for the demo
 // district (decision 40: the administrator works in the district on its own sign-in), with
 // requestDistrictFromAccount and stampNewWrites standing in as on, so every record carries the demo
 // district. The demo district is known to the server for the run only (standInDistrictProfilesForTest).
@@ -24,14 +32,17 @@
 // No student gets a credential, and no PIN is written, returned or kept anywhere (owner decision 71). A
 // student chooses their own PIN at first sign-in.
 //
-// It refuses, before writing anything, if the demo teacher already has a class or any planned student
-// already has a record, in any district. Its receipt is the counts and the fingerprint; it names nobody.
+// It refuses, before writing anything, if the demo teacher already has a class, any planned student
+// already has a record, or any planned assignment exists, in any district. Its receipt is the counts and the fingerprint; it names nobody.
 
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DEMO_DISTRICT_ID, DEMO_DISTRICT_PROFILE, buildDemoDistrictSeedPlan, demoDistrictSeedCounts, demoDistrictSeedFingerprint } from './seedPlan.mjs';
+import {
+  DEMO_DISTRICT_ID, DEMO_DISTRICT_PROFILE, buildDemoDistrictSeedPlan, demoDistrictSeedCounts, demoDistrictSeedFingerprint, demoSchoolFixture,
+} from './seedPlan.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -53,6 +64,48 @@ export const emulatorOnlyProblem = (environment = process.env) => {
   }
   return null;
 };
+
+/** A fixture value as the browser's client writes it: a stand-in Timestamp becomes a Date. */
+const plainForFirestore = (value) => {
+  if (value && typeof value.toMillis === 'function') return new Date(value.toMillis());
+  if (value instanceof Date || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(plainForFirestore);
+  return Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined).map(([key, entry]) => [key, plainForFirestore(entry)]));
+};
+
+/** The demo teacher, signed in for the demo district, on the browser's own Firestore client and the emulator. */
+const signInAsTeacher = async ({ email, district, environment }) => {
+  const { DISTRICT_FIELD } = await import('../../../functions/shared/districtTenancy.mjs');
+  const { deleteApp, initializeApp } = await import('firebase/app');
+  const { connectFirestoreEmulator, doc, getFirestore, setDoc, terminate } = await import('firebase/firestore');
+  const app = initializeApp({ projectId: environment.GCLOUD_PROJECT, apiKey: 'emulator-only' }, `demo-district-seeder-${Date.now()}`);
+  const db = getFirestore(app);
+  const [host, port] = String(environment.FIRESTORE_EMULATOR_HOST).split(':');
+  connectFirestoreEmulator(db, host, Number(port), {
+    mockUserToken: { sub: 'demo-district-seeder-teacher', user_id: 'demo-district-seeder-teacher', email, email_verified: true, role: 'teacher', [DISTRICT_FIELD]: district },
+  });
+  return {
+    db, doc, setDoc,
+    close: async () => { await terminate(db).catch(() => {}); await deleteApp(app).catch(() => {}); },
+  };
+};
+
+/**
+ * The live rules (firestore.rules), loaded into this emulator, so they decide phase 2's writes. Only to the
+ * emulator, on this machine (emulatorOnlyProblem has passed).
+ */
+const loadLiveRules = async (environment) => {
+  const content = fs.readFileSync(path.join(repo, 'firestore.rules'), 'utf8');
+  const response = await fetch(`http://${environment.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${environment.GCLOUD_PROJECT}:securityRules`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content }] } }),
+  });
+  if (!response.ok) throw new Error(`The emulator did not take the live rules (${response.status}); no assignment was written.`);
+};
+
+/** Whether the seeder may sign in as the teacher of this record: an active teacher of the demo district. */
+export const teacherMaySignIn = (record, district, districtField) => record?.active === true && record?.[districtField] === district;
 
 export class DemoSeedRefused extends Error {
   constructor(message) {
@@ -90,8 +143,9 @@ export const seedDemoDistrict = async ({ district = DEMO_DISTRICT_ID, execute = 
     // Nothing is written over.
     const teachersClasses = await db.collection('classes').where('teacherOfRecord', '==', plan.teacher.email).limit(1).get();
     const studentsThere = (await db.getAll(...plan.students.map((student) => db.doc(`grades/${student.id}`)))).filter((snapshot) => snapshot.exists).length;
-    if (!teachersClasses.empty || studentsThere) {
-      throw new DemoSeedRefused(`Already seeded, in part or whole (${teachersClasses.empty ? 'no' : 'a'} class of the demo teacher, ${studentsThere} student records). Refused: nothing was written.`);
+    const assignmentsThere = (await db.getAll(...plan.assignments.map((entry) => db.doc(`assignments/${entry.id}`)))).filter((snapshot) => snapshot.exists).length;
+    if (!teachersClasses.empty || studentsThere || assignmentsThere) {
+      throw new DemoSeedRefused(`Already seeded, in part or whole (${teachersClasses.empty ? 'no' : 'a'} class of the demo teacher, ${studentsThere} student records, ${assignmentsThere} assignments). Refused: nothing was written.`);
     }
 
     const administrator = (data) => ({
@@ -111,6 +165,29 @@ export const seedDemoDistrict = async ({ district = DEMO_DISTRICT_ID, execute = 
     for (const student of plan.students) {
       // eslint-disable-next-line no-await-in-loop -- one student at a time, in the plan's order
       await call('createStudentAccount', { studentId: student.id, firstName: student.firstName, lastName: student.lastName, classId: classIds[student.classId] });
+    }
+
+    // Phase 2: the assignments, as the teacher, through the browser's client and the rules.
+    const teacherRecord = (await db.doc(`teacherDirectory/${plan.teacher.email}`).get()).data();
+    if (!teacherMaySignIn(teacherRecord, district, DISTRICT_FIELD)) {
+      throw new DemoSeedRefused('The demo teacher\'s record is not an active teacher of the demo district; the seeder will not sign in as them. Refused: no assignment was written.');
+    }
+    await loadLiveRules(environment);
+    const { fixture } = await demoSchoolFixture({ now: Date.now() });
+    const teacher = await signInAsTeacher({ email: plan.teacher.email, district, environment });
+    try {
+      for (const entry of plan.assignments) {
+        const record = plainForFirestore(fixture[`assignments/${entry.id}`]);
+        // eslint-disable-next-line no-await-in-loop -- one assignment at a time, in the plan's order
+        await teacher.setDoc(teacher.doc(teacher.db, 'assignments', entry.id), {
+          ...record,
+          assignedClassIds: entry.classIds.map((classId) => classIds[classId]),
+          createdAt: new Date(),
+          [DISTRICT_FIELD]: district,
+        });
+      }
+    } finally {
+      await teacher.close();
     }
     return { district, counts, fingerprint, executed: true, classIds };
   } finally {
