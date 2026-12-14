@@ -166,6 +166,9 @@ test('active time with its switch OFF, as shipped: the browser sends seconds, an
   assert.equal(ACTIVE.test(JSON.stringify(history)), false);
 });
 
+/** How far ahead a count is dated so that the next answer, whenever it arrives, finds no wall clock since it. */
+const DATED_AHEAD = 10 * 60000;
+
 test('active time on My Path, with its switch on: counted per session and per week, bounded by the wall clock (F7)', async () => {
   await h.emptyProject();
   const active = { id: 'jw-active' };
@@ -174,13 +177,17 @@ test('active time on My Path, with its switch on: counted per session and per we
   try {
     const goal = (await h.freezeWeek(active.id)).goal;
     const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
-    // A session started ten minutes ago: the first answer claims 30 seconds, kept; the next answers come within the
-    // same instant, so the wall clock allows them nothing more.
-    const honest = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[0].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 30, beforeAnswers: startedAgo(10 * 60000) });
+    // Every answer after the first is counted from an instant dated after it arrives: the wall clock since the last
+    // count is nothing, exactly, however slow the runner (DATED_AHEAD is far beyond one answer's round trip).
+    const nothingSinceLastCount = async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ activeCountedAt: Date.now() + DATED_AHEAD }); };
+    // A session started ten minutes ago: the first answer claims 30 seconds, kept; the wall clock allows the next
+    // answers nothing more.
+    const honest = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[0].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 30, beforeAnswers: startedAgo(10 * 60000), afterAnswer: nothingSinceLastCount });
+    assert.ok(honest.results.length > 1, 'more than one answer was counted');
     assert.equal(honest.session.activeSeconds, 30);
     assert.ok(Number.isFinite(honest.session.activeCountedAt));
     // A forged claim on a session started two hours ago: the first answer is held to fifteen minutes.
-    const forged = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[1].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 999999, beforeAnswers: startedAgo(2 * 3600000) });
+    const forged = await h.workSession(active.id, { weekKey: goal.weekKey, weeklySlotKey: goal.sessions[1].weeklySlotKey, answers: Array(8).fill(true), activeSecondsPerAnswer: 999999, beforeAnswers: startedAgo(2 * 3600000), afterAnswer: nothingSinceLastCount });
     assert.equal(forged.session.activeSeconds, 900);
     // Per session in the weekly lists, and per week in the history.
     const mine = await h.asStudent(active.id, 'getMyWeeklyPathCompletions', { weekKey: goal.weekKey });
@@ -208,12 +215,26 @@ test('a forging browser cannot add active time it did not have (F7; the lead, 20
     const slot = (i) => ({ weekKey: goal.weekKey, weeklySlotKey: goal.sessions[i].weeklySlotKey });
     const startedAgo = (ms) => async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ createdAt: Date.now() - ms }); };
     const seconds = async (sessionId) => (await h.db.collection('pathSessions').doc(sessionId).get()).data().activeSeconds;
-    // Claims ten hours on a session started an hour ago: held to fifteen minutes, then nothing more for the instant after.
-    const tenHours = await h.workSession(forger.id, { ...slot(0), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(3600000) });
+    // As in the test above: every answer after the first is counted from an instant dated after it arrives.
+    const nothingSinceLastCount = async (sessionId) => { await h.db.collection('pathSessions').doc(sessionId).update({ activeCountedAt: Date.now() + DATED_AHEAD }); };
+    // Claims ten hours on a session started an hour ago: held to fifteen minutes, then nothing more.
+    const tenHours = await h.workSession(forger.id, { ...slot(0), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(3600000), afterAnswer: nothingSinceLastCount });
+    assert.ok(tenHours.results.length > 1, 'more than one answer was counted');
     assert.equal(tenHours.session.activeSeconds, 900);
-    // Claims ten hours on a session started forty seconds ago: held to the real forty seconds (or a second more).
-    const recent = await h.workSession(forger.id, { ...slot(1), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(40000) });
-    assert.ok(recent.session.activeSeconds >= 40 && recent.session.activeSeconds <= 41, String(recent.session.activeSeconds));
+    // Claims ten hours on a session started forty seconds ago: held to the real wall clock, read from the session's
+    // own instants (the start the test dated, the first count the server stamped), so exact on any runner.
+    const counted = {};
+    const recent = await h.workSession(forger.id, {
+      ...slot(1), answers: Array(8).fill(true), activeSecondsPerAnswer: 36000, beforeAnswers: startedAgo(40000),
+      afterAnswer: async (sessionId, index) => {
+        if (index === 0) Object.assign(counted, (await h.db.collection('pathSessions').doc(sessionId).get()).data());
+        await nothingSinceLastCount(sessionId);
+      },
+    });
+    const wallClock = Math.floor((counted.activeCountedAt - counted.createdAt) / 1000);
+    assert.ok(wallClock >= 40 && wallClock < 900, `the wall clock, not the claim or the cap, holds it (${wallClock} s)`);
+    assert.equal(counted.activeSeconds, wallClock);
+    assert.equal(recent.session.activeSeconds, wallClock);
     // Claims a negative number: nothing.
     const negative = await h.workSession(forger.id, { ...slot(2), answers: Array(8).fill(true), activeSecondsPerAnswer: -500, beforeAnswers: startedAgo(600000) });
     assert.equal(negative.session.activeSeconds, 0);
