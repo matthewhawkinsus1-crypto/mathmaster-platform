@@ -143,6 +143,37 @@ The rules matrix test shows the same, by writing to every one of the 17 collecti
 
   This describes what the screens already do. It adds no wording a teacher sees.
 
+## Copies of a stored record: Duplicate (the lead, 2026-12-13)
+
+**The bug (the rules lane's finding).** Duplicate (`workspaceAssignmentActions.js`, `handleDuplicateAssignment`) built the copy from `...rest` of the stored source after `stripAssignmentInstanceState`, which keeps `district`. Once sources are stamped (break step F), every copy would carry the source's district. Under the coming rules a district that is not the caller's claim is refused, and today's sign-ins carry none, so Duplicate would have failed for every teacher.
+
+**The fix** drops `district` at the Duplicate site (`district: _district` in its destructure). A copy is a new record:
+- switch on: the copy carries the caller's own district (the last field, `db.callerDistrictField()`);
+- switch on with no claim, or switch off: it carries none, and the stamp and the backfill label it.
+
+Box (d): today no source is stamped, so every copy is written as before.
+
+**Why not in `stripAssignmentInstanceState`, as first proposed.** That function is shared with the server's content release (`functions/lib/assignmentContentVersion.js:38`, written through `districtStamp` at `functions/authoringFunctions.js`). With stamping on, the stamp refuses a record whose `district` names another district (`functions/shared/districtTenancy.mjs:385-388`). A release of district A's assignment by a district B caller is refused today by that check. Dropping `district` in the shared strip would silently remove that refusal. The browser's site is the one that needed the change.
+
+**Held by `tests/platform/duplicateAssignmentDistrict.test.mjs`.** It runs the real handler, loaded through Vite with Firebase replaced by a recorder (`helpers/recordingFirebase.mjs`) and the real authoring kit, on a real lesson stored with a district:
+- off: no district;
+- on: the caller's own, never the source's;
+- on with no claim: none.
+
+It was red before the fix (off, and on with no claim). Removing the caller's field turns the "on" test red.
+
+**Every other place the browser copies stored data into a create or whole save** (a scan of every `addDoc`, `setDoc` and `.set(` in `src/` whose record spreads another object):
+
+| Site | What it spreads | Verdict |
+| --- | --- | --- |
+| `App.jsx` walkthrough sync and end | `liveTeachingSession` (local; on resume, read from the same `walkthroughSessions/{sessionId}`) | Same record re-saved: keeps its district, as `districtUnchanged` requires |
+| `teacherPreviewNavigation.js:128` | `saved`, read from `walkthroughSessions/{sessionId}` and retired at that id | Same record: keep |
+| `workspaceDraftStore.js`, `recoveryAnswerDraftStore.js` | the merge of the stored draft and the patch, at the same id | Same record: keep |
+| `workspaceAssignmentActions.js:601` (`modelingLabDefinitions`) | `definition`, rebuilt field by field by `normalizeLabDefinition` | Cannot carry `district` |
+| `App.jsx` presence, `studentOutbox.js`, `useStudentSpotlight.js` | payloads the browser builds | Built here: no stored data |
+| `attemptSignalWriter.js`, `supportEvidenceStore.js`, `caseReviewStore.js` | records under a roster row (`grades/{id}/…`) | Not among the 17; never carry a district (`noDistrictKey`) |
+| **`workspaceAssignmentActions.js:1240` (Duplicate)** | **`rest` of the stored source** | **The one copy into a new record: fixed above** |
+
 ## The token listener and the listener guard (the lead, 2026-12-13)
 
 - **The listener** is `watchToken` (Firebase's `onIdTokenChanged`), opened once by `src/firebase.js` beside `db` and `auth`, only while the switch is on. It lives as long as the page, as they do, so nothing closes it.
@@ -163,13 +194,27 @@ The rules matrix test shows the same, by writing to every one of the 17 collecti
   3. then the backfill of the nine collections the browser rewrites whole.
 - **Where this is recorded:** `docs/plans/2026-12-13-break-rehearsal-findings.md`, "Turned since".
 
+## The role-wide lists ask by district (the lead, 2026-12-13)
+
+- **The switch.** `QUERIES_ASK_BY_DISTRICT`, the second switch in `browserCarriesDistrict.js`, is off as shipped. Its hunks are box (b), as the writes switch's are.
+- **The sites.** Seven list queries carry it, each in one form: rows 1-5, 7 and 8 of `docs/plans/2026-12-13-district-queries-plan.md` ("Built" says where each is and how each is held).
+- **Off.** Every query is today's, and exact first load is unchanged.
+- **On.** Each asks `where('district', '==', the token's claim)`, and only when the token carries one.
+- **Not here:**
+  - the two composite indexes (rows 7 and 8), which are the lead's call;
+  - row 8's fail-safe screens, which are the owner's wording.
+
+## The tool that writes the rules' flag (the lead, 2026-12-14)
+
+The break rehearsal's KG12 (1): the draft rules enforce only while `platformFlags/districtTenancy` says `enforced: true`, and nothing wrote it. Now `scripts/set-district-rules-flag.mjs` (logic in `scripts/lib/districtRulesFlag.mjs`) does, for step 6 of `docs/plans/2026-12-14-january-switch-order.md`. No hunk in `functions/` or `src/`: no new server function, nothing in the first load.
+- **Dry run by default.** It reads the document and prints it, what it would write, and a plan fingerprint over both (the update time included).
+- **`--execute`** needs `--confirm-project`, `--plan`, `--operator`, `--out` (a new directory) and `--i-understand-this-writes`. It writes with the update time it read as the precondition (`create` when absent), and leaves a 0600 receipt of the document before and after, written as pending before the write.
+- **It refuses** unless the JSON readiness report handed in (`district-readiness --json`) is this project's and district's, under 30 minutes old, with lines 1, 3 and 6 READY. It does not work the report out again.
+- **`--turn-back --receipt <file>`** restores the recorded before-state exactly (deleted if it was absent), only while the document is still what that run wrote. It needs no report.
+- **Held by** `tests/rules/districtRulesFlagTool.test.mjs` (the real tool, the emulator and the draft rules: 172 `get` cells on 65 records, today's with the flag absent, enforced after `--execute`, today's again after `--turn-back`) and `tests/platform/districtRulesFlag.test.mjs` (the precondition of each write, with a recorder). Mutation-checked.
+- **Run by** the owner only, on the owner's yes.
+- **After the audit (the lead, 2026-12-14).** The flag is one for the whole project, so when more than one district has a record (`districts/<id>`, read again at the write), it needs a report for each, `--readiness` once per district, or it refuses. The district named keeps lines 1, 3 and 6 READY; each other district needs its record valid whatever its status (shown, not refused: refusing to turn enforcement on is the unsafe direction, and an ended district must never block it), line 3 READY, and, only while its record is active, line 6 READY or NOTED only for having no accounts (a district not active cannot have its accounts labelled: the claims tool refuses it and the server does not sign them in, so its counts are shown, not refused). The tool reads these from two facts the readiness report carries beside its lines, `record` and `accounts`, and from a `code` on line 1 and each line 6, never from the lines' words; it refuses a report whose facts and codes disagree. Ids under `districts/` with documents but no record are refused by name. One tool at a time: a record written between the read and the write is not seen. The receipt says what the tool can know: "The flag is set; the rules keep districts apart only if the deployed rules read it." A receipt that says not-written turns nothing back. Step 6 of the January page orders the rules before the flag, warns that releasing the draft rules over a flag already true starts enforcement at that release, and has the operator read line 6's counts of accounts with another district's label or no record first.
+
 ## Later
 
-The design's section 2 queries are not built in this lane:
-- `fetchAssignments`;
-- the sign-in listener;
-- the teacher's live assignment list;
-- `fetchClasses`;
-- confirming `assignmentReadScope.studentListScoped` in production.
-
-A filtered query skips records without a district, so the queries wait for the backfill and for this switch to be on.
+The design's section 2 queries were built behind `QUERIES_ASK_BY_DISTRICT` (above). Still open: confirming `assignmentReadScope.studentListScoped` in production.

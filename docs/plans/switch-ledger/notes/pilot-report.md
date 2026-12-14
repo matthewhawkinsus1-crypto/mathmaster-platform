@@ -32,3 +32,27 @@ Branch `claude/lane-report-a-question-design`. Design: `docs/plans/2026-12-11-pi
 ## The test-cycle options on hold (2026-12-13)
 
 The lead's order: the pilot checks' test-cycle options (`gradebook: "none"`, `answersHold: "teacher"`, `followUp: "none"` and `effectiveTeacherControls`, slices 4a and 4b, design decision 17) are a separate feature, not part of the report's three functions. They come back later as their own change, designed with one source of truth for the browser and the server and shown to the owner as a named feature. `testCyclePolicy.mjs`, `testCycleStages.mjs`, `testCycleFunctions.js`, `testCycleAnswersHold.js`, `classroomFunctions.js`, `gradeTransferProjection.js` and `vite.config.js` are back to the spine's bytes, and the two option tests are removed. The code as it was is in commits 37eb37f26 and 266240a8e.
+
+## Live Challenge in two districts, LC3 (2026-12-13)
+
+- **b:** `liveChallengeFunctions.js` and the new `functions/lib/districtRead.js`. Launching for a class, controlling a room, opening a dry run and the host's heartbeat now refuse a record stamped with another district. Before, the host check was by email only, and the administrator's email matches every room. The check (`inAnotherDistrictFor`) is asked only with `requestDistrictFromAccount` on. That switch is off, so nothing is asked and nothing changes. A record that names no district is never another district's.
+
+## LC4: the roster a game invites (2026-12-13)
+
+- **b:** `createLiveChallenge` in `liveChallengeFunctions.js` leaves out a roster row of another district that names the host's email. It filters the rows `loadChallengeRoster` returns, so that function and its pinned call are as on the spine. The filter is `inAnotherDistrictFor`, which leaves out nothing while `requestDistrictFromAccount` is off.
+
+## LC5: an invitation of another district (2026-12-13)
+
+- **b:** the launch in `liveChallengeFunctions.js` reads each roster student's invitation. It is refused, before anything is written, when one is stamped with another district. `districtRead.js` gains `active`, so that read happens only when the check can answer yes. With `requestDistrictFromAccount` off, nothing is read.
+
+## LC1/LC2: the scheduled jobs' district list (2026-12-13)
+
+- **b:** `currentDistrictOnly` in `functions/lib/districtRequest.js` is the list a scheduled job gets when it names none. With `knownDistrictsFromRecords` on, it is every district whose record is active and valid. That switch is off, so the list is the current district, as before. `jobWalksReadiness` names that switch when two or more districts are active; only the readiness script calls it.
+- **d:** a district list that cannot be read is now logged before the run fails. Before, it failed without a log line. As shipped the list is the current district, which never fails to read.
+
+## The audit of the jobs' district list (2026-12-14)
+
+- **b:** with `knownDistrictsFromRecords` on, `currentDistrictOnly` in `functions/lib/districtRequest.js` fails the run, logged, when a district of the program's own list has no active, valid record. That covers no record, "setup", suspended, ended and malformed. No other district's pass runs alone. The records marked active but left out (`listDistrictRecordProblems`) are logged. The switch is off, so the list is the current district, and nothing is read.
+- **b:** `jobWalksReadiness` in `functions/shared/districtTenancy.mjs` names the same condition (readiness line 9). Only the readiness script calls it.
+- **c:** `programDistrictIds()` in `functions/shared/districtProfile.mjs` gives the program's own districts as a sorted list. Only the two above call it. It is a function, not a value computed when the module loads (the lead, 2026-12-14): the browser imports that module, and the value shipped to every browser (first load +6 bytes for students, +4 for teachers). Uncalled there, the function is left out; a fixed-stamp build is byte for byte the spine's.
+- **b (N2):** `currentDistrictOnly` reads the program's own list through `readProgramDistrictIds`. Tests may stand in for it (`standInProgramDistrictIdsForTest`), so a two-district list can be proved: the district that is not current, missing its record, fails the run. The switch is off, so nothing is read.

@@ -139,12 +139,23 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
  *   unstamped         { collection: count of records with no district } for
  *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
  *                     collection left out is not known, so not ready
+ *   withoutActiveRecord the districts of the program's own list (programDistrictIds()) whose record is
+ *                     not active and valid: with knownDistrictsFromRecords on, every scheduled job's run
+ *                     told no list fails while one is (functions/lib/districtRequest.js currentDistrictOnly)
  * Returns { ready, problems }: each problem a sentence saying what is wrong.
  */
-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts = 1, unstamped = null } = {}) => {
+export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts = 1, unstamped = null, withoutActiveRecord = [] } = {}) => {
   const problems = [];
   if (switches.stampNewWrites === true && activeDistricts >= 2 && switches.scopeJobWalks !== true) {
     problems.push(`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
+  }
+  // A job told no list runs for every active district only with knownDistrictsFromRecords on
+  // (functions/lib/districtRequest.js currentDistrictOnly); off, for the current district alone.
+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && activeDistricts >= 2 && switches.knownDistrictsFromRecords !== true) {
+    problems.push(`${activeDistricts} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`);
+  }
+  if (switches.knownDistrictsFromRecords === true && withoutActiveRecord.length) {
+    problems.push(`knownDistrictsFromRecords is on, and ${withoutActiveRecord.join(', ')}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`);
   }
   if (switches.scopeJobWalks === true) {
     if (switches.requestDistrictFromAccount !== true) {
@@ -424,11 +435,16 @@ export const useRequestContextForDistrict = (provider) => {
 /** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
 export const requestIsRunning = () => Boolean(requestContext());
 
+/** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
+export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
+
 export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
   if (!current) return callerDistrictId(auth);
   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+  // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
+  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
   if (isText(current.district)) return current.district;
   // A request with no district of its own (a callable before sign-in): as today.
   return callerDistrictId(auth);
@@ -454,7 +470,9 @@ export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
  */
 export const accountRecordPathFor = (auth = null) => {
   const token = auth?.token ?? {};
-  if (token.role === 'teacher' && isText(token.email)) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+  // An email the sign-in has not verified is one anyone can claim by signing up with it, so it finds no staff
+  // record (the rule of callerEmail, functions/functionsCommon.js; the audit's SI3).
+  if (token.role === 'teacher' && isText(token.email) && token.email_verified !== false) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
   if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
   return null;
 };

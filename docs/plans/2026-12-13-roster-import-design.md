@@ -21,7 +21,7 @@ Beside it, from a person and never guessed: **a course map**, one line per outsi
 | 3 | Classes | classes with one primary teacher | Name, course and level through the map, period, teacher of record, school, district. |
 | 4 | Students | users with role student, each in exactly one class in scope | The roster row (`grades/{id}`): names, district number, class, district. The student directory and aliases are written as the platform's own creation path writes them. |
 | 5 | Outside ids | every `sourcedId` | Entries in the outside-ids lookup (slice 1's store), so a later feed matches by id. |
-| 6 | Sign-in | per student | **PIN students:** PINs made by the same code the administrator's screen uses, stored as it stores them. The plain PINs go only to private files (0600): by default one, for the district's administrator; with `--pins-per-teacher`, one per teacher, each holding only that teacher's classes. Which one is used is the owner's call (staff access to student data); both are built, so either is cheap. **Google students:** no account is made. The Google email is recorded, and the account links at the first sign-in (needs KG14's fix). |
+| 6 | Sign-in | per student | **PIN students:** the import makes NO PIN and writes no PIN file (the owner, 2026-12-13: no list of students' PINs may exist as a file, an email or a shared-drive item). It creates the student with no credential, exactly as a student the teacher adds today: at the first sign-in the student types their student id and class code and chooses their own PIN, which is stored only as a salted hash that nobody can read back. The teacher hands out the class code and resets a PIN for their own classes, in the app. **Google students:** no account is made. The Google email is recorded, and the account links at the first sign-in (needs KG14's fix). |
 
 Every write goes through the **server's own creation functions**, not documents written by hand. Today those functions take the district from the caller, and that is why the admin tools put district B's people in district A. So the first piece of work is theirs: each creation function takes the district **explicitly** and refuses a district it does not know. That is a change under `functions/`, its own commit, boxed in the switch ledger.
 
@@ -45,7 +45,7 @@ Nothing is dropped quietly: each refused or held record is a line in the plan.
 `--undo <receipt dir>`: a plan, then `--execute` with its sha256, as above. It removes exactly what the run created, and only what is unchanged since:
 - **Students** through the deletion rule (`permanentlyDeleteStudents`), so whatever they did since goes too.
 - **Classes and teacher entries** only if nothing was made under them. A class with an assignment, or a teacher with content, is listed and left.
-- **PINs and outside-id entries** with their students.
+- **Outside-id entries** with their students (there are no PINs to undo: the import makes none).
 
 ## What must come first (from KG14 and KG15)
 
@@ -62,6 +62,6 @@ Nothing is dropped quietly: each refused or held record is a line in the plan.
 
 ## Decided (the lead, 2026-12-13)
 
-- Schools: optional in the file. A district with none in it gets one school record, made from the district's name.
-- The PIN file: the owner's call. Both forms are designed (above), the district administrator's single file by default. The lead recommends that one.
+- ~~Should the PIN file go to the district's administrator, or to each teacher for their own classes?~~ **Answered by the owner, 2026-12-13: neither; no PIN file at all** (decision 71). Written into row 6 by the lead. What is left to build for it, later and not part of the import: a district administrator resetting any student's PIN in their district (no such role exists yet; today the teacher of the class and the root administrator can).
+- Schools: optional in the file. A district with none in it gets one school record, made from the district's name (the lead, 2026-12-13).
 - Not to be built until the lead says so.

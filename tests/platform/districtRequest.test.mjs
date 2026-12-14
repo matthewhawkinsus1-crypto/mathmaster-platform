@@ -11,6 +11,10 @@
 //     not have runs the handler, flagged, with district null;
 //   - a scheduled job runs once per district in turn, and a failure in one
 //     does not skip the next; with one district, nothing is caught or logged;
+//   - a job told no list runs for the current district alone (as shipped), or,
+//     with knownDistrictsFromRecords on, for every district whose record is
+//     active, sorted; a list that cannot be read, or is empty, fails the run,
+//     logged, and no pass runs;
 //   - only the named modules require it.
 
 import test from 'node:test';
@@ -21,14 +25,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
 // The made-up districts the jobs below run for: a pass runs only for a district the server knows.
 standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
-const { currentDistrictRequest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, standInProgramDistrictIdsForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
 /** Whose request it is, as currentDistrictRequest() gives it. */
@@ -185,6 +189,139 @@ test('withEachDistrict: an empty list of districts is a logged error and a faile
   const value = { swept: 1 };
   const quiet = await loggedErrors(async () => assert.equal(await withEachDistrict('nightly', () => ['district-a'], async () => value)(event), value));
   assert.deepEqual(quiet, []);
+});
+
+test('withEachDistrict told no list: the current district as shipped; with knownDistrictsFromRecords on, every active record\'s district, sorted', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const ranFor = async () => {
+    const ran = [];
+    await withEachDistrict('nightly', undefined, async () => { ran.push(currentDistrictRequest().district); })(event);
+    return ran;
+  };
+  // The records name B, A and the current district as active (the reader answers only active, valid records).
+  let reads = 0;
+  let problemReads = 0;
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => { reads += 1; return { 'district-b': {}, [CURRENT]: {}, 'district-a': {} }; });
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => { problemReads += 1; return []; });
+  try {
+    assert.deepEqual(await ranFor(), [CURRENT], 'as shipped: the current district alone, whatever the records say');
+    assert.equal(reads, 0, 'as shipped: the records are not read');
+    assert.equal(problemReads, 0, 'as shipped: the records\' problems are not read');
+    const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+    try {
+      let ran;
+      const logged = await loggedErrors(async () => { ran = await ranFor(); });
+      assert.deepEqual(ran, ['district-a', 'district-b', CURRENT].sort(), 'switch on: each active record\'s district, in order');
+      assert.ok(reads >= 1, 'switch on: the records were read');
+      assert.deepEqual(logged, [], 'no problem, nothing logged');
+    } finally {
+      restore();
+    }
+  } finally {
+    restoreProblems();
+    restoreReader();
+  }
+});
+
+test('withEachDistrict told no list, switch on: records that cannot be read, or no active record, fail the run, logged, and no pass runs', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  let ran = 0;
+  try {
+    const unreadable = new Error('the records could not be read');
+    let restoreReader = standInDistrictRecordProfilesForTest(async () => { throw unreadable; });
+    try {
+      const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error === unreadable));
+      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: 'the records could not be read' }]]);
+    } finally {
+      restoreReader();
+    }
+    // No active record at all: the program's own district has none, so the run fails before any pass.
+    restoreReader = standInDistrictRecordProfilesForTest(async () => ({}));
+    try {
+      const missing = `No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run.`;
+      const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+      assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    } finally {
+      restoreReader();
+    }
+  } finally {
+    restoreProblems();
+    restore();
+  }
+  assert.equal(ran, 0, 'no pass ran');
+  // A list a job hands in that cannot be read is logged the same way.
+  const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', () => { throw new Error('no list'); }, async () => { ran += 1; })(event), /no list/));
+  assert.equal(logged.length, 1);
+  assert.equal(ran, 0);
+});
+
+test('withEachDistrict told no list, switch on: the program\'s own district missing from the active records (B active) fails the run, logged with the records\' problems; no pass runs, not even B\'s', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  // The current district's record is marked active but malformed, so the reader leaves it out; B is active.
+  const problems = [{ id: CURRENT, code: 'malformed', reason: 'The district record is not valid.', problems: ['status is missing'] }];
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ 'district-b': {} }));
+  let restoreProblems = standInDistrictRecordProblemsForTest(async () => problems);
+  let ran = 0;
+  try {
+    const missing = `No active, valid district record for ${CURRENT}, of the program's own list; no district's pass was run.`;
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(logged, [
+      ["District records marked active are left out of the scheduled jobs' districts.", { problems: [{ id: CURRENT, code: 'malformed', reason: 'The district record is not valid.' }] }],
+      ['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }],
+    ]);
+    assert.equal(ran, 0, 'no pass ran, not even B\'s');
+    // The same with the record simply absent (no problem to report): the run still fails, logged once.
+    restoreProblems();
+    restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+    const absent = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(absent, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    assert.equal(ran, 0);
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restore();
+  }
+});
+
+test('withEachDistrict told no list, switch on: with two districts in the program\'s own list, the one that is not current missing its active record fails the run; the current one present is not enough', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProgram = standInProgramDistrictIdsForTest(async () => [CURRENT, 'district-p']);
+  // The current district and B are active; district-p, also of the program's list, has no active record.
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {}, 'district-b': {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  let ran = 0;
+  try {
+    const missing = "No active, valid district record for district-p, of the program's own list; no district's pass was run.";
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    assert.equal(ran, 0, 'no pass ran, not even the current district\'s');
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restoreProgram();
+    restore();
+  }
+});
+
+test('withEachDistrict told no list, switch on: a record marked active but left out is logged, and the others still run', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => [{ id: 'district-b', code: 'malformed', reason: 'The district record is not valid.', problems: ['x'] }]);
+  try {
+    const ran = [];
+    const logged = await loggedErrors(() => withEachDistrict('nightly', undefined, async () => { ran.push(currentDistrictRequest().district); })(event));
+    assert.deepEqual(ran, [CURRENT]);
+    assert.deepEqual(logged, [["District records marked active are left out of the scheduled jobs' districts.", { problems: [{ id: 'district-b', code: 'malformed', reason: 'The district record is not valid.' }] }]]);
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restore();
+  }
 });
 
 test('withEachDistrict: a district listed twice runs once, in the order first listed', async () => {

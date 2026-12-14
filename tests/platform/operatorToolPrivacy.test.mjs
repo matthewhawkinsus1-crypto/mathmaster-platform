@@ -36,6 +36,7 @@ const WRITERS = {
   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
+  'set-district-rules-flag.mjs': ['--turn-back', '--receipt', '/nonexistent/rules-flag-receipt.json', '--execute', '--project', 'demo-x', '--confirm-project', 'demo-x', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
 };
 
 test('every tool that writes an --out refuses one inside the repository, before anything opens or is written', () => {

@@ -52,7 +52,7 @@ import path from 'node:path';
 
 import { onIdTokenChanged, signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
 import {
-  connectFirestoreEmulator, doc, getDoc, getFirestore, setDoc,
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, setDoc, where,
 } from 'firebase/firestore';
 
 import {
@@ -63,6 +63,8 @@ import { CLAIMS_REPORT_FILE, EMULATOR_CLAIMS_VARIABLE } from '../../../scripts/l
 import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { saveTeacherTopicStyle } from '../../../src/platform/classroom/teacherTopicStyle.js';
+import { teacherClassControlsQuery } from '../../../src/platform/teacher/teacherClassControls.js';
+import { studentClassAssignmentsQuery } from '../../../src/platform/assignments/studentAssignmentScope.js';
 import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
 import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import {
@@ -134,7 +136,7 @@ const firestoreOf = (client) => {
   const [host, port] = FIRESTORE.split(':');
   connectFirestoreEmulator(firestore, host, Number(port));
   if (!wired.has(firestore)) {
-    carryCallerDistrict(firestore, client.auth, onIdTokenChanged);
+    carryCallerDistrict(firestore, client.auth, onIdTokenChanged, where);
     wired.add(firestore);
   }
   return firestore;
@@ -563,6 +565,17 @@ const readiness = (district = A, extra = []) => {
   try { report = JSON.parse(run.stdout); } catch { report = null; }
   return { status: run.status, report, stderr: run.stderr, stdout: run.stdout };
 };
+/** The readiness report as the flag tool reads it: the JSON written to a file of its own. */
+const readinessFile = (extra = [], district = A) => {
+  const run = readiness(district, extra);
+  const file = path.join(newOut('readiness'), 'readiness.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, run.stdout);
+  return { run, file };
+};
+/** The rules' flag tool (scripts/set-district-rules-flag.mjs), as the January switch order's step 6 runs it. */
+const rulesFlagTool = (args) => tool('scripts/set-district-rules-flag.mjs', ['--project', PROJECT, ...args]);
+const flagToolRefusals = (run) => (run.stderr.match(/^\s+- .*$/gm) ?? []).map((line) => line.trim().slice(2));
 const lineSummary = (report) => (report?.lines ?? []).map((entry) => `${entry.number} ${entry.topic}: ${entry.status} (${String(entry.why).slice(0, 140)})`);
 
 /** The completeness count (the backfill tool, reading only): its report. */
@@ -956,8 +969,10 @@ test('G 27: the scheduled jobs run (one pass of each)', async () => {
 
 test('F 24 again, in step G: a shared setting changed after the settings copy, with and without the server writing both copies', async () => {
   const seen = {};
-  const line4 = () => readiness().report.lines.find((entry) => entry.number === 4);
-  seen.before = line4().status;
+  const line4 = (extra = []) => readiness(A, extra).report.lines.find((entry) => entry.number === 4);
+  // Readiness runs as its own process, judging this checkout's switches (dual writes off) unless --expect names them.
+  const before = line4();
+  seen.before = `${before.status}: ${before.why}`;
   const change = (mode) => attempt(S.admin, 'setFamilyMessagingMode', { mode, testDistrictIds: [] }).then((answer) => (answer.refused ?? `set ${answer.mode}`));
   seen.changeDualWriteOff = await change('off');
   const off = line4();
@@ -966,13 +981,17 @@ test('F 24 again, in step G: a shared setting changed after the settings copy, w
   seen.changeDualWriteOn = await change('off');
   const on = line4();
   seen.afterChangeDualWriteOn = `${on.status}: ${on.why}`;
+  const released = line4(['--expect', 'dualWriteDistrictSettings=true']);
+  seen.afterChangeDualWriteOnReleased = `${released.status}: ${released.why}`;
   switches(G_SWITCHES);
   S.settingsCopyStale = seen;
-  assert.equal(seen.before, 'ready');
+  // KG16 closed on the check: line 4 is READY only with the server writing both copies; equal without it is noted.
+  assert.match(seen.before, /^noted: every settings document the program copies is there and equal to its source, but dualWriteDistrictSettings is off/, 'KG16: the order is said before any change');
   assert.equal(seen.changeDualWriteOff, 'set off');
-  assert.match(seen.afterChangeDualWriteOff, /^not ready: differs from its source: familyMessaging/, 'KNOWN GAP KG16: without the server writing both copies, the district\'s copy goes stale at the next change');
+  assert.match(seen.afterChangeDualWriteOff, /^not ready: differs from its source: familyMessaging.*; and dualWriteDistrictSettings is off/, 'without the server writing both copies, the district\'s copy goes stale at the next change, and line 4 says why');
   assert.equal(seen.changeDualWriteOn, 'set off');
-  assert.match(seen.afterChangeDualWriteOn, /^ready/);
+  assert.match(seen.afterChangeDualWriteOn, /^noted: every settings document .* but dualWriteDistrictSettings is off/, 'equal again; from a checkout with dual writes off, noted');
+  assert.match(seen.afterChangeDualWriteOnReleased, /^ready/, 'and READY judged as the released code, with dual writes on');
   finding('KG16', 'F 24 (where the settings copy belongs)', 'the step the plan does not have (KG9): copy the shared settings to the district',
     'Its place and its check. The copy refuses until the district\'s record is the only one and active, so it comes after step 21; its check is readiness line 4 READY ("every settings document the program copies is there and equal to its source"). But line 4 stays READY only while every change is written to both copies: measured here, one change of the family-messaging setting by the administrator with dualWriteDistrictSettings off made line 4 "differs from its source"; with it on, the next change made them equal again. So the order is the settings design\'s own (the plan document 2026-12-10-district-settings-per-district-design, steps 4 then 5): the server writes both copies (dualWriteDistrictSettings on, in the release of step 22), then the copy, then the check. That covers the two server-written status documents; the seven settings teachers save from the browser need the browser half of step 4, which needs the browser to carry its district (the same gap as KG10/KG12). Until then a teacher\'s save after the copy makes line 4 NOT READY again (from the design; the suite changed a server-written one).');
   saw('F 24 again: settings after the copy', seen);
@@ -1060,7 +1079,13 @@ test('January, week of 12: the two-district security rules', async () => {
     teacherReadsBrowserAssignment: await browserRead(S.teacherG, `assignments/${G_ASSIGNMENT}`),
     teacherCreatesAssignment: await browserCreateAssignment(S.teacherG, 'jan-before-flag'),
   };
-  // The switch: platformFlags/districtTenancy { enforced: true }. No tool writes it; written here as an administrator would by hand.
+  // The switch: platformFlags/districtTenancy { enforced: true }, by its tool (KG12 (1)), as the January switch order's
+  // step 6 runs it: a readiness report judged with the claim expected, then the dry run. This rehearsal gives existing
+  // accounts the label on the 19th (the claims tool, below), so here the tool is measured against that order.
+  const jan12Readiness = readinessFile(['--expect', 'issueDistrictClaim=true']);
+  const jan12Tool = rulesFlagTool(['--district', A, '--readiness', jan12Readiness.file]);
+  S.flagToolJan12 = { status: jan12Tool.status, refusals: flagToolRefusals(jan12Tool) };
+  // Written here by hand, so the step's measurements below are as before.
   await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   seen.enforced = {
     teacherReadsClass: await browserRead(S.teacherG, `classes/${S.gClass}`),
@@ -1087,7 +1112,7 @@ test('January, week of 12: the two-district security rules', async () => {
     },
   }, 'KG12 (2) closed: under the enforced rules the browser\'s creates and whole saves carry the caller\'s district and are written; a session without the claim is still refused (KG12 (1) and the claims tool)');
   finding('KG12', 'January, week of 12', '"release the two-district security rules"',
-    'Two things. (1) OPEN. Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, which no tool writes and the plan does not mention. (2) CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). With the rules enforced, measured on the plan\'s own path: a teacher creates an assignment from the browser and saves a preference, both written, because each carries the caller\'s district (draft rules, recordInCallerDistrict and districtKeyIsCallers); tests/rules/browserCarriesDistrictRules.test.mjs holds the same for all 17 collections. Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. Still: a session opened before G 26 (no claim) is refused even its class, and its writes carry nothing, so every account must carry the claim (scripts/backfill-district-claims.mjs) before the 12th; and the browser\'s release with the switch on comes before the backfill of the collections it rewrites whole (KG8).');
+    'Two things. (1) CLOSED (below, "KG12 (1)"). Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, now written by scripts/set-district-rules-flag.mjs and step 6 of the January switch order. (2) CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). With the rules enforced, measured on the plan\'s own path: a teacher creates an assignment from the browser and saves a preference, both written, because each carries the caller\'s district (draft rules, recordInCallerDistrict and districtKeyIsCallers); tests/rules/browserCarriesDistrictRules.test.mjs holds the same for all 17 collections. Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. Still: a session opened before G 26 (no claim) is refused even its class, and its writes carry nothing, so every account must carry the claim (scripts/backfill-district-claims.mjs) before the 12th; and the browser\'s release with the switch on comes before the backfill of the collections it rewrites whole (KG8).');
   saw('January 12 rules', seen);
 });
 
@@ -1122,6 +1147,11 @@ test('January, week of 19: the sign-in claim required', async () => {
   const newStudent = await signedIn({ label: 'new-google-student', email: 'lio.practice@student.fall-district.test' }).catch((error) => ({ refused: `${error.code}: ${error.message}` }));
   seen.newGoogleStudentFirstSignIn = newStudent.refused ?? newStudent.role;
   seen.newGoogleStudentLinks = newStudent.refused ? 'not reached' : ((await refusalOf(newStudent.call('linkGoogleAccount', { studentId: '74104', classCode: S.joinCode }))) ?? 'linked');
+  // Linked, its next sign-in carries the claims the link issued: "awaiting its district" settled to the roster row's.
+  if (seen.newGoogleStudentLinks === 'linked') {
+    const linkedStudent = await signInAgain('new-google-student-2', 'lio.practice@student.fall-district.test');
+    seen.newGoogleStudentAfterLink = { role: linkedStudent.claims.role ?? null, studentId: linkedStudent.claims.studentId ?? null, district: linkedStudent.claims[DISTRICT_FIELD] ?? null };
+  }
   // A new PIN student's first sign-in: the class code and a chosen PIN.
   await S.admin.call('createStudentAccount', { studentId: '74105', firstName: 'Mire', lastName: 'Practice', classId: S.gClass });
   seen.newPinStudentFirstSignIn = await browser('new-pin-student').call('studentSignIn', { studentId: '74105', passcode: MADE_UP.pin_, classCode: S.joinCode })
@@ -1129,12 +1159,15 @@ test('January, week of 19: the sign-in claim required', async () => {
   S.claimRequired = seen;
   assert.deepEqual(seen, {
     openSessionWithoutClaim: 'served', teacherWithClaim: 'served', returningTeacherSignsIn: { role: 'teacher', district: A }, pinSignIn: 'served', googleStudent: 'served',
-    newTeacherFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
-    newGoogleStudentFirstSignIn: 'functions/permission-denied: This account is not assigned to a district.',
-    newGoogleStudentLinks: 'not reached',
+    // KG14 closed: a first sign-in is settled from the caller's own staff record or roster row.
+    newTeacherFirstSignIn: { role: 'teacher', district: A },
+    newGoogleStudentFirstSignIn: { role: null, needsLink: true, email: 'lio.practice@student.fall-district.test' },
+    newGoogleStudentLinks: 'linked',
+    newGoogleStudentAfterLink: { role: 'student', studentId: '74104', district: A },
     newPinStudentFirstSignIn: seen.newPinStudentFirstSignIn,
-    administratorSignsInAgain: 'functions/permission-denied: This account is not assigned to a district.',
-  }, 'KNOWN GAPS KG13 (the administrator) and KG14 (first sign-ins)');
+    // KG13 closed: the administrator's staff record is read at sign-in.
+    administratorSignsInAgain: { role: 'teacher', district: A },
+  }, 'KG13 (the administrator) and KG14 (first sign-ins), closed');
   assert.deepEqual([S.adminAccountBefore19, S.adminRecordBefore19], [{ role: 'teacher', admin: true, rootAdmin: true }, A], 'the administrator\'s account has its role, no district; its staff record carries the district');
   // The step the plan does not have: the claims tool gives every existing account with a role its district's label.
   const claimsTool = (execute) => {
@@ -1151,20 +1184,20 @@ test('January, week of 19: the sign-in claim required', async () => {
   assert.equal(claims.status, 0, `${claims.stdout}\n${claims.stderr}`);
   S.claimsCounters = claims.report.counters;
   // After the tool the administrator's account carries the district, and a fresh session's token does; the sign-in's
-  // own call (resolveSignedInRole, which the app makes after every sign-in) still refuses it. Other calls are served.
+  // own call (resolveSignedInRole, which the app makes after every sign-in) is served too (KG13 closed), as are the others.
   assert.equal((await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL)).customClaims[DISTRICT_FIELD], A);
   S.admin = browser('admin-after-tool');
   const adminCredential = await throughSignInService(() => signInWithEmailAndPassword(S.admin.auth, ROOT_ADMIN_EMAIL, PASSWORD));
   S.admin.uid = adminCredential.user.uid;
   assert.equal((await adminCredential.user.getIdTokenResult()).claims[DISTRICT_FIELD], A, 'the session carries the district');
-  assert.deepEqual(await refusalOf(S.admin.call('resolveSignedInRole', {})), { code: 'functions/permission-denied', message: 'This account is not assigned to a district.' }, 'KNOWN GAP KG13: the administrator is refused at sign-in under claim required');
+  assert.equal(await refusalOf(S.admin.call('resolveSignedInRole', {})), null, 'KG13 closed: the administrator is served at sign-in under claim required');
   assert.equal(await refusalOf(S.admin.call('listClasses', {})), null);
   const newTeacherAfter = await signInAgain('new-teacher-after-tool', 'new.teacher@fall-district.test').catch((error) => `${error.code}: ${error.message}`);
-  assert.equal(newTeacherAfter, 'functions/permission-denied: This account is not assigned to a district.', 'KNOWN GAP KG14: a first sign-in is refused under claim required, the claims tool notwithstanding');
+  assert.equal(newTeacherAfter.claims?.[DISTRICT_FIELD], A, 'KG14 closed: the teacher of the first sign-in signs in again, carrying the district');
   finding('KG13', 'January, week of 19', '"make the sign-in claim required" (the administrator)',
-    `The platform's administrator is locked out from the 19th, whatever is run first. resolveSignedInRole, which the app calls after every sign-in, never reads the root administrator's staff record (functions/accountsFunctions.js: \`teacherDirectory = isRootAdmin ? null : ...\`), so with claimRequired on it has no record to take the district from and refuses: "This account is not assigned to a district." Measured before and after the claims tool, which does label the account (${JSON.stringify(S.claimsCounters)}): the session then carries the district and other calls are served, but the sign-in's own call still refuses. An ordinary teacher in the same state is served. A code fix is needed before claim required goes on. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
+    `Closed (export-purge lane, 2026-12-13): resolveSignedInRole reads the root administrator's staff record like any teacher's, so with claimRequired on the claims it writes carry the district that record names. Measured: the administrator signs in again (${JSON.stringify(seen.administratorSignsInAgain)}), and after the claims tool (${JSON.stringify(S.claimsCounters)}) the sign-in's own call is served. Separately, the claims tool (\`node scripts/backfill-district-claims.mjs\`, dry run then --execute) is a step the plan does not have; it labels every existing account with a role, which the enforced rules of the 12th need.`);
   finding('KG14', 'January, week of 19', '"make the sign-in claim required" (first sign-ins)',
-    `Accounts that exist keep working, the administrator aside (the finding above): a returning teacher of the fall (teacher role, no district) is given the claim at sign-in; PIN and Google students already linked are served. But a FIRST sign-in is refused: a teacher the administrator added in January ("This account is not assigned to a district.", although their staff record carries the district) and a new student signing in with Google (refused before they can link with the class code). A new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. The claims tool cannot help: it labels only accounts that already have a role (shown: the new teacher is still refused after it). As built, claim required stops every new teacher and every new Google student from starting; the sign-in must issue the claim to a first sign-in whose record names the district before it goes on.`);
+    `Closed (export-purge lane, 2026-12-13): with requestDistrictFromAccount on, resolveSignedInRole and linkGoogleAccount (only these two) leave a sign-in with no district and no role "awaiting its district", which stamps nothing until it is settled from the caller's own staff record or the roster row the link names. Measured: a teacher the administrator added in January (${JSON.stringify(seen.newTeacherFirstSignIn)}); a new Google student is asked to link, links with the class code (${seen.newGoogleStudentLinks}) and signs in again carrying ${JSON.stringify(seen.newGoogleStudentAfterLink)}; a new PIN student's first sign-in: ${seen.newPinStudentFirstSignIn}. Accounts that exist keep working as before.`);
   saw('January 19 claim required', { ...seen, claimsTool: S.claimsCounters });
 });
 
@@ -1192,7 +1225,7 @@ const attempt = async (client, name, payload, retried = false) => {
 const B = 'rehearsal-district-b';
 const B_PEOPLE = Object.freeze({ teacher: 'teacher.b@district-b.test', class: 'b-class-1', student: '82001', googleStudent: { id: '82002', email: 'student.b@student.district-b.test' } });
 
-test('January, late: a second district: its record, a made-up roster, a teacher and a student sign in; it sees nothing of the first', async () => {
+test('January, late: a second district: its record, a made-up roster; its teacher and its PIN student sign in carrying B; what B reaches of A', async () => {
   const seen = {};
   // Its record, from a profile file (B is not in the program's own list), dry run then for real.
   const profile = buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'District B', state: 'TX' });
@@ -1245,11 +1278,13 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   const signIn = () => signInAgain(`teacher-b-${outCount += 1}`, B_PEOPLE.teacher).then((client) => ({ client, claims: { role: client.claims.role ?? null, district: client.claims[DISTRICT_FIELD] ?? null } }), (error) => ({ refused: `${error.code}: ${error.message}` }));
   seen.bTeacherAsJanuaryLeftIt = (await signIn()).refused ?? 'served';
   switches({ ...G_SWITCHES, scopeJobWalks: true, claimRequired: true, knownDistrictsFromRecords: true });
-  seen.bTeacherWithBKnown = (await signIn()).refused ?? 'served';
+  const bTeacherKnown = await signIn();
+  seen.bTeacherWithBKnown = bTeacherKnown.refused ?? bTeacherKnown.claims;
   switches({ ...G_SWITCHES, scopeJobWalks: true, knownDistrictsFromRecords: true });
   const bTeacher = await signIn();
   seen.bTeacherWithBKnownClaimNotRequired = bTeacher.refused ?? bTeacher.claims;
-  // B's PIN student: a class code for B's class (by the administrator: B's teacher cannot sign in), then the first sign-in.
+  S.bTeacher = bTeacher.client ?? null;
+  // B's PIN student: a class code for B's class (issued by the administrator), then the first sign-in.
   const issued = await attempt(S.admin, 'issueClassJoinCode', { classId: B_PEOPLE.class });
   const code = issued.refused ? issued : (issued.code ?? issued.joinCode);
   seen.bJoinCode = code?.refused ?? 'issued';
@@ -1266,7 +1301,23 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   }
   // What B can reach of A: the enforced two-district rules, and the callables.
   await loadRules('firestore.rules.district-draft');
-  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
+  // The flag by its tool, now that every account carries the label (the claims tool ran on the 19th): the draft rules are
+  // deployed first (above), then the flag, as the tool cannot see which rules are deployed (the audit's caveat).
+  // With two district records the tool needs a readiness report for each (the January page, step 6).
+  const lateReadiness = readinessFile(['--expect', 'issueDistrictClaim=true']);
+  const lateReadinessB = readinessFile(['--expect', 'issueDistrictClaim=true'], B);
+  const linesForB = (lateReadinessB.run.report?.lines ?? []).filter((entry) => [1, 3, 6].includes(entry.number));
+  seen.readinessForB = { lines: linesForB.length, notReady: linesForB.filter((entry) => entry.status !== 'ready').map((entry) => `${entry.number} ${entry.topic}: ${entry.status}`) };
+  const flagDry = rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file]);
+  const flagPlan = /PLAN FINGERPRINT: (\S+)/.exec(flagDry.stdout)?.[1] ?? null;
+  S.flagReceiptOut = newOut('rules-flag');
+  const flagOn = flagPlan ? rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file, '--execute', '--confirm-project', PROJECT, '--plan', flagPlan,
+    '--operator', 'Rehearsal Operator', '--out', S.flagReceiptOut, '--i-understand-this-writes']) : null;
+  seen.flagTool = {
+    dryRun: flagDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(flagDry).join(' | ')}`,
+    executed: flagOn ? (flagOn.status === 0 ? 'turned on' : `failed: ${flagOn.stderr.trim().slice(0, 200)}`) : 'not run',
+    flag: (await data('platformFlags/districtTenancy')) ?? null,
+  };
   // B's teacher: a session the server cannot issue today (above), its claims set by hand as enforcement would see them.
   const bTeacherSession = await signedIn({ label: 'teacher-b-claimed', email: 'teacher.b2@district-b.test', claims: { role: 'teacher', [DISTRICT_FIELD]: B } });
   await db.doc('teacherDirectory/teacher.b2@district-b.test').set({ email: 'teacher.b2@district-b.test', active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
@@ -1300,23 +1351,290 @@ test('January, late: a second district: its record, a made-up roster, a teacher 
   assert.equal(seen.recordAfterBackfillingAgain, 'written');
   // Its roster: the administrator's tools put B's people in A.
   assert.deepEqual(seen.rosterViaAdministratorTools, { teacher: A, class: A });
-  // Its teacher cannot sign in, whatever the switches; its PIN student can, carrying B.
+  // Its teacher signs in once the server knows B (KG14's first sign-in, settled from their staff record), with the
+  // claim required or not, carrying B; before that, refused. Its PIN student signs in, carrying B.
   assert.deepEqual([seen.bTeacherAsJanuaryLeftIt, seen.bTeacherWithBKnown, seen.bTeacherWithBKnownClaimNotRequired], [
     'functions/permission-denied: This account is not assigned to a district.',
-    'functions/permission-denied: This account is not assigned to a district.',
-    'functions/permission-denied: That record belongs to another district.',
-  ], 'KNOWN GAP KG15: a second district\'s teacher cannot sign in');
+    { role: 'teacher', district: B },
+    { role: 'teacher', district: B },
+  ], 'KG15 (4) closed by KG14: a second district\'s teacher signs in once B is known');
   assert.equal(seen.bJoinCode, 'issued');
   assert.deepEqual(seen.bPinStudent, { role: 'student', district: B });
-  // What B reaches of A: nothing through the browser under the enforced rules; every class through listClasses.
+  // What B reaches of A: nothing through the browser under the enforced rules, and nothing through listClasses (finding 4a closed).
   assert.deepEqual(seen.isolation.bPinStudent, { ownRosterRow: 'read', aRosterRow: 'refused (permission-denied)', aClass: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)' });
   assert.deepEqual(Object.fromEntries(Object.entries(seen.isolation.bTeacher).filter(([name]) => name !== 'listClasses')), {
     ownClass: 'read', aClass: 'refused (permission-denied)', aRosterRow: 'refused (permission-denied)', aAssignment: 'refused (permission-denied)', aAnswerKey: 'refused (permission-denied)',
   });
   assert.deepEqual(seen.isolation.aTeacher, { ownClass: 'read', bClass: 'refused (permission-denied)' });
   const leaked = seen.isolation.bTeacher.listClasses.filter((id) => id !== B_PEOPLE.class);
-  assert.ok(leaked.includes(S.gClass) && leaked.includes('fall-alg1-p2'), `KNOWN GAP KG15: listClasses gives B's teacher A's classes (${leaked.length})`);
+  // Finding 4a closed: with one district per request, listClasses lists B's teacher B's classes only.
+  assert.deepEqual(seen.isolation.bTeacher.listClasses, [B_PEOPLE.class], 'KG15 (5) / finding 4a closed: listClasses gives B\'s teacher B\'s class only');
   finding('KG15', 'January, late', '"write a second district\'s record, import a made-up roster, one test teacher and one test student sign in. That is when a second district can safely sign in."',
-    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here three records made while step G 30's way back had the switches off (the teacher's saved preference no longer: KG8 closed). Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher cannot sign in with any switches of the plan: with claim required, "This account is not assigned to a district."; without it and with B known, "That record belongs to another district." (the sign-in is taken as district A). B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class); NOT true of the callables: listClasses gives B's teacher every class of A (${leaked.length} besides B's own; the two-district rehearsal's finding 4a, still open). A second district cannot safely sign in at the end of January as built.`);
+    `Five things, in the order met. (1) The record is refused while any record of the database has no district (${seen.withoutDistrict.join(', ')}): here three records made while step G 30's way back had the switches off (the teacher's saved preference no longer: KG8 closed). Every such record must be stamped first: here each collection was backfilled again, and then it was written. (2) The dry run says the record is INERT: the server knows B only with knownDistrictsFromRecords on, a switch the plan never names. (3) No tool imports a roster (scripts/report-roster-file.mjs only reads); the administrator's own tools put B's teacher and class in district A. B's people were written here as a rostering connector would, carrying B. (4) B's teacher signs in once the server knows B (knownDistrictsFromRecords on), with the claim required or not, carrying B: closed by KG14's first sign-in (export-purge lane, 2026-12-13); before B is known, "This account is not assigned to a district.". B's PIN student signs in, carrying B. (5) "Sees nothing of the first": true through the browser under the enforced two-district rules (B's student and a B teacher session made by hand are refused A's roster row, class, assignment and answer key; A's teacher is refused B's class), and now of listClasses too, which lists B's teacher B's class only (${leaked.length} of A's; finding 4a, closed by the export-purge lane, 2026-12-13). What remains of KG15 is (1) to (3).`);
   saw('January late, second district', seen);
+});
+
+/* ---------- January, late: Live Challenge in the second district (RL1 to RL3), and the role-wide lists (RL4) ---------- */
+
+const mathPath = requireFunctions('./lib/mathPath.js');
+const LC_STANDARD = 'BRKSUITE1';
+const LC_SUFFIX = '--break-suite';
+const lcSettings = Object.freeze({ courseId: 'algebra1', standardCode: LC_STANDARD, questionStyle: 'noTools', roundCount: 3, roundSeconds: 120, secondChanceMode: 'off' });
+const roomOf = async (roomId) => (await db.doc(`liveChallengeRooms/${roomId}`).get()).data() || {};
+const millisOf = (value) => value?.toMillis?.() ?? null;
+/** A bank of choice questions only this suite draws (its own standard), as the Live Challenge suite makes one. */
+const seedLiveChallengeBank = async () => {
+  const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
+  const bank = [];
+  const folder = path.join(repo, 'functions/seeds/pathQuestionBank');
+  for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.json'))) {
+    const parsed = JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8'));
+    for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
+      if (String(item.courseId || 'algebra1') !== 'algebra1' || !Array.isArray(item.alignmentKeys) || !item.alignmentKeys.length) continue;
+      const instantiated = await mathPath.instantiateQuestion(item, `brk-probe|${item.id}`);
+      if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question) || !mathPath.isChoiceOnlyPathQuestion(instantiated.question)) continue;
+      if ((await mathPath.buildIssuePlan(instantiated.question)).issuable) bank.push(item);
+      if (bank.length >= 4) break;
+    }
+    if (bank.length >= 4) break;
+  }
+  assert.ok(bank.length >= 3, 'the seed bank holds at least three gradable choice questions');
+  await Promise.all(bank.map((item) => db.doc(`pathQuestionBank/${item.id}${LC_SUFFIX}`)
+    .set({ ...item, id: `${item.id}${LC_SUFFIX}`, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${LC_STANDARD}`] })));
+};
+/** The server's own answer key for the open round, regenerated as submit does. */
+const lcAnswer = async (roomId, roundIndex, correct) => {
+  const state = (await db.doc(`liveChallengePrivate/${roomId}`).get()).data();
+  const questionId = state.questionIds[roundIndex];
+  const authored = state.roundQuestions?.[roundIndex] || (await db.doc(`pathQuestionBank/${questionId}`).get()).data();
+  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+  const plan = await mathPath.buildIssuePlan(instantiated.question);
+  return { responses: Object.fromEntries(plan.privateGrading.fields.map((field) => [field.id, correct ? field.expected : '__not-an-answer__'])) };
+};
+/** One round: the student answers once it has started, the host closes it. Through the browsers, as the screens call. */
+const lcRound = async (host, student, roomId, correct) => {
+  const opened = await roomOf(roomId);
+  const delay = Math.max(0, (millisOf(opened.startsAt) || 0) - Date.now() + 25);
+  if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+  const room = await roomOf(roomId);
+  await student.call('submitLiveChallengeResponse', {
+    roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken,
+    submissionId: `${roomId}-${room.currentRound}`, humanElapsedMs: 2_000, responsePayload: await lcAnswer(roomId, room.currentRound, correct),
+  });
+  const after = await roomOf(roomId);
+  await host.call('closeLiveChallengeRound', { roomId, expectedRoundIndex: after.currentRound, expectedRoundVersion: after.roundVersion });
+};
+/** Each top-level record's district, by path, of those that a step added or changed. */
+const districtsOfChanged = (before, after) => {
+  const changed = differences(before, after);
+  return Object.fromEntries([...changed.added, ...changed.changed].filter(TOP_LEVEL).map((docPath) => [docPath, after[docPath]?.[DISTRICT_FIELD] ?? null]));
+};
+
+test('January, late, RL1: a whole Live Challenge game in district B, through the callables, with B\'s teacher and B\'s PIN student', async () => {
+  assert.ok(S.bTeacher && S.bPinStudent, 'B\'s teacher and PIN student are signed in (above)');
+  await seedLiveChallengeBank();
+  const before = await everything();
+  const { roomId } = await S.bTeacher.call('createLiveChallenge', { classId: B_PEOPLE.class, ...lcSettings });
+  await S.bPinStudent.call('joinLiveChallenge', { roomId });
+  await S.bTeacher.call('startLiveChallenge', { roomId });
+  for (const [index, correct] of [true, false, true].entries()) {
+    if (index) {
+      const room = await roomOf(roomId);
+      await S.bTeacher.call('advanceLiveChallenge', { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion });
+    }
+    await lcRound(S.bTeacher, S.bPinStudent, roomId, correct);
+  }
+  await S.bTeacher.call('finishLiveChallenge', { roomId });
+  const recap = await S.bPinStudent.call('getLiveChallengeMatchRecap', { roomId });
+  const after = await everything();
+  const changed = districtsOfChanged(before, after);
+  S.rl1 = {
+    status: (await roomOf(roomId)).status,
+    recapCorrect: recap.self?.correctCount ?? null,
+    gameRecords: ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports'].filter((name) => Object.hasOwn(changed, `${name}/${roomId}`)),
+    notB: Object.entries(changed).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`),
+    aChanged: Object.entries(changed).filter(([, district]) => district === A).map(([docPath]) => docPath),
+    removed: differences(before, after).removed.filter(TOP_LEVEL),
+  };
+  S.rl1Room = roomId;
+  assert.deepEqual(S.rl1, {
+    status: 'finished', recapCorrect: 2, gameRecords: ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports'], notB: [], aChanged: [], removed: [],
+  }, 'RL1: B\'s game is played to the end; every top-level record it added or changed carries B; nothing of A\'s changed');
+  saw('January late RL1: Live Challenge in B', { ...S.rl1, recordsWritten: Object.keys(changed).length });
+});
+
+test('January, late, RL2: the administrator signed in for district B cannot control A\'s room or launch for A\'s class (requestDistrictFromAccount on)', async () => {
+  const { roomId: roomA } = await S.teacherG.call('createLiveChallenge', { classId: S.gClass, ...lcSettings });
+  // The administrator's account, as an administrator signed in for district B carries it (decision 40); put back after.
+  const adminUser = await adminAuth.getUserByEmail(ROOT_ADMIN_EMAIL);
+  const claimsBefore = adminUser.customClaims ?? null;
+  await adminAuth.setCustomUserClaims(adminUser.uid, { ...claimsBefore, [DISTRICT_FIELD]: B });
+  const adminForB = browser('admin-for-b');
+  await throughSignInService(() => signInWithEmailAndPassword(adminForB.auth, ROOT_ADMIN_EMAIL, PASSWORD));
+  const tokenDistrict = (await throughSignInService(() => adminForB.auth.currentUser.getIdTokenResult())).claims[DISTRICT_FIELD];
+  const before = await everything();
+  const refusals = {};
+  for (const name of ['getLiveChallengeHostRoster', 'cancelLiveChallenge']) {
+    const answer = await attempt(adminForB, name, { roomId: roomA });
+    refusals[name] = answer.refused ? answer.refused.split(':')[0] : 'accepted';
+  }
+  const launch = await attempt(adminForB, 'createLiveChallenge', { classId: S.gClass, ...lcSettings });
+  refusals.launchForAClass = launch.refused ? launch.refused.split(':')[0] : 'accepted';
+  const aRecordsChanged = Object.entries(districtsOfChanged(before, await everything())).filter(([, district]) => district === A).map(([docPath]) => docPath);
+  await adminAuth.setCustomUserClaims(adminUser.uid, claimsBefore);
+  S.rl2 = { tokenDistrict, switchOn: true, refusals, roomAStatus: (await roomOf(roomA)).status, aRecordsChanged };
+  await S.teacherG.call('cancelLiveChallenge', { roomId: roomA });
+  assert.deepEqual(S.rl2, {
+    tokenDistrict: B, switchOn: true,
+    refusals: { getLiveChallengeHostRoster: 'functions/permission-denied', cancelLiveChallenge: 'functions/permission-denied', launchForAClass: 'functions/permission-denied' },
+    roomAStatus: 'lobby', aRecordsChanged: [],
+  }, 'RL2: under requestDistrictFromAccount (on in this step), the administrator signed in for B is refused A\'s room and a launch for A\'s class, and A\'s records are unchanged');
+  saw('January late RL2: the administrator for B against A\'s game', S.rl2);
+});
+
+test('January, late, RL3: closeOverdueLiveChallengeRounds with the step\'s switches closes B\'s overdue round, and nothing of A\'s', async () => {
+  const { roomId } = await S.bTeacher.call('createLiveChallenge', { classId: B_PEOPLE.class, ...lcSettings });
+  await S.bPinStudent.call('joinLiveChallenge', { roomId });
+  await S.bTeacher.call('startLiveChallenge', { roomId });
+  // The round is overdue: its deadline passed beyond the grace, and the sweep is due (as a host who closed the tab leaves it).
+  const nowMs = Date.now();
+  await db.doc(`liveChallengeRooms/${roomId}`).update({ endsAt: new Date(nowMs - 60_000) });
+  await db.doc(`liveChallengePrivate/${roomId}`).update({ serverSweepDueAt: new Date(nowMs - 60_000) });
+  const roomBefore = await roomOf(roomId);
+  const before = await everything();
+  const ran = await fns.closeOverdueLiveChallengeRounds.run({ scheduleTime: new Date().toISOString() }).then(() => 'ran', (error) => `failed: ${String(error?.message ?? error).slice(0, 160)}`);
+  const roomAfter = await roomOf(roomId);
+  const changed = districtsOfChanged(before, await everything());
+  S.rl3 = {
+    ran, roundBefore: roomBefore.roundState, roundAfter: roomAfter.roundState,
+    notB: Object.entries(changed).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`),
+  };
+  await S.bTeacher.call('cancelLiveChallenge', { roomId }).catch(() => null);
+  assert.deepEqual(S.rl3, { ran: 'ran', roundBefore: 'open', roundAfter: 'closed', notB: [] },
+    'RL3: with knownDistrictsFromRecords on the job lists B (its active record) and, with scopeJobWalks on, B\'s own pass closes B\'s overdue round; nothing of A\'s is written');
+  saw('January late RL3: the overdue round in B', S.rl3);
+});
+
+test('January, late, RL4: under the enforced rules, the role-wide lists ask by district only with QUERIES_ASK_BY_DISTRICT on', async () => {
+  // Rows 1-5 as App.jsx and useAssignmentListeners.js build them; rows 7 and 8 through their real builders.
+  const ask = (db, name) => (globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, name), ...db.callerDistrictWhere()) : collection(db, name));
+  const ROWS = [
+    [1, 'teacher', (db) => ask(db, 'assignments')],
+    [2, 'teacher', (db) => ask(db, 'assignments')],
+    [3, 'teacher', (db) => ask(db, 'assignments')],
+    [4, 'teacher', (db) => ask(db, 'classes')],
+    [5, 'administrator', (db) => ask(db, 'grades')],
+    [7, 'administrator', (db) => teacherClassControlsQuery(db, { isRootAdmin: true, classIds: [S.gClass] })],
+    [8, 'student', (db, classId) => studentClassAssignmentsQuery(db, classId)],
+  ];
+  const askers = {
+    A: { teacher: S.teacherG, administrator: S.admin, student: S.googleStudent, classId: S.gClass },
+    B: { teacher: S.bTeacher, administrator: null, student: S.bPinStudent, classId: B_PEOPLE.class },
+  };
+  const listed = async (client, build, classId) => {
+    const firestore = firestoreOf(client);
+    await firestore.callerDistrictReady();
+    return getDocs(build(firestore, classId)).then((snapshot) => {
+      const districts = [...new Set(snapshot.docs.map((entry) => entry.data()?.[DISTRICT_FIELD] ?? null))].sort();
+      return `listed ${snapshot.size}${snapshot.size ? `, of ${districts.join(', ')}` : ''}`;
+    }, (error) => `refused (${error.code})`);
+  };
+  const was = globalThis.__QUERIES_ASK_BY_DISTRICT__;
+  const seen = {};
+  try {
+    for (const on of [false, true]) {
+      globalThis.__QUERIES_ASK_BY_DISTRICT__ = on;
+      for (const [district, people] of Object.entries(askers)) {
+        for (const [row, kind, build] of ROWS) {
+          if (!people[kind]) continue;
+          seen[`${on ? 'on' : 'off'} ${district} row ${row}`] = await listed(people[kind], build, people.classId);
+        }
+      }
+    }
+  } finally {
+    globalThis.__QUERIES_ASK_BY_DISTRICT__ = was;
+  }
+  S.rl4 = seen;
+  const refused = 'refused (permission-denied)';
+  const offRows = Object.fromEntries(Object.keys(seen).filter((key) => key.startsWith('off')).map((key) => [key, refused]));
+  assert.deepEqual(seen, {
+    ...offRows,
+    'on A row 1': `listed 6, of ${A}`, 'on A row 2': `listed 6, of ${A}`, 'on A row 3': `listed 6, of ${A}`, 'on A row 4': `listed 6, of ${A}`,
+    'on A row 5': `listed 6, of ${A}`, 'on A row 7': 'listed 0', 'on A row 8': `listed 3, of ${A}`,
+    'on B row 1': 'listed 0', 'on B row 2': 'listed 0', 'on B row 3': 'listed 0', 'on B row 4': `listed 1, of ${B}`, 'on B row 8': 'listed 0',
+  }, 'RL4: off (as shipped), every role-wide list is refused under enforcement; on, each is allowed and lists only its caller\'s district (A\'s people A\'s records, B\'s teacher B\'s class and nothing of A\'s)');
+  assert.equal(Object.keys(offRows).length, 12, 'twelve lists off: seven for A\'s people, five for B\'s (no administrator of B)');
+  saw('January late RL4: role-wide lists', seen);
+});
+
+test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in this rehearsal\'s order, turned on late in January, and turned back from its receipt', async () => {
+  const receipt = path.join(S.flagReceiptOut, 'rules-flag-receipt.json');
+  const backDry = rulesFlagTool(['--turn-back', '--receipt', receipt]);
+  const backPlan = /PLAN FINGERPRINT: (\S+)/.exec(backDry.stdout)?.[1] ?? null;
+  const back = backPlan ? rulesFlagTool(['--turn-back', '--receipt', receipt, '--execute', '--confirm-project', PROJECT, '--plan', backPlan,
+    '--operator', 'Rehearsal Operator', '--out', newOut('rules-flag-back'), '--i-understand-this-writes']) : null;
+  S.flagTool = {
+    jan12: S.flagToolJan12,
+    late: S.secondDistrict.flagTool,
+    readinessForB: S.secondDistrict.readinessForB,
+    turnBack: { dryRun: backDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(backDry).join(' | ')}`, executed: back ? (back.status === 0 ? 'turned back' : `failed: ${back.stderr.trim().slice(0, 200)}`) : 'not run' },
+    flagAfter: (await data('platformFlags/districtTenancy')) ?? null,
+  };
+  // Turned on again with B present (the switch order, step 6, a second time), then back.
+  const enable = (label) => {
+    const reportA = readinessFile(['--expect', 'issueDistrictClaim=true']);
+    const reportB = readinessFile(['--expect', 'issueDistrictClaim=true'], B);
+    const readinessArgs = ['--district', A, '--readiness', reportA.file, '--readiness', reportB.file];
+    const dry = rulesFlagTool(readinessArgs);
+    const plan = /PLAN FINGERPRINT: (\S+)/.exec(dry.stdout)?.[1] ?? null;
+    const shownB = (dry.stdout.match(new RegExp(`district "${B}"[^\\n]*Its record is "([^"]+)"(: NOT ACTIVE \\(shown, not refused\\))?`)) ?? []).slice(1).filter(Boolean).join('');
+    return { dry, plan, shownB, readinessArgs, label };
+  };
+  const again = enable('again');
+  const againOut = newOut('rules-flag-again');
+  const againOn = again.plan ? rulesFlagTool([...again.readinessArgs, '--execute', '--confirm-project', PROJECT, '--plan', again.plan,
+    '--operator', 'Rehearsal Operator', '--out', againOut, '--i-understand-this-writes']) : null;
+  const flagAgain = (await data('platformFlags/districtTenancy')) ?? null;
+  const againReceipt = path.join(againOut, 'rules-flag-receipt.json');
+  const againBackDry = rulesFlagTool(['--turn-back', '--receipt', againReceipt]);
+  const againBackPlan = /PLAN FINGERPRINT: (\S+)/.exec(againBackDry.stdout)?.[1] ?? null;
+  const againBack = againBackPlan ? rulesFlagTool(['--turn-back', '--receipt', againReceipt, '--execute', '--confirm-project', PROJECT, '--plan', againBackPlan,
+    '--operator', 'Rehearsal Operator', '--out', newOut('rules-flag-again-back'), '--i-understand-this-writes']) : null;
+  // B suspended: another district's record that is not active is shown, not refused (dry run only), then put back.
+  const recordB = await data(`districts/${B}`);
+  await db.doc(`districts/${B}`).set({ ...recordB, status: 'suspended', active: false });
+  const suspended = enable('suspended');
+  await db.doc(`districts/${B}`).set(recordB);
+  S.flagToolAgain = {
+    reEnable: { dryRun: again.dry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(again.dry).join(' | ')}`, shownB: again.shownB, executed: againOn ? (againOn.status === 0 ? 'turned on' : 'failed') : 'not run', flag: flagAgain },
+    reTurnBack: againBack ? (againBack.status === 0 ? 'turned back' : 'failed') : 'not run',
+    flagAfterAgain: (await data('platformFlags/districtTenancy')) ?? null,
+    bSuspended: { dryRun: suspended.dry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(suspended.dry).join(' | ')}`, shownB: suspended.shownB },
+  };
+  saw('January rules flag tool, again', S.flagToolAgain);
+  assert.deepEqual(S.flagToolAgain, {
+    reEnable: { dryRun: 'planned', shownB: 'active', executed: 'turned on', flag: { enforced: true } },
+    reTurnBack: 'turned back',
+    flagAfterAgain: null,
+    bSuspended: { dryRun: 'planned', shownB: 'suspended: NOT ACTIVE (shown, not refused)' },
+  }, 'the flag turned on again with B present (a report for each district, B\'s shown as active), back again from its receipt; with B suspended the dry run still plans, showing B as not active');
+  assert.deepEqual(S.flagTool, {
+    jan12: {
+      status: 1,
+      refusals: [
+        'Readiness line 3 (backfill adminAuditLog) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 3 (backfill classes) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 3 (backfill studentSubmissionReceipts) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 6 (accounts: staff) is NOT READY: 1 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read.',
+        'Readiness line 6 (accounts: students) is NOT READY: 2 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read.',
+      ],
+    },
+    late: { dryRun: 'planned', executed: 'turned on', flag: { enforced: true } },
+    readinessForB: { lines: 114, notReady: [] },
+    turnBack: { dryRun: 'planned', executed: 'turned back' },
+    flagAfter: null,
+  }, 'KG12 (1) closed by scripts/set-district-rules-flag.mjs: on the 12th of this rehearsal it refuses (accounts without the label, line 6; and the records G 30\'s way back left without a district, line 3); late in January, after the claims tool and a backfill again, with a READY readiness report for each district with a record (A and B), it turns the flag on; its receipt turns it back (the document absent again, as before)');
+  finding('KG12 (1)', 'January, week of 12 (the switch order, step 6)', '"write platformFlags/districtTenancy { enforced: true }"',
+    'CLOSED by its tool (the switches lane, scripts/set-district-rules-flag.mjs): dry run, then --execute with the plan\'s fingerprint, a receipt, and --turn-back from that receipt. It writes only with a readiness report under 30 minutes old judged with --expect issueDistrictClaim=true, lines 1, 3 and 6 READY. Measured: on the 12th, in this rehearsal\'s order, it refused, on line 6 (one staff and one student account without the label: the claims tool runs on the 19th here; in the corrected order it is step 3) and on line 3 (three records G 30\'s way back wrote without a district): so any spell with the switches off before the 12th needs a backfill again before the flag. Late in January, after the claims tool and a backfill again, given a readiness report for each district with a record (A, and B: its lines 1, 3 and 6 READY), it planned and turned the flag on; its receipt turned it back, the document absent again. The audit\'s caveat stands: the tool cannot see which rules are deployed, so the draft rules are released first, then the flag (here: the draft loaded, then the tool).');
+  saw('January rules flag tool', S.flagTool);
 });

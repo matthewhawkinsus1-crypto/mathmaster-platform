@@ -54,11 +54,19 @@ const cleanId = (value) => String(value ?? '').trim();
 
 const byDueDate = (a, b) => String(a.dueAt || a.dueDate || '').localeCompare(String(b.dueAt || b.dueDate || ''));
 
-/** The query a student's device lists: their class's assignments and nothing else. */
-export const studentClassAssignmentsQuery = (db, classId) => query(
-  collection(db, 'assignments'),
-  where('assignedClassIds', 'array-contains', cleanId(classId)),
-);
+/**
+ * The query a student's device lists: their class's assignments and nothing
+ * else. Any teacher's browser may name any class in assignedClassIds, so with
+ * the role-wide lists' switch on it also asks by district
+ * (browserCarriesDistrict.js); its composite index (assignedClassIds
+ * CONTAINS, district) must be built first.
+ */
+export const studentClassAssignmentsQuery = (db, classId) => (globalThis.__QUERIES_ASK_BY_DISTRICT__
+  ? query(collection(db, 'assignments'), where('assignedClassIds', 'array-contains', cleanId(classId)), ...db.callerDistrictWhere())
+  : query(
+    collection(db, 'assignments'),
+    where('assignedClassIds', 'array-contains', cleanId(classId)),
+  ));
 
 /**
  * Assignments the student has recorded work on that `loadedIds` does not

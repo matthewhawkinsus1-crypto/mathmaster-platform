@@ -959,9 +959,47 @@ for (const dryRun of [false, true]) {
   });
 }
 
+/*
+ * THE ROW THE PLAN SAW (the lead's P1c, the connectors lane's ask, 2026-12-13): expectedScope.rowCreateTimes gives each
+ * planned row's createTime; a row that exists with another one was re-created since (a returning student, the same
+ * id) and is refused, nothing written for them. A student not named there, or with no row, goes through as before.
+ */
+const createTimeOf = (snapshot) => `${snapshot.createTime.seconds}.${String(snapshot.createTime.nanoseconds).padStart(9, '0')}`;
+for (const dryRun of [false, true]) {
+  test(`the batch contract: a row re-created since the plan is refused, nothing written for it (${dryRun ? 'dry run' : 'real run'})`, async () => {
+    const students = Array.from({ length: WORLDS }, (unused, k) => worldStudent(k));
+    await seedWorlds();
+    const planned = Object.fromEntries((await db.getAll(...students.map((id) => db.doc(`grades/${id}`)))).map((snapshot) => [snapshot.id, createTimeOf(snapshot)]));
+    // The returning student: the same id, its row deleted and made again (the same fields), after the plan.
+    const row = (await db.doc(`grades/${students[1]}`).get()).data();
+    await db.doc(`grades/${students[1]}`).delete();
+    await db.doc(`grades/${students[1]}`).set(row);
+    const before = await everything();
+    const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
+    const { results } = await permanentlyDeleteStudents({
+      db, auth, actor: BATCH_ACTOR, studentIds: [...students, 'zz-nobody-0000'], dryRun,
+      expectedScope: {
+        district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: true, classId: null,
+        // students[2] is not named: not checked. A time for a student with no row: not checked either.
+        rowCreateTimes: { [students[0]]: planned[students[0]], [students[1]]: planned[students[1]], 'zz-nobody-0000': '1.000000000' },
+      },
+    });
+    assert.deepEqual(results.map((result) => [result.studentId, result.status, result.reason ?? null]), [
+      [students[0], dryRun ? 'planned' : 'done', null],
+      [students[1], 'outOfScope', 're-created'],
+      [students[2], dryRun ? 'planned' : 'done', null],
+      ['zz-nobody-0000', 'notFound', null],
+    ]);
+    assert.deepEqual(namesOf(await everything(), students[1]), namesOf(before, students[1]), 'nothing written for the returning student');
+  });
+}
+
 test('the batch contract: an expected scope that cannot be used is refused before anything is read or written', async () => {
   const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
-  for (const expectedScope of [{}, { district: '' }, { district: 'Not An Id' }, { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: 'yes' }, { district: DEFAULT_DISTRICT, classId: 7 }, 'tx-desoto']) {
+  for (const expectedScope of [{}, { district: '' }, { district: 'Not An Id' }, { district: DEFAULT_DISTRICT, noDistrictIsThisDistrict: 'yes' }, { district: DEFAULT_DISTRICT, classId: 7 }, 'tx-desoto',
+    { district: DEFAULT_DISTRICT, rowCreateTimes: [] }, { district: DEFAULT_DISTRICT, rowCreateTimes: 'x' },
+    { district: DEFAULT_DISTRICT, rowCreateTimes: { [STUDENT]: 1765400000.5 } }, { district: DEFAULT_DISTRICT, rowCreateTimes: { [STUDENT]: '1765400000.5' } },
+    { district: DEFAULT_DISTRICT, rowCreateTimes: { [STUDENT]: '1765400000.5000000000' } }, { district: DEFAULT_DISTRICT, rowCreateTimes: new Map() }]) {
     await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], expectedScope }), /expectedScope/, JSON.stringify(expectedScope));
   }
 });
