@@ -301,6 +301,16 @@ jobs:
         timeout-minutes: 10
         run: npm run test:pilot-report:emulator
 
+      # The demo district seeder (tests/integration/demoDistrictSeed/, run by
+      # nothing else; it refuses without the emulator host variables) against
+      # Firestore and Auth: a made-up district is seeded through the server's
+      # own functions, with the live rules in force, and a second run is
+      # refused. Its own emulator run: it refuses a project already seeded.
+      - name: Certify the demo district seeder against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:demo-district-seed:emulator
+
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
       # run: the report reads every submission in its window, so another
