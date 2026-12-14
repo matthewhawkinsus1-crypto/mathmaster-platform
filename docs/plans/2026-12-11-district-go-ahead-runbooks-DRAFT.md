@@ -55,7 +55,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
    node scripts/backfill-district.mjs --execute --project <the live project id> --confirm-project <the same id> \
      --district tx-desoto --collection <name> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
-   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district. Right when it first prints, on its error stream, `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (if it says EMULATORS, stop), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
+   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district **and** every open session's token carries the label: [the January switch order](2026-12-14-january-switch-order.md), step 4, one hour after the claims tool (KG22). In the break plan they are left out of step 23. Right when it first prints, on its error stream, `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (if it says EMULATORS, stop), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
 4. Run `assignments` and `grades` last, outside class hours.
 5. **When every collection is done, the completeness count** (reads only):
    ```
@@ -82,8 +82,8 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What can go wrong.**
 - It refuses, and writes nothing, when: stamping is off; there is no district record, or it is not "active"; another district's record is not sound; the collection is not one the server stamps; or the collection is one the browser rewrites whole, without `--browser-carries-district`.
-- A second district with a sound record is not a stop. Its records are counted (`Records of other districts, counted and left` in the report) and not touched. A record naming a district that has **no** record stops the run, with its path: that record is broken, and a person looks at it.
-- A run cut off is continued with `--resume` and the same `--out`: it carries on from the journal and appends to the same list. **Not rehearsed.**
+- A second district with a sound record **refuses the typed run before it reads or writes anything**, and names `--district-from-anchors` (the lead's decision of 2026-12-13; `tests/platform/districtBackfill.test.mjs`, "a second district with a sound record: the typed run refuses"). This line said "counted and left" until 2026-12-14; that was gap 16's rule, since replaced. A record naming a district that has **no** record, or `district: null`, stops the run, with its path: that record is broken, and a person looks at it.
+- A run cut off is continued with `--resume` and the same `--out`: it carries on from the journal and appends to the same list, and the records it stamped before the cut are counted `stamped` (unit-tested on a stand-in database; **not rehearsed**).
 - In the nine collections the browser rewrites whole, a stamp is lost at the browser's next save, until the browser carries its district.
 
 ---
@@ -121,7 +121,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What the owner is approving.** That every existing sign-in account gets its district label once, without anyone signing in.
 
-**Before you start.** Runbook B released. The district's record exists and is the only one.
+**Before you start.** Runbook B released. The district's record exists and is the only one. In January this is [the switch order](2026-12-14-january-switch-order.md), step 3, the same day as the browser carrying its district (step 2).
 
 **Steps.**
 1. Dry run. It reads the account list and each account's record, and writes nothing:
@@ -171,6 +171,8 @@ These constraints were found by running the steps. Each is a hard order, not a p
 **What it is.** The database rules and the server refuse a person any record of another district.
 
 **What the owner is approving.** That people are kept to their own district's records by the platform itself, not only by each screen's own checks.
+
+**Out of date (2026-12-14):** the rules' flag now has a tool, `scripts/set-district-rules-flag.mjs`, and its order, checks and way back are in [the January switch order](2026-12-14-january-switch-order.md), step 6. Follow that page for the rules. The text below is as written on 2026-12-11 and is not reconciled with it.
 
 **Steps.** **NO TOOL YET.** The rules draft is on the rules lane's branch, not merged. Server enforcement is designed and not built. The rehearsal measured the "before": with every other step done, another district's teacher still gets every class through `listClasses`, and any browser reads any class and any assignment (steps 4a and 4b).
 

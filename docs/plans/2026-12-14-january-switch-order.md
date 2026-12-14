@@ -3,7 +3,7 @@
 **Date:** 2026-12-14. **For:** the owner, and whoever releases for him. **Status:** a plan, not a go-ahead. Each step is the owner's, on the owner's yes at the time. Nothing here has been run.
 
 **Sources:**
-- [the break plan](2026-12-12-fresh-start-break-plan.md), as corrected by [the rehearsal's corrections](2026-12-13-break-plan-corrections.md) and [findings](2026-12-13-break-rehearsal-findings.md) (KG numbers);
+- [the break plan](2026-12-12-fresh-start-break-plan.md), with [the rehearsal's corrections](2026-12-13-break-plan-corrections.md) folded into it (2026-12-14), and [the findings](2026-12-13-break-rehearsal-findings.md) (KG numbers). The break plan's January section is an outline of this page; this page is the order to follow;
 - the readiness report's lines (`scripts/lib/districtReadiness.mjs`);
 - the switch rows and audit notes of [the switch ledger](2026-12-11-what-changes-with-every-switch-off.md).
 
@@ -29,7 +29,7 @@
 |---|---|---|
 | F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the four creation-stamp triggers | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
 | G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | the made-up class works end to end (G 27) |
-| G 28 | `scopeJobWalks`, only after line 11 has read zero for a whole day | readiness clean, except line 3 for teacherPreferences, line 6, and line 12 (KG20) until the KG20 fix is released |
+| G 28 | `scopeJobWalks`, only after line 11 has read zero for a whole day | readiness clean, except line 3 for the nine collections the browser rewrites whole (teacherPreferences among them; backfilled at step 4 below), line 6, and line 12 (KG20) until the KG20 fix is released |
 
 ## The January steps
 
