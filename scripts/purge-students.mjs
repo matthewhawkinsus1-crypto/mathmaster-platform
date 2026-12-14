@@ -59,7 +59,7 @@ export const ACTOR_UID = 'operator-tool:purge-students';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--verify', '--resume', '--assume-current-district', '--delete-kept-records', '--i-understand-this-deletes'],
-  values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation'],
+  values: ['--project', '--confirm-project', '--checkout-vouched-by', '--district', '--class', '--students-file', '--out', '--plan', '--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256'],
 });
 const execute = args.flags.has('--execute');
 const verify = args.flags.has('--verify');
@@ -81,7 +81,8 @@ if (args.values['--plan'] && !/^[0-9a-f]{64}$/.test(args.values['--plan'])) prob
 if (execute && verify) problems.push('--execute deletes and --verify only reads: give one of them.');
 if (verify && !args.values['--plan']) problems.push('--verify needs --plan <sha256>, the plan\'s, typed back.');
 if (verify && args.flags.has('--delete-kept-records')) problems.push('--delete-kept-records means nothing with --verify: the plan says whether its kept records were deleted, and the check follows it.');
-const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
+if (args.values['--dry-run-sha256'] && !/^[0-9a-f]{64}$/.test(args.values['--dry-run-sha256'])) problems.push('--dry-run-sha256 is the dry-run file\'s sha256 the planning run printed: 64 lowercase hex characters.');
+const onlyWithExecute = ['--operator', '--operator-email', '--managed-export', '--kept-records-confirmation', '--dry-run-sha256', ...(verify ? [] : ['--plan'])].filter((flag) => Object.hasOwn(args.values, flag));
 const flagsOnlyWithExecute = ['--resume', '--i-understand-this-deletes'].filter((flag) => args.flags.has(flag));
 if (!execute && (onlyWithExecute.length || flagsOnlyWithExecute.length)) problems.push(`${[...onlyWithExecute, ...flagsOnlyWithExecute].join(', ')} mean nothing without --execute.`);
 if (args.values['--kept-records-confirmation'] && !args.flags.has('--delete-kept-records')) problems.push('--kept-records-confirmation means nothing without --delete-kept-records.');
@@ -164,6 +165,7 @@ try {
     operator: args.values['--operator'] ? `${args.values['--operator']} (${machineUser() || 'unknown machine user'})` : '',
     managedExport: args.values['--managed-export'] ?? '', deleteKeptRecords: args.flags.has('--delete-kept-records'),
     keptRecordsTyped: args.values['--kept-records-confirmation'] ?? '', resume: args.flags.has('--resume'),
+    dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
     tool: toolVersion('scripts/purge-students.mjs'), checkoutVouchedBy: vouch.recordedInPlan,
   });
   const vouchedLine = vouchedBy ? `\nCHECKOUT VOUCHED FOR BY ANOTHER PROJECT: ${vouchedBy}. The target, ${project}, must have no functions of its own: the run checks that they do not answer. The plan and the receipt record this.\n` : '';
@@ -177,7 +179,8 @@ try {
     console.log('\nThe rule\'s dry run (nothing was written):');
     console.log(JSON.stringify(result.dryRun, null, 2));
     console.log(`\nThe list, naming each student, is in ${args.values['--out']}/student-purge-plan.json (private to you: keep it that way). Review it.`);
-    console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256}`);
+    console.log(`To delete exactly that list, run the same command with --execute and: --plan ${result.planSha256} --dry-run-sha256 ${result.dryRunSha256}`);
+    console.log(`Keep both in the ticket: the plan's sha256 ${result.planSha256}, and its dry-run file's sha256 ${result.dryRunSha256}.`);
     process.exit(0);
   }
   if (vouchedLine) console.log(vouchedLine);
@@ -193,6 +196,7 @@ try {
     notAsPlanned = Object.values(result.actualEqualsPlanned).some((equal) => !equal);
   }
   console.log(`Receipt: ${args.values['--out']}/student-purge-receipt.json`);
+  console.log(`The dry-run file this run recorded: sha256 ${result.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
   if (result.outcome === 'done') {
     // Where each student's record is, as the runbook says it (the break rehearsal's KG2).
     console.log(`The journal is removed. Each student's record of this purge is its audit log entry "student_permanently_deleted" (target "deleted-student:<receipt>"): ${result.deletedByTheRule} entries.`);

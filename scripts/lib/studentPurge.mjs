@@ -303,7 +303,7 @@ export const reviewedPlan = (outDir, plan) => {
 export const runStudentPurge = async ({
   db, auth, permanentlyDeleteStudents, runInDistrict, actor, project, district, assumeCurrent = false, classId = null, studentIds = null,
   outDir, execute = false, plan = null, operator = '', managedExport = '', deleteKeptRecords = false,
-  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null,
+  keptRecordsTyped = '', resume = false, tool = {}, now = () => new Date(), checkoutVouchedBy = null, dryRunSha256Typed = null,
 }) => {
   if (typeof permanentlyDeleteStudents !== 'function') throw new StudentPurgeRefused(['The rule\'s batch deletion (permanentlyDeleteStudents) is not in this checkout. Nothing was planned or deleted.']);
   if (typeof runInDistrict !== 'function') throw new StudentPurgeRefused(['No district helper was handed in. Nothing was planned or deleted.']);
@@ -362,7 +362,8 @@ export const runStudentPurge = async ({
       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
     }
     writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
-    return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
+    // The dry-run file's own sha256, printed beside the plan's: an anchor outside the folder (the lead's follow-up 2).
+    return { outcome: 'planned', planSha256: sha, dryRunSha256: dryRunFileSha256(outDir), counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
   // ---- THE EXECUTION: everything checked before the first deletion. ----
@@ -372,6 +373,11 @@ export const runStudentPurge = async ({
   if (!String(managedExport).trim()) reasons.push('--execute needs --managed-export <operation name or gs:// path>: the managed export taken before this purge. It is recorded as typed; this tool cannot check it.');
   if (reasons.length) throw new StudentPurgeRefused(reasons);
   const reviewed = reviewedPlan(outDir, plan);
+  // The dry-run file must be the one the plan printed, when the operator types its sha256 back: a file edited between the
+  // plan and the run is refused (the lead's follow-up 2).
+  if (dryRunSha256Typed !== null && dryRunSha256Typed !== dryRunFileSha256(outDir)) {
+    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the plan printed (its sha256 is not the --dry-run-sha256 typed): it was changed after the plan. Make a new plan. Nothing was deleted.`]);
+  }
   if (reviewed.project !== project || reviewed.district !== district) {
     throw new StudentPurgeRefused([`The plan is for project ${reviewed.project}, district ${reviewed.district}; this run is for ${project}, ${district}. Nothing was deleted.`]);
   }
@@ -565,7 +571,7 @@ export const runStudentPurge = async ({
   }, null, 2)}\n`);
   if (outcome === 'done') fs.rmSync(journalFile, { force: true });
   const notFound = Object.values(journal.finished).filter((entry) => entry.notFound).length;
-  return { outcome, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
+  return { outcome, dryRunSha256: base.dryRunSha256, finishedStudents: done, planned: plannedIds.length, failedStudents: failed.length, failures, totals, asPlanned, deletedByTheRule: done - notFound, actual, interrupted, resumed, notes, actualEqualsPlanned };
 };
 
 export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
@@ -683,7 +689,9 @@ export const verifyStudentPurge = async ({
     ].filter(Boolean).join(', ');
     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
       ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
-      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
+      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}. `
+        + `The receipts of other plans counted: ${others.length ? others.map((other) => other.planSha256.slice(0, 12)).join(', ') : 'none'}. `
+        + 'If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
     const info = [];
     info.push(others.length
       ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status})`).join(', ')}`

@@ -564,7 +564,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   w.extra.set('classes', 3);
   const shrank = await verifyStudentPurge(verifyArgs(w, outDir, sha));
   assert.deepEqual(statusOf(shrank), ['1 PASS', '2 PASS', '3 PASS', '4 FAIL']);
-  assert.equal(shrank.lines[3].why, 'fewer documents than at the plan: classes (4 then, 3 now)');
+  assert.equal(shrank.lines[3].why, 'fewer documents than at the plan: classes (4 then, 3 now). The receipts of other plans counted: none. If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
   w.extra.set('classes', 5);
   assert.equal((await verifyStudentPurge(verifyArgs(w, outDir, sha))).pass, true, 'more is fine: teachers go on working');
 
@@ -782,7 +782,7 @@ test('the audit\'s fourth pass, B and C: line 4 sees a collection the plan delet
   w.docs.delete('stu-other');
   const lost = await verifyStudentPurge(verifyArgs(w, outDir, sha));
   assert.deepEqual(statusOf(lost), ['1 PASS', '2 PASS', '3 PASS', '4 FAIL']);
-  assert.equal(lost.lines[3].why, 'fewer documents than at the plan: grades (4 then, the plan deletes 3, 0 now)');
+  assert.equal(lost.lines[3].why, 'fewer documents than at the plan: grades (4 then, the plan deletes 3, 0 now). The receipts of other plans counted: none. If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).');
   w.docs.set('stu-other', { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' });
 
   // C: the run recorded the dry-run file's sha256; an edit to it is refused, not believed.
@@ -859,6 +859,9 @@ test('KG23: a purge made of several plans in one output folder: a late --verify 
       const lost = await check(classId); // eslint-disable-line no-await-in-loop
       assert.equal(lost.lines[3].status, VERIFY.FAIL, `${order}: ${classId} still fails`);
       assert.match(lost.lines[3].why, /^fewer documents than at the plan: grades \(/);
+      // It names the receipts it counted, and the likely cause (the lead's follow-up 1c).
+      for (const other of expectCounted[classId]) assert.ok(lost.lines[3].why.includes(shas[other].slice(0, 12)), `${order}: ${classId} names ${other}`);
+      assert.match(lost.lines[3].why, /a plan whose receipt is missing from the folder is the likely cause/);
     }
     w.docs.set('stu-other', { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' });
     // A receipt outside the output folder is not counted; neither is one whose dry-run file was edited (fix C).
@@ -873,4 +876,24 @@ test('KG23: a purge made of several plans in one output folder: a late --verify 
     fs.writeFileSync(theirDry, original);
     assert.equal((await check('alg1-p1')).pass, true);
   }
+});
+
+test('the lead\'s follow-up 2: the plan gives its dry-run file\'s sha256; a run given --dry-run-sha256 refuses a file edited since, and says what it recorded', async () => {
+  const w = world();
+  const outDir = newDir();
+  const planned = await runStudentPurge(base(w, { outDir }));
+  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
+  assert.equal(planned.dryRunSha256, createHash('sha256').update(fs.readFileSync(dryFile)).digest('hex'));
+  // Edited between the plan and the run: refused, nothing sent.
+  const original = fs.readFileSync(dryFile, 'utf8');
+  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
+  await assert.rejects(runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 }))),
+    /student-purge-dry-run\.json is not the file the plan printed \(its sha256 is not the --dry-run-sha256 typed\): it was changed after the plan\. Make a new plan\. Nothing was deleted\./);
+  assert.equal(w.calls.filter((call) => !call.dryRun).length, 0);
+  assert.equal(fs.existsSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE)), false, 'no journal, no receipt');
+  // As printed: the run goes ahead and gives back what it recorded.
+  fs.writeFileSync(dryFile, original);
+  const done = await runStudentPurge(base(w, executeArgs(outDir, planned.planSha256, { dryRunSha256Typed: planned.dryRunSha256 })));
+  assert.deepEqual([done.outcome, done.dryRunSha256], ['done', planned.dryRunSha256]);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).dryRunSha256, planned.dryRunSha256);
 });

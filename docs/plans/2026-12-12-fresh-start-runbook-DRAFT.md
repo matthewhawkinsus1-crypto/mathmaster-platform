@@ -52,6 +52,8 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 ## 4. The purge of this semester's student records
 
+**Check each plan right after its run. A late check counts the receipts of the other plans in the same purge folder, so keep every plan's --out under one folder and never move or edit one. The owner's yes is given per plan.**
+
 `scripts/purge-students.mjs`, around the rostering lane's batch deletion (`functions/lib/studentDeletionBatch.js`): what a student's records are, and what is deleted, scrubbed or kept, is that rule's. Proven only on the emulators so far (`npm run test:student-purge:emulator`, with the real batch).
 
 **The owner's decision (2026-12-12, 17:11 UTC):** the fresh-start purge ALSO deletes the records a deletion keeps by default: contact logs, family messages and discipline incidents (and the account merges, and the student's mention in the audit entries). So every command below carries `--delete-kept-records`, and every execution the batch confirmation, typed exactly: `--kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`, where `<n>` is the count the plan printed.
@@ -60,7 +62,7 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 The roster rows of this semester carry no district yet, so `--assume-current-district` takes them as the named district's. Each step's `--out` is a new directory; the plan, the journal and the receipt are written there, and the plan names every student: keep it private.
 
-**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256.
+**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded.
 
 **While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt, all of them in one folder (`<purge-folder>/<class-id>`). Once they are, the plan of the whole district below works as written.
 
@@ -77,7 +79,7 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 **4b. The purge, on the scratch copy.** The same command, with:
 
 ```
-  --execute --plan <sha256 from 4a> --i-understand-this-deletes \
+  --execute --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a> --i-understand-this-deletes \
   --operator "<you>" --operator-email <your email> \
   --managed-export "<the operation name from step 1>" \
   --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"

@@ -495,7 +495,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   // A teacher's document deleted since the plan, in a collection the plan never deletes from: line 4 fails.
   await db.doc('questionBanks/zzp-bank-1').delete();
   const shrank = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
-  assert.deepEqual([shrank[4].status, shrank[4].why], ['FAIL', 'fewer documents than at the plan: questionBanks (1 then, 0 now)']);
+  assert.deepEqual([shrank[4].status, shrank[4].why], ['FAIL', 'fewer documents than at the plan: questionBanks (1 then, 0 now). The receipts of other plans counted: none. If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause: keep every plan\'s --out under one folder, never moved or edited (the runbook, 4b2).']);
   await db.doc('questionBanks/zzp-bank-1').set(TEACHER_CONTENT['questionBanks/zzp-bank-1']);
   assert.equal(run([...VERIFY(sha), '--out', out]).status, 0);
   // B: another district's student, there at the plan, deleted after the run: grades, which the plan deletes from, has
@@ -503,7 +503,7 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   await db.doc('grades/zz-other-9001').delete();
   const otherGone = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
   assert.equal(otherGone[4].status, 'FAIL');
-  assert.match(otherGone[4].why, /^fewer documents than at the plan: grades \(\d+ then, the plan deletes 2, \d+ now\)$/);
+  assert.match(otherGone[4].why, /^fewer documents than at the plan: grades \(\d+ then, the plan deletes 2, \d+ now\)\. The receipts of other plans counted: none\. If another plan of this purge ran since this plan was made, a plan whose receipt is missing from the folder is the likely cause/);
   // C: the dry-run file edited after the run is refused, not believed.
   const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
   const dry = JSON.parse(fs.readFileSync(dryFile, 'utf8'));
@@ -668,4 +668,28 @@ test('18. KG23: two plans of one purge in one output folder, each run in turn: a
     assert.equal(lost[4].status, 'FAIL', classId);
     assert.match(lost[4].why, /^fewer documents than at the plan: grades \(/);
   }
+});
+
+test('19. the lead\'s follow-up 2: the plan prints its dry-run file\'s sha256; the run refuses a file edited since when given --dry-run-sha256, and prints what it recorded', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  const out = path.join(scratch(), 'plan');
+  const planned = plan(out);
+  const printed = planned.stdout.match(/--plan [0-9a-f]{64} --dry-run-sha256 ([0-9a-f]{64})/)?.[1];
+  assert.ok(printed, planned.stdout);
+  assert.match(planned.stdout, new RegExp(`Keep both in the ticket: the plan's sha256 ${planned.sha}, and its dry-run file's sha256 ${printed}\\.`));
+  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
+  const original = fs.readFileSync(dryFile, 'utf8');
+  fs.writeFileSync(dryFile, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
+  const before = await everything();
+  const refused = run([...EXECUTE(planned.sha), '--dry-run-sha256', printed, '--out', out]);
+  assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+  assert.match(refused.stderr, /student-purge-dry-run\.json is not the file the plan printed/);
+  assert.deepEqual(await everything(), before, 'nothing deleted');
+  const malformed = run([...EXECUTE(planned.sha), '--dry-run-sha256', 'not-a-sha', '--out', out]);
+  assert.equal(malformed.status, 2);
+  assert.match(malformed.stderr, /--dry-run-sha256 is the dry-run file's sha256 the planning run printed/);
+  fs.writeFileSync(dryFile, original);
+  const done = run([...EXECUTE(planned.sha), '--dry-run-sha256', printed, '--out', out]);
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.match(done.stdout, new RegExp(`The dry-run file this run recorded: sha256 ${printed} \\(the one typed\\)\\.`));
 });
