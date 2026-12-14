@@ -83,6 +83,18 @@ jobs:
         timeout-minutes: 10
         run: npm run test:challenge-finish
 
+      # The demo district seeder (tests/integration/demoDistrictSeed/, run by
+      # nothing else; it refuses without the emulator host variables) against
+      # Firestore and Auth: a made-up district is seeded through the server's
+      # own functions, with the live rules in force, and a second run is
+      # refused. Its own emulator run: it refuses a project already seeded. In
+      # this job, not the certifications job: it compiles a lesson under docs/,
+      # so a lessons-and-documents change must still run it.
+      - name: Certify the demo district seeder against Firestore and Auth
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:demo-district-seed:emulator
+
   # The rest of the emulator certifications, one after another, each in its
   # own emulator run as before. `!cancelled()` so one failure does not hide
   # the next suite's result.
@@ -300,16 +312,6 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:pilot-report:emulator
-
-      # The demo district seeder (tests/integration/demoDistrictSeed/, run by
-      # nothing else; it refuses without the emulator host variables) against
-      # Firestore and Auth: a made-up district is seeded through the server's
-      # own functions, with the live rules in force, and a second run is
-      # refused. Its own emulator run: it refuses a project already seeded.
-      - name: Certify the demo district seeder against Firestore and Auth
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run test:demo-district-seed:emulator
 
       # The read-only pre-#456 Path multiple-choice report against Firestore,
       # over answers the real submitPathResponse recorded. Its own emulator
