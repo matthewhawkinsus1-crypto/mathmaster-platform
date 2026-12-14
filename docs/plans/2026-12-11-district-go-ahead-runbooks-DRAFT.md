@@ -55,7 +55,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
    node scripts/backfill-district.mjs --execute --project <the live project id> --confirm-project <the same id> \
      --district tx-desoto --collection <name> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
-   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district. Right when it first prints, on its error stream, `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (if it says EMULATORS, stop), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
+   For the nine the browser rewrites whole, add `--browser-carries-district`, and only once the browser carries its district **and** every open session's token carries the label: [the January switch order](2026-12-14-january-switch-order.md), step 4, one hour after the claims tool (KG22). In the break plan they are left out of step 23. Right when it first prints, on its error stream, `Backend: the LIVE project <id> (Firestore), with your own Google credentials.` (if it says EMULATORS, stop), then `COMPLETE: <name>. seen N, stamped S, alreadyStamped A, changedAndReread 0, gone 0, couldNotBeStamped 0.` and `Report: <directory>/backfill-report.md (and .json)`. The report says, among other things, `What was stamped: backfill-stamped.jsonl, L lines, SHA-256 …`. L is two lines per stamped record: one before its batch, one after its write.
 4. Run `assignments` and `grades` last, outside class hours.
 5. **When every collection is done, the completeness count** (reads only):
    ```
@@ -82,8 +82,8 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What can go wrong.**
 - It refuses, and writes nothing, when: stamping is off; there is no district record, or it is not "active"; another district's record is not sound; the collection is not one the server stamps; or the collection is one the browser rewrites whole, without `--browser-carries-district`.
-- A second district with a sound record is not a stop. Its records are counted (`Records of other districts, counted and left` in the report) and not touched. A record naming a district that has **no** record stops the run, with its path: that record is broken, and a person looks at it.
-- A run cut off is continued with `--resume` and the same `--out`: it carries on from the journal and appends to the same list. **Not rehearsed.**
+- A second district with a sound record **refuses the typed run before it reads or writes anything**, and names `--district-from-anchors` (the lead's decision of 2026-12-13; `tests/platform/districtBackfill.test.mjs`, "a second district with a sound record: the typed run refuses"). This line said "counted and left" until 2026-12-14; that was gap 16's rule, since replaced. A record naming a district that has **no** record, or `district: null`, stops the run, with its path: that record is broken, and a person looks at it.
+- A run cut off is continued with `--resume` and the same `--out`: it carries on from the journal and appends to the same list, and the records it stamped before the cut are counted `stamped` (unit-tested on a stand-in database; **not rehearsed**).
 - In the nine collections the browser rewrites whole, a stamp is lost at the browser's next save, until the browser carries its district.
 
 ---
@@ -121,7 +121,7 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 **What the owner is approving.** That every existing sign-in account gets its district label once, without anyone signing in.
 
-**Before you start.** Runbook B released. The district's record exists and is the only one.
+**Before you start.** Runbook B released. The district's record exists and is the only one. In January this is [the switch order](2026-12-14-january-switch-order.md), step 3, the same day as the browser carrying its district (step 2).
 
 **Steps.**
 1. Dry run. It reads the account list and each account's record, and writes nothing:
@@ -158,23 +158,65 @@ These constraints were found by running the steps. Each is a hard order, not a p
 
 ## Runbook E: install the server guard in report-only mode, and read the count of sign-ins without a label
 
-**What it is.** The guard counts, per request, which district's records were read and written. It also counts requests whose sign-in has no label; enforcement waits until that count stays at zero.
-
-**What the owner is approving.** That the server writes one counting line per request to its own log, and changes nothing else.
-
-**Steps.** **NO TOOL YET (gap 13).** The guard (`functions/lib/districtGuard.js`) is never installed, and nothing writes the count. Not rehearsed.
+**NOT PLACED IN ANY PLAN. DO NOT RUN.** (2026-12-14.) Neither the break plan nor the January switch order places it, and nothing in the code installs it. The guard (`functions/lib/districtGuard.js`) is built and tested, counting only, but no function attaches it (`installDistrictGuard` is called nowhere under `functions/`; `tests/platform/districtGuard.test.mjs` holds that), and nothing writes the count this runbook was to read. The request wrapper uses the guard's request helpers (`runWithDistrictRequest`, `settleRequestDistrict`), not the counting. The rules' flag (Runbook F) does not wait for it: its checks are the readiness report's lines. Not rehearsed.
 
 ---
 
-## Runbook F: the rules switch, and server enforcement
+## Runbook F: the rules switch
 
-**What it is.** The database rules and the server refuse a person any record of another district.
+**Rewritten 2026-12-14** to match `scripts/set-district-rules-flag.mjs` as built. This is [the January switch order](2026-12-14-january-switch-order.md), step 6; where they differ, the switch order is right. Server enforcement (the server refusing another district's records) is a separate piece, designed and not built, and not in any plan.
 
-**What the owner is approving.** That people are kept to their own district's records by the platform itself, not only by each screen's own checks.
+**What it is.** The two-district database rules (`firestore.rules.district-draft`) refuse a person any record of another district, but only while the document `platformFlags/districtTenancy` says `enforced: true`. The tool writes that one document and nothing else.
 
-**Steps.** **NO TOOL YET.** The rules draft is on the rules lane's branch, not merged. Server enforcement is designed and not built. The rehearsal measured the "before": with every other step done, another district's teacher still gets every class through `listClasses`, and any browser reads any class and any assignment (steps 4a and 4b).
+**What the owner is approving.** That from this moment the database itself keeps each district's people to their own district's records.
 
-**Before you start, when built.** Runbooks A to E done. The count from Runbook E at zero for a full school day. Gaps 5 and 6 closed, or the platform administrator decided.
+**Before you start** (the switch order, steps 2 to 5, done and checked):
+- the browser carries its district (step 2);
+- every existing account has its label, from the claims tool (step 3, Runbook C);
+- the nine collections the browser rewrites whole are backfilled (step 4);
+- the role-wide lists ask by district (step 5). Without it, under these rules, teachers' lists show nothing (the break rehearsal's RL4).
+
+Any spell with the switches off since then leaves records without a district: backfill those collections again first, or the tool refuses on line 3.
+
+**Steps.**
+1. **The draft rules, released first, and confirmed to be the rules deployed.** The tool cannot see which rules are deployed: the flag keeps districts apart only under rules that read it. **Warning:** if the flag is already true when the draft rules are released, enforcement starts at that release. Read the flag first: readiness line 7, or the tool's dry run.
+2. **A readiness report for each district with a record**, under 30 minutes old, from a clean checkout of the released commit:
+   ```
+   node scripts/district-readiness.mjs --district <id> --project <the live project id> --expect issueDistrictClaim=true --json > <report.json>
+   ```
+   Before the run, read line 6's counts for staff and students: the accounts that carry another district's label, and the accounts with no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts.
+3. **The dry run** (reads, writes nothing):
+   ```
+   node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json>
+   ```
+   Give `--readiness` once for each district with a record, or it refuses. It prints `DRY RUN. Nothing was written.`, the document now and after, a line for each district's report, `No other document changes.` and `PLAN FINGERPRINT: <fingerprint>`.
+4. **The write:**
+   ```
+   node scripts/set-district-rules-flag.mjs --project <the live project id> --district <id> --readiness <report.json> \
+     --execute --confirm-project <the same id> --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
+   ```
+   Right when it prints `TURNED ON: platformFlags/districtTenancy … -> …` and `Receipt: <directory>`. Keep the receipt: it is the way back.
+5. **One tool at a time.** A district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does.
+
+**It refuses, and writes nothing,** unless:
+- readiness lines 1, 3 and 6 are READY for the district named;
+- each other district with a record has its record valid (whatever its status: shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY, or NOTED only because it has no accounts;
+- a report's facts agree with its own lines.
+
+It also refuses documents under `districts/<id>` with no record document, until they are removed or the record is written.
+
+**Check it worked.** Readiness with `--expect enforced=true`: line 7 READY (**not rehearsed**). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft.
+
+**Way back.** The same tool with `--turn-back --receipt <the run's receipt> --project <the live project id>`: dry run, then `--execute --confirm-project … --plan … --operator … --out … --i-understand-this-writes`. The document goes back to what the receipt says it was (deleted, if it did not exist), at once. Then, if needed, release the previous rules.
+
+**What was rehearsed** (the break rehearsal, `tests/integration/breakRehearsal/`, KG12 (1); in the emulators, with the draft rules loaded there before the tool):
+- on the 12th, the tool refused: on line 6 (accounts without the label) and on line 3 (records that G 30's way back left without a district);
+- late in January, after the claims tool and a backfill again, given a READY report for each of two districts, it planned and turned the flag on;
+- its receipt turned it back, and the document was absent again.
+
+**Tested, not rehearsed** (`tests/platform/districtRulesFlag.test.mjs`, `tests/rules/districtRulesFlagTool.test.mjs`): the report's age, project and district; another district's status shown, not refused; the records read again at the write; a write that answers an error settled by reading again; every confirmation required; under the draft rules, every cell enforced with the flag on and as today with it off or turned back.
+
+**Not rehearsed:** releasing the draft rules to the live project and confirming they are the rules deployed; line 7 READY after the write; the checks of the teacher and the student on the live project.
 
 ---
 
