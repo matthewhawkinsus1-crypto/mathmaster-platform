@@ -2,7 +2,8 @@
 // Run through `npm run test:demo-district-seed:emulator` (its own Firestore and Auth emulators, a demo- project).
 //
 // What is held:
-//   - it refuses, opening nothing, without both emulator hosts on this machine and a demo- project;
+//   - it refuses, opening nothing, without both emulator hosts on this machine and a demo- project, and so
+//     does this file: it runs the same check before it loads anything else;
 //   - the dry run, the default, writes nothing;
 //   - --execute without the dry run's fingerprint, or with another, writes nothing;
 //   - the roster is the demo school's: one teacher, its classes, its students, each in the right class, every
@@ -16,15 +17,21 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
-import { sharedSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
-import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { DEMO_DISTRICT_ID, buildDemoDistrictSeedPlan, demoSchoolFixture } from './seedPlan.mjs';
-import { DemoSeedRefused, emulatorOnlyProblem, replayClassWork, seedDemoDistrict, teacherMaySignIn } from './seeder.mjs';
+import { emulatorOnlyProblem } from './emulatorOnly.mjs';
+
+// The check first, before any other module is loaded: a hand run with odd variables refuses here, having
+// loaded nothing that could open a connection (functions/index.js, the Admin SDK).
+const refused = emulatorOnlyProblem();
+if (refused) throw new Error(`${refused} Run through npm run test:demo-district-seed:emulator.`);
+
+const { DISTRICT_FIELD } = await import('../../../functions/shared/districtTenancy.mjs');
+const { sharedSettingsPath } = await import('../../../functions/shared/sharedSettingsDocs.mjs');
+const { resolveDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
+const { DEMO_DISTRICT_ID, buildDemoDistrictSeedPlan, demoSchoolFixture } = await import('./seedPlan.mjs');
+const { DemoSeedRefused, replayClassWork, seedDemoDistrict, teacherMaySignIn } = await import('./seeder.mjs');
 
 const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'Run through npm run test:demo-district-seed:emulator.');
 const require = createRequire(import.meta.url);
 require(path.join(repo, 'functions/index.js')); // initialises the Admin SDK, as the seeder's run does
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
