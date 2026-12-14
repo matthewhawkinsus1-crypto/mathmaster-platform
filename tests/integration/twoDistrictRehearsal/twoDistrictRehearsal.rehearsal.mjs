@@ -514,15 +514,16 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
-test('3b. once B has a record, A\'s backfill still runs (gap 16, closed: B\'s sound record is no stop, and B\'s records would be counted and left); the claims tool still refuses', async () => {
+test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
   const run = backfill('classes');
-  assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.report.outcome, 'complete');
-  assert.deepEqual(run.report.otherDistricts, {}, 'B has a record and, as yet, no records of its own');
+  assert.equal(run.status, 1, run.stdout);
+  assert.equal(run.report, null, 'refused before anything is read or written');
+  assert.match(run.stderr, new RegExp(`Another district has a record \\(${B}\\)`));
+  assert.match(run.stderr, /--district-from-anchors/);
   const claims = claimsBackfill();
   assert.equal(claims.status, 1);
   assert.match(claims.stderr, /Other districts have records/);
-  saw('3b tools for A after B', { backfill: 'runs (gap 16 closed)', claims: 'refused' });
+  saw('3b tools for A after B', { backfill: 'refused: names --district-from-anchors', claims: 'refused' });
 });
 
 test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
