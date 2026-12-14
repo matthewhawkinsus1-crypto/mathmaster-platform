@@ -5,7 +5,7 @@
 **Status (14 Dec 2026).**
 - **Laptop and Chromebook design: approved for design** by the owner ("Go with all 8"; his answers are below).
 - **The build still waits.** It comes after the district work, behind a switch that is off.
-- **Phone design: new, its own design, awaiting the owner.** It is in "The phone design" below, with pictures in `docs/design/student-view-2026-12/phone/`. The owner asked for this in his own words: "I want to make sure we do not force this on mobile. If this makes sense on chromebooks and laptops and not mobile we need to make mobile have its own redesign."
+- **Phone design: approved for design** by the owner on 14 Dec ("Go with all 4"). It is its own design, in "The phone design" below, with pictures in `docs/design/student-view-2026-12/phone/`. The owner asked for this in his own words: "I want to make sure we do not force this on mobile. If this makes sense on chromebooks and laptops and not mobile we need to make mobile have its own redesign."
 
 **Pictures:** `docs/design/student-view-2026-12/pictures/`. Each screen has three files:
 - `NN-name-1366.png`: a laptop at 1366×768.
@@ -258,7 +258,7 @@ All eight recommendations stand, for laptops and Chromebooks:
 
 Also: **Grades stays a table with a column per section** on laptops and Chromebooks (my least-sure choice 1 is settled).
 
-## The phone design (its own design; awaiting the owner)
+## The phone design (its own design; approved for design 14 Dec)
 
 Pictures: `docs/design/student-view-2026-12/phone/`. Each screen has three files:
 - `pNN-name-360.png`: a small phone, 360×740.
@@ -359,14 +359,23 @@ The layout is chosen by the screen's width, not the type of device.
 2. **No buttons on the assignment list's rows.** A row opens the assignment, and the big Continue sits at the bottom there. That is two taps to continue, against one on a laptop. It keeps the rows clean and the targets large. The live Warm-Up or exit ticket is still one tap, from the bar on Home.
 3. **The live bar on Home takes about 80 px** of a 740-px screen, above the bottom bar. That is right while a timer runs, but it leaves room for only about three "Due next" rows on a small phone.
 
-## Questions for the owner (phone), each with my recommendation
+## The owner's answers on the phone (14 Dec 2026, relayed by the lead: "Go with all 4")
+
+1. **Phone Grades has three segments** (All / Raise my grade / Report card), with Late Passes and Missing inside them.
+2. **The Warm-Up / exit-ticket bar is on the phone's Home only;** everywhere else, the timer in the top bar is one tap away.
+3. **No separate "Do this next" card on the phone's Home.**
+4. **A web manifest and a one-time iPhone "Add to Home Screen" tip,** as part of the build, behind the same switch.
+
+Both designs are now approved as designs. How they would be built: `docs/plans/2026-12-14-student-view-build-plan.md`.
+
+## The questions as they were asked (phone)
 
 1. **Phone Grades:** three segments (All / Raise my grade / Report card) with Late Passes and Missing inside, instead of six tabs? **Recommendation: yes.** Six don't fit across a phone without scrolling sideways.
 2. **The live bar** (Warm-Up or exit ticket open): on Home only, or on every phone screen? **Recommendation: Home only.** Everywhere else, the timer in the top bar opens it in one tap.
 3. **Phone Home has no separate "Do this next" card.** The live bar and "Due next" replace it. **Recommendation: yes.**
 4. **Add a web manifest so MathMaster can be added to an iPhone's Home Screen and open without the browser's bars?** Then show a one-time tip on the first question a student opens on an iPhone. It is a build change and a visible one, so it waits with the rest. **Recommendation: yes, as part of the build, behind the same switch.**
 
-## How it would be built (not now; after the district work)
+## How it would be built (not now; after the district work; the full plan is `2026-12-14-student-view-build-plan.md`)
 
 - Behind a switch that is off, like the new teacher view: the current district sees nothing change until the owner turns it on.
 - The frame comes first (rail, top bar, Up place, full screen). Then Grades. Then Assignments and Home. Then the question frame.

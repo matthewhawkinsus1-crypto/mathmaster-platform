@@ -13,6 +13,7 @@ Design pictures only. Nothing here is loaded by the app or part of any build. Ev
   8. `08-recovery`
   9. `09-late-pass`
   10. `10-projected`
+- `teacher-preview.html`: the handout for two or three teachers. It is also rendered as `teacher-preview.png` (one long picture) and `teacher-preview.pdf` (three Letter pages). It uses the local pictures only.
 - `today/`: real screenshots of today's student screens at 1366×768, 1920×1080 and a phone, from the demo school (`npm run demo:school`, in-browser stand-ins, no Firebase project).
 - `mockups/`: the static HTML the pictures are rendered from.
 
@@ -21,4 +22,4 @@ To rebuild:
 2. Render the pictures: `node render-mockups.cjs`.
 3. Re-take today's screenshots: `node capture-today.cjs`, with `npm run demo:school` running.
 
-What the pictures mean, and the questions for the owner: `docs/plans/2026-12-14-student-view-design.md`. Inventory of today: `docs/plans/2026-12-14-student-view-inventory.md`.
+What the pictures mean, and the owner's answers: `docs/plans/2026-12-14-student-view-design.md`. How it would be built: `docs/plans/2026-12-14-student-view-build-plan.md`. Inventory of today: `docs/plans/2026-12-14-student-view-inventory.md`.
