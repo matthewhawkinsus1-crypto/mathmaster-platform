@@ -149,7 +149,11 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
   if (!isRecord(record.features)) say('features must be an object.');
   else {
     Object.keys(record.features).filter((id) => !DISTRICT_FEATURE_IDS.includes(id)).forEach((id) => say(`Unknown feature switch "${id}".`));
-    DISTRICT_FEATURE_IDS.filter((id) => typeof record.features[id] !== 'boolean').forEach((id) => say(`features.${id} must be true or false.`));
+    // A feature the record does not store reads as off (the profile's default), and the record stays valid:
+    // adding a feature to DISTRICT_FEATURES must not invalidate every record written before it. A stored
+    // value must still be true or false.
+    DISTRICT_FEATURE_IDS.filter((id) => Object.hasOwn(record.features, id) && typeof record.features[id] !== 'boolean')
+      .forEach((id) => say(`features.${id} must be true or false.`));
   }
   if (!STAFF_ACCESS_MODES.includes(record.staffAccess?.mode)) say(`staffAccess.mode must be one of ${STAFF_ACCESS_MODES.join(', ')}.`);
   const days = record.retention?.purgeAfterEndDays;
@@ -173,6 +177,11 @@ export const districtRecordProblems = ({ record, settings } = {}) => {
   districtConnectors.districtProblems(profile).forEach(say);
   return problems;
 };
+
+/** The features a record does not store, which read as off; [] when it stores every one (or has no features object). */
+export const unstoredDistrictFeatures = (record) => (isRecord(record?.features)
+  ? DISTRICT_FEATURE_IDS.filter((id) => !Object.hasOwn(record.features, id))
+  : []);
 
 /** What buildDistrictProfile is given for a district kept as a record: the inverse of districtRecordFromProfile. */
 export const profileOverridesFromRecord = ({ record, settings }) => ({

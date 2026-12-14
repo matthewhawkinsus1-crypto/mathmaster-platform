@@ -177,6 +177,17 @@ ledger" CI job.
   `ON_MAIN_SHA256` in the test. History is never edited: if a merge changes an
   `on-main/` file, restore it from the commit that added it.
 
+## District records
+
+- Adding a feature to `DISTRICT_FEATURES` must not invalidate a stored
+  district record. A record that does not store a feature reads it as off
+  and stays valid; readiness notes it ("not stored: read as off") so the
+  record can be rewritten when convenient. An unknown feature key, or a
+  stored value that is not true or false, is still invalid. The tests that
+  hold it: `tests/platform/districtRecord.test.mjs` ("a feature a record does
+  not store reads as off…"), `tests/platform/districtRecords.test.mjs` and the
+  district-readiness emulator suite.
+
 ## Deploy
 
 **Only a clean checkout of current main that has passed CI is deployed.**

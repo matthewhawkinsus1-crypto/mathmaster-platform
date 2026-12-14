@@ -42,7 +42,7 @@ assert.ok(isEmulatorOnlyProject(PROJECT), `"${PROJECT}" is not a demo- project.`
 
 const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
 const { initializeApp } = functionsRequire('firebase-admin/app');
-const { getFirestore } = functionsRequire('firebase-admin/firestore');
+const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
 const { getAuth } = functionsRequire('firebase-admin/auth');
 const app = initializeApp({ projectId: PROJECT }, 'district-readiness-emulator-test');
 const db = getFirestore(app);
@@ -166,6 +166,24 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.equal(unmet.status, 1);
   assert.match(unmet.stdout, /^NOT READY 7\. rules flag: platformFlags\/districtTenancy\.enforced is false, expected true$/m);
   assert.deepEqual(await everything(), before, 'nothing was written');
+
+  // A record written before a feature was added (the audit's case: no pilotReport): still valid, still ready,
+  // with a note naming the feature, read as off.
+  const record = db.doc(`districts/${CURRENT}`);
+  const stored = (await record.get()).data().features.pilotReport;
+  await record.update({ 'features.pilotReport': FieldValue.delete() });
+  try {
+    const older = json(['--district', CURRENT, '--project', PROJECT]);
+    assert.equal(older.status, 0, older.stdout);
+    assert.equal(older.report.ready, true);
+    assert.equal(older.report.record.valid, true);
+    assert.equal(byTopic(older.report).record.status, 'ready');
+    assert.deepEqual([byTopic(older.report)['record features'].status, byTopic(older.report)['record features'].why],
+      ['noted', 'not stored: read as off: pilotReport. Rewrite the record to store it when convenient.']);
+  } finally {
+    await record.update({ 'features.pilotReport': stored });
+  }
+  assert.deepEqual(await everything(), before, 'put back as it was');
 });
 
 test('3. a district named by its profile file, with no record: exit 1, with its own reasons', async () => {

@@ -73,7 +73,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
-import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
@@ -146,7 +146,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
     if (!found) return { id, found: false };
-    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
+    return {
+      id, found: true, status: found.record?.status ?? null,
+      problems: districtRecordProblems({ record: found.record, settings: found.settings }),
+      unstoredFeatures: unstoredDistrictFeatures(found.record),
+    };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
   const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
@@ -219,6 +223,11 @@ export const readinessLines = (facts) => {
   else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
   else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
   else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
+  // A feature the record does not store reads as off and leaves it valid: a note, so the owner can see it
+  // and rewrite the record when convenient (a feature added after the record was written).
+  const unstored = (entry) => (entry.found && entry.unstoredFeatures?.length ? entry.unstoredFeatures : []);
+  const unstoredWhy = (ids) => `not stored: read as off: ${ids.join(', ')}. Rewrite the record to store ${ids.length === 1 ? 'it' : 'each'} when convenient.`;
+  if (unstored(record).length) lines.push(line(1, 'record features', READINESS.NOTED, unstoredWhy(unstored(record))));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
@@ -226,6 +235,7 @@ export const readinessLines = (facts) => {
     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
     else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
     else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
+    if (unstored(other).length) lines.push(line(2, `other record ${other.id} features`, READINESS.NOTED, unstoredWhy(unstored(other))));
   }
 
   // 3. Backfill completeness, per collection, with the count's age.
