@@ -166,25 +166,21 @@ test('B4: it refuses unless the district\'s record exists and is active, and eve
   await refused(bare, {}, /"north-district" is not sound \(It has no record/);
 });
 
-test('gap 16: another district with a sound record is no stop: its records are counted and left, wherever their ids sort', async () => {
+// Gap 16 had let the typed run go on past a second district's sound record, counting and leaving its records.
+// The lead's decision of 2026-12-13 replaces that: with a second district's record the typed run refuses, and
+// names --district-from-anchors, whose tests (districtBackfillAnchors.test.mjs; in the emulator,
+// fromAnchors.test.mjs) hold that another district's records are counted per district and never written.
+test('a second district with a sound record: the typed run refuses, naming the anchors mode, and writes nothing; one district runs as before', async () => {
   const two = school();
   const north = testDistrictRecord('north-district');
   two.put('districts/north-district', north.record);
   two.put('districts/north-district/settings/policy', north.settings);
-  // North's records before, between and after the current district's: ids that sort every way.
   ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => two.put(documentPath, { name: 'North', [DISTRICT_FIELD]: 'north-district' }));
-  const before = two.dump();
-  const outDir = newDirectory();
-  const report = await run(two, { batchSize: 2, outDir });
-  assert.equal(report.outcome, 'complete');
-  assert.equal(report.counters.stamped, 5);
-  assert.deepEqual(report.otherDistricts, { 'north-district': 3 });
-  ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => assert.deepEqual(two.dump()[documentPath], before[documentPath], `${documentPath} is untouched`));
-  assert.ok(!updates(two).some((call) => call.path.includes('north')), 'nothing of north\'s is written');
-  assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /Records of other districts, counted and left\n\n- north-district: 3/);
+  await refused(two, { batchSize: 2 }, /Another district has a record \(north-district\)\. With two districts in the database a typed --district would stamp every unstamped record with it[\s\S]*--district-from-anchors/);
   // A record naming a district with no record is still a stop: a broken record, not a second district.
-  two.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'ghost-district' });
-  const ghost = await run(two, { batchSize: 2 });
+  const one = school();
+  one.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'ghost-district' });
+  const ghost = await run(one, { batchSize: 2 });
   assert.deepEqual([ghost.outcome, ghost.stoppedAt], ['stopped', 'classes/c-04']);
   // The claims tool keeps the rule it had: any other district's record refuses it.
   assert.match((await districtRecordReasons(two, CURRENT)).join(' '), /Other districts have records \(north-district\)/);
