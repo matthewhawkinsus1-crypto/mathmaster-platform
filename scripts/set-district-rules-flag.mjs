@@ -15,7 +15,8 @@
  *       # The flag is one for the whole project: when more than one district has a record,
  *       # give --readiness once for EACH district with a record, or it refuses. Another
  *       # district needs its record valid (any status: shown, not refused), line 3 READY,
- *       # and line 6 READY or NOTED only for having no accounts.
+ *       # and, only while its record is active, line 6 READY or NOTED only for having no
+ *       # accounts (a district not active has its accounts' counts shown, not refused).
  *       # One tool at a time: a record written between this tool's read and its write is not seen.
  *
  *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
@@ -41,7 +42,7 @@ import fs from 'node:fs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   OutcomeUnknown, RULES_FLAG_PATH, RulesFlagRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applyFlagPlan, describeState,
-  districtStatuses, planEnable, planTurnBack, readDistrictRecords, readFlag,
+  accountsText, districtStatuses, planEnable, planTurnBack, readDistrictRecords, readFlag,
 } from './lib/districtRulesFlag.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -102,11 +103,11 @@ try {
     if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
     console.log(`  after  ${describeState(plan.after)}`);
     if (!turnBack) {
-      for (const { district: id, status, active } of districtStatuses({ reports, districts: plan.districts })) {
+      for (const { district: id, status, active, accounts } of districtStatuses({ reports, districts: plan.districts })) {
         const made = reports.find((report) => report.district === id).checkedAt;
         console.log(id === district
           ? `The readiness report for district "${id}" (made ${made}) has lines 1, 3 and 6 READY.`
-          : `The readiness report for district "${id}" (made ${made}): its record is valid, lines 3 and 6 allow it. Its record is "${status}"${active ? '' : ': NOT ACTIVE (shown, not refused)'}.`);
+          : `The readiness report for district "${id}" (made ${made}): its record is valid, lines 3 and 6 allow it. Its record is "${status}"${active ? '' : `: NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}`}.`);
       }
       console.log(`Districts with a record: ${plan.districts.join(', ')}. It cannot see which rules are deployed: the flag keeps districts apart only under rules that read it.`);
     }
