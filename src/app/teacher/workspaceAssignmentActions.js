@@ -17,7 +17,7 @@
  * action that comes first. Once here, an action runs at once, as before; a
  * request that fails reaches AppErrorBoundary, as the authoring code's does.
  */
-import { addDoc, collection, deleteField, doc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteField, doc, getDoc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
 import { joinTrackerOutsideTransaction, writeTrackerWhole } from '../../platform/grades/responseDetailStore.js';
 import { db } from '../../firebase';
 import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantClient.js';
@@ -76,6 +76,26 @@ export function createAssignmentActions(scope) {
     user,
     V5_COMPILER_PLUMBING_ERROR,
   } = scope;
+  // A stored assignment's own private lab definitions (modelingLabDefinitions,
+  // teachers only), by the lab ids its questions carry: what a copy or a reuse
+  // carries over. A lab with none is published as before (privateLabDefinitions.js).
+  const readStoredLabDefinitions = async (assignmentV5) => {
+    const { modelingLabsOf } = await authoringKit();
+    const labIds = [...new Set(modelingLabsOf(assignmentV5).map(({ labId }) => labId))];
+    const entries = await Promise.all(labIds.map(async (labId) => {
+      const snapshot = await getDoc(doc(db, 'modelingLabDefinitions', labId));
+      return snapshot.exists() ? [labId, snapshot.data()] : null;
+    }));
+    return Object.fromEntries(entries.filter(Boolean));
+  };
+
+  // A fresh compile's private lab evaluations, by lab id, held with the review
+  // just opened, for publish only: never on the assignment, never in the
+  // package (privateLabDefinitions.js). A review opened any other way holds none.
+  const holdLabEvaluations = (parsed) => setAssignmentPreflight((review) => (
+    review ? { ...review, labEvaluations: parsed?.labEvaluations || null } : review
+  ));
+
   // Reads the one supported Assignment V5 object and reports what is wrong in
   // terms an AI can act on, rather than throwing a single opaque message.
   const readAssignmentJson = (rawText) => {
@@ -245,12 +265,14 @@ export function createAssignmentActions(scope) {
           previewOpened: false,
         };
       }
+      holdLabEvaluations(salvageResult.parsed);
       return { ...salvageResult, previewOpened: true, ccmrAudit };
     }
     const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
     if (opened !== true) {
       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
     }
+    holdLabEvaluations(result.parsed);
     return { ok: true, warnings, repairs: result.parsed.repairs || [], ccmrAudit };
   };
 
@@ -263,7 +285,7 @@ export function createAssignmentActions(scope) {
     try {
       const {
         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate,
-        creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions,
+        creationRecoveryContent, markIncompleteAssignmentDraftPublished, privateLabDefinitionsForPublish, repointLabs, validateAssignmentQuestions,
       } = await authoringKit();
       if (!teacherReview || typeof teacherReview !== 'object') {
         throw new Error('Publishing requires the completed Assignment Review settings.');
@@ -459,21 +481,15 @@ export function createAssignmentActions(scope) {
         createdAt: new Date(),
       };
 
-      const bundleLabs = reviewedV5
-        ? (reviewedV5.sections || []).flatMap((section) => (
-            (section?.questions || [])
-              .filter((question) => question?.type === 'modelingLab' && question?.labDefinition)
-              .map((question) => ({
-                activityId: section.id || null,
-                role: section.role || 'classwork',
-                labDefinition: question.labDefinition,
-              }))
-          ))
-        : [];
-      const privateLabsById = new Map(bundleLabs.map((activity) => {
-        const definition = normalizeLabDefinition(activity.labDefinition, { includeEvaluation: true });
-        return [definition.labId, { definition, activity }];
-      }));
+      // Each modeling lab's private definition (its target): from this
+      // review's fresh compile, or, for a stored assignment reused here, from
+      // the source's own lab definitions (privateLabDefinitions.js).
+      const labEvaluations = assignmentPreflight?.labEvaluations || null;
+      const privateLabsById = privateLabDefinitionsForPublish({
+        assignmentV5: reviewedV5,
+        evaluations: labEvaluations,
+        stored: labEvaluations ? {} : await readStoredLabDefinitions(reviewedV5),
+      });
 
       // Extracted so assigning a library item later runs the same split rather
       // than a second copy of it. A library save returns [] here, which is the
@@ -510,20 +526,14 @@ export function createAssignmentActions(scope) {
       // so a payload that cannot be saved stops the publish while nothing exists.
       const planAssignmentVariantWrite = ({ destination, questions, sectionsSource }) => {
         const assignmentRef = doc(collection(db, 'assignments'));
-        const labSuffix = `${destination.course}-${destination.courseLevel}-${assignmentRef.id.slice(0, 8)}`;
-        const privateLabWrites = [];
-        const variantQuestions = questions.map((question) => {
-          if (question?.type !== 'modelingLab' || !question.labDefinition?.labId) return question;
-          const originalLabId = question.labDefinition.labId;
-          const privateSource = privateLabsById.get(originalLabId);
-          if (!privateSource) {
-            if (bundleLabs.length) throw new Error(`Modeling lab ${originalLabId} could not be matched to its private assignment definition.`);
-            return question;
-          }
-          const nextLabId = `${originalLabId}-${labSuffix}`;
-          if (privateSource) privateLabWrites.push({ nextLabId, ...privateSource });
-          return { ...question, labDefinition: { ...question.labDefinition, labId: nextLabId } };
+        const repointed = repointLabs({
+          questions,
+          privateById: privateLabsById,
+          suffix: `${destination.course}-${destination.courseLevel}-${assignmentRef.id.slice(0, 8)}`,
+          assignmentId: assignmentRef.id,
         });
+        const variantQuestions = repointed.questions;
+        const privateLabWrites = repointed.writes;
         const payload = {
           ...assignmentPayloadBase,
           // Filed in the marking period that is current when it is assigned,
@@ -598,12 +608,8 @@ export function createAssignmentActions(scope) {
       const publishBatch = writeBatch(db);
       plannedWrites.forEach(({ assignmentRef, payload, privateLabWrites }) => {
         publishBatch.set(assignmentRef, globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.withCallerDistrict(payload) : payload);
-        privateLabWrites.forEach(({ nextLabId, definition, activity }) => publishBatch.set(doc(db, 'modelingLabDefinitions', nextLabId), {
-          ...definition,
-          labId: nextLabId,
-          assignmentId: assignmentRef.id,
-          activityId: activity.activityId || null,
-          activityRole: activity.role || 'classwork',
+        privateLabWrites.forEach(({ labId, record }) => publishBatch.set(doc(db, 'modelingLabDefinitions', labId), {
+          ...record,
           updatedAt: new Date(),
           ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
         }));
@@ -1197,11 +1203,22 @@ export function createAssignmentActions(scope) {
 
   const handleDuplicateAssignment = async (assignment) => {
     try {
-      const { buildAssignmentV5PreflightModel, creationRecoveryContent, stripAssignmentInstanceState } = await authoringKit();
-      const duplicateQuestions = getStoredAssignmentQuestions(assignment).map((question) => ({
-        ...question,
-        questionId: createQuestionId(),
-      }));
+      const {
+        buildAssignmentV5PreflightModel, creationRecoveryContent, privateLabDefinitionsForPublish, repointLabs, stripAssignmentInstanceState,
+      } = await authoringKit();
+      const assignmentRef = doc(collection(db, 'assignments'));
+      // The copy's modeling labs get ids of its own, each written with the
+      // source's private definition in the copy's batch (privateLabDefinitions.js).
+      const sourceV5 = storedAssignmentToV5(assignment);
+      const { questions: duplicateQuestions, writes: labWrites } = repointLabs({
+        questions: getStoredAssignmentQuestions(assignment).map((question) => ({
+          ...question,
+          questionId: createQuestionId(),
+        })),
+        privateById: privateLabDefinitionsForPublish({ assignmentV5: sourceV5, stored: await readStoredLabDefinitions(sourceV5) }),
+        suffix: `copy-${assignmentRef.id.slice(0, 8)}`,
+        assignmentId: assignmentRef.id,
+      });
       const candidateV5 = storedAssignmentToV5(assignment, {
         titleOverride: `${assignment.title} (Copy)`,
         questions: duplicateQuestions,
@@ -1241,7 +1258,8 @@ export function createAssignmentActions(scope) {
       } = stripAssignmentInstanceState(assignment);
       const copyRecoveryContent = creationRecoveryContent({ ...rest, ...persistence }, { actorUid: user?.uid || null });
       if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
-      await addDoc(collection(db, 'assignments'), {
+      const batch = writeBatch(db);
+      batch.set(assignmentRef, {
         ...rest,
         ...persistence,
         ...(copyRecoveryContent ? { recoveryContent: copyRecoveryContent } : {}),
@@ -1263,6 +1281,12 @@ export function createAssignmentActions(scope) {
         createdAt: new Date(),
         ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
       });
+      labWrites.forEach(({ labId, record }) => batch.set(doc(db, 'modelingLabDefinitions', labId), {
+        ...record,
+        updatedAt: new Date(),
+        ...(globalThis.__BROWSER_CARRIES_DISTRICT__ ? db.callerDistrictField() : null),
+      }));
+      await batch.commit();
       await fetchAssignments();
       toastSuccess(
         `Duplicated “${assignment.title}”`,
