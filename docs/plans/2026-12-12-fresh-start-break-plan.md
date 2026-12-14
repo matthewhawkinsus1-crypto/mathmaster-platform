@@ -15,7 +15,20 @@ By the time students return on 5 January: no student records from the fall; the 
 
 ## What must be true before it starts (by about 20 December)
 
-The right-hand column is as written on 12 December and is not kept up to date here.
+**State on 14 December**, from [deletion and purge state](2026-12-13-deletion-and-purge-state.md) and the spine's code at `2474b5de0`. "The spine" is the working branch `claude/district-platform-phase2`; "main" is what is released. Nothing in the P2, P3 and P5 rows is on main yet.
+
+| # | What | Who | State on 14 December |
+|---|---|---|---|
+| P1 | The operator tools pass the audit with nothing serious open | connectors + audit lanes | Not yet. The purge's faults P1, P1b, P2, P3, P4, KG3/K1 and F1 are fixed. Open before a real purge: P1c in the tool (the plan passing each row's creation time) and `--verify`, both on the connectors lane, not on the spine; and the deletion learning the outside-ids lookup (`functions/lib/studentOwnWorkErasure.js` says it does not, by the lead's decision O8), before anything writes one. KG17 to KG20 are open until the connectors lane's fixes are on the spine. |
+| P2 | Permanent deletion is safe to run again after a failure, has a dry run and a batch mode | audit lane | On the spine (`functions/lib/studentDeletionBatch.js`), not on main. Rehearsed in the emulators (break step D, the batch case). |
+| P3 | The student purge tool exists, is audited and rehearsed on a test database | connectors lane | The tool is on the spine (`scripts/purge-students.mjs`), not on main. It was rehearsed in the emulators (break step D, through the tool), with KG17 to KG20 open. Not yet rehearsed on a real scratch copy (step C). |
+| P4 | The address move is on main | rehearsal lane | Phase 1 built: the extensions accept the new address ([the address page](2026-12-12-platform-address.md)). Phase 2 is the owner's decision, later. Not checked here whether it is on main. |
+| P5 | The four creation-stamp triggers are on main | export lane | Exported on the spine (`functions/platformFunctions.js`, `stampCreated*`), not on main. Approved by the owner. |
+| P6 | The owner's console steps for the address are done and tested | owner | Not known to the lanes: the owner's to confirm. |
+| P7 | The extensions 1.2.6 / 0.8.4 / 0.1.4 are republished and approved by the store | owner | Not known to the lanes: the owner's to confirm. |
+| P8 | DeSoto has whitelisted `app.mathmasterlearning.org` | owner | Not known to the lanes: the owner's to confirm. |
+
+**As written on 12 December (history, not kept up to date):**
 
 | # | What | Who | State on 12 December |
 |---|---|---|---|
