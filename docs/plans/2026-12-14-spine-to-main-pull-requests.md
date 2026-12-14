@@ -346,6 +346,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `functions/lib/districtRequest.js`: `+108,17`, `+130`, `+132,3`, `+164`, `+254,68`, `+608`, `+614`, `+636`;
   - `functions/shared/districtTenancy.mjs`: `+435,2` and `+462,3` (SI3, the unverified-email lookup). `+424,6` is K's (see K);
   - `functions/lib/districtGuard.js` (6), `districtSignIn.js` (3), `districtStamp.js` (2);
+  - `functions/lib/auth.js` `+176`: the guess counter's stamp passes `{ guessCounter: true }` (SI1). The ledger has no record for this file: it strips stamp calls before diffing (see "Lines the ledger does not count");
   - `functions/functionsCommon.js` (1), `functions/lib/districtReads.js` (new), `functions/lib/districtRead.js` (new), `functions/liveChallengeFunctions.js` (7).
 - **Paths, tests:**
   - `tests/platform/signInUnderClaimRequired.test.mjs`, `listClassesInCallerDistrict.test.mjs`, `inAnotherDistrict.test.mjs` (new);
@@ -355,7 +356,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `+362,5` and `+387,9` move the alias write after the class-code and Google-email checks (SI4), so a guessed id leaves no alias;
   - `+368,20` keeps today's order and words with the switch off.
 - **Boxes:** b 36, c 5, d 3.
-- **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C, K (they share `districtRequest.js` and `districtTenancy.mjs`; L takes the spine's text of both whole).
+- **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C, K. L reads `requestAwaitsDistrict()` from K's `districtTenancy.mjs` `+424,6` hunk, so L is cut on `main` plus K. They also share `districtRequest.js` and `districtTenancy.mjs`, and L takes the spine's text of both whole.
 
 ### M: the two-district draft rules, and the flag tool
 
@@ -506,6 +507,15 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - `.github/workflows/full-platform-suite.yml` and `package.json` (C, I, K, Q, R, S).
    - The CI tests that tie workflow steps to `package.json` scripts (`integrationSuiteCoverage`, `ciWorkflow`) need each suite, its script and its step in the same pull request.
 8. **The ledger document.** Its two generated blocks are rewritten by every pull request that brings records (`npm run ledger:switches -- --write`), and its hand-written rows (switches, visible list, release table) are cut with them.
+
+9. **Lines the ledger does not count.**
+   - `npm run ledger:switches` strips the district stamp calls (`stamp(...)`, `districtStampFor(...)`) and the request wrappers (`withCallerDistrict`, `withRecordDistrict`, `withEachDistrict`) before it diffs. A change made only to those lines has no record, and the record sort cannot place it.
+   - So for every slice, the changed stamp calls and wrappers on the spine are listed and placed by hand.
+   - Checked against `main` `644199b57` and the spine `92fb60161`, by comparing each changed file's raw hunks with its ledger records. Only two files have raw hunks the ledger does not count:
+     - `functions/lib/auth.js` `+176` (SI1, the guess counter's stamp) goes to **L**. It is the file's only change, and the ledger has no record for the file;
+     - `functions/lib/classroomPushQueue.js` has 6 raw hunks against 5 records, and the extra one is a stamp line. It goes to **E**, which takes the file whole; only E's two commits change it.
+   - Every other changed file has as many raw hunks as records. Equal counts suggest, but do not prove, that no wiring-only change is hidden in it, so the comparison is run again on each slice when it is cut.
+   - Slices C, E, F and G as cut carry every raw hunk of their files, wiring included. Their file lists do not change.
 
 ## Files no pull request changes
 
