@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classwork · Question 3 — student view mock-up</title><style>
+:root{
+  --bg:#f3f5f8; --surface:#fff; --sunken:#f7f8fa; --border:#d5dae1; --divider:#e7eaee;
+  --text:#1b1f24; --strong:#0f1419; --muted:#50575f;
+  --primary:#1a5fc8; --primary-text:#14509f; --primary-soft:#e8f0fc; --on-primary:#fff; --focus:#0b57d0;
+  --ok:#0d652d; --ok-bg:#e6f4ea; --warn:#7a4100; --warn-bg:#fff1d6; --bad:#a50e0e; --bad-bg:#fdecea;
+  --pass:#5b21b6; --pass-bg:#f1eafe; --rec:#0b5463; --rec-bg:#dff3f6; --neutral:#3c4248; --neutral-bg:#eceff2;
+  --control-border:#868f99; --rail:84px; --top:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;color:var(--strong)}
+h1{font-size:18px} h2{font-size:15px} h3{font-size:14px}
+.app{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px}
+.mark{width:36px;height:36px;border-radius:9px;background:var(--primary);color:#fff;font-weight:900;display:grid;place-items:center;margin-bottom:8px}
+.nav{width:72px;min-height:56px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11.5px;font-weight:800;text-decoration:none;position:relative;border:0;background:none}
+.nav svg{width:22px;height:22px}
+.nav[aria-current]{background:var(--primary-soft);color:var(--primary-text)}
+.nav .badge{position:absolute;top:5px;right:10px;background:var(--bad);color:#fff;border-radius:9px;font-size:10.5px;padding:0 5px;line-height:16px}
+.rail .spacer{flex:1}
+.col{display:flex;flex-direction:column;min-width:0}
+.top{position:sticky;top:0;z-index:5;height:var(--top);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 16px 0 12px}
+.up{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:9px;border:1px solid var(--control-border);background:var(--surface);font-weight:800;color:var(--primary-text);white-space:nowrap}
+.up.place{border-color:transparent;padding-left:4px;color:var(--strong);font-size:18px}
+.up svg{width:18px;height:18px}
+.crumbs{display:flex;gap:6px;align-items:center;color:var(--muted);font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs b{color:var(--strong)}
+.top .grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:16px;background:var(--sunken);border:1px solid var(--border);font-weight:700;font-size:13px;white-space:nowrap}
+.pill.live{background:var(--warn-bg);border-color:#e8c27a;color:var(--warn)}
+.saved{color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap}
+.iconbtn{width:40px;height:40px;border-radius:9px;border:1px solid var(--control-border);background:var(--surface);display:grid;place-items:center}
+.iconbtn svg{width:20px;height:20px}
+.me{width:36px;height:36px;border-radius:50%;background:#1f3b63;color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+main{padding:16px 24px 32px;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.card h2{margin-bottom:8px}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--control-border);background:var(--surface);font-weight:800;color:var(--primary-text);white-space:nowrap;text-decoration:none}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.sm{height:32px;padding:0 10px;font-size:13px}
+.btn.pass{background:var(--pass);border-color:var(--pass);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:800;white-space:nowrap}
+.c-todo{background:var(--neutral-bg);color:var(--neutral)}
+.c-prog{background:var(--primary-soft);color:var(--primary-text)}
+.c-soon{background:var(--warn-bg);color:var(--warn)}
+.c-late,.c-miss{background:var(--bad-bg);color:var(--bad)}
+.c-pass{background:var(--pass-bg);color:var(--pass)}
+.c-ok{background:var(--ok-bg);color:var(--ok)}
+.c-rec{background:var(--rec-bg);color:var(--rec)}
+.c-closed{background:var(--neutral-bg);color:var(--neutral)}
+.muted{color:var(--muted)} .small{font-size:12.5px} .b{font-weight:800}
+.big{font-size:34px;font-weight:900;color:var(--strong);line-height:1.05}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:-2px 0 12px}
+.tab{height:38px;padding:0 12px;border:0;background:none;font-weight:800;color:var(--muted);box-shadow:none}
+.tab[aria-selected=true]{color:var(--primary-text);box-shadow:inset 0 -3px 0 var(--primary)}
+.tab .n{font-weight:700;color:var(--muted);margin-left:4px}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;font-weight:800;padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface);position:sticky;top:0}
+td{padding:0 10px;height:44px;border-bottom:1px solid var(--divider);vertical-align:middle}
+tr.sel td{background:var(--primary-soft)}
+td.t{font-weight:700;color:var(--strong);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.muted{white-space:nowrap}
+.dense th,.dense td{padding-left:7px;padding-right:7px}
+.dense td.t{max-width:280px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sec{display:inline-block;min-width:40px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.sec.none{color:var(--muted);font-weight:500}
+.grade{font-weight:900;font-variant-numeric:tabular-nums;color:var(--strong)}
+.row-actions{text-align:right;white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) var(--aside,340px);gap:16px;align-items:start}
+.meter{height:8px;border-radius:4px;background:var(--divider);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--primary)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.src{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:800;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:0 6px;height:20px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--divider);padding:6px 0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .ttl{font-weight:700;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.focusring{outline:3px solid var(--focus);outline-offset:2px}
+.annot{display:none;position:fixed;right:10px;bottom:10px;background:#fffbe6;border:1px dashed #b08900;color:#5c4700;border-radius:8px;padding:6px 10px;font-size:12px;max-width:300px;z-index:20}
+.lap{} .ph{display:none}
+.bottombar{display:none}
+.workbar{display:none}
+@media (max-width:760px){
+  :root{--top:52px}
+  .app{grid-template-columns:1fr}
+  .rail{display:none}
+  .top{padding:0 8px;gap:8px}
+  .top .wide{display:none}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}
+  .tab{flex:0 0 auto}
+  .up.place{font-size:17px}
+  .crumbs{display:none}
+  main{padding:12px 12px 88px}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .lap{display:none!important} .ph{display:block}
+  .bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--surface);border-top:1px solid var(--border);justify-content:space-around;align-items:center;z-index:6}
+  .bottombar .nav{width:66px}
+  .annot{display:none}
+  .workbar{position:fixed;left:0;right:0;bottom:0;display:flex!important;gap:8px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--border);z-index:6}
+  .workbar .btn{height:44px}
+  .qgrid aside{display:none!important}
+  .qstrip .tabs,.qstrip .qnums{display:none!important}
+  .qstrip{flex-wrap:nowrap!important}
+  .big{font-size:30px}
+  .qgrid{grid-template-columns:1fr!important}
+  main{overflow-x:hidden}
+}
+</style></head><body>
+<div class="app">
+<nav class="rail" aria-label="Student places"><div class="mark" aria-hidden="true">M</div>
+<a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a class="nav" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Assignments</span><span class="badge" aria-label="2 need attention">2</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Grades</span><span class="badge" aria-label="1 need attention">1</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5.5"/></svg><span>My Path</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg><span>Rewards</span></a><a class="nav" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6l1 3H8z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 12l2 2 4-4"/></svg><span>Tests</span></a>
+<div class="spacer"></div></nav>
+<div class="col"><header class="top"><button class="up" aria-label="Up to Lesson 4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Lesson 4</span></button><nav class="crumbs wide" aria-label="You are here"><span>Assignments</span><span aria-hidden="true">›</span><span>Solving Two-Step Equations — Lesson 4</span><span aria-hidden="true">›</span><b>Classwork Q3</b></nav><div class="grow"></div>
+    <span class="pill live" role="status"><span aria-hidden="true">●</span><span class="wide">Warm-Up open ·</span> <b>8:42</b> <span class="wide">left</span></span>
+    <span class="saved wide" role="status">✓ Saved</span>
+    <span class="pill wide" title="Class Points">★ 240</span>
+    <button class="iconbtn wide" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="me" aria-label="Riley Moreno, Algebra I Period 2. Account and Log out">RM</button></header>
+<main id="main"><div class="card qstrip" style="padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><span class="ph b">Classwork · Question 3 of 4</span>
+  <div class="tabs" role="tablist" style="margin:0;border:0"><button class="tab" role="tab" aria-selected="false">Warm-Up ✓</button><button class="tab" role="tab" aria-selected="true">Classwork 2/4</button><button class="tab" role="tab" aria-selected="false">Practice</button><button class="tab" role="tab" aria-selected="false">Exit ticket 🔒</button></div>
+  <div style="flex:1"></div>
+  <span class="qnums" style="display:inline-flex;gap:6px;align-items:center"><span class="muted small">Question</span><button class="btn sm" style="width:36px;padding:0;" aria-label="Question 1, done">✓</button><button class="btn sm" style="width:36px;padding:0;" aria-label="Question 2, done">✓</button><button class="btn sm" style="width:36px;padding:0;background:var(--primary);color:#fff;border-color:var(--primary)" aria-label="Question 3, current">3</button><button class="btn sm" style="width:36px;padding:0;" aria-label="Question 4">4</button></span>
+  <button class="btn sm">‹ Prev</button><button class="btn sm">Next ›</button></div>
+<div style="display:grid;grid-template-columns:280px minmax(0,1fr) 190px;gap:14px;align-items:start;" class="qgrid">
+  <section class="card" aria-labelledby="task"><div class="eyebrow">Your task</div><h2 id="task" style="font-size:16px;margin:4px 0 8px">Solve for x. Show each step.</h2>
+    <div style="font-size:26px;font-family:'Times New Roman',serif;text-align:center;padding:14px 0;background:var(--sunken);border-radius:8px">4x + 7 = 31</div>
+    <div class="small muted" style="margin-top:10px">Put the same move on both sides. Each step you take is saved.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sm">📖 Vocabulary</button><button class="btn sm">🔊 Read aloud</button></div></section>
+  <section class="card" style="min-height:470px" aria-label="Work area">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div class="eyebrow">Step 2 of 3</div><span class="small muted">Step 1: subtracted 7 from both sides ✓</span></div>
+    <div style="font-size:30px;font-family:'Times New Roman',serif;text-align:center;margin:26px 0 10px">4x = 24</div>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn">+ Add</button><button class="btn">− Subtract</button><button class="btn">× Multiply</button><button class="btn focusring">÷ Divide</button></div>
+    <div style="margin:22px auto 0;max-width:420px;border:2px solid var(--primary);border-radius:10px;padding:16px;text-align:center;font-size:26px;font-family:'Times New Roman',serif">÷ 4 &nbsp;&nbsp;|&nbsp;&nbsp; ÷ 4</div>
+    <div class="small muted" style="text-align:center;margin-top:8px">Place ÷ 4 on the left side, then the right side.</div>
+  </section>
+  <aside class="grid" style="gap:8px" aria-label="Question tools">
+    <button class="btn primary" style="height:44px">Submit · 1 of 3 tries</button>
+    <button class="btn">↶ Undo</button><button class="btn">✎ Scratchpad</button><button class="btn">▦ Calculator</button><button class="btn">💡 Hint</button><button class="btn">⟲ Start over</button>
+  </aside>
+</div></main></div></div>
+
+<div class="workbar ph" role="toolbar" aria-label="Question actions"><button class="btn" aria-label="Tools: undo, scratchpad, calculator, hint, start over">Tools ▾</button><button class="btn">💡 Hint</button><button class="btn primary" style="flex:1">Submit · 1 of 3 tries</button></div>
+<div class="annot">Working a question uses the full width: task | work | tools. Up a level stays top-left. ⛶ (top right) or F11 goes full screen.</div>
+</body></html>
