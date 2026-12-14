@@ -120,6 +120,8 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - Test: `tests/rules/sharedBankRules.test.mjs`, against today's rules and the draft with its switch off and on, with the simulator's read, the tables and a `src/` detector. Four mutations each turn it red.
     - Today's table moves 64 cells, the enforced table 39, all allowed to refused on the two banks. `firestore-rules.test.mjs`' teacher read of the exam bank is now refused, by intent. `districtKeyOnEveryWrite`'s check that its probe tries the shared bank becomes a check that every place the enforced table lets district A write is tried.
     - `modelingLabDefinitions` is not changed: an assignment records no teacher. A same-commit tie (`!exists` and `existsAfter` of the assignment) is proposed to the lead, checked in the emulator.
+27. **The clock sweep is closed** (the lead, 2026-12-13; nothing of the sweep's tooling is committed). The suites whose logic reads the date, swept at 2026-12-21 and 2027-01-01, are green. My Path's two active-time tests were exact only on a fast runner, not date-dependent: they now date the data the server reads (`activeCountedAt`) instead of relying on wall-clock closeness, and hold to the second on a slowed emulator (c8981486c).
+28. **The composite indexes for the role-wide lists' switch** (the lead, 2026-12-14). `firestore.indexes.json` gains `assignments` (`assignedClassIds` CONTAINS, `district`), which row 8 needs, and `studentAssignmentOverrides` (`classId`, `district`), precautionary for row 7's several-class `in` form. Existing entries are untouched, and nothing is deployed. Rows 1-5 and row 7's one-class form are equalities only, so the automatic indexes merge. The emulator cannot confirm this: it serves any query, indexed or not (shown with an array-contains, range and two-orderBy query that no index serves). The check is by Firestore's index rules on the real builders' shapes. Test: `tests/platform/queriesAskByDistrictIndexes.test.mjs`. It fails if a switched query's composite is missing or declared twice, or if a field override takes an automatic index from an equality-only query. January step 5 now names the two indexes.
 
 ## Needs the lead
 
@@ -130,4 +132,4 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
 
 ## Needs the owner
 
-Nothing.
+1. **Deploy the two composite indexes (item 28)** and let them finish building before January step 5 (`QUERIES_ASK_BY_DISTRICT` on).
