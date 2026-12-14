@@ -1,8 +1,15 @@
 # From the working branch to main: the pull requests, in order
 
-**Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan only. No branch was made, nothing was cherry-picked and no pull request was opened. #779 is the only one open, as before.
+**Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**What is being split.** The working branch ("the spine") at `05bd691ea` is `main` (`7a5d4732a`, pull request #778) plus everything since. Since `main`, the spine has:
+**Where the series stands (2026-12-14, 18:30 UTC):**
+- **#779: merged.** `main` is now `8ad03f2df`. Its rules are not deployed: merging changed nothing in production.
+- **A: open, not merged.** The branch is `claude/calendar-tests` (`c5112a988`): the four test files as on the spine, 33 of 33 on `main`'s code today, with its full gate running.
+- **The rest: not cut yet.**
+
+**What is being split.** The working branch ("the spine") at `05bd691ea` is `main` (`7a5d4732a`, pull request #778) plus everything since. The counts below are against `7a5d4732a`.
+
+`main` is now `8ad03f2df`, #779 merged, and the spine `128bc0e75` is a merge of it with its tree unchanged. #779 changed only the rules, their tests and one document. So against `8ad03f2df` the counts below are the same, less #779's files. The ledger counts, the function list and the first-load figures are re-checked on `8ad03f2df` under "How this plan was checked". Since `main`, the spine has:
 - 409 commits;
 - 814 changed files: 302 documents, 222 changed operator scripts (204 of them by one import line only), 12 new scripts, and the rest;
 - 323 changes ("hunks") under `functions/` and `src/`, each already boxed in the switch ledger (`docs/plans/switch-ledger/`, one record per source file):
@@ -28,8 +35,8 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 
 | # | What it is | What you would notice, as a teacher | Needs from you first | Earliest |
 |---|---|---|---|---|
-| **#779** (open) | The security rules ignore an email that was never verified | Nothing | Your yes; then **you deploy the rules** | Now |
-| **A** | Tests that were failing because of the date | Nothing. These are tests | Your yes | Now |
+| **#779** (**merged**) | The security rules ignore an email that was never verified | Nothing | Merged with your yes. Still to do: **you deploy the rules** | Done |
+| **A** (**open, not merged**) | Tests that were failing because of the date | Nothing. These are tests | Your yes to merge (given for opening) | Now |
 | **B** | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
 | **C** | Bookkeeping for the list of changes | Nothing | Your yes | Now |
 | **D** | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
@@ -67,8 +74,8 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 
 | # | What it is | Why it goes now | What it changes for today's district, every switch off | New server functions | Rules to deploy | Earliest |
 |---|---|---|---|---|---|---|
-| **#779** (open) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | **A fix:** a teacher sign-in with an unverified email is refused where it matched a teacher by address. Normal sign-ins: nothing | None | **Yes** | Now |
-| **A** | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
+| **#779** (merged, `8ad03f2df`; not deployed) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | **A fix:** a teacher sign-in with an unverified email is refused where it matched a teacher by address. Normal sign-ins: nothing | None | **Yes** | Now |
+| **A** (open: `claude/calendar-tests`, `c5112a988`) | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
 | **B** | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
 | **C** | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
 | **D** | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
@@ -127,7 +134,7 @@ The table's rows are in merge order; the letters are names only (J comes after L
 The rules lane's method, for every pull request, before it is opened:
 1. A worktree of `main` with the slice applied, and nothing else.
 2. `npm run lint`, `npm run test:rules` in full, and `npm run test:platform` in full (all four shards).
-3. **First-load bytes, exact** (`npm run budget:exact`, the fixed stamp), against `main`'s. These were measured here on `7a5d4732a` twice, identically:
+3. **First-load bytes, exact** (`npm run budget:exact`, the fixed stamp), against `main`'s. These were measured here on `7a5d4732a` twice and again on `8ad03f2df`, identically:
    - sign-in 136,826;
    - student home 706,953;
    - teacher home 821,787.
@@ -148,7 +155,7 @@ The rules lane's method, for every pull request, before it is opened:
 
 Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`. Rules, scripts and tests carry no boxes. Where a source file is shared with another pull request, its hunks are listed by the record's `at`.
 
-### #779 (open): an unverified email decides nothing in the rules
+### #779 (merged as `8ad03f2df`; rules not yet deployed): an unverified email decides nothing in the rules
 
 - **Paths:**
   - `firestore.rules` and `firestore.rules.district-draft`: `verifiedEmail()` and its 45 uses in each;
@@ -160,7 +167,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Rules:** yes. Indexes, workflow, first load: no. **Depends on:** nothing.
 - **Verified:** as described in #779: four shards, `test:rules`, the function list identical (267), the first load within baseline.
 
-### A: tests that read the calendar
+### A (open, not merged: `claude/calendar-tests`, `c5112a988`): tests that read the calendar
 
 - **Paths:** `tests/platform/studentPathOptions.test.mjs`, `assignmentNavigator.test.mjs`, `studentHomeTimedCard.test.mjs`, `studentWhen.test.mjs`. These are the spine's texts, from `2cbdf044b` and `f50b7ee0a`. The source code behind them is `main`'s: the spine put the wait lines' code back to it (`f50b7ee0a`).
 - **Today's district:** nothing. Tests only.
@@ -508,9 +515,9 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 
 ## How this plan was checked
 
-- **The function list:** `node scripts/functions-manifest.mjs --compare 7a5d4732a` on the spine gives 267 functions on `main` and 275 on the spine: exactly the eight `added` lines above, and nothing removed. `functions-path-admin` is identical.
+- **The function list:** `node scripts/functions-manifest.mjs --compare 7a5d4732a` on the spine gives 267 functions on `main` and 275 on the spine. Re-run against `8ad03f2df` on the spine `128bc0e75`, it gives the same 267 and 275: exactly the eight `added` lines above, and nothing removed. `functions-path-admin` is identical.
 - **First load:** measured with the fixed stamp, on `main` and on `main` with only the files named:
-  - `main`: 136,826 / 706,953 / 821,787;
+  - `main`: 136,826 / 706,953 / 821,787, at both `7a5d4732a` and `8ad03f2df`;
   - with `rolePolicy.mjs`: 136,826 / 706,540 / 821,376;
   - with decision 65's two shared files: equal to `main`;
   - with N's files and `vite.config.js`: 136,828 / 706,967 / 821,795;
