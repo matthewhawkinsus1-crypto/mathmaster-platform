@@ -57,6 +57,32 @@ service cloud.firestore {
         || (callerDistrict() != '' && data.district == callerDistrict());
     }
 
+    // A BROWSER'S `district` ON A RECORD IT CREATES OR SAVES (the audit lane,
+    // on the browser-carries-district change; the lead, 2026-12-13). The
+    // scoped job walks, the district export and the district purge read this
+    // field, so the one thing a browser may not do is WRITE a district that is
+    // not its own:
+    //   - a write whose document has no `district` key is decided exactly as
+    //     before, always, even where that drops a stored stamp (as the six
+    //     key-list rules do): a lost stamp is repaired by the server's next
+    //     touch or the backfill, and an unstamped record is in no district's
+    //     export or purge. So this is safe in any order of the switches: a
+    //     whole save from today's sign-ins (no claim, no key) is never refused
+    //     for a stamp the server put there;
+    //   - an update that leaves the stored `district` as it is: as before;
+    //   - any other key must equal the caller's own claim, and, where the
+    //     stored record already carries a district, that one too. "" is
+    //     refused, and so is any key from a sign-in with no claim.
+    // Reads and deletes write nothing and pass.
+    function browserDistrictKeyAllowed() {
+      let written = request.resource.data.get('district', null);
+      let stored = resource == null ? null : resource.data.get('district', null);
+      return !(request.method in ['create', 'update'])
+        || !request.resource.data.keys().hasAny(['district'])
+        || (request.method == 'update' && written == stored)
+        || (callerDistrict() != '' && written == callerDistrict() && (stored == null || stored == written));
+    }
+
     function ownsStudent(studentId) {
       return signedIn()
         && request.auth.token.get('role', '') == 'student'
@@ -1088,7 +1114,7 @@ service cloud.firestore {
     // teacher observed".
     match /studentSupportEvents/{eventId} {
       allow read: if rootAdmin() || authorizedTeacher();
-      allow create: if rootAdmin() || (
+      allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.studentId is string
         && request.resource.data.createdByEmail == verifiedEmail()
@@ -1111,7 +1137,7 @@ service cloud.firestore {
               == get(/databases/$(database)/documents/grades/$(request.resource.data.studentId)).data.get('classPeriod', null)
           )
         )
-      );
+      )) && browserDistrictKeyAllowed();
       allow update, delete: if false;
     }
 
@@ -1512,15 +1538,15 @@ service cloud.firestore {
         || resource.data.ownerUid == request.auth.uid
       ));
       allow list: if rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid);
-      allow create: if rootAdmin() || (teacher()
+      allow create: if (rootAdmin() || (teacher()
         && request.resource.data.sessionId == sessionId
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.teacherEmail == verifiedEmail()
         && !request.resource.data.keys().hasAny([
           'students', 'studentNames', 'grades', 'responses', 'answers',
           'evidence', 'mastery', 'attemptHistory'
-        ]));
-      allow update: if rootAdmin() || (teacher()
+        ]))) && browserDistrictKeyAllowed();
+      allow update: if (rootAdmin() || (teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.teacherEmail == resource.data.teacherEmail
@@ -1529,7 +1555,7 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny([
           'students', 'studentNames', 'grades', 'responses', 'answers',
           'evidence', 'mastery', 'attemptHistory'
-        ]));
+        ]))) && browserDistrictKeyAllowed();
       allow delete: if rootAdmin() || (teacher() && resource.data.ownerUid == request.auth.uid);
     }
 
@@ -1563,7 +1589,7 @@ service cloud.firestore {
     }
 
     match /liveSpotlightRequests/{requestId} {
-      allow create: if rootAdmin() || (
+      allow create: if (rootAdmin() || (
         spotlightClassTeacher(request.resource.data.classId)
         && spotlightStudentInClass(request.resource.data.studentId, request.resource.data.classId)
         && request.resource.data.requestId == requestId
@@ -1575,7 +1601,7 @@ service cloud.firestore {
         && request.resource.data.requestedAt == request.time
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(5, 'm')
-      );
+      )) && browserDistrictKeyAllowed();
       allow read: if rootAdmin()
         || ownsStudent(resource.data.studentId)
         || (spotlightClassTeacher(resource.data.classId)
@@ -1823,7 +1849,7 @@ service cloud.firestore {
     // (security review 2026-11-28, R3); the student's own app logs each route.
     match /pathHistory/{studentId} {
       allow read: if rootAdmin() || teachesPresenceStudent(studentId) || ownsStudent(studentId);
-      allow create, update: if rootAdmin() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId));
+      allow create, update: if (rootAdmin() || teachesPresenceStudent(studentId) || (ownsStudent(studentId) && studentRowExists(studentId))) && browserDistrictKeyAllowed();
       allow delete: if rootAdmin() || teachesPresenceStudent(studentId);
     }
 
@@ -2016,14 +2042,14 @@ service cloud.firestore {
       allow list: if teacher()
         || studentListsOwnClassAssignments()
         || (signedIn() && !studentAssignmentListScoped());
-      allow create: if teacher()
+      allow create: if (teacher()
         && !request.resource.data.keys().hasAny(['studentOverrides'])
-        && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent());
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent())) && browserDistrictKeyAllowed();
       allow delete: if rootAdmin();
-      allow update: if teacher()
+      allow update: if (teacher()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
         && (rootAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
-        && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged());
+        && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && browserDistrictKeyAllowed();
     }
 
     /*
@@ -2123,7 +2149,7 @@ service cloud.firestore {
 
     match /studentResponseCheckpoints/{checkpointId} {
       allow read: if rootAdmin() || ownsStudent(resource.data.studentId);
-      allow create: if ownsStudent(request.resource.data.studentId)
+      allow create: if (ownsStudent(request.resource.data.studentId)
         && studentRowExists(request.resource.data.studentId)
         && request.resource.data.documentId == checkpointId
         && request.resource.data.secure == false
@@ -2137,11 +2163,11 @@ service cloud.firestore {
         && request.resource.data.isComplete is bool
         && request.resource.data.revision is number
         && request.resource.data.previousTotalAttempts is number
-        && checkpointCarriesNoGrade(request.resource.data);
+        && checkpointCarriesNoGrade(request.resource.data)) && browserDistrictKeyAllowed();
       // A new revision keeps the identity and moves forward. A student may
       // also retire their own checkpoint when they submit explicitly, which
       // takes it out of the scheduler's active query.
-      allow update: if ownsStudent(resource.data.studentId)
+      allow update: if (ownsStudent(resource.data.studentId)
         && studentRowExists(resource.data.studentId)
         && checkpointIdentityUnchanged(request.resource.data, resource.data, checkpointId)
         && request.resource.data.secure == false
@@ -2153,7 +2179,7 @@ service cloud.firestore {
             && (request.resource.data.candidateFinalizeAt is timestamp || request.resource.data.candidateFinalizeAt == null))
           || (request.resource.data.status == 'explicitly-submitted'
             && request.resource.data.candidateFinalizeAt == null)
-        );
+        )) && browserDistrictKeyAllowed();
       // History is never deleted by the student it belongs to.
       allow delete: if false;
     }
@@ -2198,7 +2224,7 @@ service cloud.firestore {
         || (resource == null
           ? ownsStudent(draftId.split('__')[0])
           : ownsStudent(resource.data.studentId));
-      allow create: if ownsStudent(request.resource.data.studentId)
+      allow create: if (ownsStudent(request.resource.data.studentId)
         && studentRowExists(request.resource.data.studentId)
         && request.resource.data.documentId == draftId
         // The id names its owner (see read): nobody creates a draft under
@@ -2207,8 +2233,8 @@ service cloud.firestore {
         && request.resource.data.secure == false
         && request.resource.data.schemaVersion == 1
         && request.resource.data.updatedAt == request.time
-        && workspaceDraftCarriesNoGrade(request.resource.data);
-      allow update: if ownsStudent(resource.data.studentId)
+        && workspaceDraftCarriesNoGrade(request.resource.data)) && browserDistrictKeyAllowed();
+      allow update: if (ownsStudent(resource.data.studentId)
         && studentRowExists(resource.data.studentId)
         && request.resource.data.studentId == resource.data.studentId
         && request.resource.data.assignmentId == resource.data.assignmentId
@@ -2216,7 +2242,7 @@ service cloud.firestore {
         && request.resource.data.secure == false
         && request.resource.data.schemaVersion == 1
         && request.resource.data.updatedAt == request.time
-        && workspaceDraftCarriesNoGrade(request.resource.data);
+        && workspaceDraftCarriesNoGrade(request.resource.data)) && browserDistrictKeyAllowed();
       allow delete: if false;
     }
 
@@ -2289,19 +2315,19 @@ service cloud.firestore {
     // the root administrator). Ownership is immutable from the client so one
     // teacher cannot transfer a draft to another teacher by editing its UID.
     match /assignmentAuthoringDrafts/{draftId} {
-      allow create: if rootAdmin() || (
+      allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.authoringReview.ownerUid == request.auth.uid
-      );
+      )) && browserDistrictKeyAllowed();
       allow read, delete: if rootAdmin() || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
       );
-      allow update: if rootAdmin() || (
+      allow update: if (rootAdmin() || (
         teacher()
         && resource.data.authoringReview.ownerUid == request.auth.uid
         && request.resource.data.authoringReview.ownerUid == request.auth.uid
-      );
+      )) && browserDistrictKeyAllowed();
     }
 
     // Private teacher review notes for normal Library assignments. Assignments
@@ -2310,21 +2336,21 @@ service cloud.firestore {
     // so a browser cannot transfer a private review document to another user or
     // point it at a different assignment after creation.
     match /assignmentQuestionReviews/{reviewId} {
-      allow create: if rootAdmin() || (
+      allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
-      );
+      )) && browserDistrictKeyAllowed();
       allow read: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
       );
-      allow update: if rootAdmin() || (
+      allow update: if (rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId == resource.data.assignmentId
-      );
+      )) && browserDistrictKeyAllowed();
       allow delete: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
@@ -2337,21 +2363,21 @@ service cloud.firestore {
     // note. Ownership is pinned on create and immutable on update, exactly as
     // for the written notes these belong to.
     match /assignmentReviewScreenshots/{screenshotId} {
-      allow create: if rootAdmin() || (
+      allow create: if (rootAdmin() || (
         teacher()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId is string
-      );
+      )) && browserDistrictKeyAllowed();
       allow read, delete: if rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
       );
-      allow update: if rootAdmin() || (
+      allow update: if (rootAdmin() || (
         teacher()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.assignmentId == resource.data.assignmentId
-      );
+      )) && browserDistrictKeyAllowed();
     }
 
     // The shared documents the teacher screens manage. Any other document
@@ -2498,7 +2524,7 @@ service cloud.firestore {
     // Phase 6A private modeling criteria are never student-readable. Teachers
     // author them; grading reads them through the Admin SDK callable.
     match /modelingLabDefinitions/{labId} {
-      allow read, create, update, delete: if teacher();
+      allow read, create, update, delete: if (teacher()) && browserDistrictKeyAllowed();
     }
 
     // Phase 6C exam item answer keys are teacher-authored. Runtime sessions,
