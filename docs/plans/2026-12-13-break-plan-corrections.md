@@ -1,5 +1,11 @@
 # The break plan's text, corrected: a proposal
 
+> **FOLDED, 2026-12-14.** These corrections are now in [the break plan](2026-12-12-fresh-start-break-plan.md) itself, and the plan reads correctly on its own. This page is kept as the record of why each change was made. Do not follow it as a plan. Where the folded text differs from the diff below, it follows later documents, as listed here:
+> - **Step 23 and its checks** name the nine collections the browser rewrites whole, not `teacherPreferences` alone. The tool refuses all nine without `--browser-carries-district`, and the findings' own order (KG8) names the nine.
+> - **Before 12 January:** the role-wide lists asking by district come after the claims tool and the `teacherPreferences` backfill, not second. This is the order of [the January switch order](2026-12-14-january-switch-order.md), step 5, from the audit's note.
+> - **Week of 12 January:** the flag is written by `scripts/set-district-rules-flag.mjs`, which now exists. The diff's "no tool writes it yet" is out of date.
+> - **The KG17 to KG20 section** is kept in the plan, conditional on the rehearsal still pinning them as open. It does at spine `05bd691ea`.
+
 **For the lead.** This is the corrected text of [the fresh-start break plan](2026-12-12-fresh-start-break-plan.md), as a diff to apply to it. The plan document itself is unchanged. Each change comes from [the rehearsal's findings](2026-12-13-break-rehearsal-findings.md), measured by `tests/integration/breakRehearsal/breakRehearsal.test.mjs`.
 
 **What the diff covers.**
