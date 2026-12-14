@@ -49,7 +49,7 @@ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { ANCHOR_ROWS, MISSING, accountsNamed, anchorResolver, anchorRowProblem, resolveRecord } from './districtAnchors.mjs';
 import {
   BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_KIND, BACKFILL_REPORT_TEXT_FILE, BACKFILL_STAMPED_LIST_FILE, DISTRICT_RECORDS_COLLECTION,
-  DistrictBackfillRefused, collectionProblem, pacingFor, writeTimeText,
+  DistrictBackfillRefused, collectionProblem, committedDespiteError, pacingFor, writeTimeText,
 } from './districtBackfill.mjs';
 
 export const ANCHORS_MODE = 'anchors';
@@ -378,6 +378,13 @@ export const backfillFromAnchors = async ({
       }
       if (NOT_FOUND.has(error?.code)) {
         tally.counters.gone += 1;
+        return;
+      }
+      // The answer may have been lost after the write committed: then it was stamped, and its stamp line is written.
+      const committedAt = await committedDespiteError(doc, verdict.district);
+      if (committedAt) {
+        counted(tally, verdict, doc.ref.path);
+        list([{ path: doc.ref.path, district: verdict.district, stampedAt: writeTimeText(committedAt) }]);
         return;
       }
       tally.counters.couldNotBeStamped += 1;

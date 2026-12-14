@@ -369,6 +369,36 @@ test('a record changed between its read and its write is judged again from its f
   assert.equal(db.dump()['presence/s-east'][DISTRICT_FIELD], undefined);
 });
 
+test('a stamp that committed and lost its answer: counted stamped with its district\'s stamp line, equal to the dry run, and the undo removes it', async () => {
+  const found = await anchorsDryRun({ db: twoDistrictsWithPresence(), auth: fakeAuth(ACCOUNTS), collection: 'presence', project: PROJECT, outDir: newDirectory(), expectDistricts: [EAST, WEST], pageSize: 3 });
+  const db = twoDistrictsWithPresence();
+  const readAt = db.documents.get('presence/s-west').updateTime;
+  db.loseAnswer = { 'presence/s-west': { code: 14, message: 'UNAVAILABLE: the answer was lost' } };
+  const outDir = newDirectory();
+  const report = await runAnchors(db, { outDir });
+  const stored = db.documents.get('presence/s-west');
+  assert.equal(stored.data[DISTRICT_FIELD], WEST);
+  assert.ok(stored.updateTime.seconds > readAt.seconds);
+  assert.deepEqual(report.counters, { ...found.counters, changedAndReread: 0, gone: 0, couldNotBeStamped: 0 }, 'every counter, as the dry run said');
+  assert.deepEqual(report.byDistrict, found.byDistrict);
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.equal(report.counters.stamped, stampLines.length);
+  const line = stampLines.find((entry) => entry.path === 'presence/s-west');
+  assert.deepEqual(line, { path: 'presence/s-west', district: WEST, stampedAt: `${stored.updateTime.seconds}.${String(stored.updateTime.nanoseconds).padStart(9, '0')}` });
+  // The undo finds it by its line: the district and the time match the record.
+  const undone = await undoBackfill({ db, runDir: outDir, project: PROJECT, collection: 'presence', deleteField: '(the field removed)' });
+  assert.equal(undone.counters.wouldRemove, 1, 's-west, the one line with a time of a write (the fake gives the others none)');
+
+  // Not committed (the record does not carry the district afterwards): couldNotBeStamped, no stamp line.
+  const failed = twoDistrictsWithPresence();
+  failed.rejectUpdate = { 'presence/s-west': { code: 4, message: 'DEADLINE_EXCEEDED' } };
+  const failedOut = newDirectory();
+  const left = await runAnchors(failed, { outDir: failedOut });
+  assert.equal(left.counters.couldNotBeStamped, 1);
+  assert.equal(left.counters.stamped, found.counters.stamped - 1);
+  assert.ok(!fs.readFileSync(path.join(failedOut, BACKFILL_STAMPED_LIST_FILE), 'utf8').includes('"path":"presence/s-west","district"'));
+});
+
 test('killed inside a batch and resumed: stamped is what the list\'s stamp lines say, and the run equals the dry run', async () => {
   const found = await anchorsDryRun({ db: twoDistrictsWithPresence(), auth: fakeAuth(ACCOUNTS), collection: 'presence', project: PROJECT, outDir: newDirectory(), expectDistricts: [EAST, WEST], pageSize: 3 });
   const db = twoDistrictsWithPresence();

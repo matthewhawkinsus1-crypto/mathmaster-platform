@@ -74,6 +74,28 @@ export const writeTimeText = (time) => (time && Number.isInteger(time.seconds) &
   : null);
 
 /**
+ * A stamp write that failed with an error other than failed-precondition or not-found may have committed with its
+ * answer lost (DEADLINE_EXCEEDED, UNAVAILABLE). The record is read again: if it now carries `district` and its
+ * update time is newer than the time it was read at, this write committed. Answers the new update time (the
+ * stamp line's stampedAt, which the undo matches), or null when that cannot be shown: then it is couldNotBeStamped.
+ */
+export const committedDespiteError = async (doc, district) => {
+  const before = doc.updateTime;
+  if (!before || !Number.isInteger(before.seconds) || !Number.isInteger(before.nanoseconds)) return null;
+  let again;
+  try {
+    again = await doc.ref.get();
+  } catch {
+    return null;
+  }
+  if (!again?.exists || again.data()?.[DISTRICT_FIELD] !== district) return null;
+  const after = again.updateTime;
+  if (!after || !Number.isInteger(after.seconds) || !Number.isInteger(after.nanoseconds)) return null;
+  const newer = after.seconds > before.seconds || (after.seconds === before.seconds && after.nanoseconds > before.nanoseconds);
+  return newer ? after : null;
+};
+
+/**
  * The district collections the browser rewrites whole at a fixed id (B8): a
  * merge-less set replaces the record with exactly the fields the browser
  * sends, so a `district` the backfill put there is gone at the next save.
@@ -387,6 +409,13 @@ export const backfillCollection = async ({
       }
       if (NOT_FOUND.has(error?.code)) {
         counters.gone += 1;
+        return;
+      }
+      // The answer may have been lost after the write committed: then it was stamped, and its stamp line is written.
+      const committedAt = await committedDespiteError(doc, district);
+      if (committedAt) {
+        counters.stamped += 1;
+        list([{ path: doc.ref.path, stampedAt: writeTimeText(committedAt) }]);
         return;
       }
       counters.couldNotBeStamped += 1;

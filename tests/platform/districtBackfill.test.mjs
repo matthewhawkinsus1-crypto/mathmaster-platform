@@ -20,6 +20,7 @@ import {
   DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
   backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, stampingForRun,
 } from '../../scripts/lib/districtBackfill.mjs';
+import { readRunForUndo, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
 import { testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -400,6 +401,67 @@ test('killed inside a batch and resumed: stamped is what the list\'s stamp lines
   other.put('classes/c-06', { ...other.dump()['classes/c-06'], [DISTRICT_FIELD]: CURRENT });
   const again = await run(other, { batchSize: 3, outDir: otherOut, resume: true });
   assert.deepEqual([again.counters.stamped, again.counters.alreadyStamped], [6, 2], 'c-06 was not stamped by this run');
+});
+
+test('a stamp that committed and lost its answer is counted stamped with its stamp line, and the undo removes it', async () => {
+  const db = school({ classes: 4 });
+  const before = db.dump();
+  const readAt = db.documents.get('classes/c-02').updateTime;
+  // c-02: the write commits, then the answer is lost. c-03: the write fails and nothing is stored.
+  db.loseAnswer = { 'classes/c-02': { code: 4, message: 'DEADLINE_EXCEEDED: the answer was lost' } };
+  db.rejectUpdate = { 'classes/c-03': { code: 14, message: 'UNAVAILABLE: no write' } };
+  const outDir = newDirectory();
+  const report = await run(db, { outDir });
+  const stored = db.documents.get('classes/c-02');
+  assert.equal(stored.data[DISTRICT_FIELD], CURRENT, 'the write committed');
+  assert.ok(stored.updateTime.seconds > readAt.seconds);
+  assert.equal(db.dump()['classes/c-03'][DISTRICT_FIELD], undefined, 'nothing was stored for c-03');
+  assert.deepEqual([report.counters.stamped, report.counters.couldNotBeStamped], [3, 1]);
+  assert.deepEqual(report.couldNotBeStamped.map((entry) => entry.path), ['classes/c-03']);
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.deepEqual(stampLines.map((line) => line.path), ['classes/c-01', 'classes/c-02', 'classes/c-04']);
+  assert.equal(stampLines[1].stampedAt, `${stored.updateTime.seconds}.${String(stored.updateTime.nanoseconds).padStart(9, '0')}`, 'stampedAt is the update time read again');
+  assert.equal(report.counters.stamped, stampLines.length);
+  // A re-run counts it already of this district: it was stamped once, and only c-03 is left to stamp.
+  db.loseAnswer = null;
+  db.rejectUpdate = null;
+  const rerun = await run(db);
+  assert.deepEqual([rerun.counters.alreadyStamped, rerun.counters.stamped], [3, 1]);
+  // The undo: the line's time is the record's, so it is removed.
+  const typed = { project: PROJECT, district: CURRENT, collection: 'classes' };
+  const DELETE = '(the field removed)'; // the fake stores the removal as this value
+  assert.ok(readRunForUndo(outDir).stamped.some((entry) => entry.path === 'classes/c-02'));
+  const undone = await undoBackfill({
+    db, runDir: outDir, ...typed, execute: true, confirmProject: PROJECT, operator: 'Pat Operator', outDir: newDirectory('undo'), confirmWrites: true,
+    deleteField: DELETE, sleep: async () => {},
+  });
+  assert.equal(db.documents.get('classes/c-02').data[DISTRICT_FIELD], DELETE, 'the undo wrote the removal of c-02\'s district');
+  // The fake's writes give no time of a write, so the other lines carry none and are left; c-02's carries the time read again.
+  assert.deepEqual([undone.counters.listed, undone.counters.removed], [1, 1]);
+  assert.deepEqual(Object.keys(db.dump()).sort(), Object.keys(before).sort(), 'no record added or lost');
+
+  // An error after which the record does not carry the district, or carries it with the update time it was read at: couldNotBeStamped.
+  const unchanged = school({ classes: 1 });
+  unchanged.rejectUpdate = { 'classes/c-01': { code: 4, message: 'DEADLINE_EXCEEDED' } };
+  const left = await run(unchanged);
+  assert.deepEqual([left.counters.stamped, left.counters.couldNotBeStamped], [0, 1]);
+  const sameTime = school({ classes: 1 });
+  sameTime.rejectUpdate = { 'classes/c-01': { code: 4, message: 'DEADLINE_EXCEEDED' } };
+  sameTime.beforeUpdate = (documentPath, database) => {
+    // Something else put this district there with the update time as read: not this write's.
+    const record = database.documents.get(documentPath);
+    record.data[DISTRICT_FIELD] = CURRENT;
+  };
+  const notOurs = await run(sameTime);
+  assert.deepEqual([notOurs.counters.stamped, notOurs.counters.couldNotBeStamped], [0, 1], 'not newer than the read: not shown to be this write');
+  const changedElse = school({ classes: 1 });
+  changedElse.rejectUpdate = { 'classes/c-01': { code: 14, message: 'UNAVAILABLE' } };
+  changedElse.beforeUpdate = (documentPath, database) => {
+    // Something else changed the record (newer than the read), and this write did not commit: no district on it.
+    database.put(documentPath, { ...database.documents.get(documentPath).data, name: 'Renamed' });
+  };
+  const elsewhere = await run(changedElse);
+  assert.deepEqual([elsewhere.counters.stamped, elsewhere.counters.couldNotBeStamped], [0, 1], 'newer, without the district: not this write');
 });
 
 test('the re-check of 1afd2ede: a link planted at the journal\'s or the list\'s name is never written through', async () => {
