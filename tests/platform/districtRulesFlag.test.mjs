@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import {
   ENABLE_NEEDS_LINES, RULES_FLAG_PATH, RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_NOTE, RulesFlagRefused, WrittenDespiteAnError,
-  accountsText, applyFlagPlan, districtStatuses, planEnable, planTurnBack, readFlag, readinessReasons, readinessReasonsForAll,
+  accountsText, applyFlagPlan, districtStatuses, dryRunReadinessLine, planEnable, planTurnBack, readFlag, readinessReasons, readinessReasonsForAll,
 } from '../../scripts/lib/districtRulesFlag.mjs';
 import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH as READINESS_FLAG_PATH } from '../../scripts/lib/districtReadiness.mjs';
 
@@ -323,6 +323,13 @@ test('another district with a record: its record valid whatever its status, line
   assert.deepEqual(activeUnlabelled, ['District "district-b": Readiness line 6 (accounts: staff) is NOT READY: 1 belongs to it by its record and does not.'], 'judged: no hint');
   assert.equal(accountsText(otherReport({ status: 'suspended', accounts: 'teacher-unlabelled' }).accounts),
     'staff: 2 with its label, 1 without, 0 with another district\'s, 0 with no record; students: 3 with its label, 0 without, 0 with another district\'s, 0 with no record');
+  // The dry run's line: line 6 is said to allow only an active district; for one not active it is not judged.
+  const suspendedB = otherReport({ status: 'suspended', accounts: 'teacher-unlabelled' });
+  assert.equal(dryRunReadinessLine({ district: 'district-b', made: 'T', named: false, status: 'suspended', active: false, accounts: suspendedB.accounts }),
+    'The readiness report for district "district-b" (made T): its record is valid, line 3 allows it; line 6 not judged (not active). Its record is "suspended": NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: staff: 2 with its label, 1 without, 0 with another district\'s, 0 with no record; students: 3 with its label, 0 without, 0 with another district\'s, 0 with no record.');
+  assert.equal(dryRunReadinessLine({ district: 'district-b', made: 'T', named: false, status: 'active', active: true }),
+    'The readiness report for district "district-b" (made T): its record is valid, lines 3 and 6 allow it. Its record is "active".');
+  assert.equal(dryRunReadinessLine({ district: 'district-a', made: 'T', named: true }), 'The readiness report for district "district-a" (made T) has lines 1, 3 and 6 READY.');
 
   // A report whose facts and lines disagree, as a hand edit or a bug would leave it: refused, for the district named or another.
   const flipped = otherReport({ status: 'ended' });

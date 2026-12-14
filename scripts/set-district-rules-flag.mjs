@@ -42,7 +42,7 @@ import fs from 'node:fs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   OutcomeUnknown, RULES_FLAG_PATH, RulesFlagRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applyFlagPlan, describeState,
-  accountsText, districtStatuses, planEnable, planTurnBack, readDistrictRecords, readFlag,
+  districtStatuses, dryRunReadinessLine, planEnable, planTurnBack, readDistrictRecords, readFlag,
 } from './lib/districtRulesFlag.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -105,9 +105,7 @@ try {
     if (!turnBack) {
       for (const { district: id, status, active, accounts } of districtStatuses({ reports, districts: plan.districts })) {
         const made = reports.find((report) => report.district === id).checkedAt;
-        console.log(id === district
-          ? `The readiness report for district "${id}" (made ${made}) has lines 1, 3 and 6 READY.`
-          : `The readiness report for district "${id}" (made ${made}): its record is valid, lines 3 and 6 allow it. Its record is "${status}"${active ? '' : `: NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}`}.`);
+        console.log(dryRunReadinessLine({ district: id, made, named: id === district, status, active, accounts }));
       }
       console.log(`Districts with a record: ${plan.districts.join(', ')}. It cannot see which rules are deployed: the flag keeps districts apart only under rules that read it.`);
     }

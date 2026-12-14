@@ -292,6 +292,16 @@ export const accountsText = (accounts) => ACCOUNT_KINDS.filter((kind) => account
   return `${kind}: ${carryLabel} with its label, ${lackLabel} without, ${anotherDistrict} with another district's, ${noRecord} with no record`;
 }).join('; ');
 
+// The dry run's line for one district's readiness report. A district other
+// than the named one that is not active has line 6 not judged, so the line
+// says so before its counts.
+export const dryRunReadinessLine = ({ district, made, named, status, active, accounts }) => {
+  const head = `The readiness report for district "${district}" (made ${made})`;
+  if (named) return `${head} has lines 1, 3 and 6 READY.`;
+  if (active) return `${head}: its record is valid, lines 3 and 6 allow it. Its record is "${status}".`;
+  return `${head}: its record is valid, line 3 allows it; line 6 not judged (not active). Its record is "${status}": NOT ACTIVE (shown, not refused). Its accounts, which nothing can label while it is not active: ${accountsText(accounts)}.`;
+};
+
 const finish = ({ action, project, district, districts = [], found, after, reasons }) => {
   const before = found && typeof found.exists === 'boolean' ? { exists: found.exists, data: found.data ?? null, updateTime: found.updateTime ?? null } : null;
   if (reasons.length) return { action, project, district, districts, reasons, before, after: null, fingerprint: null };
