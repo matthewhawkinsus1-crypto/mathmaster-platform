@@ -10,6 +10,7 @@
 // Read-only. It does not decide DOK automatically; it identifies contradictions
 // and review queues that require human mathematical judgment.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 
 const argOf = (name, fallback) => {

@@ -52,6 +52,7 @@
  * nothing (tests/platform/pxToRemCodemod.test.mjs). Re-run it after merging
  * main and review the diff.
  */
+import '../lib/operatorLoadGuard.mjs';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

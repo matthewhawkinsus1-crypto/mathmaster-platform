@@ -31,6 +31,7 @@
  *
  * Read-only: it writes only the --out file.
  */
+import './lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

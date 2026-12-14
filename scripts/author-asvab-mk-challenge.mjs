@@ -19,6 +19,7 @@
 // answers here follows the direct tier's rather than being chosen to avoid the
 // gate.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { MK, asvabChallengeItem, assertChallengeVariety, contextParam, plain } from './lib/asvabAuthoring.mjs';
 

@@ -13,6 +13,7 @@
  * The review is graded for mastery, not for the grade: a student needs 80% of
  * it to unlock the Test (assessmentPolicy.review.minimumMastery).
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { teks, number, expression, simplest, choice, backUp, review, sortBoard } from '../lib/lessonKit.mjs';
 
 const factored = (id, label, answer) => expression(id, label, answer, { gradingMode: 'factoredForm' });

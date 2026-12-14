@@ -46,6 +46,7 @@
  * wrong, when a right answer is not right on this tree, or when the screen and
  * the server disagree on this tree. Read-only: it writes only the --out file.
  */
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -4,6 +4,7 @@
 // tool-only course interactions become discrete assessment items, and each
 // question declares direct ACT-domain alignment.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

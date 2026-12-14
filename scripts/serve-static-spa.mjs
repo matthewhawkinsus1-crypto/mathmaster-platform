@@ -5,6 +5,7 @@
 // checks only; never exposed beyond 127.0.0.1.
 //
 //   node scripts/serve-static-spa.mjs <dir> [port]
+import './lib/operatorLoadGuard.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/operatorLoadGuard.mjs';
 import {
   compileCcmrV21ProductionRelease,
   compareCommittedProductionMirrors,

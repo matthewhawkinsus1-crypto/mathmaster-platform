@@ -51,6 +51,7 @@
  * profile and the evidence's application marker.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

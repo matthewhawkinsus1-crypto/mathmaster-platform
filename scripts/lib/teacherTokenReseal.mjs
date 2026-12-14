@@ -67,3 +67,14 @@ export const resealTeacherTokens = async ({ db, keyId, key = '', oldKeys = {}, e
   }
   return result;
 };
+
+/**
+ * The sealing switch read from the TEXT of functions/lib/classroom.js: exactly one line
+ * `const SEAL_TEACHER_TOKENS = true;` or `= false;`, else null (it cannot be read). Read as text because loading
+ * classroom.js would load googleapis, a client that opens a project by itself, into an operator tool.
+ */
+export const sealSwitchFromText = (text) => {
+  const lines = String(text ?? '').split('\n').filter((line) => /^const SEAL_TEACHER_TOKENS\b/.test(line));
+  const value = lines.length === 1 ? lines[0].match(/^const SEAL_TEACHER_TOKENS = (true|false);$/)?.[1] : undefined;
+  return value === undefined ? null : value === 'true';
+};

@@ -19,6 +19,7 @@
  * that shard's suites run, and the node gate and the capability verdicts only
  * in the capabilities shard; CI runs the shards as parallel jobs.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

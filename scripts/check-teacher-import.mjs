@@ -23,6 +23,7 @@
  * Exit code 1 when any file has a preflight error, fails validation, or, for
  * an Honors file, would be blocked for an Honors class.
  */
+import './lib/operatorLoadGuard.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../src/assignmentBlueprint.js';
