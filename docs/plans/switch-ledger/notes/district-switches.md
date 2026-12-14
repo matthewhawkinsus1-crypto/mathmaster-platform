@@ -213,6 +213,7 @@ The break rehearsal's KG12 (1): the draft rules enforce only while `platformFlag
 - **`--turn-back --receipt <file>`** restores the recorded before-state exactly (deleted if it was absent), only while the document is still what that run wrote. It needs no report.
 - **Held by** `tests/rules/districtRulesFlagTool.test.mjs` (the real tool, the emulator and the draft rules: 172 `get` cells on 65 records, today's with the flag absent, enforced after `--execute`, today's again after `--turn-back`) and `tests/platform/districtRulesFlag.test.mjs` (the precondition of each write, with a recorder). Mutation-checked.
 - **Run by** the owner only, on the owner's yes.
+- **After the audit (the lead, 2026-12-14).** The flag is one for the whole project, so when more than one district has a record (`districts/<id>`, read again at the write), it needs a READY report for each, `--readiness` once per district, or it refuses. The receipt says what the tool can know: "The flag is set; the rules keep districts apart only if the deployed rules read it." A receipt that says not-written turns nothing back. Step 6 of the January page orders the rules before the flag, warns that releasing the draft rules over a flag already true starts enforcement at that release, and has the operator read line 6's counts of accounts with another district's label or no record first.
 
 ## Later
 

@@ -10,9 +10,10 @@
 // the rules, so an operator's credentials write it, as the server's do. No
 // function of the server reads this document: the rules alone do.
 //
-//   planEnable({ project, district, found, report, now })   what turning it on would write, and its fingerprint
+//   planEnable({ project, district, found, reports, recordDistricts, now })   what turning it on would write, and its fingerprint
 //   planTurnBack({ project, found, receipt })                the document back to what an enable's receipt says it was
 //   readFlag(db)                                              the document as it is: { exists, data, updateTime }
+//   readRecordDistricts(db)                                   every district with a record (districts/<id>)
 //   applyFlagPlan({ db, values, ... })                        writes; refuses unless every condition below holds
 //
 // THE READINESS REPORT IS HANDED IN, NOT WORKED OUT AGAIN. Turning it on needs
@@ -22,8 +23,17 @@
 // unstamped record is refused to everyone once the rules enforce), and every
 // account carries the district's label (6, judged only when the report was run
 // with --expect issueDistrictClaim=true: a sign-in without the label is
-// refused everything). Turning back needs no report: it must always be
-// possible.
+// refused everything). The flag is one for the whole project: once it is on,
+// every district is kept apart, so when more than one district has a record
+// it needs such a report for EACH district with a record (--readiness given
+// once per district), or it refuses. Turning back needs no report: it must
+// always be possible.
+//
+// WHAT IT CANNOT SEE. The tool writes the flag; it cannot see which rules are
+// deployed. Only rules that read the flag (firestore.rules.district-draft)
+// keep districts apart when it is on, so its receipt says that the flag is
+// set, never that the rules now keep districts apart. A readiness report is a
+// check against accidents, not proof.
 //
 // THE PRECONDITION. The dry run reads the document and prints a fingerprint of
 // it as found (whether it exists, its fields, and its update time) and of what
@@ -44,6 +54,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH } from './districtReadiness.mjs';
+import { DISTRICT_RECORDS_COLLECTION } from './districtRecordWriter.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export { RULES_FLAG_PATH };
@@ -110,7 +121,7 @@ const timestampOf = (text, Timestamp) => {
 /** What a state says, for a person: the document's fields, or that it does not exist. */
 export const describeState = (state) => (state?.exists
   ? `${JSON.stringify(canonical(state.data))}${state.updateTime ? ` (updated ${state.updateTime})` : ''}`
-  : 'does not exist (the rules do not enforce districts)');
+  : 'does not exist (rules that read it do not enforce districts)');
 
 /** The document as it is now. */
 export const readFlag = async (db) => {
@@ -120,9 +131,15 @@ export const readFlag = async (db) => {
     : { exists: false, data: null, updateTime: null };
 };
 
+/**
+ * Every district with a record: the ids under districts/, as the other
+ * operator tools list them (scripts/lib/districtBackfill.mjs, otherDistrictIds).
+ */
+export const readRecordDistricts = async (db) => (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+
 /** The fingerprint of a change: what --execute must be given back. */
-export const flagPlanFingerprint = ({ action, project, district, before, after }) => crypto.createHash('sha256')
-  .update(JSON.stringify(canonical({ kind: RULES_FLAG_RECEIPT_KIND, action, project, district, before, after })))
+export const flagPlanFingerprint = ({ action, project, district, districts = [], before, after }) => crypto.createHash('sha256')
+  .update(JSON.stringify(canonical({ kind: RULES_FLAG_RECEIPT_KIND, action, project, district, districts, before, after })))
   .digest('hex').slice(0, 16);
 
 const foundReasons = (found) => {
@@ -160,22 +177,52 @@ export const readinessReasons = ({ report, project, district, now = new Date() }
   return reasons;
 };
 
-const finish = ({ action, project, district, found, after, reasons }) => {
+const finish = ({ action, project, district, districts = [], found, after, reasons }) => {
   const before = found && typeof found.exists === 'boolean' ? { exists: found.exists, data: found.data ?? null, updateTime: found.updateTime ?? null } : null;
-  if (reasons.length) return { action, project, district, reasons, before, after: null, fingerprint: null };
-  return { action, project, district, reasons: [], before, after, fingerprint: flagPlanFingerprint({ action, project, district, before, after }) };
+  if (reasons.length) return { action, project, district, districts, reasons, before, after: null, fingerprint: null };
+  return { action, project, district, districts, reasons: [], before, after, fingerprint: flagPlanFingerprint({ action, project, district, districts, before, after }) };
+};
+
+/**
+ * Why the readiness reports handed in do not allow turning the flag on: one
+ * report, of the kind, for each district that must be ready (the one named,
+ * and every district with a record), each allowed by readinessReasons; and no
+ * report for any other district, nor two for one.
+ */
+export const readinessReasonsForAll = ({ reports, project, district, recordDistricts, now = new Date() }) => {
+  if (!Array.isArray(recordDistricts) || !recordDistricts.every(isText)) return ['The districts with a record could not be listed.'];
+  const districts = [...new Set([district, ...recordDistricts])].sort();
+  const many = districts.length > 1;
+  const given = Array.isArray(reports) ? reports : [];
+  const real = given.filter((report) => report?.kind === READINESS_REPORT_KIND);
+  const reasons = [];
+  if (real.length < given.length) reasons.push(readinessReasons({ report: null, project, district, now })[0]);
+  for (const report of real.filter((entry) => !districts.includes(entry.district))) {
+    reasons.push(`A readiness report is for the district "${report.district}", which is not "${district}" and has no record: give one report for each of ${districts.map((id) => `"${id}"`).join(', ')}.`);
+  }
+  for (const id of districts) {
+    const mine = real.filter((report) => report.district === id);
+    if (mine.length > 1) reasons.push(`${mine.length} readiness reports are for the district "${id}": give one.`);
+    else if (!mine.length) {
+      reasons.push(many
+        ? `More than one district has a record (${districts.join(', ')}), and the flag keeps every one of them apart: a READY readiness report is needed for each (--readiness once per district). None was given for "${id}".`
+        : `No readiness report was given for the district "${id}" (--readiness).`);
+    } else reasons.push(...readinessReasons({ report: mine[0], project, district: id, now }).map((reason) => (many ? `District "${id}": ${reason}` : reason)));
+  }
+  return reasons;
 };
 
 /** What turning the flag on would write: the document as found, with `enforced` true. */
-export const planEnable = ({ project, district, found, report, now = new Date() }) => {
+export const planEnable = ({ project, district, found, reports, recordDistricts, now = new Date() }) => {
   const reasons = [];
   if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
   if (!isText(district)) reasons.push('The district the readiness report is for is needed, typed out (--district).');
   reasons.push(...foundReasons(found));
   if (!reasons.length && found.exists && found.data?.enforced === true) reasons.push(`${RULES_FLAG_PATH}.enforced is already true. Nothing to change.`);
-  if (isText(project) && isText(district)) reasons.push(...readinessReasons({ report, project, district, now }));
+  if (isText(project) && isText(district)) reasons.push(...readinessReasonsForAll({ reports, project, district, recordDistricts, now }));
+  const districts = Array.isArray(recordDistricts) ? [...new Set([district, ...recordDistricts])].sort() : [district];
   const data = { ...(found?.exists ? found.data : {}), enforced: true };
-  return finish({ action: 'enable', project, district, found, after: { exists: true, data }, reasons });
+  return finish({ action: 'enable', project, district, districts, found, after: { exists: true, data }, reasons });
 };
 
 /** What turning back would write: the document as an enable's receipt says it was before. */
@@ -201,8 +248,13 @@ export const planTurnBack = ({ project, found, receipt }) => {
     }
   }
   const after = recorded ? { exists: receipt.before.exists, data: receipt.before.exists ? receipt.before.data : null } : null;
-  return finish({ action: 'turn-back', project, district: recorded ? receipt.district ?? '' : '', found, after, reasons });
+  return finish({ action: 'turn-back', project, district: recorded ? receipt.district ?? '' : '', districts: recorded && Array.isArray(receipt.districts) ? receipt.districts : [], found, after, reasons });
 };
+
+/** What a receipt says after turning it on: the tool cannot see which rules are deployed. */
+export const RULES_FLAG_SET_NOTE = 'The flag is set; the rules keep districts apart only if the deployed rules read it.';
+/** What a receipt says after turning it back. */
+export const RULES_FLAG_BACK_NOTE = 'The flag is back to what it was before it was turned on; rules that read it decide as they did before.';
 
 const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSync(directory) : []);
 
@@ -211,7 +263,7 @@ const receiptText = (receipt) => [
   '',
   `- Project: ${receipt.project}`,
   `- Document: ${RULES_FLAG_PATH}`,
-  ...(receipt.action === 'enable' ? [`- Readiness report: district ${receipt.district}, made ${receipt.readinessCheckedAt}`] : []),
+  ...(receipt.action === 'enable' ? (receipt.readiness ?? []).map((entry) => `- Readiness report: district ${entry.district}, made ${entry.checkedAt}`) : []),
   `- Carried out by: ${receipt.operator}`,
   `- Tool: ${receipt.tool?.name ?? ''} ${receipt.tool?.gitSha ?? ''}`.trimEnd(),
   `- At: ${receipt.at}`,
@@ -220,8 +272,8 @@ const receiptText = (receipt) => [
   `- After: ${describeState(receipt.after)}`,
   '',
   receipt.action === 'enable'
-    ? 'The rules now keep districts apart. To turn this back: the same tool with --turn-back and this receipt (scripts/set-district-rules-flag.mjs).'
-    : 'The document is back to what it was before the flag was turned on: the rules decide as they did before.',
+    ? `${RULES_FLAG_SET_NOTE} To turn this back: the same tool with --turn-back and this receipt (scripts/set-district-rules-flag.mjs).`
+    : `${RULES_FLAG_BACK_NOTE}`,
   '',
 ].join('\n');
 
@@ -245,13 +297,13 @@ const writeState = async ({ db, values, before, after }) => {
 };
 
 /**
- * Write the plan: `action` 'enable' (with `report` and `district`) or
+ * Write the plan: `action` 'enable' (with `reports` and `district`) or
  * 'turn-back' (with `receipt`). `values` is firestoreValues() (FieldPath,
  * FieldValue, Timestamp). The document is read and the plan worked out again
  * here; the fingerprint must be the dry run's.
  */
 export const applyFlagPlan = async ({
-  db = null, values = null, action, project = '', district = '', report = null, receipt = null, operator = '', outDir = '',
+  db = null, values = null, action, project = '', district = '', reports = [], receipt = null, operator = '', outDir = '',
   confirmWrites = false, fingerprint = '', now = () => new Date(), tool = {},
 } = {}) => {
   const reasons = [];
@@ -266,7 +318,9 @@ export const applyFlagPlan = async ({
   if (reasons.length) throw new RulesFlagRefused(reasons);
 
   const found = await readFlag(db);
-  const plan = action === 'enable' ? planEnable({ project, district, found, report, now: now() }) : planTurnBack({ project, found, receipt });
+  const plan = action === 'enable'
+    ? planEnable({ project, district, found, reports, recordDistricts: await readRecordDistricts(db), now: now() })
+    : planTurnBack({ project, found, receipt });
   if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
   if (plan.fingerprint !== fingerprint) {
     throw new RulesFlagRefused([`The plan fingerprint is ${plan.fingerprint}, not ${fingerprint}: the document is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
@@ -276,9 +330,15 @@ export const applyFlagPlan = async ({
   // leaves what the document was, so the turn-back is always possible.
   const receiptFile = path.join(outDir, RULES_FLAG_RECEIPT_FILE);
   const receiptOf = (status, extra = {}) => ({
-    kind: RULES_FLAG_RECEIPT_KIND, schemaVersion: 1, status, action, project, district: plan.district, operator, tool,
+    kind: RULES_FLAG_RECEIPT_KIND, schemaVersion: 1, status, action, project, district: plan.district, districts: plan.districts, operator, tool,
     at: now().toISOString(), fingerprint: plan.fingerprint, before: plan.before, after: plan.after,
-    ...(action === 'enable' ? { readinessCheckedAt: report.checkedAt } : { turnsBack: receipt.fingerprint }),
+    ...(action === 'enable'
+      ? {
+        readinessCheckedAt: reports.find((report) => report.district === district).checkedAt,
+        readiness: plan.districts.map((id) => ({ district: id, checkedAt: reports.find((report) => report.district === id).checkedAt })),
+        note: RULES_FLAG_SET_NOTE,
+      }
+      : { turnsBack: receipt.fingerprint, note: RULES_FLAG_BACK_NOTE }),
     ...extra,
   });
   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
