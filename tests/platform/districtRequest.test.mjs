@@ -32,7 +32,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const require = createRequire(import.meta.url);
 // The made-up districts the jobs below run for: a pass runs only for a district the server knows.
 standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
-const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
+const { currentDistrictRequest, standInDistrictRecordProblemsForTest, standInDistrictRecordProfilesForTest, standInProgramDistrictIdsForTest, withCallerDistrict, withEachDistrict, withRecordDistrict } = require('../../functions/lib/districtRequest.js');
 const logger = createRequire(path.join(repoRoot, 'functions/lib/districtRequest.js'))('firebase-functions/logger');
 const CURRENT = resolveDistrictProfile().id;
 /** Whose request it is, as currentDistrictRequest() gives it. */
@@ -282,6 +282,27 @@ test('withEachDistrict told no list, switch on: the program\'s own district miss
   } finally {
     restoreProblems();
     restoreReader();
+    restore();
+  }
+});
+
+test('withEachDistrict told no list, switch on: with two districts in the program\'s own list, the one that is not current missing its active record fails the run; the current one present is not enough', async () => {
+  const event = { scheduleTime: '2026-12-11T00:00:00Z' };
+  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
+  const restoreProgram = standInProgramDistrictIdsForTest(async () => [CURRENT, 'district-p']);
+  // The current district and B are active; district-p, also of the program's list, has no active record.
+  const restoreReader = standInDistrictRecordProfilesForTest(async () => ({ [CURRENT]: {}, 'district-b': {} }));
+  const restoreProblems = standInDistrictRecordProblemsForTest(async () => []);
+  let ran = 0;
+  try {
+    const missing = "No active, valid district record for district-p, of the program's own list; no district's pass was run.";
+    const logged = await loggedErrors(() => assert.rejects(withEachDistrict('nightly', undefined, async () => { ran += 1; })(event), (error) => error.message === missing));
+    assert.deepEqual(logged, [['nightly: the list of districts could not be read; nothing was done.', { name: 'nightly', message: missing }]]);
+    assert.equal(ran, 0, 'no pass ran, not even the current district\'s');
+  } finally {
+    restoreProblems();
+    restoreReader();
+    restoreProgram();
     restore();
   }
 });

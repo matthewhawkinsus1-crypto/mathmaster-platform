@@ -561,6 +561,7 @@ function withRecordDistrict(name, handler) {
  * one current district, as before.
  */
 let readDistrictRecordProblems = async () => require("./districtRecords").listDistrictRecordProblems();
+let readProgramDistrictIds = async () => (await loadProfiles()).PROGRAM_DISTRICT_IDS;
 async function currentDistrictOnly() {
   if (!(await loadTenancy()).districtTenancy().knownDistrictsFromRecords) return [(await loadProfiles()).resolveDistrictProfile().id];
   const listed = Object.keys(await readActiveDistrictProfiles()).sort();
@@ -568,7 +569,7 @@ async function currentDistrictOnly() {
   if (problems.length) {
     logger.error("District records marked active are left out of the scheduled jobs' districts.", { problems: problems.map(({ id, code, reason }) => ({ id, code, reason })) });
   }
-  const missing = (await loadProfiles()).PROGRAM_DISTRICT_IDS.filter((id) => !listed.includes(id));
+  const missing = (await readProgramDistrictIds()).filter((id) => !listed.includes(id));
   if (missing.length) throw new Error(`No active, valid district record for ${missing.join(", ")}, of the program's own list; no district's pass was run.`);
   return listed;
 }
@@ -578,6 +579,13 @@ function standInDistrictRecordProblemsForTest(reader) {
   const original = readDistrictRecordProblems;
   readDistrictRecordProblems = reader;
   return () => { readDistrictRecordProblems = original; };
+}
+
+/** TESTS ONLY: take the program's own list of districts from `reader()` until the returned function is called. */
+function standInProgramDistrictIdsForTest(reader) {
+  const original = readProgramDistrictIds;
+  readProgramDistrictIds = reader;
+  return () => { readProgramDistrictIds = original; };
 }
 
 /**
@@ -675,6 +683,7 @@ module.exports = {
   standInDistrictAnswerReaderForTest,
   standInDistrictRecordProfilesForTest,
   standInDistrictRecordProblemsForTest,
+  standInProgramDistrictIdsForTest,
   standInRecordAnchorReaderForTest,
   withCallerDistrict,
   withEachDistrict,
