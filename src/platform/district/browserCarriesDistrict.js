@@ -42,16 +42,44 @@
 
 export const BROWSER_CARRIES_DISTRICT = false;
 
+/*
+ * THE ROLE-WIDE LISTS ASK BY DISTRICT (docs/plans/2026-12-13-district-queries-plan.md,
+ * decision B). Once the draft rules are enforced, a list that a role may run
+ * over a whole collection (the root administrator, any teacher) or by an owner
+ * field any district's browser can write (a student's class list) is accepted
+ * only when it asks `where('district', '==', <the caller's claim>)`: a rule is
+ * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, OFF as shipped, built
+ * into the constant globalThis.__QUERIES_ASK_BY_DISTRICT__ (vite.config.js) as
+ * the first one is. Each of the seven sites (the plan's rows 1-5, 7 and 8)
+ * asks it in one form:
+ *
+ *   `ON ? query(collection(db, NAME), ...today's filters, ...db.callerDistrictWhere()) : today's expression`
+ *
+ * Off, it folds to exactly today's query: not one first-load byte. On, the
+ * query asks by the token's district, and only when the token carries one.
+ *
+ * It may be on only with BROWSER_CARRIES_DISTRICT on, and only once the
+ * backfill shows no unstamped record in assignments, classes, grades and
+ * studentAssignmentOverrides (a filtered list silently leaves out a record
+ * without the field), and, for rows 7 and 8, once their composite indexes are
+ * built. tests/platform/queriesAskByDistrict.test.mjs holds the sites.
+ */
+export const QUERIES_ASK_BY_DISTRICT = false;
+
 /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
 export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
 
 /**
- * Hang the three helpers on this browser's Firestore `db`, and follow the
+ * Hang the four helpers on this browser's Firestore `db`, and follow the
  * signed-in user's token on `auth` through `watchToken` (onIdTokenChanged):
  *
  *   db.withCallerDistrict(record)  the record with the token's district, or the very same object;
  *   db.callerDistrictField()       `{ district }` to spread into a record written out, or null;
- *   db.callerDistrictReady()       resolves once the current token has been read (at once if it has).
+ *   db.callerDistrictReady()       resolves once the current token has been read (at once if it has);
+ *   db.callerDistrictWhere()       `[where('district', '==', district)]` to spread into a list query, or [].
+ *
+ * `where` is Firestore's own, handed in by src/firebase.js, so this module
+ * still imports nothing.
  *
  * When another user signs in, or the user signs out, nothing is carried until
  * the new token is read, and a write that can wait does. The same user's
@@ -60,7 +88,7 @@ export const withDistrict = (data, district) => (typeof district === 'string' &&
  * cannot be read, or carries no district, carries nothing, and leaves nothing
  * waiting.
  */
-export const carryCallerDistrict = (db, auth, watchToken) => {
+export const carryCallerDistrict = (db, auth, watchToken, where) => {
   let district = null;
   let read = false;
   let waiting = [];
@@ -75,6 +103,7 @@ export const carryCallerDistrict = (db, auth, watchToken) => {
   db.withCallerDistrict = (data) => withDistrict(data, district);
   db.callerDistrictField = () => (district ? { district } : null);
   db.callerDistrictReady = () => (read ? Promise.resolve() : new Promise((resolve) => { waiting.push(resolve); }));
+  db.callerDistrictWhere = () => (district ? [where('district', '==', district)] : []);
   // Follows the token for as long as the page lives, as `db` and `auth` do: a
   // page-lifetime listener, listed with its reason in listenerLifecycleGuard.
   watchToken(auth, (user) => {

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
-import { BROWSER_CARRIES_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -41,8 +41,13 @@ export default defineConfig(() => {
     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
     // every one of the 22 writes builds to exactly today's code: not one
     // first-load byte. In node, where nothing defines it, it reads undefined:
-    // off as well.
-    define: { 'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT) },
+    // off as well. The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT, the
+    // same module) folds the same way: off, the seven list queries build to
+    // exactly today's.
+    define: {
+      'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+      'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+    },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student
       // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
