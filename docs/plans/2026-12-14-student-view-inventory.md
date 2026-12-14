@@ -2,7 +2,7 @@
 
 **For:** owner decision 75 (`docs/commercial/owner-decisions.md`): the student view reorganised. **Step 1 of 2: the inventory.** Step 2 is the design (`2026-12-14-student-view-design.md`, with pictures). Nothing here changes the product.
 
-**How it was made.** From the code at `41b0f5a1` (paths and line numbers below, ±2 lines), and from real screenshots of the demo school (`npm run demo:school`: the real app over in-browser stand-ins with invented students; it reaches no Firebase project). Screenshots are in `docs/design/student-view-2026-12/today/`, each at 1366×768, 1920×1080 and a phone (390×844). The capture script is described at the end.
+**How it was made.** From the code at `41b0f5a1` (paths and line numbers below, ±2 lines), and from real screenshots of the demo school (`npm run demo:school`: the real app over in-browser stand-ins with invented students; it reaches no Firebase project). Screenshots were taken at 1366×768, 1920×1080 and a phone (390×844); the capture script is described at the end. **Where they are now (14 Dec):** a 1366 or phone screenshot that appears in a compare picture lives only there: `docs/design/student-view-2026-12/pictures/*-today-vs-proposal.png` (laptop) and `phone/*-compare.png` (phone). The rest are in `docs/design/student-view-2026-12/today/`. A reference below to `today/X-1366.png` or `today/X-phone.png` that is not in `today/` means the "Today" panel of that screen's compare picture.
 
 ## The short version
 

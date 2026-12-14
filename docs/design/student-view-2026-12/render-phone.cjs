@@ -28,11 +28,15 @@ const BEFORE = { // phone screen → [today's screenshot, first attempt]
     }
     const [today, first] = BEFORE[name] || [];
     const cols = [
-      today && fs.existsSync(path.join(DIR, 'today', `${today}-phone.png`)) && ['Today', `today/${today}-phone.png`],
+      today && ['Today', `today/${today}-phone.png`],
       first && ['First phone attempt', `pictures/${first}-phone.png`],
       ['Phone design · 360 wide', `phone/${name}-360.png`],
       ['Phone design · 430 wide', `phone/${name}-430.png`],
     ].filter(Boolean);
+    // A compare picture is rebuilt only when every source it shows is on disk (today's and the first attempt's renders are
+    // not kept in the repository once a compare holds them), so a rerun never overwrites a good compare with broken images.
+    const wanted = [today && `today/${today}-phone.png`, first && `pictures/${first}-phone.png`].filter(Boolean);
+    if (wanted.some((rel) => !fs.existsSync(path.join(DIR, rel)))) { console.log('rendered', name, '(compare kept: its sources are not all on disk)'); continue; }
     const tmp = path.join(os.tmpdir(), `phone-compare-${name}.html`);
     fs.writeFileSync(tmp, `<html><body style="margin:0;background:#2b2f36;font:700 15px system-ui;color:#fff;display:flex;gap:14px;padding:12px;align-items:flex-start">${cols.map(([t, src]) => `<figure style="margin:0;width:300px"><figcaption style="margin-bottom:6px">${t}</figcaption><img src="file://${path.join(DIR, src)}" style="width:300px;border-radius:8px;display:block"></figure>`).join('')}</body></html>`);
     const ctx = await b.newContext({ viewport: { width: cols.length * 314 + 12, height: 700 }, deviceScaleFactor: 1.5 });

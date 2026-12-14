@@ -7,7 +7,8 @@ const DIR = __dirname;
 const MOCK = path.join(DIR, 'mockups');
 const PICS = path.join(DIR, 'pictures');
 fs.mkdirSync(PICS, { recursive: true });
-// proposal → today's screenshot it replaces
+// proposal → today's screenshot it replaces. A compare is rebuilt only when that screenshot is on disk; once a compare
+// holds it the screenshot is not kept in the repository, so a rerun keeps the committed compare.
 const TODAY = {
   '01-home': 'home', '02-assignments': 'assignments', '03-assignment': 'assignment-result', '04-work': 'work-question',
   '05-work-fullscreen': 'work-view', '06-grades': 'grades', '07-grade-detail': 'grades', '08-recovery': 'recovery-open',
