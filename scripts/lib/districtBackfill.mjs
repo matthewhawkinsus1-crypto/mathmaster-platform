@@ -74,6 +74,28 @@ export const writeTimeText = (time) => (time && Number.isInteger(time.seconds) &
   : null);
 
 /**
+ * A stamp write that failed with an error other than failed-precondition or not-found may have committed with its
+ * answer lost (DEADLINE_EXCEEDED, UNAVAILABLE). The record is read again: if it now carries `district` and its
+ * update time is newer than the time it was read at, this write committed. Answers the new update time (the
+ * stamp line's stampedAt, which the undo matches), or null when that cannot be shown: then it is couldNotBeStamped.
+ */
+export const committedDespiteError = async (doc, district) => {
+  const before = doc.updateTime;
+  if (!before || !Number.isInteger(before.seconds) || !Number.isInteger(before.nanoseconds)) return null;
+  let again;
+  try {
+    again = await doc.ref.get();
+  } catch {
+    return null;
+  }
+  if (!again?.exists || again.data()?.[DISTRICT_FIELD] !== district) return null;
+  const after = again.updateTime;
+  if (!after || !Number.isInteger(after.seconds) || !Number.isInteger(after.nanoseconds)) return null;
+  const newer = after.seconds > before.seconds || (after.seconds === before.seconds && after.nanoseconds > before.nanoseconds);
+  return newer ? after : null;
+};
+
+/**
  * The district collections the browser rewrites whole at a fixed id (B8): a
  * merge-less set replaces the record with exactly the fields the browser
  * sends, so a `district` the backfill put there is gone at the next save.
@@ -329,6 +351,21 @@ export const backfillCollection = async ({
   writeJournal();
   // The list of what was stamped: appended and flushed to disk before the journal moves on.
   const listFile = path.join(outDir, BACKFILL_STAMPED_LIST_FILE);
+  // A run killed inside a batch stamped records its journal never counted. On --resume they read as already of this
+  // district; the list's stamp lines say this run stamped them, so they are counted as stamped (once each), and the
+  // report's stamped equals the list's stamp lines and the dry run's count.
+  const stampedBeforeResume = new Set();
+  if (resume && journal && fs.existsSync(listFile)) {
+    for (const line of fs.readFileSync(listFile, 'utf8').split('\n')) {
+      let entry = null;
+      try {
+        entry = line ? JSON.parse(line) : null;
+      } catch {
+        entry = null;
+      }
+      if (entry && !entry.intent && typeof entry.path === 'string') stampedBeforeResume.add(entry.path);
+    }
+  }
   // Appended to, never through a link planted at its name (O_NOFOLLOW).
   const listHandle = fs.openSync(listFile, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600);
   const list = (entries) => {
@@ -341,7 +378,8 @@ export const backfillCollection = async ({
   const stampOne = async (doc, reread = false) => {
     const value = doc.data()?.[DISTRICT_FIELD];
     if (value === district) {
-      counters.alreadyStamped += 1;
+      if (stampedBeforeResume.delete(doc.ref.path)) counters.stamped += 1;
+      else counters.alreadyStamped += 1;
       return;
     }
     if (value !== undefined && recordedDistricts.has(value)) {
@@ -371,6 +409,13 @@ export const backfillCollection = async ({
       }
       if (NOT_FOUND.has(error?.code)) {
         counters.gone += 1;
+        return;
+      }
+      // The answer may have been lost after the write committed: then it was stamped, and its stamp line is written.
+      const committedAt = await committedDespiteError(doc, district);
+      if (committedAt) {
+        counters.stamped += 1;
+        list([{ path: doc.ref.path, stampedAt: writeTimeText(committedAt) }]);
         return;
       }
       counters.couldNotBeStamped += 1;

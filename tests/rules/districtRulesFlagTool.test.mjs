@@ -14,7 +14,8 @@
 // And the tool's own guards, through the emulator: a dry run writes nothing;
 // a readiness report that does not allow it, a stale fingerprint, a second
 // turn-back, each writes nothing; a document that existed before is given back
-// field for field; the receipt is its owner's alone.
+// field for field; the receipt is its owner's alone. With two district
+// records, one READY report is not enough: it needs one for each.
 // tests/platform/districtRulesFlag.test.mjs holds the precondition each write
 // carries, with a recorder in place of the database.
 import test, { after, before } from 'node:test';
@@ -29,11 +30,11 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, getDoc, setDoc, setLogLevel } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS } from '../platform/tenancy/tenancyInventory.mjs';
-import { ASKERS, DISTRICT_A, OUTCOMES, buildIsolationMatrix, claimsFor, parseTable, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
+import { ASKERS, DISTRICT_A, DISTRICT_B, OUTCOMES, buildIsolationMatrix, claimsFor, parseTable, stampedWorld } from './helpers/districtIsolationMatrix.mjs';
 import { emulatorAddress, runContext } from './helpers/districtIsolationRunner.mjs';
 import { ISOLATION_SEEDS, WORLD } from './helpers/districtIsolationSeeds.mjs';
 import { READINESS, READINESS_REPORT_KIND } from '../../scripts/lib/districtReadiness.mjs';
-import { RULES_FLAG_RECEIPT_TEXT_FILE } from '../../scripts/lib/districtRulesFlag.mjs';
+import { RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_NOTE } from '../../scripts/lib/districtRulesFlag.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROJECT = 'demo-district-rules-flag-tool';
@@ -57,15 +58,21 @@ let outs = 0;
 const newOut = () => path.join(work, `run-${(outs += 1)}`);
 
 /** A readiness report as scripts/district-readiness.mjs --json writes it; lines 1, 3 and 6 as given. */
-const reportFile = ({ checkedAt = new Date().toISOString(), line6 = READINESS.READY, project = PROJECT } = {}) => {
+const reportFile = ({ checkedAt = new Date().toISOString(), line6 = READINESS.READY, project = PROJECT, district = DISTRICT_A, status = 'active', noAccounts = false } = {}) => {
   const file = path.join(work, `readiness-${(outs += 1)}.json`);
+  const active = status === 'active';
+  const staff = noAccounts ? { carryLabel: 0, lackLabel: 0, anotherDistrict: 0, noRecord: 0 }
+    : { carryLabel: line6 === READINESS.READY ? 4 : 1, lackLabel: line6 === READINESS.READY ? 0 : 3, anotherDistrict: 0, noRecord: 0 };
+  const line6Status = noAccounts ? READINESS.NOTED : line6;
   fs.writeFileSync(file, JSON.stringify({
-    kind: READINESS_REPORT_KIND, district: DISTRICT_A, project, checkedAt, ready: line6 === READINESS.READY,
+    kind: READINESS_REPORT_KIND, district, project, checkedAt, ready: line6Status === READINESS.READY && active,
+    record: { found: true, valid: true, status, active },
+    accounts: { staff },
     lines: [
-      { number: 1, topic: 'record', status: READINESS.READY, why: 'the record exists, is valid and is active' },
+      { number: 1, topic: 'record', status: active ? READINESS.READY : READINESS.NOT_READY, why: active ? 'the record exists, is valid and is active' : `the record says "${status}"` },
       { number: 3, topic: 'backfill classes', status: READINESS.READY, why: 'every record carries a district' },
       { number: 3, topic: 'backfill grades', status: READINESS.READY, why: 'every record carries a district' },
-      { number: 6, topic: 'accounts: staff', status: line6, why: line6 === READINESS.READY ? 'every account carries the label' : 'some lack the label, not judged' },
+      { number: 6, topic: 'accounts: staff', status: line6Status, why: noAccounts ? 'no accounts yet: 0 carry the district\'s label' : line6 === READINESS.READY ? 'every account carries the label' : 'some lack the label, not judged' },
       { number: 7, topic: 'rules flag', status: READINESS.NOTED, why: 'absent' },
     ],
   }));
@@ -162,7 +169,7 @@ test('a dry run, and every refusal, write nothing', async () => {
     [enableArgs(reportFile({ line6: READINESS.NOTED })), /Readiness line 6 \(accounts: staff\) is NOTED.*--expect issueDistrictClaim=true/],
     [enableArgs(reportFile({ checkedAt: new Date(Date.now() - 31 * 60 * 1000).toISOString() })), /more than 30 minutes ago/],
     [enableArgs(reportFile({ project: 'demo-another' })), /for the project "demo-another"/],
-    [['--project', PROJECT, '--district', 'district-b', '--readiness', reportFile()], /for the district "district-a", not "district-b"/],
+    [['--project', PROJECT, '--district', 'district-b', '--readiness', reportFile()], /No readiness report was given for the district "district-b"/],
   ];
   for (const [args, why] of refusals) {
     const run = tool([...args, ...writes(fingerprint, newOut())]);
@@ -189,10 +196,11 @@ test('--execute: the flag is written, every cell is the enforced table\'s, and t
   const run = tool([...enableArgs(report), ...writes(fingerprint, enableOut)]);
   assert.equal(run.status, 0, run.all);
   assert.match(run.stdout, /TURNED ON: platformFlags\/districtTenancy does not exist .* -> \{"enforced":true\}/);
+  assert.ok(run.stdout.includes(RULES_FLAG_SET_NOTE), 'it says the flag is set, not that the deployed rules read it');
   assert.deepEqual(await flagNow(), { enforced: true });
   await expectAll('enforced', 'with the flag the tool wrote');
 
-  const receiptFile = path.join(enableOut, 'rules-flag-receipt.json');
+  const receiptFile = path.join(enableOut, RULES_FLAG_RECEIPT_FILE);
   const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
   assert.equal(receipt.status, 'written');
   assert.equal(receipt.action, 'enable');
@@ -210,7 +218,7 @@ test('--execute: the flag is written, every cell is the enforced table\'s, and t
 });
 
 test('--turn-back: the document is gone again, as it was, and every cell is today\'s', async () => {
-  const receipt = path.join(enableOut, 'rules-flag-receipt.json');
+  const receipt = path.join(enableOut, RULES_FLAG_RECEIPT_FILE);
   const args = ['--turn-back', '--receipt', receipt, '--project', PROJECT];
   const withReport = tool([...args, '--readiness', reportFile()]);
   assert.equal(withReport.status, 2, 'a turn-back takes no readiness report: it is always allowed');
@@ -239,7 +247,7 @@ test('a document that existed is given back field for field; a change after the 
   assert.deepEqual(await flagNow(), { ...before, enforced: true });
   await expectAll('enforced', 'with the existing document turned on');
 
-  const args = ['--turn-back', '--receipt', path.join(out, 'rules-flag-receipt.json'), '--project', PROJECT];
+  const args = ['--turn-back', '--receipt', path.join(out, RULES_FLAG_RECEIPT_FILE), '--project', PROJECT];
   const fingerprint = fingerprintOf(tool(args));
   // Someone changes it after the enable, then writes the same fields back: equal fields, a later update time.
   // (A write that changes nothing keeps the update time: then nothing has changed, and nothing is refused.)
@@ -262,9 +270,75 @@ test('a document that existed is given back field for field; a change after the 
   const report2 = reportFile();
   await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), FLAG), before); });
   assert.equal(tool([...enableArgs(report2), ...writes(fingerprintOf(tool(enableArgs(report2))), out2)]).status, 0);
-  const args2 = ['--turn-back', '--receipt', path.join(out2, 'rules-flag-receipt.json'), '--project', PROJECT];
+  const args2 = ['--turn-back', '--receipt', path.join(out2, RULES_FLAG_RECEIPT_FILE), '--project', PROJECT];
   const back = tool([...args2, ...writes(fingerprintOf(tool(args2)), newOut())]);
   assert.equal(back.status, 0, back.all);
   assert.deepEqual(await flagNow(), before, 'every field as it was, and enforced false again');
   await expectAll('today', 'after turning back to the written-false document');
+});
+
+test('two district records: the other district needs a valid record, line 3, and line 6 or no accounts; its status is shown, not refused', async () => {
+  const records = [DISTRICT_A, DISTRICT_B];
+  const setRecord = (id, status) => env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), `districts/${id}`), { id, status }); });
+  await setRecord(DISTRICT_A, 'active');
+  await setRecord(DISTRICT_B, 'active');
+  const existing = await flagNow();
+  assert.equal(existing.enforced, false, 'the document the test before left, written false');
+
+  const one = tool(enableArgs(reportFile()));
+  assert.equal(one.status, 1, one.all);
+  assert.match(one.stderr, /More than one district has a record \(district-a, district-b\).*None was given for "district-b"/);
+  const bUnjudged = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, line6: READINESS.NOTED })]);
+  assert.equal(bUnjudged.status, 1, bUnjudged.all);
+  assert.match(bUnjudged.stderr, /District "district-b": Readiness line 6 \(accounts: staff\) is NOTED.*--expect issueDistrictClaim=true/);
+  assert.deepEqual(await flagNow(), existing, 'nothing was written');
+
+  // The cases the audit probed, each allowed: B active with no accounts yet, in setup, suspended (its accounts labelled).
+  for (const [status, noAccounts] of [['active', true], ['setup', true], ['suspended', false]]) {
+    await setRecord(DISTRICT_B, status);
+    const dry = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, status, noAccounts })]);
+    assert.equal(dry.status, 0, `${status}: ${dry.all}`);
+    assert.ok(fingerprintOf(dry), status);
+    assert.match(dry.stdout, new RegExp(`report for district "district-b" .*Its record is "${status}"${status === 'active' ? '\\.' : ': NOT ACTIVE \\(shown, not refused\\)'}`));
+    assert.match(dry.stdout, /Districts with a record: district-a, district-b\./);
+  }
+
+  // Documents under districts/<id> with no record document: refused, by name.
+  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), 'districts/district-c/settings/policy'), { timeZone: 'America/Chicago' }); });
+  const leftover = tool([...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, noAccounts: true })]);
+  assert.equal(leftover.status, 1, leftover.all);
+  assert.match(leftover.stderr, /There are documents under districts\/district-c with no record; remove them or write the record\./);
+  await env.withSecurityRulesDisabled(async (context) => { await deleteDoc(doc(context.firestore(), 'districts/district-c/settings/policy')); });
+
+  // B ended, as the purge leaves it (its record and its settings, no accounts): on, back, and on again.
+  await setRecord(DISTRICT_B, 'ended');
+  await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), `districts/${DISTRICT_B}/settings/policy`), { timeZone: 'America/Chicago' }); });
+  const turnOn = () => {
+    const both = [...enableArgs(reportFile()), '--readiness', reportFile({ district: DISTRICT_B, status: 'ended', noAccounts: true })];
+    const dry = tool(both);
+    assert.equal(dry.status, 0, dry.all);
+    const out = newOut();
+    const on = tool([...both, ...writes(fingerprintOf(dry), out)]);
+    assert.equal(on.status, 0, on.all);
+    return out;
+  };
+  const out = turnOn();
+  assert.deepEqual(await flagNow(), { ...existing, enforced: true });
+  const receipt = JSON.parse(fs.readFileSync(path.join(out, RULES_FLAG_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual(receipt.districts, records);
+  assert.deepEqual(receipt.readiness.map((entry) => [entry.district, entry.recordStatus, entry.active]), [[DISTRICT_A, 'active', true], [DISTRICT_B, 'ended', false]]);
+  assert.equal(receipt.note, RULES_FLAG_SET_NOTE);
+  assert.match(fs.readFileSync(path.join(out, RULES_FLAG_RECEIPT_TEXT_FILE), 'utf8'), /district district-b, made .*; its record is "ended" \(NOT ACTIVE: shown, not refused\)/);
+
+  const back = (from) => {
+    const args = ['--turn-back', '--receipt', path.join(from, RULES_FLAG_RECEIPT_FILE), '--project', PROJECT];
+    const run = tool([...args, ...writes(fingerprintOf(tool(args)), newOut())]);
+    assert.equal(run.status, 0, run.all);
+  };
+  back(out);
+  assert.deepEqual(await flagNow(), existing, 'back to the document as it was');
+  const again = turnOn();
+  assert.deepEqual(await flagNow(), { ...existing, enforced: true }, 'turned on again, with B ended');
+  back(again);
+  assert.deepEqual(await flagNow(), existing);
 });

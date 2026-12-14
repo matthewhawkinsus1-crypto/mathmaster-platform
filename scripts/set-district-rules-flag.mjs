@@ -12,6 +12,11 @@
  *       # The report: node scripts/district-readiness.mjs --district <id> --project <project-id> \
  *       #   --expect issueDistrictClaim=true --json > <report.json>
  *       # (lines 1, 3 and 6 READY, under 30 minutes old, for this project and district).
+ *       # The flag is one for the whole project: when more than one district has a record,
+ *       # give --readiness once for EACH district with a record, or it refuses. Another
+ *       # district needs its record valid (any status: shown, not refused), line 3 READY,
+ *       # and line 6 READY or NOTED only for having no accounts.
+ *       # One tool at a time: a record written between this tool's read and its write is not seen.
  *
  *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
@@ -24,6 +29,10 @@
  *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
  *
+ * It cannot see which rules are deployed: the flag keeps districts apart only under rules
+ * that read it (firestore.rules.district-draft). Deploy those first, and confirm them; then
+ * the flag (docs/plans/2026-12-14-january-switch-order.md, step 6).
+ *
  * Run only by the owner, or the one person the owner names, on the owner's yes.
  */
 import './lib/operatorLoadGuard.mjs';
@@ -31,14 +40,16 @@ import fs from 'node:fs';
 
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
-  OutcomeUnknown, RULES_FLAG_PATH, RulesFlagRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applyFlagPlan, describeState, planEnable,
-  planTurnBack, readFlag,
+  OutcomeUnknown, RULES_FLAG_PATH, RulesFlagRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applyFlagPlan, describeState,
+  districtStatuses, planEnable, planTurnBack, readDistrictRecords, readFlag,
 } from './lib/districtRulesFlag.mjs';
 
 const args = readArguments(process.argv.slice(2), {
   flags: ['--execute', '--turn-back', '--i-understand-this-writes'],
-  values: ['--project', '--confirm-project', '--district', '--readiness', '--receipt', '--plan', '--operator', '--out'],
+  values: ['--project', '--confirm-project', '--district', '--receipt', '--plan', '--operator', '--out'],
+  repeated: ['--readiness'],
 });
+const readinessFiles = args.lists['--readiness'];
 const execute = args.flags.has('--execute');
 const turnBack = args.flags.has('--turn-back');
 const project = args.values['--project'] ?? '';
@@ -49,11 +60,11 @@ if (outputPlaceProblem(args.values['--out'])) problems.push(outputPlaceProblem(a
 if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (turnBack) {
   if (!args.values['--receipt']) problems.push('--turn-back needs --receipt <the rules-flag-receipt.json the run that turned it on wrote>.');
-  const meaningless = ['--district', '--readiness'].filter((flag) => Object.hasOwn(args.values, flag));
+  const meaningless = [...(Object.hasOwn(args.values, '--district') ? ['--district'] : []), ...(readinessFiles.length ? ['--readiness'] : [])];
   if (meaningless.length) problems.push(`--turn-back takes no ${meaningless.join(' or ')}: turning back is always allowed, and restores what the receipt says.`);
 } else {
   if (!district) problems.push('--district <id> is needed, typed out: the district the readiness report is for.');
-  if (!args.values['--readiness']) problems.push('--readiness <report.json> is needed: the JSON report of scripts/district-readiness.mjs (--json).');
+  if (!readinessFiles.length) problems.push('--readiness <report.json> is needed: the JSON report of scripts/district-readiness.mjs (--json), once for each district with a record.');
   if (args.values['--receipt']) problems.push('--receipt means nothing without --turn-back.');
 }
 if (execute) {
@@ -65,16 +76,16 @@ if (execute) {
 } else if (['--confirm-project', '--plan', '--operator', '--out'].some((name) => Object.hasOwn(args.values, name)) || args.flags.has('--i-understand-this-writes')) {
   problems.push('--confirm-project, --plan, --operator, --out and --i-understand-this-writes mean nothing without --execute.');
 }
-const readJson = (flag) => {
+const readJson = (flag, file) => {
   try {
-    return JSON.parse(fs.readFileSync(args.values[flag], 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
-    problems.push(`${flag} ${args.values[flag]} could not be read as JSON: ${error.message}`);
+    problems.push(`${flag} ${file} could not be read as JSON: ${error.message}`);
     return null;
   }
 };
-const report = !turnBack && args.values['--readiness'] ? readJson('--readiness') : null;
-const receipt = turnBack && args.values['--receipt'] ? readJson('--receipt') : null;
+const reports = turnBack ? [] : readinessFiles.map((file) => readJson('--readiness', file));
+const receipt = turnBack && args.values['--receipt'] ? readJson('--receipt', args.values['--receipt']) : null;
 if (problems.length) {
   problems.forEach((problem) => console.error(problem));
   console.error('\nNothing was read or written. See the top of scripts/set-district-rules-flag.mjs for the forms of this command.');
@@ -85,23 +96,32 @@ try {
   const { db } = openDatabase(project);
   if (!execute) {
     const found = await readFlag(db);
-    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, report });
+    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db) });
     console.log(`DRY RUN. Nothing was written. ${RULES_FLAG_PATH} in project "${project}":`);
     console.log(`  now    ${describeState(found)}`);
     if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
     console.log(`  after  ${describeState(plan.after)}`);
-    if (!turnBack) console.log(`The readiness report (district "${district}", made ${report.checkedAt}) has lines 1, 3 and 6 READY.`);
+    if (!turnBack) {
+      for (const { district: id, status, active } of districtStatuses({ reports, districts: plan.districts })) {
+        const made = reports.find((report) => report.district === id).checkedAt;
+        console.log(id === district
+          ? `The readiness report for district "${id}" (made ${made}) has lines 1, 3 and 6 READY.`
+          : `The readiness report for district "${id}" (made ${made}): its record is valid, lines 3 and 6 allow it. Its record is "${status}"${active ? '' : ': NOT ACTIVE (shown, not refused)'}.`);
+      }
+      console.log(`Districts with a record: ${plan.districts.join(', ')}. It cannot see which rules are deployed: the flag keeps districts apart only under rules that read it.`);
+    }
     console.log('No other document changes.');
     console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
     console.log(`To write it, run the same command with --execute --confirm-project ${project} --plan ${plan.fingerprint} --operator "<your full name>" --out <new-directory> --i-understand-this-writes.`);
     process.exit(0);
   }
   const written = await applyFlagPlan({
-    db, values: firestoreValues(), action: turnBack ? 'turn-back' : 'enable', project, district, report, receipt,
+    db, values: firestoreValues(), action: turnBack ? 'turn-back' : 'enable', project, district, reports, receipt,
     operator: `${args.values['--operator']} (${machineUser() || 'unknown machine user'})`, outDir: args.values['--out'],
     confirmWrites: args.flags.has('--i-understand-this-writes'), fingerprint: args.values['--plan'], tool: toolVersion('scripts/set-district-rules-flag.mjs'),
   });
   console.log(`${turnBack ? 'TURNED BACK' : 'TURNED ON'}: ${RULES_FLAG_PATH} ${describeState(written.before)} -> ${describeState(written.after)}.`);
+  console.log(written.note);
   console.log(`Receipt: ${args.values['--out']}`);
   process.exit(0);
 } catch (error) {

@@ -10,9 +10,11 @@
 // the rules, so an operator's credentials write it, as the server's do. No
 // function of the server reads this document: the rules alone do.
 //
-//   planEnable({ project, district, found, report, now })   what turning it on would write, and its fingerprint
+//   planEnable({ project, district, found, reports, districtRecords, now })   what turning it on would write, and its fingerprint
 //   planTurnBack({ project, found, receipt })                the document back to what an enable's receipt says it was
 //   readFlag(db)                                              the document as it is: { exists, data, updateTime }
+//   readDistrictRecords(db)                                   { records, leftovers }: the districts with a record, and
+//                                                             the ids under districts/ with documents but no record
 //   applyFlagPlan({ db, values, ... })                        writes; refuses unless every condition below holds
 //
 // THE READINESS REPORT IS HANDED IN, NOT WORKED OUT AGAIN. Turning it on needs
@@ -22,8 +24,25 @@
 // unstamped record is refused to everyone once the rules enforce), and every
 // account carries the district's label (6, judged only when the report was run
 // with --expect issueDistrictClaim=true: a sign-in without the label is
-// refused everything). Turning back needs no report: it must always be
-// possible.
+// refused everything). The flag is one for the whole project: once it is on,
+// every district is kept apart, so it also needs a report for EACH other
+// district with a record (--readiness given once per district). Refusing to
+// turn enforcement on is the unsafe direction, so an other district asks less:
+// its record valid, whatever its status (setup, active, suspended, ended: the
+// status is shown in the dry run and the receipt, not refused); line 3 READY;
+// line 6 READY, or NOTED only because it has no accounts. Documents under
+// districts/<id> with no record document are refused, by name. Turning back
+// needs no report: it must always be possible.
+//
+// ONE TOOL AT A TIME. The list of districts is read at the dry run and again
+// just before the write; a record written between that read and the write is
+// not seen. Nothing else that writes district records runs meanwhile.
+//
+// WHAT IT CANNOT SEE. The tool writes the flag; it cannot see which rules are
+// deployed. Only rules that read the flag (firestore.rules.district-draft)
+// keep districts apart when it is on, so its receipt says that the flag is
+// set, never that the rules now keep districts apart. A readiness report is a
+// check against accidents, not proof.
 //
 // THE PRECONDITION. The dry run reads the document and prints a fingerprint of
 // it as found (whether it exists, its fields, and its update time) and of what
@@ -43,7 +62,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH } from './districtReadiness.mjs';
+import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH, accountsTopic } from './districtReadiness.mjs';
+import { DISTRICT_RECORDS_COLLECTION } from './districtRecordWriter.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export { RULES_FLAG_PATH };
@@ -53,6 +73,9 @@ export const RULES_FLAG_RECEIPT_KIND = 'mathmaster-district-rules-flag';
 export const RULES_FLAG_ACTIONS = Object.freeze(['enable', 'turn-back']);
 /** The readiness lines step 6 of the January order names: the record, every record stamped, every account labelled. */
 export const ENABLE_NEEDS_LINES = Object.freeze([1, 3, 6]);
+/** For every other district with a record: every record stamped, every account labelled (or none yet); its record valid, read from the report's `record`. */
+export const OTHER_DISTRICT_NEEDS_LINES = Object.freeze([3, 6]);
+export const ACCOUNT_KINDS = Object.freeze(['staff', 'students']);
 /** How old a readiness report may be: the completeness count's own limit (scripts/lib/districtCompleteness.mjs). */
 export const READINESS_MAX_AGE_MS = 30 * 60 * 1000;
 
@@ -110,7 +133,7 @@ const timestampOf = (text, Timestamp) => {
 /** What a state says, for a person: the document's fields, or that it does not exist. */
 export const describeState = (state) => (state?.exists
   ? `${JSON.stringify(canonical(state.data))}${state.updateTime ? ` (updated ${state.updateTime})` : ''}`
-  : 'does not exist (the rules do not enforce districts)');
+  : 'does not exist (rules that read it do not enforce districts)');
 
 /** The document as it is now. */
 export const readFlag = async (db) => {
@@ -120,9 +143,21 @@ export const readFlag = async (db) => {
     : { exists: false, data: null, updateTime: null };
 };
 
+/**
+ * The ids under districts/, as the other operator tools list them
+ * (scripts/lib/districtBackfill.mjs, otherDistrictIds), split: `records`, the
+ * districts whose record document exists; `leftovers`, ids with documents
+ * under them (a settings document, say) but no record document.
+ */
+export const readDistrictRecords = async (db) => {
+  const refs = (await db.collection(DISTRICT_RECORDS_COLLECTION).listDocuments()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const found = await Promise.all(refs.map(async (ref) => (await ref.get()).exists));
+  return { records: refs.filter((_, index) => found[index]).map((ref) => ref.id), leftovers: refs.filter((_, index) => !found[index]).map((ref) => ref.id) };
+};
+
 /** The fingerprint of a change: what --execute must be given back. */
-export const flagPlanFingerprint = ({ action, project, district, before, after }) => crypto.createHash('sha256')
-  .update(JSON.stringify(canonical({ kind: RULES_FLAG_RECEIPT_KIND, action, project, district, before, after })))
+export const flagPlanFingerprint = ({ action, project, district, districts = [], before, after }) => crypto.createHash('sha256')
+  .update(JSON.stringify(canonical({ kind: RULES_FLAG_RECEIPT_KIND, action, project, district, districts, before, after })))
   .digest('hex').slice(0, 16);
 
 const foundReasons = (found) => {
@@ -133,12 +168,22 @@ const foundReasons = (found) => {
   return [];
 };
 
+const kindOfTopic = (topic) => ACCOUNT_KINDS.find((kind) => accountsTopic(kind) === topic) ?? null;
+/** Line 6 NOTED only because the district has no accounts of this kind yet (from the report's `accounts` counts). */
+const noAccountsYet = (report, entry) => {
+  const counts = report.accounts?.[kindOfTopic(entry.topic)];
+  return Boolean(counts) && counts.carryLabel + counts.lackLabel === 0;
+};
+
 /**
  * Why a readiness report does not allow turning the flag on: none when it is
- * this project's and district's, under READINESS_MAX_AGE_MS old, and every
- * line of ENABLE_NEEDS_LINES is there and READY.
+ * this project's and district's, under READINESS_MAX_AGE_MS old, and
+ *   - for the district named (`named` true): every line of ENABLE_NEEDS_LINES
+ *     there and READY;
+ *   - for another district with a record: its record valid (any status),
+ *     line 3 READY, and line 6 READY or NOTED only for having no accounts.
  */
-export const readinessReasons = ({ report, project, district, now = new Date() }) => {
+export const readinessReasons = ({ report, project, district, now = new Date(), named = true }) => {
   if (!report || report.kind !== READINESS_REPORT_KIND || !Array.isArray(report.lines)) {
     return ['--readiness is not a readiness report: give the file `node scripts/district-readiness.mjs ... --json` wrote.'];
   }
@@ -149,33 +194,84 @@ export const readinessReasons = ({ report, project, district, now = new Date() }
   if (!Number.isFinite(checkedAt)) reasons.push('The readiness report says no time it was made.');
   else if (now.getTime() - checkedAt > READINESS_MAX_AGE_MS) reasons.push(`The readiness report was made at ${report.checkedAt}, more than 30 minutes ago: run it again.`);
   else if (checkedAt - now.getTime() > 60 * 1000) reasons.push(`The readiness report says it was made at ${report.checkedAt}, in the future.`);
-  for (const number of ENABLE_NEEDS_LINES) {
+  if (!named) {
+    if (!report.record || !report.accounts) {
+      reasons.push('The readiness report holds no `record` and `accounts` facts (an older scripts/district-readiness.mjs made it): run it again.');
+    } else if (!report.record.found) {
+      reasons.push('The readiness report finds no record for it.');
+    } else if (!report.record.valid) {
+      reasons.push(`Its record is not valid (readiness line 1: ${report.lines.find((entry) => entry.number === 1)?.why ?? 'see the report'}).`);
+    }
+  }
+  for (const number of named ? ENABLE_NEEDS_LINES : OTHER_DISTRICT_NEEDS_LINES) {
     const lines = report.lines.filter((entry) => entry.number === number);
     if (!lines.length) reasons.push(`The readiness report has no line ${number}.`);
     for (const entry of lines.filter((line) => line.status !== READINESS.READY)) {
-      const hint = number === 6 && entry.status === READINESS.NOTED ? ' (line 6 is judged only when the report is run with --expect issueDistrictClaim=true)' : '';
+      const empty = number === 6 && entry.status === READINESS.NOTED && noAccountsYet(report, entry);
+      if (empty && !named) continue;
+      // The hint only when line 6 was not judged: the report run without --expect issueDistrictClaim=true, with accounts to judge.
+      const hint = number === 6 && entry.status === READINESS.NOTED && !empty ? ' (line 6 is judged only when the report is run with --expect issueDistrictClaim=true)' : '';
       reasons.push(`Readiness line ${number} (${entry.topic}) is ${String(entry.status).toUpperCase()}: ${entry.why}${hint}.`);
     }
   }
   return reasons;
 };
 
-const finish = ({ action, project, district, found, after, reasons }) => {
+/**
+ * Why the readiness reports handed in do not allow turning the flag on: one
+ * report, of the kind, for the district named and for every other district
+ * with a record, each allowed by readinessReasons; no report for any other
+ * district, nor two for one; and no leftover documents under districts/.
+ */
+export const readinessReasonsForAll = ({ reports, project, district, districtRecords, now = new Date() }) => {
+  const { records, leftovers } = districtRecords ?? {};
+  if (!Array.isArray(records) || !records.every(isText) || !Array.isArray(leftovers) || !leftovers.every(isText)) return ['The districts with a record could not be listed.'];
+  const districts = [...new Set([district, ...records])].sort();
+  const many = districts.length > 1;
+  const given = Array.isArray(reports) ? reports : [];
+  const real = given.filter((report) => report?.kind === READINESS_REPORT_KIND);
+  const reasons = leftovers.map((id) => `There are documents under ${DISTRICT_RECORDS_COLLECTION}/${id} with no record; remove them or write the record.`);
+  if (real.length < given.length) reasons.push(readinessReasons({ report: null, project, district, now })[0]);
+  for (const report of real.filter((entry) => !districts.includes(entry.district))) {
+    reasons.push(`A readiness report is for the district "${report.district}", which is not "${district}" and has no record: give one report for each of ${districts.map((id) => `"${id}"`).join(', ')}.`);
+  }
+  for (const id of districts) {
+    const mine = real.filter((report) => report.district === id);
+    if (mine.length > 1) reasons.push(`${mine.length} readiness reports are for the district "${id}": give one.`);
+    else if (!mine.length) {
+      reasons.push(many
+        ? `More than one district has a record (${districts.join(', ')}), and the flag keeps every one of them apart: a readiness report is needed for each (--readiness once per district). None was given for "${id}".`
+        : `No readiness report was given for the district "${id}" (--readiness).`);
+    } else {
+      reasons.push(...readinessReasons({ report: mine[0], project, district: id, now, named: id === district }).map((reason) => (many ? `District "${id}": ${reason}` : reason)));
+    }
+  }
+  return reasons;
+};
+
+/** Each district's record status, as its report says: shown in the dry run and the receipt. */
+export const districtStatuses = ({ reports, districts }) => districts.map((id) => {
+  const record = (reports ?? []).find((report) => report?.kind === READINESS_REPORT_KIND && report.district === id)?.record;
+  return { district: id, status: record?.status ?? null, active: record?.active === true };
+});
+
+const finish = ({ action, project, district, districts = [], found, after, reasons }) => {
   const before = found && typeof found.exists === 'boolean' ? { exists: found.exists, data: found.data ?? null, updateTime: found.updateTime ?? null } : null;
-  if (reasons.length) return { action, project, district, reasons, before, after: null, fingerprint: null };
-  return { action, project, district, reasons: [], before, after, fingerprint: flagPlanFingerprint({ action, project, district, before, after }) };
+  if (reasons.length) return { action, project, district, districts, reasons, before, after: null, fingerprint: null };
+  return { action, project, district, districts, reasons: [], before, after, fingerprint: flagPlanFingerprint({ action, project, district, districts, before, after }) };
 };
 
 /** What turning the flag on would write: the document as found, with `enforced` true. */
-export const planEnable = ({ project, district, found, report, now = new Date() }) => {
+export const planEnable = ({ project, district, found, reports, districtRecords, now = new Date() }) => {
   const reasons = [];
   if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
   if (!isText(district)) reasons.push('The district the readiness report is for is needed, typed out (--district).');
   reasons.push(...foundReasons(found));
   if (!reasons.length && found.exists && found.data?.enforced === true) reasons.push(`${RULES_FLAG_PATH}.enforced is already true. Nothing to change.`);
-  if (isText(project) && isText(district)) reasons.push(...readinessReasons({ report, project, district, now }));
+  if (isText(project) && isText(district)) reasons.push(...readinessReasonsForAll({ reports, project, district, districtRecords, now }));
+  const districts = Array.isArray(districtRecords?.records) ? [...new Set([district, ...districtRecords.records])].sort() : [district];
   const data = { ...(found?.exists ? found.data : {}), enforced: true };
-  return finish({ action: 'enable', project, district, found, after: { exists: true, data }, reasons });
+  return finish({ action: 'enable', project, district, districts, found, after: { exists: true, data }, reasons });
 };
 
 /** What turning back would write: the document as an enable's receipt says it was before. */
@@ -201,8 +297,13 @@ export const planTurnBack = ({ project, found, receipt }) => {
     }
   }
   const after = recorded ? { exists: receipt.before.exists, data: receipt.before.exists ? receipt.before.data : null } : null;
-  return finish({ action: 'turn-back', project, district: recorded ? receipt.district ?? '' : '', found, after, reasons });
+  return finish({ action: 'turn-back', project, district: recorded ? receipt.district ?? '' : '', districts: recorded && Array.isArray(receipt.districts) ? receipt.districts : [], found, after, reasons });
 };
+
+/** What a receipt says after turning it on: the tool cannot see which rules are deployed. */
+export const RULES_FLAG_SET_NOTE = 'The flag is set; the rules keep districts apart only if the deployed rules read it.';
+/** What a receipt says after turning it back. */
+export const RULES_FLAG_BACK_NOTE = 'The flag is back to what it was before it was turned on; rules that read it decide as they did before.';
 
 const directoryEntries = (directory) => (fs.existsSync(directory) ? fs.readdirSync(directory) : []);
 
@@ -211,7 +312,7 @@ const receiptText = (receipt) => [
   '',
   `- Project: ${receipt.project}`,
   `- Document: ${RULES_FLAG_PATH}`,
-  ...(receipt.action === 'enable' ? [`- Readiness report: district ${receipt.district}, made ${receipt.readinessCheckedAt}`] : []),
+  ...(receipt.action === 'enable' ? (receipt.readiness ?? []).map((entry) => `- Readiness report: district ${entry.district}, made ${entry.checkedAt}; its record is "${entry.recordStatus}"${entry.active ? '' : ' (NOT ACTIVE: shown, not refused)'}`) : []),
   `- Carried out by: ${receipt.operator}`,
   `- Tool: ${receipt.tool?.name ?? ''} ${receipt.tool?.gitSha ?? ''}`.trimEnd(),
   `- At: ${receipt.at}`,
@@ -220,8 +321,8 @@ const receiptText = (receipt) => [
   `- After: ${describeState(receipt.after)}`,
   '',
   receipt.action === 'enable'
-    ? 'The rules now keep districts apart. To turn this back: the same tool with --turn-back and this receipt (scripts/set-district-rules-flag.mjs).'
-    : 'The document is back to what it was before the flag was turned on: the rules decide as they did before.',
+    ? `${RULES_FLAG_SET_NOTE} To turn this back: the same tool with --turn-back and this receipt (scripts/set-district-rules-flag.mjs).`
+    : `${RULES_FLAG_BACK_NOTE}`,
   '',
 ].join('\n');
 
@@ -245,13 +346,13 @@ const writeState = async ({ db, values, before, after }) => {
 };
 
 /**
- * Write the plan: `action` 'enable' (with `report` and `district`) or
+ * Write the plan: `action` 'enable' (with `reports` and `district`) or
  * 'turn-back' (with `receipt`). `values` is firestoreValues() (FieldPath,
  * FieldValue, Timestamp). The document is read and the plan worked out again
  * here; the fingerprint must be the dry run's.
  */
 export const applyFlagPlan = async ({
-  db = null, values = null, action, project = '', district = '', report = null, receipt = null, operator = '', outDir = '',
+  db = null, values = null, action, project = '', district = '', reports = [], receipt = null, operator = '', outDir = '',
   confirmWrites = false, fingerprint = '', now = () => new Date(), tool = {},
 } = {}) => {
   const reasons = [];
@@ -266,7 +367,9 @@ export const applyFlagPlan = async ({
   if (reasons.length) throw new RulesFlagRefused(reasons);
 
   const found = await readFlag(db);
-  const plan = action === 'enable' ? planEnable({ project, district, found, report, now: now() }) : planTurnBack({ project, found, receipt });
+  const plan = action === 'enable'
+    ? planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db), now: now() })
+    : planTurnBack({ project, found, receipt });
   if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
   if (plan.fingerprint !== fingerprint) {
     throw new RulesFlagRefused([`The plan fingerprint is ${plan.fingerprint}, not ${fingerprint}: the document is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
@@ -276,9 +379,17 @@ export const applyFlagPlan = async ({
   // leaves what the document was, so the turn-back is always possible.
   const receiptFile = path.join(outDir, RULES_FLAG_RECEIPT_FILE);
   const receiptOf = (status, extra = {}) => ({
-    kind: RULES_FLAG_RECEIPT_KIND, schemaVersion: 1, status, action, project, district: plan.district, operator, tool,
+    kind: RULES_FLAG_RECEIPT_KIND, schemaVersion: 1, status, action, project, district: plan.district, districts: plan.districts, operator, tool,
     at: now().toISOString(), fingerprint: plan.fingerprint, before: plan.before, after: plan.after,
-    ...(action === 'enable' ? { readinessCheckedAt: report.checkedAt } : { turnsBack: receipt.fingerprint }),
+    ...(action === 'enable'
+      ? {
+        readinessCheckedAt: reports.find((report) => report.district === district).checkedAt,
+        readiness: districtStatuses({ reports, districts: plan.districts }).map((entry) => ({
+          district: entry.district, checkedAt: reports.find((report) => report.district === entry.district).checkedAt, recordStatus: entry.status, active: entry.active,
+        })),
+        note: RULES_FLAG_SET_NOTE,
+      }
+      : { turnsBack: receipt.fingerprint, note: RULES_FLAG_BACK_NOTE }),
     ...extra,
   });
   fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
