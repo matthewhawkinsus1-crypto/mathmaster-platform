@@ -13,7 +13,10 @@
  *       #   --expect issueDistrictClaim=true --json > <report.json>
  *       # (lines 1, 3 and 6 READY, under 30 minutes old, for this project and district).
  *       # The flag is one for the whole project: when more than one district has a record,
- *       # give --readiness once for EACH district with a record, or it refuses.
+ *       # give --readiness once for EACH district with a record, or it refuses. Another
+ *       # district needs its record valid (any status: shown, not refused), line 3 READY,
+ *       # and line 6 READY or NOTED only for having no accounts.
+ *       # One tool at a time: a record written between this tool's read and its write is not seen.
  *
  *   ... the same with --execute --confirm-project <project-id> --plan <fingerprint> \
  *        --operator "<your full name>" --out <new-directory> --i-understand-this-writes
@@ -38,7 +41,7 @@ import fs from 'node:fs';
 import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   OutcomeUnknown, RULES_FLAG_PATH, RulesFlagRefused, WrittenButReceiptFailed, WrittenDespiteAnError, applyFlagPlan, describeState,
-  planEnable, planTurnBack, readFlag, readRecordDistricts,
+  districtStatuses, planEnable, planTurnBack, readDistrictRecords, readFlag,
 } from './lib/districtRulesFlag.mjs';
 
 const args = readArguments(process.argv.slice(2), {
@@ -93,13 +96,18 @@ try {
   const { db } = openDatabase(project);
   if (!execute) {
     const found = await readFlag(db);
-    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, reports, recordDistricts: await readRecordDistricts(db) });
+    const plan = turnBack ? planTurnBack({ project, found, receipt }) : planEnable({ project, district, found, reports, districtRecords: await readDistrictRecords(db) });
     console.log(`DRY RUN. Nothing was written. ${RULES_FLAG_PATH} in project "${project}":`);
     console.log(`  now    ${describeState(found)}`);
     if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
     console.log(`  after  ${describeState(plan.after)}`);
     if (!turnBack) {
-      for (const id of plan.districts) console.log(`The readiness report for district "${id}" (made ${reports.find((report) => report.district === id).checkedAt}) has lines 1, 3 and 6 READY.`);
+      for (const { district: id, status, active } of districtStatuses({ reports, districts: plan.districts })) {
+        const made = reports.find((report) => report.district === id).checkedAt;
+        console.log(id === district
+          ? `The readiness report for district "${id}" (made ${made}) has lines 1, 3 and 6 READY.`
+          : `The readiness report for district "${id}" (made ${made}): its record is valid, lines 3 and 6 allow it. Its record is "${status}"${active ? '' : ': NOT ACTIVE (shown, not refused)'}.`);
+      }
       console.log(`Districts with a record: ${plan.districts.join(', ')}. It cannot see which rules are deployed: the flag keeps districts apart only under rules that read it.`);
     }
     console.log('No other document changes.');
