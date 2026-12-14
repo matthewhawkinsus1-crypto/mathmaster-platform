@@ -337,8 +337,12 @@ export const resolveDistrictProfile = ({ districtId = null, data = null } = {}) 
   return built.get(id);
 };
 
-/** The districts of the program's own list, sorted: each must have an active, valid record before the scheduled jobs list districts from their records. */
-export const PROGRAM_DISTRICT_IDS = Object.freeze(Object.keys(DISTRICT_PROFILE_DATA).sort());
+/**
+ * The districts of the program's own list, sorted: each must have an active, valid record before the scheduled
+ * jobs list districts from their records. A function, not a value computed when the module loads: the browser
+ * imports this module, and a function nobody there calls is left out of its bundle (no first-load byte).
+ */
+export const programDistrictIds = () => Object.keys(DISTRICT_PROFILE_DATA).sort();
 
 /** The implementation a profile names for a slot ('none' when it has none). */
 export const districtConnectorId = (slot, profile = resolveDistrictProfile()) => {

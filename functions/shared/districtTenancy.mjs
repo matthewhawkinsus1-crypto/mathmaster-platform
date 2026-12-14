@@ -139,7 +139,7 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
  *   unstamped         { collection: count of records with no district } for
  *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
  *                     collection left out is not known, so not ready
- *   withoutActiveRecord the districts of the program's own list (PROGRAM_DISTRICT_IDS) whose record is
+ *   withoutActiveRecord the districts of the program's own list (programDistrictIds()) whose record is
  *                     not active and valid: with knownDistrictsFromRecords on, every scheduled job's run
  *                     told no list fails while one is (functions/lib/districtRequest.js currentDistrictOnly)
  * Returns { ready, problems }: each problem a sentence saying what is wrong.
