@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import {
   ENABLE_NEEDS_LINES, RULES_FLAG_PATH, RULES_FLAG_RECEIPT_FILE, RULES_FLAG_RECEIPT_TEXT_FILE, RULES_FLAG_SET_NOTE, RulesFlagRefused, WrittenDespiteAnError,
-  applyFlagPlan, districtStatuses, planEnable, planTurnBack, readFlag, readinessReasons, readinessReasonsForAll,
+  accountsText, applyFlagPlan, districtStatuses, planEnable, planTurnBack, readFlag, readinessReasons, readinessReasonsForAll,
 } from '../../scripts/lib/districtRulesFlag.mjs';
 import { READINESS, READINESS_REPORT_KIND, RULES_FLAG_PATH as READINESS_FLAG_PATH } from '../../scripts/lib/districtReadiness.mjs';
 
@@ -95,10 +95,10 @@ const report = (overrides = {}, lines = null) => ({
   record: { found: true, valid: true, status: 'active', active: true },
   accounts: { staff: counts(), students: counts() },
   lines: lines ?? [
-    { number: 1, topic: 'record', status: READINESS.READY, why: 'active' },
+    { number: 1, topic: 'record', status: READINESS.READY, why: 'active', code: 'active' },
     { number: 3, topic: 'backfill classes', status: READINESS.READY, why: 'all' },
-    { number: 6, topic: 'accounts: staff', status: READINESS.READY, why: 'all' },
-    { number: 6, topic: 'accounts: students', status: READINESS.READY, why: 'all' },
+    { number: 6, topic: 'accounts: staff', status: READINESS.READY, why: 'all', code: 'all-labelled' },
+    { number: 6, topic: 'accounts: students', status: READINESS.READY, why: 'all', code: 'all-labelled' },
     { number: 12, topic: 'grades in no class', status: READINESS.NOT_READY, why: 'the connection probe (KG20)' },
   ],
   ...overrides,
@@ -132,10 +132,13 @@ test('the readiness report: accepted only for this project and district, under 3
   for (const number of ENABLE_NEEDS_LINES) {
     const without = report().lines.filter((entry) => entry.number !== number);
     assert.match(reasons(report({}, without)).join(' '), new RegExp(`has no line ${number}\\.`), `line ${number} missing`);
-    const notReady = report().lines.map((entry) => (entry.number === number ? { ...entry, status: READINESS.NOT_READY } : entry));
-    assert.match(reasons(report({}, notReady)).join(' '), new RegExp(`Readiness line ${number} .* is NOT READY`), `line ${number} not ready`);
+    // Not ready, with the facts and codes a readiness report gives for it: line 1 a suspended record; line 6 accounts without the label.
+    const code = { 1: 'not-active', 3: undefined, 6: 'lack-label' }[number];
+    const notReady = report().lines.map((entry) => (entry.number === number ? { ...entry, status: READINESS.NOT_READY, ...(code ? { code } : {}) } : entry));
+    const facts = number === 1 ? { record: { found: true, valid: true, status: 'suspended', active: false } } : number === 6 ? { accounts: { staff: counts(1, 2), students: counts(1, 2) } } : {};
+    assert.match(reasons(report(facts, notReady)).join(' '), new RegExp(`Readiness line ${number} .* is NOT READY`), `line ${number} not ready`);
   }
-  const noted = report().lines.map((entry) => (entry.topic === 'accounts: students' ? { ...entry, status: READINESS.NOTED } : entry));
+  const noted = report().lines.map((entry) => (entry.topic === 'accounts: students' ? { ...entry, status: READINESS.NOTED, code: 'not-judged' } : entry));
   assert.match(reasons(report({}, noted)).join(' '), /line 6 \(accounts: students\) is NOTED.*--expect issueDistrictClaim=true/, 'every line 6 must be READY, not one of them');
 });
 
@@ -270,16 +273,25 @@ test('nothing is read or written without every confirmation', async () => {
 /** A report for another district, as district-readiness writes it for a record in `status`. */
 const otherReport = ({ district = 'district-b', status = 'active', accounts = 'none', line3 = READINESS.READY, valid = true, checkedAt } = {}) => {
   const active = valid && status === 'active';
-  const kinds = { staff: accounts === 'none' ? counts(0, 0) : accounts === 'unjudged' ? counts(0, 2) : counts(), students: accounts === 'none' ? counts(0, 0) : accounts === 'unjudged' ? counts(0, 2) : counts() };
-  const line6 = accounts === 'none' ? [READINESS.NOTED, 'no accounts yet: 0 carry the district\'s label'] : accounts === 'unjudged' ? [READINESS.NOTED, 'some lack the label, not judged without --expect issueDistrictClaim=true: 2 do not']
-    : accounts === 'missing' ? [READINESS.NOT_READY, '2 belong to it by their record and do not'] : [READINESS.READY, '3 carry the district\'s label'];
+  // Each kind's counts and line 6, as district-readiness gives them: none yet; some unlabelled, not judged; some unlabelled, judged; all labelled.
+  const SHAPES = {
+    none: [counts(0, 0), READINESS.NOTED, 'no-accounts', 'no accounts yet: 0 carry the district\'s label'],
+    unjudged: [counts(0, 2), READINESS.NOTED, 'not-judged', 'some lack the label, not judged without --expect issueDistrictClaim=true: 2 do not'],
+    missing: [counts(1, 2), READINESS.NOT_READY, 'lack-label', '2 belong to it by their record and do not'],
+    labelled: [counts(), READINESS.READY, 'all-labelled', '3 carry the district\'s label'],
+  };
+  // 'teacher-unlabelled': one teacher without the label (judged), every student labelled.
+  const [staffShape, studentShape] = accounts === 'teacher-unlabelled' ? [[counts(2, 1), READINESS.NOT_READY, 'lack-label', '1 belongs to it by its record and does not'], SHAPES.labelled] : [SHAPES[accounts], SHAPES[accounts]];
   return report({
-    district, record: { found: true, valid, status, active }, accounts: kinds, ...(checkedAt ? { checkedAt } : {}),
+    district, record: { found: true, valid, status, active }, accounts: { staff: staffShape[0], students: studentShape[0] }, ...(checkedAt ? { checkedAt } : {}),
   }, [
-    { number: 1, topic: 'record', status: active ? READINESS.READY : READINESS.NOT_READY, why: !valid ? 'the record is not valid: status must be one of …' : active ? 'the record exists, is valid and is active' : `the record says "${status}": The district is ${status}.` },
+    {
+      number: 1, topic: 'record', status: active ? READINESS.READY : READINESS.NOT_READY, code: !valid ? 'not-valid' : active ? 'active' : 'not-active',
+      why: !valid ? 'the record is not valid: status must be one of …' : active ? 'the record exists, is valid and is active' : `the record says "${status}": The district is ${status}.`,
+    },
     { number: 3, topic: 'backfill classes', status: line3, why: line3 === READINESS.READY ? 'all' : '4 records without a district' },
-    { number: 6, topic: 'accounts: staff', status: line6[0], why: line6[1] },
-    { number: 6, topic: 'accounts: students', status: line6[0], why: line6[1] },
+    { number: 6, topic: 'accounts: staff', status: staffShape[1], code: staffShape[2], why: staffShape[3] },
+    { number: 6, topic: 'accounts: students', status: studentShape[1], code: studentShape[2], why: studentShape[3] },
   ]);
 };
 
@@ -297,8 +309,40 @@ test('another district with a record: its record valid whatever its status, line
     assert.deepEqual(reasons([report(), b]), [], `${b.record.status}, line 6 ${b.lines.at(-1).status}`);
     assert.deepEqual(reasons([b, report()]), [], 'in any order');
   }
-  assert.deepEqual(districtStatuses({ reports: [report(), otherReport({ status: 'ended' })], districts: [DISTRICT, B] }),
-    [{ district: DISTRICT, status: 'active', active: true }, { district: B, status: 'ended', active: false }]);
+  assert.deepEqual(districtStatuses({ reports: [report(), otherReport({ status: 'ended' })], districts: [DISTRICT, B] }), [
+    { district: DISTRICT, status: 'active', active: true, accounts: { staff: counts(), students: counts() } },
+    { district: B, status: 'ended', active: false, accounts: { staff: counts(0, 0), students: counts(0, 0) } },
+  ]);
+
+  // A district not active whose accounts lack the label: nothing can label them (the claims tool refuses it; the server does not
+  // sign them in), so they never block. Shown with their counts. The same while active: refused.
+  for (const status of ['suspended', 'setup', 'ended']) {
+    for (const accounts of ['teacher-unlabelled', 'unjudged', 'missing']) assert.deepEqual(reasons([report(), otherReport({ status, accounts })]), [], `${status}, ${accounts}`);
+  }
+  const activeUnlabelled = reasons([report(), otherReport({ accounts: 'teacher-unlabelled' })]);
+  assert.deepEqual(activeUnlabelled, ['District "district-b": Readiness line 6 (accounts: staff) is NOT READY: 1 belongs to it by its record and does not.'], 'judged: no hint');
+  assert.equal(accountsText(otherReport({ status: 'suspended', accounts: 'teacher-unlabelled' }).accounts),
+    'staff: 2 with its label, 1 without, 0 with another district\'s, 0 with no record; students: 3 with its label, 0 without, 0 with another district\'s, 0 with no record');
+
+  // A report whose facts and lines disagree, as a hand edit or a bug would leave it: refused, for the district named or another.
+  const flipped = otherReport({ status: 'ended' });
+  flipped.record.valid = false;
+  assert.match(reasons([report(), flipped]).join(' '), /District "district-b": The readiness report's facts and its own lines disagree \(record\.valid is false, line 1 says "not-active"\)/);
+  const zeroed = otherReport({ accounts: 'teacher-unlabelled' });
+  zeroed.accounts.staff = counts(0, 0);
+  assert.match(reasons([report(), zeroed]).join(' '), /disagree \(line 6 \(accounts: staff\) says "lack-label", its counts are 0 with the label and 0 without\)/);
+  const emptied = otherReport({ status: 'suspended' });
+  emptied.accounts.students = counts(4, 0);
+  assert.match(reasons([report(), emptied]).join(' '), /disagree \(line 6 \(accounts: students\) says "no-accounts", its counts are 4 with the label/);
+  const named = report();
+  named.record.active = false;
+  assert.match(reasons([named, otherReport()]).join(' '), /District "district-a": .*disagree \(record\.active is false, line 1 is READY "active"\)/);
+  const notFound = otherReport({ status: 'ended' });
+  notFound.record.found = false;
+  assert.match(reasons([report(), notFound]).join(' '), /record\.found is false, line 1 says "not-active"/);
+  const noCode = otherReport();
+  delete noCode.lines[0].code;
+  assert.match(reasons([report(), noCode]).join(' '), /no `code` on line 1 and line 6 .*run it again/);
 
   // Refused for another district: a record not valid; line 3; line 6 with accounts unlabelled, judged or not; a report without the facts.
   assert.match(reasons([report(), otherReport({ valid: false })]).join(' '), /District "district-b": Its record is not valid \(readiness line 1: the record is not valid: status must be one of …\)/);
@@ -309,7 +353,7 @@ test('another district with a record: its record valid whatever its status, line
   assert.match(missing, /District "district-b": Readiness line 6 \(accounts: staff\) is NOT READY/);
   assert.doesNotMatch(missing, /--expect issueDistrictClaim=true\)/, 'judged: no hint');
   const { record: _record, accounts: _accounts, ...older } = otherReport();
-  assert.match(reasons([report(), older]).join(' '), /District "district-b": .*holds no `record` and `accounts` facts .*run it again/);
+  assert.match(reasons([report(), older]).join(' '), /District "district-b": .*holds no `record` and `accounts` facts, .*\(an older scripts\/district-readiness\.mjs made it\): run it again/);
   assert.match(reasons([report(), otherReport({ checkedAt: new Date(NOW.getTime() - 31 * 60 * 1000).toISOString() })]).join(' '), /District "district-b": .*more than 30 minutes ago/);
   assert.match(reasons([report(), otherReport(), otherReport()]).join(' '), /2 readiness reports are for the district "district-b"/);
   assert.match(reasons([report(), otherReport(), otherReport({ district: 'district-c' })]).join(' '), /"district-c", which is not "district-a" and has no record/);
@@ -321,8 +365,11 @@ test('another district with a record: its record valid whatever its status, line
   assert.match(reasons([otherReport({ district: DISTRICT, accounts: 'unjudged' }), otherReport()]).join(' '), /District "district-a": Readiness line 6 .* is NOTED.*\(line 6 is judged only when the report is run with --expect issueDistrictClaim=true\)/);
   assert.match(reasons([otherReport({ district: DISTRICT, status: 'suspended', accounts: 'labelled' }), otherReport()]).join(' '), /District "district-a": Readiness line 1 \(record\) is NOT READY: the record says "suspended"/);
 
-  // Documents under districts/<id> with no record document: refused, by name.
-  assert.deepEqual(reasons([report()], { records: [DISTRICT], leftovers: ['district-c'] }), ['There are documents under districts/district-c with no record; remove them or write the record.']);
+  // Documents under districts/<id> with no record document: refused, by name, once (a report for it, or it being named, adds nothing).
+  const leftoverOnly = ['There are documents under districts/district-c with no record; remove them or write the record.'];
+  assert.deepEqual(reasons([report()], { records: [DISTRICT], leftovers: ['district-c'] }), leftoverOnly);
+  assert.deepEqual(reasons([report(), otherReport({ district: 'district-c' })], { records: [DISTRICT], leftovers: ['district-c'] }), leftoverOnly);
+  assert.deepEqual(readinessReasonsForAll({ reports: [otherReport({ district: 'district-c' })], project: PROJECT, district: 'district-c', districtRecords: { records: [], leftovers: ['district-c'] }, now: NOW }), leftoverOnly);
 
   const two = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report(), otherReport({ status: 'ended' })], districtRecords: both, now: NOW });
   assert.deepEqual(two.reasons, []);
@@ -361,11 +408,11 @@ test('the records are read again at the write; turned back, it turns on again wi
   };
   const first = await enable();
   assert.deepEqual(first.readiness, [
-    { district: DISTRICT, checkedAt: report().checkedAt, recordStatus: 'active', active: true },
-    { district: B, checkedAt: ended().checkedAt, recordStatus: 'ended', active: false },
+    { district: DISTRICT, checkedAt: report().checkedAt, recordStatus: 'active', active: true, accounts: { staff: counts(), students: counts() } },
+    { district: B, checkedAt: ended().checkedAt, recordStatus: 'ended', active: false, accounts: ended().accounts },
   ]);
   assert.match(fs.readFileSync(path.join(db.outDir, RULES_FLAG_RECEIPT_TEXT_FILE), 'utf8'),
-    /district district-a, made .*; its record is "active"\n- Readiness report: district district-b, made .*; its record is "ended" \(NOT ACTIVE: shown, not refused\)/);
+    /district district-a, made .*; its record is "active"\n- Readiness report: district district-b, made .*; its record is "ended" \(NOT ACTIVE: shown, not refused; accounts staff: 0 with its label, 0 without/);
   const back = planTurnBack({ project: PROJECT, found: await readFlag(db), receipt: first });
   assert.deepEqual(back.reasons, []);
   db.outDir = outDir();

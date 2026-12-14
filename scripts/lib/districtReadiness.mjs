@@ -187,7 +187,15 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why) => ({ number, topic, status, why });
+const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
+
+/**
+ * The machine-readable reason of line 1 and of each line 6 (`code`), beside
+ * the words: a tool reads these, never the words, and checks them against the
+ * report's `record` and `accounts` facts (scripts/lib/districtRulesFlag.mjs).
+ */
+export const RECORD_CODES = Object.freeze({ NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
+export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
 
 /** The topic of line 6 for one kind of account ('staff' or 'students'). */
 export const accountsTopic = (kind) => `accounts: ${kind}`;
@@ -203,10 +211,10 @@ export const readinessLines = (facts) => {
 
   // 1. The district's record.
   const { record } = facts;
-  if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active'));
+  if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
@@ -271,16 +279,20 @@ export const readinessLines = (facts) => {
       + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read`;
     let status = READINESS.READY;
     let note = '';
+    let code = ACCOUNTS_CODES.ALL_LABELLED;
     if (counts.alreadyThisDistrict + missing === 0) {
       status = READINESS.NOTED;
       note = 'no accounts yet: ';
+      code = ACCOUNTS_CODES.NO_ACCOUNTS;
     } else if (missing && expect.issueDistrictClaim !== true) {
       status = READINESS.NOTED;
       note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
+      code = ACCOUNTS_CODES.NOT_JUDGED;
     } else if (missing) {
       status = READINESS.NOT_READY;
+      code = ACCOUNTS_CODES.LACK_LABEL;
     }
-    lines.push(line(6, accountsTopic(kind), status, `${note}${why}`));
+    lines.push(line(6, accountsTopic(kind), status, `${note}${why}`, code));
   }
 
   // 7. The rules' district flag, read.
