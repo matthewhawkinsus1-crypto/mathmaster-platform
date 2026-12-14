@@ -22,8 +22,11 @@ A plan or runbook here is not a go-ahead. Every step that touches production is 
 ## Runbooks
 
 - [2026-12-10-district-go-ahead-runbooks.md](2026-12-10-district-go-ahead-runbooks.md): the first two steps that write to production (the district's record, stamping on). Owner-approved; only the lead changes it.
-- [2026-12-11-district-go-ahead-runbooks-DRAFT.md](2026-12-11-district-go-ahead-runbooks-DRAFT.md): DRAFT runbooks A to H (backfill, sign-in label, the pass over accounts, inactive districts, the guard, the rules, add a district, end a district). PARTLY OUT OF DATE: Runbook F (the rules); follow the January switch order, step 6.
-- [2026-12-12-fresh-start-runbook-DRAFT.md](2026-12-12-fresh-start-runbook-DRAFT.md): DRAFT runbook for the break's export, restore, purge and first stamping (connectors lane). PARTLY OUT OF DATE: its step 4 plans the whole district, which KG17 stops while that gap is open, and its step 5 predates break steps 22 and 22a. Follow the break plan for the order.
+- [2026-12-11-district-go-ahead-runbooks-DRAFT.md](2026-12-11-district-go-ahead-runbooks-DRAFT.md): DRAFT runbooks A to H (backfill, sign-in label, the pass over accounts, inactive districts, the guard, the rules, add a district, end a district). Runbook F (the rules) was rewritten on 2026-12-14 to match `scripts/set-district-rules-flag.mjs` as built, with what was rehearsed marked. Runbook E (the guard) is NOT PLACED IN ANY PLAN: do not run it.
+- [2026-12-12-fresh-start-runbook-DRAFT.md](2026-12-12-fresh-start-runbook-DRAFT.md): DRAFT runbook for the break's export, restore, purge and first stamping (connectors lane). PARTLY OUT OF DATE. **Do not follow it as written.** Follow the break plan for the order. It is behind in three places:
+  1. **Step 4 (4a, 4d)** plans the whole district at once. While KG17 is open, that plan stops at the roster's connection probe: plan by class (`--class <id>`), as the break plan's steps 8 and 12 say.
+  2. **Step 5b** releases `stampNewWrites` alone. The break plan's step 22 releases it together with `dualWriteDistrictSettings` and the four creation-stamp triggers, then step 22a copies the settings.
+  3. **Step 4b's check** (`asPlanned` equals the dry run's totals) lacks the KG21 caveat. After a failed student and a resume, the rule's `totals` can fall short although nothing is left behind, so the check is `asPlanned` plus the search of break step 10, not `totals`.
 
 ## Designs
 
@@ -84,10 +87,12 @@ A plan or runbook here is not a go-ahead. Every step that touches production is 
 - [2026-12-11-student-deletion-trace.md](2026-12-11-student-deletion-trace.md): per-student deletion: what is left behind.
 - [2026-12-10-text-pinned-tests-audit.md](2026-12-10-text-pinned-tests-audit.md): tests that find backend code by its text.
 
-## Where the documents still disagree (2026-12-14)
+## Where the documents disagreed, and how the lead settled it (2026-12-14)
 
-Listed, not settled: each is the lead's to decide.
-
-1. **KG17 to KG20.** The opening of the findings lists them as "closed" among its mutation checks. The rehearsal suite at `05bd691ea` still pins all four as KNOWN GAP, and the purge tool, the readiness report and the backfill do not leave the probe out by its id. The break plan treats them as open.
-2. **The fresh-start runbook DRAFT, step 4,** plans the whole district at once. While KG17 is open, that plan stops at the connection probe; the break plan says to plan by class.
-3. **The fresh-start runbook DRAFT, step 5,** releases stamping alone. The break plan's step 22 releases stamping, the four triggers and `dualWriteDistrictSettings` together, then copies the settings (22a).
+1. **KG17 to KG20 are OPEN** until the connectors lane's fixes are on the spine. The findings' opening, which lists them as "closed", is wrong; the rehearsal lane, which owns that file, has been told. The break plan treats them as open.
+2. **The order before 12 January** is the switch order's: the role-wide lists asking by district come after the claims tool and the `teacherPreferences` backfill.
+3. **The nine collections the browser rewrites whole** wait for January, step 4, as folded into the break plan.
+4. **The rules' flag** is written by `scripts/set-district-rules-flag.mjs`.
+5. **The fresh-start runbook DRAFT** is the connectors lane's, and is not edited here. The three places it is behind are listed under its line above.
+6. **Runbook F** was rewritten to match the tool. **Runbook E** is not placed in any plan.
+7. **The break plan's P1 to P8** show the state on 14 December, with the 12 December table kept below as history.
