@@ -81,20 +81,29 @@ test('1. the record: none, not valid, not active', () => {
   assert.equal(lines(READY_FACTS().record).code, 'active');
 });
 
-test('1 and 2. a feature a record does not store is a note (read as off), never a failure: the report stays ready', () => {
+test('1 and 2. a feature a record does not store is information on the record\'s own line (read as off), never a line of its own or a failure', () => {
+  const NOTE_ONE = 'features not stored, read as off: pilotReport. Rewrite the record to store it when convenient.';
+  const NOTE_TWO = 'features not stored, read as off: pilotReport, aiAssist. Rewrite the record to store each when convenient.';
   const facts = { ...READY_FACTS(), record: { ...READY_FACTS().record, unstoredFeatures: ['pilotReport'] },
     others: [{ id: 'district-b', found: true, status: 'setup', problems: [], unstoredFeatures: ['pilotReport', 'aiAssist'] }, { id: 'district-c', found: true, status: 'active', problems: [], unstoredFeatures: [] }] };
   const report = readinessReport(facts);
   assert.equal(report.ready, true);
   assert.equal(report.record.valid, true);
-  assert.equal(topic(report.lines, 'record').status, 'ready');
-  assert.deepEqual([topic(report.lines, 'record features').number, topic(report.lines, 'record features').status, topic(report.lines, 'record features').why],
-    [1, 'noted', 'not stored: read as off: pilotReport. Rewrite the record to store it when convenient.']);
-  assert.deepEqual([topic(report.lines, 'other record district-b features').number, topic(report.lines, 'other record district-b features').status, topic(report.lines, 'other record district-b features').why],
-    [2, 'noted', 'not stored: read as off: pilotReport, aiAssist. Rewrite the record to store each when convenient.']);
-  assert.equal(topic(report.lines, 'other record district-c features'), undefined, 'no note for a record that stores every feature');
-  assert.equal(topic(readinessLines(READY_FACTS()), 'record features'), undefined, 'no note when the facts name none');
-  assert.equal(topic(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['pilotReport'] } }), 'record features'), undefined, 'no note without a record');
+  // Line 1 is still one line, READY, with its code: the rules-flag tool reads exactly one line 1 with a code.
+  const ones = report.lines.filter((entry) => entry.number === 1);
+  assert.deepEqual(ones, [{ number: 1, topic: 'record', status: 'ready', why: 'the record exists, is valid and is active', code: RECORD_CODES.ACTIVE, info: NOTE_ONE }]);
+  const twos = report.lines.filter((entry) => entry.number === 2);
+  assert.deepEqual(twos.map((entry) => [entry.topic, entry.status, entry.info]),
+    [['other record district-b', 'ready', NOTE_TWO], ['other record district-c', 'ready', undefined]], 'line 2: one line a record, the note on it; none for a record that stores every feature');
+  const storedAll = { ...facts, record: { ...facts.record, unstoredFeatures: [] }, others: facts.others.map((other) => ({ ...other, unstoredFeatures: [] })) };
+  assert.deepEqual(report.lines.map(({ info, ...rest }) => rest), readinessLines(storedAll), 'the same lines as a record that stores every feature, with only the note added to them');
+  assert.ok(readinessText(report).includes(`READY     1. record: the record exists, is valid and is active (note: ${NOTE_ONE})`), 'the text shows the note');
+  assert.ok(readinessText(report).includes(`(note: ${NOTE_TWO})`));
+  // A record not valid, or not active, keeps its note too; no note without a record, or when none is unstored.
+  const notActive = readinessLines({ ...facts, record: { ...facts.record, signIn: { allowed: false, reason: 'set up' }, status: 'setup' } }).find((entry) => entry.number === 1);
+  assert.deepEqual([notActive.code, notActive.info], [RECORD_CODES.NOT_ACTIVE, NOTE_ONE]);
+  assert.equal(readinessLines(READY_FACTS()).find((entry) => entry.number === 1).info, undefined, 'no note when the facts name none');
+  assert.equal(readinessLines({ ...READY_FACTS(), record: { found: false, unstoredFeatures: ['pilotReport'] } }).find((entry) => entry.number === 1).info, undefined, 'no note without a record');
 });
 
 test('2. other records: each valid, with its status, or its problems', () => {

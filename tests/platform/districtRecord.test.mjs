@@ -160,6 +160,31 @@ test('a feature a record does not store reads as off, and the record stays valid
   assert.equal(unstoredDistrictFeatures({ features: null }).length, 0, 'no features object is the validator\'s refusal, not a list of unstored ones');
 });
 
+// The audit's case, for every feature: a feature stored false (as a record written before it existed reads it)
+// can be left out, and the record stays valid and reads it as off. Each feature in turn, from a record made valid
+// with it off (a feature another setting needs, such as the discipline tracker under a discipline form, is set
+// off with what needs it).
+test('each feature in turn, stored false in a valid record, can be left out: still valid, still off', () => {
+  for (const profile of [current, other]) {
+    for (const id of DISTRICT_FEATURE_IDS) {
+      const docs = copy(districtRecordFromProfile(profile));
+      docs.record.features[id] = false;
+      if (districtRecordProblems(docs).length) {
+        // Only the profile's own rules can refuse a switch set off; none may refuse it being left out once off.
+        assert.ok(districtRecordProblems(docs).every((problem) => !/must be true or false|Unknown feature/.test(problem)), `${profile.id}: ${id} off`);
+        continue;
+      }
+      const older = copy(docs);
+      delete older.record.features[id];
+      assert.deepEqual(districtRecordProblems(older), [], `${profile.id}: ${id} stored false, then left out`);
+      assert.deepEqual(unstoredDistrictFeatures(older.record), [id]);
+      assert.equal(buildDistrictProfile(older.record.id, profileOverridesFromRecord(older)).features[id], false, `${profile.id}: ${id} reads as off`);
+    }
+    const valid = DISTRICT_FEATURE_IDS.filter((id) => { const docs = copy(districtRecordFromProfile(profile)); docs.record.features[id] = false; return !districtRecordProblems(docs).length; });
+    assert.ok(valid.length >= DISTRICT_FEATURE_IDS.length - 1, `${profile.id}: ${valid.length} of ${DISTRICT_FEATURE_IDS.length} features can be stored false`);
+  }
+});
+
 test('a record never holds a secret: only the name of one in the secret store', () => {
   const good = districtRecordFromProfile(other);
   const withField = (slot, field, value) => {

@@ -195,7 +195,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
+const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
 
 /**
  * The machine-readable reason of line 1 and of each line 6 (`code`), beside
@@ -217,25 +217,27 @@ export const readinessLines = (facts) => {
       : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
   }
 
+  // A feature the record does not store reads as off and leaves it valid (a feature added after the record was
+  // written). It is information on the record's own line (`info`), never a line of its own: line 1 stays one
+  // line with its code, as the rules-flag tool requires (scripts/lib/districtRulesFlag.mjs reportFactsReasons).
+  const unstoredInfo = (entry) => (entry.found && entry.unstoredFeatures?.length
+    ? `features not stored, read as off: ${entry.unstoredFeatures.join(', ')}. Rewrite the record to store ${entry.unstoredFeatures.length === 1 ? 'it' : 'each'} when convenient.`
+    : null);
+
   // 1. The district's record.
   const { record } = facts;
+  const recordInfo = unstoredInfo(record);
   if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
-  // A feature the record does not store reads as off and leaves it valid: a note, so the owner can see it
-  // and rewrite the record when convenient (a feature added after the record was written).
-  const unstored = (entry) => (entry.found && entry.unstoredFeatures?.length ? entry.unstoredFeatures : []);
-  const unstoredWhy = (ids) => `not stored: read as off: ${ids.join(', ')}. Rewrite the record to store ${ids.length === 1 ? 'it' : 'each'} when convenient.`;
-  if (unstored(record).length) lines.push(line(1, 'record features', READINESS.NOTED, unstoredWhy(unstored(record))));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID, recordInfo));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE, recordInfo));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE, recordInfo));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
   for (const other of facts.others) {
     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
-    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
-    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
-    if (unstored(other).length) lines.push(line(2, `other record ${other.id} features`, READINESS.NOTED, unstoredWhy(unstored(other))));
+    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`, null, unstoredInfo(other)));
+    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`, null, unstoredInfo(other)));
   }
 
   // 3. Backfill completeness, per collection, with the count's age.
@@ -439,7 +441,7 @@ export const readinessReport = (facts) => {
 /** The report as an operator reads it, one line each. */
 export const readinessText = (report) => [
   `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
-  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
+  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}${entry.info ? ` (note: ${entry.info})` : ''}`),
   report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
   '',
 ].join('\n');
