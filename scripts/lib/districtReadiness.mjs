@@ -30,7 +30,10 @@
  *   9. the scheduled jobs          the switches' own rule (jobWalksReadiness, functions/shared/districtTenancy.mjs),
  *                                  judged on this checkout's switches, how many districts' records are active
  *                                  (lines 1 and 2) and the completeness count of the collections the jobs walk
- *                                  (line 3): records without a district, per collection
+ *                                  (line 3): records without a district, per collection; with
+ *                                  knownDistrictsFromRecords on, a district of the program's own list
+ *                                  (PROGRAM_DISTRICT_IDS) whose record is not active and valid (lines 1
+ *                                  and 2) is NOT READY: every scheduled job's run would fail
  *  10. records no pass walks       (scripts/lib/districtUnwalkedRecords.mjs): per walked collection, the records
  *                                  stamped with a district no pass runs for (ended, suspended, unknown) or with
  *                                  an active district's id in another letter case. Unknown and other-letter
@@ -71,6 +74,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { PROGRAM_DISTRICT_IDS } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -301,7 +305,13 @@ export const readinessLines = (facts) => {
   const activeDistricts = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === 'active').length;
   const countedNone = new Map((completeness.report.collections ?? []).map((entry) => [entry.collection, entry.none]));
   const unstamped = Object.fromEntries(JOB_WALKED_COLLECTIONS.filter((name) => countedNone.has(name)).map((name) => [name, countedNone.get(name)]));
-  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped });
+  // The program's own districts whose record is not active and valid: with the records' list on, each fails every job's run.
+  const recordById = new Map([facts.record, ...facts.others].filter(Boolean).map((entry) => [entry.id, entry]));
+  const withoutActiveRecord = PROGRAM_DISTRICT_IDS.filter((id) => {
+    const entry = recordById.get(id);
+    return !(entry?.found && entry.status === 'active' && !(entry.problems ?? []).length);
+  });
+  const jobs = jobWalksReadiness({ switches: facts.switches.tenancy, activeDistricts, unstamped, withoutActiveRecord });
   lines.push(jobs.ready
     ? line(9, 'scheduled jobs', READINESS.READY, `the switches' rule for the scheduled jobs holds (${plural(activeDistricts, 'active district')})`)
     : line(9, 'scheduled jobs', READINESS.NOT_READY, jobs.problems.join(' ')));

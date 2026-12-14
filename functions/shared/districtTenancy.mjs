@@ -139,9 +139,12 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
  *   unstamped         { collection: count of records with no district } for
  *                     JOB_WALKED_COLLECTIONS, from the backfill's count; a
  *                     collection left out is not known, so not ready
+ *   withoutActiveRecord the districts of the program's own list (PROGRAM_DISTRICT_IDS) whose record is
+ *                     not active and valid: with knownDistrictsFromRecords on, every scheduled job's run
+ *                     told no list fails while one is (functions/lib/districtRequest.js currentDistrictOnly)
  * Returns { ready, problems }: each problem a sentence saying what is wrong.
  */
-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts = 1, unstamped = null } = {}) => {
+export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts = 1, unstamped = null, withoutActiveRecord = [] } = {}) => {
   const problems = [];
   if (switches.stampNewWrites === true && activeDistricts >= 2 && switches.scopeJobWalks !== true) {
     problems.push(`Stamping is on with ${activeDistricts} active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
@@ -150,6 +153,9 @@ export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistricts
   // (functions/lib/districtRequest.js currentDistrictOnly); off, for the current district alone.
   if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && activeDistricts >= 2 && switches.knownDistrictsFromRecords !== true) {
     problems.push(`${activeDistricts} districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district's pass is run.`);
+  }
+  if (switches.knownDistrictsFromRecords === true && withoutActiveRecord.length) {
+    problems.push(`knownDistrictsFromRecords is on, and ${withoutActiveRecord.join(', ')}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`);
   }
   if (switches.scopeJobWalks === true) {
     if (switches.requestDistrictFromAccount !== true) {
