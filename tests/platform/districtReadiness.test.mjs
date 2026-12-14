@@ -303,8 +303,12 @@ test('9. the scheduled jobs: the switches\' readiness rule, judged on the active
   facts.others = [{ id: 'district-b', found: true, status: 'active', problems: [] }, { id: 'district-c', found: true, status: 'ended', problems: [] }];
   const unscoped = topic(readinessLines(facts), 'scheduled jobs');
   assert.equal(unscoped.status, READINESS.NOT_READY);
-  assert.equal(unscoped.why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.');
+  assert.equal(unscoped.why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
+    + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.');
   assert.equal(readinessReport(facts).ready, false);
+  // The districts listed from their records: only the walks are named.
+  facts.switches.tenancy = { ...facts.switches.tenancy, knownDistrictsFromRecords: true };
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.');
   // Scoped without the request's district from the account: named; the counts come from the completeness report.
   facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true };
   facts.completeness.report.collections = [...facts.completeness.report.collections, { collection: 'presence', none: 2 }];
