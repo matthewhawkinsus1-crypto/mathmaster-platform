@@ -12,37 +12,46 @@
   - (d) 160 fixes;
   - (e) none unexplained.
 
+**What "no change" covers, and what the owner is choosing.** "Nothing changes with every switch off" holds only for boxes (b) and (c). The other two boxes are changes the owner chooses to release:
+- the 160 (d) hunks are fixes that act with every switch off, on purpose;
+- the 26 (a) hunks are the owner-approved visible changes: 22 cite decision 65 and 4 cite decision 69.
+
+So every pull request that carries (a) or (d) hunks says in plain words what it changes, in the table and in its section. None of them is presented as "no change".
+
+**The spine moved on while this was written.** The plan was cut at `05bd691ea`; the spine is now `2474b5de0`, with the same ledger counts. Before any pull request is cut, the record sort is run again on the spine of the day, and any new record is placed.
+
 Every hunk below is named by its ledger record: the file, and the record's `at` (the hunk's place in the spine's file, `+line,count`). The proposed series uses each of the 323 records exactly once. That was checked by a script that sorts every record into its pull request by what it says and stops on any record left over or counted twice.
 
 ## The series at a glance
 
 "Today's district" means every switch as it ships. "Rules" means the Firestore security rules. Merging a pull request that changes the rules does not put them in force: the owner deploys the rules separately.
 
-| # | What it is | Why it goes now | What a teacher or student notices | New server functions | Rules to deploy | Earliest |
+| # | What it is | Why it goes now | What it changes for today's district, every switch off | New server functions | Rules to deploy | Earliest |
 |---|---|---|---|---|---|---|
-| **#779** (open) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | Nothing | None | **Yes** | Now |
+| **#779** (open) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | **A fix:** a teacher sign-in with an unverified email is refused where it matched a teacher by address. Normal sign-ins: nothing | None | **Yes** | Now |
 | **A** | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
-| **B** | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | Nothing | None | **Yes** | Now |
+| **B** | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
 | **C** | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
-| **D** | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | Nothing | None | **Yes** | Now |
-| **E** | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | Nothing visible; grades keep flowing | None | No | Now |
-| **F** | Four small server fixes, and a smaller first load | Fixes for today | Nothing (pages load 400 bytes lighter) | None | No | Now |
-| **G** | My Math Path stops retrying a failed week on every redraw | A fix for today | Nothing, unless a week's save was failing | None | No | Now |
+| **D** | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
+| **E** | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | **A fix:** grades for the other assignments reach Classroom when one assignment fails, and the failure is named | None | No | Now |
+| **F** | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
+| **G** | My Math Path stops retrying a failed week on every redraw | A fix for today | **A fix:** a student's My Path no longer retries a failing week's save in a loop | None | No | Now |
 | **H** | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
-| **I** | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | Nothing until the purge is run | None | No | Before ~20 Dec |
-| **J** | The four creation stamps | Break plan P5 | Nothing (they act only once switches go on) | **List 1:** the 4 `stampCreated*` | No | Before ~20 Dec |
-| **K** | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing (switches off) | None | No | Before the break's step C |
-| **L** | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | Nothing (switches off) | None | No | Before break step G |
+| **I** | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
+| **K** | District wiring, part 1: scheduled jobs, each record's own district, readiness and backfill tools | Break steps C, F, G | Nothing behind its switches; **one fix:** a district list that cannot be read is logged before the job fails | None | No | Before the break's step C |
+| **L** | District wiring, part 2: first sign-ins, class lists, Live Challenge | Break step G 26 | **One fix:** a mistyped student id at a Google link leaves no stray alias. The rest is behind switches | None | No | Before break step G |
+| **U** | A district record without a newly added feature stays valid (from the pilot lane; not on the spine yet) | Before any district record is written in production (break step F 21) | **A fix:** a missing feature reads as off | None | No | Before break step F |
+| **J** | The four creation stamps | Break plan P5. Last before the break, since they cost a billed call per new record and do nothing until then | **A cost, no change:** each new checkpoint, presence, question and spotlight frame fires a trigger that returns at once | **List 1:** the 4 `stampCreated*` | No | Last before the break |
 | **M** | The two-district draft rules as finished, and the tool that turns them on | January step 6 | Nothing (the draft is deployed by nothing yet) | None | No (draft only) | Before 12 Jan |
 | **N** | The browser carries its district, and its lists ask by district | January steps 2 and 5 | Nothing (switches off) | None | No | Before January step 2 |
-| **O** | TEKS & Mastery fills from today's lessons (decision 69) | The owner's decision | **Teachers:** the Student Matrix and Item Analysis fill | None | No | When the owner says |
-| **P** | My Path weekly goal fixed at the week's start (decision 65) | The owner's decision | **Students and teachers:** two new lines; a 0 sent to Classroom for a never-opened week | **List 2:** `recordWeeklyPathClassWeekGoals` | **Yes** | After the owner's yes to the two lines |
-| **Q** | The pilot report (decision 67) | The owner's decision | Nothing (its switch is off for every district) | **List 3:** `createPilot`, `getPilotReport`, `storePilotWeeks` | No | After January |
+| **O** | TEKS & Mastery fills from today's lessons (decision 69) | The owner's decision | **Visible to teachers:** the Student Matrix and Item Analysis fill from today's lessons | None | No | When the owner says |
+| **P** | My Path weekly goal fixed at the week's start (decision 65) | The owner's decision | **Visible, and written outside MathMaster:** where weekly Path to Classroom is on, a student who never opened My Path gets a **0 in Google Classroom** where before they got no grade; two new lines | **List 2:** `recordWeeklyPathClassWeekGoals` | **Yes** | After the owner's yes to the two lines and his item 11 |
+| **Q** | The pilot report (decision 67) | The owner's decision | Nothing: each callable reads once and refuses while its switch is off, as it is for every district | **List 3:** `createPilot`, `getPilotReport`, `storePilotWeeks` | No | After January |
 | **R** | The demo school and the demo district seeder | The owner's video | Nothing (a demo page and a test) | None | No | When wanted |
 | **S** | The break rehearsal suite | Proves the whole plan in the emulators | Nothing (tests only) | None | No | Last |
 | **T** | Documents | Records of decisions and designs | Nothing | None | No | Any time |
 
-Each new server function is added in its own pull request, one named list at a time, as the owner asked (decision 65): J's four, then P's one, then Q's three. The owner said yes to each list on 2026-12-12: the four creation stamps; `recordWeeklyPathClassWeekGoals` under decision 65; the pilot's three under decision 67, which also requires "released on their own, not mixed into another batch". Each pull request's description repeats its list.
+The table's rows are in merge order; the letters are names only (J comes after L and U). Each new server function is added in its own pull request, one named list at a time, as the owner asked (decision 65): J's four, then P's one, then Q's three. The owner said yes to each list on 2026-12-12: the four creation stamps; `recordWeeklyPathClassWeekGoals` under decision 65; the pilot's three under decision 67, which also requires "released on their own, not mixed into another batch". Each pull request's description repeats its list.
 
 ## What `main` should get first, because `main` is exposed today
 
@@ -70,6 +79,7 @@ Each new server function is added in its own pull request, one named list at a t
   - O and P change what people see.
   - P also waits for the owner's yes to its two lines: "You joined this class during this week, so this week is not graded." and "Joined this class this week: not graded until next week." They were shown to the owner on 2026-12-12 and are still awaited.
   - P changes the deployed rules (`classJoinedAt`).
+- **Late, on purpose:** J, the creation stamps. They are the last pull request before the break: deployed earlier, they cost a billed call per new record and do nothing.
 - **Last:** S, the break rehearsal suite. It drives the real tools of H, I, K, L, M and N, so it can only pass once they are all on `main`.
 - **Not code:** no switch goes on in any of these pull requests. Every switch flip is its own later release, in the order of `docs/plans/2026-12-14-january-switch-order.md`.
 
@@ -238,6 +248,13 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** d 80, b 1 (`studentTraces.js`, loaded by nothing but the purge's `--verify`).
 - **Rules, indexes, first load:** no. **Functions:** identical. **Depends on:** C, H.
 
+### U: a district record without a newly added feature stays valid (from the pilot lane)
+
+- **What:** a fix in progress on the pilot lane, not on the spine yet. A district record that does not store a feature added after it was written must stay valid, with the missing feature read as off.
+- **Why before the break:** break step F 21 writes the district's record in production. Any feature added later, such as `pilotReport`, must not make that record invalid.
+- **Paths:** to be listed when the pilot lane's change reaches the spine.
+- **Today's district:** nothing, while no district record exists in production. **When:** before break step F.
+
 ### J: the four creation stamps (list 1)
 
 - **Paths:**
@@ -247,7 +264,9 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - shared files: `districtStampTriggers.test.mjs`, `districtRequestCoverage.test.mjs` (pins every deployed function by name), `tenancy/tenancyInventory.mjs`, `tests/integration/recordDistrict/recordDistrict.test.mjs` (arrives with K, so its stamp cases ride there), and `tests/integration/districtJobs/districtJobs.test.mjs` (its stamp case);
   - commits `5560e9e5a` and `475eec5be`.
 - **New server functions (list 1):** `stampCreatedAskTeacherQuestion`, `stampCreatedPresence`, `stampCreatedResponseCheckpoint`, `stampCreatedSpotlightFrame`. These are Firestore triggers on creates, not callables, so no browser gets a new function to call. They return before reading anything while `requestDistrictFromAccount` or `stampNewWrites` is off. Each fires once per new record of its collection, and the owner was shown the invocations a day (`79b10dfbd`).
-- **Today's district:** nothing. **Boxes:** b 4.
+- **Today's district:** nothing it does, but **a cost**. With every switch off, each trigger still fires on every create in its collection (`studentResponseCheckpoints`, `presence`, `askTeacherQuestions`, `liveSpotlightFrames`) and returns "off" with no read and no write. That is one billed call per created document, frequent for checkpoints and presence, for no benefit until break step F 22 turns stamping on.
+- **When:** the last pull request before the break, after L and U, not an early one. Break plan P5 needs it on `main` by the start of the break.
+- **Boxes:** b 4.
 - **Rules, indexes, workflow, first load:** no. **Function list:** exactly the four `added`. **Depends on:** C.
 - `creationStamp.js` needs only what `main`'s `districtTenancy.mjs` already has.
 
@@ -271,7 +290,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Today's district:** nothing, because every switch is off. The one hunk with an effect today, `d +498,6`, logs a district list that cannot be read before the run fails; before, it failed without a log.
 - **Boxes:** b 14, c 7, d 1.
 - **Rules, indexes, first load:** no. `districtProfile.mjs` reaches the browser, but `programDistrictIds` is a function so that the first load does not grow (`207f1471d`). Expect `main`'s bytes exactly.
-- **Functions:** identical. **Depends on:** C, H, J (readiness line 11 counts what the stamps fix).
+- **Functions:** identical. **Depends on:** C, H. Readiness line 11 counts records the stamps would have labelled; it reads them whether or not J is on `main`, so K does not wait for J.
 
 ### L: district wiring, part 2: first sign-ins, class lists, Live Challenge
 
@@ -316,7 +335,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Today's district:** nothing. With both switches off the build folds every one of the 22 writes and 7 lists to today's code.
 - **Boxes:** b 44.
 - **First load: yes, and measured.**
-  - **Alone** on `main`: 136,828 / 706,967 / 821,795. That is 2, 14 and 8 bytes **more** than `main`: the two `define`s and the small wiring left in after folding.
+  - **Alone** on `main`: 136,828 / 706,967 / 821,795. That is 2, 14 and 8 bytes **more** than `main`.
+  - Where they come from: 17 built files differ from `main`'s, each by 1 to 4 bytes, some up and some down (`index.js` +2, `studentGradeCenterModel.js` +4, `teacherPanels.js` -4). That pattern looks like the built files' names changing inside the files that import them, not code left in after folding. The whole-spine audit found that every hunk behind the two switches builds to `main`'s code. Whatever the cause, the bytes are real and are what the budget counts.
   - **With F's `rolePolicy.mjs`** on `main`: 136,824 / 706,552 / 821,383, below `main` on every path.
   - So F must merge first. Otherwise N would be the one pull request that adds to the first load. The spine itself measures 136,825 / 706,542 / 821,380.
 - **Rules, indexes, workflow:** no. **Functions:** identical. **Depends on:** C, D, F, M (`browserCarriesDistrictRules` exercises the draft).
@@ -346,15 +366,19 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `tests/integration/myPathJourney/*`, including `c8981486c`'s clock fix, and `tests/integration/studentAccountMerge/*`;
   - the D65 lines of `districtRequestCoverage`, `tenancyInventory` and `districtStampTriggers`.
 - **New server function (list 2):** `recordWeeklyPathClassWeekGoals`, a Firestore trigger on writes to `settings/weeklyPathGoals`. It is not a callable.
-- **Today's district: visible changes**, all only where a class's weekly Path to Classroom is on:
-  - a student who never opened My Path in a closed week is sent 0 against the class's goal;
+- **Today's district: visible changes, and one written outside MathMaster.** All are only where a class's weekly Path to Classroom is on:
+  - **Google Classroom:** a student who never opened My Path in a closed week gets a **0 in Google Classroom** against the class's goal, where before they got no grade. This is the one change in the series that writes outside MathMaster, so its pull request names it on a line of its own;
   - a goal changed mid-week counts from the next week;
   - a student who joined during the week is not graded for it, and sees the line above;
   - the teacher's table says "Joined this class this week: not graded until next week."
 - **Boxes:** a 21, d 33.
 - **Rules:** yes (`classJoinedAt`). **Indexes, workflow:** no.
 - **First load:** `classModel.mjs` (sign-in) and `weeklyPathGrade.mjs` are in it. Measured here: `main` with the spine's two files is exactly `main`'s bytes. Measure the whole slice when it is cut.
-- **Function list:** exactly the one `added`. **Depends on:** C, and the owner's yes to the two lines.
+- **Function list:** exactly the one `added`. `recordWeeklyPathClassWeekGoals` writes `weeklyPathClassWeekGoals/{classKey}__{weekKey}` on each change to the goals.
+- **Depends on:**
+  - C;
+  - the owner's yes to the two lines;
+  - **the owner's hands-on item 11, done first:** look up which teachers have automatic publishing to Classroom on. Those are the classes whose students would get the 0.
 
 ### Q: the pilot report (decision 67, list 3)
 
@@ -370,7 +394,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - the pilot cases held back from I;
   - `districtFeatureGate`, `districtLaterScreens`, `districtConnectors`, `districtProfile`, `gradebookContract`, `rolePolicy`, and the pilot lines of `districtRequestCoverage` and `tenancyInventory`.
 - **Workflow:** "Certify the pilot report's gatherer against Firestore". **`package.json`:** `test:pilot-report:emulator`.
-- **New server functions (list 3):** `createPilot`, `getPilotReport`, `storePilotWeeks`, with the deletion hook. While the `pilotReport` feature is off (every district, as shipped), each callable refuses before anything is read or written.
+- **New server functions (list 3):** `createPilot`, `getPilotReport`, `storePilotWeeks`, with the deletion hook. While the `pilotReport` feature is off (every district, as shipped), each callable reads once (the feature switch) and refuses before anything else is read or written.
 - **Today's district:** nothing.
 - **Boxes:** b 6, c 8.
 - **Rules, indexes:** no.
@@ -417,7 +441,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - `districtTenancy.mjs` `+424,6` exports both `requestIsRunning()` (K's discipline form) and `requestAwaitsDistrict()` (L's first sign-ins). It goes in K, the earlier of the two.
 4. **SI4 is inside the sign-in work.** The alias move in `linkGoogleAccount` (d) is interleaved with the first-sign-in settling (b) in one function. Taking it alone would mean writing code the spine does not have. It is low severity and partly old, so it ships with L.
 5. **The readiness tool imports K's server change** (`programDistrictIds`), so it ships in K, not with the other operator tools in H.
-6. **N grows the first load unless F is in.** Measured: alone +2 / +14 / +8 bytes; after F, below `main`.
+6. **N grows the first load unless F is in.** Measured: alone +2 / +14 / +8 bytes, spread over 17 built files by 1 to 4 bytes each; after F, below `main`. From `main` to the whole spine, nothing grows: -1 / -411 / -407, all from `rolePolicy.mjs` (the audit's figures, matching the ones measured here).
 7. **Shared test files.** Each of these is cut by case in the earlier pull requests and taken whole by the last one that touches it:
    - `districtRequest.test.mjs` (K, L, Q);
    - `districtRequestCoverage.test.mjs` and `tenancy/tenancyInventory.mjs` (J, P, Q, L);
