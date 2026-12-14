@@ -81,9 +81,15 @@ const bump = (table, key, field) => {
 };
 
 /** Run `fn` as one request of `district`. A call inside a request keeps the outer request. */
-function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false } = {}, fn) {
+function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false, awaitingDistrict = false } = {}, fn) {
   if (storage.getStore()) return fn();
-  return storage.run({ summary: emptySummary(name, district), unknownDistrict: unknownDistrict === true, readTops: new Set(), inRecursiveDelete: false }, fn);
+  return storage.run({
+    summary: emptySummary(name, district),
+    unknownDistrict: unknownDistrict === true,
+    awaitingDistrict: awaitingDistrict === true && district === null && unknownDistrict !== true,
+    readTops: new Set(),
+    inRecursiveDelete: false,
+  }, fn);
 }
 
 /** The counts of the request now running (a copy), or null outside one. */
@@ -96,17 +102,23 @@ function currentRequestSummary() {
  * The request now running, as { district, name, unknownDistrict }, or null
  * outside one (functions/lib/districtRequest.js reads it). unknownDistrict is
  * true when the caller's sign-in named a district the platform does not have
- * (the district is then null).
+ * (the district is then null). A first sign-in whose district is not settled
+ * yet (functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES) also carries
+ * awaitingDistrict: true, until settleRequestDistrict; no other request has
+ * the key.
  */
 function currentRequestIdentity() {
   const context = storage.getStore();
-  return context ? { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true } : null;
+  if (!context) return null;
+  const identity = { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true };
+  return context.awaitingDistrict ? { ...identity, awaitingDistrict: true } : identity;
 }
 
 /**
  * A request that began with no district (a callable before sign-in) is given
  * the district it turns out to be in, once: the PIN sign-in, from the roster
- * record of the student it signs in. A request that already has a district,
+ * record of the student it signs in; a first sign-in awaiting its district,
+ * from the caller's own staff record or roster row. A request that already has a district,
  * or whose district could not be worked out, keeps what it has. Answers
  * whether it was set. Outside any request it does nothing.
  */
@@ -115,6 +127,7 @@ function settleRequestDistrict(district) {
   if (!context || context.unknownDistrict || context.summary.district !== null) return false;
   if (typeof district !== "string" || district === "") return false;
   context.summary.district = district;
+  context.awaitingDistrict = false;
   return true;
 }
 

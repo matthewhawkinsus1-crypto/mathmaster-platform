@@ -37,9 +37,9 @@ const READY_FACTS = () => ({
   profileProblems: null,
   record: { id: 'district-a', found: true, status: 'active', problems: [], signIn: { allowed: true, code: 'active', reason: '' } },
   others: [],
-  completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
+  completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
-  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false }, outsideIds: { lookup: false }, schools: { records: false } },
+  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
@@ -55,10 +55,10 @@ test('a district with everything in place: every line ready or noted, and the re
   assert.equal(report.ready, true);
   assert.deepEqual(notReady(report.lines), []);
   assert.deepEqual(report.lines.map((entry) => [entry.number, entry.topic, entry.status]), [
-    [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
+    [1, 'record', 'ready'], [2, 'other records', 'ready'], [3, 'backfill classJoinCodes', 'ready'], [3, 'backfill classes', 'ready'], [3, 'backfill grades', 'ready'],
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
-    [12, 'grades in no class', 'ready'],
+    [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -93,7 +93,7 @@ test('2. other records: each valid, with its status, or its problems', () => {
 
 test('3. completeness: per collection, with its age; a report that fails its own checks says so', () => {
   const fresh = READY_FACTS();
-  fresh.completeness.report.collections[1].none = 4;
+  fresh.completeness.report.collections.find((entry) => entry.collection === 'grades').none = 4;
   const lines = readinessLines(fresh);
   assert.deepEqual([topic(lines, 'backfill grades').status, topic(lines, 'backfill grades').why], ['not ready', '4 records without a district (counted now)']);
   assert.equal(topic(lines, 'backfill classes').status, 'ready');
@@ -105,6 +105,28 @@ test('3. completeness: per collection, with its age; a report that fails its own
   assert.match(topic(handedLines, 'backfill classes').why, /\(the report handed in, counted 1 minute ago\)$/);
   handed.completeness.problems = [];
   assert.equal(topic(readinessLines(handed), 'completeness report'), undefined, 'no line for a report that passes its checks');
+});
+
+test('13. first links: classes and class codes without a district are NOT READY once claimRequired is on or expected; otherwise noted', () => {
+  const TOPIC = 'first links: classes and class codes';
+  const facts = (noneOf, { claimRequired = false, expect = {} } = {}) => {
+    const built = READY_FACTS();
+    built.switches.tenancy.claimRequired = claimRequired;
+    built.expect = expect;
+    built.completeness.report.collections = Object.entries(noneOf).map(([collection, none]) => ({ collection, none }));
+    return topic(readinessLines(built), TOPIC);
+  };
+  assert.deepEqual([facts({ classes: 0, classJoinCodes: 0 }).status, facts({ classes: 0, classJoinCodes: 0 }, { claimRequired: true }).status], ['ready', 'ready']);
+  const WHY = 'classes: 2 records without a district; classJoinCodes: 1 record without a district. Under claimRequired a student\'s first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused';
+  assert.deepEqual([facts({ classes: 2, classJoinCodes: 1 }).status, facts({ classes: 2, classJoinCodes: 1 }).why], ['noted', WHY]);
+  assert.equal(facts({ classes: 2, classJoinCodes: 1 }, { claimRequired: true }).status, 'not ready', 'on in this checkout');
+  assert.equal(facts({ classes: 2, classJoinCodes: 1 }, { expect: { claimRequired: true } }).status, 'not ready', 'expected on');
+  assert.equal(facts({ classes: 0, classJoinCodes: 1 }, { expect: { claimRequired: true } }).status, 'not ready', 'the class codes alone');
+  assert.equal(facts({ classes: 1, classJoinCodes: 0 }, { expect: { claimRequired: true } }).status, 'not ready', 'the classes alone');
+  assert.equal(facts({ classes: 0, classJoinCodes: 0 }, { expect: { requestDistrictFromAccount: true } }).status, 'ready');
+  const uncounted = facts({ classes: 0 }, { claimRequired: true });
+  assert.deepEqual([uncounted.status, uncounted.why.split('.')[0]], ['not ready', 'classJoinCodes: not counted'], 'a collection not counted is not taken as complete');
+  assert.equal(facts({ classes: 0 }).status, 'noted');
 });
 
 test('4. the settings copy: what is not copied, and what differs (field names only)', () => {
@@ -122,6 +144,34 @@ test('4. the settings copy: what is not copied, and what differs (field names on
   assert.deepEqual([differsOnly.status, differsOnly.why], ['not ready', 'differs from its source: gradingPeriods (periods, year)']);
 });
 
+test('4. the settings copy is ready only while the server writes both copies (KG16): dual writes on, then the copy, then this line', () => {
+  const facts = READY_FACTS();
+  facts.switches.tenancy.dualWriteDistrictSettings = false;
+  const STALE = 'every settings document the program copies is there and equal to its source, '
+    + 'but dualWriteDistrictSettings is off: the next change is written to the shared document only, and the district\'s copy then differs. '
+    + 'Release dualWriteDistrictSettings on first, then copy, then check';
+  // Equal, dual writes off, and nothing reads the copies yet: noted (not ready, as the plan's check needs).
+  const stale = topic(readinessLines(facts), 'settings copy');
+  assert.deepEqual([stale.status, stale.why], ['noted', STALE]);
+  // The copies are to be read (expected, or on in this checkout): not ready.
+  for (const reading of [{ expect: { readDistrictSettings: true } }, { checkout: true }]) {
+    const judged = READY_FACTS();
+    judged.switches.tenancy.dualWriteDistrictSettings = false;
+    if (reading.expect) judged.expect = reading.expect;
+    else judged.switches.tenancy.readDistrictSettings = true;
+    assert.deepEqual([topic(readinessLines(judged), 'settings copy').status, topic(readinessLines(judged), 'settings copy').why], ['not ready', STALE]);
+    assert.equal(readinessReport(judged).ready, false);
+  }
+  // Expected on (the released code, named with --expect): judged by that; a checkout that differs shows on line 5.
+  facts.expect = { dualWriteDistrictSettings: true, readDistrictSettings: true };
+  assert.equal(topic(readinessLines(facts), 'settings copy').status, 'ready');
+  // Not copied yet, and dual writes off: both are said.
+  delete facts.expect;
+  facts.settings = [{ name: 'classSchedule', status: COPY_STATUS.TO_COPY, differingFields: [] }];
+  const both = topic(readinessLines(facts), 'settings copy');
+  assert.deepEqual([both.status, both.why], ['not ready', 'not copied: classSchedule; and dualWriteDistrictSettings is off: copy only once the server writes both copies']);
+});
+
 test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {
   const facts = READY_FACTS();
   facts.switches.tenancy.claimRequired = true;
@@ -129,7 +179,7 @@ test('5 and 7. without --expect, the switches and the rules flag are noted, not 
   const lines = readinessLines(facts);
   const switches = topic(lines, 'switches (this checkout)');
   assert.equal(switches.status, 'noted');
-  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
+  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
   assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why], ['noted', 'platformFlags/districtTenancy.enforced is true']);
   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
 });

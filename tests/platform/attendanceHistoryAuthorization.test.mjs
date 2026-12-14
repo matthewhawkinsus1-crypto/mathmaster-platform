@@ -25,31 +25,12 @@ import fs from 'node:fs';
  */
 const rules = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 
-test('studentSupportEvents remains append-only for every kind, including attendance history and return check-ins', () => {
-  const match = rules.match(/match \/studentSupportEvents\/\{eventId\} \{([\s\S]*?)\n {4}\}/);
-  assert.ok(match, 'studentSupportEvents rule block must exist');
-  const body = match[1];
-  assert.match(body, /allow update, delete: if false;/);
-  assert.match(body, /allow create: if rootAdmin\(\) \|\| \(/);
-});
+// What the rules DO for these collections is asserted in the rules emulator:
+// tests/rules/attendanceHistoryAuthorizationRules.test.mjs (re-anchored from
+// text pins on the rules' wording, 2026-12-13).
 
 test('there is only one studentSupportEvents rule block — no second, looser one was added for the new kinds', () => {
   const occurrences = rules.match(/match \/studentSupportEvents\//g) || [];
   assert.equal(occurrences.length, 1);
 });
 
-test('the assignments collection stays teacher-only for write, so a student cannot grant themselves an extension', () => {
-  const match = rules.match(/match \/assignments\/\{assignmentId\} \{([\s\S]*?)\n {4}\}/);
-  assert.ok(match);
-  assert.match(match[1], /allow create: if teacher\(\)[\s\S]*?request\.resource\.data\.keys\(\)\.hasAny\(\['studentOverrides'\]\)/);
-  // Deleting is narrower still: only the evidence-checked
-  // manageAssignmentLifecycle callable (Admin SDK) deletes for a teacher; a
-  // client delete is the root administrator's alone. No student can delete.
-  assert.match(match[1], /allow delete: if rootAdmin\(\);/);
-  assert.match(match[1], /allow update: if teacher\(\)/);
-  // studentOverrides (the per-student extension field) is carved out of both
-  // assignment creation and the teacher's own update rule — see attendanceHistoryScopedQuery/
-  // attendanceReconciliationUnifiedPath tests for the full callable-only story.
-  assert.match(match[1], /affectedKeys\(\)\.hasAny\(\['studentOverrides'\]\)/);
-  assert.doesNotMatch(match[1], /ownsStudent/);
-});
