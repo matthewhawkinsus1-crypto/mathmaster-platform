@@ -62,7 +62,7 @@ The roster rows of this semester carry no district yet, so `--assume-current-dis
 
 **4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256.
 
-**While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt. Once they are, the plan of the whole district below works as written.
+**While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt, all of them in one folder (`<purge-folder>/<class-id>`). Once they are, the plan of the whole district below works as written.
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
@@ -106,6 +106,8 @@ Every line must say PASS; the last line says `PASS: the plan's purge is complete
 4. no collection the plan deletes nothing from has fewer documents than when the plan was made. Under it, as information (never a FAIL): for each collection the plan only rewrites (an assignment's per-student entries, for example), that the entries naming the planned students were removed and the documents remain; and for each collection the plan never writes (from the rule's own dry run, not a list kept by hand), whether it is unchanged or changed since the plan, by a fingerprint taken at the plan (each document's id and last update time). Changed is normal while teachers work.
 
 A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
+
+**With several plans (one per class), check each plan right after its own run, before the next plan's run.** Line 4 compares collection sizes with the plan's own counts, so the other plans' deletions read as losses (KG23). If an earlier plan is checked later all the same, keep every plan's `--out` in one folder: `--verify` then counts the receipts beside it of the plans run since it was made (by their own planned deletions, and only if their dry-run files are the ones their runs recorded), names them under line 4, and still fails on a loss none of them explains.
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 

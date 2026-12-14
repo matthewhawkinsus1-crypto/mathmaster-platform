@@ -218,6 +218,38 @@ export const collectionFingerprint = async (db, collection) => {
 /** byCollection's two groups, every count a whole number (the batch's shape, { deleted, rewritten } by collection). */
 const emptyByCollection = () => ({ deleted: {}, rewritten: {} });
 const nothingIn = (byCollection) => ['deleted', 'rewritten'].every((group) => Object.values(byCollection?.[group] ?? {}).every((count) => !count));
+/**
+ * KG23: the other plans of the same purge, run since this plan was made: each a directory beside `outDir` (the same
+ * output folder) holding a receipt of this project and district, of another plan, whose run began at or after this
+ * plan's `plannedAt`, and whose dry-run file is the one its run recorded (fix C). Their planned deletions, by exact
+ * collection, explain losses this plan's counts did not foresee. Gives [{ planSha256, status, deleted }], by name.
+ */
+const otherPlansRunSince = ({ outDir, plan, project, district, plannedAt }) => {
+  if (typeof plannedAt !== 'string') return [];
+  // This plan's own directory is skipped by its plan sha256 below.
+  const folder = path.dirname(path.resolve(outDir));
+  let entries;
+  try {
+    entries = fs.readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => path.join(folder, entry.name)).sort();
+  } catch {
+    return [];
+  }
+  const others = [];
+  for (const dir of entries) {
+    try {
+      const receipt = JSON.parse(fs.readFileSync(path.join(dir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+      if (receipt?.kind !== 'mathmaster-student-purge-receipt' || receipt.project !== project || receipt.district !== district) continue;
+      if (receipt.planSha256 === plan || typeof receipt.startedAt !== 'string' || receipt.startedAt < plannedAt) continue;
+      if (!receipt.dryRunSha256 || receipt.dryRunSha256 !== dryRunFileSha256(dir)) continue;
+      const theirs = JSON.parse(fs.readFileSync(path.join(dir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
+      if (theirs?.planSha256 !== receipt.planSha256) continue;
+      others.push({ planSha256: receipt.planSha256, status: String(receipt.status ?? 'unknown'), deleted: theirs.byCollection?.deleted ?? {} });
+    } catch {
+      // Not a purge's directory, or not readable: not counted.
+    }
+  }
+  return others;
+};
 /** The plan's dry-run file, read back if it is this plan's; else null. */
 /** The sha256 of the plan's dry-run file as it is on disk, or null (the audit's fourth pass, C). */
 const dryRunFileSha256 = (outDir) => {
@@ -329,7 +361,7 @@ export const runStudentPurge = async ({
       // eslint-disable-next-line no-await-in-loop
       if (!deletedFrom.has(collection) && !rewrittenOnly.has(collection)) fingerprintsAtPlan[collection] = await collectionFingerprint(db, collection);
     }
-    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan }, null, 2)}\n`);
+    writeNew(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), `${JSON.stringify({ planSha256: sha, totals, byCollection: dryRun?.byCollection ?? null, byStudent, collectionsAtPlan, fingerprintsAtPlan, plannedAt: now().toISOString() }, null, 2)}\n`);
     return { outcome: 'planned', planSha256: sha, counts: planCounts(current.students), leftOut: current.leftOut, districtRecord, dryRun: totals, checkoutVouchedBy: planned.checkoutVouchedBy };
   }
 
@@ -636,13 +668,26 @@ export const verifyStudentPurge = async ({
     const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dry.byCollection);
     // B: in a collection the plan deletes from, no fewer than at the plan less what it deletes there (its top-level
     // documents, by the dry run's own count for that exact collection): another district's student deleted since fails.
-    const deletesHere = (collection) => (deletedFrom.has(collection) ? Number(dry.byCollection?.deleted?.[collection] ?? 0) : 0);
+    const ownDeletes = (collection) => (deletedFrom.has(collection) ? Number(dry.byCollection?.deleted?.[collection] ?? 0) : 0);
+    // KG23: a purge made of several plans. The other plans run since this one was made delete from these collections
+    // too; their receipts (beside this one) explain those losses, by their own planned deletions. A loss no receipt
+    // explains still fails.
+    const others = otherPlansRunSince({ outDir, plan, project, district, plannedAt: dry.plannedAt });
+    const othersDelete = (collection) => others.reduce((sum, other) => sum + Number(other.deleted?.[collection] ?? 0), 0);
+    const deletesHere = (collection) => ownDeletes(collection) + othersDelete(collection);
     const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
     const compared = Object.keys(atPlan).length;
+    const allowance = (collection) => [
+      ownDeletes(collection) ? `the plan deletes ${ownDeletes(collection)}` : '',
+      othersDelete(collection) ? `the other plans counted delete ${othersDelete(collection)}` : '',
+    ].filter(Boolean).join(', ');
     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
-      ? `no collection has fewer documents than at the plan, less what the plan deletes there (${compared} collection(s) compared)`
-      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${deletesHere(collection) ? `, the plan deletes ${deletesHere(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
+      ? `no collection has fewer documents than at the plan, less what the plan deletes there${others.length ? ' and what the other plans counted delete' : ''} (${compared} collection(s) compared)`
+      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${allowance(collection) ? `, ${allowance(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
     const info = [];
+    info.push(others.length
+      ? `the receipts of other plans counted (run since this plan was made, in the same output folder): ${others.map((other) => `${other.planSha256.slice(0, 12)} (${other.status})`).join(', ')}`
+      : 'the receipts of other plans counted: none');
     for (const collection of [...rewrittenOnly].sort()) {
       const rewrote = Object.entries(dry.byCollection?.rewritten ?? {}).filter(([name]) => topOf(name) === collection).reduce((sum, [, count]) => sum + count, 0);
       info.push(`${collection}: the plan rewrote ${rewrote} document(s) here (entries naming planned students taken out, or the deletion's own records written) and deleted none (${atPlan[collection] ?? 0} at the plan, ${nowCounts[collection] ?? 0} now)`);

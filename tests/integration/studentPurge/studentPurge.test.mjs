@@ -641,3 +641,31 @@ test('17. the audit\'s fourth pass, A: killed after the last student, at the jou
     assert.equal(run([...VERIFY(sha), '--out', out]).status, 0, `${label}: --verify passes`);
   }
 });
+
+test('18. KG23: two plans of one purge in one output folder, each run in turn: a late --verify of the first counts the second\'s receipt and passes; another district\'s row deleted after still fails', async () => {
+  await seedWorldWithoutTheKnownLeftover();
+  await db.doc(`grades/${SECOND}`).update({ classId: 'zzp-class-2' });
+  await db.doc('grades/zz-other-9001').set({ classId: 'zzp-class-other', district: 'zz-another-district', firstName: 'Otto', lastName: 'Elsewhere' });
+  const folder = scratch();
+  const outs = {};
+  const shas = {};
+  for (const classId of [CLASS, 'zzp-class-2']) {
+    outs[classId] = path.join(folder, `plan-${classId}`);
+    shas[classId] = plan(outs[classId], ['--class', classId]).sha;
+    const done = run([...EXECUTE(shas[classId]), '--class', classId, '--out', outs[classId]]);
+    assert.equal(done.status, 0, done.stdout + done.stderr);
+    // Checked right after its own run (the runbook's order): every line passes.
+    assert.equal(run([...VERIFY(shas[classId]), '--class', classId, '--out', outs[classId]]).status, 0, `${classId} right after its run`);
+  }
+  // The first plan, checked late: the second's deletion is explained by its receipt, which --verify names.
+  const late = run([...VERIFY(shas[CLASS]), '--class', CLASS, '--out', outs[CLASS]]);
+  assert.equal(late.status, 0, late.stdout + late.stderr);
+  assert.match(late.stdout, new RegExp(`information: the receipts of other plans counted \\(run since this plan was made, in the same output folder\\): ${shas['zzp-class-2'].slice(0, 12)} \\(done\\)`));
+  // Another district's student, there at both plans, deleted at the end: no receipt explains it.
+  await db.doc('grades/zz-other-9001').delete();
+  for (const classId of [CLASS, 'zzp-class-2']) {
+    const lost = verifyLines(run([...VERIFY(shas[classId]), '--class', classId, '--out', outs[classId]]).stdout);
+    assert.equal(lost[4].status, 'FAIL', classId);
+    assert.match(lost[4].why, /^fewer documents than at the plan: grades \(/);
+  }
+});

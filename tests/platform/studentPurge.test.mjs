@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import {
@@ -523,6 +524,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   // Line 4's information (the lead's KG21 addition): the rewritten collections in words; the never-written fingerprinted.
   assert.equal(clean.lines[3].why, 'no collection has fewer documents than at the plan, less what the plan deletes there (3 collection(s) compared)');
   assert.deepEqual(clean.lines[3].info, [
+    'the receipts of other plans counted: none',
     'assignments: the plan rewrote 1 document(s) here (entries naming planned students taken out, or the deletion\'s own records written) and deleted none (6 at the plan, 6 now)',
     'never written by the plan, unchanged since the plan: classes',
     'never written by the plan, changed since the plan (teachers keep working; not a failure): none',
@@ -531,7 +533,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   w.versions.set('classes/classes-2', 2);
   const edited = await verifyStudentPurge(verifyArgs(w, outDir, sha));
   assert.equal(edited.lines[3].status, VERIFY.PASS, 'a teacher\'s edit is information, not a failure');
-  assert.deepEqual(edited.lines[3].info.slice(1), [
+  assert.deepEqual(edited.lines[3].info.slice(2), [
     'never written by the plan, unchanged since the plan: none',
     'never written by the plan, changed since the plan (teachers keep working; not a failure): classes',
   ]);
@@ -793,4 +795,82 @@ test('the audit\'s fourth pass, B and C: line 4 sees a collection the plan delet
   await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, sha)), /student-purge-dry-run\.json is not the file the run recorded \(its sha256 differs from the receipt's\): it was changed after the run\. Nothing was read\./);
   fs.writeFileSync(dryFile, original);
   assert.equal((await verifyStudentPurge(verifyArgs(w, outDir, sha))).pass, true, 'the file as the run saw it: believed again');
+});
+
+test('KG23: a purge made of several plans in one output folder: a late --verify of an earlier plan counts the receipts of the plans run since it was made; a loss no receipt explains still fails', async () => {
+  const roster3 = () => ({ ...roster(), 'stu-4': { firstName: 'Dee', lastName: 'Made-Up', classId: 'bio-p3', district: DISTRICT } });
+  const classes = ['alg1-p1', 'geo-p2', 'bio-p3'];
+  for (const order of ['each planned and run in turn', 'all planned, then all run']) {
+    const w = world(roster3());
+    let tick = 0;
+    const now = () => new Date(Date.UTC(2026, 11, 14, 0, 0, tick++));
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-folder-'));
+    const outOf = (classId) => path.join(folder, `plan-${classId}`);
+    const shas = {};
+    const planOf = async (classId) => { shas[classId] = (await runStudentPurge(base(w, { outDir: outOf(classId), classId, now }))).planSha256; };
+    const runOf = async (classId) => runStudentPurge(base(w, executeArgs(outOf(classId), shas[classId], { classId, now })));
+    if (order === 'each planned and run in turn') {
+      for (const classId of classes) { await planOf(classId); await runOf(classId); } // eslint-disable-line no-await-in-loop
+    } else {
+      for (const classId of classes) await planOf(classId); // eslint-disable-line no-await-in-loop
+      for (const classId of classes) await runOf(classId); // eslint-disable-line no-await-in-loop
+    }
+    const check = (classId) => verifyStudentPurge({ ...verifyArgs(w, outOf(classId), shas[classId]), classId });
+    const counted = (checked) => checked.lines[3].info[0];
+    // Every plan passes, checked late; each counts exactly the plans run since it was made.
+    for (const classId of classes) {
+      const checked = await check(classId); // eslint-disable-line no-await-in-loop
+      assert.deepEqual(statusOf(checked), ['1 PASS', '2 PASS', '3 PASS', '4 PASS'], `${order}: ${classId}\n${JSON.stringify(checked.lines)}`);
+    }
+    const expectCounted = order === 'each planned and run in turn'
+      ? { 'alg1-p1': ['geo-p2', 'bio-p3'], 'geo-p2': ['bio-p3'], 'bio-p3': [] }
+      : { 'alg1-p1': ['geo-p2', 'bio-p3'], 'geo-p2': ['alg1-p1', 'bio-p3'], 'bio-p3': ['alg1-p1', 'geo-p2'] };
+    for (const classId of classes) {
+      const expected = expectCounted[classId].map((other) => `${shas[other].slice(0, 12)} (done)`).sort();
+      const line = counted(await check(classId)); // eslint-disable-line no-await-in-loop
+      if (!expected.length) {
+        assert.equal(line, 'the receipts of other plans counted: none', `${order}: ${classId}`);
+        continue;
+      }
+      const prefix = 'the receipts of other plans counted (run since this plan was made, in the same output folder): ';
+      assert.ok(line.startsWith(prefix), line);
+      assert.deepEqual(line.slice(prefix.length).split(', ').sort(), expected, `${order}: ${classId}`);
+    }
+    // Beside them, a receipt of another district, one of another project, and one of this purge whose dry-run file is
+    // another plan's: each claims to delete ten roster rows, its dry-run file as its receipt records it, and none
+    // explains a loss.
+    for (const [name, change, dryPlan] of [
+      ['plan-zz-district', { district: 'another-district' }, null],
+      ['plan-zz-project', { project: 'demo-another' }, null],
+      ['plan-zz-mixed', {}, 'e'.repeat(64)],
+    ]) {
+      const dir = path.join(folder, name);
+      fs.mkdirSync(dir);
+      const forged = 'f'.repeat(63) + name.length % 10;
+      const dryText = JSON.stringify({ planSha256: dryPlan ?? forged, byCollection: { deleted: { grades: 10 }, rewritten: {} } });
+      fs.writeFileSync(path.join(dir, STUDENT_PURGE_DRY_RUN_FILE), dryText);
+      const receipt = { ...JSON.parse(fs.readFileSync(path.join(outOf('bio-p3'), STUDENT_PURGE_RECEIPT_FILE), 'utf8')), planSha256: forged, ...change };
+      receipt.dryRunSha256 = createHash('sha256').update(dryText).digest('hex');
+      fs.writeFileSync(path.join(dir, STUDENT_PURGE_RECEIPT_FILE), JSON.stringify(receipt));
+    }
+    // The audit's probe: another district's student, there at every plan, deleted at the end: no receipt explains it.
+    w.docs.delete('stu-other');
+    for (const classId of classes) {
+      const lost = await check(classId); // eslint-disable-line no-await-in-loop
+      assert.equal(lost.lines[3].status, VERIFY.FAIL, `${order}: ${classId} still fails`);
+      assert.match(lost.lines[3].why, /^fewer documents than at the plan: grades \(/);
+    }
+    w.docs.set('stu-other', { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' });
+    // A receipt outside the output folder is not counted; neither is one whose dry-run file was edited (fix C).
+    const moved = fs.mkdtempSync(path.join(os.tmpdir(), 'student-purge-elsewhere-'));
+    fs.renameSync(outOf('bio-p3'), path.join(moved, 'plan-bio-p3'));
+    assert.equal((await check('alg1-p1')).lines[3].status, VERIFY.FAIL, `${order}: the third plan's receipt, moved away, explains nothing`);
+    fs.renameSync(path.join(moved, 'plan-bio-p3'), outOf('bio-p3'));
+    const theirDry = path.join(outOf('bio-p3'), STUDENT_PURGE_DRY_RUN_FILE);
+    const original = fs.readFileSync(theirDry, 'utf8');
+    fs.writeFileSync(theirDry, original.replace('"collectionsAtPlan"', '"edited": true, "collectionsAtPlan"'));
+    assert.equal((await check('alg1-p1')).lines[3].status, VERIFY.FAIL, `${order}: an edited dry-run file of another plan is not counted`);
+    fs.writeFileSync(theirDry, original);
+    assert.equal((await check('alg1-p1')).pass, true);
+  }
 });
