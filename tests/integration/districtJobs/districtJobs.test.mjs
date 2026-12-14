@@ -379,6 +379,11 @@ const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null
   const listing = [];
   runQueries = listing;
   const restore = standInDistrictTenancyForTest(switches);
+  // What the run logged as errors (the logger the request wrapper requires).
+  const logged = [];
+  const logger = functionsRequire('firebase-functions/logger');
+  const loggerError = logger.error;
+  logger.error = (...args) => { logged.push(args); };
   let outcome;
   try {
     await JOBS[name].run({ scheduleTime: new Date(nowMs).toISOString() });
@@ -386,11 +391,12 @@ const runJob = async (name, { switches = SHIPPED, failing = null, prepare = null
   } catch (error) {
     outcome = `failed: ${String(error.message).slice(0, 200)}`;
   } finally {
+    logger.error = loggerError;
     restore();
     runQueries = null;
     failIn = null;
   }
-  return { nowMs, outcome, passes: passes.map((entry) => ({ ...entry })), listing, network: [...network] };
+  return { nowMs, outcome, passes: passes.map((entry) => ({ ...entry })), listing, network: [...network], logged };
 };
 
 const sum = (table, field) => Object.values(table || {}).reduce((total, entry) => total + (Number(entry?.[field]) || 0), 0);
@@ -424,6 +430,8 @@ before(async () => {
       bFails: await runJob(name, { switches: SHIPPED, failing: B }),
       scoped: await runJob(name, { switches: SCOPED }),
       asShipped: await runJob(name, { switches: AS_SHIPPED }),
+      // The current district's record gone while B's is active (the audit of 2026-12-14).
+      aMissing: await runJob(name, { switches: SHIPPED, prepare: () => db.doc(`districts/${A}`).delete() }),
     };
   }
   if (process.env.PRINT_JOB_MEASURE) {
@@ -733,7 +741,7 @@ const LISTING = 'districts where status EQUAL "active"';
 test('every job runs once per active district, A and B, listed by the server from the records; the suspended and the ended district are skipped (the platform\'s own job once)', () => {
   for (const [name, runs] of Object.entries(RESULTS)) {
     for (const [mode, run] of Object.entries(runs)) {
-      if (mode === 'asShipped') continue;
+      if (mode === 'asShipped' || mode === 'aMissing') continue;
       // The records are read once per run, before any pass, never inside one.
       assert.deepEqual(run.listing, [LISTING], `${name} (${mode}): the active records were asked for once, outside the passes`);
       run.passes.forEach((pass) => assert.ok(!pass.queries.some((query) => query.startsWith('districts ')), `${name} (${mode}): no pass asks for the district records`));
@@ -759,6 +767,21 @@ test('every switch as shipped (no district listed from the records): one pass, t
     const [first] = OFF_PATH[name];
     const [only] = offPathOf(run);
     assert.deepEqual({ queries: only.queries, writes: only.writes }, { queries: first.queries, writes: first.writes }, `${name}: as the listed run's first pass`);
+  }
+});
+
+test('the current district\'s record missing while B\'s is active: every listed job\'s run fails, logged, before any pass; B\'s does not run alone', () => {
+  const missing = `No active, valid district record for ${A}, of the program's own list; no district's pass was run.`;
+  for (const [name, runs] of Object.entries(RESULTS)) {
+    const run = runs.aMissing;
+    if (ONCE.has(name)) {
+      assert.deepEqual([run.outcome, run.passes.map((entry) => entry.district)], ['done', [A]], `${name}: the platform's own job runs once, as before`);
+      continue;
+    }
+    assert.equal(run.outcome, `failed: ${missing}`, `${name}: the run fails`);
+    assert.deepEqual(run.passes, [], `${name}: no pass ran, not even B's`);
+    assert.deepEqual(run.listing, [LISTING], `${name}: the records were read once`);
+    assert.deepEqual(run.logged, [[`${name}: the list of districts could not be read; nothing was done.`, { name, message: missing }]], `${name}: logged`);
   }
 });
 

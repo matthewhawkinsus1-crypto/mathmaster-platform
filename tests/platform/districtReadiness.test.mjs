@@ -27,6 +27,7 @@ import test from 'node:test';
 
 import { EXPECTABLE_NAMES, READINESS, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
 
 const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
@@ -306,9 +307,20 @@ test('9. the scheduled jobs: the switches\' readiness rule, judged on the active
   assert.equal(unscoped.why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
     + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.');
   assert.equal(readinessReport(facts).ready, false);
-  // The districts listed from their records: only the walks are named.
+  // The districts listed from their records, and the program's own district with no record: every job's run fails.
   facts.switches.tenancy = { ...facts.switches.tenancy, knownDistrictsFromRecords: true };
-  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.');
+  const walks = 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records.';
+  const ownMissing = `knownDistrictsFromRecords is on, and ${CURRENT_DISTRICT_ID}, of the program's own list, has no active, valid record: every scheduled job's run fails, and no district's pass is run.`;
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks} ${ownMissing}`, 'no record');
+  const others = facts.others;
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'suspended', problems: [] }];
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks} ${ownMissing}`, 'suspended');
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'active', problems: ['status is missing'] }];
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `${walks.replace('2 active', '3 active')} ${ownMissing}`, 'marked active but malformed (counted active, never listed)');
+  facts.others = [...others, { id: CURRENT_DISTRICT_ID, found: true, status: 'active', problems: [] }];
+  // With its record active and valid, only the walks are named.
+  assert.equal(topic(readinessLines(facts), 'scheduled jobs').why, `Stamping is on with 3 active districts, and scopeJobWalks is off: every job's pass walks every district's records.`);
+  facts.others = others;
   // Scoped without the request's district from the account: named; the counts come from the completeness report.
   facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: true };
   facts.completeness.report.collections = [...facts.completeness.report.collections, { collection: 'presence', none: 2 }];
