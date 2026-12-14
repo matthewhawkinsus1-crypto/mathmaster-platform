@@ -14,8 +14,10 @@
 //   - stamping of NEW records is on (B3): a backfill with it off would leave
 //     every record written afterwards without a district;
 //   - the district's own record exists and says status "active" (B4), and
-//     every OTHER district's record is sound (gap 16 of the two-district
-//     rehearsal: before it, any other record refused the run);
+//     no OTHER district has a record (the lead's decision of 2026-12-13: with a
+//     second district, --district-from-anchors finds each record's district
+//     from its anchors, scripts/lib/districtBackfillAnchors.mjs; gap 16 had let
+//     the typed run go on past a second district's sound record);
 //   - the collection is one whose top-level documents a writer stamps
 //     (placeIsStamped, the writers' own rule), the tenancy inventory lists it
 //     as a district's, and, for the four the browser writes whole, the
@@ -23,11 +25,9 @@
 //
 // WHILE IT RUNS (B5, B6, B10, B11):
 //   - in order of document id, in batches, with a pause between batches;
-//   - a record already of this district is counted and left; a record of
-//     another district WITH a record is counted (report.otherDistricts) and
-//     left (gap 16), so the run no longer depends on whose ids sort first; a
-//     record naming a district with NO record stops the run, with its path
-//     (a broken record, not a second district);
+//   - a record already of this district is counted and left; a record
+//     naming any other district stops the run, with its path (with no other
+//     district's record, it is a broken record, not a second district);
 //   - each write is conditional on the record being exactly as read (its
 //     update time). A record that changed in between is read again once and
 //     tried again; one that was deleted is counted as gone;
@@ -299,9 +299,16 @@ export const backfillCollection = async ({
   }
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
   reasons.push(...await districtRecordReasons(db, district, { otherDistricts: 'count' }));
+  // Once a second district has a record, one district typed for a whole collection would stamp the other's
+  // unstamped records with it: the typed run refuses, and names the mode that finds each record's district
+  // from its anchors (the lead's decision, 2026-12-13; scripts/lib/districtBackfillAnchors.mjs).
+  const others = await otherDistrictIds(db, district);
+  if (others.length) {
+    reasons.push(`Another district has a record (${others.join(', ')}). With two districts in the database a typed --district would stamp every unstamped record with it, the other district's too: run --district-from-anchors instead, which finds each record's district from its class, its teacher or its student.`);
+  }
   if (reasons.length) throw new DistrictBackfillRefused(reasons);
-  // Districts with a sound record of their own: their records are counted and left, never a stop (gap 16).
-  const recordedDistricts = new Set(await otherDistrictIds(db, district));
+  // No other district has a record here; a record naming one still stops the run (B5).
+  const recordedDistricts = new Set(others);
 
   // ---- The first write of any kind: the journal. ----
   const startedAt = now();

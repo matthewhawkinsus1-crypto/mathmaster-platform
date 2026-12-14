@@ -1,15 +1,15 @@
-// A BACKFILL WITH A SECOND DISTRICT PRESENT, IN THE EMULATOR (gap 16 of the
-// two-district rehearsal). Before, the backfill refused while any other district
-// had a record, and stopped at the first record of another district: with a
-// second district's records in the database, whether one district's backfill
-// could ever finish depended on whose ids sorted first.
+// A TYPED BACKFILL WITH A SECOND DISTRICT PRESENT, IN THE EMULATOR. Gap 16 of the two-district rehearsal had
+// let the typed run go on past a second district's sound record, counting and leaving its records. The lead's
+// decision of 2026-12-13 replaces that: a typed --district would stamp every UNSTAMPED record with it, the
+// other district's too, so with a second district's record the typed run refuses and names
+// --district-from-anchors (fromAnchors.test.mjs, in this suite, holds that mode: another district's records
+// counted per district and never written).
 //
-// Now, with the real script against the Firestore emulator:
-//   1. two districts, each with a sound record; east's classes unstamped, west's
-//      stamped "west-test", with ids before, between and after east's;
-//   2. east's backfill completes: every east class stamped, every west class
-//      counted (report.otherDistricts) and exactly as it was;
-//   3. a class naming a district with no record still stops the run, at it.
+// With the real script against the Firestore emulator:
+//   1. two districts, each with a sound record; east's classes unstamped, west's stamped: east's typed run is
+//      refused, naming the anchors mode, and nothing is written;
+//   2. a second district whose record is not sound: refused, with nothing written;
+//   3. one district again: a class naming a district with no record still stops the run, at it.
 //
 // Part of npm run test:district-backfill:emulator. EMULATOR ONLY.
 
@@ -53,7 +53,7 @@ const EAST = ['classes/east-b', 'classes/east-m', 'classes/east-q'];
 // West's ids sort before, between and after east's.
 const WEST = ['classes/aaa-west', 'classes/east-n-west', 'classes/zzz-west'];
 
-test('east\'s backfill completes with west\'s sound record and records present, whatever the order of their ids', async () => {
+test('with west\'s sound record present, east\'s typed run is refused, naming the anchors mode; nothing is written', async () => {
   assert.equal((await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
   const documents = {};
   for (const district of ['east-test', 'west-test']) {
@@ -64,21 +64,13 @@ test('east\'s backfill completes with west\'s sound record and records present, 
   EAST.forEach((documentPath, index) => { documents[documentPath] = { name: `East period ${index + 1}` }; });
   WEST.forEach((documentPath, index) => { documents[documentPath] = { name: `West period ${index + 1}`, [DISTRICT_FIELD]: 'west-test' }; });
   await seedEmulator(db, documents, { project: PROJECT });
-  const westBefore = await dataOf(WEST);
+  const before = await dataOf([...EAST, ...WEST]);
 
   const run = backfill('east-test');
-  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  assert.equal(run.report.outcome, 'complete');
-  assert.deepEqual([run.report.counters.seen, run.report.counters.stamped], [6, 3]);
-  assert.deepEqual(run.report.otherDistricts, { 'west-test': 3 });
-  assert.deepEqual(Object.values(await dataOf(EAST)).map((data) => data[DISTRICT_FIELD]), ['east-test', 'east-test', 'east-test']);
-  assert.deepEqual(await dataOf(WEST), westBefore, 'west\'s records are exactly as they were');
-
-  // A record naming a district with no record is a broken record, not a second district: the run stops at it.
-  await db.doc('classes/east-c').set({ name: 'Broken', [DISTRICT_FIELD]: 'ghost-district' });
-  const stopped = backfill('east-test');
-  assert.equal(stopped.status, 1);
-  assert.deepEqual([stopped.report.outcome, stopped.report.stoppedAt], ['stopped', 'classes/east-c']);
+  assert.equal(run.status, 1, `${run.stdout}\n${run.stderr}`);
+  assert.match(run.stderr, /REFUSED\. Nothing was written\.[\s\S]*Another district has a record \(west-test\)[\s\S]*--district-from-anchors/);
+  assert.equal(run.report, null, 'no report: nothing was begun');
+  assert.deepEqual(await dataOf([...EAST, ...WEST]), before, 'every record exactly as it was');
 });
 
 test('a second district whose record is not sound still refuses the run, with nothing written', async () => {
@@ -88,4 +80,17 @@ test('a second district whose record is not sound still refuses the run, with no
   assert.equal(run.status, 1);
   assert.match(run.stderr, /The record of the district "west-test" is not sound/);
   assert.deepEqual(await dataOf([...EAST, ...WEST]), before);
+});
+
+test('one district: east\'s typed run completes as before, and a class naming a district with no record stops it, at it', async () => {
+  await db.recursiveDelete(db.doc('districts/west-test'));
+  for (const documentPath of WEST) await db.doc(documentPath).delete(); // eslint-disable-line no-await-in-loop
+  const run = backfill('east-test');
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  assert.deepEqual([run.report.outcome, run.report.counters.stamped], ['complete', 3]);
+  assert.deepEqual(Object.values(await dataOf(EAST)).map((data) => data[DISTRICT_FIELD]), ['east-test', 'east-test', 'east-test']);
+  await db.doc('classes/east-c').set({ name: 'Broken', [DISTRICT_FIELD]: 'ghost-district' });
+  const stopped = backfill('east-test');
+  assert.equal(stopped.status, 1);
+  assert.deepEqual([stopped.report.outcome, stopped.report.stoppedAt], ['stopped', 'classes/east-c']);
 });
