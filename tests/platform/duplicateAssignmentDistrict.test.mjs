@@ -5,7 +5,7 @@
 // sources are stamped, a copy that kept the source's `district` would be
 // refused by the district-key rule (a district key that is not the caller's
 // claim), and today's sign-ins carry no claim. So the copy drops it: it carries
-// none, and the server stamp labels it.
+// none.
 //
 // The handler runs as written, loaded through Vite as the bundler loads it,
 // with Firebase replaced by a recorder (helpers/recordingFirebase.mjs) and the
@@ -62,7 +62,11 @@ const storedAssignment = (district) => {
   return { ...patch, id: 'source-1', title: patch.title || 'Source', district };
 };
 
-/** Duplicate `assignment` with the switch as given; the record it creates. */
+/**
+ * Duplicate `assignment`; the record it creates. `switchOn` sets a build flag
+ * that nothing on this branch reads yet: it arrives with the change that lets
+ * the browser carry its district, and this test then gains its "on" cases.
+ */
 const duplicate = async (assignment, switchOn) => {
   globalThis.__BROWSER_CARRIES_DISTRICT__ = switchOn;
   const failures = [];
