@@ -565,6 +565,17 @@ const readiness = (district = A, extra = []) => {
   try { report = JSON.parse(run.stdout); } catch { report = null; }
   return { status: run.status, report, stderr: run.stderr, stdout: run.stdout };
 };
+/** The readiness report as the flag tool reads it: the JSON written to a file of its own. */
+const readinessFile = (extra = [], district = A) => {
+  const run = readiness(district, extra);
+  const file = path.join(newOut('readiness'), 'readiness.json');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, run.stdout);
+  return { run, file };
+};
+/** The rules' flag tool (scripts/set-district-rules-flag.mjs), as the January switch order's step 6 runs it. */
+const rulesFlagTool = (args) => tool('scripts/set-district-rules-flag.mjs', ['--project', PROJECT, ...args]);
+const flagToolRefusals = (run) => (run.stderr.match(/^\s+- .*$/gm) ?? []).map((line) => line.trim().slice(2));
 const lineSummary = (report) => (report?.lines ?? []).map((entry) => `${entry.number} ${entry.topic}: ${entry.status} (${String(entry.why).slice(0, 140)})`);
 
 /** The completeness count (the backfill tool, reading only): its report. */
@@ -1068,7 +1079,13 @@ test('January, week of 12: the two-district security rules', async () => {
     teacherReadsBrowserAssignment: await browserRead(S.teacherG, `assignments/${G_ASSIGNMENT}`),
     teacherCreatesAssignment: await browserCreateAssignment(S.teacherG, 'jan-before-flag'),
   };
-  // The switch: platformFlags/districtTenancy { enforced: true }. No tool writes it; written here as an administrator would by hand.
+  // The switch: platformFlags/districtTenancy { enforced: true }, by its tool (KG12 (1)), as the January switch order's
+  // step 6 runs it: a readiness report judged with the claim expected, then the dry run. This rehearsal gives existing
+  // accounts the label on the 19th (the claims tool, below), so here the tool is measured against that order.
+  const jan12Readiness = readinessFile(['--expect', 'issueDistrictClaim=true']);
+  const jan12Tool = rulesFlagTool(['--district', A, '--readiness', jan12Readiness.file]);
+  S.flagToolJan12 = { status: jan12Tool.status, refusals: flagToolRefusals(jan12Tool) };
+  // Written here by hand, so the step's measurements below are as before.
   await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   seen.enforced = {
     teacherReadsClass: await browserRead(S.teacherG, `classes/${S.gClass}`),
@@ -1095,7 +1112,7 @@ test('January, week of 12: the two-district security rules', async () => {
     },
   }, 'KG12 (2) closed: under the enforced rules the browser\'s creates and whole saves carry the caller\'s district and are written; a session without the claim is still refused (KG12 (1) and the claims tool)');
   finding('KG12', 'January, week of 12', '"release the two-district security rules"',
-    'Two things. (1) OPEN. Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, which no tool writes and the plan does not mention. (2) CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). With the rules enforced, measured on the plan\'s own path: a teacher creates an assignment from the browser and saves a preference, both written, because each carries the caller\'s district (draft rules, recordInCallerDistrict and districtKeyIsCallers); tests/rules/browserCarriesDistrictRules.test.mjs holds the same for all 17 collections. Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. Still: a session opened before G 26 (no claim) is refused even its class, and its writes carry nothing, so every account must carry the claim (scripts/backfill-district-claims.mjs) before the 12th; and the browser\'s release with the switch on comes before the backfill of the collections it rewrites whole (KG8).');
+    'Two things. (1) CLOSED (below, "KG12 (1)"). Releasing firestore.rules.district-draft changes nothing by itself: its switch is the document platformFlags/districtTenancy { enforced: true }, now written by scripts/set-district-rules-flag.mjs and step 6 of the January switch order. (2) CLOSED with the browser carrying the district (BROWSER_CARRIES_DISTRICT, on in this process). With the rules enforced, measured on the plan\'s own path: a teacher creates an assignment from the browser and saves a preference, both written, because each carries the caller\'s district (draft rules, recordInCallerDistrict and districtKeyIsCallers); tests/rules/browserCarriesDistrictRules.test.mjs holds the same for all 17 collections. Records already stamped (by the backfill, the server, or the assignment trigger) read as before, to teachers and students. Still: a session opened before G 26 (no claim) is refused even its class, and its writes carry nothing, so every account must carry the claim (scripts/backfill-district-claims.mjs) before the 12th; and the browser\'s release with the switch on comes before the backfill of the collections it rewrites whole (KG8).');
   saw('January 12 rules', seen);
 });
 
@@ -1284,7 +1301,23 @@ test('January, late: a second district: its record, a made-up roster; its teache
   }
   // What B can reach of A: the enforced two-district rules, and the callables.
   await loadRules('firestore.rules.district-draft');
-  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
+  // The flag by its tool, now that every account carries the label (the claims tool ran on the 19th): the draft rules are
+  // deployed first (above), then the flag, as the tool cannot see which rules are deployed (the audit's caveat).
+  // With two district records the tool needs a readiness report for each (the January page, step 6).
+  const lateReadiness = readinessFile(['--expect', 'issueDistrictClaim=true']);
+  const lateReadinessB = readinessFile(['--expect', 'issueDistrictClaim=true'], B);
+  const linesForB = (lateReadinessB.run.report?.lines ?? []).filter((entry) => [1, 3, 6].includes(entry.number));
+  seen.readinessForB = { lines: linesForB.length, notReady: linesForB.filter((entry) => entry.status !== 'ready').map((entry) => `${entry.number} ${entry.topic}: ${entry.status}`) };
+  const flagDry = rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file]);
+  const flagPlan = /PLAN FINGERPRINT: (\S+)/.exec(flagDry.stdout)?.[1] ?? null;
+  S.flagReceiptOut = newOut('rules-flag');
+  const flagOn = flagPlan ? rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file, '--execute', '--confirm-project', PROJECT, '--plan', flagPlan,
+    '--operator', 'Rehearsal Operator', '--out', S.flagReceiptOut, '--i-understand-this-writes']) : null;
+  seen.flagTool = {
+    dryRun: flagDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(flagDry).join(' | ')}`,
+    executed: flagOn ? (flagOn.status === 0 ? 'turned on' : `failed: ${flagOn.stderr.trim().slice(0, 200)}`) : 'not run',
+    flag: (await data('platformFlags/districtTenancy')) ?? null,
+  };
   // B's teacher: a session the server cannot issue today (above), its claims set by hand as enforcement would see them.
   const bTeacherSession = await signedIn({ label: 'teacher-b-claimed', email: 'teacher.b2@district-b.test', claims: { role: 'teacher', [DISTRICT_FIELD]: B } });
   await db.doc('teacherDirectory/teacher.b2@district-b.test').set({ email: 'teacher.b2@district-b.test', active: true, accessLevel: 'teacher', [DISTRICT_FIELD]: B });
@@ -1532,4 +1565,38 @@ test('January, late, RL4: under the enforced rules, the role-wide lists ask by d
   }, 'RL4: off (as shipped), every role-wide list is refused under enforcement; on, each is allowed and lists only its caller\'s district (A\'s people A\'s records, B\'s teacher B\'s class and nothing of A\'s)');
   assert.equal(Object.keys(offRows).length, 12, 'twelve lists off: seven for A\'s people, five for B\'s (no administrator of B)');
   saw('January late RL4: role-wide lists', seen);
+});
+
+test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in this rehearsal\'s order, turned on late in January, and turned back from its receipt', async () => {
+  const receipt = path.join(S.flagReceiptOut, 'rules-flag-receipt.json');
+  const backDry = rulesFlagTool(['--turn-back', '--receipt', receipt]);
+  const backPlan = /PLAN FINGERPRINT: (\S+)/.exec(backDry.stdout)?.[1] ?? null;
+  const back = backPlan ? rulesFlagTool(['--turn-back', '--receipt', receipt, '--execute', '--confirm-project', PROJECT, '--plan', backPlan,
+    '--operator', 'Rehearsal Operator', '--out', newOut('rules-flag-back'), '--i-understand-this-writes']) : null;
+  S.flagTool = {
+    jan12: S.flagToolJan12,
+    late: S.secondDistrict.flagTool,
+    readinessForB: S.secondDistrict.readinessForB,
+    turnBack: { dryRun: backDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(backDry).join(' | ')}`, executed: back ? (back.status === 0 ? 'turned back' : `failed: ${back.stderr.trim().slice(0, 200)}`) : 'not run' },
+    flagAfter: (await data('platformFlags/districtTenancy')) ?? null,
+  };
+  assert.deepEqual(S.flagTool, {
+    jan12: {
+      status: 1,
+      refusals: [
+        'Readiness line 3 (backfill adminAuditLog) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 3 (backfill classes) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 3 (backfill studentSubmissionReceipts) is NOT READY: 1 record without a district (counted now).',
+        'Readiness line 6 (accounts: staff) is NOT READY: 1 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read.',
+        'Readiness line 6 (accounts: students) is NOT READY: 2 carry the district\'s label; 1 belong to it by their record and do not; 0 could not be told; 0 carry another district\'s; 0 have no record to read.',
+      ],
+    },
+    late: { dryRun: 'planned', executed: 'turned on', flag: { enforced: true } },
+    readinessForB: { lines: 114, notReady: [] },
+    turnBack: { dryRun: 'planned', executed: 'turned back' },
+    flagAfter: null,
+  }, 'KG12 (1) closed by scripts/set-district-rules-flag.mjs: on the 12th of this rehearsal it refuses (accounts without the label, line 6; and the records G 30\'s way back left without a district, line 3); late in January, after the claims tool and a backfill again, with a READY readiness report for each district with a record (A and B), it turns the flag on; its receipt turns it back (the document absent again, as before)');
+  finding('KG12 (1)', 'January, week of 12 (the switch order, step 6)', '"write platformFlags/districtTenancy { enforced: true }"',
+    'CLOSED by its tool (the switches lane, scripts/set-district-rules-flag.mjs): dry run, then --execute with the plan\'s fingerprint, a receipt, and --turn-back from that receipt. It writes only with a readiness report under 30 minutes old judged with --expect issueDistrictClaim=true, lines 1, 3 and 6 READY. Measured: on the 12th, in this rehearsal\'s order, it refused, on line 6 (one staff and one student account without the label: the claims tool runs on the 19th here; in the corrected order it is step 3) and on line 3 (three records G 30\'s way back wrote without a district): so any spell with the switches off before the 12th needs a backfill again before the flag. Late in January, after the claims tool and a backfill again, given a readiness report for each district with a record (A, and B: its lines 1, 3 and 6 READY), it planned and turned the flag on; its receipt turned it back, the document absent again. The audit\'s caveat stands: the tool cannot see which rules are deployed, so the draft rules are released first, then the flag (here: the draft loaded, then the tool).');
+  saw('January rules flag tool', S.flagTool);
 });
