@@ -219,6 +219,14 @@ export const collectionFingerprint = async (db, collection) => {
 const emptyByCollection = () => ({ deleted: {}, rewritten: {} });
 const nothingIn = (byCollection) => ['deleted', 'rewritten'].every((group) => Object.values(byCollection?.[group] ?? {}).every((count) => !count));
 /** The plan's dry-run file, read back if it is this plan's; else null. */
+/** The sha256 of the plan's dry-run file as it is on disk, or null (the audit's fourth pass, C). */
+const dryRunFileSha256 = (outDir) => {
+  try {
+    return createHash('sha256').update(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE))).digest('hex');
+  } catch {
+    return null;
+  }
+};
 const readDryRun = (outDir, plan) => {
   try {
     const dry = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8'));
@@ -285,6 +293,8 @@ export const runStudentPurge = async ({
     if (!directoryIsNew(outDir)) throw new StudentPurgeRefused([`--out ${outDir} is not empty: give a new directory for the plan.`]);
     // A plan reads them all, or refuses; it decides the classes question (Q3) once, and records it.
     const current = await studentsInScope({ db, district, assumeCurrent, classId, studentIds, checkClasses: true });
+    // A plan of nobody deletes nothing and the rule takes no empty list: refused, plainly (the audit's fourth pass, A).
+    if (!current.students.length) throw new StudentPurgeRefused(['No student is in this scope now: there is nothing to plan. Nothing was planned or deleted.']);
     const madeTheDirectory = !fs.existsSync(outDir);
     // A run whose checkout another project's deployment vouches for (a restored copy has no functions) says so in its
     // plan, under the sha256 typed back: the run must name the same project, and the receipt records it.
@@ -412,16 +422,23 @@ export const runStudentPurge = async ({
     kind: 'mathmaster-student-purge-receipt', project, district, planSha256: plan, operator, deleteKeptRecords: Boolean(deleteKeptRecords),
     checkoutVouchedBy: checkoutVouchedBy || null,
     managedExport: { asTyped: String(managedExport), keptUntil: MANAGED_EXPORT_KEPT_UNTIL, note: MANAGED_EXPORT_NOTE }, tool, planned: plannedIds.length,
+    // The plan's dry-run file is not under the plan's sha256: the run records its sha256 here, and --verify refuses a
+    // dry-run file that is not the one the run saw (the audit's fourth pass, C).
+    dryRunSha256: dryRunFileSha256(outDir),
   };
   // Each run is recorded as begun before the rule is called, and closed when it answers: a run left open in the journal
   // was cut off (killed), and the receipt says so (KG21).
   const thisRun = { startedAt: now().toISOString() };
+  // Nothing left to send (every planned student finished; a run killed after its last student, at the journal's closing
+  // write or after the receipt): the rule is not called (it takes no empty list), no run is recorded, and this run only
+  // finishes the receipt and removes the journal (the audit's fourth pass, A).
+  const nothingLeft = expected.length === 0;
   if (!journal) {
-    journal = { planSha256: plan, startedAt: thisRun.startedAt, finished: {}, runs: [thisRun] };
+    journal = { planSha256: plan, startedAt: thisRun.startedAt, finished: {}, runs: nothingLeft ? [] : [thisRun] };
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
     writeNew(receiptFile, `${JSON.stringify({ ...base, status: 'pending', startedAt: journal.startedAt }, null, 2)}\n`);
   } else {
-    journal.runs = [...(journal.runs ?? []), thisRun];
+    journal.runs = [...(journal.runs ?? []), ...(nothingLeft ? [] : [thisRun])];
     replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   }
   const onStudentDone = (studentId, { receipt } = {}) => {
@@ -430,7 +447,9 @@ export const runStudentPurge = async ({
   };
   let answer;
   try {
-    answer = await deleteStudents(expected, plannedScope, { dryRun: false, onStudentDone });
+    answer = nothingLeft
+      ? { results: [], totals: {}, byCollection: emptyByCollection() }
+      : await deleteStudents(expected, plannedScope, { dryRun: false, onStudentDone });
   } catch (error) {
     // The rule rejects bad input before it writes, but a throw can also come after writes (a dropped connection): the
     // run ended without answering, so it counts as cut off (interrupted), its writes uncounted.
@@ -455,7 +474,7 @@ export const runStudentPurge = async ({
   for (const result of results.filter((entry) => entry?.status === 'outOfScope')) journal.outOfScope[result.studentId] = String(result.reason ?? 'unknown');
   // Every run's own counts are kept, so the receipt adds up a stopped run and its --resume (KG5): the rule's labels, and
   // the batch's byCollection, what it actually deleted and rewrote, each document once in that run (KG21).
-  Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
+  if (!nothingLeft) Object.assign(thisRun, { finishedAt: now().toISOString(), totals: answer?.totals ?? {}, byCollection: answer?.byCollection ?? null });
   replace(journalFile, `${JSON.stringify(journal, null, 2)}\n`);
   // A student the rule refused as out of the plan's scope (its second line, P1b) is not finished: counted as failed,
   // by its reason. This tool's own check refuses such a run first, so it means the roster changed during the run.
@@ -552,6 +571,13 @@ export const verifyStudentPurge = async ({
   const journalFile = path.join(outDir, STUDENT_PURGE_JOURNAL_FILE);
   const journal = fs.existsSync(journalFile) ? JSON.parse(fs.readFileSync(journalFile, 'utf8')) : null;
   if (journal && journal.planSha256 !== plan) throw new StudentPurgeRefused(['The journal there is of another plan. Nothing was read.']);
+  // The dry-run file must be the one the run recorded (C): it is what lines 4's counts are judged against.
+  const receiptFile = path.join(outDir, STUDENT_PURGE_RECEIPT_FILE);
+  const receipt = fs.existsSync(receiptFile) ? JSON.parse(fs.readFileSync(receiptFile, 'utf8')) : null;
+  const recordedDryRun = receipt?.planSha256 === plan ? (receipt.dryRunSha256 ?? null) : null;
+  if (recordedDryRun && recordedDryRun !== dryRunFileSha256(outDir)) {
+    throw new StudentPurgeRefused([`${STUDENT_PURGE_DRY_RUN_FILE} is not the file the run recorded (its sha256 differs from the receipt's): it was changed after the run. Nothing was read.`]);
+  }
   const dry = readDryRun(outDir, plan);
   const lines = [];
   const say = (number, check, pass, why) => lines.push({ number, check, status: pass ? VERIFY.PASS : VERIFY.FAIL, why });
@@ -603,14 +629,19 @@ export const verifyStudentPurge = async ({
   const atPlan = dry?.collectionsAtPlan;
   if (!atPlan) {
     say(4, 'teachers\' content kept', false, 'the plan\'s dry-run file has no collection counts (made by an older tool): make a new plan to check this');
+  } else if (!recordedDryRun) {
+    say(4, 'teachers\' content kept', false, 'no run of this plan recorded its dry-run file (no receipt that names it), so the counts it holds cannot be trusted: run the plan, then check');
   } else {
     const nowCounts = await topLevelCounts(db);
     const { deletedFrom, rewrittenOnly } = collectionsThePlanWrites(dry.byCollection);
-    const shrank = Object.entries(atPlan).filter(([collection, count]) => !deletedFrom.has(collection) && (nowCounts[collection] ?? 0) < count);
-    const compared = Object.keys(atPlan).filter((collection) => !deletedFrom.has(collection)).length;
+    // B: in a collection the plan deletes from, no fewer than at the plan less what it deletes there (its top-level
+    // documents, by the dry run's own count for that exact collection): another district's student deleted since fails.
+    const deletesHere = (collection) => (deletedFrom.has(collection) ? Number(dry.byCollection?.deleted?.[collection] ?? 0) : 0);
+    const shrank = Object.entries(atPlan).filter(([collection, count]) => (nowCounts[collection] ?? 0) < count - deletesHere(collection));
+    const compared = Object.keys(atPlan).length;
     say(4, 'teachers\' content kept', shrank.length === 0, shrank.length === 0
-      ? `no collection the plan deletes nothing from has fewer documents than at the plan (${compared} collection(s) compared)`
-      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
+      ? `no collection has fewer documents than at the plan, less what the plan deletes there (${compared} collection(s) compared)`
+      : `fewer documents than at the plan: ${shrank.map(([collection, count]) => `${collection} (${count} then${deletesHere(collection) ? `, the plan deletes ${deletesHere(collection)}` : ''}, ${nowCounts[collection] ?? 0} now)`).join(', ')}`);
     const info = [];
     for (const collection of [...rewrittenOnly].sort()) {
       const rewrote = Object.entries(dry.byCollection?.rewritten ?? {}).filter(([name]) => topOf(name) === collection).reduce((sum, [, count]) => sum + count, 0);

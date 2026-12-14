@@ -62,6 +62,8 @@ The roster rows of this semester carry no district yet, so `--assume-current-dis
 
 **4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256.
 
+**While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt. Once they are, the plan of the whole district below works as written.
+
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
   --checkout-vouched-by <live-project-id> \
@@ -87,7 +89,7 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **When it is done,** it removes its journal. The record of each student's deletion is that student's audit log entry, action `student_permanently_deleted`, target `deleted-student:<receipt>`, one per student. The tool prints how many.
 
-**The receipt is honest, not the proof.** `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
+**The receipt is honest, not the proof (KG21).** Its counts are what the rule answered, added up over the runs: after a run that was cut off they can fall short of what was deleted, and after a `--resume` a shared record can be counted once per run. So do not check the receipt against the plan's dry run; the check is 4b2, `--verify`, which reads the database. `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
 
 **4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
 
@@ -107,7 +109,7 @@ A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 a
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
-**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
+**4d. The plan, on the live project.** As 4a (by class while KG17 is open, as 4a says), with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 
@@ -122,11 +124,28 @@ node scripts/write-district-record.mjs --district <district> --execute --project
   --plan <fingerprint> --operator "<you>" --out <new-directory>
 ```
 
-**5b. Stamping on.** A code change, `DISTRICT_TENANCY.stampNewWrites` to true, released the usual way. Then check:
+**5b. The release: stamping on, the four creation-stamp triggers, and the server writing both copies of the shared settings** (the break plan's step 22). One code change, released the usual way: `DISTRICT_TENANCY.stampNewWrites` to true, the four creation-stamp triggers (`stampCreated*`) deployed, and `dualWriteDistrictSettings` on (KG16). The four triggers stamp nothing until one district per request is on (the break plan's step 26).
+
+**5b2. The settings copy** (the break plan's step 22a, KG9). After 5a (it refuses until the district's record is the only one and active) and after 5b (without the server writing both copies, the next change makes the copy stale). The dry run reads only and prints the plan's fingerprint:
 
 ```
-node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true
+node scripts/copy-district-settings.mjs --project <live-project-id> --district <district>
 ```
+
+Then, with that fingerprint:
+
+```
+node scripts/copy-district-settings.mjs --execute --project <live-project-id> --confirm-project <live-project-id> \
+  --district <district> --plan <fingerprint from the dry run> --operator "<you>" --out <new-directory>
+```
+
+**5b3. Check** (the break plan's step 24), from the released checkout:
+
+```
+node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true
+```
+
+Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY (KG16).
 
 **5c. The backfill, one teacher-content collection per run** (dry run first: `--count` as in 3c).
 

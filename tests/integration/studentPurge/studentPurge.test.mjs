@@ -460,8 +460,10 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   assert.deepEqual(await everything(), before, '--verify wrote nothing');
   assert.deepEqual(fs.readdirSync(first).sort(), files, 'and wrote no file');
 
-  // A world without that leftover: in one go, actual equals planned, and every line passes.
+  // A world without that leftover: in one go, actual equals planned, and every line passes. Another district's student
+  // is on the roster at the plan (the audit's fourth pass, B).
   await seedWorldWithoutTheKnownLeftover();
+  await db.doc('grades/zz-other-9001').set({ classId: 'zzp-class-other', district: 'zz-another-district', firstName: 'Otto', lastName: 'Elsewhere' });
   const out = path.join(scratch(), 'plan');
   const { sha } = plan(out);
   const done = run([...EXECUTE(sha), '--out', out]);
@@ -494,6 +496,22 @@ test('11. --verify, a purge in one go: it reads only; it fails on the deletion\'
   await db.doc('questionBanks/zzp-bank-1').delete();
   const shrank = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
   assert.deepEqual([shrank[4].status, shrank[4].why], ['FAIL', 'fewer documents than at the plan: questionBanks (1 then, 0 now)']);
+  await db.doc('questionBanks/zzp-bank-1').set(TEACHER_CONTENT['questionBanks/zzp-bank-1']);
+  assert.equal(run([...VERIFY(sha), '--out', out]).status, 0);
+  // B: another district's student, there at the plan, deleted after the run: grades, which the plan deletes from, has
+  // lost more than the plan deletes there.
+  await db.doc('grades/zz-other-9001').delete();
+  const otherGone = verifyLines(run([...VERIFY(sha), '--out', out]).stdout);
+  assert.equal(otherGone[4].status, 'FAIL');
+  assert.match(otherGone[4].why, /^fewer documents than at the plan: grades \(\d+ then, the plan deletes 2, \d+ now\)$/);
+  // C: the dry-run file edited after the run is refused, not believed.
+  const dryFile = path.join(out, STUDENT_PURGE_DRY_RUN_FILE);
+  const dry = JSON.parse(fs.readFileSync(dryFile, 'utf8'));
+  dry.collectionsAtPlan.grades = 0;
+  fs.writeFileSync(dryFile, JSON.stringify(dry));
+  const edited = run([...VERIFY(sha), '--out', out]);
+  assert.equal(edited.status, 1, edited.stdout + edited.stderr);
+  assert.match(edited.stderr, /student-purge-dry-run\.json is not the file the run recorded/);
 });
 
 test('12. --verify after a run killed part-way and resumed: the receipt says it was cut off, and --verify passes', async () => {
@@ -590,4 +608,36 @@ test('16. the audit\'s Q3: under --assume-current-district a row with no distric
   const done = run([...EXECUTE(sha), '--out', out]);
   assert.equal(done.status, 0, done.stdout + done.stderr);
   assert.equal((await db.doc('grades/zz-elsewhere-0001').get()).exists, true, 'the other district\'s student is there');
+});
+
+test('17. the audit\'s fourth pass, A: killed after the last student, at the journal\'s closing write or after the receipt, --resume finishes (the rule is not called with nobody) and the journal goes', async () => {
+  for (const [label, env] of [
+    ['at the closing journal write', { STUDENT_PURGE_DIE_AT_JOURNAL_WRITE: '4' }],
+    ['after the receipt, before the journal is removed', { STUDENT_PURGE_DIE_BEFORE_THE_JOURNAL_IS_REMOVED: '1' }],
+  ]) {
+    await seedWorldWithoutTheKnownLeftover(); // eslint-disable-line no-await-in-loop
+    const out = path.join(scratch(), 'plan');
+    const { sha } = plan(out);
+    const killed = spawnSync(process.execPath, ['--import', path.join(repoRoot, 'tests/integration/studentPurge/dieBeforeTheJournal.preload.mjs'), 'scripts/purge-students.mjs', ...BASE, ...EXECUTE(sha), '--out', out], {
+      cwd: repoRoot, encoding: 'utf8', env: { ...process.env, ...env },
+    });
+    assert.equal(killed.status, 137, `${label}: ${killed.stdout}${killed.stderr}`);
+    assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE), 'utf8')).finished).sort(), [FIRST, SECOND].sort(), `${label}: both finished in the journal`);
+    const before = await everything(); // eslint-disable-line no-await-in-loop
+    for (const attempt of [1, 2]) {
+      const resumed = run([...EXECUTE(sha), '--resume', '--out', out]);
+      if (attempt === 2) {
+        // Once finished, the same command is refused as a plan carried out: it holds a receipt and no journal.
+        assert.equal(resumed.status, 1, `${label}: ${resumed.stdout}${resumed.stderr}`);
+        assert.match(resumed.stderr, /--resume needs the journal of a purge that did not finish; there is none here\./);
+        continue;
+      }
+      assert.equal(resumed.status, 0, `${label}: ${resumed.stdout}${resumed.stderr}`);
+      assert.match(resumed.stdout, /^DONE: 2 of 2 student\(s\) finished; 0 failed\.$/m);
+    }
+    assert.equal(fs.existsSync(path.join(out, STUDENT_PURGE_JOURNAL_FILE)), false, `${label}: the journal is removed`);
+    assert.equal(receiptOf(out).status, 'done');
+    assert.deepEqual(await everything(), before, `${label}: the resume deleted nothing more`); // eslint-disable-line no-await-in-loop
+    assert.equal(run([...VERIFY(sha), '--out', out]).status, 0, `${label}: --verify passes`);
+  }
 });

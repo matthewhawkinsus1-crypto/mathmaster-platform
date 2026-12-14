@@ -15,3 +15,14 @@ fs.renameSync = function dieAtTheFirstStudent(from, to, ...rest) {
   if (String(to).endsWith('student-purge-journal.json') && (journalWrites += 1) === dieAt) process.exit(137);
   return renameSync.call(this, from, to, ...rest);
 };
+
+// Or (STUDENT_PURGE_DIE_BEFORE_THE_JOURNAL_IS_REMOVED=1): the process dies after the receipt is written and before the
+// journal is removed (the audit's fourth pass, A). The journal writes above are left alone then.
+if (process.env.STUDENT_PURGE_DIE_BEFORE_THE_JOURNAL_IS_REMOVED === '1') {
+  fs.renameSync = renameSync;
+  const rmSync = fs.rmSync;
+  fs.rmSync = function dieBeforeTheJournalIsRemoved(target, ...rest) {
+    if (String(target).endsWith('student-purge-journal.json')) process.exit(137);
+    return rmSync.call(this, target, ...rest);
+  };
+}

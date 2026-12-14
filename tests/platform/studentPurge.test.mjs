@@ -140,9 +140,10 @@ test('a class, or a list of ids, narrows the plan; an id not on the roster is re
   await assert.rejects(runStudentPurge(base(w, { outDir: newDir(), studentIds: ['stu-3', 'stu-nobody', 'stu-other'] })), (error) => error instanceof StudentPurgeRefused
     && /2 student id\(s\) of the list are not on this district's roster/.test(error.message) && !/stu-nobody/.test(error.message));
   // Records that carry no district yet: only with the current district assumed.
-  const unstamped = world({ 'stu-9': { firstName: 'Ed', classId: 'c' } });
+  // (With one student of the district beside it: a plan of nobody is refused.)
+  const unstamped = world({ 'stu-9': { firstName: 'Ed', classId: 'c' }, 'stu-1': { firstName: 'Ada', classId: 'c', district: DISTRICT } });
   assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0, classOfAnotherDistrict: 0 });
-  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir(), assumeCurrent: true }))).counts, { students: 1, classes: 1 });
+  assert.deepEqual((await runStudentPurge(base(unstamped, { outDir: newDir(), assumeCurrent: true }))).counts, { students: 2, classes: 1 });
 });
 
 test('execute: every planned student, in the named district, through the rule; a receipt with counts and no student', async () => {
@@ -503,8 +504,10 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   const outDir = newDir();
   const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE), 'utf8')).collectionsAtPlan, { grades: 4, classes: 4, assignments: 6 });
-  // Before the purge: nothing is complete.
-  assert.deepEqual(statusOf(await verifyStudentPurge(verifyArgs(w, outDir, sha))), ['1 FAIL', '2 FAIL', '3 FAIL', '4 PASS']);
+  // Before the purge: nothing is complete, and no run has recorded the dry-run file line 4 judges by (C).
+  const beforeRun = await verifyStudentPurge(verifyArgs(w, outDir, sha));
+  assert.deepEqual(statusOf(beforeRun), ['1 FAIL', '2 FAIL', '3 FAIL', '4 FAIL']);
+  assert.match(beforeRun.lines[3].why, /^no run of this plan recorded its dry-run file/);
   await runStudentPurge(base(w, executeArgs(outDir, sha)));
   const files = fs.readdirSync(outDir).sort();
   const calls = w.calls.length;
@@ -518,7 +521,7 @@ test('--verify reads only: PASS on a complete purge; FAIL (1)-(3) with a student
   assert.deepEqual(w.searches.at(-1), { traces: ['stu-1', 'stu-2', 'stu-3'], includeKept: false });
   assert.match(clean.lines[2].why, /the kept records are kept, as the plan says, and not searched/);
   // Line 4's information (the lead's KG21 addition): the rewritten collections in words; the never-written fingerprinted.
-  assert.equal(clean.lines[3].why, 'no collection the plan deletes nothing from has fewer documents than at the plan (2 collection(s) compared)');
+  assert.equal(clean.lines[3].why, 'no collection has fewer documents than at the plan, less what the plan deletes there (3 collection(s) compared)');
   assert.deepEqual(clean.lines[3].info, [
     'assignments: the plan rewrote 1 document(s) here (entries naming planned students taken out, or the deletion\'s own records written) and deleted none (6 at the plan, 6 now)',
     'never written by the plan, unchanged since the plan: classes',
@@ -706,7 +709,7 @@ test('the audit\'s Q3: under --assume-current-district a row with no district wh
   assert.deepEqual(w.calls.at(-1).studentIds, ['stu-1', 'stu-3', 'stu-4', 'stu-5']);
   assert.ok(w.docs.has('stu-2'), 'the other district\'s student is not deleted');
   // Without --assume-current-district the classes are not read: unstamped rows are left out as before.
-  assert.deepEqual((await runStudentPurge(base(world({ 'stu-9': unstamped('c-theirs') }), { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0, classOfAnotherDistrict: 0 });
+  assert.deepEqual((await runStudentPurge(base(world({ 'stu-9': unstamped('c-theirs'), 'stu-8': { ...unstamped('c-ours'), district: DISTRICT } }), { outDir: newDir() }))).leftOut, { otherDistrict: 0, noDistrict: 1, testConnection: 0, classOfAnotherDistrict: 0 });
 });
 
 test('the audit\'s Q1: a roster record that cannot be read refuses, saying what happened and that nothing was deleted, never the raw error', async () => {
@@ -741,4 +744,53 @@ test('a journal of another plan is refused before anything is read or sent', asy
   }
   await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, sha)), /The journal there is of another plan\. Nothing was read\./);
   assert.equal(w.calls.filter((call) => !call.dryRun).length, 0);
+});
+
+test('the audit\'s fourth pass, A: with nothing left to send, the rule is not called; the receipt is finished and the journal removed', async () => {
+  // Every planned student finished in the journal (a kill at its closing write): --resume only finishes.
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  for (const id of ['stu-1', 'stu-2', 'stu-3']) w.docs.delete(id);
+  const finished = Object.fromEntries(['stu-1', 'stu-2', 'stu-3'].map((id) => [id, { receipt: `receipt-${id}` }]));
+  fs.writeFileSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE), JSON.stringify({ planSha256: sha, startedAt: '2026-12-13T00:00:00.000Z', finished, runs: [{ startedAt: '2026-12-13T00:00:00.000Z' }] }));
+  const calls = w.calls.length;
+  const done = await runStudentPurge(base(w, executeArgs(outDir, sha, { resume: true })));
+  assert.deepEqual([done.outcome, done.finishedStudents, done.failedStudents], ['done', 3, 0]);
+  assert.equal(w.calls.length, calls, 'the rule is not called with nobody');
+  assert.equal(fs.existsSync(path.join(outDir, STUDENT_PURGE_JOURNAL_FILE)), false, 'the journal is removed');
+  const receipt = JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8'));
+  assert.deepEqual([receipt.status, receipt.runs, receipt.interrupted, receipt.resumed], ['done', 1, true, 0], 'the killed run stays counted as cut off; the finishing pass is no run');
+
+  // A plan of nobody (an empty class) is refused, and nothing is written or asked of the rule.
+  const empty = world();
+  const emptyDir = newDir();
+  await assert.rejects(runStudentPurge(base(empty, { outDir: emptyDir, classId: 'no-such-class' })), /No student is in this scope now: there is nothing to plan\. Nothing was planned or deleted\./);
+  assert.equal(empty.calls.length, 0);
+  assert.equal(fs.existsSync(emptyDir), false, 'no plan directory');
+});
+
+test('the audit\'s fourth pass, B and C: line 4 sees a collection the plan deletes from losing more than it deletes; an edited dry-run file is refused', async () => {
+  // The plan deletes the three students' roster rows; another district's student, there at the plan, is deleted after.
+  const w = world();
+  const outDir = newDir();
+  const { planSha256: sha } = await runStudentPurge(base(w, { outDir }));
+  await runStudentPurge(base(w, executeArgs(outDir, sha)));
+  assert.equal((await verifyStudentPurge(verifyArgs(w, outDir, sha))).pass, true);
+  w.docs.delete('stu-other');
+  const lost = await verifyStudentPurge(verifyArgs(w, outDir, sha));
+  assert.deepEqual(statusOf(lost), ['1 PASS', '2 PASS', '3 PASS', '4 FAIL']);
+  assert.equal(lost.lines[3].why, 'fewer documents than at the plan: grades (4 then, the plan deletes 3, 0 now)');
+  w.docs.set('stu-other', { firstName: 'Di', lastName: 'Elsewhere', classId: 'x', district: 'another-district' });
+
+  // C: the run recorded the dry-run file's sha256; an edit to it is refused, not believed.
+  const dryFile = path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE);
+  assert.match(JSON.parse(fs.readFileSync(path.join(outDir, STUDENT_PURGE_RECEIPT_FILE), 'utf8')).dryRunSha256, /^[0-9a-f]{64}$/);
+  const original = fs.readFileSync(dryFile, 'utf8');
+  const edited = JSON.parse(original);
+  edited.collectionsAtPlan.grades = 0;
+  fs.writeFileSync(dryFile, JSON.stringify(edited));
+  await assert.rejects(verifyStudentPurge(verifyArgs(w, outDir, sha)), /student-purge-dry-run\.json is not the file the run recorded \(its sha256 differs from the receipt's\): it was changed after the run\. Nothing was read\./);
+  fs.writeFileSync(dryFile, original);
+  assert.equal((await verifyStudentPurge(verifyArgs(w, outDir, sha))).pass, true, 'the file as the run saw it: believed again');
 });
