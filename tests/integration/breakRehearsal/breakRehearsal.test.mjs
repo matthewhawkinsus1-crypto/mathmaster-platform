@@ -566,8 +566,8 @@ const readiness = (district = A, extra = []) => {
   return { status: run.status, report, stderr: run.stderr, stdout: run.stdout };
 };
 /** The readiness report as the flag tool reads it: the JSON written to a file of its own. */
-const readinessFile = (extra = []) => {
-  const run = readiness(A, extra);
+const readinessFile = (extra = [], district = A) => {
+  const run = readiness(district, extra);
   const file = path.join(newOut('readiness'), 'readiness.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, run.stdout);
@@ -1303,11 +1303,15 @@ test('January, late: a second district: its record, a made-up roster; its teache
   await loadRules('firestore.rules.district-draft');
   // The flag by its tool, now that every account carries the label (the claims tool ran on the 19th): the draft rules are
   // deployed first (above), then the flag, as the tool cannot see which rules are deployed (the audit's caveat).
+  // With two district records the tool needs a readiness report for each (the January page, step 6).
   const lateReadiness = readinessFile(['--expect', 'issueDistrictClaim=true']);
-  const flagDry = rulesFlagTool(['--district', A, '--readiness', lateReadiness.file]);
+  const lateReadinessB = readinessFile(['--expect', 'issueDistrictClaim=true'], B);
+  const linesForB = (lateReadinessB.run.report?.lines ?? []).filter((entry) => [1, 3, 6].includes(entry.number));
+  seen.readinessForB = { lines: linesForB.length, notReady: linesForB.filter((entry) => entry.status !== 'ready').map((entry) => `${entry.number} ${entry.topic}: ${entry.status}`) };
+  const flagDry = rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file]);
   const flagPlan = /PLAN FINGERPRINT: (\S+)/.exec(flagDry.stdout)?.[1] ?? null;
   S.flagReceiptOut = newOut('rules-flag');
-  const flagOn = flagPlan ? rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--execute', '--confirm-project', PROJECT, '--plan', flagPlan,
+  const flagOn = flagPlan ? rulesFlagTool(['--district', A, '--readiness', lateReadiness.file, '--readiness', lateReadinessB.file, '--execute', '--confirm-project', PROJECT, '--plan', flagPlan,
     '--operator', 'Rehearsal Operator', '--out', S.flagReceiptOut, '--i-understand-this-writes']) : null;
   seen.flagTool = {
     dryRun: flagDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(flagDry).join(' | ')}`,
@@ -1572,6 +1576,7 @@ test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in t
   S.flagTool = {
     jan12: S.flagToolJan12,
     late: S.secondDistrict.flagTool,
+    readinessForB: S.secondDistrict.readinessForB,
     turnBack: { dryRun: backDry.status === 0 ? 'planned' : `refused: ${flagToolRefusals(backDry).join(' | ')}`, executed: back ? (back.status === 0 ? 'turned back' : `failed: ${back.stderr.trim().slice(0, 200)}`) : 'not run' },
     flagAfter: (await data('platformFlags/districtTenancy')) ?? null,
   };
@@ -1587,10 +1592,11 @@ test('January, the rules\' flag by its tool (KG12 (1)): refused on the 12th in t
       ],
     },
     late: { dryRun: 'planned', executed: 'turned on', flag: { enforced: true } },
+    readinessForB: { lines: 114, notReady: [] },
     turnBack: { dryRun: 'planned', executed: 'turned back' },
     flagAfter: null,
-  }, 'KG12 (1) closed by scripts/set-district-rules-flag.mjs: on the 12th of this rehearsal it refuses (accounts without the label, line 6; and the records G 30\'s way back left without a district, line 3); late in January, after the claims tool and a backfill again, it turns the flag on; its receipt turns it back (the document absent again, as before)');
+  }, 'KG12 (1) closed by scripts/set-district-rules-flag.mjs: on the 12th of this rehearsal it refuses (accounts without the label, line 6; and the records G 30\'s way back left without a district, line 3); late in January, after the claims tool and a backfill again, with a READY readiness report for each district with a record (A and B), it turns the flag on; its receipt turns it back (the document absent again, as before)');
   finding('KG12 (1)', 'January, week of 12 (the switch order, step 6)', '"write platformFlags/districtTenancy { enforced: true }"',
-    'CLOSED by its tool (the switches lane, scripts/set-district-rules-flag.mjs): dry run, then --execute with the plan\'s fingerprint, a receipt, and --turn-back from that receipt. It writes only with a readiness report under 30 minutes old judged with --expect issueDistrictClaim=true, lines 1, 3 and 6 READY. Measured: on the 12th, in this rehearsal\'s order, it refused, on line 6 (one staff and one student account without the label: the claims tool runs on the 19th here; in the corrected order it is step 3) and on line 3 (three records G 30\'s way back wrote without a district): so any spell with the switches off before the 12th needs a backfill again before the flag. Late in January, after the claims tool and a backfill again, it planned and turned the flag on; its receipt turned it back, the document absent again. The audit\'s caveat stands: the tool cannot see which rules are deployed, so the draft rules are released first, then the flag (here: the draft loaded, then the tool).');
+    'CLOSED by its tool (the switches lane, scripts/set-district-rules-flag.mjs): dry run, then --execute with the plan\'s fingerprint, a receipt, and --turn-back from that receipt. It writes only with a readiness report under 30 minutes old judged with --expect issueDistrictClaim=true, lines 1, 3 and 6 READY. Measured: on the 12th, in this rehearsal\'s order, it refused, on line 6 (one staff and one student account without the label: the claims tool runs on the 19th here; in the corrected order it is step 3) and on line 3 (three records G 30\'s way back wrote without a district): so any spell with the switches off before the 12th needs a backfill again before the flag. Late in January, after the claims tool and a backfill again, given a readiness report for each district with a record (A, and B: its lines 1, 3 and 6 READY), it planned and turned the flag on; its receipt turned it back, the document absent again. The audit\'s caveat stands: the tool cannot see which rules are deployed, so the draft rules are released first, then the flag (here: the draft loaded, then the tool).');
   saw('January rules flag tool', S.flagTool);
 });
