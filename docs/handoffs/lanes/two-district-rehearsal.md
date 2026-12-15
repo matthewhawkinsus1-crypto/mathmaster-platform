@@ -65,3 +65,5 @@ No test hook was missing.
 ## Next
 
 - Rerun the rehearsal when any gap is closed. The step that records the gap will fail, and is then turned round together with the plan.
+- **Section 6 of the two-district rehearsal reaches `main` later, as a slice of its own** (the lead, 2026-12-15). `tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs` goes to `main` in two parts. Slice K (the export lane) carries the spine's case 3b: A's typed backfill is refused, naming `--district-from-anchors`. It does not carry section 6 (the fresh start's student purge), which needs I's purge tool. Once I, with its I2 fix, is on `main`: cut a small slice of section 6 alone on `main` + I, run `test:two-district-rehearsal:emulator` there, and send it by the patch route (`slice-patches/`, with base, commit, tree and sha256).
+- **The break rehearsal's pins for I2, when the connectors lane says I2 is on the spine.** Pin each change: the purge plan refuses unless every dry-run answer is planned; the receipt's status `done-with-mismatch`; `--execute` refuses an old-shape dry-run file; `--verify`'s line 2 is stricter. Mutation-check each pin.
