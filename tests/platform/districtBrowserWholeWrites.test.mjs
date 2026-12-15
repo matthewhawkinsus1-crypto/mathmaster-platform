@@ -52,7 +52,7 @@ const SHARED_SETTINGS_ACCESSOR = 'src/platform/district/districtSettings.js';
  */
 export const CREATE_ONLY_BY_READING = Object.freeze({
   assignmentReviewScreenshots: 'saveTeacherReviewScreenshot passes no screenshotId, so each record gets a new random id (src/platform/preflight/teacherReviewScreenshot.js).',
-  modelingLabDefinitions: 'the id is the lab\'s id plus part of a NEW assignment\'s auto id, made in the same publish (src/app/teacher/workspaceAssignmentActions.js).',
+  modelingLabDefinitions: 'the id is the lab\'s id plus part of a NEW assignment\'s auto id, made in the same publish or Duplicate (src/app/teacher/workspaceAssignmentActions.js, privateLabDefinitions.js labIdForCopy); the rules accept a create only in the same commit as that new assignment.',
 });
 
 /** Every merge-less set in src/, read by hand: [file, collection, verdict]. */
@@ -68,6 +68,9 @@ const HAND_READ = Object.freeze([
   ['src/app/teacher/controls/classSettingsControls.js', 'settings', 'not a district\'s'],
   ['src/app/teacher/controls/classSettingsControls.js', 'settings', 'not a district\'s'],
   ['src/app/teacher/teacherPreviewNavigation.js', 'walkthroughSessions', 'whole'],
+  ['src/app/teacher/workspaceAssignmentActions.js', 'assignments', 'new id'],
+  ['src/app/teacher/workspaceAssignmentActions.js', 'modelingLabDefinitions', 'whole'],
+  // Duplicate, one batch since decision 74: the copy (a new auto id) and its labs' definitions.
   ['src/app/teacher/workspaceAssignmentActions.js', 'assignments', 'new id'],
   ['src/app/teacher/workspaceAssignmentActions.js', 'modelingLabDefinitions', 'whole'],
   ['src/components/teacher/LiveClassMonitor.jsx', 'liveSpotlightRequests', 'new id'],

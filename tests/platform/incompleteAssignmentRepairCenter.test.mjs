@@ -128,7 +128,8 @@ test('parseable incomplete V5 opens Preflight for student preview while publicat
 
   assert.notEqual(start, -1, 'handleAssignmentJsonReady was not found');
   assert.match(intakeRegion, /canSalvageV5IntakeResult/);
-  assert.match(intakeRegion, /buildAssignmentV5PreflightModel\(result\.parsed\.assignmentV5/);
+  // That the review opens for a preview and publishing stays blocked is held by
+  // behaviour: assignmentImportPublishBehaviour.test.mjs.
   assert.match(intakeRegion, /openAssignmentPreflight/);
   assert.match(intakeRegion, /previewOpened:\s*true/);
 });
