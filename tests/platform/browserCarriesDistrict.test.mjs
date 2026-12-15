@@ -17,7 +17,8 @@
 // holds, so no store imports anything new.
 //
 // SITES is the list, read by hand from the design's section 3 and re-searched
-// in src/ (2026-12-13): 22 writes, 17 collections, 16 files. The test fails
+// in src/ (2026-12-13): 22 writes, 17 collections, 16 files; 23 writes since
+// Duplicate writes its copy's lab definitions in the copy's batch (2026-12-14). The test fails
 // when a site stops asking the switch, when a write anywhere else starts
 // (records under a roster row and the shared settings documents must never
 // carry a district: noDistrictKey and the exact-key lists of the rules), or
@@ -45,8 +46,10 @@ const written = (call, last) => new RegExp(`${call}[\\s\\S]{0,1200}?${last}\\s*\
 /** [collection, file, the write as it must read, does it wait for the token (an async write)]. */
 export const SITES = Object.freeze([
   ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', held('publishBatch\\.set\\(assignmentRef, ', 'payload'), true],
-  ['modelingLabDefinitions', 'src/app/teacher/workspaceAssignmentActions.js', written("publishBatch\\.set\\(doc\\(db, 'modelingLabDefinitions', nextLabId\\), \\{", 'updatedAt: new Date\\(\\),'), true],
-  ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', written("await addDoc\\(collection\\(db, 'assignments'\\), \\{", 'createdAt: new Date\\(\\),'), true],
+  ['modelingLabDefinitions', 'src/app/teacher/workspaceAssignmentActions.js', written("publishBatch\\.set\\(doc\\(db, 'modelingLabDefinitions', labId\\), \\{", 'updatedAt: new Date\\(\\),'), true],
+  ['assignments', 'src/app/teacher/workspaceAssignmentActions.js', written('batch\\.set\\(assignmentRef, \\{', 'createdAt: new Date\\(\\),'), true],
+  // Duplicate's lab definitions, in the copy's batch (privateLabDefinitions.js, decision 74).
+  ['modelingLabDefinitions', 'src/app/teacher/workspaceAssignmentActions.js', written("batch\\.set\\(doc\\(db, 'modelingLabDefinitions', labId\\), \\{", 'updatedAt: new Date\\(\\),'), true],
   ['walkthroughSessions', 'src/App.jsx', written("setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, updatedAt,'), false],
   ['walkthroughSessions', 'src/App.jsx', written("const writeEnd = \\(\\) => setDoc\\(doc\\(db, 'walkthroughSessions', liveTeachingSession\\.sessionId\\), \\{", '\\.\\.\\.liveTeachingSession, active: false, updatedAt: Date\\.now\\(\\),'), true],
   ['presence', 'src/App.jsx', written('setDoc\\(presenceRef, \\{', 'updatedAt: Date\\.now\\(\\),'), false],
@@ -225,7 +228,7 @@ test('the switch\'s module imports nothing and runs nothing when it loads; only 
 });
 
 test('every create or whole save of the 17 collections asks the switch, in one of its two forms', () => {
-  assert.equal(SITES.length, 22);
+  assert.equal(SITES.length, 23);
   assert.equal(COLLECTIONS.length, 17);
   assert.equal(new Set(SITES.map(([, file]) => file)).size, 16);
   for (const [collection, file, pattern] of SITES) assert.match(read(file), pattern, `${file} (${collection})`);
@@ -300,5 +303,5 @@ test('a new create or whole save naming one of the 17 collections is not missed'
     }
   }
   assert.deepEqual(unwired, [], 'a create or whole save of a district\'s top-level record that does not ask the switch');
-  assert.equal(seen, 22, 'the detector finds the 22 writes');
+  assert.equal(seen, 23, 'the detector finds the 23 writes');
 });
