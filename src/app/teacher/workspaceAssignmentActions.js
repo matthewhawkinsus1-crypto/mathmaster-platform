@@ -1231,6 +1231,9 @@ export function createAssignmentActions(scope) {
         // The source's Recovery bindings name the SOURCE's question ids; the
         // copy's questions have new ones, so its Recovery is planned afresh.
         recoveryContent: _recoveryContent,
+        // A copy is a new record: it never carries the source's district
+        // (duplicateAssignmentDistrict.test.mjs).
+        district: _district,
         ...rest
       } = stripAssignmentInstanceState(assignment);
       const copyRecoveryContent = creationRecoveryContent({ ...rest, ...persistence }, { actorUid: user?.uid || null });
