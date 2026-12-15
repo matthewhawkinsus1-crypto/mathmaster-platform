@@ -14,7 +14,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | E | `644199b57` | `ffdaefb898d3760642d3ba924bdbadc5b47d2740` | `c36fd722e1cf6b2f459591cc1db9d5f4f9f32b3e` | `d0a38662df3324e5f03dabd92fc2a4dc570c7fa79f1d1c823d7a32933971c4f6` | C's commit (9283ab636), then E's with its notes file: 2 commits |
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
 | W | `7309f4dc9` | `24d6dd0224b34591ab9768787b9bdd7ad25b929e` | `4031bffcba27aeb7348f1d0ac68186f3ba211af2` | `817d123eeda6c0d8c532c85b0beb1a05f9e7d1569a23113a1837dc6fd95b8baa` | one commit: the ledger check prints the answer, and counts only a branch's own entries. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
-| T | `7309f4dc9` | `c2911056e64ea77e9fa72aa37868f93ded3ad747` | `07a510d442f97e331fbdc116ba1a83b602e062d8` | `4b3f96a1b5b68994430989779e90b3d4fcaed7b26afa55d68255d771b2d0417b` | one commit: documents only, 195 added and 14 updated; 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
+| T | `7309f4dc9` | `58cbb21139a9535144594d3f73f655c66a7540a5` | `c4f670e7921f030ef0d945e93dbeb3b442cc9ac4` | `aa29d10e47c29ae0b84f353ccc352df978a117ec55a861bb27a71286e79eab43` | one commit: documents only, 106 added and 14 updated (re-cut 2026-12-15 without the student-view design and the My Path pictures); 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -58,7 +58,7 @@ W's slice gate on `7309f4dc9` + W:
 
 ## T: documents, and which of them describe what is not yet on main
 
-T is documents only: 195 added and 14 updated, from the working branch (`claude/district-platform-phase2` at `a7f0004b0`). The spine-to-main plan is taken from this lane as it is now. Nothing T adds is code, a test, a rule or a workflow.
+T is documents only: 106 added and 14 updated, about 1.6 MB (the patch is 1.1 MB), from the working branch (`claude/district-platform-phase2` at `a7f0004b0`). The spine-to-main plan is taken from this lane as it is now. Nothing T adds is code, a test, a rule or a workflow.
 
 **32 pages describe work that has not all reached `main`.** A reader of `main` could take them as describing `main`. Each starts, under its title, with this line:
 
@@ -99,27 +99,61 @@ The 32:
 - `docs/plans/2026-12-14-switches-off-audit.md`
 - `docs/plans/README-district-platform.md`
 
-**9 pages carry no such line.** They are designs, pictures or plans, which describe nothing as built:
+**5 pages carry no such line.** They are designs or plans, which describe nothing as built:
 
-- `docs/design/student-view-2026-12/README.md`
 - `docs/plans/2026-12-11-report-a-bad-question-design.md`
 - `docs/plans/2026-12-13-demo-district-design.md`
 - `docs/plans/2026-12-13-first-sign-in-day-screen.md`
 - `docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`
 - `docs/plans/2026-12-13-roster-import-design.md`
-- `docs/plans/2026-12-14-student-view-build-plan.md`
-- `docs/plans/2026-12-14-student-view-design.md`
-- `docs/plans/2026-12-14-student-view-inventory.md`
 
-The evidence files under `docs/` (transcripts `.txt`, screenshots `.png`, scripts kept as `.mjs.txt`) have no line either. They are records of a run, each named by the page that cites them.
+The evidence files under `docs/` (transcripts `.txt`, scripts kept as `.mjs.txt`) have no line either. T now carries no picture and no PDF. They are records of a run, each named by the page that cites them.
 
 **Left as `main` has them:**
 - The switch ledger's records and document (`docs/plans/switch-ledger/**`, `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`). They travel with each slice and with W.
 - The two pages generated from code: `docs/commercial/data-map.md` and `docs/plans/2026-12-10-rules-permissions-sorted.md`. The spine's versions describe collections and rules that are not on `main`, and their tests (`districtDataMap`, `rulesPermissions`) fail with them. Each goes with the pull request that changes the code it is generated from.
 - The draft-rules lane's three documents (owner-tied lists, district queries plan, January switch order). They go with M.
+- **Left on the spine, re-cut 2026-12-15 (89 files, 6.7 MB of the first cut's 9.2 MB):**
+  - The student-view design (`docs/design/student-view-2026-12/`, 84 files, 5.6 MB of pictures, mockups and a PDF) and its three plans (`2026-12-14-student-view-build-plan.md`, `-design.md`, `-inventory.md`). The build plan says no code is written and nothing is built before the multi-district work is done. They go with that build's first slice.
+  - The My Path journey's two screenshots (`docs/plans/2026-12-11-my-path-journey-f1f2/`, 1.1 MB). They go with My Path's slice.
+  - Two bannered pages name those paths: `owner-decisions.md` (the phone design sent to the owner) and `handoffs/lanes/rules-matrix.md` (F2). On `main` the paths do not exist until those slices land. Both pages already say that not all of them is on `main`.
 
-**Checks on `7309f4dc9` + T:**
-- lint 0; `ledger:switches` exit 0.
-- Every platform test that reads `docs/` (244 files, 2,892 tests): all pass.
-- The first run failed 4 tests, all on the two generated pages above; they were then left as `main` has them.
-- `git am` on `7309f4dc9` gives the tree above. Its whitespace warnings are from evidence transcripts, kept as they were.
+**Checks on `7309f4dc9` + T (re-cut, slice head `58cbb2113`):**
+- lint 0; `ledger:switches` exit 0; `check-text-pinned-tests` OK.
+- Every platform test that reads `docs/` (244 files): 2,892 tests, all pass.
+- The first cut's first run failed 4 tests, all on the two generated pages above; they were then left as `main` has them.
+- `git am` on `7309f4dc9` gives the tree above. It also applies cleanly on `main` at `5e38fb903` (after #784). Its whitespace warnings are from evidence transcripts, kept as they were.
+
+**The ten largest files in T** (every one is a page `main` needs; the pictures and the PDF are no longer in T):
+
+| File | Bytes |
+| --- | --- |
+| `docs/handoffs/lanes/export-purge.md` | 139,468 |
+| `docs/handoffs/lanes/connectors-rostering.md` | 105,484 |
+| `docs/commercial/owner-decisions.md` | 85,956 |
+| `docs/plans/2026-12-11-operator-tools-safety-audit.md` | 73,980 |
+| `docs/plans/2026-12-11-pilot-results-report-design.md` | 68,542 |
+| `docs/plans/2026-12-14-spine-to-main-pull-requests.md` | 67,519 |
+| `docs/plans/2026-12-12-pilot-report-adversarial-read.md` | 60,964 |
+| `docs/handoffs/district-platform-lead.md` | 46,224 |
+| `docs/plans/2026-12-11-student-deletion-trace.md` | 42,769 |
+| `docs/handoffs/lanes/rules-matrix.md` | 36,120 |
+
+**What T must not carry: the scan.** Each pattern was searched with `grep -I -o -i -E` over all 120 files T adds or changes, as whole files. Every hit was then read.
+
+| Looked for | Pattern | Hits | What they are |
+| --- | --- | --- | --- |
+| Email addresses | `[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}` | 30 | All on reserved example domains (`example.org`, `.test`, `.example`, `gmail.example`), except `enavarro@demo.mathmasterlearning.org`: the demo school's invented teacher, on MathMaster's own domain; the page says every name is invented and it is not a mailbox |
+| The owner's name or handle | `matthew\|hawkins\|matthewhawkinsus1` | 2 | The repository's own GitHub address (in a clone command and an API path); `main` already has it in 12 files |
+| Personal matters | `divorce`, `wife`, `husband`, `my son/daughter/kids`, `medical`, `doctor`, `hospital`, `diagnos…`, `salary`, `bank account`, `ssn`, `social security`, `home address`, `birthday` | 3 | All technical: `liveChallengeRooms/diagnostics` (2), and a note that a game alias can be a student's real name |
+| Phone numbers | `\(?[0-9]{3}\)?[-. ][0-9]{3}[-. ][0-9]{4}` | 0 | |
+| Real person names | every capitalised word pair (103 distinct), checked by hand and against a list of common first names | 5 names | Elena Navarro, Devon Hale, Finley Flores, Oakley Garza: the demo school's invented roster; Quillon Vantress: a probe account already in `main`'s tests |
+| Google API keys | `AIza[0-9A-Za-z_-]{35}` | 0 | |
+| Private keys | `-----BEGIN [A-Z ]*PRIVATE KEY` | 0 | |
+| Service-account fields | `"private_key"\|private_key_id\|client_secret\|serviceAccountKey` | 0 | |
+| GitHub, AWS, Slack and `sk-` tokens | `gh[pousr]_…`, `AKIA[0-9A-Z]{16}`, `xox[abprs]-…`, `sk-[A-Za-z0-9_-]{20,}` | 0 | |
+| A password, secret, key or token with a value | `(password\|passwd\|secret\|api[_-]?key\|token)…[:=]…[A-Za-z0-9_-]{12,}` | 0 | |
+| Firebase web config | `apiKey\|appId\|measurementId\|messagingSenderId` | 0 | |
+| Project ids and hosts | `*.firebaseapp.com`, `*.web.app`, `*.cloudfunctions.net`, `*.run.app`, `--project <id>`, `projects/<id>` | 22 (and 12 where `--project` is followed by another option) | Emulator ids only (`demo-pilot-report`, `demo-student-deletion`, `demo-pilot3`, `demo-pilot-attack`, `projects/demo`) and the placeholder `mm-prod-x` |
+| Model names and identifiers | `claude\|anthropic\|opus\|sonnet\|haiku\|fable\|gpt-?[0-9]\|chatgpt\|openai\|gemini\|llama\|mistral` | 125 | No model identifier and no model that wrote anything. `claude` (100): branch names `claude/…` and scratch paths `/tmp/claude-0/…`. `anthropic` (8), `openai` (9), `gemini` (8): the owner's decision on the platform's AI provider (question 46), naming vendors; the lead kept them as a recorded business decision |
+| Attribution lines | `co-authored-by` | 0 | |

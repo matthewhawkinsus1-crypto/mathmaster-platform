@@ -9,15 +9,16 @@
 - **A**, as #780.
 - **C**, as #781, with the owner's yes.
 - **B**, as #782, with the owner's yes. Its rules are not deployed.
+- **D**, as #784 (`5e38fb903`, 2026-12-15), with the owner's yes. Its rules are not deployed.
 
 **Open, none merged:**
 - **H, #783: red**, on one machine-dependent test, plus the automated reviewer's P2. H2 is coming from the export lane.
-- **D, #784: green.**
-- **F, #785: green** after one re-run. One check record is left stale as pending.
+- **F, #785:** the owner said yes once green. The lead merged `main` (with D) into it; the ledger failed twice, as expected without W (the generated blocks conflict; D's record "gone"), and was resolved the old way for this one pull request. Its full suite is running.
 - **G, #786: green.** G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
 - **U, #787: green.** The owner's yes is recorded.
 - **E, #788: green.** E2 (the jobs suite's two pass-A expectations) is in.
-- The owner has been asked about #784, #786, #787 and #788.
+- The owner has been asked about #786, #787 and #788.
+- Every open pull request with records (E, G, U, and later I, O…) hits the same two failures when it takes `main`, until W is on `main`.
 
 **Not yet open:** the rest, being cut by their lanes.
 
@@ -543,8 +544,10 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - Everything under `docs/` that no pull request above names, including `docs/plans/2026-12-13-browser-district-key.md` (moved from D). That is mainly `docs/plans/2026-12-1[2-4]-*`, `docs/design/`, `docs/handoffs/` and `docs/commercial/owner-decisions.md` with decisions 65 to 75.
 - **Not** `docs/plans/switch-ledger/`: those records ride with their pull requests. A record whose hunk is not on `main` would fail the ledger check.
 - **Today's district:** nothing. It can go first, so that every later pull request can cite decision numbers that are on `main`.
-- **Cut (2026-12-15)** on `7309f4dc9`: `slice-patches/T.patch`, 195 documents added and 14 updated.
-  - **32 pages carry a line under their title:** not all of this is on `main`, and where to see what is. They are listed in `slice-patches/README.md`. The 9 design-only or picture pages carry none.
+- **Cut (2026-12-15)** on `7309f4dc9`: `slice-patches/T.patch`, 106 documents added and 14 updated, all text (1.6 MB). It also applies on `5e38fb903`.
+  - **Re-cut the same day** without the student-view design (84 files, 5.6 MB; its build has not started) and its three plans, and without My Path's two screenshots. They go with those builds' slices.
+  - **32 pages carry a line under their title:** not all of this is on `main`, and where to see what is. They are listed in `slice-patches/README.md`. The 5 design-only pages carry none.
+  - **Scanned** for personal matters, email addresses, real names, secrets, keys, project ids and model identifiers. The patterns, counts and what each hit is are in the README.
   - **Left as `main` has them:** the data map and the sorted rules permissions, which are generated from code and follow it; M's three documents.
 - **Needs:** the owner's yes (outside B–L).
 
@@ -567,6 +570,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `.github/workflows/full-platform-suite.yml` (the job's condition and step name);
   - `AGENTS.md`, the ledger document, `docs/plans/switch-ledger/notes/README.md`.
   - No `functions/` or `src/` hunk, so no records and no notes file.
+- **Cut (2026-12-15):** first on `7309f4dc9`; re-cut on `5e38fb903` (after D) with D's housekeeping inside: its record moves to `on-main/pr784.json`, with its hash in the test, and the ledger document gains a line of history.
 - **Needs:** the audit's review, and the owner's yes (it is outside B–L). Then it goes to `main` before the next slice with records merges.
 
 ### V: modelling labs keep their scoring targets (decision 74)
