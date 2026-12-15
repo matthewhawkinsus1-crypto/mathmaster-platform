@@ -13,7 +13,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | G3 | `7395b0065` (the lead's G branch, #786) | `67738564183b68aa5eefbf15fdcf07a470230101` | `2a8b14e973d1d3ad63312cdbcae8fbb8642d8343` | `79f05a8a8358ba6250e85a9f7c1013f9daf4c89b93af7a4c035f522d7f4bbc2d` | one commit: CI runs the My Math Path freeze driver |
 | E | `644199b57` | `ffdaefb898d3760642d3ba924bdbadc5b47d2740` | `c36fd722e1cf6b2f459591cc1db9d5f4f9f32b3e` | `d0a38662df3324e5f03dabd92fc2a4dc570c7fa79f1d1c823d7a32933971c4f6` | C's commit (9283ab636), then E's with its notes file: 2 commits |
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
-| W | `5e38fb903` | `b6fb8655c83d43c73afdb65788819b324778a900` | `d63af8f14d8e3bf93345f47e80a8c5f1f01abdc9` | `b3417c01a50961dc4b6bc813ebaac59b63643127c5b977431ee83a97a71245eb` | one commit, re-cut on `main` after #784 (first cut on `7309f4dc9`: `24d6dd022`): the ledger check prints the answer, and counts only a branch's own entries; also moves #784's record to `on-main/pr784.json`, with its hash. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
+| W | `53943fb2b` | `346f9491810875127448ffc7c0b1d486aa345d31` | `72325b2b7226c82fdf150e19a3d16c8a0370f4a5` | `7e508d9b437f489c8da7a6364eadde4a143cb8df3d5c94af2c364010315e323d` | one commit, re-cut on `main` after #785 (earlier cuts: `24d6dd022` on `7309f4dc9`, `b6fb8655c` on `5e38fb903`): the ledger check prints the answer, and counts only a branch's own entries; also moves the records of #784 and #785 to `on-main/pr784.json` and `pr785.json`, with their hashes. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
 | T | `7309f4dc9` | `58cbb21139a9535144594d3f73f655c66a7540a5` | `c4f670e7921f030ef0d945e93dbeb3b442cc9ac4` | `aa29d10e47c29ae0b84f353ccc352df978a117ec55a861bb27a71286e79eab43` | one commit: documents only, 106 added and 14 updated (re-cut 2026-12-15 without the student-view design and the My Path pictures); 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
 
 ## W: the ledger's answer is printed, not tracked
@@ -48,7 +48,16 @@ Each rule was mutation-checked against `tests/platform/switchLedger.test.mjs`. E
 | The answer not written to the CI summary | 1 |
 | `--write-pending` drops the base's entries | 1 |
 
-W's slice gate on `5e38fb903` + W (the re-cut):
+W's slice gate on `53943fb2b` + W (the final cut, after #785):
+- lint 0 (warnings only, all already on `main`); `build` and `build:firebase` 0; first-load budget within baseline. W changes no file under `src/` or `functions/`, no `index.html`, no build configuration and no package file.
+- `test:rules` 345/345.
+- Platform shards 5403 (+2 skipped), 5276, 4958 and 5320; 0 fail.
+- functions-manifest against `53943fb2b`: 267 = 267 and 4 = 4, every definition identical.
+- text-pinned OK; `ledger:switches` exit 0.
+- `git am` on `53943fb2b` gives the tree above.
+- #785's history: `on-main/pr785.json` (head `3e8665070`, base `5e38fb903`): F's four record files as on `main`, 12 hunks (7 c, 5 d, 0 e). Its four live record files are deleted.
+
+The cut on `5e38fb903` (after #784) had the same gate, green: rules 345/345; shards 5403 (+2), 5275, 4956, 5320.
 - lint 0 (warnings only, all already on `main`); `build` and `build:firebase` 0; first-load budget within baseline. W changes no file under `src/`, no `index.html`, no build configuration and no package file, so the built browser files are `main`'s.
 - `test:rules` 345/345.
 - Platform shards 5403 (+2 skipped), 5275, 4956 and 5320; 0 fail.

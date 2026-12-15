@@ -10,10 +10,10 @@
 - **C**, as #781, with the owner's yes.
 - **B**, as #782, with the owner's yes. Its rules are not deployed.
 - **D**, as #784 (`5e38fb903`, 2026-12-15), with the owner's yes. Its rules are not deployed.
+- **F**, as #785 (`53943fb2b`, 2026-12-15), with the owner's yes.
 
 **Open, none merged:**
 - **H, #783: red**, on one machine-dependent test, plus the automated reviewer's P2. H2 is coming from the export lane.
-- **F, #785:** the owner said yes once green. The lead merged `main` (with D) into it; the ledger failed twice, as expected without W (the generated blocks conflict; D's record "gone"), and was resolved the old way for this one pull request. Its full suite is running.
 - **G, #786: green.** G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
 - **U, #787: green.** The owner's yes is recorded.
 - **E, #788: green.** E2 (the jobs suite's two pass-A expectations) is in.
@@ -571,7 +571,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `AGENTS.md`, the ledger document, `docs/plans/switch-ledger/notes/README.md`.
   - No `functions/` or `src/` hunk, so no records and no notes file.
 - **Cut (2026-12-15):** first on `7309f4dc9`; re-cut on `5e38fb903` (after D) with D's housekeeping inside: its record moves to `on-main/pr784.json`, with its hash in the test, and the ledger document gains a line of history.
-- **Re-cut gate (5e38fb903 + W): green.** Rules 345/345; shards 5403 (+2), 5275, 4956, 5320, 0 fail; manifests identical; text-pinned and ledger clean.
+- **Re-cut again on `53943fb2b` (after F)** with F's history (`on-main/pr785.json`). **Gate green:** rules 345/345; shards 5403 (+2), 5276, 4958, 5320, 0 fail; manifests identical; text-pinned and ledger clean. **The owner said yes**; the lead opens it after the audit's take, and nothing else merges to `main` before it.
+- **Earlier gate (5e38fb903 + W): green.** Rules 345/345; shards 5403 (+2), 5275, 4956, 5320, 0 fail; manifests identical; text-pinned and ledger clean.
 - **Needs:** the audit's review, and the owner's yes (it is outside B–L). Then it goes to `main` before the next slice with records merges.
 
 ### V: modelling labs keep their scoring targets (decision 74)
