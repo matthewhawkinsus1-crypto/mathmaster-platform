@@ -2522,7 +2522,8 @@ service cloud.firestore {
     }
 
     match /pathQuestionBank/{questionId} {
-      allow read, create, update, delete: if teacher();
+      allow read: if teacher();
+      allow create, update, delete: if false;
     }
 
     // Which standards My Math Path can actually issue a question for. Read by
@@ -2579,7 +2580,7 @@ service cloud.firestore {
     // responses, integrity logs, and submission markers are callable-only so
     // a student cannot bypass the server state machine with a direct write.
     match /examQuestionBank/{questionId} {
-      allow read, create, update, delete: if (teacher()) && (recordInCallerDistrict());
+      allow read, write: if false;
     }
 
     // Students can read their derived Phase 5 state but cannot forge it, and a
