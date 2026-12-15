@@ -35,40 +35,24 @@ Checked on the base (main plus C):
 
 | | |
 | --- | --- |
-| Base | main `5e38fb903` merged with pull request K (`claude/pr-k-readiness-wiring`, `bdbea6c6c`); base tree `e86031eb33fbb301a84d5930a9215b06a9efaceb` |
-| Slice commit | `4446a20a6` on that base (base commit `915bef7f8`, made here) |
-| Tree | `bff7e2dab2529392a413ed8dd61ba4ade0cc7041` |
-| Patch sha256 | `fc4f10b33868530104d16879746aaa3ba8b316984f3d4d8ee7bc1d2fdb2306ab` |
+| Base | main `3170010e9` (after #790, slice W) merged with pull request K (`claude/pr-k-readiness-wiring`, `bdbea6c6c`); base tree `b074521ec782e14221d1edd3c05ba065db5adc30` |
+| Slice commit | `11380b21f` on that base (base commit `17deb576a`, made here) |
+| Tree | `1c2afa32afcdb6a5cceb3db321c8e07171e8daa9` |
+| Patch sha256 | `0504aa272d35dbf94c3d0b0032b5a73be1e4d79d5c908520d2149808c4200668` |
 
-**It depends on K.** It needs K's `functions/shared/districtTenancy.mjs` (`requestIsRunning`, `requestAwaitsDistrict`) and K's ledger records. If K changes after its audit, L is cut again.
+**It depends on K.** It needs K's `functions/shared/districtTenancy.mjs` (`requestIsRunning`, `requestAwaitsDistrict`). K's own hunks come with K, so L carries only its own. Apply it on K's branch once K has main merged in: its tree must be the base tree above.
 
-How the base was made. The merge commit is not on origin, so make it the same way, then check its tree. The ledger tool needs the root's packages (`npm ci`). This recipe was rerun from scratch and gave the same tree:
+How the base was made: `git merge --no-ff bdbea6c6c` on main `3170010e9`. The one conflict is the ledger document; main's version is kept (since slice W the ledger's answer is printed, not tracked). Nothing else: no `--write`, no prune.
 
-```
-git checkout --detach 5e38fb903
-git merge --no-ff bdbea6c6c      # one conflict: the ledger document's generated blocks
-git checkout --ours docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-git add docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-git commit --no-edit
-node scripts/switch-ledger.mjs --write-pending --prune
-node scripts/switch-ledger.mjs --write
-git add -A docs/plans && git commit --amend --no-edit
-git rev-parse HEAD^{tree}        # must be e86031eb33fbb301a84d5930a9215b06a9efaceb
-```
-
-The only conflict was the ledger document's generated blocks; ours was kept inside the markers. `--write-pending --prune` then dropped D's record that is gone once K meets main (`src/app/teacher/workspaceAssignmentActions.js`, key `1eba78285200de33`). `--write` regenerated the document. Slice W will remove this chore.
-
-L's code was applied from the earlier cut on C with `git apply --3way`. K's own `districtTenancy` hunk comes with K, so L carries only its own hunks in that file. These files are byte for byte the spine's (`92fb60161`): `districtGuard`, `districtSignIn`, `districtStamp`, `functionsCommon`, `liveChallengeFunctions`, `districtRead`, `districtReads`, `lib/auth.js`, `districtRequest` and `districtTenancy`. `accountsFunctions` and `classroomFunctions` keep only L's hunks. L's 44 ledger hunks take their box and reason from the spine's records, by key.
+L carries its code, its tests, its own ledger records (44 hunks, boxes and reasons from the spine's records by key) and `docs/plans/switch-ledger/notes/sign-ins-per-district.md`. It changes no document. Its files are byte for byte the earlier cut's, except `functions/accountsFunctions.js`, where main now has #785; L's lines in it are the same.
 
 Checked on the base:
 - lint and both builds pass;
-- all four `test:platform` shards pass, 5286, 5384, 5259 and 5135 tests, none failing (the 2 skipped are main's own, and skip on main too);
+- all four `test:platform` shards pass, 5294, 5386, 5259 and 5135 tests, none failing (the 2 skipped are main's own, and skip on main too);
 - `test:rules` passes, 345 tests;
 - `test:challenge-finish` passes, 652 tests, with the new `tests/integration/liveChallengeDistricts.test.mjs`;
 - every `*:emulator` suite passes, 28 suites, one at a time. The ones that exercise L: `district-guard` 11, `identity-repair` 4, `live-challenge-launch` 10, `callable-boundaries` 73, `callable-isolation` 5, `two-district-rehearsal` 27. The rest: `line-graph-launch` 4, `path-release` 4, `path-choice-report` 5, `classroom-regrade-report` 7, `warmup-reopen` 1, `district-records` 6, `student-deletion` 4, `my-path-journey` 10, `district-jobs` 11, `classroom-push-drain` 3, `record-district` 8, `district-backfill` 11, `district-settings-copy` 9, `district-readiness` 7, `outside-ids` 11, `teacher-tokens` 4, `schools` 6, `district-settings-read` 8, `district-backfill-undo` 3, `district-end-mark` 7, `district-export-purge` 6, `account-merge` 4;
-- `npm run ledger:switches`: 66 hunks with K's (b 50, c 12, d 4), none unexplained;
+- `npm run ledger:switches`: 66 hunks with K's, none unexplained, none of the branch's records gone;
 - the text-pinned check finds nothing beyond the baseline;
-- the functions manifest against main `5e38fb903` lists 267 functions, every definition identical, none added;
-- a fixed-stamp build is byte for byte main `5e38fb903`'s, every built file. signIn is 136,828 gzip / 430,811 raw, 20 files. studentHome is 706,967 / 2,171,723, 193 files. teacherHome is 821,795 / 2,520,775, 233 files.
-
-On main `53943fb2b` (after #785) merged with K the same way, `git am` also applies it cleanly and the ledger check passes. There, `--write-pending --prune` drops 12 of F's records instead of D's one. The full checks above were run on the `5e38fb903` base only.
+- the functions manifest against main `3170010e9` lists 267 functions, every definition identical, none added;
+- a fixed-stamp build is byte for byte main `3170010e9`'s, every built file. signIn is 136,824 gzip / 430,811 raw, 20 files. studentHome is 706,552 / 2,170,814, 193 files. teacherHome is 821,394 / 2,519,866, 233 files.
