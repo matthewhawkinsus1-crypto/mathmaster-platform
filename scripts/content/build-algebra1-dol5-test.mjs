@@ -136,6 +136,11 @@ const entrySection = ({ honors }) => ({
       { id: 'line', label: 'An equation', answer: 'y = 2x - 1', inputProfile: 'equation', equivalence: 'polynomialRelation' },
     ],
     hints: ['A set goes inside braces with commas, a point inside parentheses as (x, y), and a line as y = mx + b.'],
+    scaffold: {
+      prompt: 'Let’s back up. A point 3 units right of the origin has which x-coordinate?',
+      options: ['−3', 'positive 3'],
+      correct: 'positive 3',
+    },
     solutionReview: {
       headline: '{2, 3, 4}; (3, −5); y = 2x − 1',
       reasoning: [
