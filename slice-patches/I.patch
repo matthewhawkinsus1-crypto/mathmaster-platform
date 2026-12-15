@@ -1,4 +1,4 @@
-From acdf81554319f8065660e518b42eb08eee37c5f9 Mon Sep 17 00:00:00 2001
+From 538d24755cf6b3a29e83cd9d2926b166f7c6a3d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 15 Dec 2026 02:24:53 +0000
 Subject: [PATCH] Slice I: the student deletion runner and the scoped student
@@ -4866,7 +4866,7 @@ index 87df35b5e..67929437a 100644
    // recovery-reports/ (git-ignored) in this repository: not run here, so the
    // test leaves no file behind. It opens no project without --project.
 diff --git a/tests/platform/operatorToolsOneOpener.test.mjs b/tests/platform/operatorToolsOneOpener.test.mjs
-index 5e6c267f6..8517adc9b 100644
+index b6ac83104..b04d51be8 100644
 --- a/tests/platform/operatorToolsOneOpener.test.mjs
 +++ b/tests/platform/operatorToolsOneOpener.test.mjs
 @@ -119,6 +119,7 @@ export const EMULATOR_ONLY_THROUGH_A_HARNESS = Object.freeze({
