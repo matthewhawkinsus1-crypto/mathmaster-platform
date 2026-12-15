@@ -13,7 +13,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | G3 | `7395b0065` (the lead's G branch, #786) | `67738564183b68aa5eefbf15fdcf07a470230101` | `2a8b14e973d1d3ad63312cdbcae8fbb8642d8343` | `79f05a8a8358ba6250e85a9f7c1013f9daf4c89b93af7a4c035f522d7f4bbc2d` | one commit: CI runs the My Math Path freeze driver |
 | E | `644199b57` | `ffdaefb898d3760642d3ba924bdbadc5b47d2740` | `c36fd722e1cf6b2f459591cc1db9d5f4f9f32b3e` | `d0a38662df3324e5f03dabd92fc2a4dc570c7fa79f1d1c823d7a32933971c4f6` | C's commit (9283ab636), then E's with its notes file: 2 commits |
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
-| W | `7309f4dc9` | `24d6dd0224b34591ab9768787b9bdd7ad25b929e` | `4031bffcba27aeb7348f1d0ac68186f3ba211af2` | `817d123eeda6c0d8c532c85b0beb1a05f9e7d1569a23113a1837dc6fd95b8baa` | one commit: the ledger check prints the answer, and counts only a branch's own entries. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
+| W | `5e38fb903` | `b6fb8655c83d43c73afdb65788819b324778a900` | `d63af8f14d8e3bf93345f47e80a8c5f1f01abdc9` | `b3417c01a50961dc4b6bc813ebaac59b63643127c5b977431ee83a97a71245eb` | one commit, re-cut on `main` after #784 (first cut on `7309f4dc9`: `24d6dd022`): the ledger check prints the answer, and counts only a branch's own entries; also moves #784's record to `on-main/pr784.json`, with its hash. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
 | T | `7309f4dc9` | `58cbb21139a9535144594d3f73f655c66a7540a5` | `c4f670e7921f030ef0d945e93dbeb3b442cc9ac4` | `aa29d10e47c29ae0b84f353ccc352df978a117ec55a861bb27a71286e79eab43` | one commit: documents only, 106 added and 14 updated (re-cut 2026-12-15 without the student-view design and the My Path pictures); 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
 
 ## W: the ledger's answer is printed, not tracked
@@ -48,12 +48,21 @@ Each rule was mutation-checked against `tests/platform/switchLedger.test.mjs`. E
 | The answer not written to the CI summary | 1 |
 | `--write-pending` drops the base's entries | 1 |
 
-W's slice gate on `7309f4dc9` + W:
-- lint 0 (warnings only, all already on `main`); `build` and `build:firebase` 0; first-load budget within baseline. The built browser files are byte for byte `main`'s; only `.vite/manifest.json` differs.
-- `test:rules` 338/338.
-- Platform shards 5410, 5006, 5293 and 5246 (+2 skipped); 0 fail.
-- functions-manifest against `7309f4dc9`: 267 = 267 and 4 = 4, every definition identical. No function added.
+W's slice gate on `5e38fb903` + W (the re-cut):
+- lint 0 (warnings only, all already on `main`); `build` and `build:firebase` 0; first-load budget within baseline. W changes no file under `src/`, no `index.html`, no build configuration and no package file, so the built browser files are `main`'s.
+- `test:rules` 345/345.
+- Platform shards 5403 (+2 skipped), 5275, 4956 and 5320; 0 fail.
+- functions-manifest against `5e38fb903`: 267 = 267 and 4 = 4, every definition identical. No function added.
 - text-pinned OK; `ledger:switches` exit 0.
+- `git am` on `5e38fb903` gives the tree above.
+
+The re-cut differs from the first cut only by:
+- the ledger document, where `main` had changed only the generated blocks W removes;
+- #784's housekeeping: `docs/plans/switch-ledger/on-main/pr784.json` (head `c5dfd2081`, base `7309f4dc9`, one entry, key `1eba78285200de33`), its sha256 in `ON_MAIN_SHA256`, the live record deleted, and a line of history in the ledger document.
+
+The test file's rules are unchanged, so the mutation checks above still stand.
+
+The first cut's gate on `7309f4dc9` + W: rules 338/338; shards 5410, 5006, 5293 and 5246 (+2 skipped), 0 fail; manifests identical; built files byte for byte `main`'s except `.vite/manifest.json`.
 - No emulator suite exercises the ledger.
 
 ## T: documents, and which of them describe what is not yet on main

@@ -571,6 +571,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `AGENTS.md`, the ledger document, `docs/plans/switch-ledger/notes/README.md`.
   - No `functions/` or `src/` hunk, so no records and no notes file.
 - **Cut (2026-12-15):** first on `7309f4dc9`; re-cut on `5e38fb903` (after D) with D's housekeeping inside: its record moves to `on-main/pr784.json`, with its hash in the test, and the ledger document gains a line of history.
+- **Re-cut gate (5e38fb903 + W): green.** Rules 345/345; shards 5403 (+2), 5275, 4956, 5320, 0 fail; manifests identical; text-pinned and ledger clean.
 - **Needs:** the audit's review, and the owner's yes (it is outside B–L). Then it goes to `main` before the next slice with records merges.
 
 ### V: modelling labs keep their scoring targets (decision 74)
