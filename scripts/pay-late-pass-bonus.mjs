@@ -38,6 +38,7 @@
  * adds each student's account id with their count: no name, no email.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';

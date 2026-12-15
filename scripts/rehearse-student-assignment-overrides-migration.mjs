@@ -41,6 +41,7 @@
 //   npx firebase emulators:exec --only firestore --project mathmaster-override-rehearsal \
 //     --config tests/browser/emulator/firebase.json \
 //     "node scripts/rehearse-student-assignment-overrides-migration.mjs"
+import './lib/operatorLoadGuard.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';

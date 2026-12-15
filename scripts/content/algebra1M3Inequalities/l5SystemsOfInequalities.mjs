@@ -32,6 +32,7 @@
  * by the shape of their solution sets, Emma's corners found algebraically,
  * and two audited Digital SAT items from MathMaster's CCMR bank in Practice.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, guidedNotes, inequality, number, review, sortBoard, teks } from '../lib/lessonKit.mjs';
 import {
   A3D, A3H, A3H_MODEL, FIGURE_WINDOW, computedChoice, graphSlips, inequalityBuild, inequalityFigure, restyled, slip, tex, turned, withOwnHint, Y_ALONE_EXAMPLE,

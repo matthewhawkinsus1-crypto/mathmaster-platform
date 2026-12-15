@@ -10,6 +10,7 @@
 // supposed to predict. Everything Digital-SAT-specific lives here.
 //
 //   node scripts/audit-digital-sat-certification.mjs [--samples 400] [--json out.json]
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

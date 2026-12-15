@@ -26,14 +26,14 @@
  * Run `grades` and `assignments` last and outside class hours: each has
  * triggers that run on every write (the plan says so).
  */
-import { createRequire } from 'node:module';
+import './lib/operatorLoadGuard.mjs';
 import path from 'node:path';
 
 import fs from 'node:fs';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
-import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import {
   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
 } from './lib/districtBackfill.mjs';
@@ -83,8 +83,7 @@ const stamping = stampingForRun({ shipped: DISTRICT_TENANCY.stampNewWrites, env:
 if (stamping.problem) problems.push(stamping.problem);
 if (countAll && !problems.length) {
   const { db } = openDatabase(project);
-  const functionsRequire = createRequire(path.resolve('functions/index.js'));
-  const report = await countAllCollections({ db, district: args.values['--district'], project, documentId: functionsRequire('firebase-admin/firestore').FieldPath.documentId() });
+  const report = await countAllCollections({ db, district: args.values['--district'], project, documentId: firestoreValues().FieldPath.documentId() });
   fs.writeFileSync(args.values['--out'], `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
   report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's`));
@@ -114,8 +113,7 @@ if (execute && !stamping.on) {
 
 try {
   const { db } = openDatabase(project);
-  const functionsRequire = createRequire(path.resolve('functions/index.js'));
-  const documentId = functionsRequire('firebase-admin/firestore').FieldPath.documentId();
+  const documentId = firestoreValues().FieldPath.documentId();
   const collection = args.values['--collection'];
   if (count) {
     const counts = await countCollection({ db, collection, district: args.values['--district'] ?? resolveDistrictProfile().id, documentId });

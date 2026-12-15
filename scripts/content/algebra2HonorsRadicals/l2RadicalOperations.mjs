@@ -16,6 +16,7 @@
  * becomes combining like radicals, and (x + a)(x − a) = x² − a² becomes the
  * conjugate that clears a radical from a denominator.
  */
+import '../../lib/operatorLoadGuard.mjs';
 import { auditedCcmrQuestion, backUp, choice, expression, guidedNotes, number, review, simplest, sortBoard, teks } from '../lib/lessonKit.mjs';
 
 // `\${{a}}` writes a math span that opens on a placeholder ($ then {{a}}): in a

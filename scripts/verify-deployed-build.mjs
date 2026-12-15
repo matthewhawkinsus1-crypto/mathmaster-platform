@@ -9,6 +9,7 @@
 // origin/main, and lists every merged commit production does not contain.
 // Exit 0 when production contains main, 1 otherwise. Read-only: it deploys
 // nothing and writes nothing.
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { evaluateLiveBuild } from './lib/deployProvenance.mjs';
 

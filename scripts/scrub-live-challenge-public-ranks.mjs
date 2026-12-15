@@ -21,6 +21,7 @@
  * Output is counts only: no alias, key or student id is printed.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { createRequire } from 'node:module';
 import readline from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';

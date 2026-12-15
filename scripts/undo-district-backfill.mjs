@@ -17,11 +17,11 @@
  *
  * The run's directory holds document ids (for grades, student numbers): keep it, and destroy it, as an export.
  */
-import { createRequire } from 'node:module';
+import './lib/operatorLoadGuard.mjs';
 import path from 'node:path';
 
 import { DISTRICT_TENANCY } from '../functions/shared/districtTenancy.mjs';
-import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+import { firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { stampingForRun } from './lib/districtBackfill.mjs';
 import { BackfillUndoRefused, UNDO_COUNTERS, UNDO_REPORT_FILE, UNDO_REPORT_TEXT_FILE, readRunForUndo, typedUndoProblems, undoBackfill } from './lib/districtBackfillUndo.mjs';
 
@@ -72,11 +72,10 @@ if (problems.length) {
 
 try {
   const { db } = openDatabase(project);
-  const functionsRequire = createRequire(path.resolve('functions/index.js'));
   const report = await undoBackfill({
     db, runDir: args.values['--from'], ...typed,
     operator: typed.operator ? `${typed.operator} (${machineUser() || 'unknown machine user'})` : '',
-    deleteField: functionsRequire('firebase-admin/firestore').FieldValue.delete(), batchSize, pauseMs,
+    deleteField: firestoreValues().FieldValue.delete(), batchSize, pauseMs,
     tool: toolVersion('scripts/undo-district-backfill.mjs'),
   });
   console.log(`${execute ? 'UNDONE' : 'DRY RUN. READ ONLY'}: ${report.collection}. ${UNDO_COUNTERS.map((name) => `${name} ${report.counters[name]}`).join(', ')}.`);

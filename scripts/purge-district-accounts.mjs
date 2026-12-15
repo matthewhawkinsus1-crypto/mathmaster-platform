@@ -36,6 +36,7 @@
  * It writes a certificate to --out. If a run is cut off, run the same command
  * again with --resume: it finishes what it planned and nothing new.
  */
+import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { decideBackend, keepOutputPrivate, machineUser, openAdminServices, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { ACCOUNT_CERTIFICATE_TEXT_FILE, DistrictAccountPurgeRefused, purgeDistrictAccounts } from './lib/districtAccountPurge.mjs';

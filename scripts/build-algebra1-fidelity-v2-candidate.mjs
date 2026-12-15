@@ -11,6 +11,7 @@
 // This lets each standard be authored and verified independently, while the
 // candidate still passes the same whole-bank checks before any promotion.
 
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

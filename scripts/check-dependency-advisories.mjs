@@ -11,6 +11,7 @@
  * the record. Exit 1: above it, or a root missing from the record. Exit 2: npm
  * audit could not report (no registry): a night that could not look fails.
  */
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

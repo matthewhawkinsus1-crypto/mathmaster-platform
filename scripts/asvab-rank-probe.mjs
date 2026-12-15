@@ -7,6 +7,7 @@
 // than reimplementing the label parsing. An earlier version had its own copy,
 // which read `\frac{1}{5}` as the integer 15 and cheerfully reported a family
 // as clean that the real gate then rejected.
+import './lib/operatorLoadGuard.mjs';
 import { readFileSync } from 'node:fs';
 import { samplePathInstances } from '../functions/shared/pathQuestionGeneration.mjs';
 import { EXTREME_TOLERANCE, RANK_TOLERANCE, analyzeAnswerKeyBias } from '../functions/shared/asvabFidelity.mjs';

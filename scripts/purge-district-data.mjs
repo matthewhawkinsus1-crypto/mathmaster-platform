@@ -20,6 +20,7 @@
  *
  * The operator's steps, in order: docs/commercial/data-export-and-deletion.md
  */
+import './lib/operatorLoadGuard.mjs';
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { DistrictPurgeRefused, purgeDistrictData } from './lib/districtPurge.mjs';

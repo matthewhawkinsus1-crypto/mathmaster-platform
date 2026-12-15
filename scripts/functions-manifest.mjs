@@ -28,6 +28,7 @@
  * is no change, and a function moved to another region is one.
  */
 
+import './lib/operatorLoadGuard.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import os from 'node:os';
