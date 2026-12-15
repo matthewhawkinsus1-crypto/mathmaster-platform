@@ -397,6 +397,8 @@ export const CI_AREAS = {
     'tests/browser/pathProgressTruth*',
     'tests/browser/pathSessionEnd*',
     'tests/browser/myMathPathProgress*',
+    // A failing week freeze asked for once (MyMathPathApp, weeklyFreezeAttempts).
+    'tests/browser/myPathFreezeFailure*',
     'tests/browser/studentGradesRaise*',
     'tests/browser/studentResultUpNext*',
     'tests/browser/studentWhatChanged*',
