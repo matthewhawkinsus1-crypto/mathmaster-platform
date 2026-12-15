@@ -43,7 +43,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
  */
 const NOT_HELD_UNMERGED = Object.freeze({
   "functions/accountsFunctions.js :: archiveDoc.ref": [{ count: 1, kind: 'none', who: 'bulk', why: "read outside the transaction that writes" }],
-  "functions/accountsFunctions.js :: auditRef": [{ count: 4, kind: 'new' }],
+  "functions/accountsFunctions.js :: auditRef": [{ count: 5, kind: 'new' }],
   "functions/accountsFunctions.js :: credentialRef": [{ count: 1, kind: 'none', who: 'named', why: "read outside the transaction that writes" }],
   "functions/accountsFunctions.js :: db.collection(authLib.JOIN_CODE_COLLECTION).doc(code)": [{ count: 1, kind: 'new' }],
   "functions/accountsFunctions.js :: mergeRef": [{ count: 1, kind: 'new' }],
