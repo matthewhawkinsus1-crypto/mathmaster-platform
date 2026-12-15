@@ -251,15 +251,21 @@ const nodeResolves = (module, from) => {
 
 /**
  * Walk from `file` (repository-relative). Returns { reachesTheSdk: [why...], computedLoaders: [file...],
- * unresolved: [what...] }. Each module is resolved by Node's own resolver (a relative path, a package's "main" and
- * "exports", the nearest package.json's "imports"), so what is followed is what Node would load. `computed` is the
- * set of files that load by a computed name.
+ * unresolved: [what...], outside: [what...] }. Each module is resolved by Node's own resolver (a relative path, a
+ * package's "main" and "exports", the nearest package.json's "imports"), so what is followed is what Node would load.
+ * `computed` is the set of files that load by a computed name.
+ *
+ * A load by a path outside the checkout (an absolute path, or a relative one that climbs out of `root`) is not the
+ * repository's code: it is listed in `outside` and neither resolved nor read, so the answer is the same whether or
+ * not that path exists on the machine running the walk (#783: an absolute fallback into a global install exists in
+ * one container and not on GitHub's runner). A load inside the checkout that does not resolve is still `unresolved`.
  */
 export const walkFrom = (root, file, computed = new Set()) => {
   const seen = new Set();
   const reachesTheSdk = [];
   const computedLoaders = [];
   const unresolved = [];
+  const outside = [];
   const visit = (current) => {
     if (seen.has(current)) return;
     seen.add(current);
@@ -278,6 +284,14 @@ export const walkFrom = (root, file, computed = new Set()) => {
         continue;
       }
       const local = /^(?:\.{1,2}\/|\/|#)/.test(load.module) || load.module === '.' || load.module === '..';
+      if (/^(?:\.{1,2}\/|\/)/.test(load.module) || load.module === '.' || load.module === '..') {
+        // Decided by the path as written, before anything is asked of the file system.
+        const written = path.resolve(load.from, load.module);
+        if (written !== root && !written.startsWith(`${root}${path.sep}`)) {
+          outside.push(`${current}: ${load.module}`);
+          continue;
+        }
+      }
       const target = nodeResolves(load.module, load.from);
       if (!target) {
         if (local) unresolved.push(`${current}: ${load.module}`);
@@ -290,7 +304,9 @@ export const walkFrom = (root, file, computed = new Set()) => {
     }
   };
   visit(file);
-  return { reachesTheSdk: [...new Set(reachesTheSdk)], computedLoaders: [...new Set(computedLoaders)].sort(), unresolved: [...new Set(unresolved)].sort() };
+  return {
+    reachesTheSdk: [...new Set(reachesTheSdk)], computedLoaders: [...new Set(computedLoaders)].sort(), unresolved: [...new Set(unresolved)].sort(), outside: [...new Set(outside)].sort(),
+  };
 };
 
 /** Every file under a folder of the repository, node_modules left out: { files, links } (links: symbolic links found). */

@@ -330,6 +330,55 @@ test('every relative load from a file under scripts/ resolves, by Node\'s own re
   assert.deepEqual([...new Set(unresolved)], []);
 });
 
+/**
+ * Loads by a path outside the checkout: not the repository's code, so the walk neither resolves nor reads them, and
+ * says so here, by name and by number (#783: this fallback into a global install exists in one container and not on
+ * GitHub's runner, and the verdict must not depend on which). One grows only with this test.
+ */
+const LOADS_OUTSIDE_THE_CHECKOUT = Object.freeze([
+  'scripts/run-draft-persistence-certification.mjs: /opt/node22/lib/node_modules/playwright/index.mjs',
+]);
+test('loads by a path outside the checkout are named and counted, never resolved or read', () => {
+  const outside = [...new Set(scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).outside))].sort();
+  assert.deepEqual(outside, LOADS_OUTSIDE_THE_CHECKOUT);
+  assert.equal(outside.length, 1);
+});
+
+test('#783: the walk\'s verdict on a load outside the checkout is the same whether or not the path exists', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'walk-root-'));
+  const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'walk-elsewhere-'));
+  try {
+    // Outside the checkout: one that exists (and would reach the SDK if it were read), one that does not.
+    fs.writeFileSync(path.join(elsewhere, 'present.mjs'), "import admin from 'firebase-admin';\nexport default admin;\n");
+    const present = path.join(elsewhere, 'present.mjs');
+    const absent = path.join(elsewhere, 'absent.mjs');
+    fs.mkdirSync(path.join(root, 'scripts/lib'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'scripts/lib/inside.mjs'), 'export const x = 1;\n');
+    const tool = (loads) => {
+      fs.writeFileSync(path.join(root, 'scripts/tool.mjs'), `${loads.map((module) => `await import('${module}');`).join('\n')}\n`);
+      return walkFrom(root, 'scripts/tool.mjs');
+    };
+    const withPresent = tool(['./lib/inside.mjs', present]);
+    const withAbsent = tool(['./lib/inside.mjs', absent]);
+    assert.deepEqual(withPresent.outside, [`scripts/tool.mjs: ${present}`]);
+    assert.deepEqual(withAbsent.outside, [`scripts/tool.mjs: ${absent}`]);
+    for (const answer of [withPresent, withAbsent]) {
+      assert.deepEqual([answer.unresolved, answer.reachesTheSdk], [[], []], 'nothing outside is resolved or read: the same verdict either way');
+    }
+    // A relative path that climbs out of the checkout is outside too, decided by the path as written.
+    const climbing = path.relative(path.join(root, 'scripts'), present).split(path.sep).join('/');
+    assert.deepEqual(tool([climbing]).outside, [`scripts/tool.mjs: ${climbing}`]);
+    // A load inside the checkout that does not resolve is still reported, never counted as outside.
+    const missing = tool(['./lib/missing.mjs']);
+    assert.deepEqual([missing.unresolved, missing.outside], [['scripts/tool.mjs: ./lib/missing.mjs'], []]);
+    const missingAbsolute = tool([path.join(root, 'scripts/lib/missing.mjs')]);
+    assert.deepEqual([missingAbsolute.unresolved, missingAbsolute.outside], [[`scripts/tool.mjs: ${path.join(root, 'scripts/lib/missing.mjs')}`], []]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(elsewhere, { recursive: true, force: true });
+  }
+});
+
 const SDK_NAMED = /firebase-admin|@google-cloud\/|google-auth-library|googleapis(?!\\?\.com)/;
 test('every file under scripts/, of any kind, is one the walk reads or one that names no SDK; no link', () => {
   const { files, links } = everyFileUnder(repoRoot, 'scripts');
