@@ -158,7 +158,7 @@ The rules lane's method, for every pull request, before it is opened:
 5. `npm run ledger:switches`. Every hunk of the slice must have its box, and no recorded hunk may be missing. The slice carries only its own records.
    - **A slice that brings ledger records also brings its notes:** `docs/plans/switch-ledger/notes/<slice name>.md`, saying why each hunk has its box and which test holds it (`AGENTS.md`, the ledger section). F carries `server-fixes.md`, G (as G2) `my-path-freeze.md`, and every later slice its own.
 6. `node scripts/check-text-pinned-tests.mjs`.
-7. The emulator suites the slice adds or changes, each named below.
+7. The emulator suites the slice adds or changes, each named below. **And a slice that touches deployed functions runs every emulator suite that exercises them, on `main` + the slice, before it is sent** (the lead, 2026-12-15, after E). Shards and rules alone are not enough: E passed both and still broke `test:district-jobs:emulator`.
 8. For a rules change: the isolation tables (`tests/rules/districtIsolationMatrix*.expected.json`) are regenerated, and the cells that move are exactly the slice's.
 
 **After each merge,** the spine merges `main`. The ledger records of that pull request then move to `docs/plans/switch-ledger/on-main/pr<N>.json` (`--write-pending --prune`, with the file's sha256 added to `ON_MAIN_SHA256` in `tests/platform/switchLedger.test.mjs`), as `AGENTS.md` says.
@@ -251,7 +251,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** d 30.
 - **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C.
 - **Ledger notes:** `docs/plans/switch-ledger/notes/classroom-jobs.md`, inside the slice.
-- **E2, a follow-up on K:** the two expectations in `tests/integration/districtJobs/districtJobs.test.mjs` case `:624` that E's code changes (see item 10 under "What cannot be separated"). It is cut once K's branch is on origin.
+- **E2, on E** (`22639a638`): the two twoDistricts pass-A expectations in `tests/integration/districtJobs/districtJobs.test.mjs`, which E's code changes (see item 10 under "What cannot be separated"). The suite on `main` + E fails without E2 (7 of 8) and passes with it (8 of 8).
 
 ### F: four small server fixes, and a smaller first load
 
@@ -547,10 +547,13 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - Slices C, E, F and G as cut carry every raw hunk of their files, wiring included. Their file lists do not change.
 
 10. **`tests/integration/districtJobs/districtJobs.test.mjs`: each slice pins its own behaviour** (the lead, 2026-12-15).
-    - Case `:624` ("what each job's pass reads and writes…") comes with K (`a689054d5`), so `main` does not have it.
-      - K carries the case pinned to `main`'s behaviour: the checkpoint schedulers' `error` is `null`.
-      - E's code makes it `'queueClassroomGradeCheckpoints: not checkpointed: …'`, and the section scheduler's twin, from `classroomCheckpointScan.js`.
-      - So the change of those two expectations to the spine's values is E's. E is cut before K exists on origin, so it goes as **E2**: a follow-up cut on K once K's branch is on origin. E2 shows the case failing without E's code and passing with it.
+    - The case "what each job's pass reads and writes of the other district" **is on `main`**, with both checkpoint schedulers' twoDistricts pass-A `error` set to `null`.
+      - This plan first said the case came only with K. That was wrong: it checked for the spine's value, not for the case.
+      - The audit found it by running `test:district-jobs:emulator` on `main` + E: 7 pass, 1 fail.
+    - E's code makes those two errors `'queueClassroomGradeCheckpoints: not checkpointed: iso-a-clas'` and `'queueClassroomSectionGradeCheckpoints: not checkpointed: iso'`. So the change of those two expectations is E's, and it goes as **E2, on E**.
+      - It is shown red with `main`'s code and green with E's.
+      - The shipped rows are unchanged.
+    - **K pins whatever `main` holds when K is cut.** If E is merged first, that is E's values.
     - P carries the doubled `getAll classes` and `getAll settings` lines, and `weeklyPathClassWeekGoals where classKey IN [2]`.
     - J carries the two record-district cases for the creation stamps.
     - **Target:** after E (with E2), P, J and K, the jobs suite and the record-district suite are byte-identical to the spine's.
