@@ -7,9 +7,11 @@
 - **A: merged as #780.**
 - **C: merged as #781**, with the owner's yes (`claude/pr-c-ledger-records` at `f6088189d`, applied from this lane's patch, tree identical).
 - **B: merged as #782**, with the owner's yes. Its rules are not deployed.
+- **H: open as #783** (the audit's take). Not merged.
+- **G: pushed, not open** (`claude/pr-g-my-path-freeze` at `61f050876`: G's commit on `f6088189d`, rebuilt to this lane's tree `68aad39b…`). The audit reads it next.
 - **D: pushed, not open** (`claude/pr-d-district-key` at `4ad77b770`, on C; the audit's take). Now that C is merged, it is in the lead's gate with the new `main`, and is opened when green.
 - **F: pushed, not open** (`claude/pr-f-server-fixes` at `cd31c5be6`, on C; this lane's patch applied, tree `75bb9e8f…` identical). It is in the lead's gate with the new `main`, and is opened when green.
-- **G, E:** cut as main-alone sets on C; their checks are running, and each goes to the lead by the patch route.
+- **E:** cut as a main-alone set on C; its checks are running, and it goes to the lead by the patch route.
 - **The rest:** being cut by their lanes.
 
 **How a slice reaches a pull request.**
@@ -53,8 +55,8 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | **D** (**pushed; in the lead's gate; opens when green**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
 | **E** | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
 | **F** (**pushed; in the lead's gate; opens when green**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
-| **G** | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
-| **H** | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
+| **G** (**pushed; with the audit**) | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
+| **H** (**open, #783**) | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
 | **I** | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
 | **K** | District groundwork, part 1 | Nothing | Your yes | Before the break |
 | **L** | District groundwork, part 2 | Nothing | Your yes | Before the break |
@@ -268,20 +270,23 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** d 7.
 - **Rules, indexes, workflow:** no. **First load:** no (neither file is in it). **Depends on:** C.
 
-### H: the operator tools' guard, and the audit's fixes (break plan P1)
+### H (open as #783): the operator tools' guard, and the audit's fixes (break plan P1)
 
 - **Paths, scripts:**
   - `scripts/lib/operatorLoadGuard.mjs`, `googleClientPackages.mjs`, `readAgainNote.mjs` (new);
-  - the one import line in each changed script: 205 scripts once C is on `main`. That is the 204 that change by that line only, plus `scripts/switch-ledger.mjs`, whose import C left out because the guard was not on `main`. H must add it back;
+  - the one import line in each changed script: **205 scripts**, now that C is on `main`. That is the 204 that change by that line only, plus `scripts/switch-ledger.mjs`, whose import C left out because the guard was not on `main`. H adds it back;
+  - `scripts/backfill-district.mjs` and `scripts/undo-district-backfill.mjs`, as far as the tool fixes change them;
   - `scripts/lib/deploymentVouches.mjs`, `districtDataCli.mjs`, `districtRecordWriter.mjs`, `districtSettingsCopy.mjs`, `districtEndMark.mjs`, `districtAccountPurge.mjs`, `districtPurge.mjs`, `teacherTokenReseal.mjs`;
   - `scripts/seal-teacher-tokens.mjs`, `scripts/recovery-v2-upgrade.mjs`.
 - **Paths, tests:**
   - `tests/platform/operatorLoadGuard.test.mjs`, `googleClientClosure.test.mjs`, `helpers/scriptLoadGraph.mjs` (new);
-  - `operatorToolsOneOpener`, `operatorToolPrivacy`, `operatorToolDefaults`, `operatorToolConfirmProject`, `deploymentVouches`, `teacherTokenReseal`, `recoveryV2LiveUpgrade`, `studentIdentityRepairFieldValue`;
+  - `operatorToolsOneOpener`, `operatorToolPrivacy`, `deploymentVouches`, `teacherTokenReseal`, `recoveryV2LiveUpgrade`, `studentIdentityRepairFieldValue`, `tests/integration/studentIdentity/studentIdentityRepair.test.mjs`;
+  - **not** `operatorToolDefaults` or `operatorToolConfirmProject`: their lines arrive with I and M;
   - the integration suites for records, the settings copy and the end mark, as far as these tools change them.
 - **Today's district:** nothing. These are scripts the operator runs by hand. They are deployed nowhere, and no app file loads them.
 - **Boxes:** none.
 - **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** nothing.
+- **On the first release after H:** start with the plan-only `node scripts/release-firebase.mjs` (no `--execute`), to see the guard let the Firebase CLI through.
 - `scripts/lib/districtDataMapNotes.mjs` is shared with I, P and Q (each adds its collections' notes).
 
 ### I: deleting students, and the purge tool (break plan P2, P3)
