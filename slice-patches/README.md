@@ -2,6 +2,46 @@
 
 Each patch is one commit, made with `git format-patch --binary` against the base named below. It is to be applied with `git am` by the lead, who confirms the tree and pushes the pull-request branch. This lane never pushes a slice itself.
 
+## I5.patch: an untyped --verify with no dry-run file says "(no dry-run file)"
+
+One commit on the head of #789, for the lead to `git am` onto that branch. The same change is on this lane as `0feefac94`, for the spine.
+
+| | |
+|---|---|
+| Base: `claude/pr-i-student-purge` (#789's head: I4, then main `3170010e9` merged) | `9387c205b` |
+| Slice commit (local, never pushed) | `fc1b24fb6` |
+| Slice head's tree | `03283c5007741aeb4485103700e8a7054b17f141` |
+| `I5.patch` sha256 | `30f72e4b03d77d68fe3c041554ee39354a83bbc2b825e9fea57225a30b5e2687` |
+
+```
+git checkout claude/pr-i-student-purge             # head must be 9387c205b
+sha256sum slice-patches/I5.patch                    # must be 30f72e4b…2b825e9fea57225a30b5e2687
+git am slice-patches/I5.patch
+git rev-parse HEAD^{tree}                           # must be 03283c5007741aeb4485103700e8a7054b17f141
+```
+
+Checked: `git am` of this file onto a fresh checkout of `9387c205b` gives tree `03283c50…`.
+
+### What it changes
+
+- The audit's nit on I4: an untyped `--verify` with the dry-run file missing printed "sha256 null". It now prints "The dry-run file checked against: none (no dry-run file) (no --dry-run-sha256 was typed: compare it with the ticket)."
+- The line is one library function, `checkedAgainstLine`, used by the command line.
+- Held by the unit test "the audit's nit on I4…", which takes the real path (a plan, its dry-run file removed, an untyped `--verify`) and pins the line's three shapes. Emulator test 28 gains a last step for the same path.
+- Mutation-checked, each caught: the null branch removed (the unit test fails); the command line printing the old inline line (emulator test 28 fails).
+- The slice notes gain an I5 bullet.
+
+### Checked on the slice head
+
+- `npm run lint`: 0.
+- `npm run test:rules`: 345 pass, 0 fail.
+- `npm run test:platform`, 4 shards: 5419, 5379, 5319, 4936 tests, 0 fail.
+- `npm run test:student-deletion:emulator`: 46 pass, 0 fail.
+- `npm run test:student-purge:emulator`: 28 pass, 0 fail.
+- `npm run budget:exact`: within the baseline. Exact first load, fixed-stamp build: signIn 136,824, studentHome 706,552, teacherHome 821,394 bytes. The slice changes nothing under `src/`.
+- `node scripts/functions-manifest.mjs --compare origin/main`: 267 and 267, identical. With `--dir functions-path-admin`: 4 and 4, identical.
+- `node scripts/check-text-pinned-tests.mjs`: 26 findings, all in the baseline.
+- `npm run ledger:switches`: OK.
+
 ## I4.patch: --verify takes the ticket's --dry-run-sha256
 
 One commit on the head of #789, for the lead to `git am` onto that branch. The same change is on this lane as `451da4268`, for the spine.

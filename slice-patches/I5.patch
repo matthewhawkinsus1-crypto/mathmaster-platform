@@ -1,0 +1,129 @@
+From fc1b24fb6ad3f2b6fe49fc04503148520a8a4a9e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 18:17:04 +0000
+Subject: [PATCH] Slice I5: an untyped --verify with no dry-run file says "(no
+ dry-run file)", never "sha256 null"
+
+The audit's nit on I4. The line naming the dry-run file --verify checked
+against is one library function, used by the command line. Held by a
+unit test and by emulator test 28's last step, each mutation-checked.
+The slice notes carry the I5 bullet.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNVPNwJ6R5mWhqaPuo
+---
+ .../notes/student-purge-slice-i.md             |  1 +
+ scripts/lib/studentPurge.mjs                   |  9 +++++++++
+ scripts/purge-students.mjs                     |  4 ++--
+ .../studentPurge/studentPurge.test.mjs         |  8 ++++++++
+ tests/platform/studentPurge.test.mjs           | 18 +++++++++++++++++-
+ 5 files changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/student-purge-slice-i.md b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+index d7b65d526..3870c40ec 100644
+--- a/docs/plans/switch-ledger/notes/student-purge-slice-i.md
++++ b/docs/plans/switch-ledger/notes/student-purge-slice-i.md
+@@ -59,5 +59,6 @@ No switch is involved. Each hunk changes only what a permanent deletion does, an
+       - `collectionsAtPlan`, `fingerprintsAtPlan` and `dry.byCollection?.deleted?.[c] ?? 0` in line 4: the tool's own file, written at the plan from an answer already shape-checked. A file without the counts FAILs line 4. The fingerprints are information only.
+       - The journal, the reviewed plan and the receipt (`journal?.finished ?? {}`, `reviewed.leftOutForClass ?? []`, `row.createTime ?? null`, `receipt.dryRunSha256 ?? null` and the like): these are the tool's own files, not the rule's answer, and each is held by its own refusal.
+   - I4 (the audit's low, carried twice): `--verify` takes the ticket's `--dry-run-sha256`, as `--execute` does. When it is typed and the dry-run file on disk is not that file (edited after the plan, or not there), `--verify` refuses before it reads anything. It prints the sha it checked against, marked "the one typed", or else "compare it with the ticket". `--dry-run-sha256` without `--execute` or `--verify` is still refused. Held by purge emulator test 28 and the unit test "the audit's low, carried twice…", each mutation-checked: the library check off, a missing file passing, the command line not passing the sha, and the command line refusing the flag with `--verify` are each caught.
++  - I5 (the audit's nit on I4): an untyped `--verify` with no dry-run file says "none (no dry-run file)", never "sha256 null". The line is one library function, `checkedAgainstLine`, used by the command line. Held by the unit test "the audit's nit on I4…" and by emulator test 28's last step. Mutation-checked, each caught: the null branch removed; the command line printing the old inline line.
+ - `tests/platform/rolePolicy.test.mjs`: the audit lane's `643755509`, taken whole. The root-admin scan lists callables by what deploys rather than by the text `exports.X = onCall(`, which lost `permanentlyDeleteStudent` when it became `Object.assign(onCall(…))` in this slice. On this slice it is red without the change and green with it (16/16). It is mutation-checked: a gate swapped for `requireTeacher` on `permanentlyDeleteStudent` fails it.
+ - `tests/platform/assignmentPrivacy.test.mjs`, `preproductionReset.test.mjs`, `studentAssignmentOverrides.test.mjs`: the audit lane's re-anchor (`19914f26c`). The deletion's steps now sit in the functions from its gate (`findStudentForDeletion`) to the callable, so these tests read that run of declarations rather than the callable alone. The assertions are unchanged. Each is red on this slice without the change. Mutation-checked here: removing the Class Points cleanup fails `preproductionReset`, and removing the assignment-document scrub fails `assignmentPrivacy`.
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index 847a42405..b128e0b1f 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -674,6 +674,15 @@ export const runStudentPurge = async ({
+ };
+ 
+ export const VERIFY = Object.freeze({ PASS: 'PASS', FAIL: 'FAIL' });
++/**
++ * --verify's line naming the dry-run file it checked against. A missing file is said as
++ * "(no dry-run file)", never "sha256 null" (the audit's nit on I4).
++ */
++export const checkedAgainstLine = (dryRunSha256, typed) => {
++  const which = typed ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)';
++  if (!dryRunSha256) return `The dry-run file checked against: none (no dry-run file)${which}.`;
++  return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
++};
+ 
+ /**
+  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+diff --git a/scripts/purge-students.mjs b/scripts/purge-students.mjs
+index f45d91f5e..5f0314161 100644
+--- a/scripts/purge-students.mjs
++++ b/scripts/purge-students.mjs
+@@ -52,7 +52,7 @@ import fs from 'node:fs';
+ import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
+ import { readCheckout } from './lib/deploymentVouches.mjs';
+ import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
+-import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
++import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
+ 
+ /** Who the audit entries name as having deleted: this tool, with the operator's email. */
+ export const ACTOR_UID = 'operator-tool:purge-students';
+@@ -150,7 +150,7 @@ try {
+       dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
+     });
+     console.log('VERIFY (read only: nothing was written or deleted).');
+-    console.log(`The dry-run file checked against: sha256 ${checked.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
++    console.log(checkedAgainstLine(checked.dryRunSha256, Boolean(args.values['--dry-run-sha256'])));
+     checked.lines.forEach((entry) => {
+       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
+       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 774c161fb..698b3de3f 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -905,4 +905,12 @@ test('28. the audit\'s low: --verify takes the ticket\'s --dry-run-sha256, so th
+   const planOnly = run(['--dry-run-sha256', cleanPrinted, '--out', path.join(scratch(), 'x')]);
+   assert.equal(planOnly.status, 2);
+   assert.match(planOnly.stderr, /--dry-run-sha256 mean nothing without --execute\./);
++  // The audit's nit on I4: untyped, with the dry-run file gone before any run, the line says so, never "sha256 null".
++  await seedWorldWithoutTheKnownLeftover();
++  const goneOut = path.join(scratch(), 'gone');
++  const gonePlan = plan(goneOut);
++  fs.rmSync(path.join(goneOut, STUDENT_PURGE_DRY_RUN_FILE));
++  const gone = run([...VERIFY(gonePlan.sha), '--out', goneOut]);
++  assert.match(gone.stdout, /The dry-run file checked against: none \(no dry-run file\) \(no --dry-run-sha256 was typed: compare it with the ticket\)\./, gone.stdout + gone.stderr);
++  assert.doesNotMatch(gone.stdout, /sha256 null/);
+ });
+diff --git a/tests/platform/studentPurge.test.mjs b/tests/platform/studentPurge.test.mjs
+index e35caab25..1743debae 100644
+--- a/tests/platform/studentPurge.test.mjs
++++ b/tests/platform/studentPurge.test.mjs
+@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import {
+   MANAGED_EXPORT_KEPT_UNTIL, MANAGED_EXPORT_NOTE, STUDENT_PURGE_DRY_RUN_FILE, STUDENT_PURGE_JOURNAL_FILE, STUDENT_PURGE_PLAN_FILE, STUDENT_PURGE_RECEIPT_FILE,
+-  StudentPurgeRefused, VERIFY, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
++  StudentPurgeRefused, VERIFY, checkedAgainstLine, collectionsThePlanWrites, keptRecordsConfirmation, planSha256, runStudentPurge, verifyStudentPurge,
+ } from '../../scripts/lib/studentPurge.mjs';
+ 
+ const DISTRICT = CURRENT_DISTRICT_ID;
+@@ -933,6 +933,22 @@ test('the audit\'s low, carried twice: --verify given --dry-run-sha256 holds the
+   await refusedWith(planned.dryRunSha256);
+ });
+ 
++test('the audit\'s nit on I4: an untyped --verify with the dry-run file missing says "no dry-run file", never "sha256 null"', async () => {
++  const w = world();
++  const outDir = newDir();
++  const planned = await runStudentPurge(base(w, { outDir }));
++  fs.rmSync(path.join(outDir, STUDENT_PURGE_DRY_RUN_FILE));
++  const checked = await verifyStudentPurge(verifyArgs(w, outDir, planned.planSha256));
++  assert.equal(checked.dryRunSha256, null);
++  const line = checkedAgainstLine(checked.dryRunSha256, false);
++  assert.equal(line, 'The dry-run file checked against: none (no dry-run file) (no --dry-run-sha256 was typed: compare it with the ticket).');
++  assert.doesNotMatch(line, /null/);
++  // With the file there, the line names its sha256, typed or not.
++  const sha = 'a'.repeat(64);
++  assert.equal(checkedAgainstLine(sha, true), `The dry-run file checked against: sha256 ${sha} (the one typed).`);
++  assert.equal(checkedAgainstLine(sha, false), `The dry-run file checked against: sha256 ${sha} (no --dry-run-sha256 was typed: compare it with the ticket).`);
++});
++
+ test('the audit\'s re-read of KG23: a failed run counts only what it deleted (X3); a plan is counted once however many copies (X1); a dry-run file and a receipt without the plan are not enough (X2)', async () => {
+   const setUp = async () => {
+     const w = world();
+-- 
+2.43.0
+
