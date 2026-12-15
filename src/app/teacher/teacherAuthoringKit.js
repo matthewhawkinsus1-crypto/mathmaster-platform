@@ -27,6 +27,7 @@ export { questionFingerprint, repairAssignmentTrackerForGranularWorkflowCredit, 
 export { GRAPH_VIEWPORT_REPAIR_KIND } from '../../../functions/shared/liveResponseRepairPolicy.mjs';
 export {
   LAB_ANSWER_IN_HONORS_VERSION, LAB_ANSWER_NOT_EDITABLE, modelingLabsOf, privateLabDefinitionsForPublish, privateLabHalvesAdded, repointLabs, separatePrivateLabHalves,
+  staleFlatQuestionsWithoutPrivateHalves,
 } from '../../platform/labs/privateLabDefinitions.js';
 export { buildSafeLibraryContentRepair, inspectLibraryContentRepair, prepareStoredAssignmentForReuse } from '../../platform/assignments/libraryAssignmentReuse.js';
 export { confirmHonorsCandidateForCreate, proveImportedCcmrClaims } from '../../platform/assignments/canonicalCcmrHydration.js';

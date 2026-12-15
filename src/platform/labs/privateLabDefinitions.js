@@ -80,6 +80,50 @@ export const labCarriesPrivateHalf = (lab) => Boolean(lab && typeof lab === 'obj
 const LAB_KEYS = ['labDefinition', 'lab', 'modeling'];
 
 /**
+ * A lab with only its private half deleted: the three fields
+ * labCarriesPrivateHalf looks for (`evaluation`, `modelEquations.objectiveExpression`,
+ * `rubric.targetCriteria`), and nothing else. Every other key, its value and
+ * its order are as they were (no normalising): what is left is what was there.
+ */
+export const withoutPrivateLabHalf = (lab) => {
+  if (!labCarriesPrivateHalf(lab)) return lab;
+  const { evaluation: _evaluation, ...kept } = lab;
+  if (kept.modelEquations && typeof kept.modelEquations === 'object' && 'objectiveExpression' in kept.modelEquations) {
+    const { objectiveExpression: _objective, ...equations } = kept.modelEquations;
+    kept.modelEquations = equations;
+  }
+  if (kept.rubric && typeof kept.rubric === 'object' && 'targetCriteria' in kept.rubric) {
+    const { targetCriteria: _criteria, ...rubric } = kept.rubric;
+    kept.rubric = rubric;
+  }
+  return kept;
+};
+
+/**
+ * The flat `questions` an assignment with sections may still keep from the
+ * older assignment it was (a V5 save writes `sections` and never deletes
+ * `questions`), with each lab's private half deleted and nothing else changed,
+ * in the same order: or null when that copy carries no private half (or there
+ * is no such copy), so nothing is written. The copy is not deleted: today's
+ * mastery, late-pass and rigor readers still read it on an assignment with
+ * student work. The server grades a lab only from modelingLabDefinitions, never
+ * from a question, so the half deleted here is used by nothing.
+ */
+export const staleFlatQuestionsWithoutPrivateHalves = (storedAssignment) => {
+  if (!Array.isArray(storedAssignment?.sections) || !storedAssignment.sections.length) return null;
+  if (!Array.isArray(storedAssignment.questions)) return null;
+  let changed = false;
+  const questions = storedAssignment.questions.map((question) => {
+    if (!question || typeof question !== 'object' || Array.isArray(question)) return question;
+    const keys = LAB_KEYS.filter((name) => labCarriesPrivateHalf(question[name]));
+    if (!keys.length) return question;
+    changed = true;
+    return Object.fromEntries(Object.entries(question).map(([name, value]) => [name, keys.includes(name) ? withoutPrivateLabHalf(value) : value]));
+  });
+  return changed ? questions : null;
+};
+
+/**
  * A value as text that does not depend on the order of its keys: a lab that
  * Preflight, Firestore or a teacher's editor wrote back with its keys in
  * another order is the same lab. Arrays keep their order, which means something.
