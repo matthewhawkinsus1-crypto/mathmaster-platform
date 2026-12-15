@@ -8,7 +8,7 @@ Every shot below is already set up when the school opens: each is reached by the
 
 Open [shell.cloud.google.com](https://shell.cloud.google.com), then type:
 
-1. `git clone https://github.com/matthewhawkinsus1-crypto/mathmaster-platform.git` (first time only; GitHub asks for your username, and a personal access token as the password). Later: `cd mathmaster-platform && git pull`.
+1. `git clone https://github.com/<owner>/mathmaster-platform.git` (first time only; GitHub asks for your username, and a personal access token as the password). Later: `cd mathmaster-platform && git pull`.
 2. `cd mathmaster-platform && git checkout claude/district-platform-phase2` (the branch the demo school is on until it reaches `main`).
 3. `npm ci` (about a minute).
 4. `npm run demo:school`. It prints "The demo school is running".

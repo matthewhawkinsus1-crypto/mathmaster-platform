@@ -4,7 +4,7 @@
 > - **Step 23 and its checks** name the nine collections the browser rewrites whole, not `teacherPreferences` alone. The tool refuses all nine without `--browser-carries-district`, and the findings' own order (KG8) names the nine.
 > - **Before 12 January:** the role-wide lists asking by district come after the claims tool and the `teacherPreferences` backfill, not second. This is the order of [the January switch order](2026-12-14-january-switch-order.md), step 5, from the audit's note.
 > - **Week of 12 January:** the flag is written by `scripts/set-district-rules-flag.mjs`, which now exists. The diff's "no tool writes it yet" is out of date.
-> - **The KG17 to KG20 section** is kept in the plan, conditional on the rehearsal still pinning them as open. It does at spine `05bd691ea`.
+> - **The KG17 to KG20 section** was kept in the plan while the rehearsal pinned them as open. It was removed on 15 December: integration B (`fbe56ae4d`) closed KG17 to KG21 and KG23, and steps 10, 12 and 14 now name `--verify --plan <sha>`.
 
 **For the lead.** This is the corrected text of [the fresh-start break plan](2026-12-12-fresh-start-break-plan.md), as a diff to apply to it. The plan document itself is unchanged. Each change comes from [the rehearsal's findings](2026-12-13-break-rehearsal-findings.md), measured by `tests/integration/breakRehearsal/breakRehearsal.test.mjs`.
 

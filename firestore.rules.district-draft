@@ -2694,8 +2694,20 @@ service cloud.firestore {
 
     // Phase 6A private modeling criteria are never student-readable. Teachers
     // author them; grading reads them through the Admin SDK callable.
+    // Decision 74 (docs/plans/2026-12-13-modeling-lab-evaluation-lost.md): a
+    // definition is created only in the same commit as its new assignment
+    // (publish and Duplicate write both in one batch), and no browser rewrites
+    // or deletes one. A teacher still reads them: a copy carries the source's
+    // definition over (src/platform/labs/privateLabDefinitions.js).
     match /modelingLabDefinitions/{labId} {
-      allow read, create, update, delete: if ((teacher()) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
+      allow read: if ((teacher()) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
+      allow create: if ((teacher()) && (recordInCallerDistrict()))
+        && request.resource.data.labId == labId
+        && request.resource.data.assignmentId is string
+        && !exists(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId))
+        && existsAfter(/databases/$(database)/documents/assignments/$(request.resource.data.assignmentId))
+        && browserDistrictKeyAllowed();
+      allow update, delete: if false;
     }
 
     // Phase 6C exam item answer keys were teacher-authored. Runtime sessions,

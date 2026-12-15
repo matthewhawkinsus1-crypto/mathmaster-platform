@@ -50,6 +50,17 @@ test('the count covers every collection the backfill plans, the ones the browser
   assert.equal(report.fingerprint, completenessFingerprint(report));
 });
 
+test('KG20 (the break rehearsal): the connection check\'s own document is shown apart, and is no record without a district', async () => {
+  const db = database();
+  db.put('grades/test_connection', { ok: true });
+  const report = await reportOf(db);
+  assert.equal(report.withoutDistrict, 0);
+  const grades = report.collections.find((entry) => entry.collection === 'grades');
+  assert.deepEqual([grades.records, grades.none, grades.connectionProbe], [1, 0, 1]);
+  assert.equal(Object.hasOwn(report.collections.find((entry) => entry.collection === 'classes'), 'connectionProbe'), false);
+  assert.deepEqual(completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW }), []);
+});
+
 test('a report proves completeness only when unedited, this district\'s, this project\'s, fresh and complete', async () => {
   const good = await reportOf(database());
   const check = (report, overrides = {}) => completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW, ...overrides }).join(' ');

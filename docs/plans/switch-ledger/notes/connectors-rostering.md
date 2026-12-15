@@ -7,3 +7,7 @@
 
 - `removeFromDistrictStatus`: box d, a fix. It listed `districts/` and read each district's `status/`; a district whose status copies exist without a record document was never listed, so its `testDistrictIds` kept a deleted student's id. It now reads every `status/` copy as one collection group. Proven red then green in `tests/integration/studentPurge` (case 3); `test:student-deletion:emulator` unchanged (32/32, its read counts included).
 - Five more hunks of this file are the audit lane's own batch changes, split into new hunks by the edit above: they keep that lane's box (d) and description.
+
+## functions/shared/connectionProbe.js (2026-12-13, the break rehearsal's KG20)
+
+- The new file: box b, code nothing deployed loads. It names `grades/test_connection` once; only operator scripts ask it (the student purge, readiness line 12, `countCollection` and the backfill). No function and no browser file requires it until slice 2, which the lead put off (see the lane handoff, Next item 12). Tests: the KG20 cases in `tests/platform/districtBackfill.test.mjs`, `districtCompleteness.test.mjs`, `districtReadiness.test.mjs`, and the readiness emulator world.

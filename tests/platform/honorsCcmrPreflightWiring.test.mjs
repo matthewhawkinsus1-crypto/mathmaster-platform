@@ -62,7 +62,8 @@ test('every destination is written in one atomic commit, and a failure after it 
   assert.doesNotMatch(create, /setDoc\(|addDoc\(/, 'no write outside the batch');
   const commit = region(create, 'const publishBatch = writeBatch(db);', 'const createdAssignments', 'publish batch');
   assert.match(commit, /plannedWrites\.forEach\([\s\S]*?publishBatch\.set\(assignmentRef, globalThis\.__BROWSER_CARRIES_DISTRICT__ \? db\.withCallerDistrict\(payload\) : payload\)/);
-  assert.match(commit, /publishBatch\.set\(doc\(db, 'modelingLabDefinitions', nextLabId\)/);
+  // The labs' definitions ride in this same commit: held by behaviour, the real publish recorded batch by batch
+  // (modelingLabPrivateEvaluation.test.mjs, "publish writes the teacher's target ... in the same batch").
   assert.match(commit, /await publishBatch\.commit\(\);\s*committed = true;/);
   // Classroom posts are made only for documents that were committed.
   assert.ok(create.indexOf('committed = true') < create.indexOf('autoPublishAssignmentPackageToClassroom('));

@@ -659,3 +659,48 @@ for (const which of ['whole', 'section']) {
     assert.deepEqual(db.sets, []);
   });
 }
+
+/* --- the run's failure names at most 20 assignments (lib/classroomCheckpointScan.js) --- */
+
+// failIfAnyRefused: the thrown message names the first 20 refused assignments,
+// each with its reason, then "and N more", so its length is bounded however
+// many are refused; the log line names every id. Up to 20 the message reads
+// exactly as before, so the jobs suite's expectations do not move.
+const refusedOf = (count) => Array.from({ length: count }, (_, i) => ({ assignmentId: `a${String(i + 1).padStart(3, '0')}`, message: `reason ${i + 1}` }));
+const failureOf = (refused) => {
+  logs.length = 0;
+  try { scan.failIfAnyRefused(logger, 'queueClassroomGradeCheckpoints', refused); } catch (error) { return error; }
+  return null;
+};
+const named = (refused) => refused.map((entry) => `${entry.assignmentId} (${entry.message})`).join(', ');
+
+test('a run that refused none does not fail', () => {
+  assert.equal(failureOf([]), null);
+  assert.deepEqual(logs, []);
+});
+
+test('a run that refused up to 20 names each, in the old words', () => {
+  assert.equal(scan.REFUSED_NAMED_IN_ERROR, 20);
+  for (const count of [1, 19, 20]) {
+    const refused = refusedOf(count);
+    const failure = failureOf(refused);
+    assert.equal(failure.message, `queueClassroomGradeCheckpoints: not checkpointed: ${named(refused)}.`, `${count}`);
+    assert.equal(failure.refused, refused);
+  }
+});
+
+test('a run that refused more than 20 names the first 20 and counts the rest; the log names every one', () => {
+  for (const count of [21, 500]) {
+    const refused = refusedOf(count);
+    const failure = failureOf(refused);
+    assert.equal(failure.message, `queueClassroomGradeCheckpoints: not checkpointed: ${named(refused.slice(0, 20))}, and ${count - 20} more.`, `${count}`);
+    assert.doesNotMatch(failure.message, /a021 \(/, 'the 21st is counted, not named');
+    assert.equal(failure.refused, refused, 'the error still carries every refused assignment');
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].message, `queueClassroomGradeCheckpoints: ${count} assignment(s) were not checkpointed.`);
+    assert.deepEqual(logs[0].fields.assignments, refused.map((entry) => entry.assignmentId));
+  }
+  // However many are refused, the message is no longer than 20 reasons of 200 characters and the count.
+  const long = refusedOf(5000).map((entry) => ({ ...entry, message: 'x'.repeat(200) }));
+  assert.ok(failureOf(long).message.length < 20 * 230 + 100);
+});

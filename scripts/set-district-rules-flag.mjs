@@ -103,9 +103,9 @@ try {
     if (plan.reasons.length) throw new RulesFlagRefused(plan.reasons);
     console.log(`  after  ${describeState(plan.after)}`);
     if (!turnBack) {
-      for (const { district: id, status, active, accounts } of districtStatuses({ reports, districts: plan.districts })) {
+      for (const { district: id, status, active, accounts, note } of districtStatuses({ reports, districts: plan.districts })) {
         const made = reports.find((report) => report.district === id).checkedAt;
-        console.log(dryRunReadinessLine({ district: id, made, named: id === district, status, active, accounts }));
+        console.log(dryRunReadinessLine({ district: id, made, named: id === district, status, active, accounts, note }));
       }
       console.log(`Districts with a record: ${plan.districts.join(', ')}. It cannot see which rules are deployed: the flag keeps districts apart only under rules that read it.`);
     }

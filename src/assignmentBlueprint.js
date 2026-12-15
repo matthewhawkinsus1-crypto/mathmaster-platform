@@ -712,6 +712,10 @@ export const parseAssignmentBlueprintText = (rawValue) => {
       normalizedText: JSON.stringify(storageSafeAssignmentV5, null, 2),
       repairs,
       warnings: compiledV5?.warnings || [],
+      // Each modeling lab's private evaluation, by lab id: never in the
+      // package above, held by the teacher's page for publish only
+      // (privateLabDefinitions.js). A portable export carries none.
+      labEvaluations: compiledV5?.labEvaluations || null,
     };
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;

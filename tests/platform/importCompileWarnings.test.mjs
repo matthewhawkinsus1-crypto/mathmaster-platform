@@ -61,6 +61,6 @@ test('the import screen collects those warnings before it decides, so every outc
   // authoring notes on a file that opens, and on one held for repair.
   const ready = region(workspace, 'const handleAssignmentJsonReady = async', 'const handleCreateAssignment = async', 'handleAssignmentJsonReady');
   assert.match(ready, /const warnings = \[\.\.\.\(result\.warnings \|\| \[\]\), \.\.\.bankWarnings\];/);
-  assert.match(ready, /openAssignmentPreflight\(\{ \.\.\.result\.parsed, authoringWarnings: warnings \}/);
-  assert.match(ready, /authoringWarnings: salvageResult\.warnings/);
+  // That the review's authoring notes carry them, on a file that opens and on one
+  // held for repair, is held by behaviour: assignmentImportPublishBehaviour.test.mjs.
 });
