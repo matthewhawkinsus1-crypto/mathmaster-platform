@@ -51,7 +51,12 @@ So the queue does not stall behind K: T, O, J, I and the P server part can all b
 2. The merged slice's records are now on `main`, so the next pull request's check reports them gone. It runs `--write-pending --prune` too.
 3. The lead re-runs the ledger, pushes, and waits for the whole suite to pass again before merging.
 
-Two merges are never queued on the same `main`. A proposal to remove this cost is with the lead. Until it lands, the rule stands.
+Two merges are never queued on the same `main`. **Slice W ends this.** It is the ledger check itself, so the audit reviews it, and it needs the owner's yes. Once W is on `main`:
+- the answer is printed by the check and shown in the CI job's summary, not kept in the document;
+- a merged pull request's records are `main`'s own, so they fail nothing in the next pull request;
+- after W merges, each open slice merges `main` once and takes `main`'s document. That is the last conflict of this kind.
+
+Until W merges, the rule above stands.
 
 **What is being split.** The working branch ("the spine") at `05bd691ea` is `main` (`7a5d4732a`, pull request #778) plus everything since. The counts below are against `7a5d4732a`.
 
@@ -539,6 +544,27 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Not** `docs/plans/switch-ledger/`: those records ride with their pull requests. A record whose hunk is not on `main` would fail the ledger check.
 - **Today's district:** nothing. It can go first, so that every later pull request can cite decision numbers that are on `main`.
 
+### W: the ledger's answer is printed, not tracked (the lead, 2026-12-15)
+
+- **Why:**
+  - Every slice with records changed the same generated lines of the ledger document, so they could only merge one at a time.
+  - A merged slice's records then failed the next slice as "gone".
+- **What changes:**
+  - `scripts/switch-ledger.mjs` prints the branch's answer, and writes it to the CI job's summary. `--write` is gone.
+  - Only the branch's own entries count. An entry whose line is byte for byte in the same record file at the merge base is the base's: it boxes nothing, is never gone, and is listed to move to `on-main/`.
+  - The "Switch ledger" job also runs on every push to `main`.
+  - The document keeps its hand-written parts and a pointer to where the answer is printed.
+  - `AGENTS.md`'s ledger section is rewritten.
+- **Tests:**
+  - The byte-for-byte document test is replaced by behaviour tests of the check on made-up git repositories, one per rule. The lead approved the replacement on conditions.
+  - Each rule was mutation-checked.
+- **Files:**
+  - `scripts/switch-ledger.mjs`, `scripts/lib/switchLedgerRecords.mjs`, `tests/platform/switchLedger.test.mjs`;
+  - `.github/workflows/full-platform-suite.yml` (the job's condition and step name);
+  - `AGENTS.md`, the ledger document, `docs/plans/switch-ledger/notes/README.md`.
+  - No `functions/` or `src/` hunk, so no records and no notes file.
+- **Needs:** the audit's review, and the owner's yes (it is outside B–L). Then it goes to `main` before the next slice with records merges.
+
 ### V: modelling labs keep their scoring targets (decision 74)
 
 - **What:** the decision-74 fixes, on the spine at `415a25083`. `src/` lab code, and the rules for creating `modelingLabDefinitions` together with an assignment, with their tests.
@@ -582,7 +608,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - `scripts/lib/districtDataMapNotes.mjs` (H, I, P, Q);
    - `.github/workflows/full-platform-suite.yml` and `package.json` (C, I, K, Q, R, S).
    - The CI tests that tie workflow steps to `package.json` scripts (`integrationSuiteCoverage`, `ciWorkflow`) need each suite, its script and its step in the same pull request.
-8. **The ledger document.** Its two generated blocks are rewritten by every pull request that brings records (`npm run ledger:switches -- --write`), and its hand-written rows (switches, visible list, release table) are cut with them.
+8. **The ledger document.** Until W, its two generated blocks are rewritten by every pull request that brings records (`npm run ledger:switches -- --write`). From W, no block is generated: the check prints the answer, and a slice carries only its records and notes. Its hand-written rows (switches, visible list, release table) are cut with the pull request they describe.
 
 9. **Lines the ledger does not count.**
    - `npm run ledger:switches` strips the district stamp calls (`stamp(...)`, `districtStampFor(...)`) and the request wrappers (`withCallerDistrict`, `withRecordDistrict`, `withEachDistrict`) before it diffs. A change made only to those lines has no record, and the record sort cannot place it.
