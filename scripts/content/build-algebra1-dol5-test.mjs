@@ -304,8 +304,8 @@ const t06 = {
   responses: [
     // Each box asks for one number, and says which: a one-try test leaves no doubt about the form.
     // (A point form would need ( , ) that a phone's number pad does not have: withheldVerdictKeypad.test.mjs.)
-    { id: 'xIntercept', label: 'x-intercept: the line crosses the x-axis at x =', answer: '{{a}}', inputProfile: 'number' },
-    { id: 'yIntercept', label: 'y-intercept: the line crosses the y-axis at y =', answer: '{{c}}', inputProfile: 'number' },
+    { id: 'xIntercept', label: 'x-intercept: x =', answer: '{{a}}', inputProfile: 'number' },
+    { id: 'yIntercept', label: 'y-intercept: y =', answer: '{{c}}', inputProfile: 'number' },
   ],
   solutionReview: {
     headline: 'x-intercept {{a}}; y-intercept {{c}}.',

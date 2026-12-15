@@ -574,13 +574,13 @@
           "responses": [
             {
               "id": "xIntercept",
-              "label": "x-intercept: the line crosses the x-axis at x =",
+              "label": "x-intercept: x =",
               "answer": "{{a}}",
               "inputProfile": "number"
             },
             {
               "id": "yIntercept",
-              "label": "y-intercept: the line crosses the y-axis at y =",
+              "label": "y-intercept: y =",
               "answer": "{{c}}",
               "inputProfile": "number"
             }
