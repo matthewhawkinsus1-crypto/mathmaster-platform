@@ -31,8 +31,8 @@ With every switch as shipped, does today's district get exactly what `main` give
 | --- | --- |
 | (a) owner-approved visible change | 26 |
 | (b) behind a switch that is off, or loaded by nothing | 104 |
-| (c) no behaviour change for today's district | 32 |
-| (d) a fix | 192 |
+| (c) no behaviour change for today's district | 33 |
+| (d) a fix | 191 |
 | **(e) unexplained** | **0** |
 | Total, `functions/` and `src/` | 354 |
 <!-- /ledger:answer -->
@@ -288,7 +288,7 @@ What is not yet on `main`, per file, generated from the records:
 | `src/app/student/useStudentSpotlight.js` |  | 1 |  |  |  |
 | `src/app/teacher/teacherAuthoringKit.js` |  |  |  | 1 |  |
 | `src/app/teacher/teacherPreviewNavigation.js` |  | 1 |  |  |  |
-| `src/app/teacher/workspaceAssignmentActions.js` |  | 3 |  | 23 |  |
+| `src/app/teacher/workspaceAssignmentActions.js` |  | 3 | 1 | 22 |  |
 | `src/assignmentBlueprint.js` |  |  |  | 1 |  |
 | `src/components/student/MyMathPathApp.jsx` |  |  |  | 6 |  |
 | `src/components/student/MyMathPathProgress.jsx` | 1 |  |  |  |  |
