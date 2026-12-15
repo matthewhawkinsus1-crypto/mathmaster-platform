@@ -183,3 +183,21 @@ test('what the script prints names no student number and no email, whatever the 
   const duplicatedId = users[1].split(',')[0];
   assert.ok(duplicatedId && !told.includes(`"${duplicatedId}"`), 'the duplicated sourcedId is not printed');
 });
+
+test('a row with its columns shifted prints no value it holds (the re-check of c64d500b)', async () => {
+  // Every list's rows shifted one column right: each student's id, number and names land in other fields
+  // (status, dates, true/false, words, roles), which a message that quoted its value would print.
+  const shift = (text) => text.split('\r\n').map((row, index) => (index === 0 || !row ? row : row.replace(/^([^,]*),/, '$1,,'))).join('\r\n');
+  const files = Object.fromEntries(Object.entries(oneRosterBundle(northMiddleSchool())).map(([name, text]) => [name, name === 'manifest.csv' ? text : shift(text)]));
+  const result = await runRosterFileReport({ db: readOnlyStore(storedDocuments()).db, files, profile: DISTRICT, today: TODAY });
+  const printed = [...result.read, ...result.lines].join('\n');
+  assert.match(printed, /users\.csv, row \d+/, 'the shifted rows are reported, by file and row');
+  // Every id, number, name, email and date in the files; not the standard's own lowercase words ("student",
+  // "district", "active"), which the report prints as words of its own.
+  const values = Object.values(northMiddleSchool()).flatMap((list) => (Array.isArray(list) ? list : [])).flatMap((record) => Object.values(record))
+    .filter((value) => typeof value === 'string' && value.length >= 3 && !/^[a-z]+$/.test(value));
+  northMiddleSchoolRecords().students.forEach((student) => values.push(student.firstName, student.lastName, student.sisStudentId));
+  const said = (text, value) => new RegExp(`(?:^|[^\\w-])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:[^\\w-]|$)`).test(text);
+  const echoed = [...new Set(values)].filter((value) => said(printed, value));
+  assert.deepEqual(echoed, [], 'no value from the file is printed');
+});
