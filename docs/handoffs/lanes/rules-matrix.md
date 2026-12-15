@@ -147,6 +147,22 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
       - Rules: `tests/rules/staleFlatQuestionsRules.test.mjs`, today's rules and the draft with its switch off, a teacher's update writing the cleaned copy is allowed (a student's is not), and the stored copy has no answer left.
       - Mutations, each red: Duplicate keeps the flat copy; either editor does not clean; the cleaner always writes, empties the copy, normalises a lab, keeps the objective, or ignores the sections test; the cleaner drops a field the readers use. `recordingFirebase.mjs` gained `deleteField` (a marker) for the setup editor's save.
       - Owner finding (not code): `docs/plans/2026-12-15-stale-flat-questions-finding.md`. The report now also counts, read-only, the assignments with sections that keep a flat copy, with or without an answer.
+    - The read-only measurement for the mastery finding (the owner's yes, 2026-12-15, through the lead): `scripts/report-mastery-readers-v5.mjs --project <id> [--class <id>]... [--out <new dir>]`. Per class and for the district:
+      - Lessons by shape: V5 with no copy, V5 with a stale copy, pre-V5.
+      - For the four blind readers, before and after (after = the same call with `questions = getStoredAssignmentQuestions(assignment)` on every V5 lesson), each by calling the product's own function:
+        - the teacher badge from `buildStudentMasteryProfile`: unchanged / up / down / newly rated / no longer rated, and the distribution;
+        - `collectStudentEvidence` rows;
+        - `collectAssignmentSkillIds` per lesson, and the students whose list differs (their lessons picked by `assignmentIsForStudent`, as App.jsx does);
+        - `summarizeRigorSequence` for Honors classes.
+      - Counts only on screen; `--out` writes one 0600 file of per-student rows keyed by id, in a new private directory outside the repository.
+      - Reads per class: the class, its students' grades (`classId ==`), its assigned lessons (`array-contains`), and any other graded lesson by id. One filter each, no composite index. An index refusal stops with INCOMPLETE first and last, exit 3.
+      - Tests:
+        - `tests/platform/masteryReadersReport.test.mjs`: a write-trapping fake, exact figures, no identifier on screen, `--class`, the index stop, `--out` modes, `--help`, the source contract.
+        - `tests/rules/masteryReadersReportTool.test.mjs`: the real tool against a seeded emulator, the same figures from the shared fixture `tests/platform/helpers/masteryReadersFixture.mjs`, nothing written, the refusals.
+      - Mutations, each red.
+      - The owner's runbook: `docs/plans/2026-12-15-mastery-readers-measurement-runbook.md`.
+      - Listed in `operatorToolDefaults` as `refuses`.
+      - Never run by this lane against a real project.
     - Two pins re-anchored to behaviour:
       - `honorsCcmrPreflightWiring`'s lab write in the commit is now the recorder's one-commit check.
       - `phase7Integration`'s `labSuffix` and `assignmentId` text is now `repointLabs` run for two destinations.
@@ -164,4 +180,5 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
 0. **Assignments saved with a lab's answer on the question (item 29).** Run `node scripts/report-lab-answers-on-questions.mjs --project <project-id>` (read-only, your own credentials, a viewer role is enough), then decide about republishing what it lists. Each lab says where its answer sits: the sections, the stale flat `questions` copy an older assignment kept when it was saved as V5, or both. If the output starts with INCOMPLETE (exit code 3), the project refused to count students' attempts and asks for an index: the list of assignments is whole, the counts after the refusal are not. The tool deploys nothing; whether to create that index (the link it prints, or `firestore.indexes.json` and a deploy) is yours, then run it again for the counts. This lane has not run it against the real project.
    - **A bigger finding, stated plainly:** on every lesson saved in today's editors (stored with sections only), the teacher's mastery badges in the Students roster and the Weekly Path table, the browser half of a student's mastery, My Path's skills from assignments and the Honors rigor balance count no questions. A student's My Path mastery still counts them through the server. The TEKS & Mastery dashboard does once slice O (decision 69) is in. It is the same fault decision 69 fixed for that one screen. Each of the six readers, with its call sites, is in `docs/plans/2026-12-15-stale-flat-questions-finding.md`. No fix: it changes what those screens show for every class, so it is yours, after a measurement.
    - The same run prints how many assignments with sections still keep an older flat questions copy, which those readers read in its old form (the smaller finding, same page).
+   - **To measure it before deciding (you said yes):** `node scripts/report-mastery-readers-v5.mjs --project <project-id> --class <classId>` for one class, then without `--class` for the district. Read-only; how to read it is in `docs/plans/2026-12-15-mastery-readers-measurement-runbook.md`. This lane has not run it against the real project.
 1. **Deploy the two composite indexes (item 28)** and let them finish building before January step 5 (`QUERIES_ASK_BY_DISTRICT` on).
