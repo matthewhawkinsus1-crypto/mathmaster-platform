@@ -574,22 +574,14 @@
           "responses": [
             {
               "id": "xIntercept",
-              "label": "x-intercept",
+              "label": "x-intercept: the line crosses the x-axis at x =",
               "answer": "{{a}}",
-              "acceptedAnswers": [
-                "{{a}}",
-                "({{a}}, 0)"
-              ],
               "inputProfile": "number"
             },
             {
               "id": "yIntercept",
-              "label": "y-intercept",
+              "label": "y-intercept: the line crosses the y-axis at y =",
               "answer": "{{c}}",
-              "acceptedAnswers": [
-                "{{c}}",
-                "(0, {{c}})"
-              ],
               "inputProfile": "number"
             }
           ],

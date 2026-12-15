@@ -245,7 +245,6 @@ CHECKS['dol5-test-q06'] = (question, values, id) => {
   assert.ok(inWindow(question.graph, [num(zero), 0]) && inWindow(question.graph, [0, num(c)]), `${id}: both intercepts are in the window`);
   const key = { xIntercept: fractionText(zero), yIntercept: fractionText(c) };
   expectRight(id, values, fieldsVerdict(question, key));
-  expectRight(id, values, fieldsVerdict(question, { xIntercept: `(${key.xIntercept}, 0)`, yIntercept: `(0, ${key.yIntercept})` }));
   expectWrong(id, values, fieldsVerdict(question, { xIntercept: key.yIntercept, yIntercept: key.xIntercept }), 'the intercepts swapped');
   expectWrong(id, values, fieldsVerdict(question, { ...key, xIntercept: fractionText(exact.unaryMinus(zero)) }), 'the x-intercept’s sign dropped');
 };
