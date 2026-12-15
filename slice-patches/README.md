@@ -14,6 +14,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | E | `644199b57` | `ffdaefb898d3760642d3ba924bdbadc5b47d2740` | `c36fd722e1cf6b2f459591cc1db9d5f4f9f32b3e` | `d0a38662df3324e5f03dabd92fc2a4dc570c7fa79f1d1c823d7a32933971c4f6` | C's commit (9283ab636), then E's with its notes file: 2 commits |
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
 | W | `7309f4dc9` | `24d6dd0224b34591ab9768787b9bdd7ad25b929e` | `4031bffcba27aeb7348f1d0ac68186f3ba211af2` | `817d123eeda6c0d8c532c85b0beb1a05f9e7d1569a23113a1837dc6fd95b8baa` | one commit: the ledger check prints the answer, and counts only a branch's own entries. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
+| T | `7309f4dc9` | `c2911056e64ea77e9fa72aa37868f93ded3ad747` | `07a510d442f97e331fbdc116ba1a83b602e062d8` | `4b3f96a1b5b68994430989779e90b3d4fcaed7b26afa55d68255d771b2d0417b` | one commit: documents only, 195 added and 14 updated; 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -54,3 +55,71 @@ W's slice gate on `7309f4dc9` + W:
 - functions-manifest against `7309f4dc9`: 267 = 267 and 4 = 4, every definition identical. No function added.
 - text-pinned OK; `ledger:switches` exit 0.
 - No emulator suite exercises the ledger.
+
+## T: documents, and which of them describe what is not yet on main
+
+T is documents only: 195 added and 14 updated, from the working branch (`claude/district-platform-phase2` at `a7f0004b0`). The spine-to-main plan is taken from this lane as it is now. Nothing T adds is code, a test, a rule or a workflow.
+
+**32 pages describe work that has not all reached `main`.** A reader of `main` could take them as describing `main`. Each starts, under its title, with this line:
+
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
+The 32:
+
+- `docs/commercial/owner-decisions.md`
+- `docs/handoffs/district-platform-lead.md`
+- `docs/handoffs/lanes/connectors-rostering.md`
+- `docs/handoffs/lanes/export-purge.md`
+- `docs/handoffs/lanes/pilot-report.md`
+- `docs/handoffs/lanes/rostering-designs.md`
+- `docs/handoffs/lanes/rules-matrix.md`
+- `docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`
+- `docs/plans/2026-12-11-my-path-journey.md`
+- `docs/plans/2026-12-11-operator-tools-safety-audit.md`
+- `docs/plans/2026-12-11-pilot-results-report-design.md`
+- `docs/plans/2026-12-11-student-deletion-trace.md`
+- `docs/plans/2026-12-11-two-district-rehearsal.md`
+- `docs/plans/2026-12-12-client-set-district.md`
+- `docs/plans/2026-12-12-decision-69b-assignment-work-in-mastery.md`
+- `docs/plans/2026-12-12-demo-school.md`
+- `docs/plans/2026-12-12-fresh-start-break-plan.md`
+- `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md`
+- `docs/plans/2026-12-12-pilot-report-adversarial-read.md`
+- `docs/plans/2026-12-13-backfill-district-from-anchors-design.md`
+- `docs/plans/2026-12-13-break-plan-corrections.md`
+- `docs/plans/2026-12-13-break-rehearsal-findings.md`
+- `docs/plans/2026-12-13-browser-district-key.md`
+- `docs/plans/2026-12-13-deletion-and-purge-state.md`
+- `docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`
+- `docs/plans/2026-12-13-first-sign-in-security-pass.md`
+- `docs/plans/2026-12-13-shared-banks.md`
+- `docs/plans/2026-12-14-demo-district-next-steps.md`
+- `docs/plans/2026-12-14-labelling-old-records-owner-page.md`
+- `docs/plans/2026-12-14-spine-to-main-pull-requests.md`
+- `docs/plans/2026-12-14-switches-off-audit.md`
+- `docs/plans/README-district-platform.md`
+
+**9 pages carry no such line.** They are designs, pictures or plans, which describe nothing as built:
+
+- `docs/design/student-view-2026-12/README.md`
+- `docs/plans/2026-12-11-report-a-bad-question-design.md`
+- `docs/plans/2026-12-13-demo-district-design.md`
+- `docs/plans/2026-12-13-first-sign-in-day-screen.md`
+- `docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`
+- `docs/plans/2026-12-13-roster-import-design.md`
+- `docs/plans/2026-12-14-student-view-build-plan.md`
+- `docs/plans/2026-12-14-student-view-design.md`
+- `docs/plans/2026-12-14-student-view-inventory.md`
+
+The evidence files under `docs/` (transcripts `.txt`, screenshots `.png`, scripts kept as `.mjs.txt`) have no line either. They are records of a run, each named by the page that cites them.
+
+**Left as `main` has them:**
+- The switch ledger's records and document (`docs/plans/switch-ledger/**`, `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`). They travel with each slice and with W.
+- The two pages generated from code: `docs/commercial/data-map.md` and `docs/plans/2026-12-10-rules-permissions-sorted.md`. The spine's versions describe collections and rules that are not on `main`, and their tests (`districtDataMap`, `rulesPermissions`) fail with them. Each goes with the pull request that changes the code it is generated from.
+- The draft-rules lane's three documents (owner-tied lists, district queries plan, January switch order). They go with M.
+
+**Checks on `7309f4dc9` + T:**
+- lint 0; `ledger:switches` exit 0.
+- Every platform test that reads `docs/` (244 files, 2,892 tests): all pass.
+- The first run failed 4 tests, all on the two generated pages above; they were then left as `main` has them.
+- `git am` on `7309f4dc9` gives the tree above. Its whitespace warnings are from evidence transcripts, kept as they were.
