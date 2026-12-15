@@ -1,10 +1,11 @@
 // THE MASTERY READERS MEASUREMENT, THE REAL TOOL AGAINST A SEEDED EMULATOR
 // (scripts/report-mastery-readers-v5.mjs; the owner's yes, 2026-12-15).
 //
-// The seeded district (tests/platform/helpers/masteryReadersFixture.mjs): one
-// class with a lesson saved today (sections only), one saved as V5 over an
-// older lesson (an old flat copy), and an older flat lesson, three students;
-// and an Honors class sharing today's lesson. The real tool, in its own
+// The seeded district (tests/platform/helpers/masteryReadersFixture.mjs): a
+// class with a lesson of each shape whose three students the roster shows as
+// "Establishing Baseline" before and after; a class where one student leaves
+// it and one is placed by period; two classes sharing a period; students in no
+// class; and the period course setting that makes one period Honors. The real tool, in its own
 // process, prints the exact figures; prints no student's name, id or email;
 // writes nothing (every seeded document reads back as it was); with --class
 // measures one class; with --out writes one private file outside the
@@ -23,7 +24,9 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, setLogLevel } from 'firebase/firestore';
 
 import { emulatorAddress } from './helpers/districtIsolationRunner.mjs';
-import { ASSIGNMENTS, CLASSES, GRADES, STUDENT_EMAIL, STUDENT_NAME } from '../platform/helpers/masteryReadersFixture.mjs';
+import {
+  ASSIGNMENTS, CLASSES, GRADES, SETTINGS, STUDENT_EMAIL, STUDENT_NAMES,
+} from '../platform/helpers/masteryReadersFixture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROJECT = 'demo-mastery-readers-report';
@@ -31,6 +34,7 @@ const WORLD = {
   ...Object.fromEntries(Object.entries(CLASSES).map(([id, data]) => [`classes/${id}`, data])),
   ...Object.fromEntries(Object.entries(ASSIGNMENTS).map(([id, data]) => [`assignments/${id}`, data])),
   ...Object.fromEntries(Object.entries(GRADES).map(([id, data]) => [`grades/${id}`, data])),
+  ...Object.fromEntries(Object.entries(SETTINGS).map(([id, data]) => [`settings/${id}`, data])),
 };
 
 let env;
@@ -68,31 +72,37 @@ after(async () => {
   await env?.cleanup();
 });
 
-test('the tool prints the exact figures: each lesson shape, the four readers before and after, and nothing of any student', () => {
+test('the tool prints the exact figures: the badge the roster draws, the older profile, evidence, skills, the students in no class, the Honors period; nothing of any student', () => {
   const run = tool(['--project', PROJECT]);
   assert.equal(run.status, 0, run.all);
   assert.match(run.stderr, /Backend: the EMULATORS/, 'it says which backend it is on');
   const text = run.stdout;
-  assert.match(text, /District \(2 classes measured\)/);
-  assert.match(text, /students: 3/);
-  assert.match(text, /lessons: 2 saved today with sections only \(the readers see no questions\), 1 with an old flat copy \(read in its old form\), 1 older flat lessons/);
-  assert.match(text, /\(a\) teacher mastery badge: unchanged 1, up 0, down 1, newlyRated 1, noLongerRated 0/);
-  assert.match(text, /\(b\) evidence rows: 3 before, 7 after; 2 students with more, 0 with fewer/);
-  assert.match(text, /\(c\) My Path skills from lessons: 2 before, 3 after \(summed over lessons\); 1 lessons gain skills; 3 students' skill lists differ/);
-  assert.match(text, /Class class-h \(Honors\)/);
-  assert.match(text, /\(d\) Honors balance: 0 questions \(core 0, prerequisite 0, CCMR 0\) before; 2 questions/);
-  for (const secret of [...Object.keys(GRADES), STUDENT_NAME, STUDENT_EMAIL, 'Bartholomew Oxley', 'Cordelia Vantwest', 'teacher.one@example.test']) {
+  assert.match(text, /District \(5 classes measured\)\n {2}students: 5\n/);
+  assert.match(text, /lessons: 3 saved today with sections only \(the readers see no questions\), 1 with an old flat copy \(read in its old form\), 1 older flat lessons/);
+  assert.match(text, /\(a\) Students roster and Weekly Path badge: 1 students' badge would change; "Establishing Baseline": 4 stay in it, 1 leave it, 0 enter it, 0 past it before and after/);
+  assert.match(text, /\(a2\) TEKS & Mastery level \(older profile\): unchanged 2, up 0, down 1, newlyRated 2, noLongerRated 0; My Math Path question difficulty band: unchanged 4, lower 1, higher 0; 4 students' per-skill bands differ/);
+  assert.match(text, /\(b\) evidence rows: 4 before, 21 after; 4 students with more, 0 with fewer/);
+  assert.match(text, /\(c\) My Path skills from lessons: 2 before, 7 after \(summed over lessons\); 3 lessons gain skills; 4 students' skill lists differ/);
+  assert.match(text, /students in no class \(no class of their own, and their period is not one active class's alone\): 2; 1 share a period with two or more classes, 1 have a period no active class has/);
+  // The audit's case: all three of class-1 are "Establishing Baseline" on the roster, before and after.
+  assert.match(text, /Class class-1\n[\s\S]*?\(a\) badges before: Establishing Baseline 3; after: Establishing Baseline 3/);
+  assert.match(text, /Class class-3\n[\s\S]*?\(a\) badges before: Establishing Baseline 2; after: Establishing Baseline 1, On Level \/ Masters 1/);
+  assert.match(text, /Honors period Period 2 \(its course setting says Honors; 2 lessons given to it, the 10 most recent counted\)\n {2}\(d\) Honors balance: 1 questions \(core 1, prerequisite 0, CCMR 0\) before; 3 questions \(core 3, prerequisite 0, CCMR 0\) after/);
+  assert.doesNotMatch(text, /Honors period Period 3/, 'class-3 says Honors on its own record; its period\'s course setting does not');
+  for (const secret of [...Object.keys(GRADES), ...STUDENT_NAMES, STUDENT_EMAIL, 'teacher.one@example.test']) {
     assert.ok(!run.all.includes(secret), `${secret} is printed nowhere`);
   }
   assert.doesNotMatch(text, /INCOMPLETE/);
+  assert.match(text, /Reads made: about \d+\./);
   assert.match(text, /Nothing was written to the database\./);
 });
 
-test('one class first: --class measures that class only', () => {
-  const run = tool(['--project', PROJECT, '--class', 'class-h']);
+test('one class first: --class measures that class only, its students placed by class and by period', () => {
+  const run = tool(['--project', PROJECT, '--class', 'class-3']);
   assert.equal(run.status, 0, run.all);
-  assert.match(run.stdout, /District \(1 class measured\)/);
+  assert.match(run.stdout, /District \(1 class measured\)\n {2}students: 2\n/);
   assert.doesNotMatch(run.stdout, /Class class-1\b/);
+  assert.match(run.stdout, /students in no class: not counted with --class/);
 });
 
 test('--out: one private file of per-student rows, outside the repository', () => {
@@ -104,7 +114,7 @@ test('--out: one private file of per-student rows, outside the repository', () =
     assert.deepEqual(fs.readdirSync(out), ['mastery-readers-per-student.json']);
     assert.equal(fs.statSync(path.join(out, 'mastery-readers-per-student.json')).mode & 0o777, 0o600);
     const { rows } = JSON.parse(fs.readFileSync(path.join(out, 'mastery-readers-per-student.json'), 'utf8'));
-    assert.equal(rows.length, 3);
+    assert.equal(rows.length, 5);
     assert.ok(!run.stdout.includes('student-7731'), 'the file holds the ids; the screen does not');
   } finally {
     fs.rmSync(base, { recursive: true, force: true });

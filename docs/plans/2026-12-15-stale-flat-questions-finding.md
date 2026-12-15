@@ -37,8 +37,10 @@ For a V5 assignment with no stale copy, mastery evidence, the mastery profile, i
      - The test `tests/integration/gradeWritesPerSubmit.test.mjs` submits on a `schemaVersion: 5` assignment and reads the `evidenceEvents` written. So a student's My Path mastery does count today's lessons, through the server. The browser half of the same profile does not.
 2. **Mastery profile**, `buildStudentMasteryProfile` (`src/masteryEngine.js:290`).
    - **Blind spot:** `teacherMasteryProfilesByStudentId` (`src/App.jsx:1319`), built in the browser from the stored assignments.
-     - It is the one set of profiles the teacher workspace hands to the Students roster and the Weekly Path table (`src/app/teacher/TeacherWorkspace.jsx:1303`, :1390, :1441).
-     - So the teacher's mastery badges count no lesson saved in today's editors.
+     - The teacher workspace hands it to the Students roster and the Weekly Path table (`src/app/teacher/TeacherWorkspace.jsx:1303`, :1390, :1441). But **the badge those two screens draw is not this profile's level.**
+       - **The badge** (`StudentPerformanceBadge`, `StudentsRoster.jsx:203-221`, `useTeacherLearningPaths.js:44-63`) is the **Student Learning Profile**: `buildStudentLearningProfile` on the evidence rows of item 1 (`evidenceRowsToEvents`), with this profile adapted in (`adaptLegacyMasteryToPhase5`). It shows "Establishing Baseline" until a student has 12 pieces of evidence over 3 skills and 2 sources, then a band and a projection. Today's lessons add none of that evidence, so they keep students in "Establishing Baseline" longer, and they never move the band.
+       - **This profile's own overall level** is shown as the student's TEKS & Mastery level, which slice O (decision 69) already fixes on that screen.
+       - **Its `adaptiveInstruction` band** is the student's own: My Math Path uses it to pick the difficulty band of the student's generated questions (`src/App.jsx:945-957`, :1307-1313; `src/differentiationEngine.js` `resolveAdaptiveTargetBand`). A student who did badly on today's lessons is served questions as if that work had not happened.
      - Also the legacy half of the unified profile (`unifiedMastery.js:112`, `src/platform/path/masteryAdapter.js:166`) and the Path explainer (:83).
    - Covered by the server only where the unified profile is used (above).
 3. **Item analytics**, `buildItemAnalytics` (`src/masteryEngine.js:396`), and with it `buildClassMasteryProfiles` and `buildStandardsExportPayload` (:454).
@@ -51,17 +53,22 @@ For a V5 assignment with no stale copy, mastery evidence, the mastery profile, i
    - Its only effect here is the stale copy below.
 5. **My Path skill ids**, `collectAssignmentSkillIds` (`src/platform/path/masteryAdapter.js:174`), called at `src/platform/path/studentPathOptions.js:109` and :216 with the student's assignments.
    - **Blind spot:** My Path's list of skills "from your assignments" gets none from a lesson saved today.
-6. **Rigor sequence**, `summarizeRigorSequence` (`src/platform/rigor/courseRigor.js:293`), shown for an Honors class in its course settings (`src/components/teacher/ClassCourseSettings.jsx:21`).
+6. **Rigor sequence**, `summarizeRigorSequence` (`src/platform/rigor/courseRigor.js:293`), shown on the Course & rigor by class screen (`src/components/teacher/ClassCourseSettings.jsx:21`) for each **period** whose course setting (`settings/courseProfiles`) says Honors (not a class's own level), over every lesson given to that period, the 10 most recent.
    - **Blind spot:** today's lessons count as empty, so the core / prerequisite / CCMR balance is computed from older lessons only, or reads as nothing.
 
 **Plainly, for the owner:**
-- On today's lessons, the teacher's mastery badges in the Students roster and the Weekly Path table, the browser-built half of a student's mastery, My Path's skills from assignments, and the Honors rigor balance do not count the questions. Only older (flat) lessons, and stale copies, are counted there.
+- On today's lessons, these do not count the questions; only older (flat) lessons, and stale copies, are counted:
+  - the badge on the Students roster and the Weekly Path table (the Student Learning Profile): today's lessons do not help a student out of "Establishing Baseline";
+  - the student's TEKS & Mastery level (fixed on that screen by slice O) and My Math Path's difficulty band for their generated questions (the older mastery profile);
+  - the browser-built half of a student's mastery;
+  - My Path's skills from assignments;
+  - the Honors rigor balance of each Honors period.
 - A student's My Path mastery still counts them, through the server.
 - The TEKS & Mastery dashboard counts them once slice O (decision 69) is merged.
 - This is larger than the stale copies below. It affects every current lesson.
 - The fix has the same shape as decision 69: give each V5 assignment its current questions before these readers run.
   - That changes what those screens show for every class, so it is the owner's decision.
-  - It should be measured (which badges and balances move, and by how much) before it ships.
+  - It should be measured (which badges, levels, bands and balances move, and by how much) before it ships. The read-only tool `scripts/report-mastery-readers-v5.mjs` does that; its runbook is `docs/plans/2026-12-15-mastery-readers-measurement-runbook.md`.
 
 ## The smaller finding: assignments that keep an old flat copy of their questions
 
@@ -85,14 +92,14 @@ The four readers, and what each does with the old copy:
    - It pairs each saved answer, by its position, with the question at that position in `assignment.questions`.
    - The student's answers are saved by position in the current version. So an answer can be credited to the old question at that position, with the old question's TEKS, difficulty and type.
    - Old questions past the end of the current version, or current questions past the end of the old list, are mismatched or skipped.
-   - **What could be seen:** a student's mastery on a TEKS that the current version no longer asks, or a missing one it does ask. Seen in the Students roster's mastery, the Weekly Path explainer, and the student's own mastery (`unifiedMastery.js`), all of which pass the stored assignments.
+   - **What could be seen:** a student's mastery on a TEKS that the current version no longer asks, or a missing one it does ask. Seen in the Students roster and Weekly Path badge (through the learning profile's evidence), the Weekly Path explainer, the student's My Math Path question band, and the student's own mastery (`unifiedMastery.js`), all of which pass the stored assignments.
    - The TEKS & Mastery dashboard is not affected once slice O is in: it reads the current questions (`teksDashboardAssignments.js`).
 2. **Late Passes** (`src/platform/rewards/latePassNotAllowed.js`, `isLatePassAssessment`).
    - It reads the roles of both lists. If the old copy has a question marked `quiz`, `test`, `retest` or `corrections`, the assignment counts as an assessment.
    - **What could be seen:** a student is told a Late Pass cannot be used on an assignment whose current version has no assessment question.
 3. **My Path's skills** (`src/platform/path/masteryAdapter.js`, `collectAssignmentSkillIds`).
    - **What could be seen:** My Path offers or weighs skills (TEKS) from the old version of an assignment.
-4. **The Honors rigor summary** (`src/platform/rigor/courseRigor.js`, `summarizeRigorSequence`, shown in a class's course settings).
+4. **The Honors rigor summary** (`src/platform/rigor/courseRigor.js`, `summarizeRigorSequence`, shown on Course & rigor by class for each Honors period).
    - **What could be seen:** the core / prerequisite / CCMR balance counts the old version's questions, not the current ones.
 
 So, on those screens, the assignments that keep an old copy are the only V5 assignments counted at all, and they are counted in their old form (see the first section).
