@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": 5,
+  "assignment": {
+    "title": "Algebra I Honors — DOL #5 Test",
+    "courseId": "algebra1",
+    "folder": "Algebra I/DOL Tests",
+    "instructionalPurpose": "assessment",
+    "gradingPurpose": "test",
+    "instructions": "District DOL #5. This test has 13 questions, one for each question on the DOL #5 blueprint. It is shown like the STAAR test: one question on each page, with Back and Next, Mark for Review, the STAAR tools and the Algebra I reference materials. There is no multiple choice: you type each answer or build it on a graph. The questions cover the same skills as the regular DOL #5, at Honors depth. Every student gets their own numbers. You have one try on each question and there are no hints. Press Submit on each question to save your answer before you move on. You will see your results after you submit the test."
+  },
+  "presentation": "staar",
+  "variantPolicy": {
+    "mode": "personalized",
+    "sectionModes": {
+      "dol": "personalized"
+    },
+    "avoidRecentTemplates": true,
+    "avoidDuplicateParameters": true
+  },
+  "sections": [
+    {
+      "id": "dol5-honors-test",
+      "title": "DOL #5 Test — Honors",
+      "recommendedMinutes": 70,
+      "role": "dol",
+      "presentation": "staar",
+      "feedbackMode": "afterAssignmentSubmit",
+      "hintsAllowed": false,
+      "attemptsAllowed": 1,
+      "questions": [
+        {
+          "questionId": "dol5-test-honors-q01",
+          "taskType": "application",
+          "standard": "A.2A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "A bakery sells muffins only in boxes of {{b}}. A school orders at least {{lo}} boxes and at most {{hi}} boxes. The function gives the number of muffins, y, in x boxes. What are the reasonable domain and range of the function? Write each one as a set.",
+          "responses": [
+            {
+              "id": "domain",
+              "label": "Domain",
+              "answer": "{{{lo}}, {{l1}}, {{l2}}, {{hi}}}",
+              "type": "set",
+              "toolProfile": "set"
+            },
+            {
+              "id": "range",
+              "label": "Range",
+              "answer": "{{{m0}}, {{m1}}, {{m2}}, {{m3}}}",
+              "type": "set",
+              "toolProfile": "set"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Domain {{{lo}}, {{l1}}, {{l2}}, {{hi}}}; range {{{m0}}, {{m1}}, {{m2}}, {{m3}}}.",
+            "reasoning": [
+              "The school orders whole boxes, from {{lo}} to {{hi}}, so x can only be {{lo}}, {{l1}}, {{l2}} or {{hi}}. The function is discrete.",
+              "Domain: {{{lo}}, {{l1}}, {{l2}}, {{hi}}}.",
+              "Each box holds {{b}} muffins, so y = {{b}}x: {{b}}({{lo}}) = {{m0}}, {{b}}({{l1}}) = {{m1}}, {{b}}({{l2}}) = {{m2}} and {{b}}({{hi}}) = {{m3}}.",
+              "Range: {{{m0}}, {{m1}}, {{m2}}, {{m3}}}."
+            ],
+            "answerSummary": "domain {{{lo}}, {{l1}}, {{l2}}, {{hi}}}; range {{{m0}}, {{m1}}, {{m2}}, {{m3}}}",
+            "commonError": "Writing {{lo}} ≤ x ≤ {{hi}}. That includes part of a box; a count of boxes is discrete, so list the whole numbers as a set."
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 4,
+                "max": 12
+              },
+              "lo": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              }
+            },
+            "derived": {
+              "l1": "lo + 1",
+              "l2": "lo + 2",
+              "hi": "lo + 3",
+              "m0": "b*lo",
+              "m1": "b*(lo + 1)",
+              "m2": "b*(lo + 2)",
+              "m3": "b*(lo + 3)"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q02",
+          "standard": "A.2C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "The graph of a linear function is shown. What is the equation of the line? Write it in the form y = mx + b.",
+          "graph": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10,
+            "functions": [
+              {
+                "type": "line",
+                "m": "{{m}}",
+                "b": "{{b}}"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "line",
+              "label": "Equation of the line",
+              "answer": "y = ({{sp}}/{{q}})x {{b|signed}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "solutionReview": {
+            "headline": "y = ({{sp}}/{{q}})x {{b|signed}}",
+            "reasoning": [
+              "The line crosses the y-axis at (0, {{b}}), so b = {{b}}.",
+              "It also passes through the grid point ({{q}}, {{y2}}). From (0, {{b}}) to ({{q}}, {{y2}}), the rise is {{sp}} and the run is {{q}}.",
+              "The slope is {{sp}}/{{q}}.",
+              "The equation is y = ({{sp}}/{{q}})x {{b|signed}}."
+            ],
+            "answerSummary": "y = ({{sp}}/{{q}})x {{b|signed}}",
+            "commonError": "Writing the slope as run over rise, {{q}} ÷ {{sp|paren}}. The slope is the rise (up or down) over the run (across)."
+          },
+          "generator": {
+            "parameters": {
+              "p": {
+                "type": "int",
+                "min": 1,
+                "max": 5
+              },
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "s": {
+                "type": "choice",
+                "values": [
+                  -1,
+                  1
+                ]
+              },
+              "b": {
+                "type": "int",
+                "min": -5,
+                "max": 5,
+                "exclude": [
+                  0
+                ]
+              }
+            },
+            "derived": {
+              "sp": "s*p",
+              "m": "s*p/q",
+              "y2": "b + s*p"
+            },
+            "constraints": [
+              "gcd(p, q) == 1",
+              "p != q",
+              "abs(b + s*p) <= 9"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q03",
+          "standard": "A.2I",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2I",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.2C",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "The table shows four points on Line 1 and four points on Line 2. Neither table includes x = 0. Write the system of equations that Line 1 and Line 2 represent, each in the form y = mx + b.",
+          "table": {
+            "columns": [
+              {
+                "key": "x1",
+                "label": "Line 1: x"
+              },
+              {
+                "key": "y1",
+                "label": "Line 1: y"
+              },
+              {
+                "key": "x2",
+                "label": "Line 2: x"
+              },
+              {
+                "key": "y2",
+                "label": "Line 2: y"
+              }
+            ],
+            "rows": [
+              {
+                "x1": "-3",
+                "y1": "{{a1}}",
+                "x2": "-4",
+                "y2": "{{c1}}"
+              },
+              {
+                "x1": "-1",
+                "y1": "{{a2}}",
+                "x2": "-1",
+                "y2": "{{c2}}"
+              },
+              {
+                "x1": "1",
+                "y1": "{{a3}}",
+                "x2": "2",
+                "y2": "{{c3}}"
+              },
+              {
+                "x1": "3",
+                "y1": "{{a4}}",
+                "x2": "5",
+                "y2": "{{c4}}"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "line1",
+              "label": "Line 1",
+              "answer": "y = {{m1|coef}}x {{b1|term}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            },
+            {
+              "id": "line2",
+              "label": "Line 2",
+              "answer": "y = {{m2|coef}}x {{b2|term}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "solutionReview": {
+            "headline": "y = {{m1|coef}}x {{b1|term}} and y = {{m2|coef}}x {{b2|term}}",
+            "reasoning": [
+              "Line 1: from (−1, {{a2}}) to (1, {{a3}}), y changes by {{d1}} while x changes by 2, so the slope is {{m1}}.",
+              "Use (1, {{a3}}): {{a3}} = {{m1|coef}}(1) + b, so b = {{b1}}. Line 1 is y = {{m1|coef}}x {{b1|term}}.",
+              "Line 2: from (−1, {{c2}}) to (2, {{c3}}), y changes by {{d2}} while x changes by 3, so the slope is {{m2}}.",
+              "Use (2, {{c3}}): {{c3}} = {{m2|coef}}(2) + b, so b = {{b2}}. Line 2 is y = {{m2|coef}}x {{b2|term}}."
+            ],
+            "answerSummary": "y = {{m1|coef}}x {{b1|term}}; y = {{m2|coef}}x {{b2|term}}",
+            "commonError": "Dividing Line 2’s change in y by 1. Its x-values go up by 3, so divide the change in y by 3."
+          },
+          "generator": {
+            "parameters": {
+              "m1": {
+                "type": "int",
+                "min": -4,
+                "max": 4,
+                "exclude": [
+                  0
+                ]
+              },
+              "b1": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              },
+              "m2": {
+                "type": "int",
+                "min": -3,
+                "max": 3,
+                "exclude": [
+                  0
+                ]
+              },
+              "b2": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  0
+                ]
+              }
+            },
+            "derived": {
+              "a1": "-3*m1 + b1",
+              "a2": "-m1 + b1",
+              "a3": "m1 + b1",
+              "a4": "3*m1 + b1",
+              "c1": "-4*m2 + b2",
+              "c2": "-m2 + b2",
+              "c3": "2*m2 + b2",
+              "c4": "5*m2 + b2",
+              "d1": "2*m1",
+              "d2": "3*m2"
+            },
+            "constraints": [
+              "m1 != m2",
+              "b1 != b2"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q04",
+          "taskType": "application",
+          "standard": "A.2I",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.2I",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "At a school store, a calculator costs ${{e}} more than {{r}} times the price of a notebook. Mia paid ${{t}} for {{n}} notebooks and 1 calculator. Let x be the price of one notebook and y be the price of one calculator, in dollars. What system of equations can be used to find the price of each item?",
+          "responses": [
+            {
+              "id": "price",
+              "label": "Equation that compares the prices",
+              "answer": "y = {{r}}x + {{e}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            },
+            {
+              "id": "mia",
+              "label": "Equation for Mia’s purchase",
+              "answer": "{{n}}x + y = {{t}}",
+              "inputProfile": "equation",
+              "equivalence": "polynomialRelation"
+            }
+          ],
+          "solutionReview": {
+            "headline": "y = {{r}}x + {{e}} and {{n}}x + y = {{t}}",
+            "reasoning": [
+              "\"{{r}} times the price of a notebook\" is {{r}}x, and \"${{e}} more than\" that adds {{e}}: y = {{r}}x + {{e}}.",
+              "Mia: {{n}} notebooks cost {{n}}x and 1 calculator costs y. Together they cost ${{t}}, so {{n}}x + y = {{t}}.",
+              "The system is y = {{r}}x + {{e}} and {{n}}x + y = {{t}}. (Its solution is x = {{px}} and y = {{py}}.)"
+            ],
+            "answerSummary": "y = {{r}}x + {{e}}; {{n}}x + y = {{t}}",
+            "commonError": "Writing y = {{r}}(x + {{e}}). The {{e}} dollars are added after multiplying the notebook price by {{r}}, not before."
+          },
+          "generator": {
+            "parameters": {
+              "px": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "r": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "e": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              },
+              "n": {
+                "type": "int",
+                "min": 3,
+                "max": 6
+              }
+            },
+            "derived": {
+              "py": "r*px + e",
+              "t": "n*px + r*px + e"
+            },
+            "constraints": [
+              "n != r"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q05",
+          "standard": "A.3C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "constructLine"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Graph the line {{A}}x {{B|signed}}y = {{C}}. Plot two points on the line. A line will connect the points.",
+          "mode": "slopeIntercept",
+          "line": {
+            "m": "{{m}}",
+            "b": "{{v}}"
+          },
+          "graphBounds": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10
+          },
+          "solutionReview": {
+            "headline": "The line through ({{u}}, 0) and (0, {{v}}).",
+            "reasoning": [
+              "Find the x-intercept: let y = 0, so {{A}}x = {{C}} and x = {{u}}. Plot ({{u}}, 0).",
+              "Find the y-intercept: let x = 0, so {{B}}y = {{C}} and y = {{v}}. Plot (0, {{v}}).",
+              "The line through the two intercepts is the graph. (Its slope is {{mn}}/{{md}}.)"
+            ],
+            "answerSummary": "through ({{u}}, 0) and (0, {{v}})",
+            "commonError": "Plotting ({{v}}, 0) and (0, {{u}}). Setting y = 0 gives the x-intercept, and setting x = 0 gives the y-intercept."
+          },
+          "generator": {
+            "parameters": {
+              "u": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              "v": {
+                "type": "int",
+                "min": -6,
+                "max": 6,
+                "exclude": [
+                  -1,
+                  0,
+                  1
+                ]
+              }
+            },
+            "derived": {
+              "A": "abs(v)/gcd(u, v)",
+              "B": "sign(v)*u/gcd(u, v)",
+              "C": "sign(v)*u*v/gcd(u, v)",
+              "m": "-v/u",
+              "mn": "-v*sign(u)/gcd(u, v)",
+              "md": "abs(u)/gcd(u, v)"
+            },
+            "constraints": [
+              "abs(u) % abs(v) != 0",
+              "abs(v) % abs(u) != 0"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q06",
+          "taskType": "application",
+          "standard": "A.3C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.2A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 3,
+          "questionWeight": 1,
+          "prompt": "A water tank is drained at a steady rate. The graph shows the number of gallons of water left in the tank, y, after x minutes. Use the intercepts of the graph to complete each sentence.",
+          "graph": {
+            "xMin": 0,
+            "xMax": 14,
+            "yMin": 0,
+            "yMax": 320,
+            "xStep": 1,
+            "yStep": 20,
+            "xAxisLabel": "Time",
+            "xAxisUnit": "minutes",
+            "yAxisLabel": "Water left",
+            "yAxisUnit": "gallons",
+            "functions": [
+              {
+                "type": "line",
+                "m": "{{m}}",
+                "b": "{{w}}"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "start",
+              "label": "The y-intercept means the tank starts with ___ gallons.",
+              "answer": "{{w}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "empty",
+              "label": "The x-intercept means the tank is empty after ___ minutes.",
+              "answer": "{{e}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The tank starts with {{w}} gallons and is empty after {{e}} minutes.",
+            "reasoning": [
+              "The y-intercept is where the line meets the y-axis, at x = 0 minutes: (0, {{w}}). Before any draining, the tank holds {{w}} gallons.",
+              "The x-intercept is where the line meets the x-axis, where y = 0 gallons: ({{e}}, 0). After {{e}} minutes no water is left."
+            ],
+            "answerSummary": "{{w}} gallons; {{e}} minutes",
+            "commonError": "Swapping the meanings. The y-intercept is an amount of water (at 0 minutes); the x-intercept is a time (at 0 gallons)."
+          },
+          "generator": {
+            "parameters": {
+              "w": {
+                "type": "int",
+                "min": 100,
+                "max": 300,
+                "step": 20
+              },
+              "e": {
+                "type": "int",
+                "min": 4,
+                "max": 12
+              }
+            },
+            "derived": {
+              "m": "-w/e"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q07",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Triangle PQR has side lengths PQ = {{a}}(x − {{d}}) units, QR = x + {{c}} units and PR = 2x units. The perimeter of the triangle is {{P}} units. What is the value of x? What is the length of the longest side?",
+          "figure": {
+            "type": "triangle",
+            "vertices": [
+              "P",
+              "Q",
+              "R"
+            ],
+            "sides": {
+              "PQ": "{{a}}(x − {{d}})",
+              "QR": "x + {{c}}",
+              "PR": "2x"
+            },
+            "notToScale": true,
+            "accessibleDescription": "Triangle PQR. Side PQ is labeled {{a}}(x − {{d}}), side QR is labeled x + {{c}}, and side PR is labeled 2x. All lengths are in units."
+          },
+          "responses": [
+            {
+              "id": "x",
+              "label": "x =",
+              "answer": "{{x}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "longest",
+              "label": "Longest side (units)",
+              "answer": "{{pq}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "x = {{x}}; the longest side, PQ, is {{pq}} units.",
+            "reasoning": [
+              "Add the sides: {{a}}(x − {{d}}) + (x + {{c}}) + 2x = {{P}}.",
+              "Distribute and combine: {{a}}x − {{ad}} + x + {{c}} + 2x = {{P}}, so {{a3}}x {{cmad|term}} = {{P}}.",
+              "Solve: {{a3}}x = {{a3x}}, so x = {{x}}.",
+              "The sides are PQ = {{a}}({{x}} − {{d}}) = {{pq}}, QR = {{x}} + {{c}} = {{qr}} and PR = 2({{x}}) = {{pr}}. The longest is PQ, {{pq}} units."
+            ],
+            "answerSummary": "x = {{x}}; longest side {{pq}}",
+            "commonError": "Stopping at x = {{x}}, or choosing the side with the biggest number in its label. Put x into every side’s expression, then compare the lengths."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 3,
+                "max": 5
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "c": {
+                "type": "int",
+                "min": 2,
+                "max": 9
+              },
+              "x": {
+                "type": "int",
+                "min": 5,
+                "max": 12
+              }
+            },
+            "derived": {
+              "pq": "a*(x - d)",
+              "qr": "x + c",
+              "pr": "2*x",
+              "P": "a*(x - d) + x + c + 2*x",
+              "ad": "a*d",
+              "a3": "a + 3",
+              "cmad": "c - a*d",
+              "a3x": "(a + 3)*x"
+            },
+            "constraints": [
+              "a*(x - d) > x + c + 1",
+              "a*(x - d) > 2*x + 1",
+              "a*(x - d) < x + c + 2*x",
+              "c != a*d"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q08",
+          "standard": "A.5A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Ana solved the equation {{a}}(x + {{b}}) = {{c}}x − {{e}}. The table shows Ana’s work. Ana made one mistake, so her answer is wrong. Find the error: in which step did Ana make her mistake? Then find the correct solution.",
+          "table": {
+            "columns": [
+              {
+                "key": "step",
+                "label": "Step"
+              },
+              {
+                "key": "work",
+                "label": "Ana’s work"
+              }
+            ],
+            "rows": [
+              {
+                "step": "1",
+                "work": "{{a}}x + {{ab}} = {{c}}x − {{e}}"
+              },
+              {
+                "step": "2",
+                "work": "{{ab}} = {{g}}x − {{e}}"
+              },
+              {
+                "step": "3",
+                "work": "{{abme}} = {{g}}x"
+              },
+              {
+                "step": "4",
+                "work": "{{xw}} = x"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "step",
+              "label": "Ana’s mistake is in Step",
+              "answer": "3",
+              "inputProfile": "number"
+            },
+            {
+              "id": "x",
+              "label": "The correct solution: x =",
+              "answer": "{{x}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The mistake is in Step 3. The correct solution is x = {{x}}.",
+            "reasoning": [
+              "Step 1 is right: {{a}}(x + {{b}}) = {{a}}x + {{ab}}.",
+              "Step 2 is right: subtracting {{a}}x from both sides gives {{ab}} = {{g}}x − {{e}}.",
+              "Step 3 is wrong: to undo − {{e}}, add {{e}} to both sides. {{ab}} + {{e}} = {{g}}x, so {{abpe}} = {{g}}x (Ana subtracted {{e}}).",
+              "Divide by {{g}}: x = {{x}}. Check: {{a}}({{x}} + {{b}}) = {{chk}} and {{c}}({{x}}) − {{e}} = {{chk}}."
+            ],
+            "answerSummary": "Step 3; x = {{x}}",
+            "commonError": "Choosing Step 4 because the answer is wrong there. Step 4 divides correctly; the first wrong step is Step 3, and Step 4 carries its mistake."
+          },
+          "generator": {
+            "parameters": {
+              "a": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "g": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              },
+              "b": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              },
+              "e": {
+                "type": "int",
+                "min": 1,
+                "max": 12
+              }
+            },
+            "derived": {
+              "c": "a + g",
+              "ab": "a*b",
+              "abme": "a*b - e",
+              "abpe": "a*b + e",
+              "x": "(a*b + e)/g",
+              "xw": "(a*b - e)/g",
+              "chk": "a*((a*b + e)/g + b)"
+            },
+            "constraints": [
+              "(a*b + e) % g == 0",
+              "(a*b - e) % g == 0",
+              "a*b != e"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q09",
+          "taskType": "application",
+          "standard": "A.5C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5C",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.2I",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "A theater sold student tickets for ${{s}} each and adult tickets for ${{a}} each. It sold {{k}} more student tickets than adult tickets and collected ${{t}} in all. How many adult tickets did the theater sell?",
+          "responses": [
+            {
+              "id": "adult",
+              "label": "Adult tickets",
+              "answer": "{{ad}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The theater sold {{ad}} adult tickets.",
+            "reasoning": [
+              "Let x be student tickets and y be adult tickets: x = y + {{k}} and {{s}}x + {{a}}y = {{t}}.",
+              "Substitute y + {{k}} for x: {{s}}(y + {{k}}) + {{a}}y = {{t}}.",
+              "Distribute and combine: {{sa}}y + {{sk}} = {{t}}, so {{sa}}y = {{rest}} and y = {{ad}}.",
+              "Check: {{st}} student tickets is {{k}} more than {{ad}}, and {{s}}({{st}}) + {{a}}({{ad}}) = {{t}}."
+            ],
+            "answerSummary": "{{ad}} adult tickets",
+            "commonError": "Writing x + y = {{k}}. The {{k}} is the difference between the counts, x − y = {{k}}, not their total."
+          },
+          "generator": {
+            "parameters": {
+              "s": {
+                "type": "int",
+                "min": 5,
+                "max": 9
+              },
+              "g": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "ad": {
+                "type": "int",
+                "min": 10,
+                "max": 30
+              },
+              "k": {
+                "type": "int",
+                "min": 3,
+                "max": 12
+              }
+            },
+            "derived": {
+              "a": "s + g",
+              "st": "ad + k",
+              "t": "s*(ad + k) + (s + g)*ad",
+              "sa": "2*s + g",
+              "sk": "s*k",
+              "rest": "(2*s + g)*ad"
+            }
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q10",
+          "standard": "A.5C",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.5C",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Look at this system of equations: {{p}}x + {{q}}y = {{r}} and y = x − {{k}}. What is the solution of the system? Write each value as a fraction in simplest form.",
+          "responses": [
+            {
+              "id": "x",
+              "label": "x =",
+              "answer": "{{xn}}/{{xd}}",
+              "inputProfile": "number"
+            },
+            {
+              "id": "y",
+              "label": "y =",
+              "answer": "{{yn}}/{{yd}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "x = {{xn}}/{{xd}} and y = {{yn}}/{{yd}}",
+            "reasoning": [
+              "Substitute x − {{k}} for y: {{p}}x + {{q}}(x − {{k}}) = {{r}}.",
+              "Distribute and combine: {{p}}x + {{q}}x − {{qk}} = {{r}}, so {{pq}}x = {{rqk}} and x = {{xn}}/{{xd}}.",
+              "Find y: y = x − {{k}} = {{rqk}}/{{pq}} − {{kpq}}/{{pq}} = {{rpk}}/{{pq}} = {{yn}}/{{yd}}.",
+              "Check in the first equation: {{p}}({{xn}}/{{xd}}) + {{q}}({{yn}}/{{yd}}) = {{r}}."
+            ],
+            "answerSummary": "({{xn}}/{{xd}}, {{yn}}/{{yd}})",
+            "commonError": "Distributing {{q}}(x − {{k}}) as {{q}}x − {{k}}. The {{q}} multiplies both terms, so it is {{q}}x − {{qk}}."
+          },
+          "generator": {
+            "parameters": {
+              "p": {
+                "type": "int",
+                "min": 2,
+                "max": 7
+              },
+              "q": {
+                "type": "int",
+                "min": 2,
+                "max": 5
+              },
+              "k": {
+                "type": "int",
+                "min": 1,
+                "max": 4
+              },
+              "r": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              }
+            },
+            "derived": {
+              "pq": "p + q",
+              "qk": "q*k",
+              "rqk": "r + q*k",
+              "kpq": "k*(p + q)",
+              "rpk": "r - p*k",
+              "xn": "(r + q*k)/gcd(r + q*k, p + q)",
+              "xd": "(p + q)/gcd(r + q*k, p + q)",
+              "yn": "(r - p*k)/gcd(r - p*k, p + q)",
+              "yd": "(p + q)/gcd(r - p*k, p + q)"
+            },
+            "constraints": [
+              "p != q",
+              "r != p*k",
+              "xd != 1",
+              "yd != 1"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q11",
+          "standard": "A.3A",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "primary"
+            }
+          ],
+          "studentActions": [
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "The line kx + {{B}}y = {{C}} has a slope of {{sn}}/{{sd}}. What is the value of k?",
+          "responses": [
+            {
+              "id": "k",
+              "label": "k =",
+              "answer": "{{k}}",
+              "inputProfile": "number"
+            }
+          ],
+          "solutionReview": {
+            "headline": "k = {{k}}",
+            "reasoning": [
+              "Solve for y: {{B}}y = −kx + {{C}}, so y = (−k/{{B}})x + {{C}}/{{B}}.",
+              "The slope is −k/{{B}}. Set it equal to the given slope: −k/{{B}} = {{sn}}/{{sd}}.",
+              "Multiply both sides by −{{B}}: k = −{{B}}({{sn}}/{{sd}}) = {{k}}.",
+              "Check: the line {{k|coef}}x + {{B}}y = {{C}} has slope −{{k|paren}}/{{B}} = {{sn}}/{{sd}}."
+            ],
+            "answerSummary": "k = {{k}}",
+            "commonError": "Forgetting the minus sign: in Ax + By = C the slope is −A/B, so k = {{wrong}} gives the slope with the wrong sign."
+          },
+          "generator": {
+            "parameters": {
+              "sn": {
+                "type": "int",
+                "min": -5,
+                "max": 5,
+                "exclude": [
+                  0
+                ]
+              },
+              "sd": {
+                "type": "int",
+                "min": 2,
+                "max": 4
+              },
+              "t": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "C": {
+                "type": "int",
+                "min": 2,
+                "max": 20
+              }
+            },
+            "derived": {
+              "B": "sd*t",
+              "k": "-sn*t",
+              "wrong": "sn*t"
+            },
+            "constraints": [
+              "gcd(sn, sd) == 1",
+              "sd*t <= 9"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q12",
+          "standard": "A.3F",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3F",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3A",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "graphSystem"
+          ],
+          "dok": 2,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Graph the system of equations y = {{m1|coef}}x {{b1|term}} and {{A}}x + {{K}}y = {{C}}. Then tell how many solutions the system has, and give the solution.",
+          "system": {
+            "m1": "{{m1}}",
+            "b1": "{{b1}}",
+            "m2": "{{m2}}",
+            "b2": "{{b2}}"
+          },
+          "graph": {
+            "xMin": -10,
+            "xMax": 10,
+            "yMin": -10,
+            "yMax": 10
+          },
+          "interaction": "construct",
+          "equationLabels": [
+            "y = {{m1|coef}}x {{b1|term}}",
+            "{{A}}x + {{K}}y = {{C}}"
+          ],
+          "solutionReview": {
+            "headline": "One solution: ({{x0}}, {{y0}}).",
+            "reasoning": [
+              "Solve {{A}}x + {{K}}y = {{C}} for y: {{K}}y = {{mA|coef}}x {{C|term}}, then divide every term by {{K}}: y = {{m2|coef}}x {{b2|term}}.",
+              "Graph y = {{m1|coef}}x {{b1|term}} through (0, {{b1}}), and y = {{m2|coef}}x {{b2|term}} through (0, {{b2}}).",
+              "The slopes are different ({{m1}} and {{m2}}), so the lines cross once: at ({{x0}}, {{y0}}).",
+              "Check: {{m1|coef}}({{x0}}) {{b1|term}} = {{y0}} and {{A}}({{x0}}) + {{K}}({{y0}}) = {{C}}."
+            ],
+            "answerSummary": "({{x0}}, {{y0}})",
+            "commonError": "Reading {{A}} as the slope of the second line. Solve for y first: its slope is {{m2}}."
+          },
+          "generator": {
+            "parameters": {
+              "m1": {
+                "type": "int",
+                "min": -3,
+                "max": 3,
+                "exclude": [
+                  0
+                ]
+              },
+              "m2": {
+                "type": "int",
+                "min": -3,
+                "max": 3,
+                "exclude": [
+                  0
+                ]
+              },
+              "K": {
+                "type": "int",
+                "min": 2,
+                "max": 3
+              },
+              "x0": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "y0": {
+                "type": "int",
+                "min": -5,
+                "max": 5
+              }
+            },
+            "derived": {
+              "b1": "y0 - m1*x0",
+              "b2": "y0 - m2*x0",
+              "A": "-m2*K",
+              "C": "(y0 - m2*x0)*K",
+              "mA": "m2*K"
+            },
+            "constraints": [
+              "m1 != m2",
+              "m2 < 0",
+              "abs(y0 - m1*x0) <= 8",
+              "abs(y0 - m2*x0) <= 8",
+              "y0 - m1*x0 != y0 - m2*x0",
+              "y0 - m1*x0 != 0",
+              "y0 - m2*x0 != 0",
+              "x0 != y0"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        },
+        {
+          "questionId": "dol5-test-honors-q13",
+          "taskType": "application",
+          "standard": "A.3G",
+          "alignments": [
+            {
+              "framework": "teks",
+              "code": "A.3G",
+              "role": "primary"
+            },
+            {
+              "framework": "teks",
+              "code": "A.3F",
+              "role": "secondary"
+            }
+          ],
+          "studentActions": [
+            "readGraph",
+            "multipleResponses"
+          ],
+          "dok": 3,
+          "difficultyBand": 4,
+          "questionWeight": 1,
+          "prompt": "Two taxi companies charge a pickup fee plus a charge for each mile. Company A has a higher pickup fee and a lower charge per mile. The graph shows the total cost of a ride with each company, y dollars, for a ride of x miles. Use the graph: for what numbers of miles, x, is a ride with Company A cheaper than a ride with Company B? Write an inequality.",
+          "graph": {
+            "xMin": 0,
+            "xMax": 12,
+            "yMin": 0,
+            "yMax": 40,
+            "xStep": 1,
+            "yStep": 2,
+            "xAxisLabel": "Distance",
+            "xAxisUnit": "miles",
+            "yAxisLabel": "Total cost",
+            "yAxisUnit": "dollars",
+            "functions": [
+              {
+                "type": "line",
+                "m": "{{ra}}",
+                "b": "{{fa}}",
+                "label": "Company A"
+              },
+              {
+                "type": "line",
+                "m": "{{rb}}",
+                "b": "{{fb}}",
+                "label": "Company B"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "id": "miles",
+              "label": "A ride with Company A is cheaper when…",
+              "answer": "x > {{h}}",
+              "inputProfile": "inequality",
+              "placeholder": "an inequality in x"
+            }
+          ],
+          "solutionReview": {
+            "headline": "x > {{h}}: for rides longer than {{h}} miles, Company A is cheaper.",
+            "reasoning": [
+              "The lines cross at ({{h}}, {{y0}}): a {{h}}-mile ride costs ${{y0}} with either company.",
+              "Before the crossing, Company A’s line is above Company B’s: A’s higher pickup fee makes short rides cost more.",
+              "After the crossing, Company A’s line is below Company B’s, because A charges less for each mile. At exactly {{h}} miles they cost the same, so A is cheaper only when x > {{h}}.",
+              "Check one ride past the crossing: for {{h1}} miles, Company A charges {{fa}} + {{h1}} × {{ra}} = {{ya}} dollars and Company B charges {{fb}} + {{h1}} × {{rb}} = {{yb}} dollars."
+            ],
+            "answerSummary": "x > {{h}}",
+            "commonError": "Writing x < {{h}}. Company A’s line starts higher, so A is cheaper only after the lines cross: for rides longer than {{h}} miles."
+          },
+          "generator": {
+            "parameters": {
+              "ra": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              },
+              "gap": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              },
+              "fb": {
+                "type": "int",
+                "min": 2,
+                "max": 6
+              },
+              "h": {
+                "type": "int",
+                "min": 3,
+                "max": 8
+              }
+            },
+            "derived": {
+              "rb": "ra + gap",
+              "fa": "fb + gap*h",
+              "y0": "(ra + gap)*h + fb",
+              "h1": "h + 1",
+              "ya": "ra*(h + 1) + fb + gap*h",
+              "yb": "(ra + gap)*(h + 1) + fb"
+            },
+            "constraints": [
+              "(ra + gap)*(h + 2) + fb <= 36",
+              "fb + gap*h <= 24",
+              "((ra + gap)*h + fb) % 2 == 0"
+            ]
+          },
+          "questionFamily": {
+            "scope": "assignment"
+          }
+        }
+      ]
+    }
+  ]
+}
