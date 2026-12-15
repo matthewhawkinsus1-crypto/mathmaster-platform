@@ -1,0 +1,192 @@
+From c5063ff97ba93ee8e368ba4ac28fa4982defb2f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 19:23:36 +0000
+Subject: [PATCH] Slice H3, on slice H with H2 (589f09e14): the one-opener test
+ walks the load graph once
+
+The audit's capacity finding: the text-pinned checker SIGKILLs a test
+file after 10 minutes, and tests/platform/operatorToolsOneOpener.test.mjs
+took 516 s under its instrument on a quiet machine and passed 600 s under
+load. Four of its tests each walked every file under scripts/ again, and
+each walk re-read, re-scanned and re-resolved the shared functions/ graph
+for every root.
+
+- scriptLoadGraph.mjs: walkFrom takes an optional memo (newWalkMemo) so
+  walks over one unchanged tree read, scan and resolve each file once.
+  Without a memo it behaves exactly as before (its other users pass none).
+  The outside-the-checkout decision is taken from the path as written,
+  before the memo is asked, so it is unchanged.
+- The test shares one walk per file under scripts/ across the four tests.
+- A new test pins the memo: two folders loading the same './x.mjs' each
+  get their own answer, in either order, and memo equals no memo.
+
+Measured on a 4-core machine, quiet, under the instrument as the checker
+runs it: 311 s before, 9 s after (plain 82 s, then 5 s). The cap is not
+raised and nothing is exempted.
+
+Same results: with and without the memo, the walk of each of the 312
+files under scripts/ is deep-equal (32 reach the SDK, 19 a computed
+loader, 0 unresolved, 1 outside). The 13 tests are unchanged in what they
+assert; the 14th is the memo pin. Mutations, each failing: an unlisted
+tool that opens the SDK; a listed tool taken off its list; a new load
+outside the checkout; a memo that hands back no loads; a resolution memo
+keyed by module text only and a loads memo keyed by file name (the new
+pin; the first of these passes every older test on today's tree).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
+---
+ tests/platform/helpers/scriptLoadGraph.mjs    | 25 ++++++++++--
+ .../platform/operatorToolsOneOpener.test.mjs  | 40 ++++++++++++++++---
+ 2 files changed, 57 insertions(+), 8 deletions(-)
+
+diff --git a/tests/platform/helpers/scriptLoadGraph.mjs b/tests/platform/helpers/scriptLoadGraph.mjs
+index c6bf90d38..47a90f38a 100644
+--- a/tests/platform/helpers/scriptLoadGraph.mjs
++++ b/tests/platform/helpers/scriptLoadGraph.mjs
+@@ -259,8 +259,24 @@ const nodeResolves = (module, from) => {
+  * repository's code: it is listed in `outside` and neither resolved nor read, so the answer is the same whether or
+  * not that path exists on the machine running the walk (#783: an absolute fallback into a global install exists in
+  * one container and not on GitHub's runner). A load inside the checkout that does not resolve is still `unresolved`.
++ *
++ * `memo` (from newWalkMemo, optional) lets walks over one unchanged tree share what each file loads and where each
++ * load resolves: every file is then read, scanned and resolved once, however many walks pass through it. The result
++ * is the same with or without it.
+  */
+-export const walkFrom = (root, file, computed = new Set()) => {
++export const walkFrom = (root, file, computed = new Set(), memo = null) => {
++  const loadsIn = (current) => {
++    if (!memo) return loadsOf(root, current);
++    const key = `${root}\0${current}`;
++    if (!memo.loads.has(key)) memo.loads.set(key, loadsOf(root, current));
++    return memo.loads.get(key);
++  };
++  const resolveFrom = (module, from) => {
++    if (!memo) return nodeResolves(module, from);
++    const key = `${from}\0${module}`;
++    if (!memo.resolves.has(key)) memo.resolves.set(key, nodeResolves(module, from));
++    return memo.resolves.get(key);
++  };
+   const seen = new Set();
+   const reachesTheSdk = [];
+   const computedLoaders = [];
+@@ -273,7 +289,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
+     if (current === 'functions/index.js') { reachesTheSdk.push('functions/index.js (initialises the SDK when loaded)'); return; }
+     if (current !== file && computed.has(current)) computedLoaders.push(current);
+     if (!/\.(?:mjs|cjs|js)$/.test(current)) return;
+-    const { text, loads, namesAPathIntoTheSdk } = loadsOf(root, current);
++    const { text, loads, namesAPathIntoTheSdk } = loadsIn(current);
+     const inScripts = current.startsWith('scripts/');
+     if (namesAPathIntoTheSdk) reachesTheSdk.push(`${current}: a path into node_modules/${namesAPathIntoTheSdk}`);
+     for (const load of loads) {
+@@ -292,7 +308,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
+           continue;
+         }
+       }
+-      const target = nodeResolves(load.module, load.from);
++      const target = resolveFrom(load.module, load.from);
+       if (!target) {
+         if (local) unresolved.push(`${current}: ${load.module}`);
+         continue;
+@@ -309,6 +325,9 @@ export const walkFrom = (root, file, computed = new Set()) => {
+   };
+ };
+ 
++/** A memo for walkFrom over one tree that does not change while it is used. */
++export const newWalkMemo = () => ({ loads: new Map(), resolves: new Map() });
++
+ /** Every file under a folder of the repository, node_modules left out: { files, links } (links: symbolic links found). */
+ export const everyFileUnder = (root, directory) => {
+   const files = [];
+diff --git a/tests/platform/operatorToolsOneOpener.test.mjs b/tests/platform/operatorToolsOneOpener.test.mjs
+index b6ac83104..7aa31692e 100644
+--- a/tests/platform/operatorToolsOneOpener.test.mjs
++++ b/tests/platform/operatorToolsOneOpener.test.mjs
+@@ -24,7 +24,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
++import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, newWalkMemo, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -150,11 +150,19 @@ export const REACHES_A_COMPUTED_LOADER = Object.freeze({
+ 
+ const scriptFiles = () => codeFilesUnder(repoRoot, 'scripts');
+ const COMPUTED = new Set(Object.keys(LOADS_BY_A_COMPUTED_NAME));
++// The repository's load graph, walked once per file under scripts/ and shared by every test that reads it (the
++// audit's capacity finding: walked again per test, this file came near the text-pinned checker's ten-minute cap).
++const REPO_MEMO = newWalkMemo();
++const repoWalks = new Map();
++const walkOfScript = (file) => {
++  if (!repoWalks.has(file)) repoWalks.set(file, walkFrom(repoRoot, file, COMPUTED, REPO_MEMO));
++  return repoWalks.get(file);
++};
+ 
+ test('no file under scripts/ can reach an initialised Admin SDK but through the one opener, except the older tools listed', () => {
+   const files = scriptFiles();
+   assert.ok(files.length > 100, `scripts/ was read (${files.length} files)`);
+-  const reaching = Object.fromEntries(files.map((file) => [file, walkFrom(repoRoot, file, COMPUTED).reachesTheSdk]).filter(([, why]) => why.length));
++  const reaching = Object.fromEntries(files.map((file) => [file, walkOfScript(file).reachesTheSdk]).filter(([, why]) => why.length));
+   assert.ok(walkFrom(repoRoot, THE_OPENER).reachesTheSdk.length === 0, 'the walk stops at the opener');
+   const unlisted = Object.entries(reaching).filter(([file, why]) => file !== THE_OPENER && !acceptedAsListed(file, why));
+   assert.deepEqual(unlisted, [], 'a new tool opens the SDK through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices)');
+@@ -194,7 +202,7 @@ test('no file under scripts/ loads by a computed name but those listed', () => {
+ });
+ 
+ test('no file under scripts/ reaches a computed loader but those listed', () => {
+-  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkFrom(repoRoot, file, COMPUTED).computedLoaders.length).sort();
++  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkOfScript(file).computedLoaders.length).sort();
+   assert.deepEqual(using.filter((file) => !Object.hasOwn(REACHES_A_COMPUTED_LOADER, file)), [], 'a file that uses a loader by computed name could load anything: list it, with why');
+   assert.deepEqual(Object.keys(REACHES_A_COMPUTED_LOADER).filter((file) => !using.includes(file)), [], 'every listed file still does (else take it off the list)');
+ });
+@@ -285,6 +293,28 @@ test('the re-check of 6e60d81b: each of the audit\'s cases reaches the SDK in th
+   assert.deepEqual(walkMadeUp("import { functionsManifest } from './functions-manifest.mjs';\nfunctionsManifest('/anywhere');").computedLoaders, ['scripts/functions-manifest.mjs']);
+ });
+ 
++test('walks that share a memo give each file its own answer: the same load text from two folders is two modules', () => {
++  const root = madeUpRepository({
++    'scripts/a/tool.mjs': "import './x.mjs';\n",
++    'scripts/a/x.mjs': "import { initializeApp } from 'firebase-admin/app';\ninitializeApp();\n",
++    'scripts/b/tool.mjs': "import './x.mjs';\n",
++    'scripts/b/x.mjs': "export const plain = 1;\n",
++  });
++  try {
++    const memo = newWalkMemo();
++    for (const order of [['scripts/a/tool.mjs', 'scripts/b/tool.mjs'], ['scripts/b/tool.mjs', 'scripts/a/tool.mjs']]) {
++      const shared = newWalkMemo();
++      const walked = Object.fromEntries(order.map((file) => [file, walkFrom(root, file, new Set(), shared)]));
++      assert.deepEqual(walked['scripts/a/tool.mjs'].reachesTheSdk, ['scripts/a/x.mjs: firebase-admin/app'], `a/x opens the SDK (${order[0]} first)`);
++      assert.deepEqual(walked['scripts/b/tool.mjs'].reachesTheSdk, [], `b/x opens nothing (${order[0]} first)`);
++    }
++    // With a memo or without, every walk of this tree is the same.
++    for (const file of ['scripts/a/tool.mjs', 'scripts/b/tool.mjs']) assert.deepEqual(walkFrom(root, file, new Set(), memo), walkFrom(root, file));
++  } finally {
++    fs.rmSync(root, { recursive: true, force: true });
++  }
++});
++
+ test('what reaches nothing: the opener, the three Firestore values, and code that loads no SDK', () => {
+   for (const source of [
+     "import { openDatabase } from './lib/districtDataCli.mjs';\nopenDatabase('demo-x');",
+@@ -326,7 +356,7 @@ test('the re-check of 1afd2ede: the lists are pinned by number, so one grows onl
+ });
+ 
+ test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
+-  const unresolved = scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).unresolved);
++  const unresolved = scriptFiles().flatMap((file) => walkOfScript(file).unresolved);
+   assert.deepEqual([...new Set(unresolved)], []);
+ });
+ 
+@@ -339,7 +369,7 @@ const LOADS_OUTSIDE_THE_CHECKOUT = Object.freeze([
+   'scripts/run-draft-persistence-certification.mjs: /opt/node22/lib/node_modules/playwright/index.mjs',
+ ]);
+ test('loads by a path outside the checkout are named and counted, never resolved or read', () => {
+-  const outside = [...new Set(scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).outside))].sort();
++  const outside = [...new Set(scriptFiles().flatMap((file) => walkOfScript(file).outside))].sort();
+   assert.deepEqual(outside, LOADS_OUTSIDE_THE_CHECKOUT);
+   assert.equal(outside.length, 1);
+ });
+-- 
+2.43.0
+
