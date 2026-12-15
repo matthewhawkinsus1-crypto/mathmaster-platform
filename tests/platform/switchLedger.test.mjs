@@ -185,6 +185,8 @@ test('every record names a source file, is written one entry per line in key ord
 const ON_MAIN_SHA256 = Object.freeze({
   'pr777.json': 'e7800b615836ff4ee79b31d11530d1dce8b4817cffd3ce4d884df4f948b16aa4',
   'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
+  'pr784.json': 'ea11258bc2d6d0a59a4b4d6d6c8b7825cfe32e0e05901f33cec27ebed115f1ff',
+  'pr785.json': 'd93680243ae1f4786fa9ca175be3b78f59dfa8834c3bbcdba48f65cc34f2838f',
 });
 
 test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {

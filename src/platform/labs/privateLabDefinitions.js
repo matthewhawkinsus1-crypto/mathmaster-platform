@@ -53,13 +53,19 @@ export const authoredLabEvaluation = (authoredLab) => {
 };
 
 // ---- The words a teacher reads when a lab is refused (decision 74). ----
-// OWNER-WORDING (decision 74): each of these three sentences is the owner's to approve; change none without it.
+// OWNER-WORDING (decision 74): each sentence below is the owner's to approve; change none without it.
 /** OWNER-WORDING (decision 74, the lead's exact text): a fresh review's lab no longer matches its import. */
 export const LAB_CHANGED_AFTER_IMPORT = 'This lab was changed after it was imported, so MathMaster cannot keep its answer private. Nothing was created. Import the lesson\'s JSON again with the change made there.';
 /** OWNER-WORDING (decision 74, proposed): a lab whose answer is held nowhere, so it could not be graded. */
 export const labAnswerNotFound = (title) => `MathMaster cannot find the answer to the lab "${title}", so it could not be graded. Nothing was created. Import the lesson's JSON again.`;
 /** OWNER-WORDING (decision 74, proposed): two labs MathMaster would store as one, with different answers. */
 export const labsShareAnId = (first, second) => `${first} and ${second} are labs MathMaster cannot tell apart, but their answers are different. Give each lab its own "labId" in the lesson's JSON, then import it again. Nothing was created.`;
+
+/**
+ * OWNER-WORDING (decision 74, proposed): the Honors version is prepared from
+ * the review as it is, so an answer typed onto a lab in the review is on it too.
+ */
+export const LAB_ANSWER_IN_HONORS_VERSION = 'The Honors version of this assignment would show students a lab\'s answer that was added in Assignment Review. Nothing was created. Take the answer out of the lab, or import the lesson\'s JSON again with the answer written there.';
 
 /** OWNER-WORDING (decision 74, proposed): an edit of a saved assignment that would put a lab's answer on it. */
 export const LAB_ANSWER_NOT_EDITABLE = 'A lab\'s answer cannot be changed here, because students would see it. Nothing was saved. Take the answer out of the lab, or import the lesson\'s JSON again with the change made there.';
@@ -72,7 +78,62 @@ export const labCarriesPrivateHalf = (lab) => Boolean(lab && typeof lab === 'obj
 ));
 
 const LAB_KEYS = ['labDefinition', 'lab', 'modeling'];
-const sameEvaluation = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * A lab with only its private half deleted: the three fields
+ * labCarriesPrivateHalf looks for (`evaluation`, `modelEquations.objectiveExpression`,
+ * `rubric.targetCriteria`), and nothing else. Every other key, its value and
+ * its order are as they were (no normalising): what is left is what was there.
+ */
+export const withoutPrivateLabHalf = (lab) => {
+  if (!labCarriesPrivateHalf(lab)) return lab;
+  const { evaluation: _evaluation, ...kept } = lab;
+  if (kept.modelEquations && typeof kept.modelEquations === 'object' && 'objectiveExpression' in kept.modelEquations) {
+    const { objectiveExpression: _objective, ...equations } = kept.modelEquations;
+    kept.modelEquations = equations;
+  }
+  if (kept.rubric && typeof kept.rubric === 'object' && 'targetCriteria' in kept.rubric) {
+    const { targetCriteria: _criteria, ...rubric } = kept.rubric;
+    kept.rubric = rubric;
+  }
+  return kept;
+};
+
+/**
+ * The flat `questions` an assignment with sections may still keep from the
+ * older assignment it was (a V5 save writes `sections` and never deletes
+ * `questions`), with each lab's private half deleted and nothing else changed,
+ * in the same order: or null when that copy carries no private half (or there
+ * is no such copy), so nothing is written. The copy is not deleted: today's
+ * mastery, late-pass and rigor readers still read it on an assignment with
+ * student work. The server grades a lab only from modelingLabDefinitions, never
+ * from a question, so the half deleted here is used by nothing.
+ */
+export const staleFlatQuestionsWithoutPrivateHalves = (storedAssignment) => {
+  if (!Array.isArray(storedAssignment?.sections) || !storedAssignment.sections.length) return null;
+  if (!Array.isArray(storedAssignment.questions)) return null;
+  let changed = false;
+  const questions = storedAssignment.questions.map((question) => {
+    if (!question || typeof question !== 'object' || Array.isArray(question)) return question;
+    const keys = LAB_KEYS.filter((name) => labCarriesPrivateHalf(question[name]));
+    if (!keys.length) return question;
+    changed = true;
+    return Object.fromEntries(Object.entries(question).map(([name, value]) => [name, keys.includes(name) ? withoutPrivateLabHalf(value) : value]));
+  });
+  return changed ? questions : null;
+};
+
+/**
+ * A value as text that does not depend on the order of its keys: a lab that
+ * Preflight, Firestore or a teacher's editor wrote back with its keys in
+ * another order is the same lab. Arrays keep their order, which means something.
+ */
+const canonicalText = (value) => JSON.stringify(value, (key, item) => (
+  item && typeof item === 'object' && !Array.isArray(item)
+    ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
+    : item
+));
+const sameEvaluation = (a, b) => canonicalText(a) === canonicalText(b);
 
 /**
  * Hold `evaluation` for `labId`, named `where` (e.g. "Classwork question 2").
@@ -127,8 +188,8 @@ export const separatePrivateLabHalves = (assignmentV5) => {
 export const privateLabHalvesAdded = (before, after) => {
   const labsOf = (assignmentV5) => (assignmentV5?.sections || []).flatMap((section) => section?.questions || [])
     .map((question) => LAB_KEYS.map((name) => question?.[name]).find(labCarriesPrivateHalf) || null);
-  const already = new Set(labsOf(before).filter(Boolean).map((lab) => JSON.stringify(lab)));
-  return labsOf(after).flatMap((lab, index) => (lab && !already.has(JSON.stringify(lab)) ? [`Question ${index + 1}`] : []));
+  const already = new Set(labsOf(before).filter(Boolean).map(canonicalText));
+  return labsOf(after).flatMap((lab, index) => (lab && !already.has(canonicalText(lab)) ? [`Question ${index + 1}`] : []));
 };
 
 /** Every modeling lab question of a V5 assignment, with its section. */

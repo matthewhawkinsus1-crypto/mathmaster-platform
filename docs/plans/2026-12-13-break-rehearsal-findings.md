@@ -25,7 +25,11 @@
 - the same command again, then `--resume`;
 - a run with one student failing, then `--resume`.
 
-KG17 to KG20 came from that, and are closed (integration B: the tool now does step D in the plan's own order, one plan of the whole district, a stop or a kill finished by `--resume`; `--verify` is step D's check). KG23 is new.
+KG17 to KG20 came from that, and are closed (integration B: the tool now does step D in the plan's own order, one plan of the whole district, a stop or a kill finished by `--resume`; `--verify` is step D's check). KG23 is new. The connectors lane's I2 (2026-12-15) is pinned in the same steps:
+  - a plan is refused unless the rule's dry run previewed every student, and its `--out` is left as found;
+  - `--execute` refuses a dry-run file in the older shape, or one with a failed entry, even when its sha256 is the one typed;
+  - `--verify`'s line 2 names a planned student it could not preview;
+  - a run that deleted other than its dry run said (here a record made after the plan) ends `done-with-mismatch`, and a later check of a sibling plan counts only what that run actually deleted.
 
 **The corrected plan text** is proposed as a diff in [2026-12-13-break-plan-corrections.md](2026-12-13-break-plan-corrections.md).
 

@@ -26,9 +26,11 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 import {
-  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, labAnswerNotFound, labIdForCopy, labsShareAnId,
+  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, holdLabEvaluation, labAnswerNotFound, labIdForCopy, labsShareAnId,
+  staleFlatQuestionsWithoutPrivateHalves,
 } from '../../src/platform/labs/privateLabDefinitions.js';
 import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
+import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
 import { startTeacherActions } from './helpers/teacherAssignmentActions.mjs';
 
 const require = createRequire(import.meta.url);
@@ -402,6 +404,34 @@ test('an edit of a saved assignment that would put a lab\'s answer on it is refu
   await assert.rejects(editor.saveQuestionEditor({ title: saved.title, questions: withAnswer }), { message: LAB_ANSWER_NOT_EDITABLE });
 });
 
+// A value with its keys in the reverse order, at every depth (arrays keep theirs).
+const keysReversed = (value) => (value && typeof value === 'object'
+  ? (Array.isArray(value) ? value.map(keysReversed) : Object.fromEntries(Object.keys(value).reverse().map((key) => [key, keysReversed(value[key])])))
+  : value);
+
+test('an edit of an assignment saved with a lab\'s answer on its question: the same lab with its keys in another order saves; a changed answer is refused', async () => {
+  const saved = published.given;
+  const withLegacyAnswer = (k) => (question) => (question.type === 'modelingLab' && question.labDefinition.title === TARGETED.title
+    ? { ...question, labDefinition: { ...question.labDefinition, evaluation: { targetParameters: { k }, tolerance: 0.1 } } } : question);
+  const legacy = { ...saved, sections: saved.sections.map((section) => ({ ...section, questions: section.questions.map(withLegacyAnswer(6)) })) };
+  const editor = actions({ questionEditorAssignment: legacy });
+  const questions = kit.buildAssignmentV5PreflightModel(legacy).questions;
+  const reordered = questions.map((question) => (question.type === 'modelingLab' ? { ...question, labDefinition: keysReversed(question.labDefinition) } : question));
+  assert.notEqual(JSON.stringify(reordered), JSON.stringify(questions), 'the keys really are in another order');
+  const updates = recording.updated.length;
+  await editor.saveQuestionEditor({ title: legacy.title, questions: reordered });
+  assert.equal(recording.updated.length, updates + 1, 'the edit is saved');
+  await assert.rejects(editor.saveQuestionEditor({ title: legacy.title, questions: questions.map(withLegacyAnswer(9)) }), { message: LAB_ANSWER_NOT_EDITABLE });
+});
+
+test('two labs that compile to one id with the same answer, its keys in another order, are one lab; a different answer is still refused', () => {
+  const answer = { targetParameters: { k: 5, b: 2 }, tolerance: 0.1 };
+  const hold = (map, evaluation, where) => holdLabEvaluation(map, 'lab-one', evaluation, where);
+  const map = hold(new Map(), answer, 'Question 1');
+  assert.doesNotThrow(() => hold(map, keysReversed(answer), 'Question 2'));
+  assert.throws(() => hold(map, { ...answer, targetParameters: { k: 7, b: 2 } }, 'Question 3'), { message: labsShareAnId('Question 1', 'Question 3') });
+});
+
 test('Duplicate of an assignment saved with a lab\'s answer on its question (before 2026-08-29): the copy carries it privately, not on the question', async () => {
   const [library] = published.assignments;
   const legacy = {
@@ -425,3 +455,93 @@ test('Duplicate of an assignment saved with a lab\'s answer on its question (bef
   assert.deepEqual(lab.data.evaluation.targetParameters, { k: 6 });
 });
 
+
+// A flat assignment later saved as V5 keeps its old flat `questions` (a V5
+// save never deletes it), with a lab's answer on it. A copy is a new record
+// with no student work: it is a plain V5 document, with no flat copy at all.
+const STALE_SECRET = 9137;
+const withStaleFlatCopy = (assignment, id) => ({
+  ...assignment,
+  id,
+  questions: assignment.sections.flatMap((section) => section.questions).map((question) => (question.type === 'modelingLab'
+    ? { ...question, labDefinition: { ...question.labDefinition, labId: `${id}-lab`, evaluation: { targetParameters: { k: STALE_SECRET } } } }
+    : question)),
+});
+
+test('Duplicate of an assignment with sections and a stale flat questions copy carrying a lab\'s answer: the copy has no flat copy, and no answer', async () => {
+  const [library] = published.assignments;
+  const source = withStaleFlatCopy(library, 'v5-with-stale-flat');
+  const before_ = recording.created.length;
+  state.toasts = [];
+  await actions().handleDuplicateAssignment(source);
+  const copy = recording.created.slice(before_).find(({ path: p }) => p === 'assignments');
+  assert.ok(copy, state.toasts.join('\n'));
+  assert.equal(Object.hasOwn(copy.data, 'questions'), false, 'a copy of an assignment with sections never carries the flat questions');
+  assert.doesNotMatch(JSON.stringify(recording.created.slice(before_).filter(({ path: p }) => p === 'assignments')), new RegExp(String(STALE_SECRET)));
+  assert.ok(copy.data.sections.length, 'its sections are its questions');
+});
+
+// An assignment with student work keeps its stale flat copy (today's mastery,
+// late-pass and rigor readers still read it): an edit writes it back with only
+// each lab's answer taken out, everything else as it was, in its order; and
+// writes no `questions` at all when the copy carries no answer.
+const staleCopyWithoutAnswers = (questions) => questions.map((question) => {
+  if (question.type !== 'modelingLab') return question;
+  const { evaluation: _evaluation, ...labDefinition } = question.labDefinition;
+  return { ...question, labDefinition };
+});
+
+test('the question editor saves a stale flat copy back without its lab answer, and nothing else changed; a copy with no answer is not written', async () => {
+  const saved = withStaleFlatCopy(published.given, published.given.id);
+  const editor = actions({ questionEditorAssignment: saved });
+  const updates = recording.updated.length;
+  await editor.saveQuestionEditor({ title: saved.title, questions: kit.buildAssignmentV5PreflightModel(saved).questions });
+  assert.equal(recording.updated.length, updates + 1, state.toasts.join('\n'));
+  const { patch } = recording.updated.at(-1);
+  assert.deepEqual(patch.questions, staleCopyWithoutAnswers(saved.questions), 'only the answer is gone');
+  assert.equal(JSON.stringify(patch.questions), JSON.stringify(staleCopyWithoutAnswers(saved.questions)), 'in the same key order');
+  assert.doesNotMatch(JSON.stringify(patch), new RegExp(String(STALE_SECRET)));
+
+  const clean = { ...published.given, questions: staleCopyWithoutAnswers(saved.questions) };
+  await actions({ questionEditorAssignment: clean }).saveQuestionEditor({ title: clean.title, questions: kit.buildAssignmentV5PreflightModel(clean).questions });
+  assert.equal(Object.hasOwn(recording.updated.at(-1).patch, 'questions'), false, 'no answer on the copy: no write of questions');
+});
+
+test('the setup editor saves a stale flat copy back without its lab answer, and nothing else changed; a copy with no answer is not written', async () => {
+  const saveSetup = async (stored) => {
+    state.assignments = [stored];
+    state.preflight = { mode: 'update', existingAssignmentId: stored.id };
+    const updates = recording.updated.length;
+    state.toasts = [];
+    await actions().confirmAssignmentPreflight({
+      draft: { assignedClassIds: stored.assignedClassIds || [], sectionAccessDefaults: {}, dueAt: '2099-01-15T23:59' },
+      assignmentV5: storedAssignmentToV5(stored),
+    });
+    assert.equal(recording.updated.length, updates + 1, state.toasts.join('\n'));
+    return recording.updated.at(-1).patch;
+  };
+  try {
+    const saved = withStaleFlatCopy(published.given, published.given.id);
+    const patch = await saveSetup(saved);
+    assert.deepEqual(patch.questions, staleCopyWithoutAnswers(saved.questions));
+    assert.equal(JSON.stringify(patch.questions), JSON.stringify(staleCopyWithoutAnswers(saved.questions)));
+    assert.doesNotMatch(JSON.stringify(patch), new RegExp(String(STALE_SECRET)));
+    const clean = { ...published.given, questions: staleCopyWithoutAnswers(saved.questions) };
+    assert.equal(Object.hasOwn(await saveSetup(clean), 'questions'), false);
+  } finally {
+    state.assignments = [];
+    state.preflight = null;
+  }
+});
+
+test('a stale flat copy loses only the three private fields, wherever a lab keeps them; keys keep their order; no sections or no answer: nothing to write', () => {
+  const lab = { labId: 'old', title: 'Old', rubric: { levels: 4, targetCriteria: ['k is 5'] }, modelEquations: { objectiveExpression: 'x - 5', display: 'y = kx' }, evaluation: { k: 5 }, parameters: [{ id: 'k' }] };
+  const stored = { sections: [{ questions: [] }], questions: [{ type: 'numeric', prompt: '1 + 1' }, { type: 'modelingLab', prompt: 'p', lab }, { type: 'modelingLab', modeling: { ...lab, labId: 'm' } }] };
+  const cleaned = staleFlatQuestionsWithoutPrivateHalves(stored);
+  const expectedLab = { labId: 'old', title: 'Old', rubric: { levels: 4 }, modelEquations: { display: 'y = kx' }, parameters: [{ id: 'k' }] };
+  assert.equal(JSON.stringify(cleaned), JSON.stringify([stored.questions[0], { type: 'modelingLab', prompt: 'p', lab: expectedLab }, { type: 'modelingLab', modeling: { ...expectedLab, labId: 'm' } }]));
+  assert.equal(cleaned[0], stored.questions[0], 'a question with no lab is the same object');
+  assert.equal(staleFlatQuestionsWithoutPrivateHalves({ questions: stored.questions }), null, 'no sections: the flat list is the assignment itself, not a stale copy');
+  assert.equal(staleFlatQuestionsWithoutPrivateHalves({ sections: [{}], questions: cleaned }), null, 'no answer: nothing to write');
+  assert.equal(staleFlatQuestionsWithoutPrivateHalves({ sections: [{}] }), null);
+});

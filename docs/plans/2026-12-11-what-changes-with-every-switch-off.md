@@ -26,6 +26,14 @@ With every switch as shipped, does today's district get exactly what `main` give
 
 On `main` itself the answer is always "nothing beyond `main`". Until 2026-12-15 this section held the answer as a generated table. Every pull request with records then changed the same lines, so pull requests could only merge one at a time; and on `main` the table was wrong as soon as one merged.
 
+## What #785 changed (on main since 2026-12-15)
+
+**Pull request #785 as merged** (merged as `53943fb2b` on 2026-12-15, its head `3e8665070`, against `main` at `5e38fb903`; its record is `docs/plans/switch-ledger/on-main/pr785.json`): 12 hunks in 4 files, all under `functions/`. (c) no behaviour change for today's district: 7 (`functions/shared/rosterContract.mjs` 6, `functions/shared/rolePolicy.mjs` 1). (d) a fix: 5 (`functions/accountsFunctions.js` 3, `functions/entry.js` 2). None is unexplained.
+
+## What #784 changed (on main since 2026-12-15)
+
+**Pull request #784 as merged** (merged as `5e38fb903` on 2026-12-15, its head `c5dfd2081`, against `main` at `7309f4dc9`; its record is `docs/plans/switch-ledger/on-main/pr784.json`): 1 hunk, in `src/app/teacher/workspaceAssignmentActions.js`, box (d) a fix (Duplicate drops the source's `district`). None is unexplained.
+
 ## What #778 changed: its answer (on main since 2026-12-12)
 
 **Pull request #778 as merged** (squash-merged as `7a5d4732a` on 2026-12-12, the tree of the spine `515a4b949`; its record is `docs/plans/switch-ledger/on-main/pr778.json`). Counted against `main` at `15e6927c2`: round 32 at `fa5325fc`: the spine `af5c7881a` with round 31, then the rostering lane `7374fd04e`, the export-purge lane `e2e2164c3` and the rules-matrix lane `b19f65ca0`, each of which boxed its own hunks; this table is the union of their records). Nothing is unexplained.
