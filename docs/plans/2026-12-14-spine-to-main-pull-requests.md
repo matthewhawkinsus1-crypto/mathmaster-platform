@@ -375,13 +375,19 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Paths:**
   - `firestore.rules.district-draft`, the spine's text whole: the owner tie on lists, `noDistrictKey`, no write naming another district, and the lines of #779, B, D and P already merged;
   - `scripts/set-district-rules-flag.mjs`, `scripts/lib/districtRulesFlag.mjs` (new);
-  - `tests/rules/districtKeyOnEveryWrite.test.mjs`, `districtListQueries.test.mjs`, `helpers/districtListQueries.mjs`, `districtRulesFlagTool.test.mjs`, `pilotRecordRules.test.mjs` (new);
-  - `tests/platform/districtRulesFlag.test.mjs` (new), `districtRulesCheckCoverage`;
-  - `tests/rules/districtIsolationMatrixEnforced.test.mjs`, `districtIsolationMatrix.enforced.expected.json`, `helpers/districtIsolationRunner.mjs`, `helpers/districtIsolationSeeds.mjs`, `tests/platform/districtRulesDraft.manifest.json`;
+  - `tests/rules/districtKeyOnEveryWrite.test.mjs`, `districtListQueries.test.mjs` (without test 106, which moves to N), `helpers/districtListQueries.mjs`, `districtRulesFlagTool.test.mjs` (new);
+  - `tests/platform/districtRulesFlag.test.mjs` (new), `districtRulesCheckCoverage`, `helpers/districtCheckCoverage.mjs` (the spine's text);
+  - `tests/platform/operatorToolDefaults.test.mjs`: only the line `'scripts/set-district-rules-flag.mjs': 'refuses',`. The purge tool's line stays with I;
+  - `tests/rules/districtIsolationMatrixEnforced.test.mjs`, `helpers/districtIsolationRunner.mjs`, `tests/platform/districtRulesDraft.manifest.json`;
+  - `tests/rules/helpers/districtIsolationSeeds.mjs` and `districtIsolationMatrix.enforced.expected.json`, both cut without the `weeklyPathClassWeekGoals` entries (they ride with P) and without the `districts/pilots`, `pilots/weeks` and `pilots/members` entries (they ride with Q). `pilotRecordRules.test.mjs` is Q's only;
   - `docs/plans/2026-12-13-owner-tied-lists.md`, `2026-12-13-district-queries-plan.md`, `2026-12-14-january-switch-order.md`.
 - **Today's district:** nothing. The draft is deployed by nothing, and the flag tool is run by the owner only, at January step 6.
 - **Boxes:** none.
-- **Rules:** the draft file only, not deployed. Indexes, workflow, first load: no. **Depends on:** #779, B, D, C, H.
+- **Rules:** the draft file only, not deployed. Indexes, workflow, first load: no.
+- **Depends on:** #779, B, C, D, H, K.
+  - K, because `scripts/lib/districtRulesFlag.mjs` imports from `districtReadiness.mjs`, which is K's.
+  - H, for `readAgainNote.mjs`.
+  - Moving test 106 to N removes what would have been a cycle between M and N.
 
 ### N: the browser carries its district, and its lists ask by district
 
@@ -389,6 +395,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - the 21 `src/` files of the BROWSER records (44, all box b), including `src/firebase.js`, `src/App.jsx` and `src/platform/district/browserCarriesDistrict.js` (new). In `workspaceAssignmentActions.js` that means `+597`, `+600`, `+608`, `+1239` and `+1260`;
   - `vite.config.js` (its two `define`s);
   - `tests/platform/browserCarriesDistrict.test.mjs`, `queriesAskByDistrict.test.mjs`, `tests/rules/browserCarriesDistrictRules.test.mjs`, `queriesAskByDistrict.test.mjs` (new);
+  - `tests/rules/districtListQueries.test.mjs` test 106, "src/ has no list query on a district-checked collection that the inventory does not hold" (moved from M);
   - `listenerLifecycleGuard`, `helpers/listenerOwnership.mjs`, `newTeacherViewDistrict`, `tenancyInventory`, `studentAssignmentOverrides`, `studentWorkRecovery`, `assignmentNavigator`, as far as these commits change them;
   - `tests/browser/teacherWorkflow/fakeAuth.js`, `fakeFirestore.js`, `fakeFunctions.js`.
 - **Today's district:** nothing. With both switches off the build folds every one of the 22 writes and 7 lists to today's code.
@@ -410,6 +417,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Rules, indexes, workflow:** no. **First load:** no (the dashboard is not in it). **Functions:** identical. **Depends on:** C.
 
 ### P: My Path weekly goal fixed at the week's start (decision 65, list 2)
+
+- **The rules part is cut and green alone on `main`** (the rules lane, the `classJoinedAt` strand): `test:rules` 336/336, `test:platform` 20,945 passing, first-load bytes identical to `main`.
 
 - **Paths, server:**
   - `functions/accountsFunctions.js`, only `+946,2`, `+1246,2`, `+1957,2`;
