@@ -52,7 +52,7 @@ import fs from 'node:fs';
 import { decideBackend, keepOutputPrivate, machineUser, openAccountsAndDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
 import { readCheckout } from './lib/deploymentVouches.mjs';
 import { knownLiveProjects, liveRunVouch, vouchPlan } from './lib/purgeVouch.mjs';
-import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
+import { MANAGED_EXPORT_KEPT_UNTIL, StudentPurgeRefused, checkedAgainstLine, runStudentPurge, verifyStudentPurge } from './lib/studentPurge.mjs';
 
 /** Who the audit entries name as having deleted: this tool, with the operator's email. */
 export const ACTOR_UID = 'operator-tool:purge-students';
@@ -150,7 +150,7 @@ try {
       dryRunSha256Typed: args.values['--dry-run-sha256'] ?? null,
     });
     console.log('VERIFY (read only: nothing was written or deleted).');
-    console.log(`The dry-run file checked against: sha256 ${checked.dryRunSha256}${args.values['--dry-run-sha256'] ? ' (the one typed)' : ' (no --dry-run-sha256 was typed: compare it with the ticket)'}.`);
+    console.log(checkedAgainstLine(checked.dryRunSha256, Boolean(args.values['--dry-run-sha256'])));
     checked.lines.forEach((entry) => {
       console.log(`${entry.status} ${entry.number}. ${entry.check}: ${entry.why}`);
       (entry.info ?? []).forEach((line) => console.log(`     information: ${line}`));
