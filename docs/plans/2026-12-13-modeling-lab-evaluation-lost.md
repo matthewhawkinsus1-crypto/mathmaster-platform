@@ -138,4 +138,10 @@ The owner chose (a), and (b) of section 4: every recorded grade stays as it is, 
   - No browser updates or deletes one.
   - A teacher still reads them, because a copy carries the source's definition over. A student never does.
   - An assignment records no teacher, so "the teacher of that assignment" is any teacher of the caller's district (with the draft enforced). The `copyModelingLabDefinitions` callable of section 3 is not built.
+- **The audit's fixes (2026-12-15).**
+  - A lab's answer still on a question is taken off it and held on every route: an import the compile refused (opened as written), an answer pasted into a review, a source saved before 2026-08-29 being copied, and the Honors version.
+  - A lab whose answer is found nowhere is refused, never published without its target.
+  - A setup or question edit that would add an answer to a saved assignment is refused.
+  - Two labs that compile to one id with different answers refuse the import, naming both questions. The id still leaves the answer out, so a small target cannot be recovered from the visible id.
+  - The routes into a review were checked: paste, upload and the built-in AI author all go through one intake, as does resuming an incomplete draft. A retry after a refused publish finds the review as it was, still holding its answers. Reuse of a stored assignment reads the source's definitions. An edit of a saved assignment writes no definition and refuses an added answer.
 

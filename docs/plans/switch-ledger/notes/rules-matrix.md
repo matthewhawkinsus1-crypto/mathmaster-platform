@@ -75,7 +75,7 @@ year instead (studentWhen NAV-19, studentHomeTimedCard P3, assignmentNavigator).
 
 ## Decision 74: a modeling lab's target is kept, privately (the owner, 2026-12-14)
 
-Twenty hunks, all **d**: a fix that acts with every switch off. Since 2026-08-29 the compile has left a lab's target out of the package. That is right, because the teacher and any AI see the package. But publish then rebuilt the lab's private definition from that public half. Every lab was stored with no target, and the grader gave any model full marks for accuracy.
+Thirty hunks, all **d**: a fix that acts with every switch off. Since 2026-08-29 the compile has left a lab's target out of the package. That is right, because the teacher and any AI see the package. But publish then rebuilt the lab's private definition from that public half. Every lab was stored with no target, and the grader gave any model full marks for accuracy.
 
 Now:
 - The compile hands each target back beside the package, keyed by lab id.
@@ -89,3 +89,14 @@ Now:
 - The ids, the assignment record and everything a student reads are as before.
 
 `tests/platform/modelingLabPrivateEvaluation.test.mjs`. The ledger moved two of the switches lane's boxed hunks into these records: publish's assignment write and Duplicate's create. Their district still waits behind `BROWSER_CARRIES_DISTRICT`, as `browserCarriesDistrict.test.mjs` holds.
+
+**The audit's fixes (2026-12-15).**
+- **(A)** A lab's answer is taken off any question that still carries one, on every route:
+  - an import the compile refused, opened as written;
+  - an answer pasted into a review;
+  - a source saved before 2026-08-29 being copied;
+  - the Honors version.
+  The answer is held, and the review, its AI repair request and the published assignment see only the public half. A lab whose answer is found nowhere (not on its question, not from its import, not in the source's own definition) is refused, never published without it. A setup or question edit that would add an answer to a saved assignment is refused.
+- **(B)** Two labs that compile to one id with different answers refuse the import, naming both questions.
+- **Wording:** the four refusals a teacher can read are in `src/platform/labs/privateLabDefinitions.js`, each marked `OWNER-WORDING`. One is the lead's exact text, and three are proposed for the owner.
+

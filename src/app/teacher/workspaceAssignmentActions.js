@@ -78,10 +78,12 @@ export function createAssignmentActions(scope) {
   } = scope;
   // A stored assignment's own private lab definitions (modelingLabDefinitions,
   // teachers only), by the lab ids its questions carry: what a copy or a reuse
-  // carries over. A lab with none is published as before (privateLabDefinitions.js).
-  const readStoredLabDefinitions = async (assignmentV5) => {
+  // carries over. Labs whose answer is already in hand (`known`) are not read.
+  // A lab with none anywhere is refused at publish (privateLabDefinitions.js).
+  const readStoredLabDefinitions = async (assignmentV5, known = {}) => {
     const { modelingLabsOf } = await authoringKit();
-    const labIds = [...new Set(modelingLabsOf(assignmentV5).map(({ labId }) => labId))];
+    const labIds = [...new Set(modelingLabsOf(assignmentV5).map(({ labId }) => labId))]
+      .filter((labId) => !Object.prototype.hasOwnProperty.call(known, labId));
     const entries = await Promise.all(labIds.map(async (labId) => {
       const snapshot = await getDoc(doc(db, 'modelingLabDefinitions', labId));
       return snapshot.exists() ? [labId, snapshot.data()] : null;
@@ -95,6 +97,19 @@ export function createAssignmentActions(scope) {
   const holdLabEvaluations = (parsed) => setAssignmentPreflight((review) => (
     review ? { ...review, labEvaluations: parsed?.labEvaluations || null } : review
   ));
+  // An import as the review will hold it: any lab answer still on a question (a
+  // file the compile refused, opened as written; a portable export) is taken
+  // off it and held with the compile's own, so the review, its AI repair
+  // request and its publish see only the public half. Two labs that cannot be
+  // told apart, with different answers, refuse the import (holdLabEvaluation).
+  const withLabAnswersHeld = (kit, parsed) => {
+    const separated = kit.separatePrivateLabHalves(parsed.assignmentV5);
+    const taken = Object.keys(separated.evaluations).length > 0;
+    const held = parsed.labEvaluations || taken ? { ...(parsed.labEvaluations || {}), ...separated.evaluations } : null;
+    return taken
+      ? { ...parsed, assignmentV5: separated.assignmentV5, questions: flattenV5Sections(separated.assignmentV5), labEvaluations: held }
+      : { ...parsed, labEvaluations: held };
+  };
 
   // Reads the one supported Assignment V5 object and reports what is wrong in
   // terms an AI can act on, rather than throwing a single opaque message.
@@ -189,7 +204,9 @@ export function createAssignmentActions(scope) {
 
   // Single entry point for pasted, uploaded and dropped JSON.
   const handleAssignmentJsonReady = async ({ text, sourceName, incompleteDraftId = null }) => {
-    const { buildAssignmentV5PreflightModel, canSalvageV5IntakeResult, ccmrAuditWarnings, parseAssignmentBlueprintText, proveImportedCcmrClaims } = await authoringKit();
+    const {
+      buildAssignmentV5PreflightModel, canSalvageV5IntakeResult, ccmrAuditWarnings, parseAssignmentBlueprintText, proveImportedCcmrClaims, separatePrivateLabHalves,
+    } = await authoringKit();
     let sourceText = text;
     let ccmrAudit = null;
 
@@ -239,7 +256,14 @@ export function createAssignmentActions(scope) {
 
       // Publication validity and previewability are different boundaries.
       // A parseable V5 with question-level blockers still opens Preflight.
-      const preflightModel = buildAssignmentV5PreflightModel(result.parsed.assignmentV5);
+      // Opened as written, its labs still carry their answers: held, and taken off.
+      let salvaged;
+      try {
+        salvaged = withLabAnswersHeld({ separatePrivateLabHalves }, result.parsed);
+      } catch (labError) {
+        return { ...result, errors: [...new Set([...(result.errors || []), labError.message])], warnings };
+      }
+      const preflightModel = buildAssignmentV5PreflightModel(salvaged.assignmentV5);
       const salvageResult = {
         ...result,
         ok: false,
@@ -249,6 +273,7 @@ export function createAssignmentActions(scope) {
           ...result.parsed,
           assignmentV5: preflightModel.assignmentV5,
           questions: preflightModel.questions,
+          labEvaluations: salvaged.labEvaluations,
         },
       };
       const previewOpenResult = openAssignmentPreflight(
@@ -268,11 +293,17 @@ export function createAssignmentActions(scope) {
       holdLabEvaluations(salvageResult.parsed);
       return { ...salvageResult, previewOpened: true, ccmrAudit };
     }
-    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
+    let imported;
+    try {
+      imported = withLabAnswersHeld({ separatePrivateLabHalves }, result.parsed);
+    } catch (labError) {
+      return { ok: false, errors: [labError.message], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
+    }
+    const opened = openAssignmentPreflight({ ...imported, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
     if (opened !== true) {
       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
     }
-    holdLabEvaluations(result.parsed);
+    holdLabEvaluations(imported);
     return { ok: true, warnings, repairs: result.parsed.repairs || [], ccmrAudit };
   };
 
@@ -284,8 +315,10 @@ export function createAssignmentActions(scope) {
     let committed = false;
     try {
       const {
-        assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate,
-        creationRecoveryContent, markIncompleteAssignmentDraftPublished, privateLabDefinitionsForPublish, repointLabs, validateAssignmentQuestions,
+        LAB_CHANGED_AFTER_IMPORT, assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion,
+        confirmHonorsCandidateForCreate, creationRecoveryContent, markIncompleteAssignmentDraftPublished, privateLabDefinitionsForPublish, repointLabs,
+        separatePrivateLabHalves,
+        validateAssignmentQuestions,
       } = await authoringKit();
       if (!teacherReview || typeof teacherReview !== 'object') {
         throw new Error('Publishing requires the completed Assignment Review settings.');
@@ -302,7 +335,11 @@ export function createAssignmentActions(scope) {
       // model used by Assignment Review and publish only its validated,
       // persistence-safe object. This is a final race/defense check, not a
       // separate validation system.
-      const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate);
+      // A lab answer still on a reviewed question (pasted into the review, say)
+      // is taken off it here, whatever opened the review: nothing private is
+      // published on a question. What is taken is the lab's answer (privateLabDefinitions.js).
+      const reviewedSeparated = separatePrivateLabHalves(reviewedCandidate);
+      const finalPreflight = buildAssignmentV5PreflightModel(reviewedSeparated.assignmentV5);
       if (!finalPreflight.isValid) {
         throw new Error(`This assignment is no longer ready to create:\n${finalPreflight.errors.join('\n')}`);
       }
@@ -487,8 +524,9 @@ export function createAssignmentActions(scope) {
       const labEvaluations = assignmentPreflight?.labEvaluations || null;
       const privateLabsById = privateLabDefinitionsForPublish({
         assignmentV5: reviewedV5,
+        carried: reviewedSeparated.evaluations,
         evaluations: labEvaluations,
-        stored: labEvaluations ? {} : await readStoredLabDefinitions(reviewedV5),
+        stored: await readStoredLabDefinitions(reviewedV5, { ...(labEvaluations || {}), ...reviewedSeparated.evaluations }),
       });
 
       // Extracted so assigning a library item later runs the same split rather
@@ -516,6 +554,11 @@ export function createAssignmentActions(scope) {
           honorsEnrichmentQuestion: teacherReview?.honorsEnrichmentQuestion || null,
         })
         : null;
+      // The Honors version is built from the review as it was: one that still
+      // carries a lab's answer is refused, never published with it.
+      if (honorsVersion && separatePrivateLabHalves(honorsVersion.assignmentV5).assignmentV5 !== honorsVersion.assignmentV5) {
+        throw new Error(LAB_CHANGED_AFTER_IMPORT);
+      }
       const honorsParsedQuestions = honorsVersion
         ? normalizeAssignmentQuestions(validateAssignmentQuestions(flattenV5Sections(honorsVersion.assignmentV5), { variantMode, allowFixed: variantMode === 'shared' }))
         : null;
@@ -716,7 +759,9 @@ export function createAssignmentActions(scope) {
   };
 
   const updateExistingAssignmentFromReview = async ({ draft, assignmentV5 }) => {
-    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel } = await authoringKit();
+    const {
+      LAB_ANSWER_NOT_EDITABLE, assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, privateLabHalvesAdded,
+    } = await authoringKit();
     const assignmentId = assignmentPreflight?.existingAssignmentId;
     const existing = assignments.find((item) => item.id === assignmentId);
     if (!assignmentId || !existing) throw new Error('The assignment being edited could not be found.');
@@ -725,6 +770,9 @@ export function createAssignmentActions(scope) {
     if (!model.isValid) {
       throw new Error(`This setup cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }
+    // An edit writes no lab definition: a lab answer it would add could only
+    // be stored on the question, where students read it (privateLabDefinitions.js).
+    if (privateLabHalvesAdded(storedAssignmentToV5(existing), model.assignmentV5).length) throw new Error(LAB_ANSWER_NOT_EDITABLE);
 
     const assignedClassIds = [...new Set((draft.assignedClassIds || []).filter(Boolean))];
     const selectedClassRecords = assignedClassIds.length
@@ -949,7 +997,7 @@ export function createAssignmentActions(scope) {
   const saveQuestionEditor = async ({ title, questions, liveRepairs = [], appendedSections = [] }) => {
     if (!questionEditorAssignment?.id) return;
     const {
-      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, questionFingerprint,
+      GRAPH_VIEWPORT_REPAIR_KIND, LAB_ANSWER_NOT_EDITABLE, buildAssignmentV5PreflightModel, privateLabHalvesAdded, questionFingerprint,
       repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
     } = await authoringKit();
     const normalizedQuestions = normalizeAssignmentQuestions(questions);
@@ -968,6 +1016,8 @@ export function createAssignmentActions(scope) {
     if (!model.isValid) {
       throw new Error(`These question edits cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
     }
+    // As in the setup editor: an answer the edit would add to a lab is refused.
+    if (privateLabHalvesAdded(storedAssignmentToV5(questionEditorAssignment), model.assignmentV5).length) throw new Error(LAB_ANSWER_NOT_EDITABLE);
     const persistence = canonicalV5PersistencePatch(model.assignmentV5);
     const persistedQuestions = flattenV5Sections(model.assignmentV5);
     const originalEditorQuestions = getStoredAssignmentQuestions(questionEditorAssignment);
@@ -1204,18 +1254,26 @@ export function createAssignmentActions(scope) {
   const handleDuplicateAssignment = async (assignment) => {
     try {
       const {
-        buildAssignmentV5PreflightModel, creationRecoveryContent, privateLabDefinitionsForPublish, repointLabs, stripAssignmentInstanceState,
+        buildAssignmentV5PreflightModel, creationRecoveryContent, privateLabDefinitionsForPublish, repointLabs, separatePrivateLabHalves,
+        stripAssignmentInstanceState,
       } = await authoringKit();
       const assignmentRef = doc(collection(db, 'assignments'));
       // The copy's modeling labs get ids of its own, each written with the
       // source's private definition in the copy's batch (privateLabDefinitions.js).
-      const sourceV5 = storedAssignmentToV5(assignment);
+      // A source saved with a lab's answer on its question (before 2026-08-29)
+      // gives the copy that answer in its definition, and none on its question.
+      const sourceSeparated = separatePrivateLabHalves(storedAssignmentToV5(assignment));
+      const sourceQuestions = separatePrivateLabHalves({ sections: [{ questions: getStoredAssignmentQuestions(assignment) }] }).assignmentV5.sections[0].questions;
       const { questions: duplicateQuestions, writes: labWrites } = repointLabs({
-        questions: getStoredAssignmentQuestions(assignment).map((question) => ({
+        questions: sourceQuestions.map((question) => ({
           ...question,
           questionId: createQuestionId(),
         })),
-        privateById: privateLabDefinitionsForPublish({ assignmentV5: sourceV5, stored: await readStoredLabDefinitions(sourceV5) }),
+        privateById: privateLabDefinitionsForPublish({
+          assignmentV5: sourceSeparated.assignmentV5,
+          carried: sourceSeparated.evaluations,
+          stored: await readStoredLabDefinitions(sourceSeparated.assignmentV5, sourceSeparated.evaluations),
+        }),
         suffix: `copy-${assignmentRef.id.slice(0, 8)}`,
         assignmentId: assignmentRef.id,
       });

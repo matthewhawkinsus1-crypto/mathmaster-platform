@@ -52,6 +52,85 @@ export const authoredLabEvaluation = (authoredLab) => {
   return { labId, evaluation };
 };
 
+// ---- The words a teacher reads when a lab is refused (decision 74). ----
+// OWNER-WORDING (decision 74): each of these three sentences is the owner's to approve; change none without it.
+/** OWNER-WORDING (decision 74, the lead's exact text): a fresh review's lab no longer matches its import. */
+export const LAB_CHANGED_AFTER_IMPORT = 'This lab was changed after it was imported, so MathMaster cannot keep its answer private. Nothing was created. Import the lesson\'s JSON again with the change made there.';
+/** OWNER-WORDING (decision 74, proposed): a lab whose answer is held nowhere, so it could not be graded. */
+export const labAnswerNotFound = (title) => `MathMaster cannot find the answer to the lab "${title}", so it could not be graded. Nothing was created. Import the lesson's JSON again.`;
+/** OWNER-WORDING (decision 74, proposed): two labs MathMaster would store as one, with different answers. */
+export const labsShareAnId = (first, second) => `${first} and ${second} are labs MathMaster cannot tell apart, but their answers are different. Give each lab its own "labId" in the lesson's JSON, then import it again. Nothing was created.`;
+
+/** OWNER-WORDING (decision 74, proposed): an edit of a saved assignment that would put a lab's answer on it. */
+export const LAB_ANSWER_NOT_EDITABLE = 'A lab\'s answer cannot be changed here, because students would see it. Nothing was saved. Take the answer out of the lab, or import the lesson\'s JSON again with the change made there.';
+
+/** Whether an authored lab object carries any of its private half (normalizeLabDefinition reads these). */
+export const labCarriesPrivateHalf = (lab) => Boolean(lab && typeof lab === 'object' && !Array.isArray(lab) && (
+  lab.evaluation !== undefined
+  || lab.modelEquations?.objectiveExpression !== undefined
+  || lab.rubric?.targetCriteria !== undefined
+));
+
+const LAB_KEYS = ['labDefinition', 'lab', 'modeling'];
+const sameEvaluation = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Hold `evaluation` for `labId`, named `where` (e.g. "Classwork question 2").
+ * Two labs that compile to one id with different answers are refused: the
+ * first would be graded against the second's (labsShareAnId).
+ */
+export const holdLabEvaluation = (held, labId, evaluation, where) => {
+  const previous = held.get(labId);
+  if (previous && !sameEvaluation(previous.evaluation, evaluation)) throw new Error(labsShareAnId(previous.where, where));
+  if (!previous) held.set(labId, { evaluation, where });
+  return held;
+};
+
+/**
+ * The assignment with every lab's private half taken out of its questions (the
+ * public half left in place, under the same key), and the halves taken out, by
+ * lab id. A question carries a private half only as authored (an import the
+ * compile refused, a question pasted into a review): whatever opened the
+ * review, nothing private is published on a question.
+ */
+export const separatePrivateLabHalves = (assignmentV5) => {
+  const held = new Map();
+  if (!assignmentV5 || !Array.isArray(assignmentV5.sections)) return { assignmentV5, evaluations: {} };
+  let questionNumber = 0;
+  const sections = assignmentV5.sections.map((section) => {
+    if (!Array.isArray(section?.questions)) return section;
+    let changed = false;
+    const questions = section.questions.map((question) => {
+      questionNumber += 1;
+      const key = LAB_KEYS.find((name) => labCarriesPrivateHalf(question?.[name]));
+      if (!key) return question;
+      const { labId, evaluation } = authoredLabEvaluation(question[key]);
+      holdLabEvaluation(held, labId, evaluation, `Question ${questionNumber}`);
+      changed = true;
+      return { ...question, [key]: normalizeLabDefinition(question[key]) };
+    });
+    return changed ? { ...section, questions } : section;
+  });
+  return {
+    assignmentV5: held.size ? { ...assignmentV5, sections } : assignmentV5,
+    evaluations: Object.fromEntries([...held].map(([labId, { evaluation }]) => [labId, evaluation])),
+  };
+};
+
+/**
+ * The questions of `after` whose lab carries a private half that `before` did
+ * not carry exactly (as "Question N"): an edit of a saved assignment writes no
+ * lab definition, so an answer it adds would be stored only on the question,
+ * where students read it. A lab saved that way before decision 74 and left as
+ * it is, is not the edit's doing and is not named.
+ */
+export const privateLabHalvesAdded = (before, after) => {
+  const labsOf = (assignmentV5) => (assignmentV5?.sections || []).flatMap((section) => section?.questions || [])
+    .map((question) => LAB_KEYS.map((name) => question?.[name]).find(labCarriesPrivateHalf) || null);
+  const already = new Set(labsOf(before).filter(Boolean).map((lab) => JSON.stringify(lab)));
+  return labsOf(after).flatMap((lab, index) => (lab && !already.has(JSON.stringify(lab)) ? [`Question ${index + 1}`] : []));
+};
+
 /** Every modeling lab question of a V5 assignment, with its section. */
 export const modelingLabsOf = (assignmentV5) => (assignmentV5?.sections || []).flatMap((section) => (
   (section?.questions || [])
@@ -65,32 +144,33 @@ export const modelingLabsOf = (assignmentV5) => (assignmentV5?.sections || []).f
 ));
 
 /**
- * The private definitions of a publish, by the lab id the reviewed questions carry.
+ * The private definitions of a publish, by the lab id the reviewed questions
+ * carry. `assignmentV5` is the review's, its private halves already taken out
+ * (separatePrivateLabHalves); a lab's answer comes from, in order:
  *
- *   evaluations  the fresh compile's, by lab id (null when the review was opened
- *                from a stored assignment);
- *   stored       the source's own definitions, by lab id (from readStoredDefinitions).
+ *   carried      the halves taken out of its own questions;
+ *   evaluations  the fresh compile's, held with the review (null when the review
+ *                was opened from a stored assignment);
+ *   stored       the source's own definition documents, by lab id. A document
+ *                with no evaluation is a lab published before decision 74: it is
+ *                carried as it is, with no target, and grades as it always has.
  *
- * A lab with neither is published as it was before this fix (the public half,
- * no target): a stored lab published before the fix has no target to carry,
- * and grades as it always has until it is authored again. A fresh compile that
- * no longer knows a lab (its id changed after the compile) is refused rather
- * than published without its target.
+ * A lab with none of these is refused, never published without its answer:
+ * in a review that holds a fresh compile, as changed after its import
+ * (LAB_CHANGED_AFTER_IMPORT); otherwise as an answer not found.
  */
-export const privateLabDefinitionsForPublish = ({ assignmentV5, evaluations = null, stored = {} }) => {
+export const privateLabDefinitionsForPublish = ({ assignmentV5, carried = {}, evaluations = null, stored = {} }) => {
   const byId = new Map();
+  const has = (map, key) => Boolean(map) && Object.prototype.hasOwnProperty.call(map, key);
   modelingLabsOf(assignmentV5).forEach((activity) => {
     const publicHalf = normalizeLabDefinition(activity.labDefinition);
     let evaluation;
-    if (evaluations) {
-      if (!Object.prototype.hasOwnProperty.call(evaluations, activity.labId)) {
-        throw new Error(`Modeling lab ${activity.labId} could not be matched to its private assignment definition.`);
-      }
-      evaluation = evaluations[activity.labId];
-    } else if (stored[activity.labId]?.evaluation) {
-      evaluation = stored[activity.labId].evaluation;
+    if (has(carried, activity.labId)) evaluation = carried[activity.labId];
+    else if (has(evaluations, activity.labId)) evaluation = evaluations[activity.labId];
+    else if (has(stored, activity.labId)) {
+      evaluation = stored[activity.labId]?.evaluation || normalizeLabDefinition(activity.labDefinition, { includeEvaluation: true }).evaluation;
     } else {
-      evaluation = normalizeLabDefinition(activity.labDefinition, { includeEvaluation: true }).evaluation;
+      throw new Error(evaluations ? LAB_CHANGED_AFTER_IMPORT : labAnswerNotFound(publicHalf.title));
     }
     byId.set(activity.labId, { definition: { ...publicHalf, labId: activity.labId, evaluation }, activity });
   });

@@ -4,7 +4,7 @@ import { orderedPairKey } from '../../../functions/shared/answerUtils.mjs';
 import { normalizeStaticGraphPoints } from '../../graphPointUtils.js';
 import { getDomainRangeAcceptedAnswers } from '../../interactiveGraphEngine.js';
 import { normalizeLabDefinition } from '../labs/labDefinitionSchema.js';
-import { authoredLabEvaluation } from '../labs/privateLabDefinitions.js';
+import { authoredLabEvaluation, holdLabEvaluation } from '../labs/privateLabDefinitions.js';
 import {
   axisExpectedOptions,
   axisQuantityChoicesFromIntent,
@@ -2489,8 +2489,10 @@ export const compileAuthoringIntentV5 = (input = {}) => {
   const decisions = [];
   const compileWarnings = [];
   // Each modeling lab's private evaluation, by the lab id its public half
-  // compiled to: handed back beside the package, never inside it.
-  const labEvaluations = {};
+  // compiled to: handed back beside the package, never inside it. Two labs
+  // that compile to one id with different answers are refused (the id leaves
+  // the answer out, so it cannot tell them apart; holdLabEvaluation).
+  const heldLabEvaluations = new Map();
   const assignment = { ...(input.assignment || {}) };
 
   const compileQuestions = (questions = [], role = null, sectionId = null, sectionTitle = null) => asArray(questions).map((question, index) => {
@@ -2507,11 +2509,15 @@ export const compileAuthoringIntentV5 = (input = {}) => {
     const interactionSafe = normalizeQuestionInteractionContracts(compiled);
     if (interactionSafe?.type === 'modelingLab' && interactionSafe.labDefinition?.labId && isObject(source)) {
       const authoredLab = source.labDefinition || source.lab || source.modeling;
+      let authored = null;
       try {
-        const { labId, evaluation } = authoredLabEvaluation(authoredLab);
-        if (labId === interactionSafe.labDefinition.labId) labEvaluations[labId] = evaluation;
+        authored = authoredLabEvaluation(authoredLab);
       } catch {
         // The modelingLab validator reports a lab that cannot be read.
+      }
+      if (authored?.labId === interactionSafe.labDefinition.labId) {
+        // Numbered through the whole assignment, as the review numbers its questions.
+        holdLabEvaluation(heldLabEvaluations, authored.labId, authored.evaluation, `Question ${decisions.length + 1}`);
       }
     }
     assertFamilyTemplateCompiled(source, interactionSafe, index);
@@ -2574,7 +2580,7 @@ export const compileAuthoringIntentV5 = (input = {}) => {
     repairs,
     decisions,
     warnings: [...validation.warnings, ...compileWarnings],
-    labEvaluations,
+    labEvaluations: Object.fromEntries([...heldLabEvaluations].map(([labId, { evaluation }]) => [labId, evaluation])),
   };
 };
 

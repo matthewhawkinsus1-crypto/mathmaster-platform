@@ -25,7 +25,9 @@ export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assign
 export { canSalvageV5IntakeResult } from '../../platform/preflight/assignmentAuthoringState.js';
 export { questionFingerprint, repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections } from '../../platform/assignment/liveQuestionCorrection.js';
 export { GRAPH_VIEWPORT_REPAIR_KIND } from '../../../functions/shared/liveResponseRepairPolicy.mjs';
-export { modelingLabsOf, privateLabDefinitionsForPublish, repointLabs } from '../../platform/labs/privateLabDefinitions.js';
+export {
+  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, modelingLabsOf, privateLabDefinitionsForPublish, privateLabHalvesAdded, repointLabs, separatePrivateLabHalves,
+} from '../../platform/labs/privateLabDefinitions.js';
 export { buildSafeLibraryContentRepair, inspectLibraryContentRepair, prepareStoredAssignmentForReuse } from '../../platform/assignments/libraryAssignmentReuse.js';
 export { confirmHonorsCandidateForCreate, proveImportedCcmrClaims } from '../../platform/assignments/canonicalCcmrHydration.js';
 export { ccmrAuditWarnings } from '../../platform/assignments/ccmrAuditWarnings.js';

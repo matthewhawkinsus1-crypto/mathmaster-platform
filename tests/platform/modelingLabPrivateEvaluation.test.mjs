@@ -28,7 +28,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { LAB_ID_MAX_LENGTH, labIdForCopy } from '../../src/platform/labs/privateLabDefinitions.js';
+import {
+  LAB_ANSWER_NOT_EDITABLE, LAB_CHANGED_AFTER_IMPORT, LAB_ID_MAX_LENGTH, labAnswerNotFound, labIdForCopy, labsShareAnId,
+} from '../../src/platform/labs/privateLabDefinitions.js';
 import { carryCallerDistrict } from '../../src/platform/district/browserCarriesDistrict.js';
 
 const require = createRequire(import.meta.url);
@@ -73,6 +75,8 @@ let recording;
 let actionsModule;
 let kit;
 let controls;
+let repairHelpers;
+let repairRequest;
 const state = { preflight: null, assignments: [], dates: null, toasts: [] };
 
 before(async () => {
@@ -97,6 +101,8 @@ before(async () => {
   const publishingIntent = await server.ssrLoadModule('/src/platform/authoring/lessonPublishingIntent.js');
   const preflightControls = await server.ssrLoadModule('/src/app/teacher/controls/assignmentPreflightControls.js');
   controls = preflightControls.createAssignmentPreflightControls(() => publishingIntent, (next) => { state.preflight = next; });
+  repairHelpers = await server.ssrLoadModule('/src/platform/preflight/preflightQuestionRepair.js');
+  repairRequest = await server.ssrLoadModule('/src/platform/contract/questionRepairRequest.js');
 });
 
 after(async () => {
@@ -105,7 +111,7 @@ after(async () => {
 });
 
 /** The teacher's actions as the workspace builds them on a render, from the current state. */
-const actions = () => actionsModule.createAssignmentActions({
+const actions = (overrides = {}) => actionsModule.createAssignmentActions({
   allStudents: [],
   assignmentFolderPaths: [],
   assignmentPreflight: state.preflight,
@@ -132,15 +138,16 @@ const actions = () => actionsModule.createAssignmentActions({
   toastWarning: (title, message) => state.toasts.push(`warning: ${title}: ${message}`),
   user: { uid: 'teacher-uid', email: 'teacher@example.test' },
   V5_COMPILER_PLUMBING_ERROR: controls[0],
+  ...overrides,
 });
 
 /** Publish the open review as the teacher confirms it; the records the publish wrote, as the server stores them. */
-const confirmReview = async () => {
+const confirmReview = async (assignmentV5 = null) => {
   const review = state.preflight;
   assert.ok(review, 'a review is open');
   const before_ = recording.created.length;
   state.toasts = [];
-  await actions().confirmAssignmentPreflight({ draft: review.initialDraft, assignmentV5: review.assignmentV5 });
+  await actions().confirmAssignmentPreflight({ draft: review.initialDraft, assignmentV5: assignmentV5 || review.assignmentV5 });
   assert.deepEqual(state.toasts.filter((toast) => toast.startsWith('error')), [], 'the publish succeeds');
   const written = recording.created.slice(before_);
   written.forEach(({ path: collectionPath, id, data }) => recording.stored.set(`${collectionPath}/${id}`, data));
@@ -350,3 +357,159 @@ test('a lab published before the fix is copied as it is: no target is made up, a
   assert.deepEqual(targeted.evaluation.targetParameters, {});
   assert.equal(attempt(targeted, 0).rubricBreakdown.modelAccuracy, 100, 'graded as today until it is authored again');
 });
+
+// ---- The audit's routes (2026-12-15): every way a review opens holds the answer, or the publish refuses ----
+
+/** Publish the open review, expecting a refusal: the toast it gives, and that nothing was written. */
+const refusedReview = async (assignmentV5 = null) => {
+  const review = state.preflight;
+  const before_ = recording.created.length;
+  state.toasts = [];
+  await actions().confirmAssignmentPreflight({ draft: review.initialDraft, assignmentV5: assignmentV5 || review.assignmentV5 });
+  assert.equal(recording.created.length, before_, 'nothing was written');
+  const refusal = state.toasts.find((toast) => toast.startsWith('error'));
+  assert.ok(refusal, 'the publish is refused');
+  return refusal;
+};
+const withLab = (assignmentV5, change) => ({
+  ...assignmentV5,
+  sections: assignmentV5.sections.map((section) => ({
+    ...section,
+    questions: section.questions.map((question) => (question.type === 'modelingLab' && question.labDefinition?.title === TARGETED.title
+      ? { ...question, labDefinition: change(question.labDefinition) } : question)),
+  })),
+});
+const SALVAGE = {
+  schemaVersion: 5,
+  assignment: { title: 'Salvaged lab lesson', courseId: 'algebra1' },
+  sections: [{
+    role: 'classwork',
+    questions: [
+      { type: 'modelingLab', standard: 'A.5A', prompt: 'Investigate k and justify the best model.', studentActions: ['modelingLab'], labDefinition: TARGETED },
+      // The compile refuses this one (no studentActions): the commonest V5 failure, and the review opens as written.
+      { standard: 'A.5A', prompt: 'Think about it.' },
+    ],
+  }],
+};
+const REPLACEMENT = {
+  schemaVersion: 5,
+  assignment: { title: 'Replacement', courseId: 'algebra1' },
+  sections: [{ role: 'classwork', questions: [{ standard: 'A.5A', prompt: 'Solve 2x + 3 = 11 for x.', studentActions: ['solveEquation'], equation: '2x + 3 = 11', answer: '4' }] }],
+};
+
+test('an import the compile refused: the review holds the lab\'s answer and shows none; repaired and published, the answer is private and grades', async () => {
+  state.preflight = null;
+  const result = await actions().handleAssignmentJsonReady({ text: JSON.stringify(SALVAGE), sourceName: 'salvage.json' });
+  assert.equal(result.ok, false);
+  assert.equal(result.previewOpened, true, (result.errors || []).join('\n'));
+  const review = state.preflight;
+  assert.deepEqual(privateHalfIn(review.assignmentV5), [], 'the review shows no answer');
+  assert.deepEqual(privateHalfIn(review.questions), []);
+  assert.deepEqual(Object.values(review.labEvaluations).map((evaluation) => evaluation.targetParameters), [{ k: 5 }], 'it holds the answer');
+  // The repair request the review hands an AI carries no answer either.
+  const request = repairRequest.buildQuestionRepairRequest({ assignment: review.assignmentV5, question: review.questions[1], instruction: 'Fix it.', questionNumber: 2 });
+  assert.doesNotMatch(request, /targetParameters|"evaluation"/);
+  // The teacher's repair, as the review takes one (LessonPreflightModal, acceptQuestionRepairReplacement).
+  const replacement = kit.parseAssignmentBlueprintText(JSON.stringify(REPLACEMENT)).questions[0];
+  const repaired = kit.buildAssignmentV5PreflightModel(repairHelpers.replaceQuestionAtFlatIndex(review.assignmentV5, 1, replacement));
+  assert.equal(repaired.isValid, true, repaired.errors.join('\n'));
+  const salvaged = await confirmReview(repaired.assignmentV5);
+  const [assignment] = salvaged.assignments;
+  assert.deepEqual(privateHalfIn(assignment), [], 'the stored assignment carries no answer anywhere');
+  assert.doesNotMatch(JSON.stringify(assignment), /"k":5\b/);
+  const [lab] = salvaged.labs;
+  assert.deepEqual(lab.evaluation.targetParameters, { k: 5 }, 'the definition carries the target');
+  assert.equal(attempt(lab, 0).compositeScore, 0.5);
+});
+
+test('a lab changed in the review after its import is refused, in the owner\'s words, and the review stays open holding its answers', async () => {
+  const review = await importLesson();
+  const refusal = await refusedReview(withLab(review.assignmentV5, (lab) => ({ ...lab, labId: 'lab-edited-in-review' })));
+  assert.ok(refusal.includes(LAB_CHANGED_AFTER_IMPORT), refusal);
+  assert.ok(state.preflight?.labEvaluations, 'a retry finds the review as it was');
+  assert.equal(state.preflight, review);
+});
+
+test('an answer pasted onto a lab in the review is taken off the question and kept as that lab\'s answer', async () => {
+  const review = await importLesson();
+  const pasted = await confirmReview(withLab(review.assignmentV5, (lab) => ({ ...lab, evaluation: { targetParameters: { k: 7 } } })));
+  assert.deepEqual(privateHalfIn(pasted.assignments[0]), []);
+  assert.deepEqual(pasted.labs.find((lab) => lab.title === TARGETED.title).evaluation.targetParameters, { k: 7 });
+});
+
+test('a stored lab whose definition is found nowhere is refused, never published without its answer', async () => {
+  const [library] = published.assignments;
+  const orphan = { ...library, id: 'orphan-lab-lesson' };
+  state.assignments.push(orphan);
+  const labIds = labQuestions(orphan).map((question) => question.labDefinition.labId);
+  const kept = labIds.map((labId) => [labId, recording.stored.get(`modelingLabDefinitions/${labId}`)]);
+  labIds.forEach((labId) => recording.stored.delete(`modelingLabDefinitions/${labId}`));
+  try {
+    state.dates = { dueAt: '2027-01-22T23:59', lateDueAt: '', assignedClassIds: ['class-a'] };
+    await actions().handleSaveAssignmentDates(orphan.id);
+    assert.equal(state.preflight?.labEvaluations ?? null, null);
+    const refusal = await refusedReview();
+    assert.ok(refusal.includes(labAnswerNotFound(TARGETED.title)) || refusal.includes(labAnswerNotFound(UNTARGETED.title)), refusal);
+    // Duplicate refuses it the same way.
+    const before_ = recording.created.length;
+    state.toasts = [];
+    await actions().handleDuplicateAssignment(orphan);
+    assert.equal(recording.created.length, before_);
+    assert.ok(state.toasts.some((toast) => toast.startsWith('error') && toast.includes('MathMaster cannot find the answer')), state.toasts.join('\n'));
+  } finally {
+    kept.forEach(([labId, data]) => recording.stored.set(`modelingLabDefinitions/${labId}`, data));
+  }
+});
+
+test('two labs MathMaster cannot tell apart, with different answers, refuse the import and name both questions', async () => {
+  const twin = (k) => ({ ...TARGETED, evaluation: { targetParameters: { k } } });
+  const lesson = {
+    ...LESSON,
+    sections: [{ role: 'classwork', questions: [
+      { standard: 'A.5A', prompt: 'Investigate k.', studentActions: ['modelingLab'], labDefinition: twin(5) },
+      { standard: 'A.5A', prompt: 'Investigate k again.', studentActions: ['modelingLab'], labDefinition: twin(7) },
+    ] }],
+  };
+  assert.throws(() => kit.parseAssignmentBlueprintText(JSON.stringify(lesson)), { message: new RegExp(labsShareAnId('Question 1', 'Question 2').replace(/[.*+?^${}()|[\]\\"]/g, '\\$&')) });
+  state.preflight = null;
+  const result = await actions().handleAssignmentJsonReady({ text: JSON.stringify(lesson), sourceName: 'twins.json' });
+  assert.equal(result.ok, false);
+  assert.ok(!result.previewOpened, 'no review opens');
+  assert.equal(state.preflight, null);
+  assert.deepEqual(result.errors.filter((message) => message.includes('cannot tell apart')), [labsShareAnId('Question 1', 'Question 2')]);
+  // The same labs with the same answer are one lab, as before.
+  assert.doesNotThrow(() => kit.parseAssignmentBlueprintText(JSON.stringify({ ...lesson, sections: [{ role: 'classwork', questions: lesson.sections[0].questions.map((question) => ({ ...question, labDefinition: twin(5) })) }] })));
+});
+
+test('an edit of a saved assignment that would put a lab\'s answer on it is refused; an edit that leaves the labs alone saves', async () => {
+  const saved = published.given;
+  const editor = actions({ questionEditorAssignment: saved });
+  const questions = kit.buildAssignmentV5PreflightModel(saved).questions;
+  const withAnswer = questions.map((question) => (question.type === 'modelingLab' && question.labDefinition.title === TARGETED.title
+    ? { ...question, labDefinition: { ...question.labDefinition, evaluation: { targetParameters: { k: 5 } } } } : question));
+  await assert.rejects(editor.saveQuestionEditor({ title: saved.title, questions: withAnswer }), { message: LAB_ANSWER_NOT_EDITABLE });
+});
+
+test('Duplicate of an assignment saved with a lab\'s answer on its question (before 2026-08-29): the copy carries it privately, not on the question', async () => {
+  const [library] = published.assignments;
+  const legacy = {
+    ...library,
+    id: 'leaky-lab-lesson',
+    sections: library.sections.map((section) => ({
+      ...section,
+      questions: section.questions.map((question) => (question.type === 'modelingLab' && question.labDefinition.title === TARGETED.title
+        ? { ...question, labDefinition: { ...question.labDefinition, labId: 'leaky-lab', evaluation: { targetParameters: { k: 6 } } } }
+        : question)),
+    })),
+  };
+  const before_ = recording.created.length;
+  state.toasts = [];
+  await actions().handleDuplicateAssignment(legacy);
+  const written = recording.created.slice(before_);
+  const copy = written.find(({ path: p }) => p === 'assignments');
+  assert.ok(copy, state.toasts.join('\n'));
+  assert.deepEqual(privateHalfIn(copy.data), []);
+  const lab = written.find(({ path: p, data }) => p === 'modelingLabDefinitions' && data.title === TARGETED.title);
+  assert.deepEqual(lab.data.evaluation.targetParameters, { k: 6 });
+});
+

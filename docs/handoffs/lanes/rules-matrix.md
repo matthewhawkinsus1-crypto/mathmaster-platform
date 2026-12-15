@@ -129,6 +129,11 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - The rules take my proposal's part that fits: create only in the same commit as the new assignment, no browser update or delete, no student read. The teacher-only read stays, because the copy step needs it.
     - Tests: `tests/platform/modelingLabPrivateEvaluation.test.mjs` (11 mutations, each red) and `tests/rules/modelingLabDefinitionRules.test.mjs` (3 rules mutations, each red).
     - Inventories updated: `browserCarriesDistrict.test.mjs` (23 writes), `districtBrowserWholeWrites.test.mjs` (Duplicate's two batch writes) and `firstLoadTeacherWorkspace.test.mjs` (the kit members each handler binds; the helper is not in a first load).
+    - The audit's fixes (2026-12-15):
+      - (A) A lab's answer is taken off any question and held on every route (salvage, a pasted answer, a pre-2026-08-29 source, Honors). A lab whose answer is found nowhere is refused. An edit adding an answer to a saved assignment is refused.
+      - (B) Labs that compile to one id with different answers refuse the import.
+      - Tests: 7 new route tests in the same file; 7 more mutations, each red.
+      - The four refusals are marked OWNER-WORDING in privateLabDefinitions.js.
     - Two pins re-anchored to behaviour:
       - `honorsCcmrPreflightWiring`'s lab write in the commit is now the recorder's one-commit check.
       - `phase7Integration`'s `labSuffix` and `assignmentId` text is now `repointLabs` run for two destinations.
