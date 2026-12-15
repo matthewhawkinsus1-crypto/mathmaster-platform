@@ -2,10 +2,21 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-14, 18:30 UTC):**
-- **#779: merged.** `main` is now `8ad03f2df`. Its rules are not deployed: merging changed nothing in production.
-- **A: open, not merged.** The branch is `claude/calendar-tests` (`c5112a988`): the four test files as on the spine, 33 of 33 on `main`'s code today, with its full gate running.
-- **The rest: not cut yet.**
+**Where the series stands (2026-12-15, 00:50 UTC):** `main` is `644199b57`.
+- **#779: merged.** Its rules are not deployed: merging changed nothing in production.
+- **A: merged as #780.**
+- **C: open as #781** (`claude/pr-c-ledger-records` at `f6088189d`, applied from this lane's patch, tree identical; the audit's verdict: take). Not merged: that needs the owner's yes.
+- **B: open as #782** (`claude/pr-b-shared-banks` at `6776db1fb`; the audit's take; needs no C). Not merged.
+- **D: pushed, not open** (`claude/pr-d-district-key` at `4ad77b770`, on C; the audit's take). It is opened once C is merged.
+- **F: pushed, not open** (`claude/pr-f-server-fixes` at `cd31c5be6`, on C; this lane's patch applied, tree `75bb9e8f…` identical). The audit is reading it. It is opened once C is merged.
+- **G, E:** cut as main-alone sets on C; their checks are running, and each goes to the lead by the patch route.
+- **The rest:** being cut by their lanes.
+
+**How a slice reaches a pull request.**
+1. The slice's lane cuts it on `main` alone and runs its checks.
+2. The patch goes to the lead (`slice-patches/<letter>.patch` on the lane's branch, with its tree sha).
+3. The audit verifies it and says take.
+4. The lead opens the pull request; it is never merged without the owner's yes.
 
 **What is being split.** The working branch ("the spine") at `05bd691ea` is `main` (`7a5d4732a`, pull request #778) plus everything since. The counts below are against `7a5d4732a`.
 
@@ -36,12 +47,12 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | # | What it is | What you would notice, as a teacher | Needs from you first | Earliest |
 |---|---|---|---|---|
 | **#779** (**merged**) | The security rules ignore an email that was never verified | Nothing | Merged with your yes. Still to do: **you deploy the rules** | Done |
-| **A** (**open, not merged**) | Tests that were failing because of the date | Nothing. These are tests | Your yes to merge (given for opening) | Now |
-| **B** | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
-| **C** | Bookkeeping for the list of changes | Nothing | Your yes | Now |
-| **D** | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
+| **A** (**merged, #780**) | Tests that were failing because of the date | Nothing. These are tests | Done | Done |
+| **B** (**open, #782**) | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
+| **C** (**open, #781**) | Bookkeeping for the list of changes | Nothing | Your yes to merge | Now |
+| **D** (**pushed; opens after C merges**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
 | **E** | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
-| **F** | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
+| **F** (**pushed; with the audit; opens after C merges**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
 | **G** | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
 | **H** | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
 | **I** | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
@@ -75,12 +86,12 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 | # | What it is | Why it goes now | What it changes for today's district, every switch off | New server functions | Rules to deploy | Earliest |
 |---|---|---|---|---|---|---|
 | **#779** (merged, `8ad03f2df`; not deployed) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | **A fix:** a teacher sign-in with an unverified email is refused where it matched a teacher by address. Normal sign-ins: nothing | None | **Yes** | Now |
-| **A** (open: `claude/calendar-tests`, `c5112a988`) | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
-| **B** | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
-| **C** | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
-| **D** | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
+| **A** (merged as #780) | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
+| **B** (open as #782) | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
+| **C** (open as #781) | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
+| **D** (pushed, `4ad77b770`, on C) | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
 | **E** | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | **A fix:** grades for the other assignments reach Classroom when one assignment fails, and the failure is named | None | No | Now |
-| **F** | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
+| **F** (pushed, `cd31c5be6`, on C) | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
 | **G** | My Math Path stops retrying a failed week on every redraw | A fix for today | **A fix:** a student's My Path no longer retries a failing week's save in a loop | None | No | Now |
 | **H** | The operator tools' safety guard, and the tools' audit fixes | Break plan P1 | Nothing (tools, not the app) | None | No | Before ~20 Dec |
 | **I** | Deleting students: re-runnable, a dry run, many at once; and the purge tool | Break plan P2, P3 | **Fixes**, seen only when a student is deleted: a stopped deletion finishes when run again; a dry run first | None | No | Before ~20 Dec |
@@ -195,7 +206,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** none.
 - **Rules:** yes. Indexes, workflow, first load: no. **Depends on:** nothing.
 
-### C: the switch ledger's new form
+### C (open as #781, not merged): the switch ledger's new form
 
 - **Paths:**
   - `scripts/switch-ledger.mjs`, `scripts/lib/switchLedgerRecords.mjs` (new), `scripts/lib/switchLedgerHunks.mjs`, `tests/platform/switchLedger.test.mjs`;
@@ -216,7 +227,8 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `src/app/teacher/workspaceAssignmentActions.js`: **only** the record at `+1236,4` (box d: Duplicate drops the source's `district`). Its other five hunks are N's;
   - `tests/rules/browserDistrictKeyRules.test.mjs` (new), `tests/platform/duplicateAssignmentDistrict.test.mjs` (new), `tests/platform/helpers/recordingFirebase.mjs` (new);
   - `tests/rules/districtIsolationMatrix.expected.json` and `districtIsolationMatrix.test.mjs`, `districtIsolationHandChecks.test.mjs`, `attendanceHistoryAuthorizationRules.test.mjs` (new), `tests/platform/attendanceHistoryAuthorization.test.mjs`. All are the spine's commits `83d3e841e`, `84314c523` and `910c5fd01`;
-  - `docs/plans/2026-12-13-browser-district-key.md`.
+  - **its own ledger record** for `workspaceAssignmentActions.js` `+1236,4`. The audit found that `main` with D fails the ledger check without it, so D sits on C and carries the record;
+  - `docs/plans/2026-12-13-browser-district-key.md` is no longer in D: it moved to T;
   - `83d3e841e` also edits `tests/rules/districtListQueries.test.mjs`, which arrives with M.
 - **Today's district:** nothing.
   - No browser writes `district` on `main`: the code that would does not exist there.
@@ -260,7 +272,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 
 - **Paths, scripts:**
   - `scripts/lib/operatorLoadGuard.mjs`, `googleClientPackages.mjs`, `readAgainNote.mjs` (new);
-  - the one import line in each changed script (204 scripts change by that line only);
+  - the one import line in each changed script: 205 scripts once C is on `main`. That is the 204 that change by that line only, plus `scripts/switch-ledger.mjs`, whose import C left out because the guard was not on `main`. H must add it back;
   - `scripts/lib/deploymentVouches.mjs`, `districtDataCli.mjs`, `districtRecordWriter.mjs`, `districtSettingsCopy.mjs`, `districtEndMark.mjs`, `districtAccountPurge.mjs`, `districtPurge.mjs`, `teacherTokenReseal.mjs`;
   - `scripts/seal-teacher-tokens.mjs`, `scripts/recovery-v2-upgrade.mjs`.
 - **Paths, tests:**
@@ -346,6 +358,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `functions/lib/districtRequest.js`: `+108,17`, `+130`, `+132,3`, `+164`, `+254,68`, `+608`, `+614`, `+636`;
   - `functions/shared/districtTenancy.mjs`: `+435,2` and `+462,3` (SI3, the unverified-email lookup). `+424,6` is K's (see K);
   - `functions/lib/districtGuard.js` (6), `districtSignIn.js` (3), `districtStamp.js` (2);
+  - `functions/lib/auth.js` `+176`: the guess counter's stamp passes `{ guessCounter: true }` (SI1). The ledger has no record for this file: it strips stamp calls before diffing (see "Lines the ledger does not count");
   - `functions/functionsCommon.js` (1), `functions/lib/districtReads.js` (new), `functions/lib/districtRead.js` (new), `functions/liveChallengeFunctions.js` (7).
 - **Paths, tests:**
   - `tests/platform/signInUnderClaimRequired.test.mjs`, `listClassesInCallerDistrict.test.mjs`, `inAnotherDistrict.test.mjs` (new);
@@ -355,7 +368,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
   - `+362,5` and `+387,9` move the alias write after the class-code and Google-email checks (SI4), so a guessed id leaves no alias;
   - `+368,20` keeps today's order and words with the switch off.
 - **Boxes:** b 36, c 5, d 3.
-- **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C, K (they share `districtRequest.js` and `districtTenancy.mjs`; L takes the spine's text of both whole).
+- **Rules, indexes, workflow, first load:** no. **Functions:** identical. **Depends on:** C, K. L reads `requestAwaitsDistrict()` from K's `districtTenancy.mjs` `+424,6` hunk, so L is cut on `main` plus K. They also share `districtRequest.js` and `districtTenancy.mjs`, and L takes the spine's text of both whole.
 
 ### M: the two-district draft rules, and the flag tool
 
@@ -471,7 +484,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 
 ### T: documents
 
-- Everything under `docs/` that no pull request above names. That is mainly `docs/plans/2026-12-1[2-4]-*`, `docs/design/`, `docs/handoffs/` and `docs/commercial/owner-decisions.md` with decisions 65 to 75.
+- Everything under `docs/` that no pull request above names, including `docs/plans/2026-12-13-browser-district-key.md` (moved from D). That is mainly `docs/plans/2026-12-1[2-4]-*`, `docs/design/`, `docs/handoffs/` and `docs/commercial/owner-decisions.md` with decisions 65 to 75.
 - **Not** `docs/plans/switch-ledger/`: those records ride with their pull requests. A record whose hunk is not on `main` would fail the ledger check.
 - **Today's district:** nothing. It can go first, so that every later pull request can cite decision numbers that are on `main`.
 
@@ -506,6 +519,15 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
    - `.github/workflows/full-platform-suite.yml` and `package.json` (C, I, K, Q, R, S).
    - The CI tests that tie workflow steps to `package.json` scripts (`integrationSuiteCoverage`, `ciWorkflow`) need each suite, its script and its step in the same pull request.
 8. **The ledger document.** Its two generated blocks are rewritten by every pull request that brings records (`npm run ledger:switches -- --write`), and its hand-written rows (switches, visible list, release table) are cut with them.
+
+9. **Lines the ledger does not count.**
+   - `npm run ledger:switches` strips the district stamp calls (`stamp(...)`, `districtStampFor(...)`) and the request wrappers (`withCallerDistrict`, `withRecordDistrict`, `withEachDistrict`) before it diffs. A change made only to those lines has no record, and the record sort cannot place it.
+   - So for every slice, the changed stamp calls and wrappers on the spine are listed and placed by hand.
+   - Checked against `main` `644199b57` and the spine `92fb60161`, by comparing each changed file's raw hunks with its ledger records. Only two files have raw hunks the ledger does not count:
+     - `functions/lib/auth.js` `+176` (SI1, the guess counter's stamp) goes to **L**. It is the file's only change, and the ledger has no record for the file;
+     - `functions/lib/classroomPushQueue.js` has 6 raw hunks against 5 records, and the extra one is a stamp line. It goes to **E**, which takes the file whole; only E's two commits change it.
+   - Every other changed file has as many raw hunks as records. Equal counts suggest, but do not prove, that no wiring-only change is hidden in it, so the comparison is run again on each slice when it is cut.
+   - Slices C, E, F and G as cut carry every raw hunk of their files, wiring included. Their file lists do not change.
 
 ## Files no pull request changes
 
