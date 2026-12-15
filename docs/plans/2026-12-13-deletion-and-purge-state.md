@@ -42,9 +42,10 @@ The deletion has been attacked hard, and it holds. One student was seeded into a
 ## What is still not defended
 
 **Before a real purge:**
-1. **P1c in the tool.** Until the plan carries row creation times, a re-enrolled student with a reused id can be deleted.
-2. **`--verify`.** The read-only check after a purge is not built yet. Its search exists (`findStudentTraces`).
-3. **The outside-ids lookup.** The deletion does not delete a student's outside-ids entries. Nothing writes them today. The roster import will be the first writer, so the deletion must learn them first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`).
+
+Two items that stood here are built and on the district branch since `fbe56ae4d` (15 December), held by the break rehearsal: the plan carries row creation times and a recreated plan is refused (P1c), and `--verify --plan <sha>` is the read-only check after each run. Neither is on `main` or released yet; a purge is run only from a released checkout that carries them.
+
+1. **The outside-ids lookup.** The deletion does not delete a student's outside-ids entries. Nothing writes them today. The roster import will be the first writer, so the deletion must learn them first (`docs/plans/2026-12-13-deletion-learns-outside-ids-design.md`).
 
 **Small, open on the tool:**
 - An unstamped row in another district's class is planned under "no district means this district" (Q3). This is low risk today, because new rows are stamped.
