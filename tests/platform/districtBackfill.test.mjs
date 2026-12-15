@@ -16,10 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD, DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
-  BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
+  BACKFILL_JOURNAL_FILE, BACKFILL_REPORT_FILE, BACKFILL_STAMPED_LIST_FILE, BACKFILL_REPORT_TEXT_FILE, BROWSER_WRITES_WHOLE, COUNTERS, DEFAULT_PACING,
   DistrictBackfillRefused, EMULATOR_STAMPING_VARIABLE, TRIGGERED_COLLECTIONS, TRIGGERED_PACING,
   backfillCollection, backfillPlan, collectionProblem, countCollection, districtRecordReasons, stampingForRun,
 } from '../../scripts/lib/districtBackfill.mjs';
+import { readRunForUndo, undoBackfill } from '../../scripts/lib/districtBackfillUndo.mjs';
 import { testDistrictRecord } from '../../scripts/lib/districtTestFixture.mjs';
 import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
 
@@ -166,25 +167,21 @@ test('B4: it refuses unless the district\'s record exists and is active, and eve
   await refused(bare, {}, /"north-district" is not sound \(It has no record/);
 });
 
-test('gap 16: another district with a sound record is no stop: its records are counted and left, wherever their ids sort', async () => {
+// Gap 16 had let the typed run go on past a second district's sound record, counting and leaving its records.
+// The lead's decision of 2026-12-13 replaces that: with a second district's record the typed run refuses, and
+// names --district-from-anchors, whose tests (districtBackfillAnchors.test.mjs; in the emulator,
+// fromAnchors.test.mjs) hold that another district's records are counted per district and never written.
+test('a second district with a sound record: the typed run refuses, naming the anchors mode, and writes nothing; one district runs as before', async () => {
   const two = school();
   const north = testDistrictRecord('north-district');
   two.put('districts/north-district', north.record);
   two.put('districts/north-district/settings/policy', north.settings);
-  // North's records before, between and after the current district's: ids that sort every way.
   ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => two.put(documentPath, { name: 'North', [DISTRICT_FIELD]: 'north-district' }));
-  const before = two.dump();
-  const outDir = newDirectory();
-  const report = await run(two, { batchSize: 2, outDir });
-  assert.equal(report.outcome, 'complete');
-  assert.equal(report.counters.stamped, 5);
-  assert.deepEqual(report.otherDistricts, { 'north-district': 3 });
-  ['classes/a-north', 'classes/c-03-north', 'classes/z-north'].forEach((documentPath) => assert.deepEqual(two.dump()[documentPath], before[documentPath], `${documentPath} is untouched`));
-  assert.ok(!updates(two).some((call) => call.path.includes('north')), 'nothing of north\'s is written');
-  assert.match(fs.readFileSync(path.join(outDir, BACKFILL_REPORT_TEXT_FILE), 'utf8'), /Records of other districts, counted and left\n\n- north-district: 3/);
+  await refused(two, { batchSize: 2 }, /Another district has a record \(north-district\)\. With two districts in the database a typed --district would stamp every unstamped record with it[\s\S]*--district-from-anchors/);
   // A record naming a district with no record is still a stop: a broken record, not a second district.
-  two.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'ghost-district' });
-  const ghost = await run(two, { batchSize: 2 });
+  const one = school();
+  one.put('classes/c-04', { name: 'Period 4', [DISTRICT_FIELD]: 'ghost-district' });
+  const ghost = await run(one, { batchSize: 2 });
   assert.deepEqual([ghost.outcome, ghost.stoppedAt], ['stopped', 'classes/c-04']);
   // The claims tool keeps the rule it had: any other district's record refuses it.
   assert.match((await districtRecordReasons(two, CURRENT)).join(' '), /Other districts have records \(north-district\)/);
@@ -338,6 +335,168 @@ test('B10: --resume continues from the journal; a finished collection run again 
   const again = await run(db);
   assert.deepEqual(updates(db), []);
   assert.deepEqual([again.counters.alreadyStamped, again.counters.stamped, again.outcome], [7, 0, 'complete']);
+});
+
+test('killed inside a batch and resumed: stamped is what the list\'s stamp lines say, and the run equals the dry run', async () => {
+  const seeded = () => {
+    const db = school({ classes: 7 });
+    db.put('classes/c-08', { name: 'Period 8', [DISTRICT_FIELD]: CURRENT });
+    return db;
+  };
+  const dry = await countCollection({ db: seeded(), collection: 'classes', district: CURRENT });
+  assert.deepEqual([dry.records, dry.none, dry.alreadyThisDistrict], [8, 7, 1]);
+  const db = seeded();
+  // The kill: once classes/c-05 (the second of the second batch of 3) is stamped, reading the next record dies,
+  // before the journal records the batch.
+  const getAll = db.getAll.bind(db);
+  let dying = false;
+  db.getAll = async (...refs) => (await getAll(...refs)).map((snapshot) => Object.assign(Object.create(snapshot), {
+    data: () => {
+      if (dying) throw new Error('killed');
+      return snapshot.data();
+    },
+  }));
+  db.beforeUpdate = (documentPath) => {
+    if (documentPath === 'classes/c-05') dying = true;
+  };
+  const outDir = newDirectory();
+  await assert.rejects(run(db, { batchSize: 3, outDir }), /killed/);
+  assert.equal(db.dump()['classes/c-05'][DISTRICT_FIELD], CURRENT, 'stamped before the kill');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, BACKFILL_JOURNAL_FILE), 'utf8')).lastId, 'c-03', 'the journal never saw the second batch');
+  assert.equal(fs.existsSync(path.join(outDir, BACKFILL_REPORT_FILE)), false);
+  dying = false;
+  db.beforeUpdate = null;
+  db.calls = [];
+  const resumed = await run(db, { batchSize: 3, outDir, resume: true });
+  assert.equal(resumed.resumed, true);
+  assert.deepEqual(updates(db).map((call) => call.path), ['06', '07'].map((n) => `classes/c-${n}`), 'c-04 and c-05 are not written again');
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.deepEqual(stampLines.map((line) => line.path), ['01', '02', '03', '04', '05', '06', '07'].map((n) => `classes/c-${n}`));
+  assert.equal(resumed.counters.stamped, stampLines.length, 'stamped == the list\'s stamp lines');
+  assert.equal(resumed.counters.stamped, dry.none, 'stamped == the dry run\'s count of records without a district');
+  assert.equal(resumed.counters.alreadyStamped, dry.alreadyThisDistrict, 'a record already of this district before the run is still alreadyStamped');
+  assert.equal(resumed.counters.seen, dry.records);
+  assert.equal(resumed.stampedList.lines, fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').split('\n').length - 1);
+  assert.equal(resumed.outcome, 'complete');
+
+  // A record with only an intent line (killed before its write) that something else stamped before the resume:
+  // this run did not stamp it, so it is alreadyStamped, not stamped.
+  const other = seeded();
+  const read = other.getAll.bind(other);
+  let killed = false;
+  other.getAll = async (...refs) => (await read(...refs)).map((snapshot) => Object.assign(Object.create(snapshot), {
+    data: () => {
+      if (killed) throw new Error('killed');
+      return snapshot.data();
+    },
+  }));
+  other.beforeUpdate = (documentPath) => {
+    if (documentPath === 'classes/c-05') killed = true;
+  };
+  const otherOut = newDirectory();
+  await assert.rejects(run(other, { batchSize: 3, outDir: otherOut }), /killed/);
+  killed = false;
+  other.beforeUpdate = null;
+  assert.ok(fs.readFileSync(path.join(otherOut, BACKFILL_STAMPED_LIST_FILE), 'utf8').includes('{"path":"classes/c-06","intent":true}'));
+  other.put('classes/c-06', { ...other.dump()['classes/c-06'], [DISTRICT_FIELD]: CURRENT });
+  const again = await run(other, { batchSize: 3, outDir: otherOut, resume: true });
+  assert.deepEqual([again.counters.stamped, again.counters.alreadyStamped], [6, 2], 'c-06 was not stamped by this run');
+});
+
+test('a stamp that committed and lost its answer is counted stamped with its stamp line, and the undo removes it', async () => {
+  const db = school({ classes: 4 });
+  const before = db.dump();
+  const readAt = db.documents.get('classes/c-02').updateTime;
+  // c-02: the write commits, then the answer is lost. c-03: the write fails and nothing is stored.
+  db.loseAnswer = { 'classes/c-02': { code: 4, message: 'DEADLINE_EXCEEDED: the answer was lost' } };
+  db.rejectUpdate = { 'classes/c-03': { code: 14, message: 'UNAVAILABLE: no write' } };
+  const outDir = newDirectory();
+  const report = await run(db, { outDir });
+  const stored = db.documents.get('classes/c-02');
+  assert.equal(stored.data[DISTRICT_FIELD], CURRENT, 'the write committed');
+  assert.ok(stored.updateTime.seconds > readAt.seconds);
+  assert.equal(db.dump()['classes/c-03'][DISTRICT_FIELD], undefined, 'nothing was stored for c-03');
+  assert.deepEqual([report.counters.stamped, report.counters.couldNotBeStamped], [3, 1]);
+  assert.deepEqual(report.couldNotBeStamped.map((entry) => entry.path), ['classes/c-03']);
+  const stampLines = fs.readFileSync(path.join(outDir, BACKFILL_STAMPED_LIST_FILE), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).filter((line) => !line.intent);
+  assert.deepEqual(stampLines.map((line) => line.path), ['classes/c-01', 'classes/c-02', 'classes/c-04']);
+  assert.equal(stampLines[1].stampedAt, `${stored.updateTime.seconds}.${String(stored.updateTime.nanoseconds).padStart(9, '0')}`, 'stampedAt is the update time read again');
+  assert.equal(report.counters.stamped, stampLines.length);
+  // A re-run counts it already of this district: it was stamped once, and only c-03 is left to stamp.
+  db.loseAnswer = null;
+  db.rejectUpdate = null;
+  const rerun = await run(db);
+  assert.deepEqual([rerun.counters.alreadyStamped, rerun.counters.stamped], [3, 1]);
+  // The undo: the line's time is the record's, so it is removed.
+  const typed = { project: PROJECT, district: CURRENT, collection: 'classes' };
+  const DELETE = '(the field removed)'; // the fake stores the removal as this value
+  assert.ok(readRunForUndo(outDir).stamped.some((entry) => entry.path === 'classes/c-02'));
+  const undone = await undoBackfill({
+    db, runDir: outDir, ...typed, execute: true, confirmProject: PROJECT, operator: 'Pat Operator', outDir: newDirectory('undo'), confirmWrites: true,
+    deleteField: DELETE, sleep: async () => {},
+  });
+  assert.equal(db.documents.get('classes/c-02').data[DISTRICT_FIELD], DELETE, 'the undo wrote the removal of c-02\'s district');
+  // The fake's writes give no time of a write, so the other lines carry none and are left; c-02's carries the time read again.
+  assert.deepEqual([undone.counters.listed, undone.counters.removed], [1, 1]);
+  assert.deepEqual(Object.keys(db.dump()).sort(), Object.keys(before).sort(), 'no record added or lost');
+
+  // An error after which the record does not carry the district, or carries it with the update time it was read at: couldNotBeStamped.
+  const unchanged = school({ classes: 1 });
+  unchanged.rejectUpdate = { 'classes/c-01': { code: 4, message: 'DEADLINE_EXCEEDED' } };
+  const left = await run(unchanged);
+  assert.deepEqual([left.counters.stamped, left.counters.couldNotBeStamped], [0, 1]);
+  const sameTime = school({ classes: 1 });
+  sameTime.rejectUpdate = { 'classes/c-01': { code: 4, message: 'DEADLINE_EXCEEDED' } };
+  sameTime.beforeUpdate = (documentPath, database) => {
+    // Something else put this district there with the update time as read: not this write's.
+    const record = database.documents.get(documentPath);
+    record.data[DISTRICT_FIELD] = CURRENT;
+  };
+  const notOurs = await run(sameTime);
+  assert.deepEqual([notOurs.counters.stamped, notOurs.counters.couldNotBeStamped], [0, 1], 'not newer than the read: not shown to be this write');
+  const changedElse = school({ classes: 1 });
+  changedElse.rejectUpdate = { 'classes/c-01': { code: 14, message: 'UNAVAILABLE' } };
+  changedElse.beforeUpdate = (documentPath, database) => {
+    // Something else changed the record (newer than the read), and this write did not commit: no district on it.
+    database.put(documentPath, { ...database.documents.get(documentPath).data, name: 'Renamed' });
+  };
+  const elsewhere = await run(changedElse);
+  assert.deepEqual([elsewhere.counters.stamped, elsewhere.counters.couldNotBeStamped], [0, 1], 'newer, without the district: not this write');
+});
+
+test('the re-check of 1afd2ede: a link planted at the journal\'s or the list\'s name is never written through', async () => {
+  const victims = fs.mkdtempSync(path.join(os.tmpdir(), 'backfill-victims-'));
+  try {
+    // An interrupted run, then the journal replaced by a link to someone else's file holding the same text.
+    const db = school({ classes: 7 });
+    const outDir = newDirectory();
+    await assert.rejects(run(db, { batchSize: 3, outDir, sleep: async () => { throw new Error('The connection was lost.'); } }), /connection was lost/);
+    const journalFile = path.join(outDir, BACKFILL_JOURNAL_FILE);
+    const victim = path.join(victims, 'someone-elses.json');
+    fs.copyFileSync(journalFile, victim);
+    const victimBefore = fs.readFileSync(victim, 'utf8');
+    fs.rmSync(journalFile);
+    fs.symlinkSync(victim, journalFile);
+    const resumed = await run(db, { batchSize: 3, outDir, resume: true });
+    assert.equal(resumed.resumed, true);
+    assert.equal(fs.readFileSync(victim, 'utf8'), victimBefore, 'the file the link pointed at is unchanged');
+    assert.equal(fs.lstatSync(journalFile).isSymbolicLink(), false, 'the link was replaced by the journal itself');
+    // The list of what was stamped replaced by a link: the run stops before stamping anything, the file untouched.
+    const db2 = school({ classes: 7 });
+    const outDir2 = newDirectory();
+    await assert.rejects(run(db2, { batchSize: 3, outDir: outDir2, sleep: async () => { throw new Error('The connection was lost.'); } }), /connection was lost/);
+    const listFile = path.join(outDir2, BACKFILL_STAMPED_LIST_FILE);
+    const victim2 = path.join(victims, 'someone-elses.jsonl');
+    fs.writeFileSync(victim2, 'theirs\n');
+    fs.rmSync(listFile);
+    fs.symlinkSync(victim2, listFile);
+    db2.calls = [];
+    await assert.rejects(run(db2, { batchSize: 3, outDir: outDir2, resume: true }), /ELOOP|symbolic link/);
+    assert.equal(fs.readFileSync(victim2, 'utf8'), 'theirs\n', 'nothing was appended to the file the link pointed at');
+    assert.deepEqual(updates(db2), [], 'nothing was stamped');
+  } finally {
+    fs.rmSync(victims, { recursive: true, force: true });
+  }
 });
 
 test('B11: a record that cannot be stamped is counted with its path and reason and left; the run is not complete', async () => {

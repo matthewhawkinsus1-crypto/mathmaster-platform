@@ -13,7 +13,9 @@
 // IT REFUSES, before it reads a record, unless:
 //   - the directory holds a backfill report and its list, and the list's line count and SHA-256 are the
 //     report's (a list edited after the run is refused);
-//   - the project, district and collection typed are the report's;
+//   - the project, district and collection typed are the report's; for a run from anchors (its report says
+//     mode "anchors"), the project and collection, and NO district: each line of its list names the district
+//     that record was given, and the undo takes it from there;
 // and, to remove anything, unless:
 //   - stamping of new records is OFF: with it on, the field would come straight back at the next save, so an
 //     undo then would be undone by the first teacher who saves;
@@ -22,7 +24,7 @@
 //
 // FOR EACH RECORD THE LIST SAYS WAS STAMPED, in the list's order, in batches with the run's own pacing:
 //   gone                the record no longer exists: nothing to do
-//   not this district   it no longer names this district: left, listed
+//   not this district   it no longer names this district (a run from anchors: its own line's): left, listed
 //   changed since       its update time is not the backfill's write: left, listed. The field is never taken
 //                       off a record anyone has saved since
 //   removed             otherwise: `district` deleted, conditional on that update time. A record that changes
@@ -88,20 +90,24 @@ export const readRunForUndo = (runDir) => {
   if (lines.length !== report.stampedList.lines || sha256 !== report.stampedList.sha256) {
     throw new BackfillUndoRefused([`The list is not the one the report describes (the report: ${report.stampedList.lines} lines, SHA-256 ${report.stampedList.sha256}; the file: ${lines.length} lines, ${sha256}). A list edited after the run is never used.`]);
   }
+  const fromAnchors = report.mode === 'anchors';
   const stampedAt = new Map();
   const intended = [];
   lines.forEach((line, index) => {
     let entry;
     try { entry = JSON.parse(line); } catch { entry = null; }
     // A path is <collection>/<id> of the run's own collection, nothing else (operator tools safety audit, finding 13).
+    // A run from anchors names each stamped record's district on its line; a typed run's lines never do.
+    const districtOk = entry?.intent === true ? entry.district === undefined
+      : (fromAnchors ? isText(entry?.district) : entry?.district === undefined);
     const ok = entry && isText(entry.path) && TOP_LEVEL_PATH.test(entry.path) && entry.path.split('/')[0] === report.collection
-      && (entry.intent === true || entry.stampedAt === null || WRITE_TIME.test(entry.stampedAt ?? ''));
+      && (entry.intent === true || entry.stampedAt === null || WRITE_TIME.test(entry.stampedAt ?? '')) && districtOk;
     if (!ok) throw new BackfillUndoRefused([`Line ${index + 1} of the list cannot be read.`]);
-    if (entry.intent === true) { if (!intended.includes(entry.path)) intended.push(entry.path); } else if (entry.stampedAt) stampedAt.set(entry.path, entry.stampedAt);
+    if (entry.intent === true) { if (!intended.includes(entry.path)) intended.push(entry.path); } else if (entry.stampedAt) stampedAt.set(entry.path, { at: entry.stampedAt, district: entry.district });
   });
   return {
     report,
-    stamped: [...stampedAt].map(([documentPath, at]) => ({ path: documentPath, stampedAt: at })),
+    stamped: [...stampedAt].map(([documentPath, { at, district }]) => ({ path: documentPath, stampedAt: at, ...(fromAnchors ? { district } : {}) })),
     intentOnly: intended.filter((documentPath) => !stampedAt.has(documentPath)),
   };
 };
@@ -109,7 +115,12 @@ export const readRunForUndo = (runDir) => {
 /** Why a run of the undo may not start, from what was typed and the run's report (no database). */
 export const typedUndoProblems = ({ report, project, district, collection, execute = false, confirmProject, operator, outDir, confirmWrites = false, stampingOn = false }) => {
   const problems = [];
-  if (!isText(project) || !isText(district) || !isText(collection)) problems.push('--project, --district and --collection are needed, typed out: they must be the run\'s.');
+  if (report.mode === 'anchors') {
+    // Each line names its record's district: one typed for the whole run would be wrong for some of them.
+    if (district !== undefined && district !== null && district !== '') problems.push('This run found each record\'s district from its anchors: each line of its list names that record\'s district, and the undo takes it from there. Give no --district.');
+    if (!isText(project) || !isText(collection)) problems.push('--project and --collection are needed, typed out: they must be the run\'s.');
+    else if (project !== report.project || collection !== report.collection) problems.push(`The run was for project "${report.project}", collection "${report.collection}": the same must be typed.`);
+  } else if (!isText(project) || !isText(district) || !isText(collection)) problems.push('--project, --district and --collection are needed, typed out: they must be the run\'s.');
   else if (project !== report.project || district !== report.district || collection !== report.collection) {
     problems.push(`The run was for project "${report.project}", district "${report.district}", collection "${report.collection}": the same must be typed.`);
   }
@@ -170,7 +181,7 @@ export const undoBackfill = async ({
       const entry = chunk[index];
       const snapshot = snapshots[index];
       if (!snapshot.exists) { counters.gone += 1; continue; }
-      if (snapshot.data()?.[DISTRICT_FIELD] !== district) { counters.notThisDistrict += 1; left.push({ path: entry.path, reason: LEFT_REASONS.NOT_THIS_DISTRICT }); continue; }
+      if (snapshot.data()?.[DISTRICT_FIELD] !== (entry.district ?? district)) { counters.notThisDistrict += 1; left.push({ path: entry.path, reason: LEFT_REASONS.NOT_THIS_DISTRICT }); continue; }
       if (writeTimeText(snapshot.updateTime) !== entry.stampedAt) { counters.changedSince += 1; left.push({ path: entry.path, reason: LEFT_REASONS.CHANGED_SINCE }); continue; }
       if (!execute) { counters.wouldRemove += 1; continue; }
       try {
@@ -196,7 +207,7 @@ export const undoBackfill = async ({
   }
 
   const report = {
-    kind: UNDO_REPORT_KIND, execute: Boolean(execute), project, district, collection,
+    kind: UNDO_REPORT_KIND, execute: Boolean(execute), project, district: run.report.mode === 'anchors' ? 'each line\'s own (a run from anchors)' : district, collection,
     operator: execute ? operator : '', tool, runDirectory: runDir, listSha256: run.report.stampedList.sha256,
     startedAt, finishedAt: now().toISOString(), counters, left,
   };

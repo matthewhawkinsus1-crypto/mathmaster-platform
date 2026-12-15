@@ -1,0 +1,446 @@
+// WHAT THE SEVEN TRIGGERS DO WITH A RECORD'S OWN `district`, AGAINST REAL FIRESTORE.
+//
+// HOW TO RUN: npm run test:record-district:emulator
+//
+// withRecordDistrict (functions/lib/districtRequest.js) runs each document trigger as a request of the
+// district the record itself names. A browser can write that field on some records (grades, assignments),
+// so the value is not to be trusted (the lead's order of 2026-12-12; the design is in
+// docs/handoffs/lanes/export-purge.md). This suite runs each of the seven real triggers on a record whose
+// `district` is
+//
+//   (i)   absent,
+//   (ii)  a value that is not a known district ("nowhere-district"),
+//   (iii) a known district that is not the record's (district B, stood in),
+//
+// with the switches as shipped and with the request's district and stamping on, and pins, per case, the
+// district the request ran as, the trigger's error, and every record it wrote with the district each
+// carries after. The world is district A's isolation world (the current district).
+
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { AsyncResource } from 'node:async_hooks';
+import Module, { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
+const HOST = process.env.FIRESTORE_EMULATOR_HOST;
+assert.ok(HOST, 'This test runs only inside the Firestore emulator (npm run test:record-district:emulator).');
+assert.match(PROJECT, /^demo-/);
+
+const A = CURRENT_DISTRICT_ID;
+const B = 'rehearsal-b';
+const UNKNOWN = 'nowhere-district';
+standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
+
+const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
+const outsideAnyRequest = AsyncResource.bind((fn) => fn());
+
+/* --- Google Classroom: a recording stub; every other network call refused ---------------------- */
+
+const network = [];
+const classroomPath = functionsRequire.resolve('./lib/classroom.js');
+const realClassroom = functionsRequire('./lib/classroom.js');
+const classroomModule = new Module(classroomPath);
+classroomModule.filename = classroomPath;
+classroomModule.loaded = true;
+classroomModule.exports = new Proxy(realClassroom, {
+  get: (target, key) => (typeof target[key] === 'function' ? async () => { network.push(`classroom.${String(key)}`); return {}; } : target[key]),
+});
+functionsRequire.cache[classroomPath] = classroomModule;
+const fetchEmulator = globalThis.fetch;
+globalThis.fetch = async (url) => { throw new Error(`network refused in this suite: ${new URL(String(url)).host}`); };
+
+/* --- The trigger wrapper, observed: the district each request ran as --------------------------- */
+
+const requestPath = functionsRequire.resolve('./lib/districtRequest.js');
+const realRequest = functionsRequire('./lib/districtRequest.js');
+let observed = null;
+const standIn = new Module(requestPath);
+standIn.filename = requestPath;
+standIn.loaded = true;
+standIn.exports = {
+  ...realRequest,
+  withRecordDistrict: (name, handler) => realRequest.withRecordDistrict(name, async function observedTrigger(...args) {
+    if (observed) observed.ranAs = realRequest.currentDistrictRequest()?.district ?? null;
+    return handler.apply(this, args);
+  }),
+};
+functionsRequire.cache[requestPath] = standIn;
+
+const fns = functionsRequire('./index.js');
+const sectionEntry = functionsRequire('./classroomSectionEntry.js').cloudFunctions;
+const { initializeApp } = functionsRequire('firebase-admin/app');
+const { FieldValue, getFirestore } = functionsRequire('firebase-admin/firestore');
+const db = getFirestore(initializeApp({ projectId: PROJECT }, 'record-district-test'));
+const { publicationDocumentId } = functionsRequire('./lib/publication.js');
+
+/* --- The world, and what a trigger changed ----------------------------------------------------- */
+
+const documentsUnder = async (collections, into) => {
+  for (const collection of collections) {
+    // eslint-disable-next-line no-await-in-loop
+    const refs = await collection.listDocuments();
+    // eslint-disable-next-line no-await-in-loop
+    const snapshots = refs.length ? await db.getAll(...refs) : [];
+    for (const snapshot of snapshots) {
+      if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
+      // eslint-disable-next-line no-await-in-loop
+      await documentsUnder(await snapshot.ref.listCollections(), into);
+    }
+  }
+  return into;
+};
+const everyDocument = () => outsideAnyRequest(async () => documentsUnder(await db.listCollections(), new Map()));
+const named = (value) => (value === A ? 'A' : value === B ? 'B' : value === UNKNOWN ? 'unknown' : value === A.toUpperCase() ? 'A in capitals' : value ?? 'none');
+const changedBetween = (was, now) => [...new Set([...was.keys(), ...now.keys()])]
+  .filter((where) => JSON.stringify(was.get(where)) !== JSON.stringify(now.get(where))).sort()
+  .map((where) => `${!was.has(where) ? 'created' : !now.has(where) ? 'deleted' : 'changed'} ${where.replace(/iso-a/g, '{p}').replace(/\b[0-9a-f]{32,}\b/g, '{id}')} (${named(now.get(where)?.[DISTRICT_FIELD])})`);
+
+const clearEmulator = async () => {
+  const response = await fetchEmulator(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  assert.equal(response.ok, true);
+};
+const seedWorld = async (nowMs) => {
+  const records = {};
+  for (const [where, data] of isolationWorld({ nowMs })) {
+    if (where.includes('iso-b') || where.includes('district-b')) continue;
+    records[where] = Object.hasOwn(data, DISTRICT_FIELD) ? { ...data, [DISTRICT_FIELD]: A } : data;
+  }
+  // A's posts with grade passback on (both columns), as the jobs suite sets them.
+  const wholeLink = publicationDocumentId(ISO.classroomAssignment, ISO.course);
+  records[`classroomLinks/${wholeLink}`] = { ...records[`classroomLinks/${wholeLink}`], gradePassbackEnabled: true };
+  records[`classroomLinks/${ISO.sectionLink}`] = { ...records[`classroomLinks/${ISO.sectionLink}`], sectionGradePassbackEnabled: true };
+  await seedEmulator(db, records, { project: PROJECT });
+};
+
+/** A snapshot as a trigger's event carries it, of a record that is not (or no longer) in the database. */
+const heldSnapshot = (where, data) => ({ exists: data !== null, id: where.split('/').pop(), ref: db.doc(where), data: () => (data === null ? undefined : structuredClone(data)) });
+const withDistrict = (data, value) => {
+  const { [DISTRICT_FIELD]: _left, ...rest } = data;
+  return value === undefined ? rest : { ...rest, [DISTRICT_FIELD]: value };
+};
+
+/* --- The seven triggers, each on a record of the case's district -------------------------------- */
+
+const gradePath = `grades/${ISO.student}`;
+const assignmentPath = `assignments/${ISO.classroomAssignment}`;
+const presencePath = `presence/${ISO.student}`;
+const evidencePath = `grades/${ISO.student}/evidenceEvents/record-district-evidence`;
+
+/** A grade write the two Classroom grade triggers answer: a release signal for A's posted assignment. */
+const gradeEvent = async (value, nowMs) => {
+  const ref = db.doc(gradePath);
+  const was = (await ref.get()).data();
+  const next = withDistrict({ ...was, classroomReleaseSignals: { [ISO.classroomAssignment]: { requestedAt: new Date(nowMs).toISOString(), reason: 'manual', source: 'record-district-suite' } } }, value);
+  await ref.set(next);
+  // The record had the case's district before the write too (a record never stamped has none either side).
+  return { params: { studentId: ISO.student }, data: { before: heldSnapshot(gradePath, withDistrict(was, value)), after: await ref.get() } };
+};
+/** An assignment write: its title changed, and its district the case's. */
+const assignmentEvent = async (value) => {
+  const ref = db.doc(assignmentPath);
+  const was = (await ref.get()).data();
+  await ref.set(withDistrict({ ...was, title: `${was.title} (edited)` }, value));
+  return { params: { assignmentId: ISO.classroomAssignment }, data: { before: heldSnapshot(assignmentPath, withDistrict(was, value)), after: await ref.get() } };
+};
+/** A piece of evidence the server records for A's student. */
+const evidenceEvent = async (value, nowMs) => {
+  const ref = db.doc(evidencePath);
+  await ref.set(withDistrict({ studentId: ISO.student, assignmentId: ISO.assignment, kind: 'answer', correct: true, alignmentKey: 'texas:A.2A', recordedAtMs: nowMs, [DISTRICT_FIELD]: null }, value));
+  return { params: { studentId: ISO.student, eventId: 'record-district-evidence' }, data: await ref.get() };
+};
+/** A's student's presence, deleted (the tab closed). */
+const presenceEvent = async (value, nowMs) => {
+  const data = withDistrict({ studentId: ISO.student, classId: ISO.class, assignmentId: ISO.assignment, startedAt: nowMs - 600_000, updatedAt: nowMs - 60_000 }, value);
+  return { params: { studentId: ISO.student }, data: heldSnapshot(presencePath, data) };
+};
+
+const TRIGGERS = Object.freeze({
+  syncGradeToClassroom: { fn: () => fns.syncGradeToClassroom, event: gradeEvent },
+  syncSectionGradeToClassroom: { fn: () => sectionEntry.syncSectionGradeToClassroom, event: gradeEvent },
+  queueReleasedAssessmentGrades: { fn: () => fns.queueReleasedAssessmentGrades, event: assignmentEvent },
+  absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
+  expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
+  updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
+  archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
+});
+// (ii) twice: a value no district has, and the current district's id in other letters (Firestore's equality is exact).
+const CASES = Object.freeze({ absent: undefined, unknown: UNKNOWN, misCased: A.toUpperCase(), otherKnown: B });
+const MODES = Object.freeze({ shipped: null, requestDistrictOn: { requestDistrictFromAccount: true, stampNewWrites: true } });
+
+const runCase = async (name, value, switches) => {
+  await clearEmulator();
+  const nowMs = Date.now();
+  await seedWorld(nowMs);
+  const event = await TRIGGERS[name].event(value, nowMs);
+  const was = await everyDocument();
+  network.length = 0;
+  observed = { ranAs: undefined };
+  const restore = standInDistrictTenancyForTest(switches);
+  let error = null;
+  try {
+    await TRIGGERS[name].fn().run(event);
+  } catch (caught) {
+    error = String(caught?.message ?? caught).slice(0, 70);
+  } finally {
+    restore();
+  }
+  const ranAs = observed.ranAs;
+  observed = null;
+  return { ranAs: ranAs === undefined ? 'not run' : named(ranAs), error, wrote: changedBetween(was, await everyDocument()), network: network.length };
+};
+
+const RESULTS = {};
+before(async () => {
+  for (const name of Object.keys(TRIGGERS)) {
+    RESULTS[name] = {};
+    for (const [mode, switches] of Object.entries(MODES)) {
+      RESULTS[name][mode] = {};
+      // eslint-disable-next-line no-await-in-loop
+      for (const [label, value] of Object.entries(CASES)) RESULTS[name][mode][label] = await runCase(name, value, switches);
+    }
+  }
+  if (process.env.PRINT_RECORD_DISTRICT) {
+    const fs = await import('node:fs');
+    fs.writeFileSync(process.env.PRINT_RECORD_DISTRICT, JSON.stringify(RESULTS, null, 2));
+  }
+});
+after(() => { globalThis.fetch = fetchEmulator; });
+
+test('the seven triggers wrapped by withRecordDistrict are the seven this suite runs', () => {
+  const wrapped = Object.keys(TRIGGERS).sort();
+  assert.equal(wrapped.length, 7);
+  for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
+});
+
+test('with the switches as shipped, a record\'s own district changes nothing: every case runs as the current district', () => {
+  for (const [name, modes] of Object.entries(RESULTS)) {
+    const { absent, unknown, misCased, otherKnown } = modes.shipped;
+    for (const [label, outcome] of Object.entries({ unknown, misCased, otherKnown })) {
+      assert.equal(outcome.error, absent.error, `${name}, ${label}: the same answer as a record with none`);
+      assert.deepEqual(outcome.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), absent.wrote.map((entry) => entry.replace(/ \([^)]*\)$/, '')), `${name}, ${label}: the same writes`);
+    }
+  }
+});
+
+/*
+ * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
+ * district is refused since step 2: the trigger logs and does not run; a grade or an assignment naming a
+ * district its class's or its owner's staff record does not, since step 4; an unstamped grade or assignment
+ * stamped from that record by syncGradeToClassroom and absorbSharedStudentControls, since step 5). Per trigger, per mode, per case: the district the request
+ * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
+ * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
+ * the district each request is decided as. The presence archive writes, and shows the stamp following it.
+ */
+const OUTCOMES = {
+  syncGradeToClassroom: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: ["changed grades/{p}-student (A)"] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  syncSectionGradeToClassroom: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  queueReleasedAssessmentGrades: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  absorbSharedStudentControls: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: ["changed assignments/{p}-classroom-assignment (A)"] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  expediteCheckpointsOnSectionClose: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
+  updateMyMathPathMasteryFromEvidence: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+  },
+  archiveStudentPresenceSession: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
+      unknown: { ranAs: "unknown", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
+      otherKnown: { ranAs: "B", error: null, wrote: ["created studentSessionSummaries/{id} (none)"] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: ["created studentSessionSummaries/{id} (A)"] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: ["created studentSessionSummaries/{id} (B)"] },
+    },
+  },
+};
+
+test('what each trigger does with a record of no district, an unknown one, or another known district, pinned', () => {
+  for (const [name, modes] of Object.entries(OUTCOMES)) {
+    for (const [mode, cases] of Object.entries(modes)) {
+      for (const [label, expected] of Object.entries(cases)) {
+        const { ranAs, error, wrote } = RESULTS[name][mode][label];
+        assert.deepEqual({ ranAs, error, wrote }, expected, `${name}, ${mode}, ${label}`);
+      }
+    }
+  }
+});
+
+/*
+ * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point 4, step 5). With stamping and
+ * the request's district on, syncGradeToClassroom stamps an unstamped grade with its class's district, and
+ * absorbSharedStudentControls an unstamped assignment with its owner's. The stamp's own write fires the
+ * triggers again: they then do nothing new. A stamp that appeared meanwhile is never overwritten.
+ */
+const ON = MODES.requestDistrictOn;
+const runWith = async (switches, fn, event) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  observed = { ranAs: undefined };
+  try {
+    await fn.run(event);
+  } finally {
+    restore();
+    observed = null;
+  }
+};
+
+for (const [name, path, eventOf, others] of [
+  ['syncGradeToClassroom', gradePath, gradeEvent, ['syncSectionGradeToClassroom']],
+  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose']],
+]) {
+  test(`${name}: an unstamped record is stamped once from its anchor, and the stamp's own write does nothing new`, async () => {
+    await clearEmulator();
+    const nowMs = Date.now();
+    await seedWorld(nowMs);
+    const event = await eventOf(undefined, nowMs);
+    await runWith(ON, TRIGGERS[name].fn(), event);
+    const stamped = await db.doc(path).get();
+    assert.equal(stamped.get(DISTRICT_FIELD), A, 'stamped with its anchor\'s district');
+    // The stamp's write wakes every trigger on the record again: none does anything new.
+    const refire = { params: event.params, data: { before: heldSnapshot(path, event.data.after.data()), after: stamped } };
+    const was = await everyDocument();
+    network.length = 0;
+    for (const trigger of [name, ...others]) {
+      // eslint-disable-next-line no-await-in-loop
+      await runWith(ON, TRIGGERS[trigger].fn(), refire);
+    }
+    assert.deepEqual(changedBetween(was, await everyDocument()), [], 'no write: no second stamp, no loop');
+    assert.equal(network.length, 0, 'no call to Classroom');
+    // As shipped: nothing is stamped.
+    await db.doc(path).update({ [DISTRICT_FIELD]: FieldValue.delete() });
+    await runWith(null, TRIGGERS[name].fn(), await eventOf(undefined, nowMs));
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), undefined, 'switches off: no stamp');
+  });
+
+  test(`${name}: a stamp that appeared since the event is never overwritten`, async () => {
+    await clearEmulator();
+    const nowMs = Date.now();
+    await seedWorld(nowMs);
+    const event = await eventOf(undefined, nowMs);
+    // Meanwhile another write stamped the record (the event still shows it unstamped).
+    await db.doc(path).update({ [DISTRICT_FIELD]: B });
+    await runWith(ON, TRIGGERS[name].fn(), event);
+    assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), B, 'the stamp written meanwhile is kept');
+  });
+}
+
+/*
+ * A GRADE THAT REALLY REACHES CLASSROOM (the lead's check of step 5): with A's post linked to its teacher and
+ * the student's Classroom account linked, the first firing of syncGradeToClassroom on an unstamped grade calls
+ * Classroom and stamps the grade; the stamp's own write fires it again, and it calls Classroom no more.
+ */
+const { rosterLinkDocumentId } = functionsRequire('./lib/publication.js');
+const seedPushable = async (nowMs) => {
+  await clearEmulator();
+  await seedWorld(nowMs);
+  const wholeLink = publicationDocumentId(ISO.classroomAssignment, ISO.course);
+  await db.doc(`classroomLinks/${wholeLink}`).set({
+    schemaVersion: 2, sectionKey: 'whole', publicationKind: 'assignment', teacherUid: ISO.teacherUid, maxPoints: 100, gradePassbackEnabled: true,
+  }, { merge: true });
+  await db.doc(`classroomRosterLinks/${rosterLinkDocumentId(ISO.course, ISO.student)}`).set({
+    courseId: ISO.course, studentId: ISO.student, googleUserId: 'google-iso-a-student', [DISTRICT_FIELD]: A,
+  });
+  // One question answered: there is something to post.
+  await db.doc(gradePath).update({ [`gradesByAssignment.${ISO.classroomAssignment}`]: { 0: { status: 'correct', attemptCount: 1, totalAttempts: 1 } } });
+};
+
+test('syncGradeToClassroom: the first firing on an unstamped grade calls Classroom and stamps it; the stamp\'s re-firing calls Classroom no more', async () => {
+  const nowMs = Date.now();
+  await seedPushable(nowMs);
+  const event = await gradeEvent(undefined, nowMs);
+  network.length = 0;
+  await runWith(ON, TRIGGERS.syncGradeToClassroom.fn(), event);
+  const first = network.length;
+  assert.ok(first > 0, `the first firing calls Classroom (${network.join(', ')})`);
+  const stamped = await db.doc(gradePath).get();
+  assert.equal(stamped.get(DISTRICT_FIELD), A);
+  network.length = 0;
+  await runWith(ON, TRIGGERS.syncGradeToClassroom.fn(), { params: event.params, data: { before: heldSnapshot(gradePath, event.data.after.data()), after: stamped } });
+  assert.deepEqual(network, [], 'the stamp\'s own write calls Classroom no more');
+  assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
+});
