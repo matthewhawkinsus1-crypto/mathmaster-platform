@@ -1,0 +1,44 @@
+X0 control: no change: pass 7 fail 0
+R0 the change taken out: the real run counts nothing (red first): pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M1 a delete counted whether or not its document was there: pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M2 isDryRun true in a count too (a real run deletes no sign-in account): pass 6 fail 1
+    red: a dry run writes nothing and says what a deletion would do, collection by collection
+M3 a recursive delete not counted: pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M4 a transaction's writes not counted: pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M5 a document's own write not counted: pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M6 the batch's dry totals summed per student, not each document once: pass 5 fail 2
+    red: the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M7 the caller's onStudentDone counted: pass 5 fail 2
+    red: the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M8 the library's own work under a wrapped method counted too: pass 7 fail 0
+M9 a write batch not counted at commit: pass 3 fail 4
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records kept)
+         the batch contract: a real run reports, by collection, the documents its dry run said (kept records deleted too)
+M10 a transaction counted from every attempt (no reset per attempt): pass 7 fail 0
+M11 the dry run's byCollection left out of the single deletion: pass 5 fail 2
+    red: a real deletion reports, by collection, exactly what its dry run said (kept records kept)
+         a real deletion reports, by collection, exactly what its dry run said (kept records deleted too)

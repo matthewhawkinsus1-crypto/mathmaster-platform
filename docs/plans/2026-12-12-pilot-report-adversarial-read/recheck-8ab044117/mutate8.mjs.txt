@@ -1,0 +1,96 @@
+// Audit lane, eighth pass (the pilot lane's follow-up, head 8ab044117): each fix and each new test,
+// mutated, against the lane's own tests only (E: the pilot emulator suite; D: the deletion suite).
+// Usage: node mutate8.mjs <checkout> [ids...]
+import fs from 'node:fs';
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+
+const W = process.argv[2];
+const only = process.argv.slice(3);
+const S = '<scratch>';
+const FN = 'functions/pilotReportFunctions.js';
+const AC = 'functions/accountsFunctions.js';
+const ST = 'functions/lib/pilotSnapshotStore.js';
+
+const M = [
+  ['F1a', AC, `  const districts = (await db.collection("districts").listDocuments())
+    .map((ref) => ref.id)`, `  const districts = [(await import("./shared/districtTenancy.mjs")).requestDistrict(null)]`, 'F1 undone: the default district only', 'D'],
+  ['F1b', AC, `  const districts = (await db.collection("districts").listDocuments())
+    .map((ref) => ref.id)`, `  const districts = (await db.collection("districts").get()).docs
+    .map((ref) => ref.id)`, 'F1: only districts that have a record document (a get, not a list)', 'D'],
+  ['D6', AC, `    await store.forgetStudent({ db, district, studentId, execute: true });`, `    try { await store.forgetStudent({ db, district, studentId, execute: true }); } catch { /* mutated: swallowed */ }`, 'D6: a failing forget swallowed', 'D'],
+  ['G5', FN, `String(record.data()?.teacherOfRecord || "").trim().toLowerCase() === email`, `String(record.data()?.teacherOfRecord || "") === email`, 'teacher of record compared without trim/lowercase', 'E'],
+  ['G8', FN, `return (await rolePolicy()).authorizeRootAdmin(auth, { rootAdminEmail: authLib.ROOT_ADMIN_EMAIL }).allowed === true;`, `return request.auth?.token?.admin === true;`, 'root admin = any admin claim', 'E'],
+  ['G9', FN, `  const pilotId = pilotIdOf(request.data);
+  const db = getFirestore();
+  const audience`, `  const pilotId = pilotIdOf(request.data);
+  const db = getFirestore();
+  const audienceDistrict = typeof request.data?.district === "string" ? request.data.district : district;
+  const audience`, 'getPilotReport: district from the request when named', 'E', [`ownClassIdsOf(db, request, district, pilotId) }`, `ownClassIdsOf(db, request, audienceDistrict, pilotId) }`]],
+  ['G9o', FN, `exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (request) => {
+  await requireTeacher(request);
+  await requireDistrictFeature("pilotReport", request.auth);
+  // The role, from the verified token: the root administrator, or else a teacher. Never the request's.
+  const role = (await isRootAdmin(request)) ? "districtAdministrator" : "teacher";
+  const district = await callerDistrict(request);`, `exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (request) => {
+  await requireTeacher(request);
+  await requireDistrictFeature("pilotReport", request.auth);
+  // The role, from the verified token: the root administrator, or else a teacher. Never the request's.
+  const role = (await isRootAdmin(request)) ? "districtAdministrator" : "teacher";
+  const district = typeof request.data?.district === "string" ? request.data.district : await callerDistrict(request);`, 'getPilotReport: the district from the request when named, for everyone (the seventh pass\'s G9)', 'E'],
+  ['G10', FN, `  const execute = request.data?.dryRun !== true;`, `  const execute = true;`, 'storePilotWeeks ignores dryRun', 'E'],
+  ['G11', FN, `      // A week that could not be stored stops the run: a later week stored before it would leave it out for good.
+      break;`, `      // (mutated) go on`, 'storePilotWeeks: no stop after a refused week', 'E'],
+  ['G13', FN, `  const nowMs = Date.now();
+  const { pilotWeeks, completedPilotWeeks }`, `  const nowMs = Date.now() + 7 * 24 * 3600 * 1000;
+  const { pilotWeeks, completedPilotWeeks }`, 'storePilotWeeks counts a week a week early', 'E'],
+  ['N1', ST, `  if (!Array.isArray(given) || !given.every((classId) => typeof classId === "string" && classId.trim())) {`, `  if (false) {`, 'classIds shape check removed', 'E'],
+  ['N2', ST, `  if (classIds.length > MAX_PILOT_CLASSES) throw`, `  if (false) throw`, 'classIds cap removed', 'E'],
+  ['N3', ST, `typeof classId === "string" && classId.trim()`, `typeof classId === "string"`, 'classIds: blank strings let through', 'E'],
+  ['K1', FN, `  if (role === "teacher" && !audience.ownClassIds.length) throw noSuchPilot(pilotId);`, ``, "decision: a stranger teacher answered, not refused", 'E'],
+  ['K2', FN, `const noSuchPilot = (pilotId) => new HttpsError("not-found", \`This district has no pilot \${pilotId}.\`);`, `const noSuchPilot = (pilotId) => new HttpsError("not-found", \`This district has no pilot \${pilotId}.\`);
+const strangerRefusal = (pilotId) => new HttpsError("permission-denied", \`You teach none of the classes of pilot \${pilotId}.\`);`, "decision: a stranger refused with other words", 'E', [`!audience.ownClassIds.length) throw noSuchPilot(pilotId);`, `!audience.ownClassIds.length) throw strangerRefusal(pilotId);`]],
+];
+
+const run = (cmd) => {
+  try {
+    return { ok: true, out: execSync(cmd, { cwd: W, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 1800000, maxBuffer: 1 << 28 }) };
+  } catch (error) {
+    return { ok: false, out: String(error.stdout || '') + String(error.stderr || '') };
+  }
+};
+const failsOf = (out) => [...new Set((out.match(/^not ok \d+ - .*$/gm) || []).map((line) => line.slice(0, 140)))];
+const SETS = {
+  E: `npx firebase emulators:exec --only firestore --project demo-pilot-report --config ${S}/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/*.test.mjs"`,
+  D: `npx firebase emulators:exec --only firestore,auth --project demo-student-deletion --config ${S}/deletion/firebase.mine.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentDeletion/*.test.mjs"`,
+};
+
+const list = [['X0', FN, '', '', 'control: no change', 'ED'], ...M].filter(([id]) => !only.length || only.includes(id));
+for (const [id, file, find, replace, label, sets, also] of list) {
+  const target = path.join(W, file);
+  const original = fs.readFileSync(target, 'utf8');
+  let mutated = original;
+  if (find) {
+    if (mutated.split(find).length !== 2) { console.log(`${id} SKIP: the text is not there once`); continue; }
+    mutated = mutated.replace(find, replace);
+    if (also) {
+      if (mutated.split(also[0]).length !== 2) { console.log(`${id} SKIP: the second text is not there once`); continue; }
+      mutated = mutated.replace(also[0], also[1]);
+    }
+  }
+  fs.writeFileSync(target, mutated);
+  const verdicts = [];
+  try {
+    for (const set of sets) {
+      const { ok, out } = run(SETS[set]);
+      const fails = failsOf(out);
+      const pass = (out.match(/^# pass (\d+)/m) || [])[1];
+      verdicts.push(`${set}:${ok && !fails.length ? `pass(${pass})` : `RED(${fails.length})`}`);
+      if (fails.length) console.log(`   ${id}/${set} ${fails.slice(0, 4).join(' | ')}`);
+      if (!ok && !fails.length) console.log(`   ${id}/${set} non-zero, no failing test: ${out.slice(-400).replace(/\s+/g, ' ')}`);
+    }
+  } finally {
+    fs.writeFileSync(target, original);
+  }
+  console.log(`${id} ${label}: ${verdicts.join(' ')}`);
+}

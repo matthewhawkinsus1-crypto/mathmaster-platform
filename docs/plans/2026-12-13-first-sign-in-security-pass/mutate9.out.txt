@@ -1,0 +1,58 @@
+X0 control: pass(100)
+K13a SKIP: not there once
+K13b KG13: no refusal of a record naming another district: pass(100)
+K14a KG14: a third callable awaits: RED(1)
+     not ok 96 - KG14: exactly two callables may await their district; no other, and none with the switch off or a role or a district on the sign-in
+K14b KG14: a sign-in carrying a district awaits too: RED(2)
+     not ok 93 - KG14: a record of another district than the claim the caller carries stays refused, before anything is written
+     not ok 96 - KG14: exactly two callables may await their district; no other, and none with the switch off or a role or a district on the sign-in
+K14c KG14: a sign-in with a role awaits too: RED(1)
+     not ok 96 - KG14: exactly two callables may await their district; no other, and none with the switch off or a role or a district on the sign-in
+K14d KG14: awaits with the switch off: RED(5)
+     not ok 67 - accountsFunctions: the sign-in functions, wrapped, mint the same token and write the same claims, byte for byte, signed in or not
+     not ok 71 - accountsFunctions: which functions reached a write in this proof, and why the others do not write
+     not ok 72 - classroomFunctions: the twenty-six callables, wrapped, behave exactly as before
+K14e KG14: an awaiting request has a district (requestDistrict does not refuse): RED(1)
+     not ok 95 - KG14: a request awaiting its district stamps nothing until it is settled from a record
+K14f KG14: the stamp decided early, not when used: RED(5)
+     not ok 89 - KG14: under claim required, a new teacher's first sign-in is served, in the district of their staff record
+     not ok 90 - KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row
+     not ok 91 - KG14: an account with no staff record and no roster row stays refused, and nothing is written for it
+K14g KG14: settling leaves the request awaiting: RED(3)
+     not ok 89 - KG14: under claim required, a new teacher's first sign-in is served, in the district of their staff record
+     not ok 90 - KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row
+     not ok 95 - KG14: a request awaiting its district stamps nothing until it is settled from a record
+K14h KG14: an inactive district settled: RED(1)
+     not ok 94 - KG14: a first sign-in into a district whose record says it is not active is refused before anything is written
+K14i KG14: a record of another district accepted on a request that has one: RED(2)
+     not ok 93 - KG14: a record of another district than the claim the caller carries stays refused, before anything is written
+     not ok 95 - KG14: a request awaiting its district stamps nothing until it is settled from a record
+K14j KG14: linkGoogleAccount does not settle: RED(3)
+     not ok 90 - KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row
+     not ok 93 - KG14: a record of another district than the claim the caller carries stays refused, before anything is written
+     not ok 94 - KG14: a first sign-in into a district whose record says it is not active is refused before anything is written
+K14k KG14: a teacher's first sign-in not settled: RED(1)
+     not ok 89 - KG14: under claim required, a new teacher's first sign-in is served, in the district of their staff record
+K14l KG14: a Google student's first sign-in not settled: RED(1)
+     not ok 93 - KG14: a record of another district than the claim the caller carries stays refused, before anything is written
+K14m KG14: the guard never records awaiting: RED(6)
+     not ok 89 - KG14: under claim required, a new teacher's first sign-in is served, in the district of their staff record
+     not ok 90 - KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row
+     not ok 91 - KG14: an account with no staff record and no roster row stays refused, and nothing is written for it
+A1 4a: listClasses unscoped: RED(2)
+     not ok 83 - 4a: with one district per request, a teacher is listed only their own district's classes, by a where on the district
+     not ok 84 - 4a: a teacher whose sign-in names a district the platform does not know is refused, and no class is read
+A2 4a: loadClasses ignores the district: RED(1)
+     not ok 83 - 4a: with one district per request, a teacher is listed only their own district's classes, by a where on the district
+A3 4a: listingDistrictFor always null: RED(2)
+     not ok 83 - 4a: with one district per request, a teacher is listed only their own district's classes, by a where on the district
+     not ok 84 - 4a: a teacher whose sign-in names a district the platform does not know is refused, and no class is read
+A4 4a: a request whose district cannot be told lists everything: RED(1)
+     not ok 84 - 4a: a teacher whose sign-in names a district the platform does not know is refused, and no class is read
+R1 KG16: line 4 ready without dual writes: RED(1)
+     not ok 9 - 4. the settings copy is ready only while the server writes both copies (KG16): dual writes on, then the copy, then this line
+R2 KG16: never NOT READY while reading copies is due: RED(1)
+     not ok 9 - 4. the settings copy is ready only while the server writes both copies (KG16): dual writes on, then the copy, then this line
+K13a KG13: the administrator's record not read: RED(2)
+     not ok 86 - KG13: under claim required, the administrator carrying their district signs in, from their own staff record
+     not ok 87 - KG13: the administrator stays refused with no staff record, a record with no district, or one naming another district

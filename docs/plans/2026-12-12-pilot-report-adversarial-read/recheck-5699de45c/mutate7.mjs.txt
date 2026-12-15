@@ -1,0 +1,125 @@
+// Audit lane, seventh pass: mutations of the wiring commit (4b3556b42), each run against the lane's own tests.
+// Usage: node mutate7.mjs <checkout> [ids...]
+import fs from 'node:fs';
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+
+const W = process.argv[2];
+const only = process.argv.slice(3);
+const S = '<scratch>';
+const FN = 'functions/pilotReportFunctions.js';
+const AC = 'functions/accountsFunctions.js';
+const PLATFORM = ['pilotReport', 'districtFeatureGate', 'districtRequest', 'districtRequestCoverage', 'callableIsolationCoverage', 'rolePolicy', 'districtStamping',
+  'tenancyInventory', 'deletedStudentResidue', 'studentDeletionCoverage', 'studentPurge', 'districtWrappedAccounts', 'liveChallengeDeletedStudentEffects', 'adminAuthority']
+  .map((name) => `tests/platform/${name}.test.mjs`).join(' ');
+
+const M = [
+  ['G1', FN, `  await requireDistrictFeature("pilotReport", request.auth);
+  // The role, from the verified token`, `  // The role, from the verified token`, 'getPilotReport: feature check removed', 'EPZ'],
+  ['G2', FN, `  const audience = role === "teacher"`, `  await requireDistrictFeature("pilotReport", request.auth);
+  const audience = role === "teacher"`, 'getPilotReport: feature check after the class reads (moved, kept)', 'EPZ',
+    // remove the original one too
+    [`  await requireDistrictFeature("pilotReport", request.auth);
+  // The role, from the verified token`, `  // The role, from the verified token`]],
+  ['G3', FN, `  await requireRootAdmin(request);
+  const district = await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const execute`, `  const district = await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const execute`, 'storePilotWeeks: root admin check removed', 'EPZ'],
+  ['G4', FN, `  await requireRootAdmin(request);
+  const district = await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const record`, `  const district = await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const record`, 'createPilot: root admin check removed', 'EPZ'],
+  ['G5', FN, `String(record.data()?.teacherOfRecord || "").trim().toLowerCase() === email`, `String(record.data()?.teacherOfRecord || "") === email`, 'teacher of record compared without trim/lowercase', 'EPZ'],
+  ['G6', FN, `async function ownClassIdsOf(db, request, district, pilotId) {
+  const email = callerEmail(request);`, `async function ownClassIdsOf(db, request, district, pilotId) {
+  const email = String(request.auth?.token?.email || "").trim().toLowerCase();`, 'teacher email taken without the verified check', 'EPZ'],
+  ['G7', FN, `teacherClassIds: role === "districtAdministrator" ? named : []`, `teacherClassIds: named`, 'teacher\'s request names passed to the gatherer', 'EPZ'],
+  ['G8', FN, `return (await rolePolicy()).authorizeRootAdmin(auth, { rootAdminEmail: authLib.ROOT_ADMIN_EMAIL }).allowed === true;`, `return request.auth?.token?.admin === true;`, 'root admin = any admin claim', 'EPZ'],
+  ['G9', FN, `const district = await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const db = getFirestore();
+  const audience`, `const district = typeof request.data?.district === "string" ? request.data.district : await callerDistrict(request);
+  const pilotId = pilotIdOf(request.data);
+  const db = getFirestore();
+  const audience`, 'getPilotReport: district from the request when named', 'EPZ'],
+  ['G10', FN, `  const execute = request.data?.dryRun !== true;
+  const db = getFirestore();
+  const nowMs = Date.now();`, `  const execute = true;
+  const db = getFirestore();
+  const nowMs = Date.now();`, 'storePilotWeeks ignores dryRun', 'EPZ'],
+  ['G11', FN, `      // A week that could not be stored stops the run: a later week stored before it would leave it out for good.
+      break;`, `      // (mutated) go on`, 'storePilotWeeks: no stop after a refused week', 'EP'],
+  ['G12', FN, `for (const week of ended.filter((candidate) => !already[candidate]))`, `for (const week of ended)`, 'storePilotWeeks: already-stored weeks not skipped', 'EPZ'],
+  ['G13', FN, `const nowMs = Date.now();
+  const { pilotWeeks, completedPilotWeeks }`, `const nowMs = Date.now() + 7 * 24 * 3600 * 1000;
+  const { pilotWeeks, completedPilotWeeks }`, 'storePilotWeeks counts a week a week early', 'EP'],
+  ['G14', FN, `  if (!pilot.exists) throw new HttpsError("not-found", \`This district has no pilot \${pilotId}.\`);
+  const classIds`, `  if (!pilot.exists) return [];
+  const classIds`, 'teacher: no not-found for a missing pilot in ownClassIdsOf', 'EP'],
+  ['D1', AC, `  const districts = [...new Set([ofRow, ofRequest]`, `  const districts = [...new Set([ofRequest]`, 'deletion: the row\'s district dropped', 'DP'],
+  ['D2', AC, `  const districts = [...new Set([ofRow, ofRequest]`, `  const districts = [...new Set([ofRow]`, 'deletion: the request\'s district dropped', 'DP'],
+  ['D3', AC, `    await forgetStudent({ db, district, studentId, execute: true });`, `    await forgetStudent({ db, district, studentId, execute: false });`, 'deletion: forget as a dry run', 'DP'],
+  ['D4', AC, `  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId, rosterSnapshot);
+`, ``, 'deletion: stage removed', 'DP', [`  stage("mark");
+  if (rosterSnapshot.exists) {`, `  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId, rosterSnapshot);
+  stage("mark");
+  if (rosterSnapshot.exists) {`]],
+  ['D5', AC, `  stage("pilotMembers");
+  await forgetStudentInPilots(db, studentId, rosterSnapshot);
+`, ``, 'deletion: the call removed entirely', 'DP'],
+  ['D6', AC, `    await forgetStudent({ db, district, studentId, execute: true });`, `    try { await forgetStudent({ db, district, studentId, execute: true }); } catch { /* mutated: swallowed */ }`, 'deletion: a failing forget swallowed', 'DP'],
+  ['C1', 'functions/lib/dryRunWrites.js', `const collectionOf = (path) => String(path).split("/").filter((segment, index) => index % 2 === 0).join("/");`, `const collectionOf = (path) => {
+  const segments = String(path).split("/");
+  return segments.length <= 2 ? segments[0] : \`\${segments[0]}/\${segments[segments.length - 2]}\`;
+};`, 'dry run: collectionOf reverted', 'DP'],
+];
+
+const run = (cmd) => {
+  try {
+    return { ok: true, out: execSync(cmd, { cwd: W, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 1500000, maxBuffer: 1 << 28 }) };
+  } catch (error) {
+    return { ok: false, out: String(error.stdout || '') + String(error.stderr || '') };
+  }
+};
+const failsOf = (out) => [...new Set((out.match(/^not ok \d+ - .*$/gm) || []).map((line) => line.slice(0, 140)))];
+const SETS = {
+  E: `npx firebase emulators:exec --only firestore --project demo-pilot-report --config ${S}/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/[a-y]*.test.mjs"`,
+  Z: `npx firebase emulators:exec --only firestore --project demo-pilot-report --config ${S}/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/zzprobe7.test.mjs"`,
+  P: `node --test ${PLATFORM}`,
+  D: `npx firebase emulators:exec --only firestore,auth --project demo-student-deletion --config ${S}/deletion/firebase.mine.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/studentDeletion/*.test.mjs"`,
+};
+
+const list = [['X0', FN, '', '', 'control: no change', 'EPDZ'], ...M].filter(([id]) => !only.length || only.includes(id));
+for (const [id, file, find, replace, label, sets, also] of list) {
+  const target = path.join(W, file);
+  const original = fs.readFileSync(target, 'utf8');
+  let mutated = original;
+  if (find) {
+    if (mutated.split(find).length !== 2) { console.log(`${id} SKIP: the text is not there once`); continue; }
+    mutated = mutated.replace(find, replace);
+    if (also) {
+      if (mutated.split(also[0]).length !== 2) { console.log(`${id} SKIP: the second text is not there once`); continue; }
+      mutated = mutated.replace(also[0], also[1]);
+    }
+  }
+  fs.writeFileSync(target, mutated);
+  const verdicts = [];
+  try {
+    for (const set of sets) {
+      const { ok, out } = run(SETS[set]);
+      const fails = failsOf(out);
+      verdicts.push(`${set}:${ok && !fails.length ? 'pass' : `RED(${fails.length})`}`);
+      if (fails.length) console.log(`   ${id}/${set} ${fails.slice(0, 4).join(' | ')}`);
+      if (!ok && !fails.length) console.log(`   ${id}/${set} non-zero, no failing test: ${out.slice(-400).replace(/\s+/g, ' ')}`);
+    }
+  } finally {
+    fs.writeFileSync(target, original);
+  }
+  console.log(`${id} ${label}: ${verdicts.join(' ')}`);
+}

@@ -1,0 +1,32 @@
+#   R1 after week 1: {"inClasses":true,"inEver":true,"ever":30}
+#   R1 forget: {"forgotten":["spring-2027"],"held":["spring-2027"]}
+#   R1 after week 2: {"inClasses":false,"inEver":false,"ever":29}, stored left 0
+ok 1 - R1 mark, forget, then a week written from input read before the mark
+#   R2 mark written
+#   R2 week 2 written, enrolled 30; rolling record read 2 time(s)
+#   R2 forget {"forgotten":["spring-2027"],"held":["spring-2027"]}
+#   R2 end: {"inClasses":false,"inEver":false,"ever":29}
+ok 2 - R2 mark and forget fired while the week transaction holds the rolling record
+#   R3 before: {"inClasses":true,"inEver":true,"ever":30}
+#   R3 after forget: {"inClasses":false,"inEver":false,"ever":29}; after week 3: {"inClasses":false,"inEver":false,"ever":29}
+ok 3 - R3 mark and forget after week 2 is stored, then week 3 from input read before
+#   R4 end: {"inClasses":true,"inEver":true,"ever":30}
+ok 4 - R4 the wrong order: forget, a week, then the mark (documented: the id comes back)
+#   R5 dry run {"forgotten":[],"held":["fall-2026","hand-made","spring-2027"]}, still held after it [true,true,true]; forget {"forgotten":["fall-2026","hand-made","spring-2027"],"held":["fall-2026","hand-made","spring-2027"]}; after [{"inClasses":false,"inEver":false,"ever":29},{"inClasses":false,"inEver":false,"ever":29},{"inClasses":false,"inEver":false,"ever":0}]
+ok 5 - R5 two pilots, one record with no pilot doc left; and a record holding the id in everIncluded only
+#   G1 nothing: keys ["firstWeek","lastWeek","pilot"], teacher classes [], ids 0, everIncluded false
+#   G2 audience undefined, teacherClassIds both: keys ["firstWeek","lastWeek","pilot"], teacher classes [], ids 0, everIncluded false
+#   G3 audience {}: refused (This caller may not have the pilot report.)
+#   G4 audience "districtAdministrator" (a string): refused (This caller may not have the pilot report.)
+#   G5 administrator, no teacherClassIds: keys ["firstWeek","lastWeek","teacher","class","pilot"], teacher classes [], ids 0, everIncluded false
+#   G6 administrator, teacherClassIds [class-x]: keys ["firstWeek","lastWeek","teacher","class","pilot"], teacher classes ["class-x"], ids 15, everIncluded false
+#   G7 teacher own [class-x], teacherClassIds [class-y]: keys ["firstWeek","lastWeek","teacher"], teacher classes ["class-x"], ids 15, everIncluded false
+#   G8 teacher, no ownClassIds: keys ["firstWeek","lastWeek","teacher"], teacher classes [], ids 0, everIncluded false
+#   G9 teacher own [class-z not in pilot]: keys ["firstWeek","lastWeek","teacher"], teacher classes [], ids 0, everIncluded false
+#   G10 audience inheriting role administrator: keys ["firstWeek","lastWeek","teacher","class","pilot"], teacher classes [], ids 0, everIncluded false
+#   G11 audience with role a getter returning teacher then administrator: keys ["firstWeek","lastWeek","teacher","class","pilot"], teacher classes [], ids 0, everIncluded false
+#   G12 caller pilot object: refused (A pilot's classes and weeks are read from the pilot's record, not given by the caller: pass its pilotId.)
+#   G13 audience null explicitly: keys ["firstWeek","lastWeek","pilot"], teacher classes [], ids 0, everIncluded false
+ok 6 - G the gatherer: what each audience gets
+# pass 6
+# fail 0

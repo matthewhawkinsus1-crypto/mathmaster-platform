@@ -1,0 +1,12 @@
+#!/bin/bash
+# Sixth pass: does ad8350a99's batch and purge checks catch a new collection naming a student? One seed mutation at a time.
+D=<scratch>/pilot6d
+S=$D/tests/integration/studentDeletion/studentDeletionSeed.json
+T=$D/tests/integration/studentDeletion/studentDeletion.test.mjs
+cp $S <scratch>/p6/seed.orig; cp $T <scratch>/p6/test.orig
+run(){ echo "== $1"; bash <scratch>/deletion/run-suite.sh $D 2000 | grep -E "^# (pass|fail)|^not ok|beyond LEFTOVERS"; cp <scratch>/p6/seed.orig $S; cp <scratch>/p6/test.orig $T; }
+add(){ node -e 'const fs=require("fs");const [f,p,d]=process.argv.slice(1);const s=JSON.parse(fs.readFileSync(f));s[p]={data:JSON.parse(d)};fs.writeFileSync(f,JSON.stringify(s,null,2)+"\n")' $S "$1" "$2"; }
+add 'zzNewNotes/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731","note":"made up"}'; run "D1 a new top-level collection naming the student"
+add 'parentContactLogs/xb7e957df221c/attachments/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731"}'; run "D2 a new subcollection under a kept record naming the student"
+add 'districts/tx-desoto/pilots/zzp-pilot-1/notes/xa1b2c3d4e5f6' '{"studentId":"zz-probe-7731"}'; run "D3 a new collection beside the pinned pilot members"
+cmp $S <scratch>/p6/seed.orig && cmp $T <scratch>/p6/test.orig && echo restored

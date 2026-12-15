@@ -1,5 +1,7 @@
 # Lane: export and purge of one district's data
 
+> **Not all of this is on `main`.** This page describes work on the working branch (`claude/district-platform-phase2`) that has not all reached `main`. What has reached `main`, and in which pull request, is in `docs/plans/2026-12-14-spine-to-main-pull-requests.md`.
+
 Branch `claude/lane-district-export-purge`, stacked on `claude/district-platform-phase2`.
 Priorities items 25 and 26; decision log Q11. The lane's brief, complete, is in `export-purge-brief.md` beside this file.
 
@@ -450,6 +452,18 @@ Continued by a successor session (2026-12-10).
     - **Item 2.** `jobWalkDistrict` refuses a pass whose `requestDistrict()` is not the pass's own district. That is the case with `requestDistrictFromAccount` off, where every write is stamped as the current district's. `jobWalksReadiness` names that switch.
     - **Item 4.** `jobWalksReadiness` requires `stampNewWrites` with `scopeJobWalks` and names it. The switch's test asserted "ready" with it off; that assertion is now the other way round.
 
+38. **The audit's items 5 to 11.**
+    - **Item 8 and 9.** `withEachDistrict` runs a district listed twice once, in the order first listed. A district the server does not know (`districtProfileOf` refuses it) gets no pass: it is logged as a failure, the others still run, and the job fails at the end naming it. Alone in the list, it is refused before the handler runs. Tests that ran jobs for made-up districts now stand those districts' profiles in.
+    - **Item 6.** Readiness line 9 judges `jobWalksReadiness` on three inputs: this checkout's switches, the count of active records, and the completeness count of the walked collections. A count that is negative, a fraction or text is "not counted".
+    - **Item 5.** Readiness line 10, NOTED and never judged, reports the records no pass walks (`scripts/lib/districtUnwalkedRecords.mjs`, read only):
+      - why: ended, suspended, unknown, or an active id in another letter case;
+      - how many, per walked collection;
+      - the value normalised, with each spelling kept.
+      Nothing is expired or restamped: what to do for an ended district is for the lead to decide.
+    - **Item 10.** The two checkpoint schedulers check the stored state against the stamp before queueing anything for an assignment. A refused or failing assignment is set aside, the others still run, and the pass fails at the end naming each one. The state is written in a transaction that reads it again (`writeCheckpointState`), which costs one more read per state written, pinned.
+    - **Item 7.** The jobs suite records every query a pass asks (collection, filters, order, limit, selection) and every getAll (collection, size, mask). `OFF_PATH` (`tests/integration/districtJobs/offPathShapes.mjs`) pins them, with every record each pass changed, as shipped. The run with the request's district and stamping on must ask the same queries.
+    - **Item 11, built (the lead's go-ahead, class (d) under decision 63):** each checkpoint scheduler writes an assignment's queue entries and its state in one transaction, which also reads the stored state for the stamp (`enqueueClassroomPushesWithState`, `functions/lib/classroomPushQueue.js`). A run cut off at the state's write (a crash injected in the fake) leaves nothing queued, so the next run queues the class once. A class over 499 students cannot fit one transaction: it keeps the old order (entries, then state), and the run logs that it did. **Mutations, each red:** always the old order; a limit of 600.
+
 Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening the database). Fake database for tests: `tests/platform/helpers/fakeDistrictDatabase.mjs`.
 
 ### Tests, and how each was mutation-checked
@@ -495,6 +509,131 @@ Shared helper: `scripts/lib/districtDataCli.mjs` (strict command line, opening t
 - `tests/platform/classRewardNoAcademicReach.test.mjs` (successor): one allowlist entry. The test scans `scripts/` for any file that names class rewards; the data map notes name the two reward collections (their keys and `readFrom` lines) and failed it from `94ba9624` on (shard 1/4: 1 failure). The entry admits exactly those four lines and nothing else; mutation-checked twice (a reader added to the notes file, and a changed `readFrom` line, each red).
 
 Everything else is a new file. Nothing in `functions/`, `firestore.rules` or `src/` was touched. The tenancy inventory was not edited.
+
+## Design (to the lead before building): a record's own `district` is not trusted
+
+**The problem.** Today's rules let a browser write `district` on several collections, or leave it off. The rules lane's draft closes this only when its switch is on, and that is the last production step. Meanwhile the server takes a record's own `district` as its district in two places:
+- `withRecordDistrict` (`districtRequest.js` `districtOn`, then a fallback to the current district), which wraps seven triggers:
+  - `syncGradeToClassroom` and `syncSectionGradeToClassroom` (`grades`);
+  - `queueReleasedAssessmentGrades`, `absorbSharedStudentControls` and `expediteCheckpointsOnSectionClose` (`assignments`);
+  - `updateMyMathPathMasteryFromEvidence` (`grades/*/evidenceEvents`, which the server writes only);
+  - `archiveStudentPresenceSession` (`presence`, delete).
+- The scoped walks.
+
+**1. What each reader does today.** From the code; the emulator cases come first in the build, red where the rule below is broken.
+- **Every switch off (as shipped):** the record's `district` only names the request for the guard. `requestDistrict()` is the current district, stamping is off, and settings are the platform's. All three cases, (i) absent, (ii) unknown and (iii) another known district, behave exactly as today. Nothing reads the value as a decision.
+- **`requestDistrictFromAccount` on:**
+  - (i) Absent: the current district.
+  - (ii) Unknown: `requestDistrict()` returns the unknown id. Everything is decided by it:
+    - with `stampNewWrites` on, the trigger's writes are stamped with the unknown id;
+    - every `districtProfileOf()` throws ("No district profile"), so any feature check or district settings read fails the trigger part-way;
+    - none of the seven checks for a feature first; checking for one would simply fail the trigger.
+  - (iii) Another known district: the trigger runs wholly as that district. It uses that district's features and settings and stamps its writes with it, so a grade written by a teacher of A with `district: B` is pushed and stamped as B's.
+- **Scoped walks (`scopeJobWalks` on):** (i) and (ii) are never walked; readiness line 10 counts (ii), and the backfill count gives (i). (iii) is walked by the wrong district's pass.
+- **Who can forge it today:**
+  - `grades`: any teacher on create, and a teacher of the student on update. A student cannot (the field is not client-owned).
+  - `assignments`: any teacher on create and update.
+  - `presence`: closed already. `presenceKeysKnown` applies `districtKeyIsCallers`, so a sign-in without a claim cannot write `district`.
+  - `evidenceEvents` and `classes`: server-only.
+
+**2. The rule.** A record whose `district` is not a known ACTIVE district is never acted on as that district.
+- `withRecordDistrict`: an unknown, inactive or mis-cased value makes the trigger refuse. It logs an error naming the trigger, the path and the value, and returns without running. An absent value keeps today's fallback.
+- Scoped walks never pick such records up (they don't today).
+- Readiness: a new judged line, "records of no active district: unknown or mis-cased = 0". It is a condition of ready whenever any of stampNewWrites, scopeJobWalks or the rules switch is about to go on (`--expect`), so it holds at each step of that order. Ended and suspended stay NOTED. Line 10 keeps the report.
+- Behind `requestDistrictFromAccount`: off, the trigger runs exactly as today.
+
+**3. Checking (iii) against what the client cannot write.**
+- `grades/{studentId}`: the anchor is `classes/{classId}.district`. `classes` is server-only, and its district is server-stamped. One read per trigger, kept a minute per instance (a class's district does not move). A grade whose district is not its class's district is refused and logged. A grade's classes are asked of `functions/shared/rosterMembership.mjs` (`classIdsOfStudent`, a list; every class must give the same district). A grade in no class has no anchor and is refused while requestDistrictFromAccount is on. It does not fall back to its teacher of record, because the single-class guard (`tests/platform/singleClassGuard.test.mjs`, merged from the spine) lets no new file name `assignedTeacherEmail`. The grade triggers that are anchored are the two Classroom syncs, and both need a class anyway. The lead confirmed (2026-12-12): no fallback. Readiness line 12, "grades in no class", counts these records. It is NOT READY when requestDistrictFromAccount is expected or on, so they are seen before the switch.
+- `assignments/{assignmentId}`: the anchor is `teacherDirectory/{ownerEmail}.district` (server-only). One read, kept a minute. A shared assignment's other classes are not read.
+- Cost: today's `syncGradeToClassroom` reads 3 or more documents per grade write. This adds at most 1 cached read: with a minute's cache, at most 1 per class per instance per minute.
+- Worth it for `grades` and `assignments`, the two collections a teacher can forge that drive Classroom posts and checkpoint state. Not for `presence` (closed) or `evidenceEvents` (server-only).
+- Behind `requestDistrictFromAccount`, like the rule in 2.
+
+**4. A client-created record with no stamp after stampNewWrites is on.**
+- Today, no server path stamps a browser-created record afterwards. The stamp is applied only on the server's own writes.
+- The backfill re-run does not cover it once a second district exists. Its `count` mode (gap 16) stamps only the district it is run for, so it would stamp a B teacher's new record as A's.
+- Proposed: the anchors from 3 decide, in the two triggers that already fire on every write.
+  - `syncGradeToClassroom` (grades) and `absorbSharedStudentControls` (assignments) stamp an unstamped record from its anchor, one merge write with the stored record handed in.
+  - Only with stampNewWrites on; a record whose anchor has no district is left alone and logged.
+  - That covers the two forgeable collections. For the others in the audit's list, the rules switch is the close, and readiness line 10 plus the backfill count show any that slip through.
+
+**Order of building**, each behind the existing switches, red first:
+1. Emulator cases for 1.
+2. The trigger refusal (2).
+3. The readiness condition (2).
+4. The anchors (3).
+5. The stamping triggers (4).
+
+**Built** (2026-12-12; the lead said yes with conditions). Every part is behind `requestDistrictFromAccount` or `stampNewWrites`, both off. Ledger class (b).
+- **Step 1, the emulator cases:** the new suite `tests/integration/recordDistrict` (port 8177, a workflow step). It runs the seven real triggers, each in four cases (absent, unknown, other letters, another known district) and two modes (as shipped, and with the request's district and stamping on). For each run it pins the district the request ran as, the error, and every write with its district.
+  - Limit: in its world the grade and assignment events end before Classroom work (no roster link or sign-in is seeded), so for those triggers what the suite shows is the district each request is decided as. The presence archive does write, and shows the stamp following that decision.
+- **Step 2, the refusal:** a record naming no known active district is refused by its trigger and logged; it does not run.
+- **Step 3, readiness:** line 10 judges unknown and other-letter records NOT READY once stamping, scoped walks or the rules' flag is to go on (expected, or on in this checkout). Line 3 already makes grades and assignments with no district NOT READY, including before a second district is made active; a new test pins that.
+- **Step 4, the anchors:** a grade is decided by its classes (asked of rosterMembership as a list; no class refuses), an assignment by its owner's staff record.
+  - The anchor is kept a minute, and the code says so.
+  - A mismatch is refused, and so is a missing anchor (never a fall-back to the record's own value).
+- **Step 5, stamping from the anchor:** `syncGradeToClassroom` stamps a grade that has no district, and `absorbSharedStudentControls` an assignment.
+  - It is one transaction that writes only while the record still has no district, so a stamp written meanwhile is kept (proven).
+  - The stamp's own write fires the record's triggers again, and they write nothing and call nothing (proven, in the same limited world as step 1).
+
+## For the owner: four new server functions, the creation stamp (approved 2026-12-12; exported)
+
+**Approved by the owner on 2026-12-12** ("the server, not the student's browser, decides the district"). The four triggers below are now exported from `functions/platformFunctions.js` under these names, and each returns at once while `requestDistrictFromAccount` or `stampNewWrites` is off. They are not under `withRecordDistrict`, on purpose: a record naming an unknown district must still be corrected. Proof: `tests/integration/recordDistrict` fires each as exported. The functions manifest now differs from `main` by exactly these four additions. The text below is the proposal as the owner saw it.
+
+Four walked collections are created by a student's browser with no `district`. Once scopeJobWalks is on, a job walking them by district would never see a new record. The stamp is built and tested as a library (`functions/lib/creationStamp.js`). It runs only from these four triggers, and they are not exported until the owner says yes. The functions manifest is unchanged.
+
+| Function (proposed name) | Fires on | Reads | Writes |
+| --- | --- | --- | --- |
+| `stampCreatedResponseCheckpoint` | a new `studentResponseCheckpoints/{id}` | the student's roster row `grades/{studentId}` and their class `classes/{classId}`, each kept a minute | the record's `district`, once (1 transaction) |
+| `stampCreatedPresence` | a new `presence/{studentId}` | the same two | the same |
+| `stampCreatedAskTeacherQuestion` | a new `askTeacherQuestions/{id}` | the same two | the same |
+| `stampCreatedSpotlightFrame` | a new `liveSpotlightFrames/{id}` | the same two | the same |
+
+- **While the switches are off** (requestDistrictFromAccount and stampNewWrites, both off as shipped): each function returns at once. It reads nothing and writes nothing, but each new record still invokes it.
+- **Invocations a day, for a district of 600 students.** My assumption, per student per school day:
+  - 40 answered questions, each one response checkpoint;
+  - 2 sessions, each one presence row;
+  - 0.2 Ask-my-teacher questions;
+  - 1 Spotlight frame, only in a live lesson.
+
+  | | A day |
+  | --- | --- |
+  | `stampCreatedResponseCheckpoint` | 24,000 |
+  | `stampCreatedPresence` | 1,200 |
+  | `stampCreatedAskTeacherQuestion` | 120 |
+  | `stampCreatedSpotlightFrame` | 600 |
+  | **Total** | **about 26,000 invocations** (about 0.5 million a school month) |
+
+  With the switches on, each invocation also costs at most 2 reads (most are kept: the same student within the minute) and 1 write.
+- **The alternative considered:** the browser stamps each record with its own claim's district, and the rules hold it to the claim. That needs no new functions. But a stale, cached app, or a sign-in token issued before the claim existed, writes records with no district, and those stay invisible to their jobs. It also waits on issueDistrictClaim and the rules switch.
+- **Later, not now:** Firestore's time-to-live on `liveSpotlightFrames.expiresAt` could replace that frame-expiry job altogether. That is a deployed-config decision.
+
+## The break rehearsal's items (the lead's list of 2026-12-13)
+
+The rehearsal lane's findings are `docs/plans/2026-12-13-break-rehearsal-findings.md` on `claude/lane-two-district-rehearsal`. Each item below is its own commit, red first and mutation-checked. All of it is server-side, adds no function, and is inert with the switches as shipped.
+
+1. **KG13, the administrator at sign-in.** `resolveSignedInRole` reads the root administrator's staff record like any teacher's. Their claims then carry the district the record names once the claim is required. An administrator is still never given `assignmentRepairer`. A sign-in whose record names another district than the one its token carries is refused before any claim is written. Test: `tests/platform/signInUnderClaimRequired.test.mjs`.
+2. **KG14, first sign-ins** (a teacher added in January; a new Google student).
+   - **The two callables.** With `requestDistrictFromAccount` on, exactly two callables (`FIRST_SIGN_IN_CALLABLES` in `functions/lib/districtRequest.js`: `resolveSignedInRole` and `linkGoogleAccount`) treat a sign-in with no district and no role as "awaiting its district".
+   - **Nothing in a district yet.** Such a request acts in no district: `requestDistrict` refuses, and a stamp taken early refuses when used.
+   - **Settling.** The handler settles it from a server record it reads (`settleFirstSignInFromRecord`): the staff record, or the roster row the Google link names. `linkGoogleAccount` reads that row before its first stamp, so the claim is issued.
+   - **What stays refused:**
+     - an account with no staff record and no roster row: it gets no role, no claim and no write (`resolveSignedInRole` answers "needs link", as it does off), and every other callable refuses it;
+     - a record with no district, or an unknown one, under `claimRequired`;
+     - a record of another district than the claim a caller carries;
+     - a district whose record says it is not active.
+   - **Third callables** never await.
+   - **Off:** the wrapped-functions proof is unchanged.
+   - Test: the same file.
+3. **Finding 4a, `listClasses`.** With `requestDistrictFromAccount` on, it lists only the request's district's classes, by a where on `district` (`functions/lib/districtReads.js` `listingDistrictFor`). Off, every class, as before. The other callers of `loadClasses` are unchanged. Test: `tests/platform/listClassesInCallerDistrict.test.mjs`.
+4. **KG6, "no student records" after the purge.** No readiness line; the check is `scripts/backfill-district.mjs --count-all`, for the reasons below.
+   - The readiness report is judged per switch and run again until late January. No switch depends on there being no student records, and from January the line would never be true again.
+   - Every top-level collection the purge deletes from is in the backfill plan, so `--count-all` counts it: the 9 direct and 29 query collections of `functions/lib/admin.js`, and `grades`.
+   - Neither tool counts the roster row's subcollections (`grades/{id}/responseDetail` and the rest). A recursive delete removes them, but Firestore keeps them as orphans if a delete stops part-way. A collection-group count would close that.
+5. **KG16 / KG9, the settings order.** Dual writes on (released), then the copy, then readiness line 4.
+   - **The copy tool** refuses unless the district's record is the only one and active. It does not refuse an early run: that is harmless and repairable.
+   - **Line 4** holds the order where it is checked. It is READY only when every document is copied and equal and `dualWriteDistrictSettings` is on (expected, or on in this checkout).
+   - **Equal with dual writes off** is NOTED, and NOT READY once `readDistrictSettings` is to go on.
 
 ## Deployed config this round changes
 
@@ -624,6 +763,12 @@ Never run `--execute` against the real project from a development machine. The e
 - **What applying the request wrapper to every function would take** (asked by the lead; not done). 267 functions: 242 callables (`withCallerDistrict`), 8 document triggers (`withRecordDistrict`), 14 scheduled jobs (`withEachDistrict`), 3 plain HTTPS endpoints (no wrapper: `onRequest (req, res)` has no `auth`; it would need its own, from whatever the endpoint checks). By module, smallest first, which is the recommended order (each a separate change with its own gates, the coverage test's fixed count raised each time): `parentNoticeFunctions` 7 (7 callable); `platformFunctions` 7 (3 callable, 1 trigger, 3 scheduled); `entry.js` + `classroomSectionEntry.js` 9 (4 callable, 2 scheduled, 2 triggers, 1 https); `authoringFunctions` 13 (13 callable); `disciplineFunctions` 15 (14, 1 scheduled); `rewardsFunctions` 18 (18 callable); `liveChallengeFunctions` 29 (27, 2 scheduled); `mathPathFunctions` 30 (27, 2 scheduled, 1 trigger); `accountsFunctions` 31 (30, 1 trigger); `classroomFunctions` 31 (26, 1 scheduled, 2 triggers, 2 https); `testCycleFunctions` 33 (32, 1 scheduled); `gradingFunctions` 44 (41, 2 scheduled, 1 trigger) last. Signature notes for firebase-functions v2: (1) `onCall` takes the handler alone or options first (`onCall({...}, handler)`, 27 today); the wrapper goes on the handler in either form, never on the options. (2) A v2 callable handler is `(request, response)`; the wrapper passes every argument and `this` through (tested), and returns a promise, which v2 accepts. No callable today streams (no `acceptsStreaming` or `sendChunk` in `functions/`); a streaming one would still work, since `response` is passed through, but its chunks after the handler returns would fall outside the context. (3) **Changed 2026-12-10 (the lead's decision A): the wrapper never refuses.** A sign-in naming a district the platform does not have runs the handler with district null and `unknownDistrict: true`; each function's own checks decide as before, in the same order, with the same messages. (Found before wrapping: `platformBuildInfo`, `reportClientCrashes` and `managePlatformHealthReporting` never read the district and accept such a sign-in today; the parent-notice callables refuse it only after their teacher check.) (4) `onSchedule` handlers take `(event)`; wrapped, a job runs once per listed district (**decision C:** with one district, today's only case, nothing is caught or logged and the job's own error object passes through; collect-and-fail-at-the-end only from two districts up), so each job's body must be safe to run per district and must read its district from `currentDistrictRequest()` rather than assume one; until `districts` is read (not built) the list is the current district only, the same as today. (5) Triggers: `onDocumentWritten` gives a change (`before`/`after`), `onDocumentCreated`/`Deleted` a single snapshot; both handled. A trigger whose record carries no district yet (unstamped) runs as the current district. (6) A scheduled job wrapped inside another request would keep the outer context (nested keeps outer, by design), so a wrapped function must not call another wrapped function expecting its own name. (7) The wrapper does not install the guard: that is a separate step, at one place (the entry), after the wrapping is complete.
 - **For the server-enforcement design's order table (the lead will carry it in):** refusing a sign-in that names an unknown district AT THE WRAPPER is a later step of its own, a named behaviour change released alone. What it changes, measured on the first 14: `platformBuildInfo` (unauthenticated; the release script calls it), `reportClientCrashes` and `managePlatformHealthReporting` would go from accepted to refused; the seven parent-notice callables would refuse before their teacher check rather than after it (same code, `permission-denied`; the message for a non-teacher changes). Until then the wrapper only records `unknownDistrict: true`.
 - The emulator suite is wired into `full-platform-suite.yml` as its own step, as the coverage test requires.
+- **The audit's security pass on `e188dfdf5` (SI1–SI4, K13b; the lead's message of 2026-12-13), each its own commit, inert as shipped.** SI1: a first sign-in's wrong class codes are counted, its guess counter written unstamped while it awaits its district (`districtStampFor(auth, { guessCounter: true })`; the tenancy inventory says why `authThrottle` is keyed by account or by what was typed, never by district). SI2: in `linkGoogleAccount`, a caller with a district who names another district's student id is answered exactly as an id not on the roster and counted; under the switch an id not on the roster is counted too (it is not with the switch off). **For support:** once `requestDistrictFromAccount` is on, a student who types a student id that is not on the roster 8 times while linking Google is locked out for 10 minutes, the same lock a wrong PIN gives (accepted by the lead 2026-12-13: the lock must not tell an id of another district from one that does not exist). The firestore.rules finding below is pre-existing on `main` and is the rules lane's. SI3: `accountRecordPathFor` finds no staff record by an unverified email. SI4: `linkGoogleAccount` settles a first sign-in, and writes the alias, only once the row is proved (class code, and no other Google account); the alias move acts off as well. K13b: the claim-on, account-switch-off pair is pinned.
+- **SI2b and its follow-up (the lead's verdict on `3f73a77e7`).** `linkGoogleAccount`, with `requestDistrictFromAccount` OFF (as shipped): today's order and today's words in every case, with one change, a security fix: "That student ID is already linked to a different Google account" is now counted toward the lock. ON: a code whose class is gone or archived is answered "no longer active" first, for every caller; then the roster; a new account (no district yet) is judged by the class of the code it typed (a period-only code: by the code itself), so another district's id, linked or not, is answered as an id not on the roster and counted; the already-linked answer is given only after the class code is proved. Pinned by the 16-case table in `tests/platform/signInUnderClaimRequired.test.mjs` (each case off and on, answer and count; the off column checked against the pre-SI2b code: the same words in all 16, the count differing only on the five already-linked answers). **For support:** a student who retries a student id already linked to another Google account 8 times while linking Google is locked out of linking for 10 minutes, the same lock a wrong PIN gives (the message is today's lock message). **Before `claimRequired`:** a student's first Google link is refused when the class code's class (or a period-only code itself) carries no district; readiness line 13 ("first links: classes and class codes") counts `classes` and `classJoinCodes` without a district and is NOT READY once `claimRequired` is expected or on.
+- **The backfill from anchors, built (the lead's decision of 2026-12-13; design `docs/plans/2026-12-13-backfill-district-from-anchors-design.md`).** `node scripts/backfill-district.mjs --count --district-from-anchors --project P --collection C --out <new-dir>` is the dry run (reads only); `--execute --district-from-anchors --expect-districts a,b ...` writes, and is for the owner alone to run. Each record's district comes from records the browser cannot write (its class, its teacher's staff record, its student's class, its account's staff record, its assignment's classes); a record with no anchor, anchors that disagree, a district with no sound record or one not named, or a record that already says another district is left, counted and listed, never guessed. The list names each stamped record's district; `scripts/undo-district-backfill.mjs` undoes such a run line by line and refuses a typed `--district` for it. **The typed `--district` run is unchanged with one district, and now refuses once a second district has a record** (gap 16's going-on is replaced; the two-district rehearsal's step 3b, `twoDistrictRehearsal.rehearsal.mjs`, asserts the old behaviour: the exact change was sent to the rehearsal lane). Tests: `tests/platform/districtBackfillAnchors.test.mjs` (every anchor of every row: agree, another district, absent, not found, no district) and `tests/integration/districtBackfill/fromAnchors.test.mjs` (two districts in the emulators, the real script: the dry run equal to the run, disagreeing anchors, no anchor, the screenshot before its assignment, the expected districts, the undo by line). The suite now starts the Auth emulator too. No server function changed.
+- **The backfill from anchors, after the audit (2026-12-14, the lead's F1 and F2).** F2: a run killed inside a batch and resumed walks that batch again; a record it had stamped there is now counted `stamped` from its stamp line, so the resumed report equals the dry run (unit test: kill inside the batch, resume; stamped = the list's stamp lines = the dry run; ownerOnly and classOnly kept). F1: every teacher an assignment names (`ownerEmail`, `teacherEmail`, `archivedBy`, `unpublishedBy`, `lifecycleHistory[].by`, `recoveryContent.history[].by`) is an anchor that must agree with its classes; with none named it is stamped from its classes and counted `classOnly`, every path in the report; a modeling lab follows its assignment. The probe (east's teacher, a class of west's) is listed and never stamped west, in the unit tests and in the emulator. A stored `district: null` is never stamped (runbook A, "Before you start", 5). The typed `--district` run had the same miscount and is fixed the same way (the lead, 2026-12-14: it is the mode the owner runs first): on `--resume` a record of this district whose stamp line is in the list is counted `stamped`, once; one with only an intent line, or stamped before the run, stays `alreadyStamped` (unit test in `tests/platform/districtBackfill.test.mjs`: kill inside the second batch, resume; stamped = the list's stamp lines = the dry run's `none`). A stamp whose answer was lost after it committed (an error that is not failed-precondition or not-found) is read again in both modes: if it now carries the district and its update time is newer than the read, it is counted `stamped` and its stamp line written with that update time (the undo removes it); otherwise `couldNotBeStamped` as before (`committedDespiteError` in `scripts/lib/districtBackfill.mjs`; `FakeDistrictDatabase` gained `loseAnswer`). Runbook A, Before you start 6 and 7: read the assignments dry run first; the cascade; the lost answer.
+- **Other places that compare `token.email` without the verified check** (listed for the lead under SI3; none changed here). `firestore.rules` compares `request.auth.token.email` about twenty times (teacher-of-record, `assignedTeacherEmail`, `authorizedTeacherEmails`, `createdByEmail`, `actorEmail`, `teacherEmail`) and checks `email_verified` nowhere; each also needs the server-issued `role: teacher` claim, which is only issued after `callerEmail`'s check, so the gap is a teacher whose account email is later changed to an unverified one keeping the claim. `functions/shared/rolePolicy.mjs` `isRootAdmin` (line 57, also needs the `admin` and `rootAdmin` claims) and `canReadStudent` (line 80): no backend caller today. `functions/entry.js:209` records the email as a label on an AI use, after the teacher check, and looks nothing up. Every other server read goes through `callerEmail` or checks `email_verified` itself (`entry.js:31`, `lib/retroactiveAccommodation.js:111`, `lib/classRewardStore.js:417`).
+- **The root administrator is platform-wide until a district administrator role exists** (the owner's call). The other callers of `loadClasses` are left unscoped on purpose (the lead's decision of 2026-12-13): they are root-administrator-only, or already filtered by teacher of record. KG13 gives the administrator's own sign-in a district, but what they may read is still every district's.
 
 ## Needs the owner
 
