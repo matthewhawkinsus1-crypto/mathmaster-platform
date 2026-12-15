@@ -1,5 +1,42 @@
 # Slice patches
 
+| Slice | Base | Slice head commit | Tree of the slice head | sha256 of the patch | Contains |
+|---|---|---|---|---|---|
+| O | `7309f4dc9` (main) | `54fc6830eb65bd6b7b04967dd748d04acf4da6ee` | `1d4a93d78bc2e9f67fa3dce549dca1300b0fc5ce` | `a3cd7d5eaa54b281360e5698df708c97bf97714c8f84351b89bd8017948044ae` | O only: 1 commit |
+| TC | `7309f4dc9` (main) | `449a24d09d3c0429c74447fbee03ed1994d600ae` | `baab9213107f7ba7aea7b3b31777fec727074042` | `01f6c8288adfe73d967b281d4c315c7d6b5a9101be47f9874d07f49cbac04391` | one commit: the Test Cycle journey's driver (below) |
+
+Apply a patch with `git am` on a checkout of its base, then confirm that `git rev-parse HEAD^{tree}` equals the tree above. This folder is not for the spine; remove it once the slices are open. `B-prepared-not-approved/` is not a slice: see its own README.
+
+## O.patch: TEKS & Mastery fills from today's lessons (decision 69)
+
+**What it is.** One commit, made with `git format-patch --binary` on `main` `7309f4dc9`, which already has C (#781). It brings the spine's commit `15e59c171`: the four paths of the plan's section O, identical to the spine's text, which no later spine commit has changed. It also brings that change's ledger records and notes, taken whole from the spine:
+- `src/TexasStandardsDashboard.jsx` (4 hunks) and `src/platform/mastery/teksDashboardAssignments.js` (new, 1 hunk), each boxed (a), decision 69;
+- `tests/platform/teksDashboardAssignments.test.mjs` (new) and `tests/platform/serverMasteryRecord.test.mjs`;
+- the ledger records `docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json` and `.../src/platform/mastery/teksDashboardAssignments.js.json`, whose keys match the hunks on `main`;
+- the notes `docs/plans/switch-ledger/notes/two-district-rehearsal-decision-69.md`;
+- the ledger document's generated blocks (5 (a) hunks), with its list of visible changes now naming decision 69.
+
+The notes cite `docs/plans/2026-12-12-decision-69b-assignment-work-in-mastery.md`, which is not in O. It is on the spine, and documents reach `main` with T.
+
+**What a teacher notices the day it ships:** the TEKS & Mastery screen counts graded work on today's TEKS-tagged lessons. Its Student Matrix and Item Analysis, and their exports, fill where they read "0 question records". **A student notices nothing.** My Path, mastery bands, the adaptive profile and learning paths do not change.
+
+**Checked on `main` + O alone** (`54fc6830e`):
+- lint, `npm run build` and `npm run build:firebase` pass;
+- the four platform shards: 5,412 / 5,045 / 5,289 / 5,206 pass, 0 fail;
+- the function manifest against `main` is identical for `functions` (267) and `functions-path-admin` (4);
+- `npm run ledger:switches` passes, with 5 hunks, each (a), none unexplained;
+- `check-text-pinned-tests` is OK;
+- no rules, indexes or workflow change, so `test:rules` and the isolation tables are untouched. No deployed function changes, so no emulator suite exercises it.
+
+**First-load bytes, exact** (the fixed stamp, built twice each, identical):
+
+| | sign-in | student home | teacher home |
+|---|---|---|---|
+| `main` `7309f4dc9` | 136,826 (20 files) | 706,953 (193) | 821,787 (233) |
+| `main` + O | 136,819 (20) | 706,955 (193) | 821,783 (233) |
+
+The dashboard is not in the first load: the differences of -7, +2 and -4 bytes are file names changing in the chunks that point at it. `budget:exact` reads "within baseline".
+
 ## TC.patch: the Test Cycle journey's "Try a fresh question" race (driver only)
 
 **What it is.** One commit, cut on main `7309f4dc9` (`449a24d09` there). It changes only `tests/browser/testCycleLifecycleQa.mjs`. Apply it with `git am slice-patches/TC.patch`. The same change for the spine is `1c86ad5e9`, on `fbe56ae4d`.
