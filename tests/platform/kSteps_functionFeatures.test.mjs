@@ -799,7 +799,12 @@ const push = (label, question) => ITEMS.push({ label, question });
 corpusFiles().forEach((file) => {
   let compiled;
   try { compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(file, 'utf8'))); } catch { return; }
-  questionsIn(compiled.package || compiled).filter((question) => ff.matches(question)).forEach((question, index) => push(`${path.basename(file)} #${index}`, question));
+  // A Question Family's template still reads "{{p}}" where a student's own number goes: no student is
+  // shown it, and nothing in it is exact to explain. Only questions with their numbers are swept
+  // (the DOL #5 review and test families, and DOL #2's dol2r-pr-1, were counted unexplained here).
+  questionsIn(compiled.package || compiled)
+    .filter((question) => ff.matches(question) && !/\{\{\s*[A-Za-z_]/.test(JSON.stringify(question)))
+    .forEach((question, index) => push(`${path.basename(file)} #${index}`, question));
 });
 const sampleTools = (name, tools) => questionsIn(readJson(name)).filter((question) => tools.includes(question.toolId) || tools.includes(question.type));
 ['SAMPLE_BATCH_C_DEEP_DIVE.json', 'SAMPLE_MISSING_MATH_TOOLS.json', 'SAMPLE_BATCH_D_DEEP_DIVE.json'].forEach((name) => sampleTools(name, ['sequenceExplorer', 'functionInvestigation2']).forEach((question, index) => push(`${name} #${index}`, question)));
