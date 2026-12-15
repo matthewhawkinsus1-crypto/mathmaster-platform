@@ -30,6 +30,7 @@ KG17 to KG20 came from that, and are closed (integration B: the tool now does st
   - `--execute` refuses a dry-run file in the older shape, or one with a failed entry, even when its sha256 is the one typed;
   - `--verify`'s line 2 names a planned student it could not preview;
   - a run that deleted other than its dry run said (here a record made after the plan) ends `done-with-mismatch`, and a later check of a sibling plan counts only what that run actually deleted.
+  - `--verify` takes the ticket's `--dry-run-sha256` (`451da4268`). It always names the dry-run file it checked against, and with the sha typed it refuses a dry-run file changed since the plan, reading nothing.
 
 **The corrected plan text** is proposed as a diff in [2026-12-13-break-plan-corrections.md](2026-12-13-break-plan-corrections.md).
 
