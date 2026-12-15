@@ -449,11 +449,14 @@ jobs:
   # every hunk under functions/ and src/ that differs from main has a box in
   # its file under docs/plans/switch-ledger/, and none is unexplained. It diffs
   # against the merge base with main, so it needs the whole history (its own
-  # job, so the platform shards keep their shallow checkout), and it runs on a
-  # pull request only: on a push to main there is nothing to diff. Kept for a
-  # documents-only change, which can change the record.
+  # job, so the platform shards keep their shallow checkout). It runs on every
+  # pull request and on every push to main, where it must be clean too: there
+  # the records of a merged pull request are main's own, listed to move to
+  # on-main/, never a failure. It writes the branch's answer (the counts in
+  # each box, and per file) to the job's summary; no tracked file holds it.
+  # Kept for a documents-only change, which can change the record.
   switch-ledger:
-    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',switch-ledger,')) && (github.event_name == 'pull_request') }}
+    if: ${{ (!inputs.only || contains(format(',{0},', inputs.only), ',switch-ledger,')) && (github.event_name == 'pull_request' || github.event_name == 'push') }}
     name: Switch ledger (every hunk has a box)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -465,5 +468,5 @@ jobs:
       # The ledger reads the server's code, whose packages live only in
       # functions/. Without this it fails on a missing module, not on a hunk.
       - run: npm --prefix functions ci
-      - name: Every hunk has a box, and none is unexplained
+      - name: Every hunk has a box, and none is unexplained (the answer is in the job summary)
         run: npm run ledger:switches
