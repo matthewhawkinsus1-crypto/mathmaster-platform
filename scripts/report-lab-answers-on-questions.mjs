@@ -16,9 +16,16 @@
  * For each such assignment it prints: its id, its title, its teacher (each
  * assigned class's teacher of record), how many classes it is assigned to,
  * whether it is archived, and for each lab with its answer on the question,
- * the question's number, the lab's title, and how many students have a
- * recorded attempt at that lab (a grade the answer was used for). IT NEVER
- * PRINTS THE ANSWER: no value of the private half is in any line.
+ * the question's number, the lab's title, where the answer sits (its
+ * sections, the stale flat `questions` copy a V5 save leaves behind, or both),
+ * and how many students have a recorded attempt at that lab (a grade the
+ * answer was used for). IT NEVER PRINTS THE ANSWER: no value of the private
+ * half is in any line.
+ *
+ * A COUNT THE PROJECT REFUSES (it asks for an index) never shortens the list:
+ * every assignment is found before anything is counted; counting stops, the
+ * counts not made say "not counted", the report says INCOMPLETE first and
+ * last, and the tool exits 3. It deploys nothing; an index is the owner's.
  *
  * It has no write mode: no --execute, no repair, no output file, and no
  * Firestore write anywhere in this file (tests/platform/labAnswersReport.test.mjs
@@ -45,7 +52,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { labCarriesPrivateHalf } from '../src/platform/labs/privateLabDefinitions.js';
 import { openDatabase, readArguments } from './lib/districtDataCli.mjs';
 
-export const REPORT_VERSION = 1;
+export const REPORT_VERSION = 2;
 export const PAGE_SIZE = 200;
 /** The only fields read from an assignment (a field mask on every read). */
 export const ASSIGNMENT_FIELDS = Object.freeze(['title', 'assignedClassIds', 'archived', 'sections', 'questions']);
@@ -60,21 +67,66 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 const list = (value) => (Array.isArray(value) ? value : []);
 const clean = (value) => String(value ?? '').trim();
 
-/** A stored assignment's questions in the order a teacher numbers them: V5 sections, else the flat list of an older one. */
-const questionsOf = (assignment) => (list(assignment?.sections).length
-  ? list(assignment.sections).flatMap((section) => list(section?.questions))
-  : list(assignment?.questions));
-
 /**
- * The labs of one stored assignment that carry their answer on the question,
- * as { questionNumber, labId, labTitle }. Pure. Carries nothing of the answer.
+ * Where a lab's answer sits on a stored assignment. A V5 assignment keeps its
+ * questions in `sections`; an older one in a flat `questions` list. A V5 save
+ * writes `sections` and never deletes `questions`
+ * (canonicalV5PersistencePatch), so an older assignment later saved as V5
+ * keeps its old flat copy, which a student's device still receives with the
+ * rest of the document: that copy is read too.
  */
-export const labsWithAnswerOnQuestion = (assignment) => questionsOf(assignment).flatMap((question, index) => {
+export const ANSWER_WHERE = Object.freeze({
+  SECTIONS: 'sections',
+  STALE_QUESTIONS: 'stale questions',
+  BOTH: 'both',
+  QUESTIONS: 'questions',
+});
+
+/** The labs among `questions` that carry their answer, numbered in that list. */
+const labsAmong = (questions) => questions.flatMap((question, index) => {
   if (!isObject(question)) return [];
   const lab = LAB_KEYS.map((key) => question[key]).find(labCarriesPrivateHalf);
   if (!lab) return [];
   return [{ questionNumber: index + 1, labId: clean(lab.labId) || null, labTitle: clean(lab.title) || null }];
 });
+
+/** One lab, in either list: its id, else its title; a lab with neither is never taken for another. */
+const sameLab = (a, b) => {
+  const of = (lab) => lab.labId || (lab.labTitle ? `title:${lab.labTitle}` : null);
+  return of(a) !== null && of(a) === of(b);
+};
+
+/**
+ * The labs of one stored assignment that carry their answer on a question,
+ * as { questionNumber, labId, labTitle, where }. Both lists are read and
+ * joined: `where` is ANSWER_WHERE.SECTIONS, STALE_QUESTIONS (only in the flat
+ * copy a V5 save left behind), BOTH, or QUESTIONS (an older assignment with no
+ * sections). A question's number is its place in the list it was found in
+ * (in sections, numbered across them). Pure. Carries nothing of the answer.
+ */
+export const labsWithAnswerOnQuestion = (assignment) => {
+  const inFlat = labsAmong(list(assignment?.questions));
+  if (!list(assignment?.sections).length) return inFlat.map((lab) => ({ ...lab, where: ANSWER_WHERE.QUESTIONS }));
+  const labs = labsAmong(list(assignment.sections).flatMap((section) => list(section?.questions)))
+    .map((lab) => ({ ...lab, where: ANSWER_WHERE.SECTIONS }));
+  inFlat.forEach((lab) => {
+    const same = labs.find((entry) => entry.where === ANSWER_WHERE.SECTIONS && sameLab(entry, lab));
+    if (same) same.where = ANSWER_WHERE.BOTH;
+    else labs.push({ ...lab, where: ANSWER_WHERE.STALE_QUESTIONS });
+  });
+  return labs;
+};
+
+/** An assignment with sections that also keeps a (non-empty) flat questions list: the copy a V5 save left behind. */
+export const hasStaleFlatCopy = (assignment) => list(assignment?.sections).length > 0 && list(assignment?.questions).length > 0;
+
+/** The words for where a lab's answer sits. */
+export const answerWhereWords = (where) => ({
+  [ANSWER_WHERE.SECTIONS]: 'in its sections',
+  [ANSWER_WHERE.STALE_QUESTIONS]: 'in the stale flat questions copy only',
+  [ANSWER_WHERE.BOTH]: 'in its sections and in the stale flat questions copy',
+  [ANSWER_WHERE.QUESTIONS]: 'in its flat questions list (an assignment from before sections)',
+})[where] || where;
 
 async function* pagedDocuments(query, pageSize) {
   let last = null;
@@ -95,6 +147,16 @@ const teachersOf = async (db, classIds) => {
   const snapshots = await db.getAll(...classIds.map((id) => db.collection('classes').doc(id)), { fieldMask: [...CLASS_FIELDS] });
   return [...new Set(snapshots.filter((snapshot) => snapshot.exists).map((snapshot) => clean(snapshot.data()?.teacherOfRecord)).filter(Boolean))].sort();
 };
+
+/**
+ * A count the project refused because it wants an index for it (Firestore's
+ * FAILED_PRECONDITION, "The query requires an index", with a link to create
+ * it). The three equality filters below are normally served without one; a
+ * project may still answer this way.
+ */
+export const isMissingIndexError = (error) => Number(error?.code) === 9
+  || /FAILED_PRECONDITION/.test(String(error?.code ?? ''))
+  || /requires an index/i.test(String(error?.message ?? ''));
 
 /** How many students have a recorded attempt at one lab of one assignment: a count, no attempt read. */
 const studentsWithAttempts = async (db, assignmentId, labId) => {
@@ -119,8 +181,13 @@ export const runLabAnswersReport = async ({
   const found = [];
   const missing = [];
   let read = 0;
+  // Assignments with sections that still keep a flat questions copy, answer or
+  // not: today's mastery, late-pass, path and rigor readers read that copy
+  // (docs/plans/2026-12-15-stale-flat-questions-finding.md). Counted only.
+  let staleFlatCopies = 0;
   const consider = (id, data) => {
     read += 1;
+    if (hasStaleFlatCopy(data)) staleFlatCopies += 1;
     const labs = labsWithAnswerOnQuestion(data || {});
     if (labs.length) found.push({ id, data: data || {}, labs });
   };
@@ -134,6 +201,11 @@ export const runLabAnswersReport = async ({
     const ordered = db.collection('assignments').orderBy(documentIdField).select(...ASSIGNMENT_FIELDS);
     for await (const doc of pagedDocuments(ordered, pageSize)) consider(doc.id, doc.data());
   }
+  found.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // Every assignment carrying an answer is found before anything is counted,
+  // so a count the project refuses never shortens the list: counting stops,
+  // and what was not counted says so (`studentsWithAttempts: null`).
+  let countRefused = null;
   const assignments = [];
   for (const { id, data, labs } of found) {
     const classIds = [...new Set(list(data.assignedClassIds).map(clean).filter(Boolean))];
@@ -141,52 +213,88 @@ export const runLabAnswersReport = async ({
     const teachers = await teachersOf(db, classIds);
     const withCounts = [];
     for (const lab of labs) {
-      // eslint-disable-next-line no-await-in-loop
-      withCounts.push({ ...lab, studentsWithAttempts: await studentsWithAttempts(db, id, lab.labId) });
+      let studentsWithAttemptsCount = null;
+      if (!countRefused) {
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          studentsWithAttemptsCount = await studentsWithAttempts(db, id, lab.labId);
+        } catch (error) {
+          if (!isMissingIndexError(error)) throw error;
+          countRefused = { assignmentId: id, message: String(error?.message || error) };
+        }
+      }
+      withCounts.push({ ...lab, studentsWithAttempts: studentsWithAttemptsCount });
     }
+    const counted = withCounts.every((lab) => lab.studentsWithAttempts !== null);
     assignments.push({
       assignmentId: id,
       title: clean(data.title) || null,
       teachers,
       classCount: classIds.length,
       archived: data.archived === true,
-      anyStudentGraded: withCounts.some((lab) => lab.studentsWithAttempts > 0),
+      // true or false once every lab is counted; null when a count is missing.
+      anyStudentGraded: withCounts.some((lab) => lab.studentsWithAttempts > 0) ? true : (counted ? false : null),
       labs: withCounts,
     });
   }
-  assignments.sort((a, b) => (a.assignmentId < b.assignmentId ? -1 : a.assignmentId > b.assignmentId ? 1 : 0));
   return {
     tool: 'report-lab-answers-on-questions',
     version: REPORT_VERSION,
     readOnly: true,
+    // false when the project refused a count: the list of assignments is whole, their counts are not.
+    complete: !countRefused,
+    countRefused,
     assignmentsRead: read,
+    staleFlatCopies,
     missingAssignments: missing,
     assignments,
   };
 };
 
+/** The words a report that is not complete starts and ends with. */
+export const INCOMPLETE_HEADING = 'INCOMPLETE: the project refused to count students\' lab attempts (it asks for an index). Every assignment below was found, but the student counts after the refusal are missing. Nothing was deployed or changed; see --help.';
+
 /** The report in lines, for a person. No answer is in any of them. */
 export const describeLabAnswersReport = (report) => {
-  const lines = [`Assignments read: ${report.assignmentsRead}.`];
+  const lines = [];
+  if (report.complete === false) {
+    lines.push(INCOMPLETE_HEADING);
+    lines.push(`  The project said: ${report.countRefused?.message ?? '(no message)'}`);
+  }
+  lines.push(`Assignments read: ${report.assignmentsRead}.`);
+  if (Number.isInteger(report.staleFlatCopies)) {
+    lines.push(`Of them, with sections that still keep an older flat questions copy (with or without a lab's answer): ${report.staleFlatCopies}. Today's mastery, late-pass, path and rigor screens read that copy; see the owner finding of 2026-12-15.`);
+  }
   if (report.missingAssignments.length) lines.push(`Named but not found: ${report.missingAssignments.join(', ')}.`);
   if (!report.assignments.length) {
     lines.push('None carries a modeling lab\'s answer on a question.');
     return lines;
   }
-  const graded = report.assignments.filter((entry) => entry.anyStudentGraded).length;
-  lines.push(`${report.assignments.length} carry a modeling lab's answer on a question, where students' devices receive it; ${graded} of them have students with a recorded lab grade.`);
+  const graded = report.assignments.filter((entry) => entry.anyStudentGraded === true).length;
+  const unknown = report.assignments.filter((entry) => entry.anyStudentGraded === null).length;
+  lines.push(`${report.assignments.length} carry a modeling lab's answer on a question, where students' devices receive it; ${graded} of them have students with a recorded lab grade${unknown ? `, and for ${unknown} that is not known (not counted)` : ''}.`);
   report.assignments.forEach((entry) => {
     lines.push('');
     lines.push(`${entry.assignmentId}  "${entry.title ?? '(no title)'}"${entry.archived ? '  (archived)' : ''}`);
     lines.push(`  teacher: ${entry.teachers.length ? entry.teachers.join(', ') : '(no class with a teacher of record)'}`);
     lines.push(`  classes: ${entry.classCount}`);
-    lines.push(`  students with a recorded lab grade: ${entry.anyStudentGraded ? 'yes' : 'no'}`);
+    lines.push(`  students with a recorded lab grade: ${entry.anyStudentGraded === null ? 'not known (not counted)' : (entry.anyStudentGraded ? 'yes' : 'no')}`);
     entry.labs.forEach((lab) => {
-      lines.push(`  Question ${lab.questionNumber}: lab "${lab.labTitle ?? '(no title)'}", ${lab.studentsWithAttempts} student${lab.studentsWithAttempts === 1 ? '' : 's'} with a recorded attempt`);
+      const attempts = lab.studentsWithAttempts === null
+        ? 'students with a recorded attempt not counted'
+        : `${lab.studentsWithAttempts} student${lab.studentsWithAttempts === 1 ? '' : 's'} with a recorded attempt`;
+      lines.push(`  Question ${lab.questionNumber}: lab "${lab.labTitle ?? '(no title)'}", answer ${answerWhereWords(lab.where)}, ${attempts}`);
     });
   });
+  if (report.complete === false) {
+    lines.push('');
+    lines.push(INCOMPLETE_HEADING);
+  }
   return lines;
 };
+
+/** 0 for a whole report; 3 for one the project refused to count: an incomplete report never exits as a whole one. */
+export const exitCodeFor = (report) => (report?.complete === false ? 3 : 0);
 
 // --- the command ----------------------------------------------------------------
 
@@ -199,7 +307,19 @@ writes nothing: no Firestore write and no file.
 
   --project <id>      Firebase project (your own Google credentials; a viewer role is enough)
   --assignment <id>   only this assignment (repeatable; default every assignment)
-  --page-size <n>     assignments per read (default ${PAGE_SIZE})`;
+  --page-size <n>     assignments per read (default ${PAGE_SIZE})
+
+Each lab says where its answer sits: in the assignment's sections, in the
+stale flat questions copy an older assignment kept when it was saved as V5,
+in both, or in the flat list of an assignment from before sections.
+
+If the project answers the student count with "The query requires an index"
+and a link: the report still lists every assignment it found, marks the
+counts it could not make "not counted", says INCOMPLETE at the top and the
+bottom, and exits with code 3. This tool deploys nothing and creates no index.
+Whether to create that index (the link, or firestore.indexes.json and a
+deploy) is the owner's decision; run the report again afterwards for the
+counts. The list of assignments is whole either way.`;
 
 export const parseLabAnswersArgs = (argv) => {
   if (argv.includes('--help') || argv.includes('-h')) return { help: true, problems: [] };
@@ -228,6 +348,7 @@ const main = async () => {
   const report = await runLabAnswersReport({ db, assignmentIds: options.assignmentIds, pageSize: options.pageSize });
   console.log(describeLabAnswersReport(report).join('\n'));
   console.log('\nNothing was written to the database, and no file was written.');
+  process.exitCode = exitCodeFor(report);
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
