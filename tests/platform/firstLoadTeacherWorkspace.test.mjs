@@ -62,6 +62,7 @@ for (const [file, why] of [
   ['src/platform/assignment/liveQuestionCorrection.js', 'a live correction, saved from the question editor (App\'s grader repair imports it on Grades)'],
   ['functions/shared/liveResponseRepairPolicy.mjs', 'a live correction\'s kinds'],
   ['src/platform/labs/labDefinitionSchema.js', 'Create\'s private modeling labs'],
+  ['src/platform/labs/privateLabDefinitions.js', 'the private modeling labs Create and Duplicate write (decision 74)'],
   ['src/platform/assignments/libraryAssignmentReuse.js', 'Review / Edit Setup, Dates & Classes for a Library lesson, Library repair'],
   ['src/platform/assignments/canonicalCcmrHydration.js', 'Honors CCMR, at an import and at Create'],
   ['src/platform/assignments/ccmrAuditWarnings.js', 'an import\'s CCMR warnings'],
@@ -110,10 +111,10 @@ test('the workspace takes exactly the kit\'s members from the kit, and imports n
   };
   binds('const readAssignmentJson = (rawText) => {', 'const handleAssignmentJsonReady', ['parseAssignmentBlueprintText', 'validateAssignmentQuestions', 'validateQuestionsSemantics']);
   binds('const handleAssignmentJsonReady = async', 'const handleCreateAssignment', ['buildAssignmentV5PreflightModel', 'canSalvageV5IntakeResult', 'ccmrAuditWarnings', 'parseAssignmentBlueprintText', 'proveImportedCcmrClaims']);
-  binds('const handleCreateAssignment = async', 'const updateExistingAssignmentFromReview', ['assertFirestoreSafeAssignmentPayload', 'buildAssignmentV5PreflightModel', 'certifyHonorsExtensionQuestion', 'confirmHonorsCandidateForCreate', 'creationRecoveryContent', 'markIncompleteAssignmentDraftPublished', 'normalizeLabDefinition', 'validateAssignmentQuestions']);
+  binds('const handleCreateAssignment = async', 'const updateExistingAssignmentFromReview', ['assertFirestoreSafeAssignmentPayload', 'buildAssignmentV5PreflightModel', 'certifyHonorsExtensionQuestion', 'confirmHonorsCandidateForCreate', 'creationRecoveryContent', 'markIncompleteAssignmentDraftPublished', 'privateLabDefinitionsForPublish', 'repointLabs', 'validateAssignmentQuestions']);
   binds('const updateExistingAssignmentFromReview = async', 'const confirmAssignmentPreflight', ['assertFirestoreSafeAssignmentPayload', 'buildAssignmentV5PreflightModel']);
   binds('const saveQuestionEditor = async', 'const handleDuplicateAssignment', ['GRAPH_VIEWPORT_REPAIR_KIND', 'buildAssignmentV5PreflightModel', 'questionFingerprint', 'repairAssignmentTrackerForGranularWorkflowCredit', 'repairAssignmentTrackerForLiveCorrections', 'withAppendedQuestionSections']);
-  binds('const handleDuplicateAssignment = async', 'const openStoredAssignmentForPreflight', ['buildAssignmentV5PreflightModel', 'creationRecoveryContent', 'stripAssignmentInstanceState']);
+  binds('const handleDuplicateAssignment = async', 'const openStoredAssignmentForPreflight', ['buildAssignmentV5PreflightModel', 'creationRecoveryContent', 'privateLabDefinitionsForPublish', 'repointLabs', 'stripAssignmentInstanceState']);
   binds('const openStoredAssignmentForPreflight = async', 'const handleRepairAssignmentFromLibrary', ['prepareStoredAssignmentForReuse']);
   binds('const beginEditAssignmentSetup = (assignment) => {', 'const beginAssignLibraryAssignment', ['prepareStoredAssignmentForReuse']);
   binds('const handleRepairAssignmentFromLibrary = async', 'const handleSaveAssignmentDates', ['buildSafeLibraryContentRepair', 'inspectLibraryContentRepair']);

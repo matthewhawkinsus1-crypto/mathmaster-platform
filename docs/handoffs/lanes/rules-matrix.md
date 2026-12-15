@@ -122,6 +122,23 @@ Latest run in a separate worktree at `04d5a1f0` (the lane, with the third column
     - `modelingLabDefinitions` is not changed: an assignment records no teacher. A same-commit tie (`!exists` and `existsAfter` of the assignment) is proposed to the lead, checked in the emulator.
 27. **The clock sweep is closed** (the lead, 2026-12-13; nothing of the sweep's tooling is committed). The suites whose logic reads the date, swept at 2026-12-21 and 2027-01-01, are green. My Path's two active-time tests were exact only on a fast runner, not date-dependent: they now date the data the server reads (`activeCountedAt`) instead of relying on wall-clock closeness, and hold to the second on a slowed emulator (c8981486c).
 28. **The composite indexes for the role-wide lists' switch** (the lead, 2026-12-14). `firestore.indexes.json` gains `assignments` (`assignedClassIds` CONTAINS, `district`), which row 8 needs, and `studentAssignmentOverrides` (`classId`, `district`), precautionary for row 7's several-class `in` form. Existing entries are untouched, and nothing is deployed. Rows 1-5 and row 7's one-class form are equalities only, so the automatic indexes merge. The emulator cannot confirm this: it serves any query, indexed or not (shown with an array-contains, range and two-orderBy query that no index serves). The check is by Firestore's index rules on the real builders' shapes. Test: `tests/platform/queriesAskByDistrictIndexes.test.mjs`. It fails if a switched query's composite is missing or declared twice, or if a field override takes an automatic index from an equality-only query. January step 5 now names the two indexes.
+29. **A modeling lab's target is kept, privately, and grades the model** (the owner's decision 74; the lead, 2026-12-14; `docs/plans/2026-12-13-modeling-lab-evaluation-lost.md`, "Built").
+    - The compile hands each lab's evaluation back beside the package, never in it. Publish writes it to `modelingLabDefinitions` in its batch.
+    - A library item, an added class and Duplicate carry the source's own definition over through `src/platform/labs/privateLabDefinitions.js`. Lab ids are re-pointed, kept within 120 characters, and carry the district.
+    - Labs published before the fix grade as today, and no grade or stored definition is touched.
+    - The rules take my proposal's part that fits: create only in the same commit as the new assignment, no browser update or delete, no student read. The teacher-only read stays, because the copy step needs it.
+    - Tests: `tests/platform/modelingLabPrivateEvaluation.test.mjs` (11 mutations, each red) and `tests/rules/modelingLabDefinitionRules.test.mjs` (3 rules mutations, each red).
+    - Inventories updated: `browserCarriesDistrict.test.mjs` (23 writes), `districtBrowserWholeWrites.test.mjs` (Duplicate's two batch writes) and `firstLoadTeacherWorkspace.test.mjs` (the kit members each handler binds; the helper is not in a first load).
+    - The audit's fixes (2026-12-15):
+      - (A) A lab's answer is taken off any question and held on every route (salvage, a pasted answer, a pre-2026-08-29 source, Honors). A lab whose answer is found nowhere is refused. An edit adding an answer to a saved assignment is refused.
+      - (B) Labs that compile to one id with different answers refuse the import.
+      - Tests: 7 new route tests in the same file; 7 more mutations, each red.
+      - The four refusals are marked OWNER-WORDING in privateLabDefinitions.js.
+      - Three source-text pins the fixes moved (the gate's shards 1 and 3) are re-anchored to behaviour in `assignmentImportPublishBehaviour.test.mjs`: publish creates from the reviewed V5 and re-runs Preflight on it (`assignmentV5AuthoringBoundary`); a refused-but-readable file opens a preview with publishing blocked (`incompleteAssignmentRepairCenter`); the compiler's notes reach the review on a file that opens and on one held for repair (`importCompileWarnings`). Five mutations, each red. The actions harness moved to `tests/platform/helpers/teacherAssignmentActions.mjs`, shared with the lab test.
+    - Two pins re-anchored to behaviour:
+      - `honorsCcmrPreflightWiring`'s lab write in the commit is now the recorder's one-commit check.
+      - `phase7Integration`'s `labSuffix` and `assignmentId` text is now `repointLabs` run for two destinations.
+    - The rules tests that created a lab alone now write it with its new assignment, as publish does: `browserCarriesDistrictRules`, `browserDistrictKeyRules` and `districtIsolationMatrixEnforced`. `districtIsolationMatrix`'s list of browser-key creates drops labs, which are now refused in both columns.
 
 ## Needs the lead
 

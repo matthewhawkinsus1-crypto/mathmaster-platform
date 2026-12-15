@@ -64,7 +64,7 @@ The roster rows of this semester carry no district yet, so `--assume-current-dis
 
 **4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded.
 
-**While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt, all of them in one folder (`<purge-folder>/<class-id>`). Once they are, the plan of the whole district below works as written.
+**One plan for the whole district.** The roster's connection probe (`grades/test_connection`) is left out of the plan and counted, never taken for a student (KG17, closed by this lane's `066273c6c` and `2606eda54`, both on the spine). A plan per class (`--class <class-id>`) still works if the owner wants smaller steps: each in its own `--out` directory with its own receipt, all of them under one folder (`<purge-folder>/<class-id>`).
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
@@ -115,7 +115,7 @@ A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 a
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
-**4d. The plan, on the live project.** As 4a (by class while KG17 is open, as 4a says), with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
+**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 

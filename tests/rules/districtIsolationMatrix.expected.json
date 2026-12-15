@@ -3825,23 +3825,23 @@
       },
       "create": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
-        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
-        "administrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
-        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       },
       "update": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
-        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "administrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       },
       "delete": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
-        "teacher": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "administrator": { "districtA": "allowed", "districtB": "allowed", "districtBOther": "allowed" },
-        "rootAdministrator": { "districtA": "allowed", "districtB": "allowed" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       }
     },
