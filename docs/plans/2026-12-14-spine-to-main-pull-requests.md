@@ -2,13 +2,13 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-15, 00:50 UTC):** `main` is `644199b57`.
+**Where the series stands (2026-12-15, 02:10 UTC):** `main` is `7309f4dc9`. Nothing is deployed.
 - **#779: merged.** Its rules are not deployed: merging changed nothing in production.
 - **A: merged as #780.**
-- **C: open as #781** (`claude/pr-c-ledger-records` at `f6088189d`, applied from this lane's patch, tree identical; the audit's verdict: take). Not merged: that needs the owner's yes.
-- **B: open as #782** (`claude/pr-b-shared-banks` at `6776db1fb`; the audit's take; needs no C). Not merged.
-- **D: pushed, not open** (`claude/pr-d-district-key` at `4ad77b770`, on C; the audit's take). It is opened once C is merged.
-- **F: pushed, not open** (`claude/pr-f-server-fixes` at `cd31c5be6`, on C; this lane's patch applied, tree `75bb9e8f…` identical). The audit is reading it. It is opened once C is merged.
+- **C: merged as #781**, with the owner's yes (`claude/pr-c-ledger-records` at `f6088189d`, applied from this lane's patch, tree identical).
+- **B: merged as #782**, with the owner's yes. Its rules are not deployed.
+- **D: pushed, not open** (`claude/pr-d-district-key` at `4ad77b770`, on C; the audit's take). Now that C is merged, it is in the lead's gate with the new `main`, and is opened when green.
+- **F: pushed, not open** (`claude/pr-f-server-fixes` at `cd31c5be6`, on C; this lane's patch applied, tree `75bb9e8f…` identical). It is in the lead's gate with the new `main`, and is opened when green.
 - **G, E:** cut as main-alone sets on C; their checks are running, and each goes to the lead by the patch route.
 - **The rest:** being cut by their lanes.
 
@@ -48,11 +48,11 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 |---|---|---|---|---|
 | **#779** (**merged**) | The security rules ignore an email that was never verified | Nothing | Merged with your yes. Still to do: **you deploy the rules** | Done |
 | **A** (**merged, #780**) | Tests that were failing because of the date | Nothing. These are tests | Done | Done |
-| **B** (**open, #782**) | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
-| **C** (**open, #781**) | Bookkeeping for the list of changes | Nothing | Your yes to merge | Now |
-| **D** (**pushed; opens after C merges**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
+| **B** (**merged, #782; rules not deployed**) | Nobody can change the shared question bank from a browser | Nothing | Your yes; **you deploy the rules**; one console look: how many documents `examQuestionBank` holds | Now |
+| **C** (**merged, #781**) | Bookkeeping for the list of changes | Nothing | Done | Done |
+| **D** (**pushed; in the lead's gate; opens when green**) | A browser can't label a record with another district | Nothing | Your yes; **you deploy the rules** | Now, after C |
 | **E** | Grades keep going to Google Classroom when one assignment fails | Nothing. If an assignment had a problem, the others' grades still arrive | Your yes | Now |
-| **F** (**pushed; with the audit; opens after C merges**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
+| **F** (**pushed; in the lead's gate; opens when green**) | Four small server fixes; pages a little lighter | Nothing | Your yes | Now |
 | **G** | My Math Path stops retrying a stuck week over and over | Nothing | Your yes | Now |
 | **H** | Safety guard on the tools run by hand | Nothing | Your yes | Before the break |
 | **I** | Deleting students safely, and the purge tool | Nothing until a student is deleted. Then a deletion that stops partway finishes when it is run again | Your yes | Before the break |
@@ -87,8 +87,8 @@ Merging a pull request changes nothing in production. Code reaches teachers and 
 |---|---|---|---|---|---|---|
 | **#779** (merged, `8ad03f2df`; not deployed) | An unverified email decides nothing in the rules | Fixes a hole open on `main` today | **A fix:** a teacher sign-in with an unverified email is refused where it matched a teacher by address. Normal sign-ins: nothing | None | **Yes** | Now |
 | **A** (merged as #780) | Tests that read the calendar | One test is red on `main` since 14 Dec; three more go red on 1 Jan | Nothing (tests only) | None | No | Now |
-| **B** (open as #782) | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
-| **C** (open as #781) | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
+| **B** (merged as #782) | No browser may write the shared question banks | Any teacher can rewrite every student's Path questions today | **A fix:** no teacher can change the shared bank or read the exam answer keys from a browser. Nobody's screens change | None | **Yes** | Now |
+| **C** (merged as #781) | The switch ledger's new form | Every later pull request needs it | Nothing (tooling) | None | No | Now |
 | **D** (pushed, `4ad77b770`, on C) | A browser may write only its own district, plus the Duplicate fix | Must be in force before any record is stamped (break step F) | **A fix:** a browser can no longer write another district's value. No browser writes one today, so nobody notices | None | **Yes** | Now |
 | **E** | Google Classroom grade jobs: one bad assignment no longer stops the run | A fix for today | **A fix:** grades for the other assignments reach Classroom when one assignment fails, and the failure is named | None | No | Now |
 | **F** (pushed, `cd31c5be6`, on C) | Four small server fixes, and a smaller first load | Fixes for today | **Fixes:** an audit entry is never lost; the Honors repair trusts only a verified email; pages load about 400 bytes lighter | None | No | Now |
@@ -206,7 +206,7 @@ Box counts are the ledger's, for the slice's hunks under `functions/` and `src/`
 - **Boxes:** none.
 - **Rules:** yes. Indexes, workflow, first load: no. **Depends on:** nothing.
 
-### C (open as #781, not merged): the switch ledger's new form
+### C (merged as #781): the switch ledger's new form
 
 - **Paths:**
   - `scripts/switch-ledger.mjs`, `scripts/lib/switchLedgerRecords.mjs` (new), `scripts/lib/switchLedgerHunks.mjs`, `tests/platform/switchLedger.test.mjs`;
