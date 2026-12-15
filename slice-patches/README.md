@@ -14,7 +14,7 @@ Each patch is `git format-patch --binary` of one slice against `main` at `644199
 | E | `644199b57` | `ffdaefb898d3760642d3ba924bdbadc5b47d2740` | `c36fd722e1cf6b2f459591cc1db9d5f4f9f32b3e` | `d0a38662df3324e5f03dabd92fc2a4dc570c7fa79f1d1c823d7a32933971c4f6` | C's commit (9283ab636), then E's with its notes file: 2 commits |
 | E2 | `22639a638` (the lead's E branch) | `05160d4f401af70c3e83dd048a7640b0a49a4568` | `288325a576537ce2b2b7f627e89f99b6f99eadf5` | `ec7b4a15fb7421dab9615c80f7f1169292687e33395ebeee78d2ec2e562aa402` | one commit: the jobs suite's two pass-A expectations |
 | W | `53943fb2b` | `346f9491810875127448ffc7c0b1d486aa345d31` | `72325b2b7226c82fdf150e19a3d16c8a0370f4a5` | `7e508d9b437f489c8da7a6364eadde4a143cb8df3d5c94af2c364010315e323d` | one commit, re-cut on `main` after #785 (earlier cuts: `24d6dd022` on `7309f4dc9`, `b6fb8655c` on `5e38fb903`): the ledger check prints the answer, and counts only a branch's own entries; also moves the records of #784 and #785 to `on-main/pr784.json` and `pr785.json`, with their hashes. No `functions/` or `src/` hunk, so no records and no notes file. Needs the audit's review and the owner's yes |
-| T | `7309f4dc9` | `58cbb21139a9535144594d3f73f655c66a7540a5` | `c4f670e7921f030ef0d945e93dbeb3b442cc9ac4` | `aa29d10e47c29ae0b84f353ccc352df978a117ec55a861bb27a71286e79eab43` | one commit: documents only, 106 added and 14 updated (re-cut 2026-12-15 without the student-view design and the My Path pictures); 32 carry the "not all on main" line. Outside B–L: needs the owner's yes |
+| T | `7309f4dc9` | `e1e32e73ab0a671a7fc8e8cfac1b7d78e024081a` | `7392def01da365a1275774052072defaecade371` | `0e970d45ab5c18399d00e09f2bae39f4d986706cd693659db203b598a91c6a24` | one commit, the tree of the pushed `claude/pr-t-documents` at `f6a9af553` (the audit's TAKE, with its two fixes); documents only, 106 added and 14 updated; 32 carry the "not all on main" line. Needs the owner's yes |
 
 ## W: the ledger's answer is printed, not tracked
 
@@ -136,6 +136,12 @@ The evidence files under `docs/` (transcripts `.txt`, scripts kept as `.mjs.txt`
   - The My Path journey's two screenshots (`docs/plans/2026-12-11-my-path-journey-f1f2/`, 1.1 MB). They go with My Path's slice.
   - Two bannered pages name those paths: `owner-decisions.md` (the phone design sent to the owner) and `handoffs/lanes/rules-matrix.md` (F2). On `main` the paths do not exist until those slices land. Both pages already say that not all of them is on `main`.
 
+**The audit's TAKE (2026-12-15), with two fixes** that the lead applied on the pushed branch as `f6a9af553`, and that `T.patch` now carries (one commit, the same tree):
+- The repository's address reads `<owner>/mathmaster-platform` in `docs/handoffs/district-platform-lead.md` and `docs/plans/2026-12-12-demo-school.md` (2 places).
+- Session scratch paths read `<scratch>` in the three evidence scripts `vouch5.mjs.txt`, `mutateDeletion5.sh.txt` and `mutateStore5.mjs.txt` (14 places).
+- The patch still shows the old address once, as a removed line: it is `main`'s own copy of the lead handoff, which T changes.
+- The first cut's slice head was `58cbb2113`, tree `c4f670e79`.
+
 **Checks on `7309f4dc9` + T (re-cut, slice head `58cbb2113`):**
 - lint 0; `ledger:switches` exit 0; `check-text-pinned-tests` OK.
 - Every platform test that reads `docs/` (244 files): 2,892 tests, all pass.
@@ -162,7 +168,7 @@ The evidence files under `docs/` (transcripts `.txt`, scripts kept as `.mjs.txt`
 | Looked for | Pattern | Hits | What they are |
 | --- | --- | --- | --- |
 | Email addresses | `[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}` | 30 | All on reserved example domains (`example.org`, `.test`, `.example`, `gmail.example`), except `enavarro@demo.mathmasterlearning.org`: the demo school's invented teacher, on MathMaster's own domain; the page says every name is invented and it is not a mailbox |
-| The owner's name or handle | `matthew\|hawkins\|matthewhawkinsus1` | 2 | The repository's own GitHub address (in a clone command and an API path); `main` already has it in 12 files |
+| The owner's name or account handle | the owner's first name, last name and account handle (not repeated here) | 2 | The repository's own GitHub address (in a clone command and an API path). The audit had both changed to `<owner>/mathmaster-platform` (below) |
 | Personal matters | `divorce`, `wife`, `husband`, `my son/daughter/kids`, `medical`, `doctor`, `hospital`, `diagnos…`, `salary`, `bank account`, `ssn`, `social security`, `home address`, `birthday` | 3 | All technical: `liveChallengeRooms/diagnostics` (2), and a note that a game alias can be a student's real name |
 | Phone numbers | `\(?[0-9]{3}\)?[-. ][0-9]{3}[-. ][0-9]{4}` | 0 | |
 | Real person names | every capitalised word pair (103 distinct), checked by hand and against a list of common first names | 5 names | Elena Navarro, Devon Hale, Finley Flores, Oakley Garza: the demo school's invented roster; Quillon Vantress: a probe account already in `main`'s tests |
@@ -173,5 +179,5 @@ The evidence files under `docs/` (transcripts `.txt`, scripts kept as `.mjs.txt`
 | A password, secret, key or token with a value | `(password\|passwd\|secret\|api[_-]?key\|token)…[:=]…[A-Za-z0-9_-]{12,}` | 0 | |
 | Firebase web config | `apiKey\|appId\|measurementId\|messagingSenderId` | 0 | |
 | Project ids and hosts | `*.firebaseapp.com`, `*.web.app`, `*.cloudfunctions.net`, `*.run.app`, `--project <id>`, `projects/<id>` | 22 (and 12 where `--project` is followed by another option) | Emulator ids only (`demo-pilot-report`, `demo-student-deletion`, `demo-pilot3`, `demo-pilot-attack`, `projects/demo`) and the placeholder `mm-prod-x` |
-| Model names and identifiers | `claude\|anthropic\|opus\|sonnet\|haiku\|fable\|gpt-?[0-9]\|chatgpt\|openai\|gemini\|llama\|mistral` | 125 | No model identifier and no model that wrote anything. `claude` (100): branch names `claude/…` and scratch paths `/tmp/claude-0/…`. `anthropic` (8), `openai` (9), `gemini` (8): the owner's decision on the platform's AI provider (question 46), naming vendors; the lead kept them as a recorded business decision |
+| Model names and identifiers | `claude\|anthropic\|opus\|sonnet\|haiku\|fable\|gpt-?[0-9]\|chatgpt\|openai\|gemini\|llama\|mistral` | 125 | No model identifier and no model that wrote anything. `claude` (100): branch names `claude/…` and session scratch paths, which now read `<scratch>` (below). `anthropic` (8), `openai` (9), `gemini` (8): the owner's decision on the platform's AI provider (question 46), naming vendors; the lead kept them as a recorded business decision |
 | Attribution lines | `co-authored-by` | 0 | |

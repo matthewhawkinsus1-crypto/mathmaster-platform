@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14. **For:** the owner, who approves each pull request himself, and the lead, who cuts them. **Status:** a plan, in use. This page itself opened nothing.
 
-**Where the series stands (2026-12-15, 07:05 UTC):** `main` is `7309f4dc9`, and nothing is deployed. The spine is `a7f0004b0`.
+**Where the series stands (2026-12-15, 16:40 UTC):** `main` is `53943fb2b`, and nothing is deployed. The spine is `a4029b51f`.
 
 **Merged:**
 - **#779**: its rules are not deployed, so merging changed nothing in production.
@@ -17,8 +17,19 @@
 - **G, #786: green.** G2 (its ledger notes) and G3 (CI runs its browser driver) are in.
 - **U, #787: green.** The owner's yes is recorded.
 - **E, #788: green.** E2 (the jobs suite's two pass-A expectations) is in.
+- **W, #790: open and green** (87 checks pass). The owner said yes; it merges next, before anything else.
+- #786, #787, #788 and #789 show a conflict with `main` (the ledger document, after F), so CI does not run on them until they take `main`. The lead does that once W is on `main`. #783 has no conflict.
 - The owner has been asked about #786, #787 and #788.
 - Every open pull request with records (E, G, U, and later I, O…) hits the same two failures when it takes `main`, until W is on `main`.
+
+**Taken by the audit, not yet open:**
+- **T**, at `f6a9af553` (`claude/pr-t-documents`), with the audit's two fixes: the repository's owner is not named, and scratch paths read `<scratch>`.
+- **O**, at `b6054d704`.
+- **K**: it opens after W.
+
+**Cut, not yet taken:**
+- **J**: its function list has been shown to the owner.
+- **L**: to be re-cut once K has taken `main`.
 
 **Not yet open:** the rest, being cut by their lanes.
 
