@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /*
- * Re-run the "off means off" ledger in one command (for merge day).
+ * Re-run the "off means off" ledger in one command.
  *
- *   node scripts/switch-ledger.mjs                 # check this branch against origin/main
+ *   node scripts/switch-ledger.mjs                 # check this branch against origin/main, and print its answer
  *   node scripts/switch-ledger.mjs --base <ref> --head <ref>
- *   node scripts/switch-ledger.mjs --table         # also print the per-file counts of the hunks found
+ *   node scripts/switch-ledger.mjs --table         # also print the per-file counts of the hunks found, with git status
  *   node scripts/switch-ledger.mjs --write-pending # add each hunk without a box to its source file's record, box null
- *   node scripts/switch-ledger.mjs --prune         # with --write-pending: drop recorded hunks that are gone
- *   node scripts/switch-ledger.mjs --write         # regenerate the document's counts and per-file blocks from the records
+ *   node scripts/switch-ledger.mjs --prune         # with --write-pending: drop this branch's recorded hunks that are gone
  *
  * What it does, as the ledger's "How the hunks were counted" says: every file
  * under functions/ and src/ that differs between the merge base of <base> and
@@ -18,20 +17,27 @@
  * (scripts/lib/switchLedgerRecords.mjs), by what it says, so moved lines keep
  * their box.
  *
- * Exit 0: every hunk has a box, none is (e), no recorded hunk is gone, and the
- * document's generated blocks are what the records generate. Exit 1: any of
- * those is not so (printed, with what to run). Exit 2: git could not answer.
- * Nothing in the repository is changed unless --write-pending or --write is given.
+ * Only the branch's own entries count. An entry whose line is byte for byte in
+ * the same record file at the merge base is the base's (a pull request already
+ * on main whose records have not yet moved to on-main/): it boxes nothing, it
+ * is never "gone", and it is listed so it can be moved. A pull request boxes
+ * its own hunks with entries it adds or changes itself.
  *
- * Two lanes that both ran --write conflict only in the generated blocks: take
- * either side and run --write again (AGENTS.md, "The switch ledger").
+ * The branch's answer (the counts in each box, and per file) is printed, and
+ * when GITHUB_STEP_SUMMARY is set it is also written to the CI job's summary.
+ * It is not kept in any tracked file: it describes a branch against its base.
+ *
+ * Exit 0: every hunk has a box, none is (e), and none of the branch's own
+ * recorded hunks is gone. Exit 1: any of those is not so (printed, with what to
+ * run). Exit 2: git could not answer.
+ * Nothing in the repository is changed unless --write-pending is given.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { BOX_NAMES, LEDGER_BOXES, classifyHunks, hunksOfDiff, perFileTable, recordWithPending } from './lib/switchLedgerHunks.mjs';
-import { LEDGER_DOCUMENT, RECORD_DIR, readLiveRecord, withGeneratedBlocks, writeLiveRecord } from './lib/switchLedgerRecords.mjs';
+import { NOT_RECORDS, RECORD_DIR, generatedBlocks, readLiveRecordTexts, splitAtBase, withInherited, writeLiveRecord } from './lib/switchLedgerRecords.mjs';
 import { withoutDistrictWiring } from '../tests/platform/helpers/functionsBackendSource.mjs';
 
 const SCOPE = ['functions', 'src'];
@@ -95,7 +101,14 @@ try {
   rmSync(work, { recursive: true, force: true });
 }
 
-const record = readLiveRecord(repo);
+// The record files as the merge base holds them, to tell the base's entries from the branch's own.
+const baseTexts = {};
+for (const recordPath of git(['ls-tree', '-r', '--name-only', base, '--', RECORD_DIR]).stdout.split('\n').filter(Boolean)) {
+  const relative = recordPath.slice(RECORD_DIR.length + 1);
+  if (!recordPath.endsWith('.json') || NOT_RECORDS.includes(relative.split('/')[0])) continue;
+  baseTexts[relative.slice(0, -'.json'.length)] = git(['show', `${base}:${recordPath}`]).stdout;
+}
+const { own: record, inherited } = splitAtBase(readLiveRecordTexts(repo), baseTexts);
 const result = classifyHunks(filesAndHunks, record);
 const hunkTotal = filesAndHunks.reduce((sum, entry) => sum + entry.hunks.length, 0);
 
@@ -104,6 +117,7 @@ console.log(`${changed.length} files, ${hunkTotal} hunks.`);
 for (const box of LEDGER_BOXES) console.log(`  (${box}) ${BOX_NAMES[box]}: ${result.counts[box]}`);
 console.log(`  without a box: ${result.unclassified.length}`);
 for (const entry of result.stale) console.error(`GONE: ${entry.file} ${entry.at} [${entry.key}] is recorded but no longer in the diff (undone, rewritten, or on main).`);
+for (const entry of inherited) console.log(`ON THE BASE: ${entry.file} ${entry.at} [${entry.key}] is the merge base's entry, not this branch's: it boxes nothing here. Move it to ${RECORD_DIR}/on-main/ with its pull request's other records.`);
 if (flag('--table')) console.log(`\n${perFileTable(result.perFile)}\n`);
 
 for (const hunk of result.unclassified) {
@@ -116,26 +130,28 @@ for (const { hunk } of result.classified.filter(({ entry }) => entry.box === 'e'
 const pruned = flag('--write-pending') && flag('--prune');
 if (flag('--write-pending')) {
   const next = recordWithPending(record, result.unclassified, { prune: flag('--prune'), stale: result.stale });
-  writeLiveRecord(repo, next);
+  writeLiveRecord(repo, withInherited(next, inherited));
   console.log(`Wrote ${RECORD_DIR}/: ${result.unclassified.length} hunks added with box null${pruned ? `, ${result.stale.length} gone hunks dropped` : ''}.`);
 }
 
-const documentPath = path.join(repo, LEDGER_DOCUMENT);
-const document = readFileSync(documentPath, 'utf8');
-const generated = withGeneratedBlocks(document, readLiveRecord(repo));
-if (flag('--write') && generated !== document) {
-  writeFileSync(documentPath, generated);
-  console.log(`Wrote the generated blocks of ${LEDGER_DOCUMENT}.`);
-}
-const documentStale = !flag('--write') && generated !== document;
-
 const problems = [];
-if (result.unclassified.length) problems.push(`${result.unclassified.length} hunks have no box. Run --write-pending, give each a box in its file under ${RECORD_DIR}/ (and say why in your lane's notes, ${RECORD_DIR}/notes/), then run --write and this again.`);
+if (result.unclassified.length) problems.push(`${result.unclassified.length} hunks have no box. Run --write-pending, give each a box in its file under ${RECORD_DIR}/ (and say why in your lane's notes, ${RECORD_DIR}/notes/), then run this again.`);
 if (result.counts.e) problems.push(`${result.counts.e} hunks are unexplained (e).`);
-if (result.stale.length && !pruned) problems.push(`${result.stale.length} recorded hunks are gone. Run --write-pending --prune (a hunk now on main goes to ${RECORD_DIR}/on-main/ as history), then --write.`);
-if (documentStale) problems.push(`The generated blocks of ${LEDGER_DOCUMENT} are not what the records generate. Run --write. (After a merge conflict in them: take either side, then --write.)`);
+if (result.stale.length && !pruned) problems.push(`${result.stale.length} of this branch's recorded hunks are gone. Run --write-pending --prune.`);
+
+// The branch's answer, from its own entries: printed, and in the CI job's summary.
+const blocks = generatedBlocks(record);
+const answer = [
+  `### The answer: \`${head}\` against the merge base \`${baseShort}\` (${baseRef})`, '', blocks.answer, '',
+  '### Per file', '', blocks['per-file'], '',
+  ...(inherited.length ? [`${inherited.length} entr${inherited.length === 1 ? 'y is' : 'ies are'} the merge base's, not this branch's (to move to \`${RECORD_DIR}/on-main/\`).`, ''] : []),
+  ...(problems.length ? ['**The check fails:**', '', ...problems.map((problem) => `- ${problem}`), ''] : []),
+].join('\n');
+console.log(`\n${answer}`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${answer}\n`);
+
 if (problems.length) {
   for (const problem of problems) console.error(problem);
   process.exit(1);
 }
-console.log('Every hunk has a box, none is unexplained, and the document is what the records generate.');
+console.log('Every hunk has a box, none is unexplained, and none of this branch\'s recorded hunks is gone.');
