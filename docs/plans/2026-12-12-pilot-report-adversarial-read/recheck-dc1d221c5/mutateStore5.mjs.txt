@@ -18,7 +18,7 @@ const M = [
   ['S8 F3: a row of another district is accepted', ' || (Boolean(text(data.district)) && text(data.district) !== text(district))', ''],
   ['S9 F3: the gone student left in the memberships (students filtered only)', 'memberships: memberships.filter((m) => !gone.has(text(m.studentId))), week, previous', 'memberships, week, previous'],
 ];
-const run = () => spawnSync('bash', ['-c', `timeout 900 npx firebase emulators:exec --only firestore --project demo-pilot-report --config /tmp/claude-0/s/393608884329/scratchpad/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/*.test.mjs"`], { cwd: ROOT, encoding: 'utf8' });
+const run = () => spawnSync('bash', ['-c', `timeout 900 npx firebase emulators:exec --only firestore --project demo-pilot-report --config <scratch>/p5/firebase.p5.json "node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/pilotReport/*.test.mjs"`], { cwd: ROOT, encoding: 'utf8' });
 try {
   for (const [name, from, to] of M) {
     if (ORIGINAL.split(from).length !== 2) { console.log(`ANCHOR MISSING  ${name}`); continue; }

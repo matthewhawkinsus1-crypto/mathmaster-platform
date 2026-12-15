@@ -172,4 +172,4 @@ The lanes keep running without the lead: a watchdog session on another model ("L
 - The repository's stop hook pushes whatever is committed. Keep unverified work in a worktree, uncommitted on the branch.
 
 ## Open pull requests that share files with this branch
-Check before finishing any step: `gh api "repos/matthewhawkinsus1-crypto/mathmaster-platform/pulls?state=open&per_page=100"`, then each PR's files. On 2026-12-10: #755 (`rewardsFunctions.js`, `latePassStore.mjs`; test-merge clean), #766 (`newViewScreens.jsx`, `teacherPlaces.js`).
+Check before finishing any step: `gh api "repos/<owner>/mathmaster-platform/pulls?state=open&per_page=100"`, then each PR's files. On 2026-12-10: #755 (`rewardsFunctions.js`, `latePassStore.mjs`; test-merge clean), #766 (`newViewScreens.jsx`, `teacherPlaces.js`).
