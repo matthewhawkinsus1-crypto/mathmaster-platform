@@ -21,6 +21,25 @@
 
 **Not yet open:** the rest, being cut by their lanes.
 
+**What can be cut next** (checked end to end against the dependency lines below, 2026-12-15, 07:30 UTC). On `main`: #779, A, B, C. Open: D, E, F, G, H, U. In order:
+1. **T** (documents): ready. It depends on nothing.
+2. **O** (decision 69): ready, on C (merged). The owner's yes is needed to merge it, not to cut it.
+3. **J** (the four creation stamps, list 1): ready, on C. Cut it now and open it last before the break, because of its per-record cost.
+4. **I** (deletion and the purge tool): ready on C plus H. H is open but red, with H2 coming, so I is cut on H's branch.
+5. **K** (district wiring, part 1): ready on C plus H, the same as I.
+6. **P**:
+   - The rules strand is already cut and green alone on `main`.
+   - The server and browser part can be cut on C. Opening and merging it is blocked by the owner's yes to the two lines and his item 11.
+7. **R** (demo school and seeder): blocked by O, which is not cut yet. It needs H too, which is open.
+8. **Q** (pilot report): blocked by I, which is not cut yet. F is open. It ships alone, after January (decision 67).
+9. **L** (sign-ins, lists, Live Challenge): blocked by K.
+10. **M** (draft rules and the flag tool): blocked by K. #779, B and C are merged, and D and H are open.
+11. **N** (the browser carries its district): blocked by M.
+12. **S** (break rehearsal): blocked by I, K, L, M and N. It comes last.
+13. **V** (decision 74): blocked by the owner's approval of its wording. Its rules touch `modelingLabDefinitions`, one of D's key-rule statements, so it is cut on D (open).
+
+So the queue does not stall behind K: T, O, J, I and the P server part can all be cut now. K is the one that unblocks L, M, N and S.
+
 **How a slice reaches a pull request.**
 1. The slice's lane cuts it on `main` alone and runs its checks.
 2. The patch goes to the lead (`slice-patches/<letter>.patch` on the lane's branch, with its tree sha).
