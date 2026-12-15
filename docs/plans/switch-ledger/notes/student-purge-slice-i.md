@@ -18,7 +18,7 @@ No switch is involved. Each hunk changes only what a permanent deletion does, an
     - a real run's `byCollection` equals its dry run's and what changed in the database.
 - **`functions/lib/studentDeletionStages.js` (1, new): the stage list** for a run that stops part-way. It is cut without `pilotMembers`. Held by the same suite, which fails a run just before each listed stage.
 - **`functions/lib/dryRunWrites.js` (1, new): the dry run and the count mode.** Every write is recorded instead of made, or, in a real run, recorded once it is made. Held by the dry-run and `byCollection` cases of the same suite.
-- **`functions/lib/studentDeletionBatch.js` (1, new, loaded only by the batch callable): the batch.**
+- **`functions/lib/studentDeletionBatch.js` (1, new, attached to `permanentlyDeleteStudent` as the purge tool's library; it is not a deployed callable): the batch.**
   - Its contract: each student found before anything is written; a missing student listed as not found; one failure not stopping the rest.
   - `expectedScope` refuses a student whose roster row now names another district or class, and writes nothing for them. With no `expectedScope`, nothing more is read.
   - `rowCreateTimes` refuses a returning student, whose roster row exists with a createTime other than the one the plan read.
