@@ -1,0 +1,2352 @@
+From 2b981d1e433d2b5d8b918b0dd56b1740257c2390 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 01:40:46 +0000
+Subject: [PATCH] Slice L: sign-ins under claimRequired, listClasses and Live
+ Challenge per district
+
+All of it acts only with requestDistrictFromAccount on, off as shipped. A first sign-in
+waits for its district, settled from its own staff record or roster row (KG14); a first
+sign-in's wrong code is still counted (functions/lib/auth.js passes guessCounter, SI1);
+another district's student id is answered as one not on the roster (SI2); a Google
+link's alias is written only from a proved row (SI4); no staff record by an unverified
+email (SI3); listClasses lists the caller's district only (finding 4a); Live Challenge
+refuses and leaves out another district's records (LC3 to LC5). 45 ledger hunks
+(b 37, c 5, d 3), with notes.
+
+Cut on pull request C (claude/pr-c-ledger-records, f6088189d). Carries pull request K's
+districtTenancy hunk (requestIsRunning, requestAwaitsDistrict) until K lands.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
+---
+ ...2-11-what-changes-with-every-switch-off.md |  24 +-
+ .../functions/accountsFunctions.js.json       |   8 +
+ .../functions/classroomFunctions.js.json      |   9 +
+ .../functions/functionsCommon.js.json         |   3 +
+ .../functions/lib/districtGuard.js.json       |   8 +
+ .../functions/lib/districtRead.js.json        |   3 +
+ .../functions/lib/districtReads.js.json       |   3 +
+ .../functions/lib/districtRequest.js.json     |  10 +
+ .../functions/lib/districtSignIn.js.json      |   5 +
+ .../functions/lib/districtStamp.js.json       |   4 +
+ .../functions/liveChallengeFunctions.js.json  |   9 +
+ .../functions/shared/districtTenancy.mjs.json |   5 +
+ .../notes/sign-ins-per-district.md            |  21 +
+ functions/accountsFunctions.js                |  27 +-
+ functions/classroomFunctions.js               |  86 ++-
+ functions/functionsCommon.js                  |   6 +-
+ functions/lib/auth.js                         |   2 +-
+ functions/lib/districtGuard.js                |  23 +-
+ functions/lib/districtRead.js                 |  36 ++
+ functions/lib/districtReads.js                |  32 +
+ functions/lib/districtRequest.js              |  95 ++-
+ functions/lib/districtSignIn.js               |  12 +-
+ functions/lib/districtStamp.js                |  23 +-
+ functions/liveChallengeFunctions.js           |  34 +-
+ functions/shared/districtTenancy.mjs          |  12 +-
+ .../districtGuard/districtGuard.test.mjs      |  10 +-
+ .../requestDistrictContext.test.mjs           |  18 +-
+ .../liveChallengeDistricts.test.mjs           | 311 ++++++++++
+ .../studentIdentityRepair.test.mjs            |  14 +-
+ .../platform/districtRequestDistrict.test.mjs |  22 +-
+ tests/platform/districtSignInClaims.test.mjs  |  42 ++
+ .../helpers/serverCallableHarness.mjs         |   8 +-
+ .../helpers/wrappedFunctionsHarness.mjs       |  14 +-
+ .../helpers/wrappedFunctionsProof.mjs         |   6 +-
+ tests/platform/inAnotherDistrict.test.mjs     |  80 +++
+ .../listClassesInCallerDistrict.test.mjs      |  91 +++
+ .../signInUnderClaimRequired.test.mjs         | 561 ++++++++++++++++++
+ 37 files changed, 1604 insertions(+), 73 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/classroomFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/functionsCommon.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtGuard.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtRead.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtReads.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/sign-ins-per-district.md
+ create mode 100644 functions/lib/districtRead.js
+ create mode 100644 functions/lib/districtReads.js
+ create mode 100644 tests/integration/liveChallengeDistricts.test.mjs
+ create mode 100644 tests/platform/inAnotherDistrict.test.mjs
+ create mode 100644 tests/platform/listClassesInCallerDistrict.test.mjs
+ create mode 100644 tests/platform/signInUnderClaimRequired.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index e63901cc7..8f699e2d8 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -25,16 +25,16 @@ With every switch as shipped, does today's district get exactly what `main` give
+ **What is not yet on `main`, against `main` at `7a5d4732a`: nothing.** Pull requests #777 and #778 are both on `main` since 2026-12-12, and this branch adds no hunk under `functions/` or `src/` beyond them. A lane's next change appears here, boxed by that lane. The table is generated from the records under `docs/plans/switch-ledger/` (`npm run ledger:switches -- --write`); each lane says why it gave its boxes in its own file under `docs/plans/switch-ledger/notes/`.
+ 
+ <!-- ledger:answer (generated by npm run ledger:switches -- --write; do not edit by hand) -->
+-**Nothing under `functions/` or `src/` is beyond `main`.**
++**45 hunks in 11 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+ 
+ | | Hunks |
+ | --- | --- |
+ | (a) owner-approved visible change | 0 |
+-| (b) behind a switch that is off, or loaded by nothing | 0 |
+-| (c) no behaviour change for today's district | 0 |
+-| (d) a fix | 0 |
++| (b) behind a switch that is off, or loaded by nothing | 37 |
++| (c) no behaviour change for today's district | 5 |
++| (d) a fix | 3 |
+ | **(e) unexplained** | **0** |
+-| Total, `functions/` and `src/` | 0 |
++| Total, `functions/` and `src/` | 45 |
+ <!-- /ledger:answer -->
+ 
+ ## What #778 changed: its answer (on main since 2026-12-12)
+@@ -221,7 +221,19 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
+ What is not yet on `main`, per file, generated from the records:
+ 
+ <!-- ledger:per-file (generated by npm run ledger:switches -- --write; do not edit by hand) -->
+-No file has a recorded hunk: nothing under `functions/` or `src/` is beyond `main`.
++| File | (a) | (b) | (c) | (d) | (e) |
++| --- | --- | --- | --- | --- | --- |
++| `functions/accountsFunctions.js` |  | 5 | 1 |  |  |
++| `functions/classroomFunctions.js` |  | 4 |  | 3 |  |
++| `functions/functionsCommon.js` |  | 1 |  |  |  |
++| `functions/lib/districtGuard.js` |  | 4 | 2 |  |  |
++| `functions/lib/districtRead.js` |  | 1 |  |  |  |
++| `functions/lib/districtReads.js` |  | 1 |  |  |  |
++| `functions/lib/districtRequest.js` |  | 8 |  |  |  |
++| `functions/lib/districtSignIn.js` |  | 2 | 1 |  |  |
++| `functions/lib/districtStamp.js` |  | 1 | 1 |  |  |
++| `functions/liveChallengeFunctions.js` |  | 7 |  |  |  |
++| `functions/shared/districtTenancy.mjs` |  | 3 |  |  |  |
+ <!-- /ledger:per-file -->
+ 
+ ## What #778 changed, per file (on main since 2026-12-12)
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+new file mode 100644
+index 000000000..271843077
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"2849a0bb0841f51b","at":"+347,4","box":"b","what":"KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"},
++{"key":"2d1dfb682e54fd43","at":"+1078,3","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"},
++{"key":"355348883c19190f","at":"+11,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): resolveSignedInRole imports the settling; finding 4a: listClasses imports listingDistrictFor"},
++{"key":"4cf0bcbff5f5f3bf","at":"+352,5","box":"b","what":"KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"},
++{"key":"9af65f87f9474446","at":"+388,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"},
++{"key":"f41e4851c7264374","at":"+338,4","box":"c","what":"KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+new file mode 100644
+index 000000000..1b5432440
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"27ba77cc832849dc","at":"+409,9","box":"d","what":"SI4 (the audit's security pass): linkGoogleAccount settles a first sign-in (KG14, switch on only) and writes the alias only once the row is proved (its class code, and no other Google account); off, a refused link no longer leaves an alias, as the comment over the roster lookup asks"},
++{"key":"559eaf994e99cfd3","at":"+355,5","box":"b","what":"SI2/SI2b re-cut: with requestDistrictFromAccount on, an id not on the roster reads the typed id's row too (the same reads as another district's id) and is counted. Off: today's answer, not counted."},
++{"key":"805f7289676a5d84","at":"+8,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: linkGoogleAccount imports the settling and recordOfAnotherDistrict"},
++{"key":"88710430c9671d24","at":"+362,5","box":"d","what":"SI4 and SI2b re-cut by the follow-up: the alias write moves after the proofs (SI4, acts off as well: a guess leaves no alias), and the already-linked lookup moves into refuseIfLinkedElsewhere (counted, a fix); the district judge it carries (a row of another district answered as not on the roster) is behind requestDistrictFromAccount."},
++{"key":"b64e419aef7bf7ff","at":"+336,18","box":"b","what":"SI2/SI2b re-cut by its follow-up: with requestDistrictFromAccount on, linkGoogleAccount answers a code whose class is gone or archived \"no longer active\" before the roster, for every caller (resolveJoinCodeMembership's own refusal), then reads the code's class (a first sign-in is judged by it; a period-only code by the code itself). Off: nothing more is read, and nothing is answered sooner."},
++{"key":"d1d6dfd393c65165","at":"+398","box":"b","what":"SI2b follow-up: with requestDistrictFromAccount on, the already-linked answer is given only after the class code is proved (the lead's order for the switch on)."},
++{"key":"f90ca3d0e5783d21","at":"+368,20","box":"d","what":"SI2b follow-up (a fix): with requestDistrictFromAccount off the already-linked check runs where it always did, before the class code is compared, with today's words in every case, and is now counted toward the lock (refuseAndCount). Today's only behaviour change: retrying an already-linked id 8 times locks linking for 10 minutes, with today's lock message."}
++]
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+new file mode 100644
+index 000000000..4edea29bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d1b577d783bc1b6e","at":"+644,4","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtGuard.js.json b/docs/plans/switch-ledger/functions/lib/districtGuard.js.json
+new file mode 100644
+index 000000000..7349c433c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtGuard.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0a7c09d92a6efbfb","at":"+130","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): settling ends the awaiting"},
++{"key":"188166998a7f4649","at":"+112,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): currentRequestIdentity carries awaitingDistrict: true only while awaiting; every other request's identity is the same object as before"},
++{"key":"941a0d5267b35d7e","at":"+86,7","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the guard keeps awaitingDistrict with the request"},
++{"key":"94e5a50c832b2301","at":"+120,2","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"},
++{"key":"c9a07e036b635c5d","at":"+105,4","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"},
++{"key":"e9134179a383f18a","at":"+84","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): runWithDistrictRequest takes awaitingDistrict"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRead.js.json b/docs/plans/switch-ledger/functions/lib/districtRead.js.json
+new file mode 100644
+index 000000000..a8fc76cfa
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtRead.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5251535130d350f5","at":"+1,36 (added)","box":"b","what":"LC3 and LC5: inAnotherDistrictFor, the reader's district check, and its active flag; never answers yes and asks nothing while requestDistrictFromAccount is off, and active is then false so a caller reads nothing only to check; inAnotherDistrict.test.mjs; here: `+\"use strict\";`"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtReads.js.json b/docs/plans/switch-ledger/functions/lib/districtReads.js.json
+new file mode 100644
+index 000000000..fadeadda6
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtReads.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9be2421f8ce90617","at":"+1,32 (added)","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): functions/lib/districtReads.js listingDistrictFor: with requestDistrictFromAccount on, the request's district (refused when it cannot be worked out); off, null"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+new file mode 100644
+index 000000000..9070356cf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"098bcc2046671c2c","at":"+108,17","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): FIRST_SIGN_IN_CALLABLES, the pinned two; a sign-in with no district and no role awaits its district only for them and only with requestDistrictFromAccount on"},
++{"key":"1c6b6edf40f92034","at":"+132,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper marks an awaiting first sign-in instead of deciding it"},
++{"key":"2dd417f38adb5707","at":"+254,68","box":"b","what":"KG14 re-cut by SI2 and SI2b: settleFirstSignInFromRecord and recordOfAnotherDistrict; the latter judges a request awaiting its district by a server-written record the caller named (the class code's class). Behind requestDistrictFromAccount, off: false and nothing read."},
++{"key":"3f1abcdac864ce5a","at":"+475","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
++{"key":"532333f81cd7fe56","at":"+468","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
++{"key":"59f92955fef8dbe2","at":"+164","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the request carries awaitingDistrict"},
++{"key":"67da66c9ff58cb00","at":"+130","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper's awaitingDistrict, false unless awaited"},
++{"key":"8cf6c59fda315511","at":"+472","box":"b","what":"SI2: recordOfAnotherDistrict exported"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
+new file mode 100644
+index 000000000..94c8dc314
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2271c9f716b7acd2","at":"+15,4","box":"c","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: a comment only"},
++{"key":"7eea1b33da5640d5","at":"+22,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"},
++{"key":"990c5f52ea067062","at":"+26,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+new file mode 100644
+index 000000000..fb19dc2aa
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"4bf7267fe9f19dd7","at":"+25,20","box":"b","what":"KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"},
++{"key":"8d0d9266800ab107","at":"+23","box":"c","what":"SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"}
++]
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+new file mode 100644
+index 000000000..27568d352
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"1107e3730299090a","at":"+974,5","box":"b","what":"LC4: the roster leaves out a row of another district; behind requestDistrictFromAccount (off, the check leaves out nothing); here: `-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPe`"},
++{"key":"1aa943e9abfa38f8","at":"+980,15","box":"b","what":"LC5 (the Live Challenge series): the launch reads each roster student's invitation and is refused before anything is written when one is another district's; read only when inAnotherDistrictFor is active, which it is not while requestDistrictFromAccount is off; liveChallengeDistricts.test.mjs; here: `+  if (inAnotherDistrict.active) {`"},
++{"key":"361ef983e56b3614","at":"+850,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {`"},
++{"key":"8a002a36ed3d9d11","at":"+2885","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;`"},
++{"key":"8c6863dcbd60b993","at":"+1310,3","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {`"},
++{"key":"eb8b2383b8b06712","at":"+821,5","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(room)) {`"},
++{"key":"ebd670214e4a9b78","at":"+8","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+const { inAnotherDistrictFor } = require(\"./lib/districtRead\");`"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+new file mode 100644
+index 000000000..9289ba157
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1213c45f5f10dcc4","at":"+452,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
++{"key":"15c6d0a089b03eb1","at":"+414,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
++{"key":"d87a6cc5836aaea2","at":"+425,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"}
++]
+diff --git a/docs/plans/switch-ledger/notes/sign-ins-per-district.md b/docs/plans/switch-ledger/notes/sign-ins-per-district.md
+new file mode 100644
+index 000000000..f5676c746
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-ins-per-district.md
+@@ -0,0 +1,21 @@
++# Sign-ins under claimRequired, listClasses and Live Challenge per district: why each box
++
++Pull request slice L, cut from the pilot report lane (`claude/lane-report-a-question-design`) and the export lane's notes. Switch: `requestDistrictFromAccount` (with `claimRequired`), off as shipped. The boxes are the spine's, entry for entry (same keys).
++
++## Box b: only with `requestDistrictFromAccount` on
++
++- **KG14, first sign-ins** (the break rehearsal's finding): `functions/lib/districtRequest.js`, `districtGuard.js`, `districtSignIn.js`, `districtStamp.js`, `functions/accountsFunctions.js`, `functions/classroomFunctions.js` and `functions/shared/districtTenancy.mjs`. A teacher's or a Google student's first sign-in (no district, no role yet) waits for its district, settled from its own staff record or roster row before anything is stamped. Off, nothing waits and nothing more is read. Pinned by `tests/platform/signInUnderClaimRequired.test.mjs`.
++- **SI1:** `districtStampFor` takes `{ guessCounter }`. Only `recordFailedAttempt` (`functions/lib/auth.js`) passes it, so a first sign-in's wrong code is still counted (unstamped) while it waits. Pinned by `signInUnderClaimRequired.test.mjs` ("SI1").
++- **SI2 / SI2b:** in `linkGoogleAccount`, another district's student id is answered exactly as an id not on the roster, and counted as a wrong guess. Off: the same error with the same words, not counted.
++- **SI4:** the Google link's alias is written only after the row is proved (class code, no other Google account). A mistyped id leaves no alias.
++- **Finding 4a:** `listClasses` lists only the request's district's classes (`functions/lib/districtReads.js`, `loadClasses(db, district)`). Off: every class, as before. Pinned by `tests/platform/listClassesInCallerDistrict.test.mjs`.
++- **LC3 to LC5, Live Challenge** (`functions/liveChallengeFunctions.js`, new `functions/lib/districtRead.js`): launching, room control, a dry run and the host's heartbeat refuse a record of another district; the invited roster leaves out another district's rows; another district's invitation is never written over. `inAnotherDistrictFor` refuses nothing while the switch is off. Pinned by `tests/platform/inAnotherDistrict.test.mjs` and `tests/integration/liveChallengeDistricts.test.mjs`.
++
++## Box c and d
++
++- **c:** comments, an import line, and the constant that holds the not-on-the-roster message, which keeps today's words.
++- **d:** SI3, no staff record by an email the sign-in has not verified (`accountRecordPathFor` in `districtTenancy.mjs`), and the SI2/SI4 re-cut hunks of `classroomFunctions.js`, which carry the alias move.
++
++## Depends on
++
++- Pull request K's `districtTenancy.mjs` hunk (`requestIsRunning`, `requestAwaitsDistrict`), carried here until K lands.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index bbfa88161..c94d1be4c 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -9,7 +9,8 @@ const { getSharedSetting } = require("./lib/sharedSettings");
+ const { getAuth } = require("firebase-admin/auth");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { withCallerDistrict, withRecordDistrict } = require("./lib/districtRequest");
+-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
++const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord } = require("./lib/districtSignIn");
++const { listingDistrictFor } = require("./lib/districtReads");
+ const { onCall, HttpsError } = require("firebase-functions/v2/https");
+ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+ const logger = require("firebase-functions/logger");
+@@ -340,17 +341,25 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+ 
+   if (await isAuthorizedTeacher(db, email)) {
+     const isRootAdmin = authLib.isRootAdminEmail(email);
+-    const teacherDirectory = isRootAdmin
+-      ? null
+-      : await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
+-    const assignmentRepairer = teacherDirectory?.data()?.assignmentRepairer === true;
++    // The root administrator's staff record is read too (the break rehearsal's KG13): it is the record that
++    // says their district once the claim is required. An administrator is never given assignmentRepairer.
++    const teacherDirectory = await db.collection(authLib.TEACHER_COLLECTION).doc(email).get();
++    const assignmentRepairer = !isRootAdmin && teacherDirectory.data()?.assignmentRepairer === true;
+     const nextClaims = isRootAdmin
+       ? { role: "teacher", admin: true, rootAdmin: true }
+       : { role: "teacher", assignmentRepairer };
+     // The teacher's own staff record says whose they are. With the district
+     // claim switched off (as shipped) `wanted` is nextClaims and names none.
+-    const staffRecord = teacherDirectory?.data() ?? null;
++    const staffRecord = teacherDirectory.data() ?? null;
++    // A first sign-in (no district, no role yet: KG14) is in the district of this staff record, settled before
++    // the stamp is used; a record naming another district than the sign-in's is refused. Off: nothing.
++    await settleFirstSignInFromRecord(staffRecord);
+     const wanted = await signInClaimsFor(nextClaims, staffRecord);
++    // A sign-in never moves an account between districts: a record naming another district than the one
++    // the sign-in already carries is refused before anything is written. Off as shipped: `wanted` names none.
++    if (wanted.district !== undefined && token.district !== undefined && token.district !== null && token.district !== wanted.district) {
++      throw new HttpsError("permission-denied", "That record belongs to another district.");
++    }
+     if (
+       token.role !== "teacher"
+       || Boolean(token.admin) !== isRootAdmin
+@@ -382,6 +391,8 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
+       // and creates nothing: the account goes back through linking, where
+       // linkGoogleAccount accepts only an ID that is on the roster.
+       if (!record.exists) return { role: null, needsLink: true, email };
++      // A first sign-in is in the district of the roster row its link names (KG14), as above. Off: nothing.
++      await settleFirstSignInFromRecord(record);
+       const wanted = await signInClaimsFor({ role: "student", studentId }, record);
+       if (
+         token.role !== "student"
+@@ -1076,7 +1087,9 @@ exports.assignStudentToTeacher = onCall(withCallerDistrict("assignStudentToTeach
+ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) => {
+   await requireTeacher(request);
+   const db = getFirestore();
+-  const classes = await loadClasses(db);
++  // Finding 4a: with one district per request (requestDistrictFromAccount), only the request's district's
++  // classes; off, as shipped, every class, read as before.
++  const classes = await loadClasses(db, await listingDistrictFor(request.auth));
+   return {
+     classes: classes.sort((a, b) => String(a.period || "").localeCompare(String(b.period || ""))
+       || String(a.name || "").localeCompare(String(b.name || ""))),
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 554efdaf9..5ecf73fc4 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -8,7 +8,9 @@ const crypto = require("crypto");
+ const { districtStampFor } = require("./lib/districtStamp");
+ const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+ const { withRequestBeforeSignIn } = require("./lib/districtHttpRequest");
+-const { settleRequestDistrictFromRecord } = require("./lib/districtSignIn");
++const {
++  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
++} = require("./lib/districtSignIn");
+ const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
+ const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
+ const { getStorage } = require("firebase-admin/storage");
+@@ -334,33 +336,58 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // alias so a mistyped/made-up ID leaves no durable identity artifacts.
+   const roster = await db.collection("grades").select().get();
+   const rosterMatch = roster.docs.find((entry) => entry.id.trim().toUpperCase() === key);
++  const notOnRoster = "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.";
++  // With requestDistrictFromAccount on, an id not on the roster is counted as a wrong guess, and a row of
++  // another district than the caller's is answered exactly the same way (the audit's SI2), so a guess
++  // learns nothing of another district's ids. Off: not counted, as before, and nothing more is read.
++  // A first sign-in has no district of its own yet: its row is judged by the class code's class, which only
++  // the server writes (the audit's SI2b). An id nowhere and another district's id cost the same reads: the
++  // code's class, the roster, then the typed id's row.
++  const fromAccount = await requestDistrictFromAccountOn();
++  let codeClass;
++  let earlyMembership;
++  if (fromAccount) {
++    // A code whose class is gone or archived is answered as no longer active before the roster is asked, for
++    // every caller, as resolveJoinCodeMembership answers it (the audit's SI2b, b). Then its class (server-written),
++    // or, for a period-only code, the code itself.
++    earlyMembership = await resolveJoinCodeMembership(db, joinCode);
++    const codeClassId = String(joinCode.classId || "").trim();
++    codeClass = codeClassId ? (await db.collection("classes").doc(codeClassId).get()).data() : joinCode;
++  }
+   if (!rosterMatch) {
+-    throw new HttpsError(
+-      "failed-precondition",
+-      "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
+-    );
++    if (fromAccount) {
++      await db.collection("grades").doc(key).get();
++      throw await refuseAndCount("failed-precondition", notOnRoster);
++    }
++    throw new HttpsError("failed-precondition", notOnRoster);
+   }
+   const studentId = rosterMatch.id;
+-  const stamp = await districtStampFor(request.auth);
+-  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
+-    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+-    { merge: true },
+-  );
+-  const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
+-  const existingForStudent = await db
+-    .collection(authLib.DIRECTORY_COLLECTION)
+-    .where("studentId", "==", studentId)
+-    .limit(1)
+-    .get();
+-
+-  if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
+-    throw new HttpsError(
+-      "already-exists",
+-      "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
+-    );
++  if (fromAccount) {
++    const rosterRow = await db.collection("grades").doc(studentId).get();
++    if (await recordOfAnotherDistrict(rosterRow.exists ? rosterRow.data() : null, { awaitingJudgedBy: codeClass })) {
++      throw await refuseAndCount("failed-precondition", notOnRoster);
++    }
+   }
+-
+-  const joinMembership = await resolveJoinCodeMembership(db, joinCode);
++  const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
++  // Whether the id is linked to another Google account is counted, so it cannot be asked about without limit.
++  // Off: asked where it always was, with today's words, only now counted. With requestDistrictFromAccount on
++  // it is told only to a caller who proved the class code (the audit's SI2b; with several districts, of every
++  // district).
++  const refuseIfLinkedElsewhere = async () => {
++    const existingForStudent = await db
++      .collection(authLib.DIRECTORY_COLLECTION)
++      .where("studentId", "==", studentId)
++      .limit(1)
++      .get();
++    if (!existingForStudent.empty && existingForStudent.docs[0].id !== email) {
++      throw await refuseAndCount(
++        "already-exists",
++        "That student ID is already linked to a different Google account. Ask your teacher to unlink it.",
++      );
++    }
++  };
++  if (!fromAccount) await refuseIfLinkedElsewhere();
++  const joinMembership = earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
+   const rosterSnapshot = await db.collection("grades").doc(studentId).get();
+   if (!rosterSnapshot.exists) {
+     throw new HttpsError(
+@@ -371,6 +398,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
+     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
+   }
++  if (fromAccount) await refuseIfLinkedElsewhere();
+   const record = rosterSnapshot.data() || {};
+   // A roster row that already knows this student's Google account (from the
+   // Classroom roster) links only that account. And an account already linked
+@@ -381,6 +409,16 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   if (knownGoogleEmail && knownGoogleEmail !== email) {
+     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
+   }
++  // Only now, the row proved (its class code, and no other Google account), a first sign-in (a new Google
++  // student: no district, no role yet, KG14) is settled in the district of that row, before anything is
++  // stamped, so the claim is issued below; and only now is the alias written (the audit's SI4: a guess
++  // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
++  await settleFirstSignInFromRecord(record);
++  const stamp = await districtStampFor(request.auth);
++  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
++    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
++    { merge: true },
++  );
+   const callerLink = await directoryRef.get();
+   const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
+   if (callerLinkedStudent && callerLinkedStudent !== studentId) {
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index 828b12279..280b432dd 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -642,8 +642,10 @@ async function authorizationContext() {
+ const CLASS_COLLECTION = "classes";
+ 
+ /** Every class, as plain objects. Small collection, read whole. */
+-async function loadClasses(db) {
+-  const snapshot = await db.collection(CLASS_COLLECTION).get();
++/** Every class; with `district` (functions/lib/districtReads.js listingDistrictFor), only that district's, by a where. */
++async function loadClasses(db, district = null) {
++  const classes = db.collection(CLASS_COLLECTION);
++  const snapshot = await (district ? classes.where("district", "==", district) : classes).get();
+   return snapshot.docs.map((classDoc) => ({ classId: classDoc.id, ...classDoc.data() }));
+ }
+ 
+diff --git a/functions/lib/auth.js b/functions/lib/auth.js
+index 05c8a70cf..2c0df53f0 100644
+--- a/functions/lib/auth.js
++++ b/functions/lib/auth.js
+@@ -173,7 +173,7 @@ async function checkThrottle(db, key, now = Date.now()) {
+ 
+ async function recordFailedAttempt(db, key, now = Date.now()) {
+   const ref = db.collection(THROTTLE_COLLECTION).doc(key);
+-  const stamp = await districtStampFor();
++  const stamp = await districtStampFor(null, { guessCounter: true });
+   return db.runTransaction(async (transaction) => {
+     const snapshot = await transaction.get(ref);
+     const data = snapshot.exists ? snapshot.data() || {} : {};
+diff --git a/functions/lib/districtGuard.js b/functions/lib/districtGuard.js
+index 3ad66e646..33a530aa4 100644
+--- a/functions/lib/districtGuard.js
++++ b/functions/lib/districtGuard.js
+@@ -81,9 +81,15 @@ const bump = (table, key, field) => {
+ };
+ 
+ /** Run `fn` as one request of `district`. A call inside a request keeps the outer request. */
+-function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false } = {}, fn) {
++function runWithDistrictRequest({ district = null, name = "", unknownDistrict = false, awaitingDistrict = false } = {}, fn) {
+   if (storage.getStore()) return fn();
+-  return storage.run({ summary: emptySummary(name, district), unknownDistrict: unknownDistrict === true, readTops: new Set(), inRecursiveDelete: false }, fn);
++  return storage.run({
++    summary: emptySummary(name, district),
++    unknownDistrict: unknownDistrict === true,
++    awaitingDistrict: awaitingDistrict === true && district === null && unknownDistrict !== true,
++    readTops: new Set(),
++    inRecursiveDelete: false,
++  }, fn);
+ }
+ 
+ /** The counts of the request now running (a copy), or null outside one. */
+@@ -96,17 +102,23 @@ function currentRequestSummary() {
+  * The request now running, as { district, name, unknownDistrict }, or null
+  * outside one (functions/lib/districtRequest.js reads it). unknownDistrict is
+  * true when the caller's sign-in named a district the platform does not have
+- * (the district is then null).
++ * (the district is then null). A first sign-in whose district is not settled
++ * yet (functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES) also carries
++ * awaitingDistrict: true, until settleRequestDistrict; no other request has
++ * the key.
+  */
+ function currentRequestIdentity() {
+   const context = storage.getStore();
+-  return context ? { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true } : null;
++  if (!context) return null;
++  const identity = { district: context.summary.district, name: context.summary.name, unknownDistrict: context.unknownDistrict === true };
++  return context.awaitingDistrict ? { ...identity, awaitingDistrict: true } : identity;
+ }
+ 
+ /**
+  * A request that began with no district (a callable before sign-in) is given
+  * the district it turns out to be in, once: the PIN sign-in, from the roster
+- * record of the student it signs in. A request that already has a district,
++ * record of the student it signs in; a first sign-in awaiting its district,
++ * from the caller's own staff record or roster row. A request that already has a district,
+  * or whose district could not be worked out, keeps what it has. Answers
+  * whether it was set. Outside any request it does nothing.
+  */
+@@ -115,6 +127,7 @@ function settleRequestDistrict(district) {
+   if (!context || context.unknownDistrict || context.summary.district !== null) return false;
+   if (typeof district !== "string" || district === "") return false;
+   context.summary.district = district;
++  context.awaitingDistrict = false;
+   return true;
+ }
+ 
+diff --git a/functions/lib/districtRead.js b/functions/lib/districtRead.js
+new file mode 100644
+index 000000000..bd9ef26a8
+--- /dev/null
++++ b/functions/lib/districtRead.js
+@@ -0,0 +1,36 @@
++"use strict";
++
++const { HttpsError } = require("firebase-functions/v2/https");
++
++let tenancy = null;
++
++/**
++ * THE READER'S DISTRICT CHECK: whether a record already stored belongs to a district other than the request's.
++ *
++ *   const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++ *   if (inAnotherDistrict(classSnapshot)) throw ...;
++ *
++ * With requestDistrictFromAccount off (as shipped): never, and nothing more is asked. On: the record names a
++ * district, and it is not the request's. A record that names no district (every record before the backfill) is
++ * never another district's, as the stamp's `stored` rule. `stored` is a snapshot or its data.
++ * `inAnotherDistrict.active` says whether it can ever answer yes: a caller that must READ a record only to
++ * check it reads it only then, so the off path reads nothing more.
++ */
++async function inAnotherDistrictFor(auth = null) {
++  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  if (tenancy.districtTenancy().requestDistrictFromAccount !== true) return Object.assign(() => false, { active: false });
++  let district;
++  try {
++    district = tenancy.requestDistrict(auth);
++  } catch (error) {
++    if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
++    throw error;
++  }
++  return Object.assign((stored) => {
++    const data = stored && typeof stored.data === "function" ? stored.data() : stored;
++    const found = data?.[tenancy.DISTRICT_FIELD];
++    return found !== undefined && found !== null && found !== district;
++  }, { active: true });
++}
++
++module.exports = { inAnotherDistrictFor };
+diff --git a/functions/lib/districtReads.js b/functions/lib/districtReads.js
+new file mode 100644
+index 000000000..dcc4fc53e
+--- /dev/null
++++ b/functions/lib/districtReads.js
+@@ -0,0 +1,32 @@
++"use strict";
++
++/**
++ * THE DISTRICT A CALLABLE'S LISTING IS SCOPED TO (the two-district
++ * rehearsal's finding 4a: listClasses gave a second district's teacher every
++ * class of the first).
++ *
++ *   listingDistrictFor(auth)   with requestDistrictFromAccount on, the request's district (refused, as a
++ *                              stamp is, when it cannot be worked out); off, null: list everything, as before
++ *
++ * The listing adds a where on `district` (never an in-memory skip), so
++ * another district's records are not read. Kept apart from the request
++ * wrapper's own require, as functions/lib/districtSignIn.js is: the backend
++ * is read as text with the wrapper taken out. Nothing here reads the
++ * database.
++ */
++const { HttpsError } = require("firebase-functions/v2/https");
++
++let tenancy = null;
++
++async function listingDistrictFor(auth = null) {
++  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  if (tenancy.districtTenancy().requestDistrictFromAccount !== true) return null;
++  try {
++    return tenancy.requestDistrict(auth);
++  } catch (error) {
++    if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
++    throw error;
++  }
++}
++
++module.exports = { listingDistrictFor };
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index 718c59499..21f2f81a2 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -105,13 +105,33 @@ function currentDistrictRequest() {
+  * here: the handler runs with district null and unknownDistrict true, and its
+  * own checks decide, as before it was wrapped.
+  */
++/**
++ * THE FIRST SIGN-IN'S TWO CALLABLES (the break rehearsal's KG14). With
++ * requestDistrictFromAccount on, a sign-in that carries no district and no
++ * role (its account's record cannot be found from the sign-in: a teacher's
++ * or a Google student's first sign-in) is not decided here for these two:
++ * the request is "awaiting its district". It acts in no district (every
++ * stamp is refused, functions/shared/districtTenancy.mjs requestDistrict)
++ * until the handler settles it from a SERVER record it reads, the caller's
++ * own staff record or roster row (settleRequestDistrictFromRecord). Exactly
++ * these two; a test holds the list, and that no other callable is awaited.
++ */
++const FIRST_SIGN_IN_CALLABLES = Object.freeze(["resolveSignedInRole", "linkGoogleAccount"]);
++const awaitsItsDistrict = (loaded, name, auth) => FIRST_SIGN_IN_CALLABLES.includes(name)
++  && loaded.districtTenancy().requestDistrictFromAccount === true
++  && (auth?.token?.[DISTRICT_FIELD] === undefined || auth?.token?.[DISTRICT_FIELD] === null)
++  && loaded.accountRecordPathFor(auth) === null;
++
+ function withCallerDistrict(name, handler) {
+   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
+   return async function callerDistrictHandler(request, ...rest) {
+     let district = null;
+     let unknownDistrict = false;
++    let awaitingDistrict = false;
+     const loaded = await loadTenancy();
+-    if (request?.auth) {
++    if (request?.auth && awaitsItsDistrict(loaded, name, request.auth)) {
++      awaitingDistrict = true;
++    } else if (request?.auth) {
+       try {
+         // The one decision for this request (docs/plans/2026-12-11-callers-district-design.md).
+         // With requestDistrictFromAccount off, or a label on the sign-in, nothing is read and
+@@ -141,7 +161,7 @@ function withCallerDistrict(name, handler) {
+     };
+     let answer;
+     try {
+-      answer = runWithDistrictRequest({ district, name, unknownDistrict }, () => handler.call(this, request, ...rest));
++      answer = runWithDistrictRequest({ district, name, unknownDistrict, awaitingDistrict }, () => handler.call(this, request, ...rest));
+     } catch (error) {
+       // A handler that throws before it returns a promise.
+       return asRefusal(error);
+@@ -231,6 +251,74 @@ async function settleRequestDistrictFromRecord(record) {
+   return district;
+ }
+ 
++/**
++ * THE FIRST SIGN-IN'S DECISION (KG14), with requestDistrictFromAccount on,
++ * from `record`: the caller's own staff record or roster row, read by the
++ * handler from the server. A request awaiting its district
++ * (FIRST_SIGN_IN_CALLABLES) is settled in the record's district; a record
++ * with no district is the current district, refused once claimRequired is on;
++ * a record naming a district the platform does not know is refused. A
++ * request that already has a district is refused a record that names
++ * ANOTHER (a sign-in never moves an account between districts), and is
++ * otherwise left as it is. Switch off: nothing, and nothing is read.
++ */
++async function settleFirstSignInFromRecord(record) {
++  const loaded = await loadTenancy();
++  if (!loaded.districtTenancy().requestDistrictFromAccount) return null;
++  const current = currentRequestIdentity();
++  if (!current) return null;
++  if (current.awaitingDistrict === true) {
++    const settled = await settleRequestDistrictFromRecord(record);
++    // The wrapper's gap-12 refusal, which a first sign-in could not be given before its district was known.
++    if (loaded.districtTenancy().refuseInactiveDistrict && await districtIsInactive(settled)) {
++      throw new HttpsError("permission-denied", INACTIVE_DISTRICT_REFUSAL);
++    }
++    return settled;
++  }
++  const named = record?.[DISTRICT_FIELD];
++  if (typeof current.district !== "string" || named === undefined || named === null) return null;
++  let district;
++  try {
++    district = loaded.accountDistrictId(record);
++  } catch (error) {
++    if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
++    throw error;
++  }
++  if (district !== current.district) throw new HttpsError("permission-denied", "That record belongs to another district.");
++  return null;
++}
++
++/**
++ * WHETHER A RECORD IS ANOTHER DISTRICT'S than the one this request has decided (the audit's SI2), with
++ * requestDistrictFromAccount on: a record naming a district (one the platform does not know included) that
++ * is not the request's. A record naming none: false. Off: false, and nothing is read. linkGoogleAccount
++ * answers such a row as an id not on the roster, so a guess learns nothing about another district.
++ *
++ * A request awaiting its district (a first sign-in, KG14) has none of its own yet: it is judged by
++ * `awaitingJudgedBy`, a record only the server writes that the caller named alongside (linkGoogleAccount:
++ * the class code's class), and the row is another district's unless that record proves the same one (the
++ * audit's SI2b). Without `awaitingJudgedBy`, or for a request with no district that is not awaiting one:
++ * false (it is settled from the record once proved, settleFirstSignInFromRecord).
++ */
++async function recordOfAnotherDistrict(record, { awaitingJudgedBy } = {}) {
++  const loaded = await loadTenancy();
++  if (!loaded.districtTenancy().requestDistrictFromAccount) return false;
++  const named = record?.[DISTRICT_FIELD];
++  if (named === undefined || named === null) return false;
++  const current = currentRequestIdentity();
++  try {
++    let district = current && typeof current.district === "string" ? current.district : null;
++    if (district === null) {
++      if (awaitingJudgedBy === undefined || !loaded.requestAwaitsDistrict()) return false;
++      district = loaded.accountDistrictId(awaitingJudgedBy);
++    }
++    return loaded.accountDistrictId(record) !== district;
++  } catch (error) {
++    if (error instanceof loaded.DistrictTenancyError) return true;
++    throw error;
++  }
++}
++
+ /**
+  * A DISTRICT WHOSE RECORD SAYS IT IS NOT ACTIVE (gap 12), with
+  * refuseInactiveDistrict on. The record's answer (functions/lib/districtRecords.js
+@@ -377,11 +465,14 @@ function withEachDistrict(name, listDistricts, handler) {
+ module.exports = {
+   ACCOUNT_RECORD_CACHE_LIMIT,
+   ACCOUNT_RECORD_CACHE_MS,
++  FIRST_SIGN_IN_CALLABLES,
+   accountRecordsKeptForTest,
+   INACTIVE_DISTRICT_REFUSAL,
+   currentDistrictRequest,
++  recordOfAnotherDistrict,
+   refuseInactiveSignIn,
+   requestDistrictFromAccountOn,
++  settleFirstSignInFromRecord,
+   settleRequestDistrictFromRecord,
+   standInAccountRecordReaderForTest,
+   standInDistrictAnswerReaderForTest,
+diff --git a/functions/lib/districtSignIn.js b/functions/lib/districtSignIn.js
+index 382ef10eb..8a602473e 100644
+--- a/functions/lib/districtSignIn.js
++++ b/functions/lib/districtSignIn.js
+@@ -12,9 +12,17 @@
+  *
+  *   requestDistrictFromAccountOn()            whether to decide at all (off: read nothing)
+  *   settleRequestDistrictFromRecord(record)   decide from the roster record, refusing an unknown district
++ *   settleFirstSignInFromRecord(record)       KG14: a first sign-in awaiting its district, decided from the
++ *                                             caller's staff record or roster row; a record naming another
++ *                                             district than the request's is refused
++ *   recordOfAnotherDistrict(record)           SI2: whether a record names another district than the request's
+  *   refuseInactiveSignIn(claims, record)      gap 12, behind refuseInactiveDistrict (off): a sign-in to a
+  *                                             district whose record says it is not active is refused
+  */
+-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, refuseInactiveSignIn } = require("./districtRequest");
++const {
++  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
++} = require("./districtRequest");
+ 
+-module.exports = { requestDistrictFromAccountOn, settleRequestDistrictFromRecord, refuseInactiveSignIn };
++module.exports = {
++  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict, refuseInactiveSignIn,
++};
+diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
+index 969347d35..d1951ab5e 100644
+--- a/functions/lib/districtStamp.js
++++ b/functions/lib/districtStamp.js
+@@ -20,8 +20,29 @@ const { HttpsError } = require("firebase-functions/v2/https");
+ 
+ let tenancy = null;
+ 
+-async function districtStampFor(auth = null) {
++async function districtStampFor(auth = null, { guessCounter = false } = {}) {
+   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  // A GUESS COUNTER (authThrottle, functions/lib/auth.js recordFailedAttempt; the audit's SI1) is keyed by
++  // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
++  // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted
++  // unstamped: refusing the write would leave them uncounted, and class codes guessed unthrottled.
++  if (guessCounter) {
++    const stamp = await districtStampFor(auth);
++    return (place, record, options) => (tenancy.requestAwaitsDistrict() ? record : stamp(place, record, options));
++  }
++  // A first sign-in awaiting its district (KG14, functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES):
++  // the stamp is decided when it is used, so after the handler settles the district from the caller's own
++  // record. Used before that, it refuses, and nothing is written. No other request ever awaits.
++  if (tenancy.requestAwaitsDistrict()) {
++    return (place, record, options) => {
++      try {
++        return tenancy.districtStamper(auth)(place, record, options);
++      } catch (error) {
++        if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
++        throw error;
++      }
++    };
++  }
+   let stamp;
+   try {
+     stamp = tenancy.districtStamper(auth);
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index f5be88d91..cd5d380dd 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -6,6 +6,7 @@
+ 
+ const crypto = require("crypto");
+ const { districtStampFor } = require("./lib/districtStamp");
++const { inAnotherDistrictFor } = require("./lib/districtRead");
+ const { withCallerDistrict, withEachDistrict } = require("./lib/districtRequest");
+ const { jobWalkDistrict } = require("./lib/jobWalkScope");
+ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+@@ -821,6 +822,11 @@ async function requireOwnedChallenge(db, request, roomId) {
+   if (room.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
+     throw new HttpsError("permission-denied", "Only the teacher who launched this challenge can control it.");
+   }
++  // The email decides whose room it is; the district decides whether the caller may reach it at all (the
++  // administrator's email matches every room). Off (requestDistrictFromAccount off): never refused here.
++  if ((await inAnotherDistrictFor(request.auth))(room)) {
++    throw new HttpsError("permission-denied", "That Live Challenge belongs to another district.");
++  }
+   return { teacherEmail, roomRef, room };
+ }
+ 
+@@ -845,6 +851,9 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+     const classSnapshot = await db.collection("classes").doc(classId).get();
+     if (!classSnapshot.exists) throw new HttpsError("not-found", "That MathMaster class no longer exists.");
+     const classRecord = classSnapshot.data() || {};
++    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {
++      throw new HttpsError("permission-denied", "That class belongs to another district.");
++    }
+     const ownsClass = authLib.isRootAdminEmail(teacherEmail)
+       || String(classRecord.teacherOfRecord || "").trim().toLowerCase() === teacherEmail;
+     if (!ownsClass) throw new HttpsError("permission-denied", "You can only launch a Live Challenge for a class you teach.");
+@@ -966,8 +975,27 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+     );
+   }
+ 
+-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPeriod });
++  const inAnotherDistrict = await inAnotherDistrictFor(request.auth);
++  // A row of another district that names this teacher is left out (functions/lib/districtRead.js). Off
++  // (requestDistrictFromAccount off), nothing is left out.
++  const roster = (await loadChallengeRoster(db, teacherEmail, { classId, classPeriod }))
++    .filter((student) => !inAnotherDistrict(student));
+   if (!roster.length) throw new HttpsError("failed-precondition", `No students assigned to you were found in ${className || classPeriod}.`);
++  // Each student's invitation as it is stored, read when another district's could be refused
++  // (requestDistrictFromAccount on): an invitation of another district is never written over, so the launch
++  // is refused before anything is written. (The invitations are written in batches, not a transaction, so a
++  // `stored` handed to the stamp from this same read would check nothing more.) Off, nothing is read and
++  // every invitation is written as today.
++  if (inAnotherDistrict.active) {
++    const storedInvites = [];
++    for (let start = 0; start < roster.length; start += 300) {
++      // eslint-disable-next-line no-await-in-loop
++      storedInvites.push(...await db.getAll(...roster.slice(start, start + 300).map((student) => db.collection(LIVE_CHALLENGE_INVITES).doc(student.studentId))));
++    }
++    if (storedInvites.some(inAnotherDistrict)) {
++      throw new HttpsError("permission-denied", "A student on this roster has a Live Challenge invitation of another district.");
++    }
++  }
+ 
+   const planned = await liveChallengeQuestionPlanner(mode).plan({
+     db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,
+@@ -1285,6 +1313,9 @@ async function requireOwnedDryRun(db, request, dryRunId) {
+   if (dryRun.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) {
+     throw new HttpsError("permission-denied", "You can only open your own dry run.");
+   }
++  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {
++    throw new HttpsError("permission-denied", "That dry run belongs to another district.");
++  }
+   return { teacherEmail, ref, dryRun };
+ }
+ 
+@@ -2867,6 +2898,7 @@ async function recordLiveChallengeHostHeard(request, roomId, nowMs) {
+     if (!privateSnapshot.exists) return;
+     const privateState = privateSnapshot.data() || {};
+     if (privateState.teacherEmail !== teacherEmail && !authLib.isRootAdminEmail(teacherEmail)) return;
++    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;
+     if (!serverSweep.hostHeartbeatDue({ hostHeardAt: privateState.hostHeardAt ?? null, nowMs })) return;
+     // update, not set: a finished game's private state, deleted meanwhile,
+     // is never brought back.
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 0c9d40b3f..ab7d13dd7 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -411,11 +411,19 @@ export const useRequestContextForDistrict = (provider) => {
+   requestContext = typeof provider === 'function' ? provider : () => null;
+ };
+ 
++/** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
++export const requestIsRunning = () => Boolean(requestContext());
++
++/** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
++export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
++
+ export const requestDistrict = (auth = null) => {
+   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+   const current = requestContext();
+   if (!current) return callerDistrictId(auth);
+   if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++  // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
++  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
+   if (isText(current.district)) return current.district;
+   // A request with no district of its own (a callable before sign-in): as today.
+   return callerDistrictId(auth);
+@@ -441,7 +449,9 @@ export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
+  */
+ export const accountRecordPathFor = (auth = null) => {
+   const token = auth?.token ?? {};
+-  if (token.role === 'teacher' && isText(token.email)) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
++  // An email the sign-in has not verified is one anyone can claim by signing up with it, so it finds no staff
++  // record (the rule of callerEmail, functions/functionsCommon.js; the audit's SI3).
++  if (token.role === 'teacher' && isText(token.email) && token.email_verified !== false) return `teacherDirectory/${token.email.trim().toLowerCase()}`;
+   if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
+   return null;
+ };
+diff --git a/tests/integration/districtGuard/districtGuard.test.mjs b/tests/integration/districtGuard/districtGuard.test.mjs
+index e79db4c19..c875c975c 100644
+--- a/tests/integration/districtGuard/districtGuard.test.mjs
++++ b/tests/integration/districtGuard/districtGuard.test.mjs
+@@ -42,7 +42,7 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+ 
+ const PROVEN_ON = Object.freeze({ 'firebase-admin': '12.7.0', '@google-cloud/firestore': '7.11.6' });
+ 
+@@ -272,7 +272,13 @@ test('a handler under the request wrapper is counted under its own name and dist
+   const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
+   assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
+   const nightly = [];
+-  await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
++  // A job's pass runs only for a district the server knows: the made-up other district is stood in.
++  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { name: 'North District', shortName: 'North', state: 'TX' } });
++  try {
++    await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
++  } finally {
++    restoreProfiles();
++  }
+   assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
+     ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+     ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
+diff --git a/tests/integration/districtGuard/requestDistrictContext.test.mjs b/tests/integration/districtGuard/requestDistrictContext.test.mjs
+index 7356a92e1..2ea4c7ac8 100644
+--- a/tests/integration/districtGuard/requestDistrictContext.test.mjs
++++ b/tests/integration/districtGuard/requestDistrictContext.test.mjs
+@@ -26,7 +26,7 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD, requestDistrict, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+@@ -56,7 +56,21 @@ const ask = () => {
+ };
+ const snapshot = (data) => ({ exists: true, data: () => data });
+ /** A trigger's event on a record of `district`, running `handler` under withRecordDistrict. */
+-const asTrigger = (district, handler) => withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
++// A trigger of a record naming a district runs, with the switch on, only for a district the server knows:
++// for the triggers (and only for them: the callable's caller names a district the server does not know),
++// the made-up districts are stood in.
++const KNOWN_FOR_TRIGGERS = Object.fromEntries([MINE, THEIRS].map((id) => [id, { name: id, shortName: id, state: 'TX' }]));
++let triggersRunning = 0;
++const asTrigger = async (district, handler) => {
++  if (triggersRunning === 0) standInDistrictProfilesForTest(KNOWN_FOR_TRIGGERS);
++  triggersRunning += 1;
++  try {
++    return await withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
++  } finally {
++    triggersRunning -= 1;
++    if (triggersRunning === 0) standInDistrictProfilesForTest(null);
++  }
++};
+ const teacher = (email) => ({ uid: email, token: { role: 'teacher', email } });
+ const later = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+ const loadTimeEmitter = new EventEmitter();
+diff --git a/tests/integration/liveChallengeDistricts.test.mjs b/tests/integration/liveChallengeDistricts.test.mjs
+new file mode 100644
+index 000000000..b9d84abb1
+--- /dev/null
++++ b/tests/integration/liveChallengeDistricts.test.mjs
+@@ -0,0 +1,311 @@
++// LIVE CHALLENGE IN TWO DISTRICTS, through the real callables against a real Firestore.
++// Run through `npm run test:challenge-finish` (the integration files share one emulator, so this suite
++// touches only its own ids: every class, student and room here carries LCD in its name).
++//
++// District A is today's district; district B is made up, as the district-jobs suite makes it
++// (standInDistrictProfilesForTest). Both run with requestDistrictFromAccount and stampNewWrites on, so a
++// request is its caller's district's and every write carries it. Each person's sign-in names their
++// district. The platform's one administrator is signed in as district B's (decision 40: the administrator
++// sees only the district on its own sign-in).
++//
++// What is held (the Live Challenge series):
++//   LC3  launching a game and controlling a room check the district, not only the email: the administrator
++//        signed in for B can neither launch a game for A's class, nor control A's room, nor open A's
++//        teacher's dry run, nor be heard as its host, and A's records are unchanged. In its own district the
++//        administrator still can.
++//   LC4  the roster a game invites is the request's district's: a roster row of another district that names
++//        the host's email is left out (no invite, no player, its records unchanged).
++//   LC5  an invitation of another district is never written over: a launch whose roster holds a student with
++//        one is refused before anything is written.
++//   A whole game in B (launched, joined, three rounds answered, finished, the recap), with A's game open
++//   beside it: every top-level record of B's game carries B, a student of A is refused B's game, and A's game
++//   and students are unchanged until A plays its own game, whose records all carry A.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++
++const A = CURRENT_DISTRICT_ID;
++const B = 'lcd-district-b';
++standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Made-up District B', shortName: 'Made-up B' } });
++standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
++
++const functionsIndex = require(path.join(repo, 'functions/index.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
++const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
++const db = admin.firestore();
++
++const SUITE_STANDARD = 'LCDSUITE1';
++const SUITE_SUFFIX = '--lcd-suite';
++const PEOPLE = {
++  [A]: { teacher: 'lcd-teacher-a@example.com', classId: 'lcd-class-a', students: ['lcd-a1', 'lcd-a2'] },
++  [B]: { teacher: 'lcd-teacher-b@example.com', classId: 'lcd-class-b', students: ['lcd-b1', 'lcd-b2'] },
++};
++
++const signedIn = (token, data) => ({ auth: { uid: `${token.email || token.studentId}-uid`, token }, data, rawRequest: { headers: {} } });
++const teacherOf = (district, data) => signedIn({ role: 'teacher', email: PEOPLE[district].teacher, email_verified: true, [DISTRICT_FIELD]: district }, data);
++const administratorOf = (district, data) => signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, [DISTRICT_FIELD]: district }, data);
++const call = (name, request) => functionsIndex[name].run(request);
++const failureOf = (promise) => promise.then(() => null, (error) => error);
++
++/* ---------- each district's class and roster; a bank of choice questions only this suite draws ---------- */
++
++const bank = [];
++for (const file of readdirSync(path.join(repo, 'functions/seeds/pathQuestionBank')).filter((name) => name.endsWith('.json'))) {
++  const parsed = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank', file), 'utf8'));
++  for (const item of (Array.isArray(parsed) ? parsed : (parsed.documents || []))) {
++    if (String(item.courseId || 'algebra1') !== 'algebra1') continue;
++    const instantiated = await mathPath.instantiateQuestion(item, `lcd-probe|${item.id}`);
++    if (!instantiated?.question || !challenge.liveChallengeEligible(instantiated.question)) continue;
++    if (!mathPath.isChoiceOnlyPathQuestion(instantiated.question)) continue;
++    if (!Array.isArray(item.alignmentKeys) || !item.alignmentKeys.length) continue;
++    if ((await mathPath.buildIssuePlan(instantiated.question)).issuable) bank.push(item);
++    if (bank.length >= 4) break;
++  }
++  if (bank.length >= 4) break;
++}
++assert.ok(bank.length >= 3, 'the seed bank must hold at least three gradable choice questions');
++await Promise.all(bank.map((item) => {
++  const id = `${item.id}${SUITE_SUFFIX}`;
++  return db.collection('pathQuestionBank').doc(id).set({ ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${SUITE_STANDARD}`] });
++}));
++for (const [district, { teacher, classId, students }] of Object.entries(PEOPLE)) {
++  // eslint-disable-next-line no-await-in-loop
++  await db.doc(`teacherDirectory/${teacher}`).set({ email: teacher, active: true, [DISTRICT_FIELD]: district });
++  // eslint-disable-next-line no-await-in-loop
++  await db.doc(`classes/${classId}`).set({ teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '2', name: `Made-up Period 2 (${district})`, [DISTRICT_FIELD]: district });
++  for (const [index, studentId] of students.entries()) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.doc(`grades/${studentId}`).set({ assignedTeacherEmail: teacher, classId, classPeriod: '2', firstName: `Made${index + 1}`, lastName: `Up ${district}`, [DISTRICT_FIELD]: district });
++  }
++}
++
++// A roster row of district A that names district B's teacher and class (a row moved by hand, or a mistake in
++// an import): it is A's student, and no game of B may invite it.
++const STRAY = 'lcd-a-stray';
++await db.doc(`grades/${STRAY}`).set({ assignedTeacherEmail: PEOPLE[B].teacher, classId: PEOPLE[B].classId, classPeriod: '2', firstName: 'Stray', lastName: `Up ${A}`, [DISTRICT_FIELD]: A });
++
++const settings = { courseId: 'algebra1', standardCode: SUITE_STANDARD, questionStyle: 'noTools', roundCount: 3, roundSeconds: 120, secondChanceMode: 'off' };
++const launch = async (request) => (await call('createLiveChallenge', request)).roomId;
++
++/** Every document under these paths (and their subcollections), as text: what "unchanged" is compared on. */
++const snapshotOf = async (paths) => {
++  const found = {};
++  const walk = async (ref) => {
++    const snapshot = await ref.get();
++    if (snapshot.exists) found[ref.path] = JSON.stringify(snapshot.data());
++    for (const sub of await ref.listCollections()) {
++      // eslint-disable-next-line no-await-in-loop
++      for (const child of await sub.listDocuments()) await walk(child);
++    }
++  };
++  for (const docPath of paths) {
++    // eslint-disable-next-line no-await-in-loop
++    await walk(db.doc(docPath));
++  }
++  return found;
++};
++
++/* ---------- LC3: launch and room control check the district ---------- */
++
++const roomA = await launch(teacherOf(A, { classId: PEOPLE[A].classId, ...settings }));
++const recordsOfA = () => snapshotOf([
++  `classes/${PEOPLE[A].classId}`, `liveChallengeRooms/${roomA}`, `liveChallengePrivate/${roomA}`,
++  ...PEOPLE[A].students.flatMap((studentId) => [`grades/${studentId}`, `liveChallengeInvites/${studentId}`]),
++]);
++
++test('LC3: A\'s teacher launches a game for A\'s class, and it carries district A', async () => {
++  const room = (await db.doc(`liveChallengeRooms/${roomA}`).get()).data();
++  assert.equal(room[DISTRICT_FIELD], A);
++  assert.equal(room.teacherEmail, PEOPLE[A].teacher);
++});
++
++test('LC3: the administrator signed in for district B cannot launch a game for district A\'s class', async () => {
++  const before = await recordsOfA();
++  const refused = await failureOf(launch(administratorOf(B, { classId: PEOPLE[A].classId, ...settings })));
++  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
++  assert.deepEqual(await recordsOfA(), before, 'district A\'s class, room, roster and invites are unchanged');
++});
++
++test('LC3: the administrator signed in for district B cannot control district A\'s room', async () => {
++  const before = await recordsOfA();
++  for (const name of ['getLiveChallengeHostRoster', 'updateLiveChallengePacing', 'cancelLiveChallenge']) {
++    // eslint-disable-next-line no-await-in-loop
++    const refused = await failureOf(call(name, administratorOf(B, { roomId: roomA, roundClosingThreshold: 80 })));
++    assert.equal(refused?.code, 'permission-denied', `${name}: refused, not ${refused?.code || 'accepted'}`);
++  }
++  assert.deepEqual(await recordsOfA(), before, 'district A\'s room is unchanged');
++  assert.equal((await db.doc(`liveChallengeRooms/${roomA}`).get()).data().status, 'lobby', 'A\'s game is still open');
++});
++
++test('LC3: the administrator signed in for district B is not heard as the host of district A\'s room', async () => {
++  // A host last heard an hour ago: a calibration from the host now would record it.
++  await db.doc(`liveChallengePrivate/${roomA}`).update({ hostHeardAt: new Date(Date.now() - 3_600_000) });
++  const before = await recordsOfA();
++  await call('calibrateLiveChallengeClock', administratorOf(B, { roomId: roomA }));
++  assert.deepEqual(await recordsOfA(), before, 'A\'s room\'s private state is unchanged');
++  await call('calibrateLiveChallengeClock', teacherOf(A, { roomId: roomA }));
++  assert.notDeepEqual(await recordsOfA(), before, 'the control: A\'s own teacher is heard');
++});
++
++test('LC3: the administrator signed in for district B cannot open district A\'s teacher\'s dry run', async () => {
++  const { dryRunId } = await call('createChallengeDryRun', teacherOf(A, settings));
++  assert.ok(dryRunId, 'A\'s teacher made a dry run');
++  const refused = await failureOf(call('discardChallengeDryRun', administratorOf(B, { dryRunId })));
++  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
++  assert.equal((await db.doc(`liveChallengeDryRuns/${dryRunId}`).get()).exists, true, 'A\'s dry run is still there');
++  await call('discardChallengeDryRun', teacherOf(A, { dryRunId }));
++});
++
++test('LC3: in its own district the administrator still controls another teacher\'s room', async () => {
++  const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
++  assert.equal((await db.doc(`liveChallengeRooms/${roomB}`).get()).data()[DISTRICT_FIELD], B);
++  const roster = await call('getLiveChallengeHostRoster', administratorOf(B, { roomId: roomB }));
++  assert.ok(roster, 'the administrator reads the roster of a room of its own district');
++  await call('cancelLiveChallenge', administratorOf(B, { roomId: roomB }));
++  assert.equal((await db.doc(`liveChallengeRooms/${roomB}`).get()).data().status, 'cancelled');
++  // And signed in for A, A's room (the last use of it here).
++  await call('cancelLiveChallenge', administratorOf(A, { roomId: roomA }));
++  assert.equal((await db.doc(`liveChallengeRooms/${roomA}`).get()).data().status, 'cancelled');
++});
++
++/* ---------- LC4: the roster a game invites is the request's district's ---------- */
++
++test('LC4: a game of district B leaves out a roster row of district A that names B\'s teacher', async () => {
++  const strayBefore = await snapshotOf([`grades/${STRAY}`, `liveChallengeInvites/${STRAY}`]);
++  const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
++  const players = (await db.collection(`liveChallengePrivate/${roomB}/players`).get()).docs.map((entry) => entry.id).sort();
++  assert.deepEqual(players, [...PEOPLE[B].students].sort(), 'only district B\'s students are players');
++  for (const studentId of PEOPLE[B].students) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await db.doc(`liveChallengeInvites/${studentId}`).get()).data()?.roomId, roomB, `${studentId} is invited`);
++  }
++  assert.deepEqual(await snapshotOf([`grades/${STRAY}`, `liveChallengeInvites/${STRAY}`]), strayBefore, 'district A\'s student is not invited, and their records are unchanged');
++  const roster = await call('getLiveChallengeHostRoster', teacherOf(B, { roomId: roomB }));
++  assert.equal(roster.players.length, PEOPLE[B].students.length, 'the host sees district B\'s students only');
++  await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
++});
++
++/* ---------- LC5: an invitation of another district is never written over ---------- */
++
++test('LC5: a launch is refused, before anything is written, when a student\'s invitation is another district\'s', async () => {
++  const [held] = PEOPLE[B].students;
++  // An invitation stamped district A under a district B student's id: never written over by B's game.
++  await db.doc(`liveChallengeInvites/${held}`).set({ roomId: 'lcd-room-of-a', teacherEmail: PEOPLE[A].teacher, status: 'invited', [DISTRICT_FIELD]: A });
++  const before = await snapshotOf([`liveChallengeInvites/${held}`, `liveChallengeInvites/${PEOPLE[B].students[1]}`]);
++  const roomsBefore = (await db.collection('liveChallengeRooms').where('teacherEmail', '==', PEOPLE[B].teacher).get()).size;
++  const refused = await failureOf(launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings })));
++  assert.equal(refused?.code, 'permission-denied', `refused, not ${refused?.code || 'accepted'}`);
++  assert.deepEqual(await snapshotOf([`liveChallengeInvites/${held}`, `liveChallengeInvites/${PEOPLE[B].students[1]}`]), before, 'no invitation is written');
++  assert.equal((await db.collection('liveChallengeRooms').where('teacherEmail', '==', PEOPLE[B].teacher).get()).size, roomsBefore, 'no room is made');
++  // The stale invitation gone, B's game launches again.
++  await db.doc(`liveChallengeInvites/${held}`).delete();
++  const roomB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
++  assert.equal((await db.doc(`liveChallengeInvites/${held}`).get()).data()[DISTRICT_FIELD], B);
++  await call('cancelLiveChallenge', teacherOf(B, { roomId: roomB }));
++});
++
++/* ---------- A whole game in each district, side by side ---------- */
++
++const millis = (value) => value?.toMillis?.() ?? null;
++const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
++const roomOf = async (roomId) => (await db.doc(`liveChallengeRooms/${roomId}`).get()).data() || {};
++const studentOf = (district, studentId, data) => signedIn({ role: 'student', studentId, email: `${studentId}@example.com`, email_verified: true, [DISTRICT_FIELD]: district }, data);
++// The server's own answer key for the open round, regenerated as submit does.
++const answerFor = async (roomId, roundIndex, correct) => {
++  const state = (await db.doc(`liveChallengePrivate/${roomId}`).get()).data();
++  const questionId = state.questionIds[roundIndex];
++  assert.ok(questionId.endsWith(SUITE_SUFFIX), `round ${roundIndex} drew ${questionId} from outside this suite`);
++  const authored = state.roundQuestions?.[roundIndex] || (await db.doc(`pathQuestionBank/${questionId}`).get()).data();
++  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
++  const plan = await mathPath.buildIssuePlan(instantiated.question);
++  return { responses: Object.fromEntries(plan.privateGrading.fields.map((field) => [field.id, correct ? field.expected : '__not-an-answer__'])) };
++};
++const playRound = async (district, roomId, answers) => {
++  const opened = await roomOf(roomId);
++  const delay = Math.max(0, (millis(opened.startsAt) || 0) - Date.now() + 25);
++  if (delay) await sleep(delay);
++  for (const [studentId, correct] of answers) {
++    const room = await roomOf(roomId);
++    // eslint-disable-next-line no-await-in-loop
++    await call('submitLiveChallengeResponse', studentOf(district, studentId, {
++      roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken,
++      submissionId: `${roomId}-${studentId}-${room.currentRound}`, humanElapsedMs: 2_000,
++      responsePayload: await answerFor(roomId, room.currentRound, correct),
++    }));
++  }
++  const room = await roomOf(roomId);
++  await call('closeLiveChallengeRound', teacherOf(district, { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion }));
++};
++const advance = async (district, roomId) => {
++  const room = await roomOf(roomId);
++  await call('advanceLiveChallenge', teacherOf(district, { roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion }));
++};
++/** Every record a game leaves, with its subcollections: the room, its private state, result, report and the invitations. */
++const gameRecords = (roomId, students) => snapshotOf([
++  `liveChallengeRooms/${roomId}`, `liveChallengePrivate/${roomId}`, `liveChallengeMatchResults/${roomId}`, `liveChallengeReports/${roomId}`,
++  ...students.flatMap((studentId) => [`liveChallengeInvites/${studentId}`, `grades/${studentId}`]),
++]);
++/** Each top-level record's district, by path (a subcollection's document is its parent's, and carries none). */
++const districtsOf = (records) => Object.fromEntries(Object.entries(records)
++  .filter(([docPath]) => docPath.split('/').length === 2)
++  .map(([docPath, text]) => [docPath, JSON.parse(text)[DISTRICT_FIELD] ?? null]));
++
++test('a whole game in district B, with district A\'s game open beside it: B\'s records are all B\'s, and A\'s game is untouched until A plays it', async () => {
++  const gameA = await launch(teacherOf(A, { classId: PEOPLE[A].classId, ...settings }));
++  const gameB = await launch(teacherOf(B, { classId: PEOPLE[B].classId, ...settings }));
++  const aBefore = await gameRecords(gameA, PEOPLE[A].students);
++
++  for (const studentId of PEOPLE[B].students) {
++    // eslint-disable-next-line no-await-in-loop
++    await call('joinLiveChallenge', studentOf(B, studentId, { roomId: gameB }));
++  }
++  // A district A student cannot join district B's game.
++  const outsider = await failureOf(call('joinLiveChallenge', studentOf(A, PEOPLE[A].students[0], { roomId: gameB })));
++  assert.ok(outsider, 'a district A student is refused district B\'s game');
++  await call('startLiveChallenge', teacherOf(B, { roomId: gameB }));
++  const [b1, b2] = PEOPLE[B].students;
++  await playRound(B, gameB, [[b1, true], [b2, false]]);
++  await advance(B, gameB);
++  await playRound(B, gameB, [[b1, true], [b2, true]]);
++  await advance(B, gameB);
++  await playRound(B, gameB, [[b1, false], [b2, true]]);
++  await call('finishLiveChallenge', teacherOf(B, { roomId: gameB }));
++  assert.equal((await roomOf(gameB)).status, 'finished');
++
++  const recap = await call('getLiveChallengeMatchRecap', studentOf(B, b1, { roomId: gameB }));
++  assert.equal(recap.self.correctCount, 2, 'B\'s student\'s own recap');
++  const bAfter = await gameRecords(gameB, PEOPLE[B].students);
++  // (The private state is removed when a game finishes.)
++  for (const collection of ['liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports']) {
++    assert.ok(Object.keys(bAfter).some((docPath) => docPath.startsWith(`${collection}/${gameB}`)), `the game left ${collection}`);
++  }
++  const unstamped = Object.entries(districtsOf(bAfter)).filter(([, district]) => district !== B).map(([docPath, district]) => `${docPath} (${district})`);
++  assert.deepEqual(unstamped, [], 'every record of B\'s game carries district B');
++  assert.deepEqual(await gameRecords(gameA, PEOPLE[A].students), aBefore, 'district A\'s open game and its students are unchanged by B\'s game');
++
++  // A's game, played after: unaffected, and all A's.
++  for (const studentId of PEOPLE[A].students) {
++    // eslint-disable-next-line no-await-in-loop
++    await call('joinLiveChallenge', studentOf(A, studentId, { roomId: gameA }));
++  }
++  await call('startLiveChallenge', teacherOf(A, { roomId: gameA }));
++  const [a1, a2] = PEOPLE[A].students;
++  await playRound(A, gameA, [[a1, true], [a2, true]]);
++  await call('finishLiveChallenge', teacherOf(A, { roomId: gameA }));
++  const aAfter = await gameRecords(gameA, PEOPLE[A].students);
++  assert.deepEqual(Object.entries(districtsOf(aAfter)).filter(([, district]) => district !== A).map(([docPath]) => docPath), [], 'every record of A\'s game carries district A');
++  assert.equal((await call('getLiveChallengeMatchRecap', studentOf(A, a1, { roomId: gameA }))).self.correctCount, 1);
++});
+diff --git a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
+index 48e2be227..4e04a72b6 100644
+--- a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
++++ b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
+@@ -201,6 +201,8 @@ before(async () => {
+   // A named app: other suites in the same process tree own the default one.
+   app = admin.initializeApp({ projectId: PROJECT_ID }, 'student-identity-repair-integration');
+   db = firestoreModule.getFirestore(app, DATABASE_ID);
++  // The script is an operator tool: pulled into this test, it may not load firebase-admin itself (the operator load
++  // guard, in test mode), so each run is handed this test's own FieldValue, from the Admin app it opened above.
+   repair = await import(path.join(repo, 'scripts/student-identity-repair.mjs'));
+   await clearProject();
+   await seed();
+@@ -213,8 +215,8 @@ after(async () => {
+ 
+ test('the dry run reads everything it needs and writes nothing', { skip: SKIP }, async () => {
+   const before = await snapshotAll();
+-  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
+-  const withoutProfiles = await repair.runStudentIdentityRepair({ db, mode: 'audit', actor: ACTOR });
++  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
++  const withoutProfiles = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'audit', actor: ACTOR });
+   const after = await snapshotAll();
+   assert.deepEqual([...after.entries()], [...before.entries()], 'a dry run must not change a single document');
+ 
+@@ -245,7 +247,7 @@ test('the dry run reads everything it needs and writes nothing', { skip: SKIP },
+ 
+ test('execute fills the missing names, stamps them, leaves history untouched, and respects changes made after planning', { skip: SKIP }, async () => {
+   const before = await snapshotAll();
+-  const report = await repair.runStudentIdentityRepair({
++  const report = await repair.runStudentIdentityRepair({ FieldValue,
+     db,
+     auth: fakeAuth,
+     mode: 'execute',
+@@ -317,7 +319,7 @@ test('execute fills the missing names, stamps them, leaves history untouched, an
+ 
+ test('running execute again changes nothing', { skip: SKIP }, async () => {
+   const before = await snapshotAll();
+-  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
++  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
+   assert.equal(report.execution.attempted, 0);
+   assert.equal(report.execution.applied, 0);
+   const after = await snapshotAll();
+@@ -334,7 +336,7 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
+   });
+   const before = await snapshotAll();
+ 
+-  const report = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
++  const report = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
+   assert.equal(report.rollback.stampedStudents, 4);
+   assert.equal(report.rollback.rolledBack, 4);
+   assert.deepEqual(report.rollback.fieldsRemoved, { firstName: 3, lastName: 3, displayName: 4 });
+@@ -364,6 +366,6 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
+   assert.equal(audits.docs[0].data().target, runId);
+   assert.deepEqual(namesIn(audits.docs[0].data()), []);
+ 
+-  const again = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
++  const again = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
+   assert.equal(again.rollback.rolledBack, 0, 'a second rollback finds nothing stamped');
+ });
+diff --git a/tests/platform/districtRequestDistrict.test.mjs b/tests/platform/districtRequestDistrict.test.mjs
+index 45689f6f5..252ae8be5 100644
+--- a/tests/platform/districtRequestDistrict.test.mjs
++++ b/tests/platform/districtRequestDistrict.test.mjs
+@@ -37,6 +37,16 @@ const outcome = (run) => {
+   }
+ };
+ const snapshot = (data) => ({ exists: data !== null, data: () => data });
++// A job's pass, or a trigger of a record naming it with the switch on, runs only for a district the server
++// knows: the made-up one is stood in.
++const asKnownElsewhere = async (run) => {
++  const restore = standInDistrictProfilesForTest({ 'district-elsewhere': { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
++  try {
++    return await run();
++  } finally {
++    restore();
++  }
++};
+ /** A reader of callers' own records that counts its reads. */
+ const recordsReader = (records = {}) => {
+   const reads = [];
+@@ -90,7 +100,7 @@ test('OFF: a trigger whose record names another district, and a job run for anot
+   const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
+   assert.deepEqual(trigger, { district: CURRENT });
+   const seen = [];
+-  await withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({});
++  await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({}));
+   assert.deepEqual(seen, [{ district: CURRENT }]);
+ });
+ 
+@@ -120,10 +130,10 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
+ 
+ test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
+   await withSwitches({ requestDistrictFromAccount: true }, async () => {
+-    const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
++    const trigger = await asKnownElsewhere(() => withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } }));
+     assert.deepEqual(trigger, { district: 'district-elsewhere' });
+     const seen = [];
+-    await withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({});
++    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({}));
+     assert.deepEqual(seen, [{ district: 'district-elsewhere' }, { district: CURRENT }]);
+   });
+ });
+@@ -185,12 +195,12 @@ test('OFF (piece 2): for every caller, place and stamping state, inside a wrappe
+ test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
+   const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
+   await withSwitches({ stampNewWrites: true, requestDistrictFromAccount: true }, () => withReader(reader, async () => {
+-    const fromTrigger = await withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
++    const fromTrigger = await asKnownElsewhere(() => withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
+       { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
+-    );
++    ));
+     assert.deepEqual(fromTrigger, [{ [DISTRICT_FIELD]: 'district-elsewhere' }, { [DISTRICT_FIELD]: 'district-elsewhere' }]);
+     const fromJob = [];
+-    await withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({});
++    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({}));
+     assert.deepEqual(fromJob, [{ [DISTRICT_FIELD]: 'district-elsewhere' }]);
+     const refusedInside = await withCallerDistrict('probe', () => stampsOf(() => districtStamper())[0])({ auth: CALLERS['teacher, unknown district'], data: {} });
+     assert.deepEqual(refusedInside, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a writer handed no caller is refused with its request, not stamped the current district');
+diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
+index fed6d9c3c..8bae68f3c 100644
+--- a/tests/platform/districtSignInClaims.test.mjs
++++ b/tests/platform/districtSignInClaims.test.mjs
+@@ -76,6 +76,48 @@ test('on: the district comes from the account\'s own record, or is the current d
+   });
+ });
+ 
++// THE PREMISE OF THE OWNER-TIED LISTS (docs/plans/2026-12-13-owner-tied-lists.md;
++// tests/rules/districtIsolationMatrixEnforced.test.mjs names this test): the
++// draft rules let a list tied to its owner go without the district check,
++// because no token carries a district other than its account's. Whatever
++// claims a sign-in path hands in, the account's record decides the district,
++// and claims naming another one are refused, never re-issued.
++test('an account whose record is in one district is never issued a claim for another', async () => {
++  await withSwitches(ISSUING, () => {
++    const records = [{ [DISTRICT_FIELD]: HERE }, null, { classPeriod: 'Period 1' }];
++    const others = ['another-district', 'district-b', '', 'TX-DESOTO ', 7];
++    const handed = [
++      { role: 'student', studentId: 'S1' },
++      { role: 'teacher', email: 'teacher@example.test' },
++      { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL },
++      ...others.flatMap((other) => [
++        { role: 'student', studentId: 'S1', [DISTRICT_FIELD]: other },
++        { role: 'teacher', email: 'teacher@example.test', [DISTRICT_FIELD]: other },
++      ]),
++    ];
++    let issued = 0;
++    let refused = 0;
++    for (const record of records) {
++      for (const claims of handed) {
++        let out;
++        try {
++          out = signInClaims(claims, record);
++        } catch (error) {
++          assert.ok(error instanceof DistrictTenancyError && error.code === 'permission-denied', JSON.stringify({ claims, record }));
++          assert.ok(others.includes(claims[DISTRICT_FIELD]), `only claims naming another district are refused: ${JSON.stringify(claims)}`);
++          refused += 1;
++          continue;
++        }
++        assert.equal(out[DISTRICT_FIELD], accountDistrictId(record), JSON.stringify({ claims, record }));
++        assert.equal(out[DISTRICT_FIELD], HERE);
++        issued += 1;
++      }
++    }
++    assert.equal(issued, records.length * 3);
++    assert.equal(refused, records.length * others.length * 2);
++  });
++});
++
+ test('on: claims that are being cleared stay empty', async () => {
+   await withSwitches(ISSUING, () => {
+     const cleared = {};
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 034e4511f..04784e356 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -29,7 +29,10 @@ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+ // The district request wrapper, as deployed: a wrapped callable runs through it here too.
+ const { withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+ // The PIN sign-in's district decision (piece 3 of the callers' district design): the real one, which does nothing while its switch is off.
+-const { requestDistrictFromAccountOn, settleRequestDistrictFromRecord } = require('../../../functions/lib/districtSignIn.js');
++const {
++  requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
++} = require('../../../functions/lib/districtSignIn.js');
++const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
+ 
+ export const DELETE = Object.freeze({ fieldValue: 'delete' });
+ export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
+@@ -372,6 +375,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     withCallerDistrict,
+     requestDistrictFromAccountOn,
+     settleRequestDistrictFromRecord,
++    settleFirstSignInFromRecord,
++    recordOfAnotherDistrict,
++    listingDistrictFor,
+     HttpsError,
+     authLib,
+     districtStampFor,
+diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+index 7bcd6f8db..c32dc7537 100644
+--- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
++++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+@@ -52,6 +52,9 @@ const IDENTITY_WRAPPERS = Object.freeze({
+   // behind requestDistrictFromAccount; as it was before the wrapper, it is off and settles nothing.
+   requestDistrictFromAccountOn: async () => false,
+   settleRequestDistrictFromRecord: async () => null,
++  // The first sign-in's decision (KG14), behind the same switch: before the wrapper, nothing.
++  settleFirstSignInFromRecord: async () => null,
++  recordOfAnotherDistrict: async () => false,
+ });
+ 
+ /** The state a run sees: its database, its sign-in accounts and its log. Swapped per run. */
+@@ -318,7 +321,7 @@ const setAt = (data, segments, value) => {
+  * A small document database for the functions under proof: documents by path,
+  * collection queries (==, <, <=, >, >=, in, array-contains(-any); orderBy a field; select; limit; count),
+  * add, batches and transactions (writes applied when the function returns),
+- * update by field path, getAll (with or without options). Strict: anything
++ * update by field path, getAll (with or without options), listDocuments. Strict: anything
+  * else is a TypeError, never a silent answer. `dump()` is the database after,
+  * sorted by path. With `failing: true`, every read fails with SHARED_FAILURE.
+  */
+@@ -414,6 +417,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
+         if (id === undefined) autoId += 1;
+         return ref(`${name}/${id === undefined ? `auto-${autoId}` : id}`);
+       },
++      // Every document directly under the collection, as Firestore lists
++      // them: one that exists, and one that is only a parent of others.
++      listDocuments: async () => {
++        read();
++        const ids = new Set([...store.keys()]
++          .filter((docPath) => docPath.startsWith(`${name}/`))
++          .map((docPath) => docPath.slice(name.length + 1).split('/')[0]));
++        return [...ids].sort().map((id) => ref(`${name}/${id}`));
++      },
+       add: async (data) => {
+         autoId += 1;
+         const added = ref(`${name}/auto-${autoId}`);
+diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
+index 961e5de8e..78db0da93 100644
+--- a/tests/platform/helpers/wrappedFunctionsProof.mjs
++++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
+@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
+ import { appendFileSync } from 'node:fs';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+-import { ADMIN_ONLY_OPERATIONS } from '../../../functions/shared/rolePolicy.mjs';
++import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
+ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+ import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+ 
+@@ -126,7 +126,7 @@ export const callerRequest = (name, auth) => {
+ /*
+  * A CALLER REFUSED FOR THEIR ROLE TOUCHES NOTHING (the lead, 2026-12-11;
+  * docs/plans/2026-12-11-refused-before-reading-proposal.md). For a callable in
+- * ADMIN_ONLY_OPERATIONS, every caller who is not the root administrator; for
++ * ADMIN_ONLY_OPERATIONS or PILOT_REPORT_ADMIN_OPERATIONS (requiresRootAdmin), every caller who is not the root administrator; for
+  * every callable, the caller with no sign-in: refused (permission-denied or
+  * unauthenticated) with no database read or write, no sign-in account call and
+  * no network call. A read before the refusal is how a refused caller learns
+@@ -136,7 +136,7 @@ export const callerRequest = (name, auth) => {
+ const ROOT_ADMIN_CALLERS = new Set(['root administrator', 'root administrator, unknown district']);
+ /** Whether this caller of this callable must be refused for their role. */
+ export const refusedForRole = (name, caller) => caller === 'no sign-in'
+-  || (ADMIN_ONLY_OPERATIONS.includes(name) && !ROOT_ADMIN_CALLERS.has(caller));
++  || (requiresRootAdmin(name) && !ROOT_ADMIN_CALLERS.has(caller));
+ const touchedAnything = (touched) => touched.reads !== 0 || touched.writes !== 0 || touched.auth !== 0 || touched.network !== 0;
+ /** What breaks the rule in one case, or null: its kind, the outcome and what was touched. */
+ export const roleRefusalBreach = ({ name, caller, outcome, touched }) => {
+diff --git a/tests/platform/inAnotherDistrict.test.mjs b/tests/platform/inAnotherDistrict.test.mjs
+new file mode 100644
+index 000000000..405472271
+--- /dev/null
++++ b/tests/platform/inAnotherDistrict.test.mjs
+@@ -0,0 +1,80 @@
++// THE READER'S DISTRICT CHECK (functions/lib/districtRead.js inAnotherDistrictFor; the Live Challenge
++// series, LC3): whether a stored record belongs to a district other than the request's.
++//
++//   - requestDistrictFromAccount OFF (as shipped): never, for any record, and the request's district is
++//     never asked (a sign-in naming no known district is not refused here: the callable is as it was);
++//     `active` is false, so a caller reads nothing only to check it;
++//   - ON, inside a request: a record naming another district, yes; naming the request's own, or naming none
++//     (every record before the backfill), no; a snapshot, a missing snapshot and plain data are read alike;
++//   - ON, a sign-in whose district cannot be worked out is refused as a callable refuses (HttpsError).
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++
++const require = createRequire(import.meta.url);
++const { withCallerDistrict } = require('../../functions/lib/districtRequest.js');
++const { inAnotherDistrictFor } = require('../../functions/lib/districtRead.js');
++
++const A = CURRENT_DISTRICT_ID;
++const B = 'district-elsewhere';
++standInDistrictProfilesForTest({ [B]: { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
++
++const signedIn = (district) => ({ uid: 'u-teacher', token: { role: 'teacher', email: 'teacher@example.org', ...(district === undefined ? {} : { [DISTRICT_FIELD]: district }) } });
++const snapshot = (data) => ({ exists: data !== null, data: () => data });
++const RECORDS = {
++  'of A': { name: 'x', [DISTRICT_FIELD]: A },
++  'of B': { name: 'x', [DISTRICT_FIELD]: B },
++  'of none': { name: 'x' },
++  'null district': { name: 'x', [DISTRICT_FIELD]: null },
++};
++/** For each record, as data, as a snapshot, and a missing snapshot: the check's answers, run inside a wrapped request. */
++const answersFor = async (auth) => withCallerDistrict('inAnotherDistrictProbe', async (request) => {
++  const check = await inAnotherDistrictFor(request.auth);
++  const answers = { active: check.active };
++  for (const [name, data] of Object.entries(RECORDS)) answers[name] = [check(data), check(snapshot(data))];
++  answers.missing = [check(null), check(snapshot(null))];
++  return answers;
++})({ auth, data: {} });
++const withSwitches = async (switches, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try {
++    return await run();
++  } finally {
++    restore();
++  }
++};
++
++test('switch off (as shipped): never another district, whatever the record and the sign-in', async () => {
++  const never = { active: false, 'of A': [false, false], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
++  for (const district of [undefined, A, B]) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.deepEqual(await withSwitches({}, () => answersFor(signedIn(district))), never, `signed in for ${district ?? 'no district'}`);
++  }
++  // A sign-in naming a district the platform does not have is not refused by the check (it asks nothing).
++  assert.deepEqual(await withSwitches({}, () => answersFor(signedIn('no-such-district'))), never);
++});
++
++test('switch on: a record of another district, yes; of the request\'s own, or of none, no', async () => {
++  const on = { requestDistrictFromAccount: true };
++  assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(B))), {
++    active: true, 'of A': [true, true], 'of B': [false, false], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
++  });
++  assert.deepEqual(await withSwitches(on, () => answersFor(signedIn(A))), {
++    active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false],
++  });
++});
++
++test('switch on: a sign-in whose district cannot be worked out is refused, as a callable refuses', async () => {
++  // Inside a wrapped request the wrapper refuses it first; asked outside one (a helper handed the sign-in),
++  // the check itself refuses it.
++  for (const ask of [() => answersFor(signedIn('no-such-district')), () => inAnotherDistrictFor(signedIn('no-such-district'))]) {
++    // eslint-disable-next-line no-await-in-loop
++    const refused = await withSwitches({ requestDistrictFromAccount: true }, () => ask().then(() => null, (error) => error));
++    assert.equal(refused?.code, 'permission-denied');
++    assert.equal(refused?.constructor?.name, 'HttpsError');
++  }
++});
+diff --git a/tests/platform/listClassesInCallerDistrict.test.mjs b/tests/platform/listClassesInCallerDistrict.test.mjs
+new file mode 100644
+index 000000000..6076643c3
+--- /dev/null
++++ b/tests/platform/listClassesInCallerDistrict.test.mjs
+@@ -0,0 +1,91 @@
++// listClasses IN THE CALLER'S DISTRICT (the two-district rehearsal's finding
++// 4a, measured again by the break rehearsal as KG15 (5)).
++//
++// listClasses gave a second district's teacher every class of the first. With
++// requestDistrictFromAccount on (one district per request), it now lists only
++// the classes of the request's district, by a where on `district` (never an
++// in-memory skip, so another district's classes are not read). A class with
++// no district is not listed then: by the time the switch is on, the backfill
++// has stamped every class (readiness line 3), and saveClass stamps new ones.
++// Off, as shipped: every class, read exactly as before.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const A = CURRENT_DISTRICT_ID;
++const B = 'rehearsal-district-b';
++const A_TEACHER = 'teacher.a@school.example';
++const B_TEACHER = 'teacher.b@otherschool.example';
++const ONE_PER_REQUEST = { requestDistrictFromAccount: true, stampNewWrites: true, issueDistrictClaim: true };
++
++const withSwitches = async (switches, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  const restoreProfiles = standInDistrictProfilesForTest({ [B]: { ...DISTRICT_PROFILE_DATA[A], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
++  try { return await run(); } finally { restoreProfiles(); restore(); }
++};
++
++const twoDistricts = () => new FakeFirestore({
++  teacherDirectory: {
++    [A_TEACHER]: { email: A_TEACHER, active: true, [DISTRICT_FIELD]: A },
++    [B_TEACHER]: { email: B_TEACHER, active: true, [DISTRICT_FIELD]: B },
++  },
++  classes: {
++    'a-alg1-p2': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: A_TEACHER, status: 'active', [DISTRICT_FIELD]: A },
++    'a-geo-p4': { name: 'Geometry', period: 'Period 4', teacherOfRecord: A_TEACHER, status: 'active', [DISTRICT_FIELD]: A },
++    'b-alg1-p1': { name: 'Algebra 1', period: 'Period 1', teacherOfRecord: B_TEACHER, status: 'active', [DISTRICT_FIELD]: B },
++    'never-stamped': { name: 'Old class', period: 'Period 6', teacherOfRecord: A_TEACHER, status: 'active' },
++  },
++});
++
++const as = (email, district, extra = {}) => {
++  const request = teacherRequest(email, {}, extra);
++  if (district !== undefined) request.auth.token[DISTRICT_FIELD] = district;
++  return request;
++};
++const listed = async (db, request) => (await runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request })).classes.map((entry) => entry.classId);
++const classReads = (db) => db.reads.filter((entry) => entry.collection === 'classes').map(({ via, filters }) => ({ via, filters }));
++
++test('4a, off as shipped: every teacher is listed every class, read whole, exactly as before', async () => {
++  for (const request of [as(A_TEACHER), as(B_TEACHER, B), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
++    const db = twoDistricts();
++    assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4', 'b-alg1-p1', 'never-stamped']);
++    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [] }]);
++  }
++});
++
++test('4a: with one district per request, a teacher is listed only their own district\'s classes, by a where on the district', async () => {
++  await withSwitches(ONE_PER_REQUEST, async () => {
++    for (const [request, expected, district] of [
++      [as(A_TEACHER, A), ['a-alg1-p2', 'a-geo-p4'], A],
++      [as(B_TEACHER, B), ['b-alg1-p1'], B],
++      [as(ROOT_ADMIN_EMAIL, A, { rootAdmin: true }), ['a-alg1-p2', 'a-geo-p4'], A],
++      // No label yet: the teacher's own staff record decides (the request wrapper reads it).
++      [as(B_TEACHER), ['b-alg1-p1'], B],
++    ]) {
++      const db = twoDistricts();
++      // The wrapper reads a caller's own record through firebase-admin; here, from this database.
++      const { standInAccountRecordReaderForTest } = await import('../../functions/lib/districtRequest.js');
++      const restore = standInAccountRecordReaderForTest(async (place) => {
++        const [collection, id] = place.split('/');
++        return structuredClone(db.docsOf(collection).get(id) ?? null);
++      });
++      try {
++        assert.deepEqual((await listed(db, request)).sort(), expected, request.auth.token.email);
++      } finally { restore(); }
++      assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: district }] }], 'one read, of that district only');
++    }
++  });
++});
++
++test('4a: a teacher whose sign-in names a district the platform does not know is refused, and no class is read', async () => {
++  await withSwitches(ONE_PER_REQUEST, async () => {
++    const db = twoDistricts();
++    await assert.rejects(listed(db, as(A_TEACHER, 'no-such-district')), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
++    assert.deepEqual(classReads(db), []);
++  });
++});
+diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
+new file mode 100644
+index 000000000..98d0da1b9
+--- /dev/null
++++ b/tests/platform/signInUnderClaimRequired.test.mjs
+@@ -0,0 +1,561 @@
++// SIGNING IN ONCE THE DISTRICT CLAIM IS REQUIRED (the break rehearsal's KG13
++// and KG14; docs/plans/2026-12-13-break-rehearsal-findings.md on the
++// rehearsal lane).
++//
++// With claimRequired on, a sign-in whose district cannot be decided from a
++// SERVER record is refused. What is held here:
++//
++//   KG13: the root administrator signs in. resolveSignedInRole reads their
++//   staff record like any teacher's, so the claims it would write carry the
++//   district that record names. With no staff record, or one that names
++//   another district than the claim they carry, they stay refused.
++//
++//   KG14: a first sign-in (a teacher the administrator added, a student
++//   signing in with Google: no role and no district on the token yet) is
++//   served. For exactly two callables, resolveSignedInRole and
++//   linkGoogleAccount, the request wrapper leaves such a sign-in "awaiting its
++//   district": it can stamp nothing until the handler settles it from a
++//   SERVER record (the staff record; the roster row the link names). An
++//   account with neither stays refused; a record of another district than the
++//   claim a caller carries stays refused; a third callable never awaits.
++//
++// Every switch is off as shipped; the first test holds that nothing here
++// changes then.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { FakeFirestore, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
++import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++import { DISTRICT_FIELD, accountRecordPathFor, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++
++const require = createRequire(import.meta.url);
++const {
++  FIRST_SIGN_IN_CALLABLES, INACTIVE_DISTRICT_REFUSAL, currentDistrictRequest, settleFirstSignInFromRecord,
++  standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict,
++} = require('../../functions/lib/districtRequest.js');
++const { districtStampFor } = require('../../functions/lib/districtStamp.js');
++
++const HERE = CURRENT_DISTRICT_ID;
++const OTHER = 'rehearsal-district-b';
++// Every switch the break plan has on by 19 January.
++const CLAIM_REQUIRED = { issueDistrictClaim: true, claimRequired: true, requestDistrictFromAccount: true, stampNewWrites: true };
++
++// The request wrapper reads a caller's own record (a sign-in with no district) from `db`, as the server does.
++const withSwitches = async (switches, db, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { ...DISTRICT_PROFILE_DATA[HERE], name: 'Rehearsal District B', shortName: 'Rehearsal B' } });
++  const restoreReader = standInAccountRecordReaderForTest(async (place) => {
++    const [collection, id] = place.split('/');
++    const found = db().docsOf(collection)?.get(id);
++    return found ? structuredClone(found) : null;
++  });
++  try { return await run(); } finally { restoreReader(); restoreProfiles(); restore(); }
++};
++
++const ROOT_TOKEN = { email: ROOT_ADMIN_EMAIL, email_verified: true, role: 'teacher', admin: true, rootAdmin: true };
++const resolve = (db, auth, uid, token) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid, token }, data: {} } });
++const refusal = async (promise) => {
++  try { await promise; return null; } catch (error) { return `${error.code}: ${error.message}`; }
++};
++const NOT_ASSIGNED = 'permission-denied: This account is not assigned to a district.';
++const ANOTHER = 'permission-denied: That record belongs to another district.';
++
++const schoolWithAdmin = (adminRecord) => new FakeFirestore({
++  teacherDirectory: adminRecord ? { [ROOT_ADMIN_EMAIL]: { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', ...adminRecord } } : {},
++});
++
++test('KG13, off as shipped: the administrator\'s sign-in writes what it always wrote', async () => {
++  for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
++    const db = schoolWithAdmin(adminRecord);
++    const auth = fakeAdminAuth();
++    const answer = await resolve(db, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true });
++    assert.deepEqual(answer, { role: 'teacher', email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', rootAdmin: true, assignmentRepairer: false });
++    assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true }, 'an administrator is never given assignmentRepairer from their record');
++    const written = db.docsOf('teacherDirectory').get(ROOT_ADMIN_EMAIL);
++    assert.equal(written.accessLevel, 'rootAdmin');
++    assert.equal(Object.hasOwn(written, DISTRICT_FIELD), false, 'no district is written with the switches off');
++  }
++});
++
++test('KG13: under claim required, the administrator carrying their district signs in, from their own staff record', async () => {
++  const db = schoolWithAdmin({ [DISTRICT_FIELD]: HERE });
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const auth = fakeAdminAuth();
++    const answer = await resolve(db, auth, 'uid-root', { ...ROOT_TOKEN, [DISTRICT_FIELD]: HERE });
++    assert.equal(answer.rootAdmin, true);
++    assert.equal(auth.claims.has('uid-root'), false, 'their claims are already right: nothing is written');
++
++    // Carrying no district yet (before the claims tool): the record gives it.
++    const fresh = fakeAdminAuth();
++    const before = await refusal(resolve(db, fresh, 'uid-root', { ...ROOT_TOKEN }));
++    assert.equal(before, null);
++    assert.deepEqual(fresh.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
++  });
++});
++
++test('KG13: the administrator stays refused with no staff record, a record with no district, or one naming another district', async () => {
++  let db = null;
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    for (const [adminRecord, expected] of [[null, NOT_ASSIGNED], [{}, NOT_ASSIGNED], [{ [DISTRICT_FIELD]: OTHER }, ANOTHER], [{ [DISTRICT_FIELD]: 'no-such-district' }, NOT_ASSIGNED]]) {
++      db = schoolWithAdmin(adminRecord);
++      const auth = fakeAdminAuth();
++      assert.equal(await refusal(resolve(db, auth, 'uid-root', { ...ROOT_TOKEN, [DISTRICT_FIELD]: HERE })), expected, JSON.stringify(adminRecord));
++      assert.equal(auth.claims.has('uid-root'), false, 'and no claims were written');
++    }
++  });
++});
++
++// --- KG14: first sign-ins -------------------------------------------------------------------------------
++
++const NEW_TEACHER = 'new.teacher@school.example';
++const NEW_STUDENT = '555002';
++const NEW_STUDENT_EMAIL = 'new.student@students.example';
++const JOIN = 'ALG1P2';
++
++/** A school where the administrator added a teacher and a student in January, each carrying `district` (null: none). */
++const january = ({ teacherDistrict = HERE, studentDistrict = HERE, classDistrict = studentDistrict } = {}) => {
++  const mark = (value) => (value === null ? {} : { [DISTRICT_FIELD]: value });
++  return new FakeFirestore({
++    teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, ...mark(teacherDistrict) } },
++    classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', ...mark(classDistrict) } },
++    classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...mark(classDistrict) } },
++    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', ...mark(studentDistrict) } },
++  });
++};
++const firstTeacherToken = { email: NEW_TEACHER, email_verified: true };
++const firstStudentToken = { email: NEW_STUDENT_EMAIL, email_verified: true };
++const link = (db, auth, token, studentId = NEW_STUDENT) => runServerCallable('linkGoogleAccount', {
++  db, auth, request: { auth: { uid: 'google-uid-bo', token }, data: { studentId, classCode: JOIN } },
++});
++const districtsWritten = (db) => db.writes.map((entry) => `${entry.collection}/${entry.id}`).sort()
++  .map((place) => [place, db.docsOf(place.split('/')[0]).get(place.split('/')[1])?.[DISTRICT_FIELD] ?? null]);
++
++test('KG14, off as shipped: a first sign-in of a teacher and of a Google student writes what it always wrote, and reads nothing more', async () => {
++  const db = january({ teacherDistrict: null, studentDistrict: null });
++  const auth = fakeAdminAuth();
++  await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
++  assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false });
++  assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
++  const readsBefore = db.reads.length;
++  await link(db, auth, firstStudentToken);
++  assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
++  assert.equal(db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).length, 1, 'the link reads the roster row once, as before');
++  assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
++});
++
++test('KG14: under claim required, a new teacher\'s first sign-in is served, in the district of their staff record', async () => {
++  for (const district of [HERE, OTHER]) {
++    const db = january({ teacherDistrict: district });
++    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++      const auth = fakeAdminAuth();
++      const answer = await resolve(db, auth, 'uid-new-teacher', firstTeacherToken);
++      assert.equal(answer.role, 'teacher');
++      assert.deepEqual(auth.claims.get('uid-new-teacher'), { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: district }, district);
++      assert.equal(db.docsOf('teacherDirectory').get(NEW_TEACHER)[DISTRICT_FIELD], district, 'the staff record is written in its own district');
++    });
++  }
++});
++
++test('KG14: under claim required, a new Google student is asked to link, then linked, in the district of the roster row', async () => {
++  for (const district of [HERE, OTHER]) {
++    const db = january({ studentDistrict: district });
++    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++      const auth = fakeAdminAuth();
++      assert.deepEqual(await resolve(db, auth, 'google-uid-bo', firstStudentToken), { role: null, needsLink: true, email: NEW_STUDENT_EMAIL });
++      assert.equal(db.writes.length, 0, 'asking to link writes nothing');
++      const linked = await link(db, auth, firstStudentToken);
++      assert.equal(linked.studentId, NEW_STUDENT);
++      assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: district }, district);
++      for (const [place, written] of districtsWritten(db).filter(([place]) => !place.startsWith('authThrottle'))) {
++        assert.equal(written, district, `${place} is written in the roster row's district`);
++      }
++      // And the next sign-in, now linked and carrying the claim, is the ordinary one.
++      auth.claims.clear();
++      await resolve(db, auth, 'google-uid-bo', { ...firstStudentToken, role: 'student', studentId: NEW_STUDENT, [DISTRICT_FIELD]: district });
++      assert.equal(auth.claims.size, 0);
++    });
++  }
++});
++
++test('KG14: an account with no staff record and no roster row stays refused, and nothing is written for it', async () => {
++  const db = january();
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const auth = fakeAdminAuth();
++    const stranger = { email: 'stranger@elsewhere.example', email_verified: true };
++    assert.deepEqual(await resolve(db, auth, 'uid-stranger', stranger), { role: null, needsLink: true, email: 'stranger@elsewhere.example' }, 'no role: the same answer as with the switches off');
++    assert.match(await refusal(runServerCallable('linkGoogleAccount', { db, auth, request: { auth: { uid: 'uid-stranger', token: stranger }, data: { studentId: '999999', classCode: JOIN } } })), /^failed-precondition: That student ID is not on the MathMaster roster yet/);
++    assert.equal(auth.claims.size, 0, 'no claims');
++    assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), [], 'nothing but the guess throttle is written');
++    assert.equal(await refusal(runServerCallable('listClasses', { db, auth, request: { auth: { uid: 'uid-stranger', token: stranger }, data: {} } })) !== null, true, 'and every other callable refuses it');
++  });
++});
++
++test('KG14: a first sign-in whose record has no district, or one the platform does not know, stays refused before anything is written', async () => {
++  for (const district of [null, 'no-such-district']) {
++    const teacherDb = january({ teacherDistrict: district });
++    await withSwitches(CLAIM_REQUIRED, () => teacherDb, async () => {
++      const auth = fakeAdminAuth();
++      assert.equal(await refusal(resolve(teacherDb, auth, 'uid-new-teacher', firstTeacherToken)), NOT_ASSIGNED, `teacher ${district}`);
++      assert.equal(auth.claims.size, 0);
++      assert.deepEqual(teacherDb.writes, []);
++    });
++    const studentDb = january({ studentDistrict: district, classDistrict: HERE });
++    await withSwitches(CLAIM_REQUIRED, () => studentDb, async () => {
++      const auth = fakeAdminAuth();
++      // A row naming no district reaches the settle, which refuses it. A row naming a district the platform
++      // does not know, typed with this district's class code, is answered as an id not on the roster, as for a
++      // caller who has a district (the audit's SI2b), and counted.
++      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), district === null ? NOT_ASSIGNED : 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
++      assert.equal(auth.claims.size, 0);
++      assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
++    });
++  }
++});
++
++test('KG14: a record of another district than the claim the caller carries stays refused, before anything is written', async () => {
++  const db = january({ studentDistrict: OTHER });
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const auth = fakeAdminAuth();
++    // Answered as an id not on the roster (the audit's SI2): the row's district is not told.
++    assert.match(await refusal(link(db, auth, { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), /^failed-precondition: That student ID is not on the MathMaster roster yet/);
++    assert.equal(auth.claims.size, 0);
++    assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
++  });
++  const linked = january({ studentDistrict: OTHER });
++  linked.docsOf('studentDirectory').set(NEW_STUDENT_EMAIL, { email: NEW_STUDENT_EMAIL, studentId: NEW_STUDENT });
++  await withSwitches(CLAIM_REQUIRED, () => linked, async () => {
++    const auth = fakeAdminAuth();
++    assert.equal(await refusal(resolve(linked, auth, 'google-uid-bo', { ...firstStudentToken, [DISTRICT_FIELD]: HERE })), ANOTHER, 'a linked Google student is not moved');
++    assert.equal(auth.claims.size, 0);
++  });
++});
++
++test('KG14: a first sign-in into a district whose record says it is not active is refused before anything is written', async () => {
++  const restore = standInDistrictAnswerReaderForTest(async (district) => ({ code: district === OTHER ? 'suspended' : 'active' }));
++  try {
++    for (const run of ['teacher', 'student']) {
++      const db = january({ teacherDistrict: OTHER, studentDistrict: OTHER });
++      // eslint-disable-next-line no-await-in-loop
++      await withSwitches({ ...CLAIM_REQUIRED, refuseInactiveDistrict: true }, () => db, async () => {
++        const auth = fakeAdminAuth();
++        const attempt = run === 'teacher' ? resolve(db, auth, 'uid-new-teacher', firstTeacherToken) : link(db, auth, firstStudentToken);
++        assert.equal(await refusal(attempt), `permission-denied: ${INACTIVE_DISTRICT_REFUSAL}`, run);
++        assert.equal(auth.claims.size, 0);
++        assert.deepEqual(db.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), [], run);
++      });
++    }
++  } finally { restore(); }
++});
++
++const signedInFirst = { uid: 'uid-first', token: { email: NEW_TEACHER, email_verified: true } };
++const inRequest = (name, auth, work) => withCallerDistrict(name, async () => work())({ auth, data: {} });
++
++test('KG14: a request awaiting its district stamps nothing until it is settled from a record', async () => {
++  await withSwitches(CLAIM_REQUIRED, () => january(), async () => {
++    await inRequest('resolveSignedInRole', signedInFirst, async () => {
++      assert.deepEqual(currentDistrictRequest(), { district: null, name: 'resolveSignedInRole', unknownDistrict: false, awaitingDistrict: true });
++      const early = await districtStampFor(signedInFirst);
++      assert.throws(() => early('assignments', {}), (error) => `${error.code}: ${error.message}` === NOT_ASSIGNED, 'no stamp before it is settled');
++      await settleFirstSignInFromRecord({ [DISTRICT_FIELD]: OTHER });
++      assert.equal(early('assignments', {})[DISTRICT_FIELD], OTHER, 'the stamp taken early is decided when it is used');
++      assert.deepEqual(currentDistrictRequest(), { district: OTHER, name: 'resolveSignedInRole', unknownDistrict: false });
++      const stamp = await districtStampFor(signedInFirst);
++      assert.equal(stamp('assignments', {})[DISTRICT_FIELD], OTHER);
++      await settleFirstSignInFromRecord({ [DISTRICT_FIELD]: HERE }).then(() => assert.fail('settled twice'), (error) => assert.equal(`${error.code}: ${error.message}`, ANOTHER));
++    });
++  });
++  // Claim not required: still awaiting, so even the current district is not assumed before the record says it.
++  await withSwitches({ ...CLAIM_REQUIRED, claimRequired: false }, () => january(), async () => {
++    await inRequest('linkGoogleAccount', signedInFirst, async () => {
++      assert.equal(currentDistrictRequest().awaitingDistrict, true);
++      const early = await districtStampFor(signedInFirst);
++      assert.throws(() => early('assignments', {}), (error) => `${error.code}: ${error.message}` === NOT_ASSIGNED);
++    });
++  });
++});
++
++test('KG14: exactly two callables may await their district; no other, and none with the switch off or a role or a district on the sign-in', async () => {
++  assert.deepEqual([...FIRST_SIGN_IN_CALLABLES], ['resolveSignedInRole', 'linkGoogleAccount']);
++  assert.equal(Object.isFrozen(FIRST_SIGN_IN_CALLABLES), true);
++  const awaited = async (switches, name, auth) => withSwitches(switches, () => january(), () => inRequest(name, auth, async () => currentDistrictRequest().awaitingDistrict === true));
++  for (const name of FIRST_SIGN_IN_CALLABLES) assert.equal(await awaited(CLAIM_REQUIRED, name, signedInFirst), true, name);
++  for (const name of ['listClasses', 'studentSignIn', 'setTeacherAccess', 'resolveSignedInRoles', '']) {
++    assert.equal(await awaited(CLAIM_REQUIRED, name, signedInFirst), false, `a third callable: ${name}`);
++  }
++  for (const name of FIRST_SIGN_IN_CALLABLES) {
++    assert.equal(await awaited({ ...CLAIM_REQUIRED, requestDistrictFromAccount: false }, name, signedInFirst), false, 'switch off');
++    assert.equal(await awaited({}, name, signedInFirst), false, 'as shipped');
++    assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, role: 'teacher' } }), false, 'a role: its own record decides');
++    assert.equal(await awaited(CLAIM_REQUIRED, name, { uid: 'u', token: { ...signedInFirst.token, [DISTRICT_FIELD]: HERE } }), false, 'a district on the sign-in decides');
++    assert.equal(await awaited(CLAIM_REQUIRED, name, null), false, 'no sign-in');
++  }
++  // The third callable, under claim required, is refused as before: the sign-in has no district.
++  assert.equal(await withSwitches(CLAIM_REQUIRED, () => january(), () => inRequest('listClasses', signedInFirst, async () => currentDistrictRequest().unknownDistrict)), true);
++});
++
++// --- The audit's security pass on the first sign-ins (SI1–SI4, K13b) ------------------------------------
++
++const WRONG_JOIN = 'ZZZ999';
++const guess = (db, auth, token, { studentId = NEW_STUDENT, classCode = WRONG_JOIN } = {}) => refusal(runServerCallable('linkGoogleAccount', {
++  db, auth, request: { auth: { uid: 'google-uid-bo', token }, data: { studentId, classCode } },
++}));
++const LOCKED = /^resource-exhausted: Too many incorrect PINs\. Try again in \d+ minutes?, or ask your teacher to reset it\.$/;
++
++test('SI1: a first sign-in guessing class codes is locked out after eight wrong codes, under the switch as with it off', async () => {
++  const answers = async (switches) => {
++    const db = january({ studentDistrict: OTHER });
++    return withSwitches(switches, () => db, async () => {
++      const auth = fakeAdminAuth();
++      const seen = [];
++      // eslint-disable-next-line no-await-in-loop
++      for (let attempt = 0; attempt < 9; attempt += 1) seen.push(await guess(db, auth, firstStudentToken));
++      // Locked: even the right code is refused now.
++      seen.push(await guess(db, auth, firstStudentToken, { classCode: JOIN }));
++      assert.equal(auth.claims.size, 0);
++      return { seen, throttle: db.docsOf('authThrottle').get('googleLink_google-uid-bo') ?? null };
++    });
++  };
++  const off = await answers({});
++  const on = await answers(CLAIM_REQUIRED);
++  assert.deepEqual(off.seen.slice(0, 8), Array(8).fill('permission-denied: That class code is not valid. Ask your teacher for the current one.'));
++  assert.match(off.seen[8], LOCKED);
++  assert.match(off.seen[9], LOCKED);
++  assert.deepEqual(on.seen, off.seen, 'the same answers, the lock included, under the switch');
++  assert.notEqual(on.throttle, null, 'the guesses were counted');
++  assert.equal(Object.hasOwn(on.throttle, DISTRICT_FIELD), false, 'the counter is the account\'s own: nothing says its district yet, and none is written');
++  // A caller whose district is decided counts its guesses in that district, as every write it makes.
++  const decided = january();
++  await withSwitches(CLAIM_REQUIRED, () => decided, async () => {
++    assert.match(await guess(decided, fakeAdminAuth(), { ...firstStudentToken, [DISTRICT_FIELD]: HERE }), /^permission-denied: That class code is not valid/);
++    assert.equal(decided.docsOf('authThrottle').get('googleLink_google-uid-bo')[DISTRICT_FIELD], HERE);
++  });
++});
++
++test('SI2: a student id of another district is answered exactly as an id not on the roster, and counted', async () => {
++  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
++  const decidedToken = { ...firstStudentToken, [DISTRICT_FIELD]: HERE };
++  const db = january({ studentDistrict: OTHER, classDistrict: HERE });
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const auth = fakeAdminAuth();
++    const answers = [];
++    // Four ids of another district and four not on the roster at all, the right class code each time.
++    for (let attempt = 0; attempt < 4; attempt += 1) {
++      // eslint-disable-next-line no-await-in-loop
++      answers.push(await guess(db, auth, decidedToken, { classCode: JOIN }));
++      // eslint-disable-next-line no-await-in-loop
++      answers.push(await guess(db, auth, decidedToken, { studentId: `99990${attempt}`, classCode: JOIN }));
++    }
++    assert.deepEqual(answers, Array(8).fill(NOT_ON_ROSTER), 'the same code and words for both');
++    assert.match(await guess(db, auth, decidedToken, { classCode: JOIN }), LOCKED, 'every one was counted: the ninth try is locked out');
++    assert.equal(auth.claims.size, 0);
++    assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], 'nothing but the counter is written');
++  });
++  // A row naming a district the platform does not know is not the caller's either.
++  const unknown = january({ studentDistrict: 'no-such-district', classDistrict: HERE });
++  await withSwitches(CLAIM_REQUIRED, () => unknown, async () => {
++    assert.equal(await guess(unknown, fakeAdminAuth(), decidedToken, { classCode: JOIN }), NOT_ON_ROSTER);
++    assert.equal(unknown.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
++  });
++  // Off, as shipped: an id not on the roster is answered as today and not counted.
++  const off = january();
++  const auth = fakeAdminAuth();
++  for (let attempt = 0; attempt < 9; attempt += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await guess(off, auth, firstStudentToken, { studentId: '999999', classCode: JOIN }), NOT_ON_ROSTER);
++  }
++  assert.equal(off.docsOf('authThrottle')?.get('googleLink_google-uid-bo') ?? null, null);
++});
++
++test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or not, and every such answer is counted', async () => {
++  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
++  const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
++  // B's student, in B's class, already linked to a Google account; A's class code is the one typed.
++  const school = () => {
++    const db = january({ studentDistrict: OTHER, classDistrict: HERE });
++    db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
++    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
++    db.docsOf('studentDirectory').set('linked.b@students.example', { email: 'linked.b@students.example', studentId: NEW_STUDENT });
++    return db;
++  };
++  // The audit's case: a new account (no district, no role), the claim required.
++  const db = school();
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const auth = fakeAdminAuth();
++    const answers = [];
++    const reads = [];
++    for (let attempt = 0; attempt < 4; attempt += 1) {
++      for (const studentId of [NEW_STUDENT, `99990${attempt}`]) {
++        const before = db.reads.length;
++        // eslint-disable-next-line no-await-in-loop
++        answers.push(await guess(db, auth, firstStudentToken, { studentId, classCode: JOIN }));
++        reads.push(db.reads.slice(before).map((read) => `${read.collection}:${read.via}`).join(' '));
++      }
++    }
++    assert.deepEqual(answers, Array(8).fill(NOT_ON_ROSTER), 'B\'s linked id and an id nowhere: the same code and words');
++    for (let pair = 0; pair < reads.length; pair += 2) assert.equal(reads[pair], reads[pair + 1], `the same reads, of the same collections, for both (try ${pair + 1})`);
++    assert.match(await guess(db, auth, firstStudentToken, { studentId: NEW_STUDENT, classCode: JOIN }), LOCKED, 'every one was counted: the ninth try is locked out');
++    assert.equal(auth.claims.size, 0);
++    assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], 'nothing but the counter is written');
++  });
++  // A row of B in A's class (moved, or a code shared by mistake): the code names A, the row B: not on the roster, counted.
++  const sameClass = january({ studentDistrict: OTHER, classDistrict: HERE });
++  await withSwitches(CLAIM_REQUIRED, () => sameClass, async () => {
++    assert.equal(await guess(sameClass, fakeAdminAuth(), firstStudentToken, { classCode: JOIN }), NOT_ON_ROSTER);
++    assert.equal(sameClass.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 1);
++  });
++  // Off, as shipped: today's order and today's words (the already-linked answer before the class code is
++  // compared), with the one change that the already-linked answer is counted.
++  const off = school();
++  const offAuth = fakeAdminAuth();
++  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the wrong class: today\'s words');
++  off.docsOf('grades').set(NEW_STUDENT, { ...off.docsOf('grades').get(NEW_STUDENT), classId: 'class-1', classPeriod: 'Period 2' });
++  assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED, 'the student\'s own class: the same words as today');
++  assert.equal(off.docsOf('authThrottle').get('googleLink_google-uid-bo').failures, 2, 'both counted');
++  for (let attempt = 0; attempt < 6; attempt += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), ALREADY_LINKED);
++  }
++  assert.match(await guess(off, offAuth, firstStudentToken, { classCode: JOIN }), LOCKED, 'a linked id cannot be asked about without limit');
++});
++
++test('SI2b: what a link is answered, and whether it is counted: today\'s order with the switch off, the class code proved first with it on', async () => {
++  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
++  const ALREADY_LINKED = 'already-exists: That student ID is already linked to a different Google account. Ask your teacher to unlink it.';
++  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
++  const NO_LONGER = 'permission-denied: That class code is no longer active. Ask your teacher for the current one.';
++  const NOT_THEIRS = 'permission-denied: That student ID belongs to a different Google account. Ask your teacher.';
++  const SERVED = null;
++  const row = (db, patch) => db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), ...patch });
++  const linked = (db) => db.docsOf('studentDirectory').set('linked.else@students.example', { email: 'linked.else@students.example', studentId: NEW_STUDENT });
++  const otherClass = (db) => {
++    db.docsOf('classes').set('class-2', { name: 'Geometry', period: 'Period 5', teacherOfRecord: NEW_TEACHER, status: 'active', [DISTRICT_FIELD]: HERE });
++    row(db, { classId: 'class-2', classPeriod: 'Period 5' });
++  };
++  const ofB = (db) => {
++    db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
++    row(db, { classId: 'class-b', classPeriod: 'Period 5', [DISTRICT_FIELD]: OTHER });
++  };
++  const periodOnly = (db, district) => {
++    db.docsOf('classJoinCodes').set(JOIN, { classPeriod: 'Period 2', active: true, ...(district ? { [DISTRICT_FIELD]: district } : {}) });
++    row(db, { classId: null });
++  };
++  // [case, the school, the id typed, { off: [answer, counted], on: [answer, counted] }] for a new account (no
++  // district, no role) linking with A's class code JOIN. Off: today's words in every case (the audit's table).
++  const cases = [
++    ['1 own id, own code', () => {}, NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
++    ['2 own id linked elsewhere, own code', linked, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [ALREADY_LINKED, 1] }],
++    ['3 an id nowhere', () => {}, '999999', { off: [NOT_ON_ROSTER, 0], on: [NOT_ON_ROSTER, 1] }],
++    ['4 own id, the code of another class', otherClass, NEW_STUDENT, { off: [MISMATCH, 1], on: [MISMATCH, 1] }],
++    ['5 own id linked elsewhere, the code of another class', (db) => { otherClass(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [MISMATCH, 1] }],
++    ['6 own id, the code\'s class deleted', (db) => db.docsOf('classes').delete('class-1'), NEW_STUDENT, { off: [NO_LONGER, 0], on: [NO_LONGER, 0] }],
++    ['7 own id linked elsewhere, the code\'s class deleted', (db) => { db.docsOf('classes').delete('class-1'); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NO_LONGER, 0] }],
++    ['8 an id nowhere, the code\'s class deleted', (db) => db.docsOf('classes').delete('class-1'), '999999', { off: [NOT_ON_ROSTER, 0], on: [NO_LONGER, 0] }],
++    ['9 own id linked elsewhere, the code\'s class archived', (db) => { row(db, {}); db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), status: 'archived' }); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NO_LONGER, 0] }],
++    ['10 B\'s id, A\'s code', ofB, NEW_STUDENT, { off: [MISMATCH, 1], on: [NOT_ON_ROSTER, 1] }],
++    ['11 B\'s id linked elsewhere, A\'s code', (db) => { ofB(db); linked(db); }, NEW_STUDENT, { off: [ALREADY_LINKED, 1], on: [NOT_ON_ROSTER, 1] }],
++    ['12 own id, its row knows another Google account', (db) => row(db, { googleEmail: 'someone.else@students.example' }), NEW_STUDENT, { off: [NOT_THEIRS, 1], on: [NOT_THEIRS, 1] }],
++    ['13 own id, a period-only code of the district', (db) => periodOnly(db, HERE), NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
++    ['14 own id, a period-only code carrying no district', (db) => periodOnly(db, null), NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
++    // M5: the awaiting caller is judged by the code's CLASS, not by the code's own stamp: a code stamped A whose
++    // class is stamped B, for a row of B in that class, is B's code.
++    ['15 B\'s id in B\'s class, a code stamped A whose class is B\'s', (db) => {
++      db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), [DISTRICT_FIELD]: OTHER });
++      row(db, { [DISTRICT_FIELD]: OTHER });
++    }, NEW_STUDENT, { off: [SERVED, 0], on: [SERVED, 0] }],
++    ['16 A\'s id in a class of B, a code stamped A whose class is B\'s', (db) => {
++      db.docsOf('classes').set('class-1', { ...db.docsOf('classes').get('class-1'), [DISTRICT_FIELD]: OTHER });
++    }, NEW_STUDENT, { off: [SERVED, 0], on: [NOT_ON_ROSTER, 1] }],
++  ];
++  for (const [name, arrange, studentId, expected] of cases) {
++    for (const [label, switches] of [['off', {}], ['on', CLAIM_REQUIRED]]) {
++      const db = january();
++      arrange(db);
++      // eslint-disable-next-line no-await-in-loop
++      await withSwitches(switches, () => db, async () => {
++        const answer = await guess(db, fakeAdminAuth(), firstStudentToken, { studentId, classCode: JOIN });
++        const counted = db.docsOf('authThrottle')?.get('googleLink_google-uid-bo')?.failures ?? 0;
++        assert.deepEqual([answer, counted], expected[label], `${name}, switch ${label}`);
++      });
++    }
++  }
++  // (b) A caller with a district is answered the same as a new account when the code's class is gone: no longer active, not counted.
++  for (const studentId of [NEW_STUDENT, '999999']) {
++    const db = january();
++    db.docsOf('classes').delete('class-1');
++    // eslint-disable-next-line no-await-in-loop
++    await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++      assert.equal(await guess(db, fakeAdminAuth(), { ...firstStudentToken, [DISTRICT_FIELD]: HERE }, { studentId, classCode: JOIN }), NO_LONGER, studentId);
++      assert.equal(db.docsOf('authThrottle')?.get('googleLink_google-uid-bo')?.failures ?? 0, 0);
++    });
++  }
++});
++
++test('SI3: an email the sign-in has not verified finds no staff record, so it is placed in no district', async () => {
++  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER, email_verified: true } }), `teacherDirectory/${NEW_TEACHER}`);
++  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER } }), `teacherDirectory/${NEW_TEACHER}`, 'a token that does not say is read as callerEmail reads it');
++  assert.equal(accountRecordPathFor({ token: { role: 'teacher', email: NEW_TEACHER, email_verified: false } }), null);
++  const db = january({ teacherDistrict: OTHER, studentDistrict: OTHER });
++  await withSwitches(CLAIM_REQUIRED, () => db, async () => {
++    const list = (token) => runServerCallable('listClasses', { db, auth: fakeAdminAuth(), request: { auth: { uid: 'uid-claimed', token }, data: {} } });
++    const claimed = { role: 'teacher', email: NEW_TEACHER };
++    assert.equal(await refusal(list({ ...claimed, email_verified: false })), NOT_ASSIGNED, 'B\'s teacher\'s email, unverified: refused, and none of B\'s classes listed');
++    const served = await list({ ...claimed, email_verified: true });
++    assert.deepEqual(served.classes.map((entry) => entry.classId), ['class-1'], 'the verified teacher is served their own district\'s classes');
++  });
++});
++
++test('SI4: a link refused for its class code or its Google account settles nothing and leaves no alias', async () => {
++  const MISMATCH = 'permission-denied: That class code does not match the class assigned to this student ID.';
++  const NOT_THEIRS = 'permission-denied: That student ID belongs to a different Google account. Ask your teacher.';
++  const NOT_ON_ROSTER = 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.';
++  const cases = [
++    // A's class code with B's student id: the row is in another class. Under the switch the code's district
++    // is not the row's, so it is answered as an id not on the roster before the class is compared (SI2b).
++    ['class code of another district', () => {
++      const db = january({ studentDistrict: OTHER, classDistrict: HERE });
++      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
++      return db;
++    }, { off: MISMATCH, on: NOT_ON_ROSTER }],
++    // B's class code with B's student id in another class of B: the district agrees, the class does not.
++    ['class code of the same district', () => {
++      const db = january({ studentDistrict: OTHER });
++      db.docsOf('classes').set('class-b2', { name: 'Geometry', period: 'Period 5', teacherOfRecord: NEW_TEACHER, status: 'active', [DISTRICT_FIELD]: OTHER });
++      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b2', classPeriod: 'Period 5' });
++      return db;
++    }, MISMATCH],
++    // The right class code, but the row already knows another Google account.
++    ['Google account', () => {
++      const db = january({ studentDistrict: OTHER });
++      db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), googleEmail: 'someone.else@students.example' });
++      return db;
++    }, NOT_THEIRS],
++  ];
++  for (const [name, school, expected] of cases) {
++    for (const switches of [{}, CLAIM_REQUIRED]) {
++      const db = school();
++      // eslint-disable-next-line no-await-in-loop
++      await withSwitches(switches, () => db, async () => {
++        const auth = fakeAdminAuth();
++        const answer = await guess(db, auth, firstStudentToken, { classCode: JOIN });
++        const label = `${name}, ${switches === CLAIM_REQUIRED ? 'claim required' : 'off'}`;
++        assert.equal(answer, typeof expected === 'string' ? expected : expected[switches === CLAIM_REQUIRED ? 'on' : 'off'], label);
++        assert.equal(auth.claims.size, 0, label);
++        assert.deepEqual(db.writes.filter((entry) => entry.collection !== 'authThrottle'), [], `${label}: no alias, nothing but the counter`);
++        assert.equal(Object.hasOwn(db.docsOf('authThrottle').get('googleLink_google-uid-bo'), DISTRICT_FIELD), false, `${label}: the counter is written before any district is settled, so with none`);
++      });
++    }
++  }
++});
++
++test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSignedInRole itself refuses a staff record of another district', async () => {
++  const db = january({ teacherDistrict: OTHER });
++  await withSwitches({ issueDistrictClaim: true }, () => db, async () => {
++    const auth = fakeAdminAuth();
++    // The wrapper decides by the claim alone here: the handler's own refusal is the only guard.
++    assert.equal(await refusal(resolve(db, auth, 'uid-new-teacher', { ...firstTeacherToken, role: 'teacher', [DISTRICT_FIELD]: HERE })), ANOTHER);
++    assert.equal(auth.claims.size, 0);
++  });
++});
+-- 
+2.43.0
+
