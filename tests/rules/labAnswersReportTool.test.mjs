@@ -26,12 +26,15 @@ const SECRET = 4729;
 
 const lab = (labDefinition) => ({ type: 'modelingLab', prompt: 'Investigate and justify.', studentActions: ['modelingLab'], labDefinition });
 const LEAKY = { labId: 'lab-leaky-1', title: 'Find the growth constant', labType: 'optimization', parameters: [{ id: 'k', min: 0, max: 10 }], evaluation: { targetParameters: { k: SECRET } } };
+const STALE = { labId: 'lab-stale-1', title: 'Find the decay rate', labType: 'optimization', parameters: [{ id: 'd', min: 0, max: 10 }], evaluation: { targetParameters: { d: SECRET } } };
 const PRIVATE = { labId: 'lab-private-1', title: 'Find the rate', labType: 'optimization', parameters: [{ id: 'r', min: 0, max: 10 }] };
 const WORLD = {
   'classes/class-a': { name: 'Period 1', teacherOfRecord: 'teacher.a@example.test' },
   'classes/class-b': { name: 'Period 2', teacherOfRecord: 'teacher.b@example.test' },
   'assignments/assignment-leaky': { title: 'Growth lab (saved before the fix)', assignedClassIds: ['class-a', 'class-b'], schemaVersion: 5, sections: [{ role: 'classwork', questions: [{ type: 'numeric', prompt: '2 + 2' }, lab(LEAKY)] }] },
   'assignments/assignment-private': { title: 'Rate lab (saved since)', assignedClassIds: ['class-a'], schemaVersion: 5, sections: [{ role: 'classwork', questions: [lab(PRIVATE)] }] },
+  // A flat assignment later saved as V5: clean sections, and the old flat copy (never deleted by a V5 save) with the answer.
+  'assignments/assignment-stale': { title: 'Stale copy lab', assignedClassIds: ['class-b'], schemaVersion: 5, sections: [{ role: 'classwork', questions: [lab(PRIVATE)] }], questions: [{ type: 'numeric', prompt: '5 + 5' }, lab(STALE)] },
   'assignments/assignment-plain': { title: 'No lab', assignedClassIds: ['class-b'], schemaVersion: 5, sections: [{ role: 'classwork', questions: [{ type: 'numeric', prompt: '3 + 3' }] }] },
   'modelingLabDefinitions/lab-private-1': { ...PRIVATE, assignmentId: 'assignment-private', evaluation: { targetParameters: { r: 3 } } },
   'modelingLabSubmissions/ledger-1': { kind: 'modelingLabAttemptLedger', studentId: 'student-1', assignmentId: 'assignment-leaky', labId: 'lab-leaky-1', attemptCount: 2 },
@@ -82,12 +85,16 @@ test('the tool lists the assignment saved with a lab\'s answer on its question, 
   assert.equal(run.status, 0, run.all);
   assert.match(run.stderr, /Backend: the EMULATORS/, 'it says which backend it is on');
   const lines = run.stdout.split('\n');
-  assert.ok(lines.includes('Assignments read: 3.'), run.stdout);
+  assert.ok(lines.includes('Assignments read: 4.'), run.stdout);
   assert.ok(lines.includes('assignment-leaky  "Growth lab (saved before the fix)"'), run.stdout);
   assert.ok(lines.includes('  teacher: teacher.a@example.test, teacher.b@example.test'), run.stdout);
   assert.ok(lines.includes('  classes: 2'), run.stdout);
   assert.ok(lines.includes('  students with a recorded lab grade: yes'), run.stdout);
-  assert.ok(lines.includes('  Question 2: lab "Find the growth constant", 2 students with a recorded attempt'), 'two ledgers, the marker not counted');
+  assert.ok(lines.includes('  Question 2: lab "Find the growth constant", answer in its sections, 2 students with a recorded attempt'), 'two ledgers, the marker not counted');
+  // The answer only in the stale flat copy: listed, and said where.
+  assert.ok(lines.includes('assignment-stale  "Stale copy lab"'), run.stdout);
+  assert.ok(lines.includes('  Question 2: lab "Find the decay rate", answer in the stale flat questions copy only, 0 students with a recorded attempt'), run.stdout);
+  assert.doesNotMatch(run.stdout, /INCOMPLETE/);
   assert.doesNotMatch(run.stdout, /assignment-private|assignment-plain/, 'a lab saved since the fix, and no lab, are not listed');
   assert.doesNotMatch(run.all, new RegExp(String(SECRET)), 'the answer is in no line');
   assert.doesNotMatch(run.all, /targetParameters|evaluation"/);
