@@ -73,9 +73,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
-import { districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
@@ -146,7 +147,11 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
     if (!found) return { id, found: false };
-    return { id, found: true, status: found.record?.status ?? null, problems: districtRecordProblems({ record: found.record, settings: found.settings }) };
+    return {
+      id, found: true, status: found.record?.status ?? null,
+      problems: districtRecordProblems({ record: found.record, settings: found.settings }),
+      unstoredFeatures: unstoredDistrictFeatures(found.record),
+    };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
   const record = { ...(await recordFacts(district)), signIn: await reader.districtAllowsSignIn(district) };
@@ -168,7 +173,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+  // The connection check's own document is no student (functions/shared/connectionProbe.js): left out, and counted apart (KG20).
+  const studentRows = gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id));
+  const gradesInNoClass = { grades: studentRows.length, inNoClass: studentRows.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length, connectionProbe: gradeClasses.size - studentRows.length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -191,7 +198,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   };
 };
 
-const line = (number, topic, status, why, code = null) => ({ number, topic, status, why, ...(code ? { code } : {}) });
+const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
 
 /**
  * The machine-readable reason of line 1 and of each line 6 (`code`), beside
@@ -213,19 +220,27 @@ export const readinessLines = (facts) => {
       : line(0, 'profile file', READINESS.READY, 'the file is a sound profile'));
   }
 
+  // A feature the record does not store reads as off and leaves it valid (a feature added after the record was
+  // written). It is information on the record's own line (`info`), never a line of its own: line 1 stays one
+  // line with its code, as the rules-flag tool requires (scripts/lib/districtRulesFlag.mjs reportFactsReasons).
+  const unstoredInfo = (entry) => (entry.found && entry.unstoredFeatures?.length
+    ? `features not stored, read as off: ${entry.unstoredFeatures.join(', ')}. Rewrite the record to store ${entry.unstoredFeatures.length === 1 ? 'it' : 'each'} when convenient.`
+    : null);
+
   // 1. The district's record.
   const { record } = facts;
+  const recordInfo = unstoredInfo(record);
   if (!record.found) lines.push(line(1, 'record', READINESS.NOT_READY, `no record for "${facts.district}"`, RECORD_CODES.NO_RECORD));
-  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID));
-  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE));
-  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE));
+  else if (record.problems.length) lines.push(line(1, 'record', READINESS.NOT_READY, `the record is not valid: ${record.problems.join(' ')}`, RECORD_CODES.NOT_VALID, recordInfo));
+  else if (!record.signIn?.allowed) lines.push(line(1, 'record', READINESS.NOT_READY, `the record says "${record.status}": ${record.signIn?.reason ?? 'it is not active'}`, RECORD_CODES.NOT_ACTIVE, recordInfo));
+  else lines.push(line(1, 'record', READINESS.READY, 'the record exists, is valid and is active', RECORD_CODES.ACTIVE, recordInfo));
 
   // 2. Other districts' records.
   if (!facts.others.length) lines.push(line(2, 'other records', READINESS.READY, 'no other district has a record'));
   for (const other of facts.others) {
     if (!other.found) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, 'listed, but its record cannot be read'));
-    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`));
-    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`));
+    else if (other.problems.length) lines.push(line(2, `other record ${other.id}`, READINESS.NOT_READY, `not valid: ${other.problems.join(' ')}`, null, unstoredInfo(other)));
+    else lines.push(line(2, `other record ${other.id}`, READINESS.READY, `valid, "${other.status}"`, null, unstoredInfo(other)));
   }
 
   // 3. Backfill completeness, per collection, with the count's age.
@@ -364,7 +379,8 @@ export const readinessLines = (facts) => {
   // (functions/lib/districtRequest.js); a grade in none has no anchor, and the grade triggers refuse it.
   const inNoClass = facts.gradesInNoClass?.inNoClass;
   if (inNoClass === 0) {
-    lines.push(line(12, 'grades in no class', READINESS.READY, 'every student record is in a class, so the grade triggers can decide its district'));
+    const probe = facts.gradesInNoClass?.connectionProbe ? ' (the connection check\'s own document, grades/test_connection, is no student: left out)' : '';
+    lines.push(line(12, 'grades in no class', READINESS.READY, `every student record is in a class, so the grade triggers can decide its district${probe}`));
   } else {
     const deciding = expect.requestDistrictFromAccount === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
     lines.push(line(12, 'grades in no class', deciding ? READINESS.NOT_READY : READINESS.NOTED, inNoClass === undefined
@@ -429,7 +445,7 @@ export const readinessReport = (facts) => {
 /** The report as an operator reads it, one line each. */
 export const readinessText = (report) => [
   `Readiness of district "${report.district}" in project "${report.project}", ${report.checkedAt}. READS ONLY: nothing was written.`,
-  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}`),
+  ...report.lines.map((entry) => `${entry.status.toUpperCase().padEnd(9)} ${entry.number}. ${entry.topic}: ${entry.why}${entry.info ? ` (note: ${entry.info})` : ''}`),
   report.ready ? 'READY: no line is not ready.' : `NOT READY: ${plural(report.lines.filter((entry) => entry.status === READINESS.NOT_READY).length, 'line')} not ready.`,
   '',
 ].join('\n');

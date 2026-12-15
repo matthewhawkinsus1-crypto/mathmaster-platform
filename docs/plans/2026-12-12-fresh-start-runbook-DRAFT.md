@@ -52,6 +52,8 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 ## 4. The purge of this semester's student records
 
+**Check each plan right after its run. A late check counts the receipts of the other plans in the same purge folder, so keep every plan's --out under one folder and never move or edit one. The owner's yes is given per plan.**
+
 `scripts/purge-students.mjs`, around the rostering lane's batch deletion (`functions/lib/studentDeletionBatch.js`): what a student's records are, and what is deleted, scrubbed or kept, is that rule's. Proven only on the emulators so far (`npm run test:student-purge:emulator`, with the real batch).
 
 **The owner's decision (2026-12-12, 17:11 UTC):** the fresh-start purge ALSO deletes the records a deletion keeps by default: contact logs, family messages and discipline incidents (and the account merges, and the student's mention in the audit entries). So every command below carries `--delete-kept-records`, and every execution the batch confirmation, typed exactly: `--kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"`, where `<n>` is the count the plan printed.
@@ -60,7 +62,9 @@ The first prints the plan (every collection, in order, with its pacing) and open
 
 The roster rows of this semester carry no district yet, so `--assume-current-district` takes them as the named district's. Each step's `--out` is a new directory; the plan, the journal and the receipt are written there, and the plan names every student: keep it private.
 
-**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256.
+**4a. The plan, on the scratch copy.** Deletes nothing. Prints counts only, and the rule's own dry run; writes the named list and a PLAN sha256. It prints two sha256s, the plan's and its dry-run file's: write both in the ticket. 4b types both back, so a dry-run file changed between the plan and the run is refused, and the run prints the one it recorded.
+
+**While KG17 is open on the checkout you run from, plan one class at a time.** KG17: the plan of the whole district took the roster's connection probe (`grades/test_connection`) for a student, and the rule refused it. It is closed by this lane's `066273c6c` (the probe left out, and counted) and `2606eda54` (the probe named in one place); until both are on the spine you run from, add `--class <class-id>` and make one plan per class, each in its own `--out` directory with its own receipt, all of them in one folder (`<purge-folder>/<class-id>`). Once they are, the plan of the whole district below works as written.
 
 ```
 node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
@@ -68,14 +72,14 @@ node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project
   --district <district> --assume-current-district --delete-kept-records --out <new-dir-scratch>
 ```
 
-`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, so it can never be given on the live run.
+`--checkout-vouched-by` is there because the scratch copy has no functions of its own: at 4b the live project's deployed functions are asked which commit they run, and this checkout must be exactly it. The plan records it (under its sha256) and prints it in capitals; the run must repeat it. It is refused for the project being purged, and for every live project by name, before anything is asked: each project `.firebaserc` names, and the list in `scripts/lib/purgeVouch.mjs`. And at 4b the scratch copy itself is asked first: unless it gives Google's own "page not found" for the build-info function, from that address itself (a redirect is not followed), the run is refused, because a project with functions answers for itself. So the flag works only for a copy with no functions, never for the live project or any other deployed one.
 
 Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the students are this semester's, and only those.
 
 **4b. The purge, on the scratch copy.** The same command, with:
 
 ```
-  --execute --plan <sha256 from 4a> --i-understand-this-deletes \
+  --execute --plan <sha256 from 4a> --dry-run-sha256 <dry-run sha256 from 4a> --i-understand-this-deletes \
   --operator "<you>" --operator-email <your email> \
   --managed-export "<the operation name from step 1>" \
   --kept-records-confirmation "DELETE KEPT RECORDS OF <n> STUDENTS"
@@ -87,15 +91,35 @@ Read the counts. Open `<new-dir-scratch>/student-purge-plan.json` and check the 
 
 **When it is done,** it removes its journal. The record of each student's deletion is that student's audit log entry, action `student_permanently_deleted`, target `deleted-student:<receipt>`, one per student. The tool prints how many.
 
-**The receipt matches the plan:** in `<new-dir-scratch>/student-purge-receipt.json`, `asPlanned` must equal `totals` in `<new-dir-scratch>/student-purge-dry-run.json`, literally (it is the dry run's count, in its names, for the students finished, added up over every run, a `--resume` included). `finishedStudents` must equal the planned count. `totals` there is the rule's own count, in its own labels, over every run.
+**The receipt is honest, not the proof (KG21).** Its counts are what the rule answered, added up over the runs: after a run that was cut off they can fall short of what was deleted, and after a `--resume` a shared record can be counted once per run. So do not check the receipt against the plan's dry run; the check is 4b2, `--verify`, which reads the database. `<new-dir-scratch>/student-purge-receipt.json` gives `actual`: what the rule says it deleted and rewrote, by collection, added up over every run. If a run was cut off it says so in words ("a run was cut off: the counts below are at least what was deleted"); after a `--resume` it says "shared records may be counted once per run". When the purge ran in one go with nothing failed, the tool also prints `actual equals planned` for each collection: each must say yes, and a no is a FAIL (exit 1). `finishedStudents` must equal the planned count.
+
+**4b2. The check: `--verify`, which only reads.** The same command as the plan (4a), with `--verify --plan <sha256 from 4a>` added and without `--delete-kept-records` (the plan says whether the kept records went, and the check follows it):
+
+```
+node scripts/purge-students.mjs --project <scratch-project-id> --confirm-project <scratch-project-id> \
+  --district <district> --assume-current-district --checkout-vouched-by <live-project-id> \
+  --out <new-dir-scratch> --verify --plan <sha256 from 4a>
+```
+
+Every line must say PASS; the last line says `PASS: the plan's purge is complete.` (exit 0). The four lines:
+1. every planned student is finished in the journal, or has no roster record;
+2. the plan's scope holds no student now, and the rule's own dry run over the planned students would delete and rewrite nothing;
+3. no document names a planned student (the deletion's own search; it reads every document once, and searches the kept records too when they were deleted);
+4. no collection the plan deletes nothing from has fewer documents than when the plan was made. Under it, as information (never a FAIL): for each collection the plan only rewrites (an assignment's per-student entries, for example), that the entries naming the planned students were removed and the documents remain; and for each collection the plan never writes (from the rule's own dry run, not a list kept by hand), whether it is unchanged or changed since the plan, by a fingerprint taken at the plan (each document's id and last update time). Changed is normal while teachers work.
+
+A FAIL says which line and why, in counts. It writes nothing. A FAIL on 1 or 2 after a cut-off: `--resume` (4b), then `--verify` again.
+
+**With several plans (one per class), check each plan right after its own run, before the next plan's run.** Line 4 compares collection sizes with the plan's own counts, so the other plans' deletions read as losses (KG23). If an earlier plan is checked later all the same, keep every plan's `--out` in one folder: `--verify` then counts the receipts beside it of the plans run since it was made (by their own planned deletions, and only if their dry-run files are the ones their runs recorded), names them under line 4, and still fails on a loss none of them explains. A receipt counts at its plan's deletions only if its run finished ("done"); any other counts only what it actually deleted; each plan counts once; and its plan file must be there, exactly as written.
+
+**Line 4 is an honest-operator check, not proof against someone who can write the output folder.** Its counts come from files in that folder; whoever can write them can make it pass. What it catches is an accident (a plan run out of order, a folder moved, another district's record deleted by mistake). The proof that no record names a student is line 3, which reads the database.
 
 **4c. The comparison, on the scratch copy.** Run step 3a again: the classes, assignments, answer keys, banks, settings and teacher directory as before; no roster row of this semester left; `node scripts/backfill-district.mjs --count-all --project <scratch-project-id> --district <district> --out <new-file.json>` again, and compare the teacher-content counts with step 3c's (they must not change).
 
-**4d. The plan, on the live project.** As 4a, with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
+**4d. The plan, on the live project.** As 4a (by class while KG17 is open, as 4a says), with `--project <live-project-id> --confirm-project <live-project-id>`, WITHOUT `--checkout-vouched-by` (the live project answers for itself; the tool refuses it there), and a new `--out`. Compare its counts with 4a's.
 
 **4e. The owner's explicit yes,** given on 4d's counts.
 
-**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
+**4f. The purge, on the live project.** As 4b, with the live project, 4d's `--out` and `--plan`, and without `--checkout-vouched-by`; then 4b2's `--verify` the same way, every line PASS. Keep the receipt, `<new-dir-live>/student-purge-receipt.json`: it names no student.
 
 ## 5. Stamping, and a small backfill of teacher content only
 
@@ -106,11 +130,28 @@ node scripts/write-district-record.mjs --district <district> --execute --project
   --plan <fingerprint> --operator "<you>" --out <new-directory>
 ```
 
-**5b. Stamping on.** A code change, `DISTRICT_TENANCY.stampNewWrites` to true, released the usual way. Then check:
+**5b. The release: stamping on, the four creation-stamp triggers, and the server writing both copies of the shared settings** (the break plan's step 22). One code change, released the usual way: `DISTRICT_TENANCY.stampNewWrites` to true, the four creation-stamp triggers (`stampCreated*`) deployed, and `dualWriteDistrictSettings` on (KG16). The four triggers stamp nothing until one district per request is on (the break plan's step 26).
+
+**5b2. The settings copy** (the break plan's step 22a, KG9). After 5a (it refuses until the district's record is the only one and active) and after 5b (without the server writing both copies, the next change makes the copy stale). The dry run reads only and prints the plan's fingerprint:
 
 ```
-node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true
+node scripts/copy-district-settings.mjs --project <live-project-id> --district <district>
 ```
+
+Then, with that fingerprint:
+
+```
+node scripts/copy-district-settings.mjs --execute --project <live-project-id> --confirm-project <live-project-id> \
+  --district <district> --plan <fingerprint from the dry run> --operator "<you>" --out <new-directory>
+```
+
+**5b3. Check** (the break plan's step 24), from the released checkout:
+
+```
+node scripts/district-readiness.mjs --district <district> --project <live-project-id> --expect stampNewWrites=true --expect dualWriteDistrictSettings=true
+```
+
+Line 4 (the settings copy) must read READY; without `--expect dualWriteDistrictSettings=true` it reads NOTED, not READY (KG16).
 
 **5c. The backfill, one teacher-content collection per run** (dry run first: `--count` as in 3c).
 
