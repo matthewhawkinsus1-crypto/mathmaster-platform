@@ -1,6 +1,6 @@
-From 28229c6fe222a28d699d1a7b0c290e0226a30598 Mon Sep 17 00:00:00 2001
+From f1501cc660da976e109fedd4f213c55668dff4d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 15 Dec 2026 08:58:34 +0000
+Date: Tue, 15 Dec 2026 11:34:03 +0000
 Subject: [PATCH] Slice K, on slice H with H2 (589f09e14): district wiring part
  1 (jobs, each record's own district, readiness and backfill tools)
 
@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
  .../functions/lib/districtRequest.js.json     |  15 +
  .../functions/shared/districtProfile.mjs.json |   3 +
  .../functions/shared/districtTenancy.mjs.json |   8 +
- docs/plans/switch-ledger/notes/slice-k.md     |  71 +++
+ docs/plans/switch-ledger/notes/slice-k.md     |  77 +++
  functions/lib/disciplineFormBatch.js          |   7 +-
  functions/lib/districtRequest.js              | 228 +++++++-
  functions/shared/districtProfile.mjs          |   7 +
@@ -50,7 +50,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
  .../districtSettingsRead.test.mjs             |   4 +-
  .../integration/recordDistrict/firebase.json  |  11 +
  .../recordDistrict/recordDistrict.test.mjs    | 446 +++++++++++++++
- .../twoDistrictRehearsal.rehearsal.mjs        |  47 +-
+ .../twoDistrictRehearsal.rehearsal.mjs        |  11 +-
  tests/platform/districtBackfill.test.mjs      | 187 ++++++-
  .../platform/districtBackfillAnchors.test.mjs | 521 ++++++++++++++++++
  .../platform/districtJobWalksSwitch.test.mjs  |  53 +-
@@ -64,7 +64,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRbkSxNVLvaZkdACF3
  .../platform/helpers/fakeDistrictDatabase.mjs |   5 +-
  tests/platform/jobWalkScope.test.mjs          |   4 +-
  tests/platform/sharedSettingsStep3.test.mjs   |   8 +-
- 46 files changed, 4501 insertions(+), 166 deletions(-)
+ 46 files changed, 4471 insertions(+), 166 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtRequest.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
@@ -198,10 +198,10 @@ index 000000000..804d95446
 +]
 diff --git a/docs/plans/switch-ledger/notes/slice-k.md b/docs/plans/switch-ledger/notes/slice-k.md
 new file mode 100644
-index 000000000..b36d918b6
+index 000000000..fa080a7a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/slice-k.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,77 @@
 +# Slice K: why each box
 +
 +Slice K (district wiring part 1: jobs, each record's own district, readiness and backfill tools), cut from the spine `92fb60161`. Its 22 hunks under `functions/` and the box of each. The boxes and their wording were taken by key from the spine's records, where the lanes that wrote this code gave them; this file says, per hunk, why the box holds and which test holds it. Line numbers are in the slice's own test files.
@@ -270,9 +270,15 @@ index 000000000..b36d918b6
 +| offPathShapes.mjs, publishWeeklyPathGrades passes B and A: both `"weeklyPathClassWeekGoals where classKey IN [2]"` | none | P |
 +| recordDistrict.test.mjs: the `STAMPS` table, "the four creation stamps are exported", "each creation stamp, fired as deployed…" | absent | J |
 +| districtJobs.test.mjs: the creation-stamp cases (four) and the `FieldValue` import | absent | J |
++| twoDistrictRehearsal.rehearsal.mjs: section 6, the fresh start's student purge (it runs scripts/purge-students.mjs) | absent | I's follow-up, or a later rehearsal slice |
 +
 +End state: once E, P, J and K are all applied, the two suites and offPathShapes.mjs must be byte-identical
 +to the spine's. That is the target.
++
++K keeps one change to twoDistrictRehearsal.rehearsal.mjs: case 3b, A's typed backfill refused and naming
++--district-from-anchors once B has a record (K's behaviour). test:two-district-rehearsal:emulator passes 27/27 on
++main + C + H + H2 + K; with K's refusal taken out (scripts/lib/districtBackfill.mjs, `if (others.length)`), case 3b
++fails and the other 26 pass.
 diff --git a/functions/lib/disciplineFormBatch.js b/functions/lib/disciplineFormBatch.js
 index effcde806..6244df951 100644
 --- a/functions/lib/disciplineFormBatch.js
@@ -3996,7 +4002,7 @@ index 000000000..cee18c672
 +  assert.equal((await db.doc(gradePath).get()).updateTime.isEqual(stamped.updateTime), true, 'and writes the grade no more: no second stamp, no loop');
 +});
 diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
-index 39bdda613..9cf8385c6 100644
+index 39bdda613..3b07d870b 100644
 --- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 +++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 @@ -514,15 +514,16 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
@@ -4021,46 +4027,6 @@ index 39bdda613..9cf8385c6 100644
  });
  
  test('3b2. the readiness report (read only): A ready after its backfill; B not ready, and exactly why', async () => {
-@@ -1022,3 +1023,39 @@ test('5e. undo the record: delete it; the reader finds none; teachers and studen
-   assert.match(backfillNow.stderr, new RegExp(`There is no record for the district "${A}"`));
-   saw('5e undo record', { reader: 'no-record', teacherView: 'as today', backfill: 'refused: no record' });
- });
-+
-+/* ---- 6. the fresh start's purge ---------------------------------------------- */
-+
-+test('6. the fresh start\'s student purge (runbook step 4), on A after every undo: planned (nothing deleted), then carried out with the kept records; no roster row left; the teacher\'s class, assignment and directory entry as they were', async () => {
-+  const before = await everything();
-+  const roster = Object.keys(before).filter((place) => TOP_LEVEL(place) && place.startsWith('grades/'));
-+  assert.ok(roster.length >= A_STUDENTS.length, `A's students are on the roster (${roster.length})`);
-+  const out = newOut('purge');
-+  const base = ['--project', PROJECT, '--confirm-project', PROJECT, '--district', A, '--assume-current-district', '--delete-kept-records', '--out', out];
-+  const planned = tool('scripts/purge-students.mjs', base);
-+  assert.equal(planned.status, 0, planned.stdout + planned.stderr);
-+  assert.deepEqual(await everything(), before, 'the plan deletes nothing');
-+  const sha = planned.stdout.match(/--plan ([0-9a-f]{64})/)[1];
-+  const count = Number(planned.stdout.match(/(\d+) student\(s\) in/)[1]);
-+  assert.equal(count, roster.length, 'every roster row is A\'s (B was ended and purged in 5a4)');
-+  const done = tool('scripts/purge-students.mjs', [...base, '--execute', '--plan', sha, '--i-understand-this-deletes', '--operator', 'Rehearsal Operator',
-+    '--operator-email', 'operator@example.test', '--managed-export', 'projects/demo/operations/rehearsal-export', '--kept-records-confirmation', `DELETE KEPT RECORDS OF ${count} STUDENTS`]);
-+  assert.equal(done.status, 0, done.stdout + done.stderr);
-+  assert.match(done.stdout, new RegExp(`DONE: ${count} of ${count} student\\(s\\) finished; 0 failed\\.`));
-+  const after = await everything();
-+  assert.deepEqual(Object.keys(after).filter((place) => place.startsWith('grades/')), [], 'no roster row, and nothing under one, is left');
-+  for (const place of [`classes/${A_CLASS}`, `teacherDirectory/${PEOPLE.teacherA}`]) assert.deepEqual(after[place], before[place], `${place} is as it was`);
-+  // The assignment is the teacher's, as it was, less the purged students' own entries in it (an extension given in
-+  // 4d's world): the rule takes a deleted student out of a shared record.
-+  const purged = roster.map((place) => place.split('/')[1]);
-+  const assignment = before[`assignments/${A_ASSIGNMENT}`];
-+  assert.ok(Object.keys(assignment.studentOverrides ?? {}).some((id) => purged.includes(id)), 'the assignment held a purged student\'s entry');
-+  assert.deepEqual(after[`assignments/${A_ASSIGNMENT}`], {
-+    ...assignment, studentOverrides: Object.fromEntries(Object.entries(assignment.studentOverrides).filter(([id]) => !purged.includes(id))),
-+  }, 'the assignment is as it was, less the purged students\' entries');
-+  const teacher = await signInAgain('teacher-a-6', PEOPLE.teacherA);
-+  assert.equal(teacher.refusal, null);
-+  const classes = visibleClasses(await teacher.call('listClasses', {}));
-+  assert.ok(classes.some((entry) => (entry.id ?? entry.classId) === A_CLASS), 'the teacher still has the class');
-+  saw('6 purge', { planned: count, deleted: count, keptRecords: 'deleted (the owner\'s decision)', teacherContent: 'as it was (the assignment less the purged students\' entries)', teacherSignIn: 'served' });
-+});
 diff --git a/tests/platform/districtBackfill.test.mjs b/tests/platform/districtBackfill.test.mjs
 index f3e28b169..2cf52a9d7 100644
 --- a/tests/platform/districtBackfill.test.mjs
