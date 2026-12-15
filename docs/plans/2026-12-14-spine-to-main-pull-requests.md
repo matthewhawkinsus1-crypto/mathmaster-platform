@@ -156,6 +156,7 @@ The rules lane's method, for every pull request, before it is opened:
    - It must print exactly the pull request's list, or "identical".
    - For the whole spine it prints exactly the eight `added` lines and nothing removed. The path-admin codebase is identical.
 5. `npm run ledger:switches`. Every hunk of the slice must have its box, and no recorded hunk may be missing. The slice carries only its own records.
+   - **A slice that brings ledger records also brings its notes:** `docs/plans/switch-ledger/notes/<slice name>.md`, saying why each hunk has its box and which test holds it (`AGENTS.md`, the ledger section). F carries `server-fixes.md`, G (as G2) `my-path-freeze.md`, and every later slice its own.
 6. `node scripts/check-text-pinned-tests.mjs`.
 7. The emulator suites the slice adds or changes, each named below.
 8. For a rules change: the isolation tables (`tests/rules/districtIsolationMatrix*.expected.json`) are regenerated, and the cells that move are exactly the slice's.
