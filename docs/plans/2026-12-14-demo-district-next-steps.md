@@ -56,7 +56,7 @@ The demo district cannot open to outside people before these are in (the design,
 | The demo district known at all (`knownDistrictsFromRecords`), and every scheduled job run for every active district (the default lister in `withEachDistrict`) | **Built**, off | Live Challenge's two jobs are among them (the design, section 5, gaps 1 to 3). |
 | Live Challenge gaps 4 to 6 (launch and room control by district, the roster query, the invite check) | **Built** | Gap 7 is not a gap; gap 9 is accepted as platform-wide. |
 | The two-district rules (`firestore.rules.district-draft`) live | **Designed**, not enforced | The live rules check no district on the `liveChallenge*` collections (gap 8). The week of 12 January. |
-| Teacher writes to the shared banks closed | **Built** for `pathQuestionBank` (the live rules allow no write) | |
+| Teacher writes to the shared banks closed | **Built** for `pathQuestionBank`: the rules file on the working branch allows no write | Production still runs the older rules until the owner deploys them. |
 | The browser reading the district's own switches, so a demo teacher sees no TEAMS, family or discipline screen | **Designed** (the tenancy design, section 5.1) | The browser holds the first district's switches today. |
 | A "Demo district: made-up people" banner, in a lazy chunk, with no first-load byte | **Designed** (the design, section 4) | Any first-load byte is its own question to the owner. |
 | The demo district's feature switches (Classroom, TEAMS, family texts, discipline, AI authoring and the pilot report all off) | **Designed** (the design, section 4) | Set on the demo record when it is written. |

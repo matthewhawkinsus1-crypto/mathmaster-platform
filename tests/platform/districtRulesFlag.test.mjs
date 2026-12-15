@@ -118,6 +118,29 @@ test('the lines step 6 names, and the document the rules read', () => {
     'the draft rules enforce only on `enforced` exactly true, the field this writes');
 });
 
+// ADDING A FEATURE MUST NOT INVALIDATE A STORED RECORD (AGENTS.md, "District records"): a record that does not
+// store a feature added after it was written is valid, and readiness carries that as information on line 1
+// itself, so the flag is turned on for it as for any other; the dry run shows the note.
+test('a record that does not store a feature: line 1 carries the note as its info, the flag is turned on, and the dry run shows the note', () => {
+  const NOTE = 'features not stored, read as off: pilotReport. Rewrite the record to store it when convenient.';
+  const noted = (base = report()) => ({ ...base, lines: base.lines.map((entry) => (entry.number === 1 ? { ...entry, info: NOTE } : entry)) });
+  assert.deepEqual(readinessReasons({ report: noted(), project: PROJECT, district: DISTRICT, now: NOW }), []);
+  const plan = planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [noted()], districtRecords: ONE, now: NOW });
+  assert.deepEqual(plan.reasons, []);
+  assert.deepEqual(plan.after, { exists: true, data: { enforced: true } });
+  assert.equal(plan.fingerprint, planEnable({ project: PROJECT, district: DISTRICT, found: absent, reports: [report()], districtRecords: ONE, now: NOW }).fingerprint, 'the note changes nothing the plan writes');
+  // The dry run's line for each district shows its note.
+  const [status] = districtStatuses({ reports: [noted()], districts: [DISTRICT] });
+  assert.equal(status.note, NOTE);
+  assert.equal(dryRunReadinessLine({ district: DISTRICT, made: 'T', named: true, note: status.note }),
+    `The readiness report for district "district-a" (made T) has lines 1, 3 and 6 READY. Note on its record: ${NOTE}`);
+  assert.equal(dryRunReadinessLine({ district: 'district-b', made: 'T', named: false, status: 'active', active: true, note: NOTE }),
+    `The readiness report for district "district-b" (made T): its record is valid, lines 3 and 6 allow it. Its record is "active". Note on its record: ${NOTE}`);
+  // Why the note is not a line of its own: a second line 1 is a report the tool cannot read, and refuses.
+  const secondLine = { ...report(), lines: [...report().lines, { number: 1, topic: 'record features', status: READINESS.NOTED, why: NOTE }] };
+  assert.match(readinessReasons({ report: secondLine, project: PROJECT, district: DISTRICT, now: NOW }).join(' '), /an older scripts\/district-readiness\.mjs made it/);
+});
+
 test('the readiness report: accepted only for this project and district, under 30 minutes old, with lines 1, 3 and 6 READY', () => {
   const reasons = (r) => readinessReasons({ report: r, project: PROJECT, district: DISTRICT, now: NOW });
   assert.deepEqual(reasons(report()), [], 'a NOT READY line step 6 does not name (12) does not stop it');
@@ -310,8 +333,8 @@ test('another district with a record: its record valid whatever its status, line
     assert.deepEqual(reasons([b, report()]), [], 'in any order');
   }
   assert.deepEqual(districtStatuses({ reports: [report(), otherReport({ status: 'ended' })], districts: [DISTRICT, B] }), [
-    { district: DISTRICT, status: 'active', active: true, accounts: { staff: counts(), students: counts() } },
-    { district: B, status: 'ended', active: false, accounts: { staff: counts(0, 0), students: counts(0, 0) } },
+    { district: DISTRICT, status: 'active', active: true, accounts: { staff: counts(), students: counts() }, note: null },
+    { district: B, status: 'ended', active: false, accounts: { staff: counts(0, 0), students: counts(0, 0) }, note: null },
   ]);
 
   // A district not active whose accounts lack the label: nothing can label them (the claims tool refuses it; the server does not
