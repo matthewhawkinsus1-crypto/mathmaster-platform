@@ -253,9 +253,23 @@ const nodeResolves = (module, from) => {
  * Walk from `file` (repository-relative). Returns { reachesTheSdk: [why...], computedLoaders: [file...],
  * unresolved: [what...] }. Each module is resolved by Node's own resolver (a relative path, a package's "main" and
  * "exports", the nearest package.json's "imports"), so what is followed is what Node would load. `computed` is the
- * set of files that load by a computed name.
+ * set of files that load by a computed name. `memo` (from newWalkMemo, optional) lets walks over one unchanged tree
+ * share what each file loads and where each load resolves: every file is then read, scanned and resolved once,
+ * however many walks pass through it. The result is the same with or without it.
  */
-export const walkFrom = (root, file, computed = new Set()) => {
+export const walkFrom = (root, file, computed = new Set(), memo = null) => {
+  const loadsIn = (current) => {
+    if (!memo) return loadsOf(root, current);
+    const key = `${root}\0${current}`;
+    if (!memo.loads.has(key)) memo.loads.set(key, loadsOf(root, current));
+    return memo.loads.get(key);
+  };
+  const resolveFrom = (module, from) => {
+    if (!memo) return nodeResolves(module, from);
+    const key = `${from}\0${module}`;
+    if (!memo.resolves.has(key)) memo.resolves.set(key, nodeResolves(module, from));
+    return memo.resolves.get(key);
+  };
   const seen = new Set();
   const reachesTheSdk = [];
   const computedLoaders = [];
@@ -267,7 +281,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
     if (current === 'functions/index.js') { reachesTheSdk.push('functions/index.js (initialises the SDK when loaded)'); return; }
     if (current !== file && computed.has(current)) computedLoaders.push(current);
     if (!/\.(?:mjs|cjs|js)$/.test(current)) return;
-    const { text, loads, namesAPathIntoTheSdk } = loadsOf(root, current);
+    const { text, loads, namesAPathIntoTheSdk } = loadsIn(current);
     const inScripts = current.startsWith('scripts/');
     if (namesAPathIntoTheSdk) reachesTheSdk.push(`${current}: a path into node_modules/${namesAPathIntoTheSdk}`);
     for (const load of loads) {
@@ -278,7 +292,7 @@ export const walkFrom = (root, file, computed = new Set()) => {
         continue;
       }
       const local = /^(?:\.{1,2}\/|\/|#)/.test(load.module) || load.module === '.' || load.module === '..';
-      const target = nodeResolves(load.module, load.from);
+      const target = resolveFrom(load.module, load.from);
       if (!target) {
         if (local) unresolved.push(`${current}: ${load.module}`);
         continue;
@@ -292,6 +306,9 @@ export const walkFrom = (root, file, computed = new Set()) => {
   visit(file);
   return { reachesTheSdk: [...new Set(reachesTheSdk)], computedLoaders: [...new Set(computedLoaders)].sort(), unresolved: [...new Set(unresolved)].sort() };
 };
+
+/** A memo for walkFrom over one tree that does not change while it is used. */
+export const newWalkMemo = () => ({ loads: new Map(), resolves: new Map() });
 
 /** Every file under a folder of the repository, node_modules left out: { files, links } (links: symbolic links found). */
 export const everyFileUnder = (root, directory) => {

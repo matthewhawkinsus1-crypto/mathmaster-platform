@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
+import { THE_OPENER, codeFilesUnder, everyFileUnder, loaderNames, newWalkMemo, walkFrom, withoutComments } from './helpers/scriptLoadGraph.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -151,11 +151,19 @@ export const REACHES_A_COMPUTED_LOADER = Object.freeze({
 
 const scriptFiles = () => codeFilesUnder(repoRoot, 'scripts');
 const COMPUTED = new Set(Object.keys(LOADS_BY_A_COMPUTED_NAME));
+// The repository's load graph, walked once per file under scripts/ and shared by every test that reads it (the
+// audit's capacity finding: walked again per test, this file came near the text-pinned checker's ten-minute cap).
+const REPO_MEMO = newWalkMemo();
+const repoWalks = new Map();
+const walkOfScript = (file) => {
+  if (!repoWalks.has(file)) repoWalks.set(file, walkFrom(repoRoot, file, COMPUTED, REPO_MEMO));
+  return repoWalks.get(file);
+};
 
 test('no file under scripts/ can reach an initialised Admin SDK but through the one opener, except the older tools listed', () => {
   const files = scriptFiles();
   assert.ok(files.length > 100, `scripts/ was read (${files.length} files)`);
-  const reaching = Object.fromEntries(files.map((file) => [file, walkFrom(repoRoot, file, COMPUTED).reachesTheSdk]).filter(([, why]) => why.length));
+  const reaching = Object.fromEntries(files.map((file) => [file, walkOfScript(file).reachesTheSdk]).filter(([, why]) => why.length));
   assert.ok(walkFrom(repoRoot, THE_OPENER).reachesTheSdk.length === 0, 'the walk stops at the opener');
   const unlisted = Object.entries(reaching).filter(([file, why]) => file !== THE_OPENER && !acceptedAsListed(file, why));
   assert.deepEqual(unlisted, [], 'a new tool opens the SDK through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices)');
@@ -197,7 +205,7 @@ test('no file under scripts/ loads by a computed name but those listed', () => {
 });
 
 test('no file under scripts/ reaches a computed loader but those listed', () => {
-  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkFrom(repoRoot, file, COMPUTED).computedLoaders.length).sort();
+  const using = scriptFiles().filter((file) => !COMPUTED.has(file) && walkOfScript(file).computedLoaders.length).sort();
   assert.deepEqual(using.filter((file) => !Object.hasOwn(REACHES_A_COMPUTED_LOADER, file)), [], 'a file that uses a loader by computed name could load anything: list it, with why');
   assert.deepEqual(Object.keys(REACHES_A_COMPUTED_LOADER).filter((file) => !using.includes(file)), [], 'every listed file still does (else take it off the list)');
 });
@@ -288,6 +296,28 @@ test('the re-check of 6e60d81b: each of the audit\'s cases reaches the SDK in th
   assert.deepEqual(walkMadeUp("import { functionsManifest } from './functions-manifest.mjs';\nfunctionsManifest('/anywhere');").computedLoaders, ['scripts/functions-manifest.mjs']);
 });
 
+test('walks that share a memo give each file its own answer: the same load text from two folders is two modules', () => {
+  const root = madeUpRepository({
+    'scripts/a/tool.mjs': "import './x.mjs';\n",
+    'scripts/a/x.mjs': "import { initializeApp } from 'firebase-admin/app';\ninitializeApp();\n",
+    'scripts/b/tool.mjs': "import './x.mjs';\n",
+    'scripts/b/x.mjs': "export const plain = 1;\n",
+  });
+  try {
+    const memo = newWalkMemo();
+    for (const order of [['scripts/a/tool.mjs', 'scripts/b/tool.mjs'], ['scripts/b/tool.mjs', 'scripts/a/tool.mjs']]) {
+      const shared = newWalkMemo();
+      const walked = Object.fromEntries(order.map((file) => [file, walkFrom(root, file, new Set(), shared)]));
+      assert.deepEqual(walked['scripts/a/tool.mjs'].reachesTheSdk, ['scripts/a/x.mjs: firebase-admin/app'], `a/x opens the SDK (${order[0]} first)`);
+      assert.deepEqual(walked['scripts/b/tool.mjs'].reachesTheSdk, [], `b/x opens nothing (${order[0]} first)`);
+    }
+    // With a memo or without, every walk of this tree is the same.
+    for (const file of ['scripts/a/tool.mjs', 'scripts/b/tool.mjs']) assert.deepEqual(walkFrom(root, file, new Set(), memo), walkFrom(root, file));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('what reaches nothing: the opener, the three Firestore values, and code that loads no SDK', () => {
   for (const source of [
     "import { openDatabase } from './lib/districtDataCli.mjs';\nopenDatabase('demo-x');",
@@ -329,7 +359,7 @@ test('the re-check of 1afd2ede: the lists are pinned by number, so one grows onl
 });
 
 test('every relative load from a file under scripts/ resolves, by Node\'s own resolver: none is left unread', () => {
-  const unresolved = scriptFiles().flatMap((file) => walkFrom(repoRoot, file, COMPUTED).unresolved);
+  const unresolved = scriptFiles().flatMap((file) => walkOfScript(file).unresolved);
   assert.deepEqual([...new Set(unresolved)], []);
 });
 
