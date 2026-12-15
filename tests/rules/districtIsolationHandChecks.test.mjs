@@ -132,10 +132,17 @@ test('walkthroughSessions: the teacher who owns it and the root administrator, w
   await check('walkthroughSessions', 'update', 'administrator', 'refused', (db) => updateDoc(at(db), { step: 2 }));
   await check('walkthroughSessions', 'delete', 'rootAdministrator', 'allowed', (db) => deleteDoc(at(db)));
   await check('walkthroughSessions', 'delete', 'signedOut', 'refused', (db) => deleteDoc(at(db)));
-  await check('walkthroughSessions', 'create', 'teacher', 'allowed', async (db) => {
+  // A create carrying `district` is accepted only as the caller's own claim (browserDistrictKeyAllowed, 2026-12-13):
+  // the owner's own create, carrying district-a, is accepted from district-a and refused from the same sign-in in district-b.
+  const ownCreate = async (district) => {
+    await seedWorld();
     await asServer((server) => deleteDoc(doc(server, 'walkthroughSessions/walk-a')));
-    return setDoc(at(db), { sessionId: 'walk-a', ownerUid: 'uid-teacher', teacherEmail: TEACHER, classId: 'class-a', assignmentId: 'asg-a', step: 1, district: 'district-a' });
-  });
+    return outcome(setDoc(at(signIn('teacher', district)), { sessionId: 'walk-a', ownerUid: 'uid-teacher', teacherEmail: TEACHER, classId: 'class-a', assignmentId: 'asg-a', step: 1, district: 'district-a' }));
+  };
+  assert.equal(await ownCreate('districtA'), 'allowed');
+  assert.equal(await ownCreate('districtB'), 'refused');
+  assert.equal(table.collections.walkthroughSessions.create.teacher.districtA, 'allowed');
+  assert.equal(table.collections.walkthroughSessions.create.teacher.districtB, 'refused');
 });
 
 test('presence: the student\'s teacher reads it; the student\'s own save of a stamped record needs the record\'s district on the sign-in', async () => {
