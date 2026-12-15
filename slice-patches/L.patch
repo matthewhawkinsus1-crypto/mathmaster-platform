@@ -1,6 +1,6 @@
-From 2b981d1e433d2b5d8b918b0dd56b1740257c2390 Mon Sep 17 00:00:00 2001
+From 4446a20a613157967fba2388a515cdf34ae26aa9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 15 Dec 2026 01:40:46 +0000
+Date: Tue, 15 Dec 2026 12:25:02 +0000
 Subject: [PATCH] Slice L: sign-ins under claimRequired, listClasses and Live
  Challenge per district
 
@@ -10,26 +10,25 @@ sign-in's wrong code is still counted (functions/lib/auth.js passes guessCounter
 another district's student id is answered as one not on the roster (SI2); a Google
 link's alias is written only from a proved row (SI4); no staff record by an unverified
 email (SI3); listClasses lists the caller's district only (finding 4a); Live Challenge
-refuses and leaves out another district's records (LC3 to LC5). 45 ledger hunks
-(b 37, c 5, d 3), with notes.
+refuses and leaves out another district's records (LC3 to LC5). 44 ledger hunks, boxed
+as on the spine, with notes.
 
-Cut on pull request C (claude/pr-c-ledger-records, f6088189d). Carries pull request K's
-districtTenancy hunk (requestIsRunning, requestAwaitsDistrict) until K lands.
+Cut on main 5e38fb903 merged with pull request K (bdbea6c6c).
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
 ---
- ...2-11-what-changes-with-every-switch-off.md |  24 +-
+ ...2-11-what-changes-with-every-switch-off.md |  23 +-
  .../functions/accountsFunctions.js.json       |   8 +
  .../functions/classroomFunctions.js.json      |   9 +
  .../functions/functionsCommon.js.json         |   3 +
  .../functions/lib/districtGuard.js.json       |   8 +
  .../functions/lib/districtRead.js.json        |   3 +
  .../functions/lib/districtReads.js.json       |   3 +
- .../functions/lib/districtRequest.js.json     |  10 +
+ .../functions/lib/districtRequest.js.json     |   8 +
  .../functions/lib/districtSignIn.js.json      |   5 +
  .../functions/lib/districtStamp.js.json       |   4 +
  .../functions/liveChallengeFunctions.js.json  |   9 +
- .../functions/shared/districtTenancy.mjs.json |   5 +
+ .../functions/shared/districtTenancy.mjs.json |   2 +
  .../notes/sign-ins-per-district.md            |  21 +
  functions/accountsFunctions.js                |  27 +-
  functions/classroomFunctions.js               |  86 ++-
@@ -42,12 +41,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
  functions/lib/districtSignIn.js               |  12 +-
  functions/lib/districtStamp.js                |  23 +-
  functions/liveChallengeFunctions.js           |  34 +-
- functions/shared/districtTenancy.mjs          |  12 +-
- .../districtGuard/districtGuard.test.mjs      |  10 +-
- .../requestDistrictContext.test.mjs           |  18 +-
+ functions/shared/districtTenancy.mjs          |   6 +-
  .../liveChallengeDistricts.test.mjs           | 311 ++++++++++
- .../studentIdentityRepair.test.mjs            |  14 +-
- .../platform/districtRequestDistrict.test.mjs |  22 +-
  tests/platform/districtSignInClaims.test.mjs  |  42 ++
  .../helpers/serverCallableHarness.mjs         |   8 +-
  .../helpers/wrappedFunctionsHarness.mjs       |  14 +-
@@ -55,18 +50,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
  tests/platform/inAnotherDistrict.test.mjs     |  80 +++
  .../listClassesInCallerDistrict.test.mjs      |  91 +++
  .../signInUnderClaimRequired.test.mjs         | 561 ++++++++++++++++++
- 37 files changed, 1604 insertions(+), 73 deletions(-)
+ 33 files changed, 1543 insertions(+), 58 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/classroomFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/functionsCommon.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtGuard.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtRead.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtReads.js.json
- create mode 100644 docs/plans/switch-ledger/functions/lib/districtRequest.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtStamp.js.json
  create mode 100644 docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/sign-ins-per-district.md
  create mode 100644 functions/lib/districtRead.js
  create mode 100644 functions/lib/districtReads.js
@@ -76,49 +69,50 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPmvKWzbSjpZ4zeuuD
  create mode 100644 tests/platform/signInUnderClaimRequired.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e63901cc7..8f699e2d8 100644
+index e33e6f4b3..4bace8991 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -25,16 +25,16 @@ With every switch as shipped, does today's district get exactly what `main` give
  **What is not yet on `main`, against `main` at `7a5d4732a`: nothing.** Pull requests #777 and #778 are both on `main` since 2026-12-12, and this branch adds no hunk under `functions/` or `src/` beyond them. A lane's next change appears here, boxed by that lane. The table is generated from the records under `docs/plans/switch-ledger/` (`npm run ledger:switches -- --write`); each lane says why it gave its boxes in its own file under `docs/plans/switch-ledger/notes/`.
  
  <!-- ledger:answer (generated by npm run ledger:switches -- --write; do not edit by hand) -->
--**Nothing under `functions/` or `src/` is beyond `main`.**
-+**45 hunks in 11 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+-**22 hunks in 4 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
++**66 hunks in 13 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
  
  | | Hunks |
  | --- | --- |
  | (a) owner-approved visible change | 0 |
--| (b) behind a switch that is off, or loaded by nothing | 0 |
--| (c) no behaviour change for today's district | 0 |
--| (d) a fix | 0 |
-+| (b) behind a switch that is off, or loaded by nothing | 37 |
-+| (c) no behaviour change for today's district | 5 |
-+| (d) a fix | 3 |
+-| (b) behind a switch that is off, or loaded by nothing | 14 |
+-| (c) no behaviour change for today's district | 7 |
+-| (d) a fix | 1 |
++| (b) behind a switch that is off, or loaded by nothing | 50 |
++| (c) no behaviour change for today's district | 12 |
++| (d) a fix | 4 |
  | **(e) unexplained** | **0** |
--| Total, `functions/` and `src/` | 0 |
-+| Total, `functions/` and `src/` | 45 |
+-| Total, `functions/` and `src/` | 22 |
++| Total, `functions/` and `src/` | 66 |
  <!-- /ledger:answer -->
  
  ## What #778 changed: its answer (on main since 2026-12-12)
-@@ -221,7 +221,19 @@ With every switch off. Checked at `1dba7b5e`, and again at round 28 (`68d3037c`:
- What is not yet on `main`, per file, generated from the records:
- 
+@@ -223,10 +223,19 @@ What is not yet on `main`, per file, generated from the records:
  <!-- ledger:per-file (generated by npm run ledger:switches -- --write; do not edit by hand) -->
--No file has a recorded hunk: nothing under `functions/` or `src/` is beyond `main`.
-+| File | (a) | (b) | (c) | (d) | (e) |
-+| --- | --- | --- | --- | --- | --- |
+ | File | (a) | (b) | (c) | (d) | (e) |
+ | --- | --- | --- | --- | --- | --- |
 +| `functions/accountsFunctions.js` |  | 5 | 1 |  |  |
 +| `functions/classroomFunctions.js` |  | 4 |  | 3 |  |
 +| `functions/functionsCommon.js` |  | 1 |  |  |  |
+ | `functions/lib/disciplineFormBatch.js` |  | 2 |  |  |  |
+-| `functions/lib/districtRequest.js` |  | 7 | 5 | 1 |  |
 +| `functions/lib/districtGuard.js` |  | 4 | 2 |  |  |
 +| `functions/lib/districtRead.js` |  | 1 |  |  |  |
 +| `functions/lib/districtReads.js` |  | 1 |  |  |  |
-+| `functions/lib/districtRequest.js` |  | 8 |  |  |  |
++| `functions/lib/districtRequest.js` |  | 15 | 5 | 1 |  |
 +| `functions/lib/districtSignIn.js` |  | 2 | 1 |  |  |
 +| `functions/lib/districtStamp.js` |  | 1 | 1 |  |  |
 +| `functions/liveChallengeFunctions.js` |  | 7 |  |  |  |
-+| `functions/shared/districtTenancy.mjs` |  | 3 |  |  |  |
+ | `functions/shared/districtProfile.mjs` |  |  | 1 |  |  |
+-| `functions/shared/districtTenancy.mjs` |  | 5 | 1 |  |  |
++| `functions/shared/districtTenancy.mjs` |  | 7 | 1 |  |  |
  <!-- /ledger:per-file -->
  
  ## What #778 changed, per file (on main since 2026-12-12)
@@ -193,21 +187,28 @@ index 000000000..fadeadda6
 +{"key":"9be2421f8ce90617","at":"+1,32 (added)","box":"b","what":"Finding 4a (the lead's item 3 of 2026-12-13): functions/lib/districtReads.js listingDistrictFor: with requestDistrictFromAccount on, the request's district (refused when it cannot be worked out); off, null"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-new file mode 100644
-index 000000000..9070356cf
---- /dev/null
+index 7d7480ea8..0f541efbf 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
-@@ -0,0 +1,10 @@
-+[
+@@ -1,10 +1,18 @@
+ [
 +{"key":"098bcc2046671c2c","at":"+108,17","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): FIRST_SIGN_IN_CALLABLES, the pinned two; a sign-in with no district and no role awaits its district only for them and only with requestDistrictFromAccount on"},
+ {"key":"0c59d002f005361c","at":"+532,2","box":"c","what":"audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"},
 +{"key":"1c6b6edf40f92034","at":"+132,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper marks an awaiting first sign-in instead of deciding it"},
 +{"key":"2dd417f38adb5707","at":"+254,68","box":"b","what":"KG14 re-cut by SI2 and SI2b: settleFirstSignInFromRecord and recordOfAnotherDistrict; the latter judges a request awaiting its district by a server-written record the caller named (the class code's class). Behind requestDistrictFromAccount, off: false and nothing read."},
-+{"key":"3f1abcdac864ce5a","at":"+475","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
-+{"key":"532333f81cd7fe56","at":"+468","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
+ {"key":"2e10560b5c6a5117","at":"+510,3","box":"c","what":"audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"},
++{"key":"3f1abcdac864ce5a","at":"+680","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
+ {"key":"51c28b1d4859f6e6","at":"+415,3","box":"b","what":"a grade or an assignment is decided by what the browser cannot write (its class, or its owner's staff record; kept a minute), a mismatch or a missing anchor refused; only with requestDistrictFromAccount on, no read when off; districtRequest.test.mjs, tests/integration/recordDistrict"},
++{"key":"532333f81cd7fe56","at":"+673","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"},
+ {"key":"54d6a6fce6048508","at":"+426,37","box":"b","what":"record district (the lead's order of 2026-12-12): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and an assignment (its owner's staff record), the stamp from the anchor, and withRecordDistrict refusing a record of no known active district or a missing or mismatched anchor; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/integration/recordDistrict"},
 +{"key":"59f92955fef8dbe2","at":"+164","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the request carries awaitingDistrict"},
 +{"key":"67da66c9ff58cb00","at":"+130","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper's awaitingDistrict, false unless awaited"},
-+{"key":"8cf6c59fda315511","at":"+472","box":"b","what":"SI2: recordOfAnotherDistrict exported"}
-+]
+ {"key":"6a868dce0f86af83","at":"+467,10","box":"b","what":"the audit of 2026-12-14: with knownDistrictsFromRecords on, currentDistrictOnly logs the records marked active but left out, and fails the run when a district of the program's own list (programDistrictIds()) has no active, valid record; off as shipped; here: `+let readDistrictRecordProblems = async () => require(\"./districtRecords\").listD`"},
+ {"key":"8814d00b1b872f72","at":"+478,23","box":"b","what":"the audit of 2026-12-14 (N2): currentDistrictOnly reads the program's own list through a test-only stand-in (standInProgramDistrictIdsForTest), so a two-district list can be proved; with knownDistrictsFromRecords on (off as shipped); here: `-  return [(await loadProfiles()).resolveDistrictProfile().id];`"},
++{"key":"8cf6c59fda315511","at":"+677","box":"b","what":"SI2: recordOfAnotherDistrict exported"},
+ {"key":"9b4c388045f68929","at":"+506,2","box":"b","what":"LC1/LC2: withEachDistrict's comment, naming the default list; comment only; here: `- * left out, the one current district. Reading the `districts` collection is a`"},
+ {"key":"ad7eced565bbb27d","at":"+304,108","box":"b","what":"record district (the lead's order of 2026-12-12): the anchors of a grade (its classes, asked of rosterMembership as a list; no class refuses) and an assignment (its owner's staff record), the stamp from the anchor, and withRecordDistrict refusing a record of no known active district or a missing or mismatched anchor; only with requestDistrictFromAccount (and, for the stamp, stampNewWrites) on; tests/integration/recordDistrict"},
+ {"key":"b8362f38999b4fc6","at":"+551,5","box":"c","what":"audit items 8 and 9: a district listed twice runs once; a district the server does not know gets no pass. As shipped every job's list is the one current district, known and listed once: nothing changes; districtRequest.test.mjs"},
 diff --git a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
 new file mode 100644
 index 000000000..94c8dc314
@@ -245,19 +246,23 @@ index 000000000..27568d352
 +{"key":"ebd670214e4a9b78","at":"+8","box":"b","what":"LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+const { inAnotherDistrictFor } = require(\"./lib/districtRead\");`"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-new file mode 100644
-index 000000000..9289ba157
---- /dev/null
+index 804d95446..44a9d3bd1 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"1213c45f5f10dcc4","at":"+452,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
-+{"key":"15c6d0a089b03eb1","at":"+414,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
-+{"key":"d87a6cc5836aaea2","at":"+425,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"}
-+]
+@@ -1,8 +1,10 @@
+ [
++{"key":"1213c45f5f10dcc4","at":"+473,3","box":"b","what":"SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"},
+ {"key":"15c6d0a089b03eb1","at":"+435,6","box":"b","what":"requestIsRunning(): read only by districtDisciplineForm with requestDistrictFromAccount on (off as shipped); districtJobs.test.mjs (decision 4 and item 7); and requestAwaitsDistrict(), true only for a first sign-in awaiting its district (KG14), which needs requestDistrictFromAccount on"},
+ {"key":"34c93ceff5d92d17","at":"+112,8","box":"c","what":"a comment only: scopeJobWalks must not go on yet, until the creation stamps (stampCreated*) are deployed with requestDistrictFromAccount and stampNewWrites on and readiness line 11 says no record is overdue; the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"},
+ {"key":"4aa62f845dc18f3a","at":"+142,3","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list (programDistrictIds()) without an active, valid record while knownDistrictsFromRecords is on (off as shipped); called by the readiness script only; here: `+ *   withoutActiveRecord the districts of the program's own list (programDistri`"},
+ {"key":"79232309b9c6c897","at":"+152,8","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `+  if ((switches.stampNewWrites === true || switches.scopeJobWalks === true) && `"},
+ {"key":"b30d378de3fd99b9","at":"+147","box":"b","what":"the audit of 2026-12-14: jobWalksReadiness names a district of the program's own list without an active, valid record while knownDistrictsFromRecords is on; called by the readiness script only; here: `-export const jobWalksReadiness = ({ switches = DISTRICT_TENANCY, activeDistrict`"},
++{"key":"d87a6cc5836aaea2","at":"+446,2","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"},
+ {"key":"f247269019a8016c","at":"+167,4","box":"b","what":"jobWalksReadiness also refuses a count that is not a whole number of zero or more (audit item 6); called by the readiness script only"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/sign-ins-per-district.md b/docs/plans/switch-ledger/notes/sign-ins-per-district.md
 new file mode 100644
-index 000000000..f5676c746
+index 000000000..cdbfb0eb0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/sign-ins-per-district.md
 @@ -0,0 +1,21 @@
@@ -281,7 +286,7 @@ index 000000000..f5676c746
 +
 +## Depends on
 +
-+- Pull request K's `districtTenancy.mjs` hunk (`requestIsRunning`, `requestAwaitsDistrict`), carried here until K lands.
++- Pull request K (`claude/pr-k-readiness-wiring`): its `districtTenancy.mjs` hunk (`requestIsRunning`, `requestAwaitsDistrict`) and its `districtRequest.js` hunks are under these. This slice is cut on main merged with K.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
 index bbfa88161..c94d1be4c 100644
 --- a/functions/accountsFunctions.js
@@ -637,7 +642,7 @@ index 000000000..dcc4fc53e
 +
 +module.exports = { listingDistrictFor };
 diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
-index 718c59499..21f2f81a2 100644
+index 80597d045..d8d9fe8ba 100644
 --- a/functions/lib/districtRequest.js
 +++ b/functions/lib/districtRequest.js
 @@ -105,13 +105,33 @@ function currentDistrictRequest() {
@@ -759,7 +764,7 @@ index 718c59499..21f2f81a2 100644
  /**
   * A DISTRICT WHOSE RECORD SAYS IT IS NOT ACTIVE (gap 12), with
   * refuseInactiveDistrict on. The record's answer (functions/lib/districtRecords.js
-@@ -377,11 +465,14 @@ function withEachDistrict(name, listDistricts, handler) {
+@@ -582,11 +670,14 @@ function withEachDistrict(name, listDistricts, handler) {
  module.exports = {
    ACCOUNT_RECORD_CACHE_LIMIT,
    ACCOUNT_RECORD_CACHE_MS,
@@ -915,21 +920,10 @@ index f5be88d91..cd5d380dd 100644
      // update, not set: a finished game's private state, deleted meanwhile,
      // is never brought back.
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
-index 0c9d40b3f..ab7d13dd7 100644
+index c75812fad..39447afe4 100644
 --- a/functions/shared/districtTenancy.mjs
 +++ b/functions/shared/districtTenancy.mjs
-@@ -411,11 +411,19 @@ export const useRequestContextForDistrict = (provider) => {
-   requestContext = typeof provider === 'function' ? provider : () => null;
- };
- 
-+/** Whether a request (a callable, or one district's pass of a scheduled job) is running now. */
-+export const requestIsRunning = () => Boolean(requestContext());
-+
-+/** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
-+export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
-+
- export const requestDistrict = (auth = null) => {
-   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+@@ -443,6 +443,8 @@ export const requestDistrict = (auth = null) => {
    const current = requestContext();
    if (!current) return callerDistrictId(auth);
    if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
@@ -938,7 +932,7 @@ index 0c9d40b3f..ab7d13dd7 100644
    if (isText(current.district)) return current.district;
    // A request with no district of its own (a callable before sign-in): as today.
    return callerDistrictId(auth);
-@@ -441,7 +449,9 @@ export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
+@@ -468,7 +470,9 @@ export const decideRequestDistrict = (auth = null, { accountRecord } = {}) => {
   */
  export const accountRecordPathFor = (auth = null) => {
    const token = auth?.token ?? {};
@@ -949,70 +943,6 @@ index 0c9d40b3f..ab7d13dd7 100644
    if (token.role === 'student' && isText(token.studentId) && !token.studentId.includes('/')) return `grades/${token.studentId}`;
    return null;
  };
-diff --git a/tests/integration/districtGuard/districtGuard.test.mjs b/tests/integration/districtGuard/districtGuard.test.mjs
-index e79db4c19..c875c975c 100644
---- a/tests/integration/districtGuard/districtGuard.test.mjs
-+++ b/tests/integration/districtGuard/districtGuard.test.mjs
-@@ -42,7 +42,7 @@ import { createRequire } from 'node:module';
- import path from 'node:path';
- import { fileURLToPath } from 'node:url';
- 
--import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
-+import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
- 
- const PROVEN_ON = Object.freeze({ 'firebase-admin': '12.7.0', '@google-cloud/firestore': '7.11.6' });
- 
-@@ -272,7 +272,13 @@ test('a handler under the request wrapper is counted under its own name and dist
-   const woken = await withRecordDistrict('onGrade', read)({ data: { before: after, after }, params: { studentId: 's2' } });
-   assert.deepEqual([woken.name, woken.district, woken.reads.byCollection], ['onGrade', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }]);
-   const nightly = [];
--  await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
-+  // A job's pass runs only for a district the server knows: the made-up other district is stood in.
-+  const restoreProfiles = standInDistrictProfilesForTest({ [OTHER]: { name: 'North District', shortName: 'North', state: 'TX' } });
-+  try {
-+    await withEachDistrict('nightly', () => [D, OTHER], async () => { nightly.push(await read()); })({});
-+  } finally {
-+    restoreProfiles();
-+  }
-   assert.deepEqual(nightly.map((summary) => [summary.name, summary.district, summary.reads.byCollection]), [
-     ['nightly', D, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
-     ['nightly', OTHER, { grades: { sameDistrict: 1, otherDistrict: 1, unstamped: 1 } }],
-diff --git a/tests/integration/districtGuard/requestDistrictContext.test.mjs b/tests/integration/districtGuard/requestDistrictContext.test.mjs
-index 7356a92e1..2ea4c7ac8 100644
---- a/tests/integration/districtGuard/requestDistrictContext.test.mjs
-+++ b/tests/integration/districtGuard/requestDistrictContext.test.mjs
-@@ -26,7 +26,7 @@ import { createRequire } from 'node:module';
- import path from 'node:path';
- import { fileURLToPath } from 'node:url';
- 
--import { DISTRICT_FIELD, requestDistrict, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
-+import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
- import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
- 
- const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-@@ -56,7 +56,21 @@ const ask = () => {
- };
- const snapshot = (data) => ({ exists: true, data: () => data });
- /** A trigger's event on a record of `district`, running `handler` under withRecordDistrict. */
--const asTrigger = (district, handler) => withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
-+// A trigger of a record naming a district runs, with the switch on, only for a district the server knows:
-+// for the triggers (and only for them: the callable's caller names a district the server does not know),
-+// the made-up districts are stood in.
-+const KNOWN_FOR_TRIGGERS = Object.fromEntries([MINE, THEIRS].map((id) => [id, { name: id, shortName: id, state: 'TX' }]));
-+let triggersRunning = 0;
-+const asTrigger = async (district, handler) => {
-+  if (triggersRunning === 0) standInDistrictProfilesForTest(KNOWN_FOR_TRIGGERS);
-+  triggersRunning += 1;
-+  try {
-+    return await withRecordDistrict('probe', handler)({ data: { before: snapshot({}), after: snapshot({ [DISTRICT_FIELD]: district }) } });
-+  } finally {
-+    triggersRunning -= 1;
-+    if (triggersRunning === 0) standInDistrictProfilesForTest(null);
-+  }
-+};
- const teacher = (email) => ({ uid: email, token: { role: 'teacher', email } });
- const later = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
- const loadTimeEmitter = new EventEmitter();
 diff --git a/tests/integration/liveChallengeDistricts.test.mjs b/tests/integration/liveChallengeDistricts.test.mjs
 new file mode 100644
 index 000000000..b9d84abb1
@@ -1330,124 +1260,6 @@ index 000000000..b9d84abb1
 +  assert.deepEqual(Object.entries(districtsOf(aAfter)).filter(([, district]) => district !== A).map(([docPath]) => docPath), [], 'every record of A\'s game carries district A');
 +  assert.equal((await call('getLiveChallengeMatchRecap', studentOf(A, a1, { roomId: gameA }))).self.correctCount, 1);
 +});
-diff --git a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
-index 48e2be227..4e04a72b6 100644
---- a/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
-+++ b/tests/integration/studentIdentity/studentIdentityRepair.test.mjs
-@@ -201,6 +201,8 @@ before(async () => {
-   // A named app: other suites in the same process tree own the default one.
-   app = admin.initializeApp({ projectId: PROJECT_ID }, 'student-identity-repair-integration');
-   db = firestoreModule.getFirestore(app, DATABASE_ID);
-+  // The script is an operator tool: pulled into this test, it may not load firebase-admin itself (the operator load
-+  // guard, in test mode), so each run is handed this test's own FieldValue, from the Admin app it opened above.
-   repair = await import(path.join(repo, 'scripts/student-identity-repair.mjs'));
-   await clearProject();
-   await seed();
-@@ -213,8 +215,8 @@ after(async () => {
- 
- test('the dry run reads everything it needs and writes nothing', { skip: SKIP }, async () => {
-   const before = await snapshotAll();
--  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
--  const withoutProfiles = await repair.runStudentIdentityRepair({ db, mode: 'audit', actor: ACTOR });
-+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'audit', actor: ACTOR });
-+  const withoutProfiles = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'audit', actor: ACTOR });
-   const after = await snapshotAll();
-   assert.deepEqual([...after.entries()], [...before.entries()], 'a dry run must not change a single document');
- 
-@@ -245,7 +247,7 @@ test('the dry run reads everything it needs and writes nothing', { skip: SKIP },
- 
- test('execute fills the missing names, stamps them, leaves history untouched, and respects changes made after planning', { skip: SKIP }, async () => {
-   const before = await snapshotAll();
--  const report = await repair.runStudentIdentityRepair({
-+  const report = await repair.runStudentIdentityRepair({ FieldValue,
-     db,
-     auth: fakeAuth,
-     mode: 'execute',
-@@ -317,7 +319,7 @@ test('execute fills the missing names, stamps them, leaves history untouched, an
- 
- test('running execute again changes nothing', { skip: SKIP }, async () => {
-   const before = await snapshotAll();
--  const report = await repair.runStudentIdentityRepair({ db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
-+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-10-01T13:00:00Z') });
-   assert.equal(report.execution.attempted, 0);
-   assert.equal(report.execution.applied, 0);
-   const after = await snapshotAll();
-@@ -334,7 +336,7 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
-   });
-   const before = await snapshotAll();
- 
--  const report = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
-+  const report = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
-   assert.equal(report.rollback.stampedStudents, 4);
-   assert.equal(report.rollback.rolledBack, 4);
-   assert.deepEqual(report.rollback.fieldsRemoved, { firstName: 3, lastName: 3, displayName: 4 });
-@@ -364,6 +366,6 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
-   assert.equal(audits.docs[0].data().target, runId);
-   assert.deepEqual(namesIn(audits.docs[0].data()), []);
- 
--  const again = await repair.runStudentIdentityRepair({ db, mode: 'rollback', runId, actor: ACTOR });
-+  const again = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
-   assert.equal(again.rollback.rolledBack, 0, 'a second rollback finds nothing stamped');
- });
-diff --git a/tests/platform/districtRequestDistrict.test.mjs b/tests/platform/districtRequestDistrict.test.mjs
-index 45689f6f5..252ae8be5 100644
---- a/tests/platform/districtRequestDistrict.test.mjs
-+++ b/tests/platform/districtRequestDistrict.test.mjs
-@@ -37,6 +37,16 @@ const outcome = (run) => {
-   }
- };
- const snapshot = (data) => ({ exists: data !== null, data: () => data });
-+// A job's pass, or a trigger of a record naming it with the switch on, runs only for a district the server
-+// knows: the made-up one is stood in.
-+const asKnownElsewhere = async (run) => {
-+  const restore = standInDistrictProfilesForTest({ 'district-elsewhere': { name: 'District Elsewhere', shortName: 'Elsewhere', state: 'TX' } });
-+  try {
-+    return await run();
-+  } finally {
-+    restore();
-+  }
-+};
- /** A reader of callers' own records that counts its reads. */
- const recordsReader = (records = {}) => {
-   const reads = [];
-@@ -90,7 +100,7 @@ test('OFF: a trigger whose record names another district, and a job run for anot
-   const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
-   assert.deepEqual(trigger, { district: CURRENT });
-   const seen = [];
--  await withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({});
-+  await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { seen.push(outcome(() => requestDistrict())); })({}));
-   assert.deepEqual(seen, [{ district: CURRENT }]);
- });
- 
-@@ -120,10 +130,10 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
- 
- test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
-   await withSwitches({ requestDistrictFromAccount: true }, async () => {
--    const trigger = await withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } });
-+    const trigger = await asKnownElsewhere(() => withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } }));
-     assert.deepEqual(trigger, { district: 'district-elsewhere' });
-     const seen = [];
--    await withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({});
-+    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere', CURRENT], () => { seen.push(outcome(() => requestDistrict())); })({}));
-     assert.deepEqual(seen, [{ district: 'district-elsewhere' }, { district: CURRENT }]);
-   });
- });
-@@ -185,12 +195,12 @@ test('OFF (piece 2): for every caller, place and stamping state, inside a wrappe
- test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
-   const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
-   await withSwitches({ stampNewWrites: true, requestDistrictFromAccount: true }, () => withReader(reader, async () => {
--    const fromTrigger = await withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
-+    const fromTrigger = await asKnownElsewhere(() => withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
-       { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
--    );
-+    ));
-     assert.deepEqual(fromTrigger, [{ [DISTRICT_FIELD]: 'district-elsewhere' }, { [DISTRICT_FIELD]: 'district-elsewhere' }]);
-     const fromJob = [];
--    await withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({});
-+    await asKnownElsewhere(() => withEachDistrict('probe', () => ['district-elsewhere'], () => { fromJob.push(districtStamper()('grades/s1', {})); })({}));
-     assert.deepEqual(fromJob, [{ [DISTRICT_FIELD]: 'district-elsewhere' }]);
-     const refusedInside = await withCallerDistrict('probe', () => stampsOf(() => districtStamper())[0])({ auth: CALLERS['teacher, unknown district'], data: {} });
-     assert.deepEqual(refusedInside, { refused: 'permission-denied: This account is not assigned to a district.' }, 'a writer handed no caller is refused with its request, not stamped the current district');
 diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
 index fed6d9c3c..8bae68f3c 100644
 --- a/tests/platform/districtSignInClaims.test.mjs
