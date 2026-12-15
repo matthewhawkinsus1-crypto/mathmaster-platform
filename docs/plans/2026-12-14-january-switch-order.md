@@ -31,6 +31,8 @@
 | G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | the made-up class works end to end (G 27) |
 | G 28 | `scopeJobWalks`, only after line 11 has read zero for a whole day | readiness clean, except line 3 for the nine collections the browser rewrites whole (teacherPreferences among them; backfilled at step 4 below), and line 6 (line 12 too, only from a checkout before the KG20 fix at `fbe56ae4d`) |
 
+**`requestDistrictFromAccount` (G 26) does not go on before K2 is deployed** (the lead, 2026-12-15). Before K2 the server took an assignment's district from its owner's staff record alone, and a published assignment names no owner: with the switch on, every published assignment's triggers (`queueReleasedAssessmentGrades`, `expediteCheckpointsOnSectionClose`, `absorbSharedStudentControls`, `shadowAssignmentKeys`) were refused, stamped or not. K2 decides it by the backfill's own rule: its classes, and every teacher it names. Check that the release carries K2's `functions/shared/assignmentAnchors.mjs` before G 26.
+
 ## The January steps
 
 | # | When | What | Before it | Check it took | Way back |

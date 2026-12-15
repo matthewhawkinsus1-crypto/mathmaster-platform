@@ -401,14 +401,26 @@ const districtOn = (snapshot) => {
  *                              has no anchor and is refused (there is no
  *                              fallback to its teacher: the single-class guard
  *                              lets no new file name that field).
- *   assignments/{assignmentId} the owner's staff record (teacherDirectory/{ownerEmail
- *                              or teacherEmail})
- * The record's own value must agree with it; with none, it takes it. A missing
- * anchor (no such record, or one with no district) refuses: it never falls
- * back to the record's own value. One read per anchor at most: an answer is
- * kept a minute per instance, so a class or a teacher moved to another
- * district is seen within that minute (a class's district does not move in
- * normal use).
+ *   assignments/{assignmentId} the backfill's own rule (the lead's decision F1;
+ *                              functions/shared/assignmentAnchors.mjs, which
+ *                              scripts/lib/districtAnchors.mjs reads too): its
+ *                              classes (classes/{id} for each of
+ *                              assignedClassIds), and every teacher it names,
+ *                              an email as its staff record
+ *                              (teacherDirectory/{email}), a uid as its Auth
+ *                              account's email's staff record (a deleted or
+ *                              disabled account, or one with no email, gives
+ *                              none). An assignment in no class has none,
+ *                              whoever it names. (Until K2 this was the
+ *                              owner's staff record alone, and a published
+ *                              assignment names no owner: every one was
+ *                              refused.)
+ * The record's own value must agree with them; with none, it takes theirs. A
+ * missing anchor (no such record, or one with no district) refuses, and so do
+ * anchors that disagree: it never falls back to the record's own value. One
+ * read per anchor at most: an answer is kept a minute per instance, so a class
+ * or a teacher moved to another district is seen within that minute (a class's
+ * district does not move in normal use).
  */
 const RECORD_ANCHOR_CACHE_MS = 60 * 1000;
 const RECORD_ANCHOR_CACHE_LIMIT = 5000;
@@ -418,12 +430,31 @@ let readRecordAnchor = async (where) => {
   const snapshot = await getFirestore().doc(where).get();
   return snapshot.exists ? snapshot.data() : null;
 };
+/** An Auth account named by uid, as an anchor: "account:{uid}" (it is no document). */
+const ACCOUNT_ANCHOR = "account:";
+/** The email of the Auth account `uid`, or null when there is none, it is disabled, or it has no email. */
+let readAccountEmail = async (uid) => {
+  const { getAuth } = require("firebase-admin/auth");
+  try {
+    const user = await getAuth().getUser(uid);
+    return user.disabled ? null : (typeof user.email === "string" && user.email.trim() !== "" ? user.email : null);
+  } catch (error) {
+    if (error?.code === "auth/user-not-found") return null;
+    throw error;
+  }
+};
 async function anchorDistrict(where) {
   const kept = recordAnchors.get(where);
   if (kept && Date.now() < kept.expiresAt) return kept.district;
-  const record = await readRecordAnchor(where);
-  const value = record?.[DISTRICT_FIELD];
-  const district = typeof value === "string" && value !== "" ? value : null;
+  let district;
+  if (where.startsWith(ACCOUNT_ANCHOR)) {
+    // A uid: its account's email's staff record, itself an anchor kept a minute.
+    const staff = staffRecordPath(await readAccountEmail(where.slice(ACCOUNT_ANCHOR.length)));
+    district = staff ? await anchorDistrict(staff) : null;
+  } else {
+    const value = (await readRecordAnchor(where))?.[DISTRICT_FIELD];
+    district = typeof value === "string" && value !== "" ? value : null;
+  }
   while (recordAnchors.size >= RECORD_ANCHOR_CACHE_LIMIT) recordAnchors.delete(recordAnchors.keys().next().value);
   recordAnchors.set(where, { district, expiresAt: Date.now() + RECORD_ANCHOR_CACHE_MS });
   return district;
@@ -433,9 +464,11 @@ const staffRecordPath = (email) => {
   return clean ? `teacherDirectory/${clean}` : null;
 };
 let rosterMembership = null;
+let assignmentAnchors = null;
 /**
  * The anchors of a grade or an assignment (their paths, possibly none), or undefined for any other
- * record. A grade's are its classes, asked as a list (today at most one).
+ * record. A grade's are its classes, asked as a list (today at most one). An assignment's are its classes
+ * and every teacher it names; in no class, none.
  */
 async function anchorsOf(where, data) {
   const segments = String(where || "").split("/");
@@ -445,8 +478,13 @@ async function anchorsOf(where, data) {
     return rosterMembership.classIdsOfStudent(data).map((classId) => `classes/${classId}`);
   }
   if (segments[0] === "assignments") {
-    const staff = staffRecordPath(data?.ownerEmail ?? data?.teacherEmail);
-    return staff ? [staff] : [];
+    if (!assignmentAnchors) assignmentAnchors = await import("../shared/assignmentAnchors.mjs");
+    const classIds = assignmentAnchors.assignmentClassIds(data);
+    if (!classIds.length) return [];
+    const teachers = assignmentAnchors.assignmentTeachers(data).map((person) => (person.kind === assignmentAnchors.ASSIGNMENT_PERSON_KIND.STAFF
+      ? staffRecordPath(person.value)
+      : `${ACCOUNT_ANCHOR}${person.value}`));
+    return [...new Set([...classIds.map((classId) => `classes/${classId}`), ...teachers])];
   }
   return undefined;
 }
@@ -455,7 +493,7 @@ async function anchorsDistrict(anchors) {
   if (anchors.length === 0) return null;
   const districts = new Set();
   for (const anchor of anchors) {
-    // eslint-disable-next-line no-await-in-loop -- today at most one; a cached read each
+    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
     const district = await anchorDistrict(anchor);
     if (!district) return null;
     districts.add(district);
@@ -497,6 +535,21 @@ function standInRecordAnchorReaderForTest(reader) {
   return () => { readRecordAnchor = original; recordAnchors.clear(); };
 }
 
+/** TESTS ONLY: stamp with `stamper(path, district)` instead of the transaction until the returned function is called. */
+function standInStampFromAnchorForTest(stamper) {
+  const original = stampFromAnchor;
+  stampFromAnchor = stamper;
+  return () => { stampFromAnchor = original; };
+}
+
+/** TESTS ONLY: answer an Auth account's email with `reader(uid)` (and forget what was kept) until the returned function is called. */
+function standInAccountEmailReaderForTest(reader) {
+  const original = readAccountEmail;
+  readAccountEmail = reader;
+  recordAnchors.clear();
+  return () => { readAccountEmail = original; recordAnchors.clear(); };
+}
+
 /**
  * A document trigger's handler, run as a request of the record's district:
  * the `district` of the record after the write, else before it; a record
@@ -533,7 +586,7 @@ function withRecordDistrict(name, handler) {
         const anchor = anchors.length ? anchors.join(", ") : null;
         const anchored = await anchorsDistrict(anchors);
         if (!anchored) {
-          const none = String(where).startsWith("grades/") ? "no class" : "no owner";
+          const none = "no class";
           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
           return undefined;
         }
@@ -685,6 +738,8 @@ module.exports = {
   standInDistrictRecordProblemsForTest,
   standInProgramDistrictIdsForTest,
   standInRecordAnchorReaderForTest,
+  standInAccountEmailReaderForTest,
+  standInStampFromAnchorForTest,
   withCallerDistrict,
   withEachDistrict,
   withRecordDistrict,

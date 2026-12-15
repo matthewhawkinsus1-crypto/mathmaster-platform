@@ -233,7 +233,7 @@ test('with the switches as shipped, a record\'s own district changes nothing: ev
 /*
  * WHAT EACH TRIGGER DOES (2026-12-12; with the request's district on, a record naming no known active
  * district is refused since step 2: the trigger logs and does not run; a grade or an assignment naming a
- * district its class's or its owner's staff record does not, since step 4; an unstamped grade or assignment
+ * district its class (an assignment: its classes and the teachers it names, K2) does not, since step 4; an unstamped grade or assignment
  * stamped from that record by syncGradeToClassroom and absorbSharedStudentControls, since step 5). Per trigger, per mode, per case: the district the request
  * ran as, the trigger's error, and what it wrote (each record's district after). In this world the grade and
  * assignment events end before any write (no roster link or Classroom sign-in is seeded): what they show is
@@ -354,7 +354,8 @@ test('what each trigger does with a record of no district, an unknown one, or an
 /*
  * AN UNSTAMPED GRADE OR ASSIGNMENT, STAMPED FROM ITS ANCHOR (the lead's point 4, step 5). With stamping and
  * the request's district on, syncGradeToClassroom stamps an unstamped grade with its class's district, and
- * absorbSharedStudentControls an unstamped assignment with its owner's. The stamp's own write fires the
+ * absorbSharedStudentControls an unstamped assignment with its classes' (K2: and every teacher it names must
+ * agree). The stamp's own write fires the
  * triggers again: they then do nothing new. A stamp that appeared meanwhile is never overwritten.
  */
 const ON = MODES.requestDistrictOn;
@@ -408,6 +409,56 @@ for (const [name, path, eventOf, others] of [
     assert.equal((await db.doc(path).get()).get(DISTRICT_FIELD), B, 'the stamp written meanwhile is kept');
   });
 }
+
+/*
+ * K2 (the bot review of #791): an assignment as the browser's publish writes it names its classes and no owner
+ * (src/app/teacher/workspaceAssignmentActions.js; tests/platform/districtRequest.test.mjs pins that). With the
+ * request's district on, each of its four triggers runs as its classes' district, and
+ * absorbSharedStudentControls stamps it with that district. Before K2 each was refused: its only anchor was
+ * the owner's staff record. With its classes in two districts, each is refused and nothing is stamped.
+ */
+const ranAsWith = async (switches, fn, event) => {
+  const restore = standInDistrictTenancyForTest(switches);
+  observed = { ranAs: undefined };
+  try {
+    await fn.run(event).catch(() => {});
+    return observed.ranAs;
+  } finally {
+    restore();
+    observed = null;
+  }
+};
+test('K2: a published assignment (its classes, no owner) runs as its classes\' district on each of its triggers, and is stamped from them; in two districts\' classes, refused', async () => {
+  await clearEmulator();
+  const nowMs = Date.now();
+  await seedWorld(nowMs);
+  const ref = db.doc(assignmentPath);
+  const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
+  assert.deepEqual(published.assignedClassIds, [ISO.class]);
+  const triggers = {
+    queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
+    expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
+    shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
+    absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
+  };
+  for (const [name, fn] of Object.entries(triggers)) {
+    // eslint-disable-next-line no-await-in-loop
+    await ref.set(published);
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await ranAsWith(ON, fn, await assignmentEvent(undefined)), A, `${name} ran as its classes' district`);
+  }
+  assert.equal((await ref.get()).get(DISTRICT_FIELD), A, 'absorbSharedStudentControls stamped it with its classes\' district');
+  // Its classes in two districts: every trigger refused, nothing stamped.
+  await db.doc('classes/k2-other-district').set({ name: 'Another district\'s class', [DISTRICT_FIELD]: B });
+  const split = { ...published, assignedClassIds: [ISO.class, 'k2-other-district'] };
+  for (const [name, fn] of Object.entries(triggers)) {
+    // eslint-disable-next-line no-await-in-loop
+    await ref.set(split);
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await ranAsWith(ON, fn, await assignmentEvent(undefined)), undefined, `${name} refused`);
+  }
+  assert.equal((await ref.get()).get(DISTRICT_FIELD), undefined, 'nothing stamped');
+});
 
 /*
  * A GRADE THAT REALLY REACHES CLASSROOM (the lead's check of step 5): with A's post linked to its teacher and
